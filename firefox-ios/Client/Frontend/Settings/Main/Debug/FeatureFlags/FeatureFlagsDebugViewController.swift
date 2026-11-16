@@ -467,6 +467,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .wallpapersImprovements,
+                titleText: format(string: "Wallpapers Improvements"),
+                statusText: format(string: "Toggle to enable wallpaper improvements, such as custom wallpapers")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .waybackMachine,
                 titleText: format(string: "Wayback Machine"),
                 statusText: format(string: "Toggle to show Wayback Machine fallback on native error pages")

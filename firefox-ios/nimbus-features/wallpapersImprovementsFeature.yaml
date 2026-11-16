@@ -1,0 +1,18 @@
+# The configuration for the wallpapersImprovementsFeature feature
+features:
+  wallpapers-improvements-feature:
+    description: >
+      Controls wallpaper improvements, such as setting a custom wallpaper from the photo library.
+    variables:
+      enabled:
+        description: >
+          Whether wallpaper improvements are enabled.
+        type: Boolean
+        default: false
+    defaults:
+      - channel: beta
+        value:
+          enabled: false
+      - channel: developer
+        value:
+          enabled: false

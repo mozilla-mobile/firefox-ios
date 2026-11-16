@@ -271,6 +271,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .wallpaperEngagementSheet:
             return checkWallpaperEngagementSheetFeature()
 
+        case .wallpapersImprovements:
+            return checkWallpapersImprovementsFeature()
+
         case .waybackMachine:
             return checkWaybackMachineFeature()
 
@@ -614,6 +617,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkWallpaperEngagementSheetFeature() -> Bool {
         return nimbus.features.wallpaperEngagementSheetFeature.value().enabled
+    }
+
+    private func checkWallpapersImprovementsFeature() -> Bool {
+        return nimbus.features.wallpapersImprovementsFeature.value().enabled
     }
 
     private func checkPrivacyDashboardFeature() -> Bool {
