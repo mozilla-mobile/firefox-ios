@@ -1,0 +1,129 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import Common
+import XCTest
+
+@testable import Client
+
+@MainActor
+final class WallpaperEditorViewModelTests: XCTestCase {
+    private struct TestError: Error {}
+
+    private var storage: MockCustomWallpaperStorage!
+    private var wallpaperManager: WallpaperManagerMock!
+    private let calculator = WallpaperCropCalculator()
+    private let portraitPixelSize = CGSize(width: 200, height: 400)
+    private let image = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { context in
+        UIColor.red.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+    }
+
+    override func setUp() async throws {
+        try await super.setUp()
+        storage = MockCustomWallpaperStorage()
+        wallpaperManager = WallpaperManagerMock()
+    }
+
+    override func tearDown() async throws {
+        storage = nil
+        wallpaperManager = nil
+        try await super.tearDown()
+    }
+
+    // MARK: - confirm
+
+    func test_confirm_savesBothOrientationsAtScreenPixelSize() async {
+        let subject = createSubject()
+
+        let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 0.5, height: 1), isLandscape: false)
+
+        XCTAssertNoThrow(try result.get())
+        XCTAssertEqual(storage.saveCallCount, 1)
+        XCTAssertEqual(storage.savedPortrait?.size, portraitPixelSize)
+        XCTAssertEqual(storage.savedLandscape?.size, CGSize(width: 400, height: 200))
+    }
+
+    func test_confirm_success_setsCustomWallpaper() async {
+        let subject = createSubject()
+
+        let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: true)
+
+        XCTAssertNoThrow(try result.get())
+        XCTAssertEqual(wallpaperManager.setCurrentWallpaperCallCount, 1)
+        XCTAssertEqual(wallpaperManager.currentWallpaper.id, CustomWallpaperStorage.id)
+    }
+
+    func test_confirm_storageFails_returnsFailureAndDoesNotSetWallpaper() async {
+        storage.saveError = TestError()
+        let subject = createSubject()
+
+        let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
+
+        XCTAssertThrowsError(try result.get())
+        XCTAssertEqual(wallpaperManager.setCurrentWallpaperCallCount, 0)
+    }
+
+    func test_confirm_setWallpaperFails_returnsFailure() async {
+        wallpaperManager.setCurrentWallpaperResult = .failure(TestError())
+        let subject = createSubject()
+
+        let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
+
+        XCTAssertThrowsError(try result.get())
+    }
+
+    // MARK: - scrollState
+
+    func test_scrollState_orientationNotAdjusted_usesCropDerivedFromAdjustedOne() {
+        let subject = createSubject()
+        let landscapeViewport = CGSize(width: 400, height: 200)
+        let portraitCrop = CGRect(x: 0.25, y: 0.1, width: 0.25, height: 0.5)
+        subject.save(currentCrop: portraitCrop, isLandscape: false)
+        let derived = calculator.derivedCrop(from: portraitCrop,
+                                             imageSize: image.size,
+                                             targetAspectRatio: 2)
+        let expected = calculator.scrollState(for: derived, imageSize: image.size, viewportSize: landscapeViewport)
+
+        let result = subject.scrollState(isLandscape: true, viewportSize: landscapeViewport)
+
+        XCTAssertEqual(result.zoomScale, expected.zoomScale, accuracy: 0.0001)
+        XCTAssertEqual(result.contentOffset.x, expected.contentOffset.x, accuracy: 0.01)
+        XCTAssertEqual(result.contentOffset.y, expected.contentOffset.y, accuracy: 0.01)
+    }
+
+    func test_scrollState_orientationAdjusted_restoresSavedCrop() {
+        let subject = createSubject()
+        let viewport = CGSize(width: 400, height: 200)
+        let crop = CGRect(x: 0.1, y: 0.2, width: 0.4, height: 0.4)
+        subject.save(currentCrop: crop, isLandscape: true)
+        let expected = calculator.scrollState(for: crop, imageSize: image.size, viewportSize: viewport)
+
+        let result = subject.scrollState(isLandscape: true, viewportSize: viewport)
+
+        XCTAssertEqual(result.zoomScale, expected.zoomScale, accuracy: 0.0001)
+        XCTAssertEqual(result.contentOffset.x, expected.contentOffset.x, accuracy: 0.01)
+    }
+
+    // MARK: - Helpers
+
+    private func createSubject() -> WallpaperEditorViewModel {
+        return WallpaperEditorViewModel(image: image,
+                                        storage: storage,
+                                        wallpaperManager: wallpaperManager,
+                                        windowUUID: .XCTestDefaultUUID,
+                                        portraitPixelSize: portraitPixelSize,
+                                        cropCalculator: calculator)
+    }
+
+    private func confirm(_ subject: WallpaperEditorViewModel,
+                         crop: CGRect,
+                         isLandscape: Bool) async -> Result<Void, Error> {
+        await withCheckedContinuation { continuation in
+            subject.confirm(currentCrop: crop, isLandscape: isLandscape) { result in
+                continuation.resume(returning: result)
+            }
+        }
+    }
+}

@@ -7368,6 +7368,11 @@ extension String {
             tableName: "Wallpapers",
             value: "Explore Wallpapers",
             comment: "New wallpapers bottom banner: Primary button - tapping it opens the wallpaper settings screen.")
+        public static let EditorConfirmA11yLabel = MZLocalizedString(
+            key: "Wallpapers.Editor.Confirm.A11yLabel.v162",
+            tableName: "Wallpapers",
+            value: "Set Wallpaper",
+            comment: "Custom wallpaper editor: Accessibility label of the checkmark button that confirms the positioned photo as the wallpaper.")
     }
 }
 

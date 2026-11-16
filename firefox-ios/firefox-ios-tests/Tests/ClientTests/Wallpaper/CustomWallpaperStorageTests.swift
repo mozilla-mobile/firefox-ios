@@ -1,0 +1,76 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import XCTest
+
+@testable import Client
+
+final class CustomWallpaperStorageTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        removeStoredFiles()
+    }
+
+    override func tearDown() {
+        removeStoredFiles()
+        super.tearDown()
+    }
+
+    // MARK: - wallpaper
+
+    func test_wallpaper_hasCustomIdAndNoColors() {
+        let subject = createSubject()
+
+        XCTAssertEqual(subject.wallpaper.id, "custom")
+        XCTAssertNil(subject.wallpaper.textColor)
+        XCTAssertNil(subject.wallpaper.cardColor)
+        XCTAssertNil(subject.wallpaper.logoTextColor)
+    }
+
+    func test_wallpaper_fileNames_matchAllImageTypes() {
+        let subject = createSubject()
+
+        let names = WallpaperImageType.allCases.map { subject.wallpaper.fileName(for: $0) }
+
+        XCTAssertEqual(Set(names), ["custom_iPhone_portrait",
+                                    "custom_iPhone_landscape",
+                                    "custom_iPad_portrait",
+                                    "custom_iPad_landscape"])
+    }
+
+    // MARK: - storedWallpaper
+
+    func test_storedWallpaper_filesMissing_returnsNil() {
+        let subject = createSubject()
+
+        XCTAssertNil(subject.storedWallpaper)
+    }
+
+    func test_storedWallpaper_afterSave_returnsCustomWallpaper() throws {
+        let subject = createSubject()
+
+        try subject.save(portrait: makeImage(), landscape: makeImage())
+
+        XCTAssertEqual(subject.storedWallpaper?.id, "custom")
+    }
+
+    // MARK: - Helpers
+
+    private func createSubject() -> CustomWallpaperStorage {
+        return CustomWallpaperStorage()
+    }
+
+    private func makeImage() -> UIImage {
+        return UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+        }
+    }
+
+    private func removeStoredFiles() {
+        let provider = WallpaperFilePathProvider(with: FileManager.default)
+        guard let folder = provider.folderPath(forKey: CustomWallpaperStorage.id) else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
+}
