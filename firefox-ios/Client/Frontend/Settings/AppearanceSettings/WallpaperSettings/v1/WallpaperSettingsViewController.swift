@@ -3,7 +3,13 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import Shared
 import UIKit
+
+protocol WallpaperSettingsDelegate: AnyObject {
+    @MainActor
+    func pressedAddCustomWallpaper(onWallpaperSet: @escaping @MainActor () -> Void)
+}
 
 class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     @MainActor
@@ -21,6 +27,7 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     var themeListenerCancellable: Any?
     private var logger: Logger
     weak var settingsDelegate: SettingsDelegate?
+    weak var wallpaperSettingsDelegate: WallpaperSettingsDelegate?
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
 
@@ -76,6 +83,7 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupView()
+        setupAddPhotoButton()
         startObservingNotifications(
             withNotificationCenter: notificationCenter,
             forObserver: self,
@@ -180,6 +188,28 @@ private extension WallpaperSettingsViewController {
             collectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             collectionView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
         ])
+    }
+
+    func setupAddPhotoButton() {
+        guard viewModel.isAddPhotoEnabled else { return }
+        let button = UIBarButtonItem(image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image),
+                                     style: .plain,
+                                     target: self,
+                                     action: #selector(addPhotoTapped))
+        button.accessibilityLabel = String.Wallpapers.AddPhotoA11yLabel
+        button.accessibilityIdentifier = AccessibilityIdentifiers.Settings.Appearance.Wallpaper.addPhotoButton
+        navigationItem.rightBarButtonItem = button
+    }
+
+    @objc
+    func addPhotoTapped() {
+        wallpaperSettingsDelegate?.pressedAddCustomWallpaper { [weak self] in
+            guard let self else { return }
+            viewModel.setupWallpapers()
+            collectionView.reloadData()
+            collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
+            showToast()
+        }
     }
 
     func configureCollectionView() {

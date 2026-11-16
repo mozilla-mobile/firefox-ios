@@ -29,6 +29,8 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     }
 
     enum Constants {
+        static let customThumbnailSize = CGSize(width: 200, height: 200)
+
         enum Strings {
             enum Toast {
                 static let label: String = stringIds.WallpaperUpdatedToastLabel
@@ -49,17 +51,24 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     private var wallpaperManager: WallpaperManagerInterface
     private var wallpaperCollections = [WallpaperCollection]()
     private let windowUUID: WindowUUID
+    private let featureFlagsProvider: FeatureFlagProviding
+
+    var isAddPhotoEnabled: Bool {
+        featureFlagsProvider.isEnabled(.wallpapersImprovements)
+    }
 
     init(
         wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
         tabManager: TabManager,
         theme: Theme,
-        windowUUID: WindowUUID
+        windowUUID: WindowUUID,
+        featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve()
     ) {
         self.wallpaperManager = wallpaperManager
         self.tabManager = tabManager
         self.theme = theme
         self.windowUUID = windowUUID
+        self.featureFlagsProvider = featureFlagsProvider
         setupWallpapers()
     }
 
@@ -149,6 +158,31 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         wallpaperManager.removeUnusedAssets()
     }
 
+    func setupWallpapers() {
+        wallpaperCollections = collectionsIncludingCustomWallpaper(wallpaperManager.availableCollections)
+        selectedIndexPath = initialSelectedIndexPath
+    }
+
+    func telemetryMetadata(for wallpaper: Wallpaper, in collection: WallpaperCollection) -> [String: String] {
+        var metadata = [String: String]()
+
+        metadata[TelemetryWrapper.EventExtraKey.wallpaperName.rawValue] = wallpaper.id
+
+        let wallpaperTypeKey = TelemetryWrapper.EventExtraKey.wallpaperType.rawValue
+        switch (wallpaper.type, collection.type) {
+        case _ where wallpaper.id == WallpaperEditorViewModel.wallpaperID:
+            metadata[wallpaperTypeKey] = "custom"
+        case (.none, _):
+            metadata[wallpaperTypeKey] = "default"
+        case (.other, .classic):
+            metadata[wallpaperTypeKey] = collection.type.rawValue
+        case (.other, .limitedEdition):
+            metadata[wallpaperTypeKey] = collection.id
+        }
+
+        return metadata
+    }
+
     @MainActor
     func selectHomepageTab() {
         let homepageTab = getHomepageTab(isPrivate: tabManager.selectedTab?.isPrivate ?? false)
@@ -185,9 +219,25 @@ private extension WallpaperSettingsViewModel {
         return nil
     }
 
-    func setupWallpapers() {
-        wallpaperCollections = wallpaperManager.availableCollections
-        selectedIndexPath = initialSelectedIndexPath
+    func collectionsIncludingCustomWallpaper(_ collections: [WallpaperCollection]) -> [WallpaperCollection] {
+        let customWallpaper = wallpaperManager.currentWallpaper
+        guard isAddPhotoEnabled,
+              customWallpaper.id == WallpaperEditorViewModel.wallpaperID,
+              let index = collections.firstIndex(where: { $0.id == WallpaperCollection.classicFirefoxID })
+        else { return collections }
+
+        let classic = collections[index]
+        var wallpapers = classic.wallpapers
+        wallpapers.insert(customWallpaper, at: min(1, wallpapers.count))
+        var updated = collections
+        updated[index] = WallpaperCollection(id: classic.id,
+                                             learnMoreURL: classic.learnMoreUrl?.absoluteString,
+                                             availableLocales: classic.availableLocales,
+                                             availability: classic.availability,
+                                             wallpapers: wallpapers,
+                                             description: classic.description,
+                                             heading: classic.heading)
+        return updated
     }
 
     /// How a collection names itself in the settings UI. Both the section header and the
@@ -226,7 +276,10 @@ private extension WallpaperSettingsViewModel {
         let a11yId = "\(a11yIds.card)_\(indexPath.section)_\(indexPath.row)"
         let a11yLabel = "\(collectionPresentation(for: collection).title) \(indexPath.row + 1)"
 
-        let cellViewModel = WallpaperCellViewModel(image: wallpaper.thumbnail,
+        let image = wallpaper.id == WallpaperEditorViewModel.wallpaperID
+            ? wallpaper.iPhonePortrait?.preparingThumbnail(of: Constants.customThumbnailSize)
+            : wallpaper.thumbnail
+        let cellViewModel = WallpaperCellViewModel(image: image,
                                                    a11yId: a11yId,
                                                    a11yLabel: a11yLabel)
         return cellViewModel
@@ -261,23 +314,5 @@ private extension WallpaperSettingsViewModel {
             }
             completion(result)
         }
-    }
-
-    func telemetryMetadata(for wallpaper: Wallpaper, in collection: WallpaperCollection) -> [String: String] {
-        var metadata = [String: String]()
-
-        metadata[TelemetryWrapper.EventExtraKey.wallpaperName.rawValue] = wallpaper.id
-
-        let wallpaperTypeKey = TelemetryWrapper.EventExtraKey.wallpaperType.rawValue
-        switch (wallpaper.type, collection.type) {
-        case (.none, _):
-            metadata[wallpaperTypeKey] = "default"
-        case (.other, .classic):
-            metadata[wallpaperTypeKey] = collection.type.rawValue
-        case (.other, .limitedEdition):
-            metadata[wallpaperTypeKey] = collection.id
-        }
-
-        return metadata
     }
 }

@@ -46,6 +46,12 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
 
         subject.picker(picker, didFinishPicking: [])
 
+        XCTAssertEqual(completionCalled, 0)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
+        XCTAssertEqual(router.dismissCalled, 1)
+
+        router.savedCompletion?()
+
         XCTAssertEqual(completionCalled, 1)
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
         XCTAssertEqual(router.dismissCalled, 1)

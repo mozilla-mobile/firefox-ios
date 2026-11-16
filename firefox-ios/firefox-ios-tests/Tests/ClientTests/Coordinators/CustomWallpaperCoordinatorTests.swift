@@ -1,0 +1,113 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import XCTest
+import Common
+import PhotosUI
+
+@testable import Client
+
+@MainActor
+final class CustomWallpaperCoordinatorTests: XCTestCase {
+    private var router: MockRouter!
+    private var parentCoordinator: MockParentCoordinator!
+    private var wallpaperManager: WallpaperManagerMock!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        DependencyHelperMock().bootstrapDependencies()
+        router = MockRouter(navigationController: MockNavigationController())
+        parentCoordinator = MockParentCoordinator()
+        wallpaperManager = WallpaperManagerMock()
+    }
+
+    override func tearDown() async throws {
+        router = nil
+        parentCoordinator = nil
+        wallpaperManager = nil
+        DependencyHelperMock().reset()
+        try await super.tearDown()
+    }
+
+    // MARK: - start
+
+    func test_start_addsPhotoPickerChildAndPresentsPicker() {
+        let subject = createSubject()
+
+        subject.start()
+
+        XCTAssertEqual(subject.childCoordinators.count, 1)
+        XCTAssertTrue(subject.childCoordinators.first is PhotoPickerCoordinator)
+        XCTAssertEqual(router.presentCalled, 1)
+        XCTAssertTrue(router.presentedViewController is PHPickerViewController)
+    }
+
+    func test_start_calledTwice_addsSinglePhotoPickerChild() {
+        let subject = createSubject()
+
+        subject.start()
+        subject.start()
+
+        XCTAssertEqual(subject.childCoordinators.count, 1)
+    }
+
+    // MARK: - picker results
+
+    func test_pickerDismissedWithoutResults_finishesWithoutPresentingEditor() {
+        let subject = createSubject()
+
+        subject.start()
+        router.savedCompletion?()
+
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertEqual(router.presentCalled, 1)
+        XCTAssertTrue(subject.childCoordinators.isEmpty)
+    }
+
+    // MARK: - didLoad
+
+    func test_didLoad_withNilImage_presentsErrorAlertAndFinishes() {
+        let subject = createSubject()
+
+        subject.didLoad(nil)
+        router.savedCompletion?()
+
+        XCTAssertEqual(router.presentCalled, 1)
+        XCTAssertTrue(router.presentedViewController is UIAlertController)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
+    func test_didLoad_withImage_presentsEditorFullScreen() {
+        let subject = createSubject()
+
+        subject.didLoad(UIImage())
+
+        XCTAssertEqual(router.presentCalled, 1)
+        XCTAssertTrue(router.presentedViewController is WallpaperEditorViewController)
+        XCTAssertEqual(router.presentedViewController?.modalPresentationStyle, .fullScreen)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
+    }
+
+    // MARK: - Helpers
+    private func createSubject(file: StaticString = #filePath,
+                               line: UInt = #line) -> CustomWallpaperCoordinator {
+        let subject = CustomWallpaperCoordinator(router: router,
+                                                 windowUUID: .XCTestDefaultUUID,
+                                                 wallpaperManager: wallpaperManager,
+                                                 imageLoader: MockPickedImageLoader(),
+                                                 parentCoordinatorDelegate: parentCoordinator,
+                                                 onWallpaperSet: {})
+        trackForMemoryLeaks(subject, file: file, line: line)
+        return subject
+    }
+}
+
+private final class MockPickedImageLoader: PickedImageLoading {
+    var image: UIImage?
+
+    func loadImage(from results: [PHPickerResult], completion: @escaping @MainActor (UIImage?) -> Void) {
+        let image = image
+        Task { @MainActor in completion(image) }
+    }
+}

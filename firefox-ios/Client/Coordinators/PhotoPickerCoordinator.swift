@@ -7,6 +7,7 @@ import PhotosUI
 /// Identifies the app flow that prompted showing the system photo picker interface
 enum PhotoPickerReason: String {
     case googleLens
+    case wallpaper
 }
 
 /// Presents the system photo library picker and owns its delegate conformance.
@@ -43,8 +44,9 @@ final class PhotoPickerCoordinator: BaseCoordinator, PHPickerViewControllerDeleg
 
     // MARK: - PHPickerViewControllerDelegate
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-        router.dismiss(animated: true)
-        finish(with: results)
+        router.dismiss(animated: true) { [weak self] in
+            self?.finish(with: results)
+        }
     }
 
     private func finish(with results: [PHPickerResult]) {

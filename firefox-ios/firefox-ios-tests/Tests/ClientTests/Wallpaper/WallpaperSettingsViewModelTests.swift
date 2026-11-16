@@ -12,16 +12,23 @@ import XCTest
 @MainActor
 final class WallpaperSettingsViewModelTests: XCTestCase {
     private var wallpaperManager: WallpaperManagerInterface!
+    private var featureFlagsProvider: MockNimbusFeatureFlags!
+    private let customWallpaper = Wallpaper(id: WallpaperEditorViewModel.wallpaperID,
+                                            textColor: nil,
+                                            cardColor: nil,
+                                            logoTextColor: nil)
 
     override func setUp() async throws {
         try await super.setUp()
 
         wallpaperManager = WallpaperManagerMock()
+        featureFlagsProvider = MockNimbusFeatureFlags()
         addWallpaperCollections()
     }
 
     override func tearDown() async throws {
         wallpaperManager = nil
+        featureFlagsProvider = nil
         try await super.tearDown()
     }
 
@@ -192,12 +199,73 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
 //        waitForExpectations(timeout: 5, handler: nil)
 //    }
 
+    // MARK: - Custom wallpaper
+
+    func testIsAddPhotoEnabled_flagOn_returnsTrue() {
+        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+
+        XCTAssertTrue(createSubject().isAddPhotoEnabled)
+    }
+
+    func testIsAddPhotoEnabled_flagOff_returnsFalse() {
+        XCTAssertFalse(createSubject().isAddPhotoEnabled)
+    }
+
+    func testSetupWallpapers_flagOnAndCustomIsCurrent_insertsCustomWallpaperAtIndexOne() {
+        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
+        let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
+
+        let subject = createSubject()
+
+        XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount + 1)
+        XCTAssertEqual(subject.numberOfWallpapers(in: 1), wallpaperManager.availableCollections[1].wallpapers.count)
+    }
+
+    func testSetupWallpapers_flagOnAndCustomIsCurrent_selectsCustomWallpaper() {
+        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
+
+        let subject = createSubject()
+
+        XCTAssertEqual(subject.selectedIndexPath, IndexPath(row: 1, section: 0))
+    }
+
+    func testSetupWallpapers_flagOffAndCustomIsCurrent_doesNotInsertCustomWallpaper() {
+        (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
+        let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
+
+        let subject = createSubject()
+
+        XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount)
+    }
+
+    func testSetupWallpapers_flagOnAndCustomIsNotCurrent_doesNotInsertCustomWallpaper() {
+        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
+
+        let subject = createSubject()
+
+        XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount)
+    }
+
+    func testTelemetryMetadata_customWallpaper_reportsCustomType() {
+        let subject = createSubject()
+        let collection = wallpaperManager.availableCollections[0]
+
+        let metadata = subject.telemetryMetadata(for: customWallpaper, in: collection)
+
+        XCTAssertEqual(metadata[TelemetryWrapper.EventExtraKey.wallpaperType.rawValue], "custom")
+        XCTAssertEqual(metadata[TelemetryWrapper.EventExtraKey.wallpaperName.rawValue], WallpaperEditorViewModel.wallpaperID)
+    }
+
     func createSubject() -> WallpaperSettingsViewModel {
         let subject = WallpaperSettingsViewModel(
             wallpaperManager: wallpaperManager,
             tabManager: MockTabManager(),
             theme: LightTheme(),
-            windowUUID: .XCTestDefaultUUID
+            windowUUID: .XCTestDefaultUUID,
+            featureFlagsProvider: featureFlagsProvider
         )
         trackForMemoryLeaks(subject)
         return subject

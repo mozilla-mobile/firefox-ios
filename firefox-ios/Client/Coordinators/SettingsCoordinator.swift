@@ -31,6 +31,7 @@ final class SettingsCoordinator: BaseCoordinator,
                                  QRCodeNavigationHandler,
                                  BrowsingSettingsDelegate,
                                  AppearanceSettingsDelegate,
+                                 WallpaperSettingsDelegate,
                                  TranslationPickerSettingsDelegate,
                                  FeatureFlaggable {
     var settingsViewController: AppSettingsScreen?
@@ -200,6 +201,7 @@ final class SettingsCoordinator: BaseCoordinator,
                 )
                 let wallpaperVC = WallpaperSettingsViewController(viewModel: viewModel, windowUUID: windowUUID)
                 wallpaperVC.settingsDelegate = self
+                wallpaperVC.wallpaperSettingsDelegate = self
                 return wallpaperVC
             } else {
                 return nil
@@ -616,7 +618,21 @@ final class SettingsCoordinator: BaseCoordinator,
         )
         let viewController = WallpaperSettingsViewController(viewModel: viewModel, windowUUID: windowUUID)
         viewController.settingsDelegate = self
+        viewController.wallpaperSettingsDelegate = self
         router.push(viewController)
+    }
+
+    // MARK: - WallpaperSettingsDelegate
+
+    func pressedAddCustomWallpaper(onWallpaperSet: @escaping @MainActor () -> Void) {
+        guard !childCoordinators.contains(where: { $0 is CustomWallpaperCoordinator }) else { return }
+        let coordinator = CustomWallpaperCoordinator(router: router,
+                                                     windowUUID: windowUUID,
+                                                     wallpaperManager: wallpaperManager,
+                                                     parentCoordinatorDelegate: self,
+                                                     onWallpaperSet: onWallpaperSet)
+        add(child: coordinator)
+        coordinator.start()
     }
 
     // MARK: - AboutSettingsDelegate

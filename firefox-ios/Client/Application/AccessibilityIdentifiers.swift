@@ -607,6 +607,7 @@ enum AccessibilityIdentifiers {
                 static let collectionDescription = "wallpaperCollectionDescription"
                 static let collectionButton = "wallpaperCollectionButton"
                 static let card = "wallpaperCard"
+                static let addPhotoButton = "wallpaperAddPhotoButton"
             }
 
             static let specificSiteSettings = "SpecificSiteSettings"
