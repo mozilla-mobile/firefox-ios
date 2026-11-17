@@ -620,7 +620,7 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
     }
 
     private func checkWallpapersImprovementsFeature() -> Bool {
-        return nimbus.features.wallpapersImprovementsFeature.value().enabled
+        return nimbus.features.wallpapersImprovementsFeature.value().customWallpapersEnabled
     }
 
     private func checkPrivacyDashboardFeature() -> Bool {

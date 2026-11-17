@@ -4,15 +4,15 @@ features:
     description: >
       Controls wallpaper improvements, such as setting a custom wallpaper from the photo library.
     variables:
-      enabled:
+      custom-wallpapers-enabled:
         description: >
-          Whether wallpaper improvements are enabled.
+          Whether users can set a custom wallpaper from the photo library.
         type: Boolean
         default: false
     defaults:
       - channel: beta
         value:
-          enabled: false
+          custom-wallpapers-enabled: false
       - channel: developer
         value:
-          enabled: false
+          custom-wallpapers-enabled: false
