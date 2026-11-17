@@ -53,7 +53,7 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     private let windowUUID: WindowUUID
     private let featureFlagsProvider: FeatureFlagProviding
 
-    var isAddPhotoEnabled: Bool {
+    var isCustomWallpaperEnabled: Bool {
         featureFlagsProvider.isEnabled(.customWallpapers)
     }
 
@@ -221,7 +221,7 @@ private extension WallpaperSettingsViewModel {
 
     func collectionsIncludingCustomWallpaper(_ collections: [WallpaperCollection]) -> [WallpaperCollection] {
         let customWallpaper = wallpaperManager.currentWallpaper
-        guard isAddPhotoEnabled,
+        guard isCustomWallpaperEnabled,
               customWallpaper.id == WallpaperEditorViewModel.wallpaperID,
               let index = collections.firstIndex(where: { $0.id == WallpaperCollection.classicFirefoxID })
         else { return collections }

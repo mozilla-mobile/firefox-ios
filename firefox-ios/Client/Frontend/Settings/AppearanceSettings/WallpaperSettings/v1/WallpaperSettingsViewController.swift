@@ -191,7 +191,7 @@ private extension WallpaperSettingsViewController {
     }
 
     func setupAddPhotoButton() {
-        guard viewModel.isAddPhotoEnabled else { return }
+        guard viewModel.isCustomWallpaperEnabled else { return }
         let button = UIBarButtonItem(image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image),
                                      style: .plain,
                                      target: self,

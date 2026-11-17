@@ -204,11 +204,11 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
     func testIsAddPhotoEnabled_flagOn_returnsTrue() {
         featureFlagsProvider.enabledFlags = [.customWallpapers]
 
-        XCTAssertTrue(createSubject().isAddPhotoEnabled)
+        XCTAssertTrue(createSubject().isCustomWallpaperEnabled)
     }
 
     func testIsAddPhotoEnabled_flagOff_returnsFalse() {
-        XCTAssertFalse(createSubject().isAddPhotoEnabled)
+        XCTAssertFalse(createSubject().isCustomWallpaperEnabled)
     }
 
     func testSetupWallpapers_flagOnAndCustomIsCurrent_insertsCustomWallpaperAtIndexOne() {
