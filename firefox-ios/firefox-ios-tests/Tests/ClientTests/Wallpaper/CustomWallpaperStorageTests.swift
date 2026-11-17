@@ -7,11 +7,11 @@ import XCTest
 @testable import Client
 
 final class CustomWallpaperStorageTests: XCTestCase {
-    private var storageUtility: MockWallpaperImageStorage!
+    private var storageUtility: MockWallpaperStorageUtility!
 
     override func setUp() {
         super.setUp()
-        storageUtility = MockWallpaperImageStorage()
+        storageUtility = MockWallpaperStorageUtility()
         removeStoredFiles()
     }
 
@@ -84,7 +84,7 @@ final class CustomWallpaperStorageTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func createSubject(storageUtility: WallpaperImageStoring? = nil) -> CustomWallpaperStorage {
+    private func createSubject(storageUtility: WallpaperStorageProtocol? = nil) -> CustomWallpaperStorage {
         return CustomWallpaperStorage(storageUtility: storageUtility ?? self.storageUtility)
     }
 
@@ -99,15 +99,5 @@ final class CustomWallpaperStorageTests: XCTestCase {
         let provider = WallpaperFilePathProvider(with: FileManager.default)
         guard let folder = provider.folderPath(forKey: CustomWallpaperStorage.id) else { return }
         try? FileManager.default.removeItem(at: folder)
-    }
-}
-
-private final class MockWallpaperImageStorage: WallpaperImageStoring, @unchecked Sendable {
-    var storeError: Error?
-    private(set) var storedImages = [String: UIImage]()
-
-    func store(_ image: UIImage, withName name: String) throws {
-        if let storeError { throw storeError }
-        storedImages[name] = image
     }
 }
