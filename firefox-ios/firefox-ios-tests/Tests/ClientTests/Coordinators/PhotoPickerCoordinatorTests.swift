@@ -44,6 +44,7 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
                                     onComplete: { _ in completionCalled += 1 })
         let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
         picker.delegate = subject
+        router.navigationController.present(picker, animated: false, completion: nil)
 
         subject.picker(picker, didFinishPicking: [])
 
@@ -65,11 +66,25 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
         let subject = createSubject()
         let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
         picker.delegate = subject
+        router.navigationController.present(picker, animated: false, completion: nil)
 
         subject.picker(picker, didFinishPicking: [])
         subject.picker(picker, didFinishPicking: [])
 
         XCTAssertEqual(router.dismissCalled, 1)
+    }
+
+    func test_didFinishPicking_pickerNoLongerPresented_finishesWithoutDismissing() {
+        var completionCalled = 0
+        let subject = createSubject(onComplete: { _ in completionCalled += 1 })
+        let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
+        picker.delegate = subject
+
+        subject.picker(picker, didFinishPicking: [])
+
+        XCTAssertEqual(router.dismissCalled, 0)
+        XCTAssertEqual(completionCalled, 1)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }
 
     func test_interactiveDismissal_callsCompletionAndNotifiesParent() {

@@ -46,6 +46,10 @@ final class PhotoPickerCoordinator: BaseCoordinator, PHPickerViewControllerDeleg
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         guard picker.delegate != nil else { return }
         picker.delegate = nil
+        guard router.navigationController.presentedViewController === picker else {
+            finish(with: results)
+            return
+        }
         router.dismiss(animated: true) { [weak self] in
             self?.finish(with: results)
         }
