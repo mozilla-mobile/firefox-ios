@@ -78,14 +78,14 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }
 
-    func test_didLoad_withImage_presentsEditorFullScreen() {
+    func test_didLoad_withImage_presentsEditorOverFullScreen() {
         let subject = createSubject()
 
         subject.didLoad(UIImage())
 
         XCTAssertEqual(router.presentCalled, 1)
         XCTAssertTrue(router.presentedViewController is WallpaperEditorViewController)
-        XCTAssertEqual(router.presentedViewController?.modalPresentationStyle, .fullScreen)
+        XCTAssertEqual(router.presentedViewController?.modalPresentationStyle, .overFullScreen)
         XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
     }
 

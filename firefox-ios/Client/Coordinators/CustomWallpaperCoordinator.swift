@@ -75,7 +75,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
                 }
             }
         )
-        editor.modalPresentationStyle = .fullScreen
+        editor.modalPresentationStyle = .overFullScreen
         router.present(editor, animated: true)
     }
 
