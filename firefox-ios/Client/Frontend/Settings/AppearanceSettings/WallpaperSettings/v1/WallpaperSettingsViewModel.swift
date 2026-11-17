@@ -54,7 +54,7 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     private let featureFlagsProvider: FeatureFlagProviding
 
     var isAddPhotoEnabled: Bool {
-        featureFlagsProvider.isEnabled(.wallpapersImprovements)
+        featureFlagsProvider.isEnabled(.customWallpapers)
     }
 
     init(

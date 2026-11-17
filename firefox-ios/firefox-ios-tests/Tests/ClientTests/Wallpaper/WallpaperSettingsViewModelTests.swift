@@ -202,7 +202,7 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
     // MARK: - Custom wallpaper
 
     func testIsAddPhotoEnabled_flagOn_returnsTrue() {
-        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
 
         XCTAssertTrue(createSubject().isAddPhotoEnabled)
     }
@@ -212,7 +212,7 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
     }
 
     func testSetupWallpapers_flagOnAndCustomIsCurrent_insertsCustomWallpaperAtIndexOne() {
-        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
         (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
         let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
 
@@ -223,7 +223,7 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
     }
 
     func testSetupWallpapers_flagOnAndCustomIsCurrent_selectsCustomWallpaper() {
-        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
         (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
 
         let subject = createSubject()
@@ -241,7 +241,7 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
     }
 
     func testSetupWallpapers_flagOnAndCustomIsNotCurrent_doesNotInsertCustomWallpaper() {
-        featureFlagsProvider.enabledFlags = [.wallpapersImprovements]
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
         let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
 
         let subject = createSubject()
