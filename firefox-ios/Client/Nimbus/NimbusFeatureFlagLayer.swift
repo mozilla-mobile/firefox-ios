@@ -81,6 +81,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .customReaderModeScheme:
             return checkCustomReaderModeSchemeFeature()
 
+        case .customWallpapers:
+            return checkCustomWallpapersFeature()
+
         case .deeplinkOptimizationRefactor:
             return checkDeeplinkOptimizationRefactorFeature()
 
@@ -270,9 +273,6 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .wallpaperEngagementSheet:
             return checkWallpaperEngagementSheetFeature()
-
-        case .wallpapersImprovements:
-            return checkWallpapersImprovementsFeature()
 
         case .waybackMachine:
             return checkWaybackMachineFeature()
@@ -619,7 +619,7 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         return nimbus.features.wallpaperEngagementSheetFeature.value().enabled
     }
 
-    private func checkWallpapersImprovementsFeature() -> Bool {
+    private func checkCustomWallpapersFeature() -> Bool {
         return nimbus.features.wallpapersImprovementsFeature.value().customWallpapersEnabled
     }
 
