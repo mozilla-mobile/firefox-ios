@@ -63,6 +63,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
                                                  portraitPixelSize: portraitPixelSize())
         let editor = WallpaperEditorViewController(
             viewModel: viewModel,
+            windowUUID: windowUUID,
             onCancel: { [weak self] in
                 self?.router.dismiss(animated: true) { self?.finish() }
             },
