@@ -11,8 +11,20 @@ protocol CustomWallpaperStoring: Sendable {
     func save(portrait: UIImage, landscape: UIImage) throws
 }
 
+protocol WallpaperImageStoring: Sendable {
+    func store(_ image: UIImage, withName name: String) throws
+}
+
+extension WallpaperStorageUtility: WallpaperImageStoring {}
+
 struct CustomWallpaperStorage: CustomWallpaperStoring {
     static let id = "custom"
+
+    private let storageUtility: WallpaperImageStoring
+
+    init(storageUtility: WallpaperImageStoring = WallpaperStorageUtility()) {
+        self.storageUtility = storageUtility
+    }
 
     var wallpaper: Wallpaper {
         Wallpaper(id: Self.id, textColor: nil, cardColor: nil, logoTextColor: nil)
@@ -23,7 +35,6 @@ struct CustomWallpaperStorage: CustomWallpaperStoring {
     }
 
     func save(portrait: UIImage, landscape: UIImage) throws {
-        let storageUtility = WallpaperStorageUtility()
         let wallpaper = wallpaper
         for type in WallpaperImageType.allCases {
             let image = switch type {

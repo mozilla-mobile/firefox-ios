@@ -7,13 +7,17 @@ import XCTest
 @testable import Client
 
 final class CustomWallpaperStorageTests: XCTestCase {
+    private var storageUtility: MockWallpaperImageStorage!
+
     override func setUp() {
         super.setUp()
+        storageUtility = MockWallpaperImageStorage()
         removeStoredFiles()
     }
 
     override func tearDown() {
         removeStoredFiles()
+        storageUtility = nil
         super.tearDown()
     }
 
@@ -48,17 +52,40 @@ final class CustomWallpaperStorageTests: XCTestCase {
     }
 
     func test_storedWallpaper_afterSave_returnsCustomWallpaper() throws {
-        let subject = createSubject()
+        let subject = createSubject(storageUtility: WallpaperStorageUtility())
 
         try subject.save(portrait: makeImage(), landscape: makeImage())
 
         XCTAssertEqual(subject.storedWallpaper?.id, "custom")
     }
 
+    // MARK: - save
+
+    func test_save_storesPortraitAndLandscapeForEveryImageType() throws {
+        let subject = createSubject()
+        let portrait = makeImage()
+        let landscape = makeImage()
+
+        try subject.save(portrait: portrait, landscape: landscape)
+
+        XCTAssertEqual(storageUtility.storedImages.count, 4)
+        XCTAssertTrue(storageUtility.storedImages["custom_iPhone_portrait"] === portrait)
+        XCTAssertTrue(storageUtility.storedImages["custom_iPad_portrait"] === portrait)
+        XCTAssertTrue(storageUtility.storedImages["custom_iPhone_landscape"] === landscape)
+        XCTAssertTrue(storageUtility.storedImages["custom_iPad_landscape"] === landscape)
+    }
+
+    func test_save_storageFails_throws() {
+        storageUtility.storeError = WallpaperStorageError.failedSavingFile
+        let subject = createSubject()
+
+        XCTAssertThrowsError(try subject.save(portrait: makeImage(), landscape: makeImage()))
+    }
+
     // MARK: - Helpers
 
-    private func createSubject() -> CustomWallpaperStorage {
-        return CustomWallpaperStorage()
+    private func createSubject(storageUtility: WallpaperImageStoring? = nil) -> CustomWallpaperStorage {
+        return CustomWallpaperStorage(storageUtility: storageUtility ?? self.storageUtility)
     }
 
     private func makeImage() -> UIImage {
@@ -72,5 +99,15 @@ final class CustomWallpaperStorageTests: XCTestCase {
         let provider = WallpaperFilePathProvider(with: FileManager.default)
         guard let folder = provider.folderPath(forKey: CustomWallpaperStorage.id) else { return }
         try? FileManager.default.removeItem(at: folder)
+    }
+}
+
+private final class MockWallpaperImageStorage: WallpaperImageStoring, @unchecked Sendable {
+    var storeError: Error?
+    private(set) var storedImages = [String: UIImage]()
+
+    func store(_ image: UIImage, withName name: String) throws {
+        if let storeError { throw storeError }
+        storedImages[name] = image
     }
 }
