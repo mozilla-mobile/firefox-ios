@@ -43,6 +43,7 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
         let subject = createSubject(photoPickerTelemetry: photoPickerTelemetry,
                                     onComplete: { _ in completionCalled += 1 })
         let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
+        picker.delegate = subject
 
         subject.picker(picker, didFinishPicking: [])
 
@@ -58,6 +59,17 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
         XCTAssertEqual(photoPickerTelemetry.closedCalled, 1)
         XCTAssertEqual(photoPickerTelemetry.savedClosedReason, .googleLens)
         XCTAssertEqual(photoPickerTelemetry.savedClosedPhotoSelected, false)
+    }
+
+    func test_didFinishPicking_calledTwice_dismissesOnce() {
+        let subject = createSubject()
+        let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
+        picker.delegate = subject
+
+        subject.picker(picker, didFinishPicking: [])
+        subject.picker(picker, didFinishPicking: [])
+
+        XCTAssertEqual(router.dismissCalled, 1)
     }
 
     func test_interactiveDismissal_callsCompletionAndNotifiesParent() {
