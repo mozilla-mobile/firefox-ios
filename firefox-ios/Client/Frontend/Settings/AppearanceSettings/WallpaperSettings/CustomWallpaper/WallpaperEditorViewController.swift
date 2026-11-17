@@ -6,20 +6,26 @@ import Common
 import Shared
 import UIKit
 
-final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegate {
+final class WallpaperEditorViewController: UIViewController,
+                                           Themeable,
+                                           UIScrollViewDelegate {
     private enum UX {
         static let buttonSize: CGFloat = 44
         static let buttonsSpacing: CGFloat = 32
         static let buttonsBottomInset: CGFloat = 16
     }
 
+    var notificationCenter: NotificationProtocol
+    var themeManager: ThemeManager
+    var themeListenerCancellable: Any?
+    let windowUUID: WindowUUID
+    var currentWindowUUID: UUID? { windowUUID }
     override var prefersStatusBarHidden: Bool { true }
 
     private let viewModel: WallpaperEditorViewModel
     private let onCancel: () -> Void
     private let onConfirm: (Result<Void, Error>) -> Void
     private var laidOutSize: CGSize = .zero
-    private var isLoading = false
 
     // MARK: - UI Elements
     private lazy var scrollView: UIScrollView = .build {
@@ -51,9 +57,15 @@ final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegat
 
     // MARK: - Initializers
     init(viewModel: WallpaperEditorViewModel,
+         windowUUID: WindowUUID,
+         notificationCenter: NotificationProtocol = NotificationCenter.default,
+         themeManager: ThemeManager = AppContainer.shared.resolve(),
          onCancel: @escaping () -> Void,
          onConfirm: @escaping (Result<Void, Error>) -> Void) {
         self.viewModel = viewModel
+        self.windowUUID = windowUUID
+        self.notificationCenter = notificationCenter
+        self.themeManager = themeManager
         self.onCancel = onCancel
         self.onConfirm = onConfirm
         super.init(nibName: nil, bundle: nil)
@@ -66,9 +78,9 @@ final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegat
     // MARK: - View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .black
         setupViews()
-        applyButtonsTheme()
+        listenForThemeChanges(withNotificationCenter: notificationCenter)
+        applyTheme()
     }
 
     override func viewDidLayoutSubviews() {
@@ -84,6 +96,18 @@ final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegat
         super.viewWillTransition(to: size, with: coordinator)
     }
 
+    // MARK: - Themeable
+    func applyTheme() {
+        let colors = themeManager.getCurrentTheme(for: windowUUID).colors
+        view.backgroundColor = colors.layer1
+        for button in [cancelButton, confirmButton] {
+            button.configuration?.baseForegroundColor = colors.iconPrimary
+            if #unavailable(iOS 26.0) {
+                button.configuration?.baseBackgroundColor = colors.layer2
+            }
+        }
+    }
+
     // MARK: - UIScrollViewDelegate
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         imageView
@@ -96,18 +120,10 @@ final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegat
         let imageSize = viewModel.image.size
         scrollView.contentSize = imageSize
         imageView.frame = CGRect(origin: .zero, size: imageSize)
+        scrollView.pinToSuperview()
+        overlayView.pinToSuperview()
 
         NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-
-            overlayView.topAnchor.constraint(equalTo: view.topAnchor),
-            overlayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            overlayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            overlayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-
             cancelButton.widthAnchor.constraint(equalToConstant: UX.buttonSize),
             cancelButton.heightAnchor.constraint(equalToConstant: UX.buttonSize),
             cancelButton.trailingAnchor.constraint(equalTo: view.centerXAnchor, constant: -UX.buttonsSpacing / 2),
@@ -140,18 +156,6 @@ final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegat
         return button
     }
 
-    private func applyButtonsTheme() {
-        let style = viewModel.buttonsUserInterfaceStyle
-        let theme: Theme = style == .light ? LightTheme() : DarkTheme()
-        for button in [cancelButton, confirmButton] {
-            button.overrideUserInterfaceStyle = style
-            button.configuration?.baseForegroundColor = theme.colors.iconPrimary
-            if #unavailable(iOS 26.0) {
-                button.configuration?.baseBackgroundColor = theme.colors.layer2
-            }
-        }
-    }
-
     private func isLandscape(_ size: CGSize) -> Bool {
         size.width > size.height
     }
@@ -181,16 +185,11 @@ final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegat
     }
 
     private func cancel() {
-        guard isLoading else {
-            onCancel()
-            return
-        }
         viewModel.cancelConfirm()
-        setLoading(false)
+        onCancel()
     }
 
     private func setLoading(_ isLoading: Bool) {
-        self.isLoading = isLoading
         confirmButton.configuration?.showsActivityIndicator = isLoading
         confirmButton.isUserInteractionEnabled = !isLoading
         scrollView.isUserInteractionEnabled = !isLoading

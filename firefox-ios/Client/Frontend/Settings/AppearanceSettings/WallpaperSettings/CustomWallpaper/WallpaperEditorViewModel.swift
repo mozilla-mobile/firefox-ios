@@ -3,22 +3,15 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
-import CoreImage.CIFilterBuiltins
 import Foundation
 import Shared
 import UIKit
 
 @MainActor
 final class WallpaperEditorViewModel {
-    private enum Constants {
-        static let overlayAlpha: CGFloat = 0.3
-        static let lightButtonsLuminanceThreshold: CGFloat = 0.5
-    }
-
     let image: UIImage
-    let overlayColor = UIColor.black.withAlphaComponent(Constants.overlayAlpha)
+    let overlayColor = UIColor.black.withAlphaComponent(0.3)
     let maximumZoomMultiplier: CGFloat = 4
-    let buttonsUserInterfaceStyle: UIUserInterfaceStyle
 
     private let storage: CustomWallpaperStoring
     private let wallpaperManager: WallpaperManagerInterface
@@ -41,8 +34,6 @@ final class WallpaperEditorViewModel {
         self.windowUUID = windowUUID
         self.portraitPixelSize = portraitPixelSize
         self.cropCalculator = cropCalculator
-        let dimmedLuminance = Self.averageLuminance(of: image) * (1 - Constants.overlayAlpha)
-        buttonsUserInterfaceStyle = dimmedLuminance > Constants.lightButtonsLuminanceThreshold ? .light : .dark
     }
 
     func minimumZoomScale(viewportSize: CGSize) -> CGFloat {
@@ -140,21 +131,5 @@ final class WallpaperEditorViewModel {
             self?.saveTask = nil
             completion(result)
         }
-    }
-
-    private static func averageLuminance(of image: UIImage) -> CGFloat {
-        guard let ciImage = CIImage(image: image) else { return 0 }
-        let filter = CIFilter.areaAverage()
-        filter.inputImage = ciImage
-        filter.extent = ciImage.extent
-        guard let output = filter.outputImage else { return 0 }
-        var pixel = [UInt8](repeating: 0, count: 4)
-        CIContext(options: [.workingColorSpace: NSNull()]).render(output,
-                                                                  toBitmap: &pixel,
-                                                                  rowBytes: 4,
-                                                                  bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
-                                                                  format: .RGBA8,
-                                                                  colorSpace: nil)
-        return (0.2126 * CGFloat(pixel[0]) + 0.7152 * CGFloat(pixel[1]) + 0.0722 * CGFloat(pixel[2])) / 255
     }
 }

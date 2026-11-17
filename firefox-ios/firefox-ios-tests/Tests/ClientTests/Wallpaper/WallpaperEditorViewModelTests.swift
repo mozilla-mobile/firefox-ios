@@ -15,7 +15,10 @@ final class WallpaperEditorViewModelTests: XCTestCase {
     private var wallpaperManager: WallpaperManagerMock!
     private let calculator = WallpaperCropCalculator()
     private let portraitPixelSize = CGSize(width: 200, height: 400)
-    private lazy var image = makeImage(color: .red)
+    private let image = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { context in
+        UIColor.red.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+    }
 
     override func setUp() async throws {
         try await super.setUp()
@@ -87,20 +90,6 @@ final class WallpaperEditorViewModelTests: XCTestCase {
         XCTAssertEqual(wallpaperManager.setCurrentWallpaperCallCount, 0)
     }
 
-    // MARK: - buttonsUserInterfaceStyle
-
-    func test_buttonsUserInterfaceStyle_brightImage_isLight() {
-        let subject = createSubject(image: makeImage(color: .white))
-
-        XCTAssertEqual(subject.buttonsUserInterfaceStyle, .light)
-    }
-
-    func test_buttonsUserInterfaceStyle_darkImage_isDark() {
-        let subject = createSubject(image: makeImage(color: .black))
-
-        XCTAssertEqual(subject.buttonsUserInterfaceStyle, .dark)
-    }
-
     // MARK: - scrollState
 
     func test_scrollState_orientationNotAdjusted_usesCropDerivedFromAdjustedOne() {
@@ -135,20 +124,13 @@ final class WallpaperEditorViewModelTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func createSubject(image: UIImage? = nil) -> WallpaperEditorViewModel {
-        return WallpaperEditorViewModel(image: image ?? self.image,
+    private func createSubject() -> WallpaperEditorViewModel {
+        return WallpaperEditorViewModel(image: image,
                                         storage: storage,
                                         wallpaperManager: wallpaperManager,
                                         windowUUID: .XCTestDefaultUUID,
                                         portraitPixelSize: portraitPixelSize,
                                         cropCalculator: calculator)
-    }
-
-    private func makeImage(color: UIColor) -> UIImage {
-        UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { context in
-            color.setFill()
-            context.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
-        }
     }
 
     private func confirm(_ subject: WallpaperEditorViewModel,
