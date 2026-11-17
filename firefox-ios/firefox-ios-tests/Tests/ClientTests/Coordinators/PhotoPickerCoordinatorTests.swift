@@ -43,16 +43,8 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
         let subject = createSubject(photoPickerTelemetry: photoPickerTelemetry,
                                     onComplete: { _ in completionCalled += 1 })
         let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
-        picker.delegate = subject
-        router.navigationController.present(picker, animated: false, completion: nil)
 
         subject.picker(picker, didFinishPicking: [])
-
-        XCTAssertEqual(completionCalled, 0)
-        XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
-        XCTAssertEqual(router.dismissCalled, 1)
-
-        router.savedCompletion?()
 
         XCTAssertEqual(completionCalled, 1)
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
@@ -60,31 +52,6 @@ final class PhotoPickerCoordinatorTests: XCTestCase {
         XCTAssertEqual(photoPickerTelemetry.closedCalled, 1)
         XCTAssertEqual(photoPickerTelemetry.savedClosedReason, .googleLens)
         XCTAssertEqual(photoPickerTelemetry.savedClosedPhotoSelected, false)
-    }
-
-    func test_didFinishPicking_calledTwice_dismissesOnce() {
-        let subject = createSubject()
-        let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
-        picker.delegate = subject
-        router.navigationController.present(picker, animated: false, completion: nil)
-
-        subject.picker(picker, didFinishPicking: [])
-        subject.picker(picker, didFinishPicking: [])
-
-        XCTAssertEqual(router.dismissCalled, 1)
-    }
-
-    func test_didFinishPicking_pickerNoLongerPresented_finishesWithoutDismissing() {
-        var completionCalled = 0
-        let subject = createSubject(onComplete: { _ in completionCalled += 1 })
-        let picker = PHPickerViewController(configuration: PHPickerConfiguration(photoLibrary: .shared()))
-        picker.delegate = subject
-
-        subject.picker(picker, didFinishPicking: [])
-
-        XCTAssertEqual(router.dismissCalled, 0)
-        XCTAssertEqual(completionCalled, 1)
-        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }
 
     func test_interactiveDismissal_callsCompletionAndNotifiesParent() {
