@@ -6,32 +6,22 @@ import Common
 import Shared
 import UIKit
 
-final class WallpaperEditorViewController: UIViewController,
-                                           Themeable,
-                                           UIScrollViewDelegate {
+final class WallpaperEditorViewController: UIViewController, UIScrollViewDelegate {
     private enum UX {
         static let buttonSize: CGFloat = 44
         static let buttonsSpacing: CGFloat = 32
-        static let buttonsInset: CGFloat = 16
+        static let buttonsBottomInset: CGFloat = 16
     }
+
+    override var prefersStatusBarHidden: Bool { true }
 
     private let viewModel: WallpaperEditorViewModel
     private let onCancel: () -> Void
     private let onConfirm: (Result<Void, Error>) -> Void
-    var notificationCenter: NotificationProtocol
-    var themeManager: ThemeManager
-    var themeListenerCancellable: Any?
-    let windowUUID: WindowUUID
-    var currentWindowUUID: UUID? { windowUUID }
-
-    var shouldUsePrivateOverride: Bool { return true }
-    var shouldBeInPrivateTheme: Bool { return false }
-    override var prefersStatusBarHidden: Bool { true }
-
     private var laidOutSize: CGSize = .zero
-    private var portraitConstraints = [NSLayoutConstraint]()
-    private var landscapeConstraints = [NSLayoutConstraint]()
+    private var isLoading = false
 
+    // MARK: - UI Elements
     private lazy var scrollView: UIScrollView = .build {
         $0.delegate = self
         $0.contentInsetAdjustmentBehavior = .never
@@ -42,11 +32,15 @@ final class WallpaperEditorViewController: UIViewController,
     private lazy var imageView: UIImageView = .build {
         $0.image = self.viewModel.image
     }
+    private lazy var overlayView: UIView = .build {
+        $0.backgroundColor = self.viewModel.overlayColor
+        $0.isUserInteractionEnabled = false
+    }
     private lazy var cancelButton: UIButton = makeButton(
         imageName: StandardImageIdentifiers.Large.cross,
         a11yLabel: .CloseButtonTitle
     ) { [weak self] in
-        self?.onCancel()
+        self?.cancel()
     }
     private lazy var confirmButton: UIButton = makeButton(
         imageName: StandardImageIdentifiers.Large.checkmark,
@@ -54,22 +48,12 @@ final class WallpaperEditorViewController: UIViewController,
     ) { [weak self] in
         self?.confirm()
     }
-    private let activityIndicator: UIActivityIndicatorView = .build {
-        $0.style = .large
-        $0.color = .white
-        $0.hidesWhenStopped = true
-    }
 
+    // MARK: - Initializers
     init(viewModel: WallpaperEditorViewModel,
-         windowUUID: WindowUUID,
-         notificationCenter: NotificationProtocol = NotificationCenter.default,
-         themeManager: ThemeManager = AppContainer.shared.resolve(),
          onCancel: @escaping () -> Void,
          onConfirm: @escaping (Result<Void, Error>) -> Void) {
         self.viewModel = viewModel
-        self.windowUUID = windowUUID
-        self.notificationCenter = notificationCenter
-        self.themeManager = themeManager
         self.onCancel = onCancel
         self.onConfirm = onConfirm
         super.init(nibName: nil, bundle: nil)
@@ -79,12 +63,12 @@ final class WallpaperEditorViewController: UIViewController,
         fatalError("init(coder:) has not been implemented")
     }
 
+    // MARK: - View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
         setupViews()
-        listenForThemeChanges(withNotificationCenter: notificationCenter)
-        applyTheme()
+        applyButtonsTheme()
     }
 
     override func viewDidLayoutSubviews() {
@@ -93,7 +77,6 @@ final class WallpaperEditorViewController: UIViewController,
         guard size != laidOutSize, size.width > 0, size.height > 0 else { return }
         laidOutSize = size
         applyScrollState(viewportSize: size)
-        updateButtonsLayout(isLandscape: isLandscape(size))
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
@@ -101,66 +84,72 @@ final class WallpaperEditorViewController: UIViewController,
         super.viewWillTransition(to: size, with: coordinator)
     }
 
-    func applyTheme() {
-        let colors = themeManager.getCurrentTheme(for: windowUUID).colors
-        for button in [cancelButton, confirmButton] {
-            button.tintColor = colors.iconPrimary
-            button.backgroundColor = colors.layer2
-        }
-    }
-
+    // MARK: - UIScrollViewDelegate
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
         imageView
     }
 
+    // MARK: - Private
     private func setupViews() {
-        view.addSubviews(scrollView, cancelButton, confirmButton, activityIndicator)
+        view.addSubviews(scrollView, overlayView, cancelButton, confirmButton)
         scrollView.addSubview(imageView)
         let imageSize = viewModel.image.size
         scrollView.contentSize = imageSize
         imageView.frame = CGRect(origin: .zero, size: imageSize)
 
-        let guide = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
+            overlayView.topAnchor.constraint(equalTo: view.topAnchor),
+            overlayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            overlayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            overlayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
             cancelButton.widthAnchor.constraint(equalToConstant: UX.buttonSize),
             cancelButton.heightAnchor.constraint(equalToConstant: UX.buttonSize),
+            cancelButton.trailingAnchor.constraint(equalTo: view.centerXAnchor, constant: -UX.buttonsSpacing / 2),
+            cancelButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor,
+                                                 constant: -UX.buttonsBottomInset),
+
             confirmButton.widthAnchor.constraint(equalToConstant: UX.buttonSize),
             confirmButton.heightAnchor.constraint(equalToConstant: UX.buttonSize),
-            cancelButton.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -UX.buttonsInset),
-            confirmButton.bottomAnchor.constraint(equalTo: guide.bottomAnchor, constant: -UX.buttonsInset),
-
-            activityIndicator.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            activityIndicator.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+            confirmButton.leadingAnchor.constraint(equalTo: view.centerXAnchor, constant: UX.buttonsSpacing / 2),
+            confirmButton.bottomAnchor.constraint(equalTo: cancelButton.bottomAnchor)
         ])
-
-        portraitConstraints = [
-            cancelButton.trailingAnchor.constraint(equalTo: view.centerXAnchor, constant: -UX.buttonsSpacing / 2),
-            confirmButton.leadingAnchor.constraint(equalTo: view.centerXAnchor, constant: UX.buttonsSpacing / 2)
-        ]
-        landscapeConstraints = [
-            cancelButton.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: UX.buttonsInset),
-            confirmButton.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -UX.buttonsInset)
-        ]
-        NSLayoutConstraint.activate(portraitConstraints)
     }
 
     private func makeButton(imageName: String,
                             a11yLabel: String,
                             action: @escaping () -> Void) -> UIButton {
-        let button: UIButton = .build {
-            $0.setImage(UIImage(named: imageName)?.withRenderingMode(.alwaysTemplate), for: .normal)
-            $0.layer.cornerRadius = UX.buttonSize / 2
-            $0.accessibilityLabel = a11yLabel
-            $0.showsLargeContentViewer = true
-            $0.largeContentTitle = a11yLabel
-            $0.addAction(UIAction { _ in action() }, for: .touchUpInside)
+        var configuration: UIButton.Configuration
+        if #available(iOS 26.0, *) {
+            configuration = .glass()
+        } else {
+            configuration = .filled()
+            configuration.cornerStyle = .capsule
         }
+        configuration.image = UIImage.templateImageNamed(imageName)
+        let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.accessibilityLabel = a11yLabel
+        button.showsLargeContentViewer = true
+        button.largeContentTitle = a11yLabel
         return button
+    }
+
+    private func applyButtonsTheme() {
+        let style = viewModel.buttonsUserInterfaceStyle
+        let theme: Theme = style == .light ? LightTheme() : DarkTheme()
+        for button in [cancelButton, confirmButton] {
+            button.overrideUserInterfaceStyle = style
+            button.configuration?.baseForegroundColor = theme.colors.iconPrimary
+            if #unavailable(iOS 26.0) {
+                button.configuration?.baseBackgroundColor = theme.colors.layer2
+            }
+        }
     }
 
     private func isLandscape(_ size: CGSize) -> Bool {
@@ -182,11 +171,6 @@ final class WallpaperEditorViewController: UIViewController,
         scrollView.contentOffset = state.contentOffset
     }
 
-    private func updateButtonsLayout(isLandscape: Bool) {
-        NSLayoutConstraint.deactivate(isLandscape ? portraitConstraints : landscapeConstraints)
-        NSLayoutConstraint.activate(isLandscape ? landscapeConstraints : portraitConstraints)
-    }
-
     private func confirm() {
         setLoading(true)
         viewModel.confirm(currentCrop: currentCrop(),
@@ -196,14 +180,19 @@ final class WallpaperEditorViewController: UIViewController,
         }
     }
 
-    private func setLoading(_ isLoading: Bool) {
-        if isLoading {
-            activityIndicator.startAnimating()
-        } else {
-            activityIndicator.stopAnimating()
+    private func cancel() {
+        guard isLoading else {
+            onCancel()
+            return
         }
-        cancelButton.isEnabled = !isLoading
-        confirmButton.isEnabled = !isLoading
+        viewModel.cancelConfirm()
+        setLoading(false)
+    }
+
+    private func setLoading(_ isLoading: Bool) {
+        self.isLoading = isLoading
+        confirmButton.configuration?.showsActivityIndicator = isLoading
+        confirmButton.isUserInteractionEnabled = !isLoading
         scrollView.isUserInteractionEnabled = !isLoading
     }
 }
