@@ -56,7 +56,7 @@ struct WallpaperCropCalculator: Sendable {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
-    func render(image: UIImage, crop: CGRect, pixelSize: CGSize) -> UIImage {
+    func render(image: UIImage, crop: CGRect, pixelSize: CGSize, overlayColor: UIColor) -> UIImage {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = true
@@ -66,8 +66,10 @@ struct WallpaperCropCalculator: Sendable {
                               y: -crop.minY * image.size.height * scaleY,
                               width: image.size.width * scaleX,
                               height: image.size.height * scaleY)
-        return UIGraphicsImageRenderer(size: pixelSize, format: format).image { _ in
+        return UIGraphicsImageRenderer(size: pixelSize, format: format).image { context in
             image.draw(in: drawRect)
+            overlayColor.setFill()
+            context.fill(CGRect(origin: .zero, size: pixelSize), blendMode: .normal)
         }
     }
 }

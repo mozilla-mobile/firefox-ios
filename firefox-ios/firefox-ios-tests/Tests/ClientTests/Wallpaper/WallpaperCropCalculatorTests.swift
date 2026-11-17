@@ -147,7 +147,10 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         let image = makeImage(size: CGSize(width: 200, height: 100))
         let pixelSize = CGSize(width: 90, height: 160)
 
-        let result = subject.render(image: image, crop: CGRect(x: 0.25, y: 0, width: 0.3, height: 1), pixelSize: pixelSize)
+        let result = subject.render(image: image,
+                                    crop: CGRect(x: 0.25, y: 0, width: 0.3, height: 1),
+                                    pixelSize: pixelSize,
+                                    overlayColor: .clear)
 
         XCTAssertEqual(result.size, pixelSize)
         XCTAssertEqual(result.scale, 1)
@@ -159,9 +162,24 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         let image = UIImage(cgImage: cgImage, scale: 1, orientation: .right)
         let pixelSize = CGSize(width: 160, height: 90)
 
-        let result = subject.render(image: image, crop: CGRect(x: 0, y: 0, width: 1, height: 1), pixelSize: pixelSize)
+        let result = subject.render(image: image,
+                                    crop: CGRect(x: 0, y: 0, width: 1, height: 1),
+                                    pixelSize: pixelSize,
+                                    overlayColor: .clear)
 
         XCTAssertEqual(result.size, pixelSize)
+    }
+
+    func test_render_withOverlayColor_blendsOverlayOverImage() {
+        let subject = createSubject()
+        let image = makeImage(size: CGSize(width: 10, height: 10), color: .white)
+
+        let result = subject.render(image: image,
+                                    crop: CGRect(x: 0, y: 0, width: 1, height: 1),
+                                    pixelSize: CGSize(width: 10, height: 10),
+                                    overlayColor: UIColor.black.withAlphaComponent(0.3))
+
+        XCTAssertEqual(redComponent(of: result), 178, accuracy: 2)
     }
 
     // MARK: - Helpers
@@ -170,12 +188,25 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         return WallpaperCropCalculator()
     }
 
-    private func makeImage(size: CGSize) -> UIImage {
+    private func makeImage(size: CGSize, color: UIColor = .red) -> UIImage {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
-            UIColor.red.setFill()
+            color.setFill()
             context.fill(CGRect(origin: .zero, size: size))
         }
+    }
+
+    private func redComponent(of image: UIImage) -> Int {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel,
+                                width: 1,
+                                height: 1,
+                                bitsPerComponent: 8,
+                                bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.draw(image.cgImage!, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Int(pixel[0])
     }
 }
