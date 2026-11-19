@@ -4,36 +4,38 @@
 
 import Common
 import Foundation
-import Shared
 import UIKit
 
 @MainActor
 final class WallpaperEditorViewModel {
+    nonisolated static let wallpaperID = "custom"
+
     let image: UIImage
     let overlayColor = UIColor.black.withAlphaComponent(0.3)
     let maximumZoomMultiplier: CGFloat = 4
 
-    private let storage: CustomWallpaperStoring
+    private let luminanceThreshold: CGFloat = 0.5
+    private let storageUtility: WallpaperStorageProtocol
     private let wallpaperManager: WallpaperManagerInterface
-    private let windowUUID: WindowUUID
     private let portraitPixelSize: CGSize
     private let cropCalculator: WallpaperCropCalculator
+    private let luminanceCalculator: ImageLuminanceCalculator
     private var portraitCrop: CGRect?
     private var landscapeCrop: CGRect?
-    private var saveTask: Task<Void, Error>?
+    private var saveTask: Task<CGFloat, Error>?
 
     init(image: UIImage,
-         storage: CustomWallpaperStoring = CustomWallpaperStorage(),
+         storageUtility: WallpaperStorageProtocol = WallpaperStorageUtility(),
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
-         windowUUID: WindowUUID,
          portraitPixelSize: CGSize,
-         cropCalculator: WallpaperCropCalculator = WallpaperCropCalculator()) {
+         cropCalculator: WallpaperCropCalculator = WallpaperCropCalculator(),
+         luminanceCalculator: ImageLuminanceCalculator = ImageLuminanceCalculator()) {
         self.image = image
-        self.storage = storage
+        self.storageUtility = storageUtility
         self.wallpaperManager = wallpaperManager
-        self.windowUUID = windowUUID
         self.portraitPixelSize = portraitPixelSize
         self.cropCalculator = cropCalculator
+        self.luminanceCalculator = luminanceCalculator
     }
 
     func minimumZoomScale(viewportSize: CGSize) -> CGFloat {
@@ -67,9 +69,10 @@ final class WallpaperEditorViewModel {
         save(currentCrop: currentCrop, isLandscape: isLandscape)
         let portraitCrop = resolvedCrop(isLandscape: false)
         let landscapeCrop = resolvedCrop(isLandscape: true)
+        let portraitPixelSize = self.portraitPixelSize
         let landscapePixelSize = CGSize(width: portraitPixelSize.height, height: portraitPixelSize.width)
 
-        let saveTask = Task.detached { [image, cropCalculator, storage, portraitPixelSize, overlayColor] in
+        let saveTask = Task.detached { [image, cropCalculator, luminanceCalculator, storageUtility, overlayColor] in
             let portrait = cropCalculator.render(image: image,
                                                  crop: portraitCrop,
                                                  pixelSize: portraitPixelSize,
@@ -80,7 +83,8 @@ final class WallpaperEditorViewModel {
                                                   pixelSize: landscapePixelSize,
                                                   overlayColor: overlayColor)
             try Task.checkCancellation()
-            try storage.save(portrait: portrait, landscape: landscape)
+            try Self.store(portrait: portrait, landscape: landscape, using: storageUtility)
+            return luminanceCalculator.averageLuminance(of: portrait)
         }
         self.saveTask = saveTask
 
@@ -88,10 +92,10 @@ final class WallpaperEditorViewModel {
             let result = await saveTask.result
             guard !saveTask.isCancelled else { return }
             switch result {
-            case .success:
-                self?.setCustomWallpaper(completion: completion)
-            case .failure:
-                completion(result)
+            case .success(let luminance):
+                self?.setCustomWallpaper(luminance: luminance, completion: completion)
+            case .failure(let error):
+                completion(.failure(error))
             }
         }
     }
@@ -109,9 +113,30 @@ final class WallpaperEditorViewModel {
         return cropCalculator.derivedCrop(from: other, imageSize: image.size, targetAspectRatio: aspectRatio)
     }
 
-    private func setCustomWallpaper(completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
-        let wallpaper = storage.wallpaper
-        wallpaperManager.setCurrentWallpaper(to: wallpaper) { [weak self, windowUUID] result in
+    nonisolated private static func store(portrait: UIImage,
+                                          landscape: UIImage,
+                                          using storageUtility: WallpaperStorageProtocol) throws {
+        let wallpaper = Wallpaper(id: wallpaperID, textColor: nil, cardColor: nil, logoTextColor: nil)
+        for type in WallpaperImageType.allCases {
+            let image = switch type {
+            case .iPhonePortrait, .iPadPortrait: portrait
+            case .iPhoneLandscape, .iPadLandscape: landscape
+            }
+            try storageUtility.store(image, withName: wallpaper.fileName(for: type))
+        }
+    }
+
+    private func makeWallpaper(luminance: CGFloat) -> Wallpaper {
+        let isLight = luminance > luminanceThreshold
+        let textColor = UIColor(rgb: isLight ? 0xFFFFFF : 0x000000)
+        let cardColor = UIColor(rgb: isLight ? 0x000000 : 0xFFFFFF)
+        return Wallpaper(id: Self.wallpaperID, textColor: textColor, cardColor: cardColor, logoTextColor: textColor)
+    }
+
+    private func setCustomWallpaper(luminance: CGFloat,
+                                    completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
+        let wallpaper = makeWallpaper(luminance: luminance)
+        wallpaperManager.setCurrentWallpaper(to: wallpaper) { [weak self] result in
             if case .success = result {
                 TelemetryWrapper.recordEvent(
                     category: .action,
@@ -123,11 +148,7 @@ final class WallpaperEditorViewModel {
                         TelemetryWrapper.EventExtraKey.wallpaperType.rawValue: "custom"
                     ]
                 )
-                store.dispatch(WallpaperAction(wallpaperConfiguration: WallpaperConfiguration(wallpaper: wallpaper),
-                                               windowUUID: windowUUID,
-                                               actionType: WallpaperActionType.wallpaperSelected))
             }
-            guard self?.saveTask != nil else { return }
             self?.saveTask = nil
             completion(result)
         }

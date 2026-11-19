@@ -11,23 +11,20 @@ import XCTest
 final class WallpaperEditorViewModelTests: XCTestCase {
     private struct TestError: Error {}
 
-    private var storage: MockCustomWallpaperStorage!
+    private var storageUtility: MockWallpaperStorageUtility!
     private var wallpaperManager: WallpaperManagerMock!
     private let calculator = WallpaperCropCalculator()
     private let portraitPixelSize = CGSize(width: 200, height: 400)
-    private let image = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { context in
-        UIColor.red.setFill()
-        context.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
-    }
+    private lazy var image = makeImage(color: .red)
 
     override func setUp() async throws {
         try await super.setUp()
-        storage = MockCustomWallpaperStorage()
+        storageUtility = MockWallpaperStorageUtility()
         wallpaperManager = WallpaperManagerMock()
     }
 
     override func tearDown() async throws {
-        storage = nil
+        storageUtility = nil
         wallpaperManager = nil
         try await super.tearDown()
     }
@@ -40,9 +37,11 @@ final class WallpaperEditorViewModelTests: XCTestCase {
         let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 0.5, height: 1), isLandscape: false)
 
         XCTAssertNoThrow(try result.get())
-        XCTAssertEqual(storage.saveCallCount, 1)
-        XCTAssertEqual(storage.savedPortrait?.size, portraitPixelSize)
-        XCTAssertEqual(storage.savedLandscape?.size, CGSize(width: 400, height: 200))
+        XCTAssertEqual(storageUtility.storedImages.count, 4)
+        XCTAssertEqual(storageUtility.storedImages["custom_iPhone_portrait"]?.size, portraitPixelSize)
+        XCTAssertEqual(storageUtility.storedImages["custom_iPad_portrait"]?.size, portraitPixelSize)
+        XCTAssertEqual(storageUtility.storedImages["custom_iPhone_landscape"]?.size, CGSize(width: 400, height: 200))
+        XCTAssertEqual(storageUtility.storedImages["custom_iPad_landscape"]?.size, CGSize(width: 400, height: 200))
     }
 
     func test_confirm_success_setsCustomWallpaper() async {
@@ -52,11 +51,33 @@ final class WallpaperEditorViewModelTests: XCTestCase {
 
         XCTAssertNoThrow(try result.get())
         XCTAssertEqual(wallpaperManager.setCurrentWallpaperCallCount, 1)
-        XCTAssertEqual(wallpaperManager.currentWallpaper.id, CustomWallpaperStorage.id)
+        XCTAssertEqual(wallpaperManager.currentWallpaper.id, WallpaperEditorViewModel.wallpaperID)
+    }
+
+    func test_confirm_lightImage_setsWhiteTextAndBlackCard() async {
+        let subject = createSubject(image: makeImage(color: .white))
+
+        _ = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
+
+        let wallpaper = wallpaperManager.currentWallpaper
+        XCTAssertEqual(wallpaper.textColor?.hexString, "#FFFFFF")
+        XCTAssertEqual(wallpaper.logoTextColor?.hexString, "#FFFFFF")
+        XCTAssertEqual(wallpaper.cardColor?.hexString, "#000000")
+    }
+
+    func test_confirm_darkImage_setsBlackTextAndWhiteCard() async {
+        let subject = createSubject(image: makeImage(color: .black))
+
+        _ = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
+
+        let wallpaper = wallpaperManager.currentWallpaper
+        XCTAssertEqual(wallpaper.textColor?.hexString, "#000000")
+        XCTAssertEqual(wallpaper.logoTextColor?.hexString, "#000000")
+        XCTAssertEqual(wallpaper.cardColor?.hexString, "#FFFFFF")
     }
 
     func test_confirm_storageFails_returnsFailureAndDoesNotSetWallpaper() async {
-        storage.saveError = TestError()
+        storageUtility.storeError = TestError()
         let subject = createSubject()
 
         let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
@@ -124,13 +145,19 @@ final class WallpaperEditorViewModelTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func createSubject() -> WallpaperEditorViewModel {
-        return WallpaperEditorViewModel(image: image,
-                                        storage: storage,
+    private func createSubject(image: UIImage? = nil) -> WallpaperEditorViewModel {
+        return WallpaperEditorViewModel(image: image ?? self.image,
+                                        storageUtility: storageUtility,
                                         wallpaperManager: wallpaperManager,
-                                        windowUUID: .XCTestDefaultUUID,
                                         portraitPixelSize: portraitPixelSize,
                                         cropCalculator: calculator)
+    }
+
+    private func makeImage(color: UIColor) -> UIImage {
+        return UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+        }
     }
 
     private func confirm(_ subject: WallpaperEditorViewModel,
