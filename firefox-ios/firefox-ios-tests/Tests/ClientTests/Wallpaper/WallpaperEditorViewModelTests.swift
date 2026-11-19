@@ -149,6 +149,7 @@ final class WallpaperEditorViewModelTests: XCTestCase {
         return WallpaperEditorViewModel(image: image ?? self.image,
                                         storageUtility: storageUtility,
                                         wallpaperManager: wallpaperManager,
+                                        windowUUID: .XCTestDefaultUUID,
                                         portraitPixelSize: portraitPixelSize,
                                         cropCalculator: calculator)
     }
