@@ -60,6 +60,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         }
         let viewModel = WallpaperEditorViewModel(image: image,
                                                  wallpaperManager: wallpaperManager,
+                                                 windowUUID: windowUUID,
                                                  portraitPixelSize: portraitPixelSize())
         let editor = WallpaperEditorViewController(
             viewModel: viewModel,
