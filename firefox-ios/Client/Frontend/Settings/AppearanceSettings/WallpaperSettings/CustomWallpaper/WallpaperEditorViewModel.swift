@@ -8,6 +8,12 @@ import UIKit
 
 @MainActor
 final class WallpaperEditorViewModel {
+    /// Text and card colors matching the ones used by the wallpapers we upload on the server.
+    private struct Constants {
+        static let lightColor = 0xFFFFFF
+        static let darkColor = 0x000000
+    }
+
     nonisolated static let wallpaperID = "custom"
 
     let image: UIImage
@@ -131,8 +137,8 @@ final class WallpaperEditorViewModel {
 
     private func makeWallpaper(luminance: CGFloat) -> Wallpaper {
         let isLight = luminance > luminanceThreshold
-        let textColor = UIColor(rgb: isLight ? 0xFFFFFF : 0x000000)
-        let cardColor = UIColor(rgb: isLight ? 0x000000 : 0xFFFFFF)
+        let textColor = UIColor(rgb: isLight ? Constants.darkColor : Constants.lightColor)
+        let cardColor = UIColor(rgb: isLight ? Constants.lightColor : Constants.darkColor)
         return Wallpaper(id: Self.wallpaperID, textColor: textColor, cardColor: cardColor, logoTextColor: textColor)
     }
 

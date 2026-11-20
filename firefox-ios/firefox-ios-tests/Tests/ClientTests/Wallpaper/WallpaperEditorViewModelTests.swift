@@ -54,19 +54,8 @@ final class WallpaperEditorViewModelTests: XCTestCase {
         XCTAssertEqual(wallpaperManager.currentWallpaper.id, WallpaperEditorViewModel.wallpaperID)
     }
 
-    func test_confirm_lightImage_setsWhiteTextAndBlackCard() async {
+    func test_confirm_lightImage_setsBlackTextAndWhiteCard() async {
         let subject = createSubject(image: makeImage(color: .white))
-
-        _ = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
-
-        let wallpaper = wallpaperManager.currentWallpaper
-        XCTAssertEqual(wallpaper.textColor?.hexString, "#FFFFFF")
-        XCTAssertEqual(wallpaper.logoTextColor?.hexString, "#FFFFFF")
-        XCTAssertEqual(wallpaper.cardColor?.hexString, "#000000")
-    }
-
-    func test_confirm_darkImage_setsBlackTextAndWhiteCard() async {
-        let subject = createSubject(image: makeImage(color: .black))
 
         _ = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
 
@@ -74,6 +63,17 @@ final class WallpaperEditorViewModelTests: XCTestCase {
         XCTAssertEqual(wallpaper.textColor?.hexString, "#000000")
         XCTAssertEqual(wallpaper.logoTextColor?.hexString, "#000000")
         XCTAssertEqual(wallpaper.cardColor?.hexString, "#FFFFFF")
+    }
+
+    func test_confirm_darkImage_setsWhiteTextAndBlackCard() async {
+        let subject = createSubject(image: makeImage(color: .black))
+
+        _ = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
+
+        let wallpaper = wallpaperManager.currentWallpaper
+        XCTAssertEqual(wallpaper.textColor?.hexString, "#FFFFFF")
+        XCTAssertEqual(wallpaper.logoTextColor?.hexString, "#FFFFFF")
+        XCTAssertEqual(wallpaper.cardColor?.hexString, "#000000")
     }
 
     func test_confirm_storageFails_returnsFailureAndDoesNotSetWallpaper() async {
