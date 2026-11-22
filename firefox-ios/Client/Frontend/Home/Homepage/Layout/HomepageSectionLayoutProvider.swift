@@ -105,6 +105,10 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
         enum BookmarksConstants {
             static let cellWidth: CGFloat = 134
         }
+
+        enum WrexhamWidgetConstants {
+            static let maxWidth: CGFloat = 500
+        }
     }
 
     private var logger: Logger
@@ -116,9 +120,17 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
     /// of the inputs differ between layout passes.
     private var measurementsCache = HomepageLayoutMeasurementCache()
 
+    /// Height of the Wrexham widget cell, which changes with its web content. `nil` while the widget is hidden.
+    private var wrexhamWidgetCellHeight: CGFloat?
+
     init(windowUUID: WindowUUID, logger: Logger = DefaultLogger.shared) {
         self.windowUUID = windowUUID
         self.logger = logger
+    }
+
+    /// Called by the homepage when the Wrexham widget is shown, hidden, or its web content changes height.
+    func setWrexhamWidgetCellHeight(_ height: CGFloat?) {
+        wrexhamWidgetCellHeight = height
     }
 
     func createLayoutSection(
@@ -165,6 +177,8 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             )
         case .trackerBlockerModule:
             return createTrackerBlockerModuleSectionLayout(for: environment)
+        case .wrexhamWidget:
+            return createWrexhamWidgetSectionLayout(for: environment)
         case .pocket:
             return createStoriesSectionLayout(for: environment)
         case .bookmarks:
@@ -469,6 +483,30 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             trailing: leadingInset
         )
 
+        return section
+    }
+
+    private func createWrexhamWidgetSectionLayout(
+        for environment: NSCollectionLayoutEnvironment
+    ) -> NSCollectionLayoutSection {
+        let height = wrexhamWidgetCellHeight
+            ?? WrexhamWidgetCell.UX.cellHeight(contentHeight: WrexhamWidgetCell.UX.defaultContentHeight)
+        let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(height))
+        let item = NSCollectionLayoutItem(layoutSize: itemSize)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitem: item, count: 1)
+        let section = NSCollectionLayoutSection(group: group)
+
+        let containerWidth = environment.container.contentSize.width
+        let maxWidth = UX.WrexhamWidgetConstants.maxWidth
+        let horizontalInset = containerWidth > maxWidth
+            ? (containerWidth - maxWidth) / 2
+            : UX.leadingInset(traitCollection: environment.traitCollection)
+        section.contentInsets = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: horizontalInset,
+            bottom: UX.spacingBetweenSections,
+            trailing: horizontalInset
+        )
         return section
     }
 
@@ -918,6 +956,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
         let trackerBlockerModuleHeight = getTrackerBlockerModuleSectionHeight(environment: environment)
         let bookmarksHeight = getBookmarksSectionHeight(environment: environment)
         let searchBarHeight = getSearchBarSectionHeight(environment: environment)
+        let wrexhamWidgetHeight = wrexhamWidgetCellHeight.map { $0 + UX.spacingBetweenSections } ?? 0
 
         return height
             - headerLogoHeight
@@ -927,6 +966,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             - trackerBlockerModuleHeight
             - bookmarksHeight
             - searchBarHeight
+            - wrexhamWidgetHeight
     }
 
     /// Gets the bookmarks measurement (tallest cell height and section height)

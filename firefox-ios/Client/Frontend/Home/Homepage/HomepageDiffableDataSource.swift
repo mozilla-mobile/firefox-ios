@@ -26,6 +26,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         case header
         case messageCard
         case topSites(TextColor?, NumberOfTilesPerRow, ShouldShowSectionHeader)
+        case wrexhamWidget
         case notificationCard
         case searchBar
         case jumpBackIn(TextColor?, JumpBackInSectionLayoutConfiguration)
@@ -52,6 +53,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         case topSite(TopSiteConfiguration, TextColor?)
         case addShortcutTile(TextColor?)
         case topSiteEmpty(Int)
+        case wrexhamWidget(WrexhamWidgetConfiguration)
         case searchBar
         case jumpBackIn(JumpBackInTabConfiguration)
         case jumpBackInSyncedTab(JumpBackInSyncedTabConfiguration)
@@ -73,6 +75,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                 HomepageMessageCardCell.self,
                 TopSiteCell.self,
                 EmptyTopSiteCell.self,
+                WrexhamWidgetCell.self,
                 SearchBarCell.self,
                 JumpBackInCell.self,
                 SyncedTabCell.self,
@@ -117,6 +120,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         selectedNewsfeedCategoryID: String? = nil,
         jumpBackInDisplayConfig: JumpBackInSectionLayoutConfiguration,
         showiPadSetup: ShowiPadSetup = false,
+        wrexhamWidget: WrexhamWidgetConfiguration? = nil,
         animatingDifferences: Bool = true,
         completion: (() -> Void)? = nil
     ) {
@@ -153,6 +157,11 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             )
             snapshot.appendSections([topSitesSection])
             snapshot.appendItems(topSitesSnapshotData.items, toSection: topSitesSection)
+        }
+
+        if let wrexhamWidget {
+            snapshot.appendSections([.wrexhamWidget])
+            snapshot.appendItems([.wrexhamWidget(wrexhamWidget)], toSection: .wrexhamWidget)
         }
 
         // While the onboarding notification card is shown we hide the tracker blocker

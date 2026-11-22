@@ -24,6 +24,12 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		AFCD767D2BADB0E32273E18F /* WrexhamWidgetMessageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19E57DF1753961207EB13C10 /* WrexhamWidgetMessageTests.swift */; };
+		CCF8AA3332C37ECC52356BAF /* WrexhamWidgetConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96705892629250C1CA7ABC6B /* WrexhamWidgetConfigurationTests.swift */; };
+		EEF9C26C641F61D77E07F0CB /* WrexhamWidgetWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F81ADA51ED927589F8FE6D6 /* WrexhamWidgetWebView.swift */; };
+		03AF31295863D0F11F0AD5E5 /* WrexhamWidgetMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C705C242E2868BAB4C35E1 /* WrexhamWidgetMessage.swift */; };
+		5BB0B0FF2E2A0FE83EAF784D /* WrexhamWidgetConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544337A53EB8F93B5107A95A /* WrexhamWidgetConfiguration.swift */; };
+		7C0415ED3EB8CF5BFDBCB0C0 /* WrexhamWidgetCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC93FFD5C7370CE2B4419798 /* WrexhamWidgetCell.swift */; };
 		032CE5F62EBA0C04007CCC0D /* ToUExperiencePointsCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 032CE5F52EBA0C04007CCC0D /* ToUExperiencePointsCalculatorTests.swift */; };
 		033A5FCC2E5F001200A84E8A /* TermsOfUseTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033A5FCB2E5F001200A84E8A /* TermsOfUseTelemetryTests.swift */; };
 		033A62002E77FE9900A84E8A /* ResetTermsOfServiceAcceptancePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033A61FF2E77FE9900A84E8A /* ResetTermsOfServiceAcceptancePage.swift */; };
@@ -2898,6 +2904,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		19E57DF1753961207EB13C10 /* WrexhamWidgetMessageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrexhamWidgetMessageTests.swift; sourceTree = "<group>"; };
+		96705892629250C1CA7ABC6B /* WrexhamWidgetConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrexhamWidgetConfigurationTests.swift; sourceTree = "<group>"; };
+		5F81ADA51ED927589F8FE6D6 /* WrexhamWidgetWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrexhamWidgetWebView.swift; sourceTree = "<group>"; };
+		20C705C242E2868BAB4C35E1 /* WrexhamWidgetMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrexhamWidgetMessage.swift; sourceTree = "<group>"; };
+		544337A53EB8F93B5107A95A /* WrexhamWidgetConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrexhamWidgetConfiguration.swift; sourceTree = "<group>"; };
+		FC93FFD5C7370CE2B4419798 /* WrexhamWidgetCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrexhamWidgetCell.swift; sourceTree = "<group>"; };
 		001348F79CA80B94DCD3E535 /* km */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = km; path = km.lproj/PrivateBrowsing.strings; sourceTree = "<group>"; };
 		00218A431FC749D7BC8EC05D /* homepageStoryCategoriesOn.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = homepageStoryCategoriesOn.json; sourceTree = "<group>"; };
 		003141C6B19507C79B6C399C /* ga */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ga; path = ga.lproj/Menu.strings; sourceTree = "<group>"; };
@@ -13322,6 +13334,26 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		AB63DE03DCEC7A25EAF2561A /* WrexhamWidget */ = {
+			isa = PBXGroup;
+			children = (
+				96705892629250C1CA7ABC6B /* WrexhamWidgetConfigurationTests.swift */,
+				19E57DF1753961207EB13C10 /* WrexhamWidgetMessageTests.swift */,
+			);
+			path = WrexhamWidget;
+			sourceTree = "<group>";
+		};
+		C34F9143085827BB02EEC8CF /* WrexhamWidget */ = {
+			isa = PBXGroup;
+			children = (
+				FC93FFD5C7370CE2B4419798 /* WrexhamWidgetCell.swift */,
+				544337A53EB8F93B5107A95A /* WrexhamWidgetConfiguration.swift */,
+				20C705C242E2868BAB4C35E1 /* WrexhamWidgetMessage.swift */,
+				5F81ADA51ED927589F8FE6D6 /* WrexhamWidgetWebView.swift */,
+			);
+			path = WrexhamWidget;
+			sourceTree = "<group>";
+		};
 		033C94F32E2F839900C2382F /* TermsOfUse */ = {
 			isa = PBXGroup;
 			children = (
@@ -14978,6 +15010,7 @@
 				EE816DEC307E74A50044A8C7 /* NotificationCardCellTests.swift */,
 				638201083038D85F003C51C5 /* SectionHeaderConfigurationTests.swift */,
 				39CC6FD3301A792500164DCA /* TrackerBlockerModuleCellTests.swift */,
+				AB63DE03DCEC7A25EAF2561A /* WrexhamWidget */,
 				39D207CD305DCED200542B0A /* HomepageLayoutMeasurementCacheTests.swift */,
 				C2F70B052FBC000100112233 /* TrackerBlockerSheetViewControllerTests.swift */,
 				396A0A0D3048634A001BF33A /* TrackerBlockerSheetStateProviderTests.swift */,
@@ -15531,6 +15564,7 @@
 				8A6E63CD2D4A7FA60040D355 /* SectionHeader */,
 				8A454D3D2CB9B896009436D9 /* TopSites */,
 				390786DC2FD722FA001CE0C2 /* TrackerBlockerModule */,
+				C34F9143085827BB02EEC8CF /* WrexhamWidget */,
 				DFACBF82277B9278003D5F41 /* Wallpapers */,
 			);
 			path = Homepage;
@@ -21475,6 +21509,10 @@
 				AA02D5EB2EB3D83200814F4C /* TranslationsAction.swift in Sources */,
 				C79CEE5E2EDF3C4B004C4EB8 /* JumpBackInCell.swift in Sources */,
 				C2F700A22FBC000100112233 /* TrackerBlockerModuleCell.swift in Sources */,
+				EEF9C26C641F61D77E07F0CB /* WrexhamWidgetWebView.swift in Sources */,
+				03AF31295863D0F11F0AD5E5 /* WrexhamWidgetMessage.swift in Sources */,
+				5BB0B0FF2E2A0FE83EAF784D /* WrexhamWidgetConfiguration.swift in Sources */,
+				7C0415ED3EB8CF5BFDBCB0C0 /* WrexhamWidgetCell.swift in Sources */,
 				C2F700D42FBC000100112233 /* TrackerBlockerSheetViewController.swift in Sources */,
 				C2F70A012FBC000100112233 /* TrackerBlockerSheetState.swift in Sources */,
 				C2F70A032FBC000100112233 /* TrackerBlockerProgressBarView.swift in Sources */,
@@ -22502,6 +22540,8 @@
 				21371FA228A6C4A200BC3F37 /* OnboardingTelemetryUtilityTests.swift in Sources */,
 				61F7A4332D136C3A00F7317B /* RouteBuilderTests.swift in Sources */,
 				39CC6FD4301A792800164DCA /* TrackerBlockerModuleCellTests.swift in Sources */,
+				AFCD767D2BADB0E32273E18F /* WrexhamWidgetMessageTests.swift in Sources */,
+				CCF8AA3332C37ECC52356BAF /* WrexhamWidgetConfigurationTests.swift in Sources */,
 				C888A06D303F8325009A09E3 /* MainActorDebouncerTests.swift in Sources */,
 				C2F70A052FBC000100112233 /* TrackerBlockerSheetViewControllerTests.swift in Sources */,
 				5AE371842A4DD6F50092A760 /* PasswordManagerListViewControllerSpy.swift in Sources */,

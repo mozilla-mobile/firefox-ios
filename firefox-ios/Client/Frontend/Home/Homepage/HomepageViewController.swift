@@ -47,6 +47,10 @@ final class HomepageViewController: UIViewController,
     private var collectionView: UICollectionView?
     private var dataSource: HomepageDiffableDataSource?
     private lazy var sectionProvider = HomepageSectionLayoutProvider(windowUUID: windowUUID)
+    private let wrexhamWidgetSettings = WrexhamWidgetPoCSettings()
+    private var wrexhamWidgetCellHeight = WrexhamWidgetCell.UX.cellHeight(
+        contentHeight: WrexhamWidgetCell.UX.defaultContentHeight
+    )
     // Tracks which tab the shared homepage instance is currently representing.
     private var activeTabUUID: TabUUID?
 
@@ -703,6 +707,10 @@ final class HomepageViewController: UIViewController,
             return configuredCell(cellType: EmptyTopSiteCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
             }
+        case .wrexhamWidget(let configuration):
+            return configuredCell(cellType: WrexhamWidgetCell.self, at: indexPath) { cell in
+                configureWrexhamWidgetCell(cell, configuration: configuration)
+            }
         case .searchBar:
             return configuredCell(cellType: SearchBarCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
@@ -748,6 +756,29 @@ final class HomepageViewController: UIViewController,
         }
         configure(cell)
         return cell
+    }
+
+    private func configureWrexhamWidgetCell(_ cell: WrexhamWidgetCell, configuration: WrexhamWidgetConfiguration) {
+        cell.configure(
+            configuration: configuration,
+            theme: currentTheme,
+            onHeightChange: { [weak self] height in
+                guard let self else { return }
+                self.wrexhamWidgetCellHeight = height
+                self.sectionProvider.setWrexhamWidgetCellHeight(height)
+                self.collectionView?.collectionViewLayout.invalidateLayout()
+            },
+            onOpenURL: { [weak self] url in
+                self?.dispatchNavigationBrowserAction(
+                    with: NavigationDestination(.link, url: url, visitType: .link),
+                    actionType: NavigationBrowserActionType.tapOnLink
+                )
+            },
+            onHide: { [weak self] in
+                self?.wrexhamWidgetSettings.hide()
+                self?.refreshHomepageDataSourceSnapshot()
+            }
+        )
     }
 
     private func configurePrivacyNoticeCell(cell: PrivacyNoticeCell) {
@@ -1280,11 +1311,14 @@ final class HomepageViewController: UIViewController,
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
+        let wrexhamWidget = wrexhamWidgetSettings.isEnabled ? wrexhamWidgetSettings.configuration : nil
+        sectionProvider.setWrexhamWidgetCellHeight(wrexhamWidget == nil ? nil : wrexhamWidgetCellHeight)
         dataSource?.updateSnapshot(
             state: homepageState,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
+            wrexhamWidget: wrexhamWidget,
             animatingDifferences: animatingDifferences
         ) {
             completion?()
