@@ -29,8 +29,6 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     }
 
     enum Constants {
-        static let customThumbnailSize = CGSize(width: 200, height: 200)
-
         enum Strings {
             enum Toast {
                 static let label: String = stringIds.WallpaperUpdatedToastLabel
@@ -158,29 +156,8 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         wallpaperManager.removeUnusedAssets()
     }
 
-    func setupWallpapers() {
-        wallpaperCollections = collectionsIncludingCustomWallpaper(wallpaperManager.availableCollections)
-        selectedIndexPath = initialSelectedIndexPath
-    }
-
-    func telemetryMetadata(for wallpaper: Wallpaper, in collection: WallpaperCollection) -> [String: String] {
-        var metadata = [String: String]()
-
-        metadata[TelemetryWrapper.EventExtraKey.wallpaperName.rawValue] = wallpaper.id
-
-        let wallpaperTypeKey = TelemetryWrapper.EventExtraKey.wallpaperType.rawValue
-        switch (wallpaper.type, collection.type) {
-        case _ where wallpaper.id == WallpaperEditorViewModel.wallpaperID:
-            metadata[wallpaperTypeKey] = "custom"
-        case (.none, _):
-            metadata[wallpaperTypeKey] = "default"
-        case (.other, .classic):
-            metadata[wallpaperTypeKey] = collection.type.rawValue
-        case (.other, .limitedEdition):
-            metadata[wallpaperTypeKey] = collection.id
-        }
-
-        return metadata
+    func reloadWallpapers() {
+        setupWallpapers()
     }
 
     @MainActor
@@ -219,16 +196,25 @@ private extension WallpaperSettingsViewModel {
         return nil
     }
 
-    func collectionsIncludingCustomWallpaper(_ collections: [WallpaperCollection]) -> [WallpaperCollection] {
-        let customWallpaper = wallpaperManager.currentWallpaper
-        guard isCustomWallpaperEnabled,
-              customWallpaper.id == WallpaperEditorViewModel.wallpaperID,
-              let index = collections.firstIndex(where: { $0.id == WallpaperCollection.classicFirefoxID })
-        else { return collections }
+    func setupWallpapers() {
+        let currentWallpaper = wallpaperManager.currentWallpaper
+        if isCustomWallpaperEnabled, currentWallpaper.id == CustomWallpaperEditorViewModel.wallpaperID {
+            wallpaperCollections = collections(wallpaperManager.availableCollections,
+                                               insertingInClassic: currentWallpaper)
+        } else {
+            wallpaperCollections = wallpaperManager.availableCollections
+        }
+        selectedIndexPath = initialSelectedIndexPath
+    }
 
+    func collections(_ collections: [WallpaperCollection],
+                     insertingInClassic wallpaper: Wallpaper) -> [WallpaperCollection] {
+        guard let index = collections.firstIndex(where: { $0.id == WallpaperCollection.classicFirefoxID }) else {
+            return collections
+        }
         let classic = collections[index]
         var wallpapers = classic.wallpapers
-        wallpapers.insert(customWallpaper, at: min(1, wallpapers.count))
+        wallpapers.insert(wallpaper, at: min(1, wallpapers.count))
         var updated = collections
         updated[index] = WallpaperCollection(id: classic.id,
                                              learnMoreURL: classic.learnMoreUrl?.absoluteString,
@@ -276,10 +262,7 @@ private extension WallpaperSettingsViewModel {
         let a11yId = "\(a11yIds.card)_\(indexPath.section)_\(indexPath.row)"
         let a11yLabel = "\(collectionPresentation(for: collection).title) \(indexPath.row + 1)"
 
-        let image = wallpaper.id == WallpaperEditorViewModel.wallpaperID
-            ? wallpaper.iPhonePortrait?.preparingThumbnail(of: Constants.customThumbnailSize)
-            : wallpaper.thumbnail
-        let cellViewModel = WallpaperCellViewModel(image: image,
+        let cellViewModel = WallpaperCellViewModel(image: wallpaper.thumbnail,
                                                    a11yId: a11yId,
                                                    a11yLabel: a11yLabel)
         return cellViewModel
@@ -314,5 +297,25 @@ private extension WallpaperSettingsViewModel {
             }
             completion(result)
         }
+    }
+
+    func telemetryMetadata(for wallpaper: Wallpaper, in collection: WallpaperCollection) -> [String: String] {
+        var metadata = [String: String]()
+
+        metadata[TelemetryWrapper.EventExtraKey.wallpaperName.rawValue] = wallpaper.id
+
+        let wallpaperTypeKey = TelemetryWrapper.EventExtraKey.wallpaperType.rawValue
+        switch (wallpaper.type, collection.type) {
+        case _ where wallpaper.id == CustomWallpaperEditorViewModel.wallpaperID:
+            metadata[wallpaperTypeKey] = "custom"
+        case (.none, _):
+            metadata[wallpaperTypeKey] = "default"
+        case (.other, .classic):
+            metadata[wallpaperTypeKey] = collection.type.rawValue
+        case (.other, .limitedEdition):
+            metadata[wallpaperTypeKey] = collection.id
+        }
+
+        return metadata
     }
 }

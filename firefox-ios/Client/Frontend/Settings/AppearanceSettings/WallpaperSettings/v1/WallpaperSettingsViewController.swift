@@ -205,7 +205,7 @@ private extension WallpaperSettingsViewController {
     func addPhotoTapped() {
         wallpaperSettingsDelegate?.pressedAddCustomWallpaper { [weak self] in
             guard let self else { return }
-            viewModel.setupWallpapers()
+            viewModel.reloadWallpapers()
             collectionView.reloadData()
             collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
             showToast()

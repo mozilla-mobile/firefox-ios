@@ -13,7 +13,7 @@ import XCTest
 final class WallpaperSettingsViewModelTests: XCTestCase {
     private var wallpaperManager: WallpaperManagerInterface!
     private var featureFlagsProvider: MockNimbusFeatureFlags!
-    private let customWallpaper = Wallpaper(id: WallpaperEditorViewModel.wallpaperID,
+    private let customWallpaper = Wallpaper(id: CustomWallpaperEditorViewModel.wallpaperID,
                                             textColor: nil,
                                             cardColor: nil,
                                             logoTextColor: nil)
@@ -249,14 +249,16 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
         XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount)
     }
 
-    func testTelemetryMetadata_customWallpaper_reportsCustomType() {
+    func testReloadWallpapers_customAppliedAfterInit_insertsAndSelectsCustomWallpaper() {
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
         let subject = createSubject()
-        let collection = wallpaperManager.availableCollections[0]
+        let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
+        (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
 
-        let metadata = subject.telemetryMetadata(for: customWallpaper, in: collection)
+        subject.reloadWallpapers()
 
-        XCTAssertEqual(metadata[TelemetryWrapper.EventExtraKey.wallpaperType.rawValue], "custom")
-        XCTAssertEqual(metadata[TelemetryWrapper.EventExtraKey.wallpaperName.rawValue], WallpaperEditorViewModel.wallpaperID)
+        XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount + 1)
+        XCTAssertEqual(subject.selectedIndexPath, IndexPath(row: 1, section: 0))
     }
 
     func createSubject() -> WallpaperSettingsViewModel {
