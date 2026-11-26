@@ -272,6 +272,10 @@ enum AccessibilityIdentifiers {
     enum FirefoxHomepage {
         static let collectionView = "FxCollectionView"
 
+        enum ContextMenu {
+            static let changeWallpaper = "FirefoxHomepage.ContextMenu.ChangeWallpaper"
+        }
+
         enum HomeTabBanner {
             static let titleLabel = "HomeTabBanner.titleLabel"
             static let descriptionLabel = "HomeTabBanner.descriptionLabel"

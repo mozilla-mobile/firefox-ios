@@ -1492,6 +1492,18 @@ final class HomepageViewController: UIViewController,
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
     }
 
+    @available(iOS 16.0, *)
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first else {
+            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
+            let menu = nativeMenuHelper.emptySpaceMenu()
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+        }
+        return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
+    }
+
     private func presentAddShortcutAlert() {
         let alert = UIAlertController.addShortcutAlert { [weak self] url in
             self?.addPinnedShortcut(url: url)

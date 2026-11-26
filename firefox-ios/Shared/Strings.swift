@@ -7388,6 +7388,11 @@ extension String {
             tableName: "Wallpapers",
             value: "Try choosing a different photo.",
             comment: "Custom wallpaper: Message of the alert shown when the photo picked from the library can't be loaded.")
+        public static let ChangeWallpaperContextMenuTitle = MZLocalizedString(
+            key: "Wallpapers.Homepage.ContextMenu.ChangeWallpaper.v162",
+            tableName: "Wallpapers",
+            value: "Change Wallpaper",
+            comment: "Homepage: Title of the context menu action shown when long pressing an empty area of the homepage. Tapping it opens the wallpaper settings screen.")
     }
 }
 

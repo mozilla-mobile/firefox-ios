@@ -23,6 +23,10 @@ final class HomeNativeMenuHelper {
         return items.isEmpty ? nil : UIMenu(children: items)
     }
 
+    func emptySpaceMenu() -> UIMenu {
+        return UIMenu(children: [getChangeWallpaperAction()])
+    }
+
     private func menuItems(for item: HomepageItem, sourceView: UIView?) -> [UIMenuElement] {
         switch item {
         case .topSite(let config, _):
@@ -30,6 +34,22 @@ final class HomeNativeMenuHelper {
         default:
             return []
         }
+    }
+
+    // MARK: - Empty space
+
+    private func getChangeWallpaperAction() -> UIAction {
+        let action = UIAction(
+            title: .Wallpapers.ChangeWallpaperContextMenuTitle,
+            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image)
+        ) { [windowUUID] _ in
+            store.dispatch(NavigationBrowserAction(
+                navigationDestination: NavigationDestination(.settings(.wallpaper)),
+                windowUUID: windowUUID,
+                actionType: NavigationBrowserActionType.tapOnSettingsSection))
+        }
+        action.accessibilityIdentifier = AccessibilityIdentifiers.FirefoxHomepage.ContextMenu.changeWallpaper
+        return action
     }
 
     // MARK: - Top sites
