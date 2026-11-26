@@ -77,7 +77,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
             }
         )
         editor.modalPresentationStyle = .overFullScreen
-        presentAfterCurrentTransition(editor)
+        router.present(editor)
     }
 
     private func presentPhotoLoadError() {
@@ -85,18 +85,8 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
                                       message: String.Wallpapers.PhotoLoadErrorMessage,
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: .OKString, style: .default))
-        presentAfterCurrentTransition(alert) { [weak self] in
+        router.present(alert) { [weak self] in
             self?.finish()
-        }
-    }
-
-    private func presentAfterCurrentTransition(_ viewController: UIViewController, completion: (() -> Void)? = nil) {
-        guard let transitionCoordinator = router.navigationController.transitionCoordinator else {
-            router.present(viewController, animated: true, completion: completion)
-            return
-        }
-        transitionCoordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            self?.router.present(viewController, animated: true, completion: completion)
         }
     }
 
