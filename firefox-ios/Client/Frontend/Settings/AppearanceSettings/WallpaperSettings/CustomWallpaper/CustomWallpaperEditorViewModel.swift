@@ -15,6 +15,7 @@ final class CustomWallpaperEditorViewModel {
     }
 
     nonisolated static let wallpaperID = "custom"
+    nonisolated private static let thumbnailSize = CGSize(width: 200, height: 200)
 
     let image: UIImage
     let overlayColor = UIColor.black.withAlphaComponent(0.3)
@@ -140,6 +141,9 @@ final class CustomWallpaperEditorViewModel {
             case .iPhoneLandscape, .iPadLandscape: landscape
             }
             try storageUtility.store(image, withName: wallpaper.fileName(for: type))
+        }
+        if let thumbnail = portrait.preparingThumbnail(of: thumbnailSize) {
+            try storageUtility.store(thumbnail, withName: wallpaper.thumbnailID)
         }
     }
 

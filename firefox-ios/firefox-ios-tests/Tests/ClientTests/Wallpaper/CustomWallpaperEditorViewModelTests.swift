@@ -37,11 +37,19 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
         let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 0.5, height: 1), isLandscape: false)
 
         XCTAssertNoThrow(try result.get())
-        XCTAssertEqual(storageUtility.storedImages.count, 4)
         XCTAssertEqual(storageUtility.storedImages["custom_iPhone_portrait"]?.size, portraitScreenPixelSize)
         XCTAssertEqual(storageUtility.storedImages["custom_iPad_portrait"]?.size, portraitScreenPixelSize)
         XCTAssertEqual(storageUtility.storedImages["custom_iPhone_landscape"]?.size, CGSize(width: 400, height: 200))
         XCTAssertEqual(storageUtility.storedImages["custom_iPad_landscape"]?.size, CGSize(width: 400, height: 200))
+    }
+
+    func test_confirm_savesThumbnail() async {
+        let subject = createSubject()
+
+        let result = await confirm(subject, crop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false)
+
+        XCTAssertNoThrow(try result.get())
+        XCTAssertNotNil(storageUtility.storedImages["custom_thumbnail"])
     }
 
     func test_confirm_success_setsCustomWallpaper() async {

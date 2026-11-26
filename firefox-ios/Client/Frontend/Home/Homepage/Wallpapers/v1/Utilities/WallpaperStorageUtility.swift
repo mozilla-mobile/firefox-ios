@@ -151,8 +151,9 @@ struct WallpaperStorageUtility: WallpaperMetadataCodableProtocol, WallpaperStora
             .filter { $0.isAvailable }
             .flatMap { $0.wallpapers }
             .map { $0.thumbnailID }
+        let currentThumbnailID = fetchCurrentWallpaper().thumbnailID
 
-        try removefiles(from: thumbnailsDirectory, excluding: availableThumbnailIDs)
+        try removefiles(from: thumbnailsDirectory, excluding: availableThumbnailIDs + [currentThumbnailID])
     }
 
     private func removefiles(from directory: URL, excluding filesToKeep: [String]) throws {
