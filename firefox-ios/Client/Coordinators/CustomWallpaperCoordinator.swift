@@ -61,7 +61,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         let viewModel = WallpaperEditorViewModel(image: image,
                                                  wallpaperManager: wallpaperManager,
                                                  windowUUID: windowUUID,
-                                                 portraitPixelSize: portraitPixelSize())
+                                                 portraitScreenPixelSize: portraitScreenPixelSize())
         let editor = WallpaperEditorViewController(
             viewModel: viewModel,
             windowUUID: windowUUID,
@@ -100,7 +100,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         }
     }
 
-    private func portraitPixelSize() -> CGSize {
+    private func portraitScreenPixelSize() -> CGSize {
         let screen = router.navigationController.topViewController?.view.window?.windowScene?.screen ?? .main
         let size = screen.bounds.size
         let scale = screen.scale
