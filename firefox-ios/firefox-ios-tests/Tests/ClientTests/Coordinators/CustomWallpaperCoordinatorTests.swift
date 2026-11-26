@@ -13,6 +13,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
     private var router: MockRouter!
     private var parentCoordinator: MockParentCoordinator!
     private var wallpaperManager: WallpaperManagerMock!
+    private var loadingFinishedCount = 0
 
     override func setUp() async throws {
         try await super.setUp()
@@ -20,6 +21,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         router = MockRouter(navigationController: MockNavigationController())
         parentCoordinator = MockParentCoordinator()
         wallpaperManager = WallpaperManagerMock()
+        loadingFinishedCount = 0
     }
 
     override func tearDown() async throws {
@@ -63,6 +65,15 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
         XCTAssertEqual(router.presentCalled, 1)
         XCTAssertTrue(subject.childCoordinators.isEmpty)
+        XCTAssertEqual(loadingFinishedCount, 1)
+    }
+
+    func test_start_doesNotFinishLoading() {
+        let subject = createSubject()
+
+        subject.start()
+
+        XCTAssertEqual(loadingFinishedCount, 0)
     }
 
     // MARK: - didLoad
@@ -76,6 +87,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         XCTAssertEqual(router.presentCalled, 1)
         XCTAssertTrue(router.presentedViewController is UIAlertController)
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertEqual(loadingFinishedCount, 1)
     }
 
     func test_didLoad_withImage_presentsEditorOverFullScreen() {
@@ -87,6 +99,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         XCTAssertTrue(router.presentedViewController is CustomWallpaperEditorViewController)
         XCTAssertEqual(router.presentedViewController?.modalPresentationStyle, .overFullScreen)
         XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
+        XCTAssertEqual(loadingFinishedCount, 1)
     }
 
     // MARK: - Helpers
@@ -97,6 +110,9 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
                                                  wallpaperManager: wallpaperManager,
                                                  imageLoader: MockPickedImageLoader(),
                                                  parentCoordinatorDelegate: parentCoordinator,
+                                                 onLoadingFinished: { [weak self] in
+                                                     self?.loadingFinishedCount += 1
+                                                 },
                                                  onWallpaperSet: {})
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject

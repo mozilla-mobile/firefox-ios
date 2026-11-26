@@ -11,6 +11,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     private let windowUUID: WindowUUID
     private let wallpaperManager: WallpaperManagerInterface
     private let imageLoader: PickedImageLoading
+    private let onLoadingFinished: @MainActor () -> Void
     private let onWallpaperSet: @MainActor () -> Void
 
     init(router: Router,
@@ -18,11 +19,13 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          imageLoader: PickedImageLoading = PickedImageLoader(),
          parentCoordinatorDelegate: ParentCoordinatorDelegate?,
+         onLoadingFinished: @escaping @MainActor () -> Void,
          onWallpaperSet: @escaping @MainActor () -> Void) {
         self.windowUUID = windowUUID
         self.wallpaperManager = wallpaperManager
         self.imageLoader = imageLoader
         self.parentCoordinatorDelegate = parentCoordinatorDelegate
+        self.onLoadingFinished = onLoadingFinished
         self.onWallpaperSet = onWallpaperSet
         super.init(router: router)
     }
@@ -45,6 +48,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
 
     private func didPick(_ results: [PHPickerResult]) {
         guard !results.isEmpty else {
+            onLoadingFinished()
             finish()
             return
         }
@@ -54,6 +58,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     }
 
     func didLoad(_ image: UIImage?) {
+        onLoadingFinished()
         guard let image else {
             presentPhotoLoadError()
             return

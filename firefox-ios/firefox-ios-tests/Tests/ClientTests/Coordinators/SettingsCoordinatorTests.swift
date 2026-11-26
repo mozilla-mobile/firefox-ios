@@ -147,7 +147,7 @@ final class SettingsCoordinatorTests: XCTestCase {
     func testPressedAddCustomWallpaper_addsCustomWallpaperChild() {
         let subject = createSubject()
 
-        subject.pressedAddCustomWallpaper {}
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
 
         XCTAssertEqual(subject.childCoordinators.count, 1)
         XCTAssertTrue(subject.childCoordinators.first is CustomWallpaperCoordinator)
@@ -156,8 +156,8 @@ final class SettingsCoordinatorTests: XCTestCase {
     func testPressedAddCustomWallpaper_calledTwice_addsSingleChild() {
         let subject = createSubject()
 
-        subject.pressedAddCustomWallpaper {}
-        subject.pressedAddCustomWallpaper {}
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
 
         XCTAssertEqual(subject.childCoordinators.count, 1)
     }

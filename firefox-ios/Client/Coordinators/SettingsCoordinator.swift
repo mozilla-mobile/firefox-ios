@@ -624,12 +624,14 @@ final class SettingsCoordinator: BaseCoordinator,
 
     // MARK: - WallpaperSettingsDelegate
 
-    func pressedAddCustomWallpaper(onWallpaperSet: @escaping @MainActor () -> Void) {
+    func pressedAddCustomWallpaper(onLoadingFinished: @escaping @MainActor () -> Void,
+                                   onWallpaperSet: @escaping @MainActor () -> Void) {
         guard !childCoordinators.contains(where: { $0 is CustomWallpaperCoordinator }) else { return }
         let coordinator = CustomWallpaperCoordinator(router: router,
                                                      windowUUID: windowUUID,
                                                      wallpaperManager: wallpaperManager,
                                                      parentCoordinatorDelegate: self,
+                                                     onLoadingFinished: onLoadingFinished,
                                                      onWallpaperSet: onWallpaperSet)
         add(child: coordinator)
         coordinator.start()

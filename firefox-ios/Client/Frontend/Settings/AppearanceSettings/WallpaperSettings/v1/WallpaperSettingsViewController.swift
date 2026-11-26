@@ -8,7 +8,8 @@ import UIKit
 
 protocol WallpaperSettingsDelegate: AnyObject {
     @MainActor
-    func pressedAddCustomWallpaper(onWallpaperSet: @escaping @MainActor () -> Void)
+    func pressedAddCustomWallpaper(onLoadingFinished: @escaping @MainActor () -> Void,
+                                   onWallpaperSet: @escaping @MainActor () -> Void)
 }
 
 class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
@@ -60,6 +61,8 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
                                 withReuseIdentifier: WallpaperSettingsHeaderView.cellIdentifier)
         return collectionView
     }()
+
+    private var addPhotoButton: UIBarButtonItem?
 
     // MARK: - Initializers
     init(viewModel: WallpaperSettingsViewModel,
@@ -198,18 +201,32 @@ private extension WallpaperSettingsViewController {
                                      action: #selector(addPhotoTapped))
         button.accessibilityLabel = String.Wallpapers.AddPhotoA11yLabel
         button.accessibilityIdentifier = AccessibilityIdentifiers.Settings.Appearance.Wallpaper.addPhotoButton
+        addPhotoButton = button
         navigationItem.rightBarButtonItem = button
     }
 
     @objc
     func addPhotoTapped() {
-        wallpaperSettingsDelegate?.pressedAddCustomWallpaper { [weak self] in
+        showAddPhotoLoading(true)
+        wallpaperSettingsDelegate?.pressedAddCustomWallpaper(onLoadingFinished: { [weak self] in
+            self?.showAddPhotoLoading(false)
+        }, onWallpaperSet: { [weak self] in
             guard let self else { return }
             viewModel.reloadWallpapers()
             collectionView.reloadData()
             collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
             showToast()
+        })
+    }
+
+    func showAddPhotoLoading(_ isLoading: Bool) {
+        guard isLoading else {
+            navigationItem.rightBarButtonItem = addPhotoButton
+            return
         }
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.startAnimating()
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
     }
 
     func configureCollectionView() {
