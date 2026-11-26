@@ -37,8 +37,16 @@ struct SearchBarState: StateType, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        // Does not handle any modern actions
-        return defaultState(from: state)
+        // Only handle actions on this window
+        guard state.windowUUID == actionWindowUUID else { return defaultState(from: state) }
+
+        // Only handle HomepageMiddlewareModernActionType actions right now
+        guard action is HomepageMiddlewareModernActionType else { return defaultState(from: state) }
+
+        switch action {
+        case HomepageMiddlewareModernActionType.didInitializeCenterSearch(let isEnabled):
+            return state.copy(isCenterSearchEnabled: isEnabled)
+        }
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in

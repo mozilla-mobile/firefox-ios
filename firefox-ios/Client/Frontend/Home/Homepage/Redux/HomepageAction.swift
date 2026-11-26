@@ -75,3 +75,7 @@ enum HomepageMiddlewareActionType: ActionType {
     case configuredSearchBar
     case configuredNotificationCard
 }
+
+enum HomepageMiddlewareModernActionType: ModernAction {
+    case didInitializeCenterSearch(isEnabled: Bool)
+}

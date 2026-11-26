@@ -20,6 +20,11 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private let windowManager: WindowManager
     private let userPreferences: UserFeaturePreferring
 
+    var isCenterSearchEnabled: Bool {
+        let isFeatureFlagEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
+        return isFeatureFlagEnabled
+    }
+
     init(profile: Profile = AppContainer.shared.resolve(),
          homepageTelemetry: HomepageTelemetry = HomepageTelemetry(),
          privacyNoticeHelper: PrivacyNoticeHelperProtocol? = nil,
@@ -56,8 +61,9 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     lazy var legacyProvider: LegacyMiddlewareClosure<AppState> = { [self] state, action in
         switch action.actionType {
         case HomepageActionType.viewDidAppear:
-            self.homepageTelemetry.sendHomepageImpressionEvent()
-            self.dispatchNotificationCardConfigurationAction(action: action)
+            homepageTelemetry.sendHomepageImpressionEvent()
+            dispatchNotificationCardConfigurationAction(action: action)
+            initializeCenterSearch(action: action)
 
         case NavigationBrowserActionType.tapOnBookmarksShowMoreButton:
             self.homepageTelemetry.sendItemTappedTelemetryEvent(for: .bookmarkShowAll)
@@ -196,6 +202,15 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             return false
         }
         return true
+    }
+
+    private func initializeCenterSearch(action: HomepageAction) {
+        store.dispatch(
+            HomepageMiddlewareModernActionType.didInitializeCenterSearch(
+                isEnabled: isCenterSearchEnabled
+            )
+            forWindowUUID: action.windowUUID
+        )
     }
 
     // MARK: - Notifications
