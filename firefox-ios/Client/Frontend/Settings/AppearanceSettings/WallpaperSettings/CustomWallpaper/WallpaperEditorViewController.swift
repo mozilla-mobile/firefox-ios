@@ -35,11 +35,11 @@ final class WallpaperEditorViewController: UIViewController,
         $0.showsHorizontalScrollIndicator = false
         $0.bouncesZoom = true
     }
-    private lazy var imageView: UIImageView = .build {
-        $0.image = self.viewModel.image
+    private lazy var imageView: UIImageView = .build { [weak self] in
+        $0.image = self?.viewModel.image
     }
-    private lazy var overlayView: UIView = .build {
-        $0.backgroundColor = self.viewModel.overlayColor
+    private lazy var overlayView: UIView = .build { [weak self] in
+        $0.backgroundColor = self?.viewModel.overlayColor
         $0.isUserInteractionEnabled = false
     }
     private lazy var cancelButton: UIButton = makeButton(
