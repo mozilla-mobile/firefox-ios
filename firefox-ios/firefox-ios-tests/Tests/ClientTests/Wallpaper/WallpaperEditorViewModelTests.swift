@@ -14,7 +14,7 @@ final class WallpaperEditorViewModelTests: XCTestCase {
     private var storageUtility: MockWallpaperStorageUtility!
     private var wallpaperManager: WallpaperManagerMock!
     private let calculator = WallpaperCropCalculator()
-    private let portraitPixelSize = CGSize(width: 200, height: 400)
+    private let portraitScreenPixelSize = CGSize(width: 200, height: 400)
     private lazy var image = makeImage(color: .red)
 
     override func setUp() async throws {
@@ -38,8 +38,8 @@ final class WallpaperEditorViewModelTests: XCTestCase {
 
         XCTAssertNoThrow(try result.get())
         XCTAssertEqual(storageUtility.storedImages.count, 4)
-        XCTAssertEqual(storageUtility.storedImages["custom_iPhone_portrait"]?.size, portraitPixelSize)
-        XCTAssertEqual(storageUtility.storedImages["custom_iPad_portrait"]?.size, portraitPixelSize)
+        XCTAssertEqual(storageUtility.storedImages["custom_iPhone_portrait"]?.size, portraitScreenPixelSize)
+        XCTAssertEqual(storageUtility.storedImages["custom_iPad_portrait"]?.size, portraitScreenPixelSize)
         XCTAssertEqual(storageUtility.storedImages["custom_iPhone_landscape"]?.size, CGSize(width: 400, height: 200))
         XCTAssertEqual(storageUtility.storedImages["custom_iPad_landscape"]?.size, CGSize(width: 400, height: 200))
     }
@@ -150,7 +150,7 @@ final class WallpaperEditorViewModelTests: XCTestCase {
                                         storageUtility: storageUtility,
                                         wallpaperManager: wallpaperManager,
                                         windowUUID: .XCTestDefaultUUID,
-                                        portraitPixelSize: portraitPixelSize,
+                                        portraitScreenPixelSize: portraitScreenPixelSize,
                                         cropCalculator: calculator)
     }
 

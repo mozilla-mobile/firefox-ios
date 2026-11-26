@@ -24,7 +24,9 @@ final class WallpaperEditorViewModel {
     private let storageUtility: WallpaperStorageProtocol
     private let wallpaperManager: WallpaperManagerInterface
     private let windowUUID: WindowUUID
-    private let portraitPixelSize: CGSize
+    /// The screen size in pixels, with the short side as width. It's the output size of the portrait wallpaper;
+    /// swapped, of the landscape one. Both crops' aspect ratios come from it.
+    private let portraitScreenPixelSize: CGSize
     private let cropCalculator: WallpaperCropCalculator
     private let luminanceCalculator: ImageLuminanceCalculator
     private var portraitCrop: CGRect?
@@ -35,14 +37,14 @@ final class WallpaperEditorViewModel {
          storageUtility: WallpaperStorageProtocol = WallpaperStorageUtility(),
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          windowUUID: WindowUUID,
-         portraitPixelSize: CGSize,
+         portraitScreenPixelSize: CGSize,
          cropCalculator: WallpaperCropCalculator = WallpaperCropCalculator(),
          luminanceCalculator: ImageLuminanceCalculator = ImageLuminanceCalculator()) {
         self.image = image
         self.storageUtility = storageUtility
         self.wallpaperManager = wallpaperManager
         self.windowUUID = windowUUID
-        self.portraitPixelSize = portraitPixelSize
+        self.portraitScreenPixelSize = portraitScreenPixelSize
         self.cropCalculator = cropCalculator
         self.luminanceCalculator = luminanceCalculator
     }
@@ -78,18 +80,19 @@ final class WallpaperEditorViewModel {
         save(currentCrop: currentCrop, isLandscape: isLandscape)
         let portraitCrop = resolvedCrop(isLandscape: false)
         let landscapeCrop = resolvedCrop(isLandscape: true)
-        let portraitPixelSize = self.portraitPixelSize
-        let landscapePixelSize = CGSize(width: portraitPixelSize.height, height: portraitPixelSize.width)
+        let portraitScreenPixelSize = self.portraitScreenPixelSize
+        let landscapeScreenPixelSize = CGSize(width: portraitScreenPixelSize.height,
+                                              height: portraitScreenPixelSize.width)
 
         let saveTask = Task.detached { [image, cropCalculator, luminanceCalculator, storageUtility, overlayColor] in
             let portrait = cropCalculator.render(image: image,
                                                  crop: portraitCrop,
-                                                 pixelSize: portraitPixelSize,
+                                                 pixelSize: portraitScreenPixelSize,
                                                  overlayColor: overlayColor)
             try Task.checkCancellation()
             let landscape = cropCalculator.render(image: image,
                                                   crop: landscapeCrop,
-                                                  pixelSize: landscapePixelSize,
+                                                  pixelSize: landscapeScreenPixelSize,
                                                   overlayColor: overlayColor)
             try Task.checkCancellation()
             try Self.saveImages(portrait: portrait, landscape: landscape, using: storageUtility)
@@ -117,8 +120,8 @@ final class WallpaperEditorViewModel {
     private func resolvedCrop(isLandscape: Bool) -> CGRect {
         if let stored = isLandscape ? landscapeCrop : portraitCrop { return stored }
         let other = (isLandscape ? portraitCrop : landscapeCrop) ?? CGRect(x: 0, y: 0, width: 1, height: 1)
-        let aspectRatio = isLandscape ? portraitPixelSize.height / portraitPixelSize.width
-                                      : portraitPixelSize.width / portraitPixelSize.height
+        let aspectRatio = isLandscape ? portraitScreenPixelSize.height / portraitScreenPixelSize.width
+                                      : portraitScreenPixelSize.width / portraitScreenPixelSize.height
         return cropCalculator.derivedCrop(from: other, imageSize: image.size, targetAspectRatio: aspectRatio)
     }
 
