@@ -58,11 +58,11 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
             presentPhotoLoadError()
             return
         }
-        let viewModel = WallpaperEditorViewModel(image: image,
-                                                 wallpaperManager: wallpaperManager,
-                                                 windowUUID: windowUUID,
-                                                 portraitScreenPixelSize: portraitScreenPixelSize())
-        let editor = WallpaperEditorViewController(
+        let viewModel = CustomWallpaperEditorViewModel(image: image,
+                                                       wallpaperManager: wallpaperManager,
+                                                       windowUUID: windowUUID,
+                                                       portraitScreenPixelSize: portraitScreenPixelSize())
+        let editor = CustomWallpaperEditorViewController(
             viewModel: viewModel,
             windowUUID: windowUUID,
             onCancel: { [weak self] in
