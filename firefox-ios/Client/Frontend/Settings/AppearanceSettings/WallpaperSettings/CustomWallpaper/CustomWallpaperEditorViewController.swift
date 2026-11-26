@@ -6,7 +6,7 @@ import Common
 import Shared
 import UIKit
 
-final class WallpaperEditorViewController: UIViewController,
+final class CustomWallpaperEditorViewController: UIViewController,
                                            Themeable,
                                            UIScrollViewDelegate {
     private enum UX {
@@ -22,7 +22,7 @@ final class WallpaperEditorViewController: UIViewController,
     var currentWindowUUID: UUID? { windowUUID }
     override var prefersStatusBarHidden: Bool { true }
 
-    private let viewModel: WallpaperEditorViewModel
+    private let viewModel: CustomWallpaperEditorViewModel
     private let onCancel: () -> Void
     private let onConfirm: (Result<Void, Error>) -> Void
     private var laidOutSize: CGSize = .zero
@@ -56,7 +56,7 @@ final class WallpaperEditorViewController: UIViewController,
     }
 
     // MARK: - Initializers
-    init(viewModel: WallpaperEditorViewModel,
+    init(viewModel: CustomWallpaperEditorViewModel,
          windowUUID: WindowUUID,
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          themeManager: ThemeManager = AppContainer.shared.resolve(),

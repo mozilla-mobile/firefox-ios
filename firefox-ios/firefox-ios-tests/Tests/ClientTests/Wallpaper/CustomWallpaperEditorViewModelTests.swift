@@ -8,7 +8,7 @@ import XCTest
 @testable import Client
 
 @MainActor
-final class WallpaperEditorViewModelTests: XCTestCase {
+final class CustomWallpaperEditorViewModelTests: XCTestCase {
     private struct TestError: Error {}
 
     private var storageUtility: MockWallpaperStorageUtility!
@@ -51,7 +51,7 @@ final class WallpaperEditorViewModelTests: XCTestCase {
 
         XCTAssertNoThrow(try result.get())
         XCTAssertEqual(wallpaperManager.setCurrentWallpaperCallCount, 1)
-        XCTAssertEqual(wallpaperManager.currentWallpaper.id, WallpaperEditorViewModel.wallpaperID)
+        XCTAssertEqual(wallpaperManager.currentWallpaper.id, CustomWallpaperEditorViewModel.wallpaperID)
     }
 
     func test_confirm_lightImage_setsBlackTextAndWhiteCard() async {
@@ -145,8 +145,8 @@ final class WallpaperEditorViewModelTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func createSubject(image: UIImage? = nil) -> WallpaperEditorViewModel {
-        return WallpaperEditorViewModel(image: image ?? self.image,
+    private func createSubject(image: UIImage? = nil) -> CustomWallpaperEditorViewModel {
+        return CustomWallpaperEditorViewModel(image: image ?? self.image,
                                         storageUtility: storageUtility,
                                         wallpaperManager: wallpaperManager,
                                         windowUUID: .XCTestDefaultUUID,
@@ -161,7 +161,7 @@ final class WallpaperEditorViewModelTests: XCTestCase {
         }
     }
 
-    private func confirm(_ subject: WallpaperEditorViewModel,
+    private func confirm(_ subject: CustomWallpaperEditorViewModel,
                          crop: CGRect,
                          isLandscape: Bool) async -> Result<Void, Error> {
         await withCheckedContinuation { continuation in
