@@ -278,15 +278,16 @@ struct BrowserViewControllerState: ScreenState {
     ) -> BrowserViewControllerState {
         switch action.actionType {
         case ToolbarMiddlewareActionType.didTapButton:
-            let isShowingCenterSearchBar = store.state.componentState(
-                HomepageState.self,
-                for: .homepage,
-                window: action.windowUUID
-            )?.searchBarState.isShowingCenterSearchBar ?? false
-
-            guard isShowingCenterSearchBar, action.buttonType == .search else {
-                return passthroughState(from: state, action: action)
-            }
+            // FIXME: This logic will need to live elsewhere
+//            let isShowingCenterSearchBar = store.state.componentState(
+//                HomepageState.self,
+//                for: .homepage,
+//                window: action.windowUUID
+//            )?.searchBarState.isShowingCenterSearchBar ?? false
+//
+//            guard isShowingCenterSearchBar, action.buttonType == .search else {
+//                return passthroughState(from: state, action: action)
+//            }
 
             return state
                 .resetTransientState()

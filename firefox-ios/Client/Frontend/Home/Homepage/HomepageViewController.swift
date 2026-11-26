@@ -451,7 +451,7 @@ final class HomepageViewController: UIViewController,
                                      == homepageLens.homepageState.wallpaperState.availableContentHeight
             self.homepageLens = state
 
-            embeddedAddressBarView.isHidden = !state.homepageState.searchBarState.isShowingCenterSearchBar
+            embeddedAddressBarView.isHidden = !state.shouldEmbedCenterSearch
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -956,7 +956,8 @@ final class HomepageViewController: UIViewController,
     }
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
-        guard homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
+        guard homepageLens.shouldEmbedCenterSearch,
+            //homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
               embeddedAddressBarView.superview != nil
         else { return 0 }
 
@@ -1286,7 +1287,7 @@ final class HomepageViewController: UIViewController,
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
         dataSource?.updateSnapshot(
-            state: homepageLens.homepageState,
+            lens: homepageLens,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),

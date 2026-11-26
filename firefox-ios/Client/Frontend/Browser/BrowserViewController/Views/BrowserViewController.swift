@@ -1132,7 +1132,14 @@ class BrowserViewController: UIViewController,
         }
 
         dismissModalsIfStartAtHome()
-        addressToolbarContainer.isHidden = state.homepageSearchBarState.isShowingCenterSearchBar
+        // FIXME: browserViewType == .normalHomepage || contentContainer.hasHomepage
+        // These checks should actually be from Redux state not imperative navigation that is untracked in Redux
+        // FIXME: Then the check below should be a pure redux check not checking imperative state changes which do NOT
+        // call this newState method (currently this is insufficient / a bug).
+        let isDisplayingHomepage = state.browserViewControllerState.browserViewType == .normalHomepage
+                                   || contentContainer.hasHomepage
+        addressToolbarContainer.isHidden = state.isCenterSearchEmbeddedInHomepage
+                                           && isDisplayingHomepage
     }
 
     private func showToastType(toast: ToastType) {

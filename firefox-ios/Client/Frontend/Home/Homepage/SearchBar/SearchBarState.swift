@@ -12,26 +12,23 @@ import Shared
 @Copyable
 struct SearchBarState: StateType, Equatable {
     var windowUUID: WindowUUID
-    // FIXME: FXIOS-17392 UI state should be moved to a homepage lens
-    let isShowingCenterSearchBar: Bool
-    let isHomepageVisible: Bool
+
+    /// Whether the embedded center search bar is enabled on the homepage
+    let isCenterSearchEnabled: Bool
 
     init(windowUUID: WindowUUID) {
         self.init(
             windowUUID: windowUUID,
-            isShowingCenterSearchBar: false,
-            isHomepageVisible: false
+            isCenterSearchEnabled: false
         )
     }
 
     init(
         windowUUID: WindowUUID,
-        isShowingCenterSearchBar: Bool,
-        isHomepageVisible: Bool
+        isCenterSearchEnabled: Bool
     ) {
         self.windowUUID = windowUUID
-        self.isShowingCenterSearchBar = isShowingCenterSearchBar
-        self.isHomepageVisible = isHomepageVisible
+        self.isCenterSearchEnabled = isCenterSearchEnabled
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -40,8 +37,8 @@ struct SearchBarState: StateType, Equatable {
         // Only handle actions on this window
         guard state.windowUUID == actionWindowUUID else { return defaultState(from: state) }
 
-        // Only handle HomepageMiddlewareModernActionType actions right now
-        guard action is HomepageMiddlewareModernActionType else { return defaultState(from: state) }
+        // Only handle HomepageMiddlewareModernActionType actions right now in this modern reducer
+        guard let action = action as? HomepageMiddlewareModernActionType else { return defaultState(from: state) }
 
         switch action {
         case HomepageMiddlewareModernActionType.didInitializeCenterSearch(let isEnabled):
@@ -59,18 +56,22 @@ struct SearchBarState: StateType, Equatable {
         case HomepageMiddlewareActionType.configuredSearchBar:
             return handleSearchBarInitialization(action: action, state: state)
 
-        case HomepageActionType.viewWillAppear:
-            return state.copy(isHomepageVisible: true)
+            // IHC - Probably we only need to do something in BVC
+//        case HomepageActionType.viewWillAppear:
+//            return state.copy(isHomepageVisible: true)
 
-        case HomepageActionType.viewWillDisappear:
-            return state
-                .copy(isShowingCenterSearchBar: false)
-                .copy(isHomepageVisible: false)
+            // IHC - Probably we only need to do something in BVC
+//        case HomepageActionType.viewWillDisappear:
+//            return state
+//                .copy(isShowingCenterSearchBar: false)
+//                .copy(isHomepageVisible: false)
 
         // Hide homepage search bar when entering zero search state or editing
         case GeneralBrowserActionType.enteredZeroSearchScreen,
             ToolbarActionType.didStartEditingUrl:
-            return handleHidingSearchBar(action: action, state: state)
+            // FIXME do we actually want to do this or is this a simple lens calculation? if editing, hide bar.
+            fallthrough
+//            return handleHidingSearchBar(action: action, state: state)
         default:
             return defaultState(from: state)
         }
@@ -81,22 +82,23 @@ struct SearchBarState: StateType, Equatable {
             return defaultState(from: state)
         }
 
-        return state.copy(
-            isShowingCenterSearchBar: isCenterSearchEnabled && state.isHomepageVisible
-        )
+        return state.copy(isCenterSearchEnabled: isCenterSearchEnabled)
+
+//        return state.copy(
+//            isShowingCenterSearchBar: isCenterSearchEnabled && state.isHomepageVisible
+//        )
     }
 
-    private static func handleHidingSearchBar(action: Action, state: Self) -> SearchBarState {
-        return state.copy(
-            isShowingCenterSearchBar: false
-        )
-    }
+//    private static func handleHidingSearchBar(action: Action, state: Self) -> SearchBarState {
+//        return state.copy(
+//            isShowingCenterSearchBar: false
+//        )
+//    }
 
     static func defaultState(from state: SearchBarState) -> SearchBarState {
         return SearchBarState(
             windowUUID: state.windowUUID,
-            isShowingCenterSearchBar: state.isShowingCenterSearchBar,
-            isHomepageVisible: state.isHomepageVisible
+            isCenterSearchEnabled: state.isCenterSearchEnabled
         )
     }
 }

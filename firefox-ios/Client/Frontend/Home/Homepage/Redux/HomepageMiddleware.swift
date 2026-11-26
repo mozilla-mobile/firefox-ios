@@ -63,7 +63,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         case HomepageActionType.viewDidAppear:
             homepageTelemetry.sendHomepageImpressionEvent()
             dispatchNotificationCardConfigurationAction(action: action)
-            initializeCenterSearch(action: action)
 
         case NavigationBrowserActionType.tapOnBookmarksShowMoreButton:
             self.homepageTelemetry.sendItemTappedTelemetryEvent(for: .bookmarkShowAll)
@@ -91,6 +90,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             self.dispatchPrivacyNoticeConfigurationAction(action: action)
             self.dispatchNotificationCardConfigurationAction(action: action)
             self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
+            initializeCenterSearch(action: action)
 
         case HomepageActionType.notificationCardCloseButtonTapped,
             HomepageActionType.notificationCardEnableButtonTapped:
@@ -204,11 +204,12 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         return true
     }
 
-    private func initializeCenterSearch(action: HomepageAction) {
+    private func initializeCenterSearch(action: Action) {
+        guard let action = action as? HomepageAction else { return }
         store.dispatch(
             HomepageMiddlewareModernActionType.didInitializeCenterSearch(
                 isEnabled: isCenterSearchEnabled
-            )
+            ),
             forWindowUUID: action.windowUUID
         )
     }

@@ -119,7 +119,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
     }
 
     func updateSnapshot(
-        state: HomepageState,
+        lens: HomepageLens,
         selectedNewsfeedCategoryID: String? = nil,
         jumpBackInDisplayConfig: JumpBackInSectionLayoutConfiguration,
         showiPadSetup: ShowiPadSetup = false,
@@ -128,38 +128,38 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
     ) {
         var snapshot = NSDiffableDataSourceSnapshot<HomeSection, HomeItem>()
 
-        let textColor = state.wallpaperState.wallpaperConfiguration.textColor
-        let headerItem = HomeItem.header(state.headerState,
-                                         state.wallpaperState.wallpaperConfiguration.logoTextColor,
+        let textColor = lens.homepageState.wallpaperState.wallpaperConfiguration.textColor
+        let headerItem = HomeItem.header(lens.homepageState.headerState,
+                                         lens.homepageState.wallpaperState.wallpaperConfiguration.logoTextColor,
                                          showiPadSetup)
 
         let centerSearchBarLayoutConfiguration = HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
-            isShowingCenterSearchBar: state.searchBarState.isShowingCenterSearchBar,
-            isShowingPrivacyNotice: state.privacyNoticeState.shouldShowPrivacyNotice,
-            isShowingMessageCard: state.messageState.messageCardConfiguration != nil
+            isShowingCenterSearchBar: lens.shouldEmbedCenterSearch,
+            isShowingPrivacyNotice: lens.homepageState.privacyNoticeState.shouldShowPrivacyNotice,
+            isShowingMessageCard: lens.homepageState.messageState.messageCardConfiguration != nil
         )
 
         let headerSection = HomepageSection.header(centerSearchBarLayoutConfiguration)
         snapshot.appendSections([headerSection])
         snapshot.appendItems([headerItem], toSection: headerSection)
 
-        if state.privacyNoticeState.shouldShowPrivacyNotice {
+        if lens.homepageState.privacyNoticeState.shouldShowPrivacyNotice {
             snapshot.appendSections([.privacyNotice])
             snapshot.appendItems([.privacyNotice], toSection: .privacyNotice)
         }
 
-        if let configuration = state.messageState.messageCardConfiguration {
+        if let configuration = lens.homepageState.messageState.messageCardConfiguration {
             snapshot.appendSections([.messageCard])
             snapshot.appendItems([.messageCard(configuration)], toSection: .messageCard)
         }
 
-        if state.searchBarState.isShowingCenterSearchBar {
+        if lens.shouldEmbedCenterSearch {
             let centerSearchBarSection = HomepageSection.centerSearchBar(centerSearchBarLayoutConfiguration)
             snapshot.appendSections([centerSearchBarSection])
             snapshot.appendItems([.searchBar], toSection: centerSearchBarSection)
         }
 
-        if let topSitesSnapshotData = getTopSites(with: state.topSitesState, and: textColor) {
+        if let topSitesSnapshotData = getTopSites(with: lens.homepageState.topSitesState, and: textColor) {
             let topSitesSection = HomeSection.topSites(
                 textColor,
                 topSitesSnapshotData.numberOfTilesPerRow,
@@ -170,23 +170,26 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         }
 
         // While the onboarding notification card is shown we hide the tracker blocker
-        if state.notificationCardState.shouldShowCard {
+        if lens.homepageState.notificationCardState.shouldShowCard {
             snapshot.appendSections([.notificationCard])
             snapshot.appendItems([.notificationCard], toSection: .notificationCard)
-        } else if state.trackerBlockerModuleState.shouldShowSection {
+        } else if lens.homepageState.trackerBlockerModuleState.shouldShowSection {
             snapshot.appendSections([.trackerBlockerModule])
             snapshot.appendItems(
-                [.trackerBlockerModule(state.trackerBlockerModuleState.blockedTrackerCount)],
+                [.trackerBlockerModule(lens.homepageState.trackerBlockerModuleState.blockedTrackerCount)],
                 toSection: .trackerBlockerModule
             )
         }
 
-        if let (tabs, configuration) = getJumpBackInTabs(with: state.jumpBackInState, and: jumpBackInDisplayConfig) {
+        if let (tabs, configuration) = getJumpBackInTabs(
+            with: lens.homepageState.jumpBackInState,
+            and: jumpBackInDisplayConfig
+        ) {
             snapshot.appendSections([.jumpBackIn(textColor, configuration)])
             snapshot.appendItems(tabs, toSection: .jumpBackIn(textColor, configuration))
         }
 
-        if let bookmarks = getBookmarks(with: state.bookmarkState) {
+        if let bookmarks = getBookmarks(with: lens.homepageState.bookmarkState) {
             snapshot.appendSections([.bookmarks(textColor)])
             snapshot.appendItems(bookmarks, toSection: .bookmarks(textColor))
         }
@@ -195,7 +198,10 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         snapshot.appendSections([spacerSection])
         snapshot.appendItems([.spacer], toSection: spacerSection)
 
-        if let stories = getMerinoStories(with: state.merinoState, selectedNewsfeedCategoryID: selectedNewsfeedCategoryID) {
+        if let stories = getMerinoStories(
+            with: lens.homepageState.merinoState,
+            selectedNewsfeedCategoryID: selectedNewsfeedCategoryID
+        ) {
             let pocketSection = HomeSection.pocket(textColor)
             snapshot.appendSections([pocketSection])
             snapshot.appendItems(stories, toSection: pocketSection)

@@ -101,14 +101,14 @@ struct HomepageState: ScreenState, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        // Does not handle any modern actions
-        return defaultState(from: state)
+        return passthroughState(from: state, action: action, forWindowUUID: actionWindowUUID)
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
         return passthroughState(from: state, action: action)
     }
 
+    // Legacy actions passthrough
     @MainActor
     private static func passthroughState(from state: HomepageState, action: Action) -> HomepageState {
         return HomepageState(
@@ -128,6 +128,33 @@ struct HomepageState: ScreenState, Equatable {
             telemetryState: HomepageTelemetryState.reducer.legacyReducer(state.telemetryState, action)
         )
     }
+
+    // Modern actions passthrough
+    @MainActor
+    private static func passthroughState(
+        from state: HomepageState,
+        action: ModernAction,
+        forWindowUUID windowUUID: WindowUUID
+    ) -> HomepageState {
+        return HomepageState(
+            windowUUID: state.windowUUID,
+            headerState: HeaderState.reducer.modernReducer(state.headerState, action, windowUUID),
+            privacyNoticeState: PrivacyNoticeState.reducer.modernReducer(state.privacyNoticeState, action, windowUUID),
+            notificationCardState: NotificationCardState.reducer
+                .modernReducer(state.notificationCardState, action, windowUUID),
+            messageState: MessageCardState.reducer.modernReducer(state.messageState, action, windowUUID),
+            topSitesState: TopSitesSectionState.reducer.modernReducer(state.topSitesState, action, windowUUID),
+            searchBarState: SearchBarState.reducer.modernReducer(state.searchBarState, action, windowUUID),
+            jumpBackInState: JumpBackInSectionState.reducer.modernReducer(state.jumpBackInState, action, windowUUID),
+            trackerBlockerModuleState: TrackerBlockerModuleState.reducer
+                .modernReducer(state.trackerBlockerModuleState, action, windowUUID),
+            bookmarkState: BookmarksSectionState.reducer.modernReducer(state.bookmarkState, action, windowUUID),
+            merinoState: MerinoState.reducer.modernReducer(state.merinoState, action, windowUUID),
+            wallpaperState: WallpaperState.reducer.modernReducer(state.wallpaperState, action, windowUUID),
+            telemetryState: HomepageTelemetryState.reducer.modernReducer(state.telemetryState, action, windowUUID)
+        )
+    }
+
 
     static func defaultState(from state: HomepageState) -> HomepageState {
         return HomepageState(

@@ -12,6 +12,9 @@ struct BrowserViewControllerLens: StateLens {
     let homepageSearchBarState: SearchBarState
     /// Whether the address bar is minimized
     let isAddressBarMinimized: Bool
+    /// Whether or not the proxy search bar is embedded in the homepage. If true when the normal homepage is showing, then
+    /// the "real" address bar must be hidden.
+    let isCenterSearchEmbeddedInHomepage: Bool
 
     // MARK: - Lens initialization
     init(appState: AppState, uuid: WindowUUID) {
@@ -29,22 +32,32 @@ struct BrowserViewControllerLens: StateLens {
             window: uuid
         )?.searchBarState ?? SearchBarState(windowUUID: uuid)
 
-        let isAddressBarMinimized = appState.componentState(
+        let toolbarState = appState.componentState(
             ToolbarState.self,
             for: .toolbar,
             window: uuid
-        )?.isAddressBarMinimized ?? false
+        )
+
+        let isAddressBarMinimized = toolbarState?.isAddressBarMinimized ?? false
+        let isCenterSearchEmbeddedInHomepage = CenterSearchEnabledBuilder.getShouldEmbedCenterSearch(
+            isCenterSearchEnabled: homepageStateSearchBarState.isCenterSearchEnabled,
+            toolbarPosition: toolbarState?.toolbarPosition ?? .bottom
+        )
 
         self.init(browserViewControllerState: browserViewControllerState,
                   homepageSearchBarState: homepageStateSearchBarState,
-                  isAddressBarMinimized: isAddressBarMinimized)
+                  isAddressBarMinimized: isAddressBarMinimized,
+                  isCenterSearchEmbeddedInHomepage: isCenterSearchEmbeddedInHomepage)
     }
 
     init(browserViewControllerState: BrowserViewControllerState,
          homepageSearchBarState: SearchBarState,
-         isAddressBarMinimized: Bool = false) {
+         isAddressBarMinimized: Bool,
+         isCenterSearchEmbeddedInHomepage: Bool
+    ) {
         self.browserViewControllerState = browserViewControllerState
         self.homepageSearchBarState = homepageSearchBarState
         self.isAddressBarMinimized = isAddressBarMinimized
+        self.isCenterSearchEmbeddedInHomepage = isCenterSearchEmbeddedInHomepage
     }
 }
