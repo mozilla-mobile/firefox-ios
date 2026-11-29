@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class RouteBuilderTests: XCTestCase {
     let testURL = URL(string: "https://example.com")
-    let handoffUserActivity = NSUserActivity(activityType: browsingActivityType)
+    let handoffUserActivity = NSUserActivity(activityType: "org.mozilla.ios.firefox.browsing")
     let universalLinkUserActivity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
     let randomActivity = NSUserActivity(activityType: "random")
 
