@@ -28,7 +28,7 @@ custom_wallpaper:
       Recorded when the user taps the add photo button in the wallpaper
       settings toolbar to set a custom wallpaper from the photo library.
     bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
       - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
     notification_emails:
@@ -40,7 +40,7 @@ custom_wallpaper:
       Recorded when the custom wallpaper editor is shown after the user
       picks a photo from the photo library.
     bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
       - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
     notification_emails:
@@ -52,7 +52,7 @@ custom_wallpaper:
       Recorded when the photo picked from the photo library can't be loaded,
       and an error alert is shown instead of the custom wallpaper editor.
     bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
       - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
     notification_emails:
@@ -64,7 +64,7 @@ custom_wallpaper:
       Recorded when the custom wallpaper can't be saved or set after the user
       confirms it in the custom wallpaper editor.
     bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
       - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
     notification_emails:

@@ -1155,7 +1155,7 @@ homepage:
     description: |
       Records when the user taps the "Change Wallpaper" action of the menu shown when long pressing an empty area of the homepage.
     bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
       - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
     notification_emails:
