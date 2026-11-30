@@ -18,7 +18,7 @@ final class CustomWallpaperEditorViewModel {
     nonisolated private static let thumbnailSize = CGSize(width: 200, height: 200)
 
     let image: UIImage
-    let overlayColor = UIColor.black.withAlphaComponent(0.3)
+    let overlayColor = UIColor.black.withAlphaComponent(0.2)
     let maximumZoomMultiplier: CGFloat = 4
 
     private let luminanceThreshold: CGFloat = 0.5
