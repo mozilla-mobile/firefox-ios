@@ -49,6 +49,7 @@ class IntegrationTests: BaseTestCase {
         } else {
             launchArguments.append(LaunchArguments.StageServer)
         }
+        launchArguments.append(LaunchArguments.SkipTermsOfUse)
         launchArguments.append(LaunchArguments.DisableAnimations)
         launchArguments.append("\(LaunchArguments.ServerPort)\(serverPort)")
         try await super.setUp()
