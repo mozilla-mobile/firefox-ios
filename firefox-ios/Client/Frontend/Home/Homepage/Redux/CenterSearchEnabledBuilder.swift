@@ -13,6 +13,7 @@ enum CenterSearchEnabledBuilder {
     @MainActor
     static func getShouldEmbedCenterSearch(
         isCenterSearchEnabled: Bool,
+        shouldHideEmbeddedSearchBarWhileEditing: Bool,
         toolbarPosition: AddressToolbarPosition,
     ) -> Bool {
         let isPhone = UIDevice.current.userInterfaceIdiom == .phone
@@ -22,5 +23,6 @@ enum CenterSearchEnabledBuilder {
         return isCenterSearchEnabled
                && toolbarPosition == .top
                && isPhone
+               && !shouldHideEmbeddedSearchBarWhileEditing
     }
 }

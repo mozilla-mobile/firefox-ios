@@ -47,13 +47,23 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     lazy var homepageProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
-        guard let action = action as? ToolbarModernAction else { return }
-
-        switch action {
-        case .cancelEdit, .toolbarPositionChanged:
-            dispatchSearchBarConfigurationAction(state: state, windowUUID: windowUUID)
-        default:
-            break
+        if let action = action as? ToolbarModernAction {
+            switch action {
+            case .cancelEdit, .toolbarPositionChanged:
+                dispatchSearchBarConfigurationAction(state: state, windowUUID: windowUUID)
+            default:
+                break
+            }
+        } else if let action = action as? HomepageModernAction {
+            switch action {
+            case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
+                // Trigger editing in the toolbar once the embedded search bar has completed its animation to the top
+                // address bar area
+                let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.didStartEditingUrl)
+                store.dispatch(action)
+            default:
+                break
+            }
         }
     }
 

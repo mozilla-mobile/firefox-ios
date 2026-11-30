@@ -145,19 +145,23 @@ struct BrowserViewControllerState: ScreenState {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? VPNAlertModernAction,
-              actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID
-        else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
 
-        switch action {
-        case .showFailureAlert:
-            return state.resetTransientState().copy(displayView: .vpnFailureAlert)
-        case .showDataLimitAlert(let dataLimitBytes):
-            return state.resetTransientState().copy(displayView: .vpnDataLimitAlert(dataLimitBytes: dataLimitBytes))
-        case .showLocationUnavailableAlert:
-            return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
-        case .showConnectionFailedAlert:
-            return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
+        if let action = action as? VPNAlertModernAction {
+            switch action {
+            case .showFailureAlert:
+                return state.resetTransientState().copy(displayView: .vpnFailureAlert)
+            case .showDataLimitAlert(let dataLimitBytes):
+                return state.resetTransientState().copy(displayView: .vpnDataLimitAlert(dataLimitBytes: dataLimitBytes))
+            case .showLocationUnavailableAlert:
+                return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
+            case .showConnectionFailedAlert:
+                return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
+            }
+        } else {
+            return defaultState(from: state)
         }
     }
 
@@ -278,17 +282,6 @@ struct BrowserViewControllerState: ScreenState {
     ) -> BrowserViewControllerState {
         switch action.actionType {
         case ToolbarMiddlewareActionType.didTapButton:
-            // FIXME: This logic will need to live elsewhere
-//            let isShowingCenterSearchBar = store.state.componentState(
-//                HomepageState.self,
-//                for: .homepage,
-//                window: action.windowUUID
-//            )?.searchBarState.isShowingCenterSearchBar ?? false
-//
-//            guard isShowingCenterSearchBar, action.buttonType == .search else {
-//                return passthroughState(from: state, action: action)
-//            }
-
             return state
                 .resetTransientState()
                 .copy(navigationDestination: NavigationDestination(.homepageZeroSearch))

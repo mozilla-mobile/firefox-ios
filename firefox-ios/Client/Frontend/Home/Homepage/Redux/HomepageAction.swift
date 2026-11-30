@@ -64,6 +64,12 @@ enum HomepageActionType: ActionType {
     case notificationCardEnableButtonTapped
 }
 
+enum HomepageModernAction: ModernAction {
+    case didTapEmbeddedCenterSearchBar
+    case didFinishTranslatingEmbeddedCenterSearchBarToTop
+    case didFinishAnimatingEmbeddedToRealAddressBarSwap
+}
+
 enum HomepageMiddlewareActionType: ActionType {
     case topSitesUpdated
     case jumpBackInLocalTabsUpdated

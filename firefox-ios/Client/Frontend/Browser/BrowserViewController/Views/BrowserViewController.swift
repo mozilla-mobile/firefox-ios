@@ -1140,6 +1140,21 @@ class BrowserViewController: UIViewController,
                                    || contentContainer.hasHomepage
         addressToolbarContainer.isHidden = state.isCenterSearchEmbeddedInHomepage
                                            && isDisplayingHomepage
+        if state.homepageSearchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+            // One-shot. Trigger the Animation 2: `addressBarSwap animation`. Show the real address bar (with cross fade?)
+            print("🐉 IHC - BVC trigger animation to swap bars from BVC side")
+
+            // Demo: Pretend that animation has ended. We need to enable editing after animation has completed.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
+                // TODO trigger animation to open keyboard. Possibly this happens in parallel to the swap above, but that
+                // might complicate the swap states.
+                print("🐉 IHC - BVC starts editing on real toolbar")
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap,
+                    forWindowUUID: self.windowUUID
+                )
+            })
+        }
     }
 
     private func showToastType(toast: ToastType) {

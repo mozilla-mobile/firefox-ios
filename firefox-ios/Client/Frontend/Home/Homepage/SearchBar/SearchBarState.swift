@@ -16,19 +16,36 @@ struct SearchBarState: StateType, Equatable {
     /// Whether the embedded center search bar is enabled on the homepage
     let isCenterSearchEnabled: Bool
 
+    /// Whether the embedded search bar should be hidden. This happens after it has completed its animation to the top
+    /// position, where it will then swap with the real address bar implementation so the user can type a search query or
+    /// a URL.
+    let shouldHideEmbeddedSearchBarWhileEditing: Bool
+
+    let startAnimatingEmbeddedSearchBarToTop: Bool
+    let startAnimatingEmbeddedToRealAddressBarSwap: Bool
+
     init(windowUUID: WindowUUID) {
         self.init(
             windowUUID: windowUUID,
-            isCenterSearchEnabled: false
+            isCenterSearchEnabled: false,
+            shouldHideEmbeddedSearchBarWhileEditing: false,
+            startAnimatingEmbeddedSearchBarToTop: false,
+            startAnimatingEmbeddedToRealAddressBarSwap: false
         )
     }
 
     init(
         windowUUID: WindowUUID,
-        isCenterSearchEnabled: Bool
+        isCenterSearchEnabled: Bool,
+        shouldHideEmbeddedSearchBarWhileEditing: Bool,
+        startAnimatingEmbeddedSearchBarToTop: Bool,
+        startAnimatingEmbeddedToRealAddressBarSwap: Bool
     ) {
         self.windowUUID = windowUUID
         self.isCenterSearchEnabled = isCenterSearchEnabled
+        self.shouldHideEmbeddedSearchBarWhileEditing = shouldHideEmbeddedSearchBarWhileEditing
+        self.startAnimatingEmbeddedSearchBarToTop = startAnimatingEmbeddedSearchBarToTop
+        self.startAnimatingEmbeddedToRealAddressBarSwap = startAnimatingEmbeddedToRealAddressBarSwap
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -37,12 +54,14 @@ struct SearchBarState: StateType, Equatable {
         // Only handle actions on this window
         guard state.windowUUID == actionWindowUUID else { return defaultState(from: state) }
 
-        // Only handle HomepageMiddlewareModernActionType actions right now in this modern reducer
-        guard let action = action as? HomepageMiddlewareModernActionType else { return defaultState(from: state) }
-
-        switch action {
-        case HomepageMiddlewareModernActionType.didInitializeCenterSearch(let isEnabled):
-            return state.copy(isCenterSearchEnabled: isEnabled)
+        if let action = action as? HomepageMiddlewareModernActionType {
+            return handle(homepageMiddlewareAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else if let action = action as? HomepageModernAction {
+            return handle(homepageAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else if let action = action as? ToolbarModernAction {
+            return handle(toolbarAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else {
+            return defaultState(from: state)
         }
     }
 
@@ -55,16 +74,6 @@ struct SearchBarState: StateType, Equatable {
         switch action.actionType {
         case HomepageMiddlewareActionType.configuredSearchBar:
             return handleSearchBarInitialization(action: action, state: state)
-
-            // IHC - Probably we only need to do something in BVC
-//        case HomepageActionType.viewWillAppear:
-//            return state.copy(isHomepageVisible: true)
-
-            // IHC - Probably we only need to do something in BVC
-//        case HomepageActionType.viewWillDisappear:
-//            return state
-//                .copy(isShowingCenterSearchBar: false)
-//                .copy(isHomepageVisible: false)
 
         // Hide homepage search bar when entering zero search state or editing
         case GeneralBrowserActionType.enteredZeroSearchScreen,
@@ -83,22 +92,72 @@ struct SearchBarState: StateType, Equatable {
         }
 
         return state.copy(isCenterSearchEnabled: isCenterSearchEnabled)
-
-//        return state.copy(
-//            isShowingCenterSearchBar: isCenterSearchEnabled && state.isHomepageVisible
-//        )
     }
 
-//    private static func handleHidingSearchBar(action: Action, state: Self) -> SearchBarState {
-//        return state.copy(
-//            isShowingCenterSearchBar: false
-//        )
-//    }
+    // MARK: Specific ModernAction type handlers
+
+    private static func handle(
+        homepageMiddlewareAction action: HomepageMiddlewareModernActionType,
+        forWindowUUID windowUUID: WindowUUID,
+        forState state: Self
+    ) -> Self {
+        switch action {
+        case .didInitializeCenterSearch(let isEnabled):
+            return state
+                .resetTransientState()
+                .copy(isCenterSearchEnabled: isEnabled)
+        }
+    }
+
+    private static func handle(
+        homepageAction action: HomepageModernAction,
+        forWindowUUID windowUUID: WindowUUID,
+        forState state: Self
+    ) -> Self {
+        switch action {
+        case .didTapEmbeddedCenterSearchBar:
+            return state
+                .resetTransientState()
+                .copy(startAnimatingEmbeddedSearchBarToTop: true)
+
+        case .didFinishTranslatingEmbeddedCenterSearchBarToTop:
+            // Should BVCState coordinates the next animation? Can that happen via Lens? Is that insane??
+            //                return defaultState(from: state)
+            return state
+                .resetTransientState()
+                .copy(startAnimatingEmbeddedToRealAddressBarSwap: true)
+
+        case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
+            return state
+                .resetTransientState()
+                .copy(shouldHideEmbeddedSearchBarWhileEditing: true)
+        }
+    }
+
+    private static func handle(
+        toolbarAction action: ToolbarModernAction,
+        forWindowUUID windowUUID: WindowUUID,
+        forState state: Self
+    ) -> Self {
+        switch action {
+        case .cancelEdit:
+            // After the user cancels editing in the real address bar, we need to animate the embedded proxy address
+            // bar back into the center of the homepage, reversing our earlier animations.
+            return state
+                .resetTransientState()
+                .copy(shouldHideEmbeddedSearchBarWhileEditing: false)
+        default:
+            return defaultState(from: state)
+        }
+    }
 
     static func defaultState(from state: SearchBarState) -> SearchBarState {
         return SearchBarState(
             windowUUID: state.windowUUID,
-            isCenterSearchEnabled: state.isCenterSearchEnabled
+            isCenterSearchEnabled: state.isCenterSearchEnabled,
+            shouldHideEmbeddedSearchBarWhileEditing: state.shouldHideEmbeddedSearchBarWhileEditing,
+            startAnimatingEmbeddedSearchBarToTop: false,
+            startAnimatingEmbeddedToRealAddressBarSwap: false
         )
     }
 }

@@ -28,6 +28,7 @@ struct HomepageLens: StateLens {
 
         let shouldEmbedCenterSearch = CenterSearchEnabledBuilder.getShouldEmbedCenterSearch(
             isCenterSearchEnabled: homepageState.searchBarState.isCenterSearchEnabled,
+            shouldHideEmbeddedSearchBarWhileEditing: homepageState.searchBarState.shouldHideEmbeddedSearchBarWhileEditing,
             toolbarPosition: toolbarState?.toolbarPosition ?? .bottom
         )
 

@@ -446,10 +446,39 @@ final class HomepageViewController: UIViewController,
 
         // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change
         // this is a quick workaround to avoid blocking the main thread by calling apply snapshot many times.
-        if homepageLens.homepageState != state.homepageState {
+        if homepageLens != state {
             let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
                                      == homepageLens.homepageState.wallpaperState.availableContentHeight
             self.homepageLens = state
+
+            // Center search: Animate embedded search bar to the top
+            if state.homepageState.searchBarState.startAnimatingEmbeddedSearchBarToTop {
+                // One-shot. Fire the start of the animation to move the proxy embedded toolbar toward the top of the screen.
+                // This is `translation animation 1`.
+                print("🐉 IHC - Homepage VC trigger startAnimatingEmbeddedSearchBarToTop")
+
+                // Mock animation complete
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
+                    // Fire next one-shot when bar has reached top of screen (end of `translation animation 1` animation)
+                    store.dispatch(
+                        HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,
+                        forWindowUUID: self.windowUUID
+                    )
+                })
+            }
+
+            // Center search: Crossfade center search with real address bar to swap implementations
+            if state.homepageState.searchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+                // One-shot. Embedded search bar must now be at the top of the screen, overlapping the place the real address
+                // bar normally lives. Swap them now by hiding the proxy bar. BVC will coordinate showing the real bar.
+                // This is `translation animation 2`.
+                print("🐉 IHC - Homepage VC trigger startAnimatingEmbeddedToRealAddressBarSwap")
+
+                // Mock animation completion
+                // This is fired in BVC. Nothing really needs to happen after this animation completes; BVC manages showing
+                // the keyboard and edit state. Possibly a middleware should coordinate the timing of these 2 parallel
+                // animations and fire some completion if it's needed?
+            }
 
             embeddedAddressBarView.isHidden = !state.shouldEmbedCenterSearch
 
@@ -1412,11 +1441,9 @@ final class HomepageViewController: UIViewController,
                 actionType: TopSitesActionType.tapOnHomepageTopSitesCell
             )
         case .searchBar:
-            dispatchDidSelectCardItemAction(with: item)
-            dispatchNavigationBrowserAction(
-                with: NavigationDestination(.homepageZeroSearch),
-                actionType: NavigationBrowserActionType.tapOnHomepageSearchBar
-            )
+            print("🐉 IHC - Homepage did tap embedded search bar")
+            store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
+            dispatchDidSelectCardItemAction(with: item) // IHC Should this be here?
         case .jumpBackIn(let config):
             guard let tab = tabManager.getTabForUUID(uuid: config.tabUUID) else {
                 logger.log(
