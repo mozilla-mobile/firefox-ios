@@ -91,7 +91,7 @@ final class HomeNativeMenuHelperTests: XCTestCase {
 
         let menu = subject.emptySpaceMenu()
 
-        XCTAssertEqual(titles(of: menu), [.Wallpapers.ChangeWallpaperContextMenuTitle])
+        XCTAssertEqual(titles(of: menu), [.FirefoxHomepage.ContextualMenu.ChangeWallpaper])
     }
 
     private func createSubject() -> HomeNativeMenuHelper {

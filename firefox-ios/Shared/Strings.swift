@@ -1346,6 +1346,11 @@ extension String {
                 tableName: nil,
                 value: "Our Sponsors & Your Privacy",
                 comment: "The title for the Sponsored Content context menu action for sponsored tiles in the Firefox home page shortcuts section. Clicking this brings the users to a support page where users can learn more about Sponsored content and how it works.")
+            public static let ChangeWallpaper = MZLocalizedString(
+                key: "FirefoxHomepage.ContextualMenu.ChangeWallpaper.v162",
+                tableName: "FirefoxHomepage",
+                value: "Change Wallpaper",
+                comment: "The title of the context menu action shown when long pressing an empty area of the Firefox homepage. Tapping it opens the wallpaper settings screen.")
         }
 
         public enum FeltPrivacyUI {
@@ -7388,11 +7393,6 @@ extension String {
             tableName: "Wallpapers",
             value: "Try choosing a different photo.",
             comment: "Custom wallpaper: Message of the alert shown when the photo picked from the library can't be loaded.")
-        public static let ChangeWallpaperContextMenuTitle = MZLocalizedString(
-            key: "Wallpapers.Homepage.ContextMenu.ChangeWallpaper.v162",
-            tableName: "Wallpapers",
-            value: "Change Wallpaper",
-            comment: "Homepage: Title of the context menu action shown when long pressing an empty area of the homepage. Tapping it opens the wallpaper settings screen.")
     }
 }
 

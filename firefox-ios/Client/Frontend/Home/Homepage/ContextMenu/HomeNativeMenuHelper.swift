@@ -40,7 +40,7 @@ final class HomeNativeMenuHelper {
 
     private func getChangeWallpaperAction() -> UIAction {
         let action = UIAction(
-            title: .Wallpapers.ChangeWallpaperContextMenuTitle,
+            title: .FirefoxHomepage.ContextualMenu.ChangeWallpaper,
             image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image)
         ) { [windowUUID] _ in
             store.dispatch(NavigationBrowserAction(

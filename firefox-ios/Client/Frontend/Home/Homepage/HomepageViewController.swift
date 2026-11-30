@@ -1492,6 +1492,7 @@ final class HomepageViewController: UIViewController,
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
     }
 
+    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` means empty space was long pressed.
     @available(iOS 16.0, *)
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemsAt indexPaths: [IndexPath],

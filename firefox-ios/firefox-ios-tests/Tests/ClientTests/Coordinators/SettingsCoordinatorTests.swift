@@ -13,10 +13,13 @@ final class SettingsCoordinatorTests: XCTestCase {
     private var wallpaperManager: WallpaperManagerMock!
     private var delegate: MockSettingsCoordinatorDelegate!
     private var mockSettingsVC: MockAppSettingsScreen!
+    private var featureFlags: MockNimbusFeatureFlags!
 
     override func setUp() async throws {
         try await super.setUp()
-        DependencyHelperMock().bootstrapDependencies()
+        self.featureFlags = MockNimbusFeatureFlags()
+        featureFlags.enabledFlags = [.customWallpapers]
+        DependencyHelperMock().bootstrapDependencies(injectedFeatureFlagProvider: featureFlags)
         self.mockRouter = MockRouter(navigationController: MockNavigationController())
         self.wallpaperManager = WallpaperManagerMock()
         self.delegate = MockSettingsCoordinatorDelegate()
@@ -28,6 +31,7 @@ final class SettingsCoordinatorTests: XCTestCase {
         self.wallpaperManager = nil
         self.delegate = nil
         self.mockSettingsVC = nil
+        self.featureFlags = nil
         DependencyHelperMock().reset()
         try await super.tearDown()
     }
@@ -151,6 +155,15 @@ final class SettingsCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(subject.childCoordinators.count, 1)
         XCTAssertTrue(subject.childCoordinators.first is CustomWallpaperCoordinator)
+    }
+
+    func testPressedAddCustomWallpaper_withCustomWallpapersDisabled_doesNotAddChild() {
+        featureFlags.enabledFlags = []
+        let subject = createSubject()
+
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
+
+        XCTAssertTrue(subject.childCoordinators.isEmpty)
     }
 
     func testPressedAddCustomWallpaper_calledTwice_addsSingleChild() {
