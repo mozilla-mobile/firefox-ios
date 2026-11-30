@@ -16,7 +16,7 @@ final class BrowserDataImportHandlerTests: XCTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        await DependencyHelperMock().bootstrapDependencies()
+        DependencyHelperMock().bootstrapDependencies()
         logger = MockLogger()
     }
 
