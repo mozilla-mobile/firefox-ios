@@ -260,7 +260,7 @@ class ShareLongPressTests: FeatureFlaggedTestBase {
         // Long-press on a website
         historyScreen.longPressMozillaEntry()
         // Tap the Share button in the context menu
-        app.tables["Context Menu"].buttons["shareAppleLarge"].waitAndTap()
+        historyScreen.tapShareOption()
         // Tap the Reminders button in the menu
         if #available(iOS 16, *) {
             let optionCell = app.collectionViews.cells[option]
