@@ -7396,7 +7396,7 @@ extension String {
         public static let DeleteCustomWallpaper = MZLocalizedString(
             key: "Wallpapers.DeleteCustomWallpaper.v162",
             tableName: "Wallpapers",
-            value: "Delete Wallpaper",
+            value: "Delete",
             comment: "Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none.")
     }
 }
