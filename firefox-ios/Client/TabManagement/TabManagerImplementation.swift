@@ -455,16 +455,9 @@ final class TabManagerImplementation: NSObject,
                    level: .debug,
                    category: .tabs)
 
-        guard !AppConstants.isRunningUITests || AppConstants.isSessionRestoreEnabledForTests,
-              !DebugSettingsBundleOptions.skipSessionRestore
-        else {
+        guard !AppConstants.isRunningUITests || AppConstants.isSessionRestoreEnabledForTests else {
             finishSkippedRestore()
-
-            // swiftlint:disable line_length
-            logger.log("Skipping legacy tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests), debug: \(DebugSettingsBundleOptions.skipSessionRestore):  (\(DebugSettingsBundleOptions.skipSessionRestoreDiagnostics()))",
-                       level: .warning,
-                       category: .tabs)
-            // swiftlint:enable line_length
+            logger.log("Skipping legacy tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests)", level: .warning, category: .tabs)
             return
         }
 
@@ -491,15 +484,11 @@ final class TabManagerImplementation: NSObject,
                    level: .debug,
                    category: .tabs)
 
-        guard !AppConstants.isRunningUITests || AppConstants.isSessionRestoreEnabledForTests,
-              !DebugSettingsBundleOptions.skipSessionRestore
-        else {
+        guard !AppConstants.isRunningUITests || AppConstants.isSessionRestoreEnabledForTests else {
             finishSkippedRestore()
 
             // swiftlint:disable line_length
-            logger.log("Skipping tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests), debug: \(DebugSettingsBundleOptions.skipSessionRestore), \(DebugSettingsBundleOptions.skipSessionRestoreDiagnostics())",
-                       level: .warning,
-                       category: .tabs)
+            logger.log("Skipping tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests)", level: .warning, category: .tabs)
             // swiftlint:enable line_length
 
             return

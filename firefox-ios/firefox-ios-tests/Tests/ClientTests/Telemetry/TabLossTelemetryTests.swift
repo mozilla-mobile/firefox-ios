@@ -82,8 +82,8 @@ final class TabLossTelemetryTests: XCTestCase {
     }
 
     func testRecordStaleSkipSessionRestoreCleared_includesExtras() throws {
-        let event = GleanMetrics.AppErrors.staleSkipSessionRestoreCleared
-        typealias EventExtrasType = GleanMetrics.AppErrors.StaleSkipSessionRestoreClearedExtra
+        let event = GleanMetrics.AppErrors.staleTabSkipSessionRestoreCleared
+        typealias EventExtrasType = GleanMetrics.AppErrors.StaleTabSkipSessionRestoreClearedExtra
         let diagnostics = "type: bool, val: 1, dom: app"
 
         subject.recordStaleSkipSessionRestoreCleared(diagnostics: diagnostics)

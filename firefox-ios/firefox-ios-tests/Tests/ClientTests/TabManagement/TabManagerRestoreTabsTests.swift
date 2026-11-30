@@ -9,14 +9,6 @@ import Common
 @testable import Client
 
 final class TabManagerRestoreTabsTests: TabManagerTestsBase {
-    override func setUp() async throws {
-        try await super.setUp()
-
-        // Only needed for the temporary skip session diagnostic tests. A run killed before its teardown block leaks this key
-        // and would skip restore for every test here.
-        UserDefaults.standard.removeObject(forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
-    }
-
     @MainActor
     func testRestoreTabs() {
         // Needed to ensure AppEventQueue is not fired from a previous test case with the same WindowUUID
@@ -227,171 +219,73 @@ final class TabManagerRestoreTabsTests: TabManagerTestsBase {
         wait(for: [expectation])
     }
 
-    // MARK: - Skipped session restore
+    // MARK: - Stale skip session restore setting
 
-    /// FXIOS-16244. The explicit timeout makes a regression fail rather than hang the suite.
-    @MainActor
-    func testRestoreTabs_whenSessionRestoreIsSkipped_stillCompletesTabRestorationEvent() {
-        setSkipSessionRestore(true)
-        let testUUID = UUID()
-        let subject = createSubject(windowUUID: testUUID)
-        let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
-
-        subject.restoreTabs()
-
-        AppEventQueue.wait(for: .tabRestoration(testUUID)) { [mockTabStore] in
-            ensureMainThread {
-                XCTAssertEqual(mockTabStore?.fetchWindowDataCalledCount, 0, "Restore should have been skipped")
-                expectation.fulfill()
-            }
-        }
-        wait(for: [expectation], timeout: skippedRestoreTimeout)
-    }
-
-    @MainActor
-    func testRestoreTabs_whenSessionRestoreIsSkippedWithDeeplinkFlagEnabled_stillCompletesTabRestorationEvent() {
-        setIsDeeplinkOptimizationRefactorEnabled(true)
-        setSkipSessionRestore(true)
-        let testUUID = UUID()
-        let subject = createSubject(windowUUID: testUUID)
-        let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
-
-        subject.restoreTabs()
-
-        AppEventQueue.wait(for: .tabRestoration(testUUID)) { [mockTabStore] in
-            ensureMainThread {
-                XCTAssertEqual(mockTabStore?.fetchWindowDataCalledCount, 0, "Restore should have been skipped")
-                expectation.fulfill()
-            }
-        }
-        wait(for: [expectation], timeout: skippedRestoreTimeout)
-    }
-
-    @MainActor
-    func testRestoreTabs_whenSessionRestoreIsSkipped_stillPreservesTabs() async throws {
-        setSkipSessionRestore(true)
-        let subject = createSubject()
-
-        subject.restoreTabs()
-        subject.preserveTabs(immediate: true)
-        try await Task.sleep(nanoseconds: sleepTime)
-
-        XCTAssertTrue(subject.tabRestoreHasFinished)
-        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
-        XCTAssertGreaterThan(mockTabStore.saveWindowDataCalledCount, 0)
-    }
-
-    @MainActor
-    func testRestoreTabs_whenSessionRestoreIsSkippedWithDeeplinkFlagEnabled_stillPreservesTabs() async throws {
-        setIsDeeplinkOptimizationRefactorEnabled(true)
-        setSkipSessionRestore(true)
-        let subject = createSubject()
-
-        subject.restoreTabs()
-        subject.preserveTabs(immediate: true)
-        try await Task.sleep(nanoseconds: sleepTime)
-
-        XCTAssertTrue(subject.tabRestoreHasFinished)
-        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
-        XCTAssertGreaterThan(mockTabStore.saveWindowDataCalledCount, 0)
-    }
-
-    // MARK: - Stale skip session restore cleanup
-
-    func testClearStaleSkipSessionRestore_onReleaseWithValueSet_clearsValueAndRecordsEvent() throws {
-        let (defaults, _) = makeIsolatedDefaults()
-        defaults.set(true, forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
+    func testClearStaleSkipSessionRestoreSetting_whenEnabled_clearsValueAndRecordsEvent() throws {
+        let (defaults, suiteName) = makeIsolatedDefaults()
+        defaults.set(true, forKey: AppDelegate.staleSkipSessionRestoreKey)
         let telemetry = MockTabLossTelemetry()
 
-        let didClear = DebugSettingsBundleOptions.clearStaleSkipSessionRestoreIfNeeded(userDefaults: defaults,
-                                                                                       buildChannel: .release,
-                                                                                       tabLossTelemetry: telemetry)
+        AppDelegate.clearStaleSkipSessionRestoreSetting(userDefaults: defaults,
+                                                        appDomain: suiteName,
+                                                        tabLossTelemetry: telemetry)
 
-        let diagnostics = try XCTUnwrap(telemetry.savedStaleSkipSessionRestoreDiagnostics)
-        XCTAssertTrue(didClear)
-        XCTAssertNil(defaults.object(forKey: DebugSettingsBundleOptions.skipSessionRestoreKey))
+        XCTAssertNil(defaults.object(forKey: AppDelegate.staleSkipSessionRestoreKey))
         XCTAssertEqual(telemetry.recordStaleSkipSessionRestoreClearedCalled, 1)
-        XCTAssertTrue(diagnostics.hasPrefix("type: bool, val: 1"))
+        XCTAssertEqual(telemetry.savedStaleSkipSessionRestoreDiagnostics, "type: bool, val: 1, dom: app")
     }
 
-    func testClearStaleSkipSessionRestore_onDeveloperBuild_keepsValue() {
-        let (defaults, _) = makeIsolatedDefaults()
-        defaults.set(true, forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
+    func testClearStaleSkipSessionRestoreSetting_whenDisabled_clearsValueWithoutRecording() {
+        let (defaults, suiteName) = makeIsolatedDefaults()
+        defaults.set(false, forKey: AppDelegate.staleSkipSessionRestoreKey)
         let telemetry = MockTabLossTelemetry()
 
-        let didClear = DebugSettingsBundleOptions.clearStaleSkipSessionRestoreIfNeeded(userDefaults: defaults,
-                                                                                       buildChannel: .developer,
-                                                                                       tabLossTelemetry: telemetry)
+        AppDelegate.clearStaleSkipSessionRestoreSetting(userDefaults: defaults,
+                                                        appDomain: suiteName,
+                                                        tabLossTelemetry: telemetry)
 
-        XCTAssertFalse(didClear)
-        XCTAssertTrue(defaults.bool(forKey: DebugSettingsBundleOptions.skipSessionRestoreKey))
+        XCTAssertNil(defaults.object(forKey: AppDelegate.staleSkipSessionRestoreKey))
         XCTAssertEqual(telemetry.recordStaleSkipSessionRestoreClearedCalled, 0)
     }
 
-    func testClearStaleSkipSessionRestore_onReleaseWithoutValue_doesNothing() {
-        let (defaults, _) = makeIsolatedDefaults()
+    func testClearStaleSkipSessionRestoreSetting_whenUnset_doesNothing() {
+        let (defaults, suiteName) = makeIsolatedDefaults()
         let telemetry = MockTabLossTelemetry()
 
-        let didClear = DebugSettingsBundleOptions.clearStaleSkipSessionRestoreIfNeeded(userDefaults: defaults,
-                                                                                       buildChannel: .release,
-                                                                                       tabLossTelemetry: telemetry)
+        AppDelegate.clearStaleSkipSessionRestoreSetting(userDefaults: defaults,
+                                                        appDomain: suiteName,
+                                                        tabLossTelemetry: telemetry)
 
-        XCTAssertFalse(didClear)
         XCTAssertEqual(telemetry.recordStaleSkipSessionRestoreClearedCalled, 0)
     }
 
-    // MARK: - Skip session restore diagnostics
-
-    func testSkipSessionRestoreDiagnostics_whenKeyIsUnset_reportsNoDomains() {
+    func testStaleSkipSessionRestoreDiagnostics_whenKeyIsUnset_reportsNoDomains() {
         let (defaults, suiteName) = makeIsolatedDefaults()
 
-        let result = DebugSettingsBundleOptions.skipSessionRestoreDiagnostics(userDefaults: defaults,
-                                                                              appDomain: suiteName)
+        let result = AppDelegate.staleSkipSessionRestoreDiagnostics(userDefaults: defaults, appDomain: suiteName)
 
         XCTAssertEqual(result, "type: nil, val: nil, dom: none")
     }
 
-    func testSkipSessionRestoreDiagnostics_whenBoolIsStored_reportsBoolInAppDomain() {
+    func testStaleSkipSessionRestoreDiagnostics_whenStringIsStored_reportsStringInAppDomain() {
         let (defaults, suiteName) = makeIsolatedDefaults()
-        defaults.set(true, forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
+        defaults.set("YES", forKey: AppDelegate.staleSkipSessionRestoreKey)
 
-        let result = DebugSettingsBundleOptions.skipSessionRestoreDiagnostics(userDefaults: defaults,
-                                                                              appDomain: suiteName)
-
-        XCTAssertEqual(result, "type: bool, val: 1, dom: app")
-    }
-
-    func testSkipSessionRestoreDiagnostics_whenStringIsStored_reportsStringInAppDomain() {
-        let (defaults, suiteName) = makeIsolatedDefaults()
-        defaults.set("YES", forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
-
-        let result = DebugSettingsBundleOptions.skipSessionRestoreDiagnostics(userDefaults: defaults,
-                                                                              appDomain: suiteName)
+        let result = AppDelegate.staleSkipSessionRestoreDiagnostics(userDefaults: defaults, appDomain: suiteName)
 
         XCTAssertEqual(result, "type: string, val: YES, dom: app")
     }
 
-    func testSkipSessionRestoreDiagnostics_whenNumberIsStored_reportsNumberInAppDomain() {
+    func testStaleSkipSessionRestoreDiagnostics_whenNumberIsStored_reportsNumberInAppDomain() {
         let (defaults, suiteName) = makeIsolatedDefaults()
-        defaults.set(1, forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
+        defaults.set(1, forKey: AppDelegate.staleSkipSessionRestoreKey)
 
-        let result = DebugSettingsBundleOptions.skipSessionRestoreDiagnostics(userDefaults: defaults,
-                                                                              appDomain: suiteName)
+        let result = AppDelegate.staleSkipSessionRestoreDiagnostics(userDefaults: defaults, appDomain: suiteName)
 
         XCTAssertEqual(result, "type: number, val: 1, dom: app")
     }
 
     // MARK: - Helpers
-
-    private let skippedRestoreTimeout: TimeInterval = 5
-
-    private func setSkipSessionRestore(_ skip: Bool) {
-        UserDefaults.standard.set(skip, forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
-
-        addTeardownBlock {
-            UserDefaults.standard.removeObject(forKey: DebugSettingsBundleOptions.skipSessionRestoreKey)
-        }
-    }
 
     private func makeIsolatedDefaults() -> (UserDefaults, String) {
         let suiteName = "TabManagerRestoreTabsTests.\(UUID().uuidString)"
