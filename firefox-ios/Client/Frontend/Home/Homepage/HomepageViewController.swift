@@ -1019,11 +1019,6 @@ final class HomepageViewController: UIViewController,
             themeManager.getCurrentTheme(for: windowUUID).colors.layer1.setFill()
             context.fill(CGRect(x: 0, y: 0, width: bounds.width, height: bounds.height))
             let viewOrigin = CGPoint(x: bounds.origin.x, y: -bounds.origin.y)
-            // Render the whole hierarchy in one pass so visual effect views can blur the wallpaper behind them
-            guard !featureFlagsProvider.isEnabled(.customWallpapers) else {
-                view.drawHierarchy(in: CGRect(origin: viewOrigin, size: view.bounds.size), afterScreenUpdates: false)
-                return
-            }
             let wallpaperFrame = wallpaperView.frame.offsetBy(dx: viewOrigin.x, dy: viewOrigin.y)
             // Draw the wallpaper separately with the same geometry as on screen, so it matches the live homepage
             // during tab transitions. The image keeps going below its frame to fill the space under the homepage.
