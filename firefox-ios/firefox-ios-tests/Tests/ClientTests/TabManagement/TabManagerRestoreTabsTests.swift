@@ -219,6 +219,71 @@ final class TabManagerRestoreTabsTests: TabManagerTestsBase {
         wait(for: [expectation])
     }
 
+    // MARK: - Skipped session restore
+
+    /// FXIOS-16244. The explicit timeout makes a regression fail rather than hang the suite.
+    @MainActor
+    func testRestoreTabs_whenSessionRestoreIsSkipped_stillCompletesTabRestorationEvent() {
+        let testUUID = UUID()
+        let subject = createSubject(windowUUID: testUUID, shouldSkipSessionRestore: true)
+        let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
+
+        subject.restoreTabs()
+
+        AppEventQueue.wait(for: .tabRestoration(testUUID)) { [mockTabStore] in
+            ensureMainThread {
+                XCTAssertEqual(mockTabStore?.fetchWindowDataCalledCount, 0, "Restore should have been skipped")
+                expectation.fulfill()
+            }
+        }
+        wait(for: [expectation], timeout: skippedRestoreTimeout)
+    }
+
+    @MainActor
+    func testRestoreTabs_whenSessionRestoreIsSkippedWithDeeplinkFlagEnabled_stillCompletesTabRestorationEvent() {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        let testUUID = UUID()
+        let subject = createSubject(windowUUID: testUUID, shouldSkipSessionRestore: true)
+        let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
+
+        subject.restoreTabs()
+
+        AppEventQueue.wait(for: .tabRestoration(testUUID)) { [mockTabStore] in
+            ensureMainThread {
+                XCTAssertEqual(mockTabStore?.fetchWindowDataCalledCount, 0, "Restore should have been skipped")
+                expectation.fulfill()
+            }
+        }
+        wait(for: [expectation], timeout: skippedRestoreTimeout)
+    }
+
+    @MainActor
+    func testRestoreTabs_whenSessionRestoreIsSkipped_stillPreservesTabs() async throws {
+        let subject = createSubject(shouldSkipSessionRestore: true)
+
+        subject.restoreTabs()
+        subject.preserveTabs(immediate: true)
+        try await Task.sleep(nanoseconds: sleepTime)
+
+        XCTAssertTrue(subject.tabRestoreHasFinished)
+        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
+        XCTAssertGreaterThan(mockTabStore.saveWindowDataCalledCount, 0)
+    }
+
+    @MainActor
+    func testRestoreTabs_whenSessionRestoreIsSkippedWithDeeplinkFlagEnabled_stillPreservesTabs() async throws {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        let subject = createSubject(shouldSkipSessionRestore: true)
+
+        subject.restoreTabs()
+        subject.preserveTabs(immediate: true)
+        try await Task.sleep(nanoseconds: sleepTime)
+
+        XCTAssertTrue(subject.tabRestoreHasFinished)
+        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
+        XCTAssertGreaterThan(mockTabStore.saveWindowDataCalledCount, 0)
+    }
+
     // MARK: - Stale skip session restore setting
 
     func testClearStaleSkipSessionRestoreSetting_whenEnabled_clearsValueAndRecordsEvent() throws {
@@ -286,6 +351,8 @@ final class TabManagerRestoreTabsTests: TabManagerTestsBase {
     }
 
     // MARK: - Helpers
+
+    private let skippedRestoreTimeout: TimeInterval = 5
 
     private func makeIsolatedDefaults() -> (UserDefaults, String) {
         let suiteName = "TabManagerRestoreTabsTests.\(UUID().uuidString)"
