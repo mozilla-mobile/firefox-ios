@@ -516,7 +516,10 @@ final class HomepageViewController: UIViewController,
         // Shift up by the homepage view's window offset so wallpaper stays anchored to window top.
         let viewTopOffset = view.convert(CGPoint.zero, to: window).y
         // Height is authoritative from state and already includes the window-relative content offset.
-        wallpaperHeightConstraint?.constant = availableWallpaperHeight
+        // Custom wallpapers are cropped to the full screen, so they cover the whole window height.
+        wallpaperHeightConstraint?.constant = featureFlagsProvider.isEnabled(.customWallpapers)
+            ? window.bounds.height
+            : availableWallpaperHeight
         wallpaperTopConstraint?.constant = -viewTopOffset
     }
 
