@@ -1819,7 +1819,7 @@ extension String {
             public static let Description = MZLocalizedString(
                 key: "NativeErrorPage.NoResponse.Description.v162",
                 tableName: "NativeErrorPage",
-                value: "%@ sent back an empty page. Check to make sure you’ve typed the website address correctly and try again in a few moments.",
+                value: "%@ sent back an empty page.\n\nCheck to make sure you’ve typed the website address correctly and try again in a few moments.",
                 comment: "On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com).")
         }
         public enum AccountSignIn {
