@@ -74,6 +74,17 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         XCTAssertEqual(result.minY, 0, accuracy: accuracy)
     }
 
+    func test_normalizedCrop_zeroViewport_returnsFullImageCrop() {
+        let subject = createSubject()
+
+        let result = subject.normalizedCrop(imageSize: imageSize,
+                                            viewportSize: .zero,
+                                            zoomScale: 0.5,
+                                            contentOffset: .zero)
+
+        XCTAssertEqual(result, CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
     // MARK: - scrollState
 
     func test_scrollState_roundTripFromNormalizedCrop_restoresScrollState() {
@@ -101,6 +112,17 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         XCTAssertEqual(result.zoomScale, 800.0 / 1600.0, accuracy: accuracy)
         XCTAssertEqual(result.contentOffset.x, 200, accuracy: 0.01)
         XCTAssertEqual(result.contentOffset.y, 300, accuracy: 0.01)
+    }
+
+    func test_scrollState_zeroImageSize_returnsFiniteState() {
+        let subject = createSubject()
+
+        let result = subject.scrollState(for: CGRect(x: 0.1, y: 0.2, width: 0.4, height: 0.4),
+                                         imageSize: .zero,
+                                         viewportSize: portraitViewport)
+
+        XCTAssertTrue(result.zoomScale.isFinite)
+        XCTAssertEqual(result.contentOffset, .zero)
     }
 
     // MARK: - derivedCrop
@@ -138,6 +160,16 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         XCTAssertLessThanOrEqual(result.maxX, 1 + accuracy)
         XCTAssertGreaterThanOrEqual(result.minY, 0)
         XCTAssertLessThanOrEqual(result.maxY, 1 + accuracy)
+    }
+
+    func test_derivedCrop_infiniteAspectRatio_returnsFullImageCrop() {
+        let subject = createSubject()
+
+        let result = subject.derivedCrop(from: CGRect(x: 0.35, y: 0, width: 0.3, height: 1),
+                                         imageSize: imageSize,
+                                         targetAspectRatio: .infinity)
+
+        XCTAssertEqual(result, CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
     // MARK: - render
@@ -180,6 +212,30 @@ final class WallpaperCropCalculatorTests: XCTestCase {
                                     overlayColor: UIColor.black.withAlphaComponent(0.3))
 
         XCTAssertEqual(redComponent(of: result), 178, accuracy: 2)
+    }
+
+    func test_render_zeroSizeCrop_drawsFullImage() {
+        let subject = createSubject()
+        let image = makeImage(size: CGSize(width: 10, height: 10))
+
+        let result = subject.render(image: image,
+                                    crop: .zero,
+                                    pixelSize: CGSize(width: 10, height: 10),
+                                    overlayColor: .clear)
+
+        XCTAssertEqual(redComponent(of: result), 255, accuracy: 2)
+    }
+
+    func test_render_zeroSizeImage_returnsImageAtRequestedPixelSize() {
+        let subject = createSubject()
+        let pixelSize = CGSize(width: 90, height: 160)
+
+        let result = subject.render(image: UIImage(),
+                                    crop: CGRect(x: 0, y: 0, width: 1, height: 1),
+                                    pixelSize: pixelSize,
+                                    overlayColor: .clear)
+
+        XCTAssertEqual(result.size, pixelSize)
     }
 
     // MARK: - Helpers

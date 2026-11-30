@@ -16,7 +16,7 @@ struct WallpaperCropCalculator: Sendable {
 
     /// The zoom at which the image aspect-fills the viewport, leaving no empty space on any side.
     func minimumZoomScale(imageSize: CGSize, viewportSize: CGSize) -> CGFloat {
-        guard imageSize.width > 0, imageSize.height > 0 else { return 1 }
+        guard hasPositiveArea(imageSize) else { return 1 }
         return max(viewportSize.width / imageSize.width, viewportSize.height / imageSize.height)
     }
 
@@ -25,7 +25,7 @@ struct WallpaperCropCalculator: Sendable {
                         viewportSize: CGSize,
                         zoomScale: CGFloat,
                         contentOffset: CGPoint) -> CGRect {
-        guard imageSize.width > 0, imageSize.height > 0, zoomScale > 0 else {
+        guard hasPositiveArea(imageSize), hasPositiveArea(viewportSize), zoomScale > 0 else {
             return Self.fullImageCrop
         }
         let zoomedImageSize = CGSize(width: imageSize.width * zoomScale, height: imageSize.height * zoomScale)
@@ -41,7 +41,7 @@ struct WallpaperCropCalculator: Sendable {
     func scrollState(for crop: CGRect,
                      imageSize: CGSize,
                      viewportSize: CGSize) -> (zoomScale: CGFloat, contentOffset: CGPoint) {
-        guard crop.width > 0, crop.height > 0 else {
+        guard hasPositiveArea(crop.size), hasPositiveArea(imageSize) else {
             return (minimumZoomScale(imageSize: imageSize, viewportSize: viewportSize), .zero)
         }
         let cropSize = CGSize(width: crop.width * imageSize.width, height: crop.height * imageSize.height)
@@ -56,12 +56,12 @@ struct WallpaperCropCalculator: Sendable {
     /// The derived crop has `targetAspectRatio` (width / height of the target viewport), keeps the centre of `crop`,
     /// and keeps how far the user zoomed in beyond aspect-fill. It's then shifted, if needed, to stay inside the image.
     func derivedCrop(from crop: CGRect, imageSize: CGSize, targetAspectRatio: CGFloat) -> CGRect {
-        guard imageSize.width > 0, imageSize.height > 0, targetAspectRatio > 0 else {
+        guard hasPositiveArea(imageSize), targetAspectRatio > 0, targetAspectRatio.isFinite else {
             return Self.fullImageCrop
         }
         let aspectFillCrop = aspectFillCropSize(imageAspectRatio: imageSize.width / imageSize.height,
                                                 targetAspectRatio: targetAspectRatio)
-        let zoomBeyondAspectFill = crop.width > 0 && crop.height > 0
+        let zoomBeyondAspectFill = hasPositiveArea(crop.size)
             ? max(min(1 / crop.width, 1 / crop.height), 1)
             : 1
         let width = aspectFillCrop.width / zoomBeyondAspectFill
@@ -73,16 +73,15 @@ struct WallpaperCropCalculator: Sendable {
 
     /// Draws the `crop` area of `image` stretched to exactly `pixelSize` pixels, with `overlayColor` blended on top.
     /// `pixelSize` is in pixels, not points: the renderer uses a scale of 1.
+    /// An empty `crop` falls back to the whole image; an empty `image` renders only the overlay.
     func render(image: UIImage, crop: CGRect, pixelSize: CGSize, overlayColor: UIColor) -> UIImage {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = true
-        let scaleX = pixelSize.width / (crop.width * image.size.width)
-        let scaleY = pixelSize.height / (crop.height * image.size.height)
-        let imageRect = CGRect(x: -crop.minX * image.size.width * scaleX,
-                               y: -crop.minY * image.size.height * scaleY,
-                               width: image.size.width * scaleX,
-                               height: image.size.height * scaleY)
+        let crop = hasPositiveArea(crop.size) ? crop : Self.fullImageCrop
+        let imageRect = hasPositiveArea(image.size)
+            ? drawRect(imageSize: image.size, crop: crop, pixelSize: pixelSize)
+            : .zero
         return UIGraphicsImageRenderer(size: pixelSize, format: format).image { context in
             image.draw(in: imageRect)
             overlayColor.setFill()
@@ -97,6 +96,20 @@ struct WallpaperCropCalculator: Sendable {
         return isImageWiderThanTarget
             ? CGSize(width: targetAspectRatio / imageAspectRatio, height: 1)
             : CGSize(width: 1, height: imageAspectRatio / targetAspectRatio)
+    }
+
+    /// Where to draw an image of `imageSize` so that its `crop` area exactly covers `pixelSize`.
+    private func drawRect(imageSize: CGSize, crop: CGRect, pixelSize: CGSize) -> CGRect {
+        let scaleX = pixelSize.width / (crop.width * imageSize.width)
+        let scaleY = pixelSize.height / (crop.height * imageSize.height)
+        return CGRect(x: -crop.minX * imageSize.width * scaleX,
+                      y: -crop.minY * imageSize.height * scaleY,
+                      width: imageSize.width * scaleX,
+                      height: imageSize.height * scaleY)
+    }
+
+    private func hasPositiveArea(_ size: CGSize) -> Bool {
+        size.width > 0 && size.height > 0
     }
 
     private func clamp(_ value: CGFloat, max upperBound: CGFloat) -> CGFloat {
