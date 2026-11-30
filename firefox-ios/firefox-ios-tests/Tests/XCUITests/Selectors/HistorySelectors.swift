@@ -6,6 +6,8 @@ import XCTest
 
 protocol HistorySelectorsSet {
     var HISTORY_ENTRY_EXAMPLE: Selector { get }
+    var HISTORY_ENTRY_MOZILLA: Selector { get }
+    var HISTORY_TABLE: Selector { get }
     var DELETE_BUTTON: Selector { get }
     var EMPTY_RECENTLY_CLOSED_MSG: Selector { get }
     var SHARE_OPTION: Selector { get }
@@ -15,6 +17,7 @@ protocol HistorySelectorsSet {
 struct HistorySelectors: HistorySelectorsSet {
     private enum IDs {
         static let exampleEntry = "https://example.com/"
+        static let mozillaEntry = "Internet for people, not profit"
         static let deleteButton = "Delete"
         static let emptyMsg     = emptyRecentlyClosedMesg
         static let tableViewId  = AccessibilityIdentifiers.LibraryPanels.HistoryPanel.tableView
@@ -24,6 +27,23 @@ struct HistorySelectors: HistorySelectorsSet {
     let HISTORY_ENTRY_EXAMPLE = Selector.staticTextByExactLabel(
         IDs.exampleEntry,
         description: "History entry for example.com",
+        groups: ["library", "history"]
+    )
+
+    var HISTORY_ENTRY_MOZILLA: Selector {
+        Selector.element(
+            .staticText,
+            in: HISTORY_TABLE,
+            matching: NSPredicate(format: "label CONTAINS %@", IDs.mozillaEntry),
+            value: IDs.mozillaEntry,
+            description: "History entry for mozilla.org",
+            groups: ["library", "history"]
+        )
+    }
+
+    let HISTORY_TABLE = Selector.tableIdOrLabel(
+        IDs.tableViewId,
+        description: "History panel table",
         groups: ["library", "history"]
     )
 
@@ -45,5 +65,7 @@ struct HistorySelectors: HistorySelectorsSet {
         groups: ["history"]
     )
 
-    var all: [Selector] { [HISTORY_ENTRY_EXAMPLE, DELETE_BUTTON, EMPTY_RECENTLY_CLOSED_MSG, SHARE_OPTION] }
+    var all: [Selector] {
+        [HISTORY_ENTRY_EXAMPLE, HISTORY_ENTRY_MOZILLA, HISTORY_TABLE, DELETE_BUTTON, EMPTY_RECENTLY_CLOSED_MSG, SHARE_OPTION]
+    }
 }

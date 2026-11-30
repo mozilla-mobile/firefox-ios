@@ -157,6 +157,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .foxDash,
+                titleText: format(string: "Fox Dash"),
+                statusText: format(string: "Toggle to enable the Fox Dash easter egg on the homepage logo")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .googleLens,
                 titleText: format(string: "Google Lens"),
                 statusText: format(string: "Toggle to enable Google Lens entry points")
@@ -442,6 +449,20 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .vpnFeature,
                 titleText: format(string: "VPN"),
                 statusText: format(string: "Toggle to enable the VPN feature")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnLeakGuardToast,
+                titleText: format(string: "VPN Leak Guard Toast"),
+                statusText: format(string: "Toggle to show a toast when the proxy leak guard blocks content")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnOnboardingSheet,
+                titleText: format(string: "VPN Onboarding Sheet"),
+                statusText: format(string: "Toggle to show the VPN onboarding sheet on websites")
             ) { [weak self] _ in
                 self?.reloadView()
             },
