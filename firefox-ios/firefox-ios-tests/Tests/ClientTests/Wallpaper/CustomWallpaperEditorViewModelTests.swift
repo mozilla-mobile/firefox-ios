@@ -155,11 +155,11 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
 
     private func createSubject(image: UIImage? = nil) -> CustomWallpaperEditorViewModel {
         return CustomWallpaperEditorViewModel(image: image ?? self.image,
-                                        storageUtility: storageUtility,
-                                        wallpaperManager: wallpaperManager,
-                                        windowUUID: .XCTestDefaultUUID,
-                                        portraitScreenPixelSize: portraitScreenPixelSize,
-                                        cropCalculator: calculator)
+                                              storageUtility: storageUtility,
+                                              wallpaperManager: wallpaperManager,
+                                              windowUUID: .XCTestDefaultUUID,
+                                              portraitScreenPixelSize: portraitScreenPixelSize,
+                                              cropCalculator: calculator)
     }
 
     private func makeImage(color: UIColor) -> UIImage {

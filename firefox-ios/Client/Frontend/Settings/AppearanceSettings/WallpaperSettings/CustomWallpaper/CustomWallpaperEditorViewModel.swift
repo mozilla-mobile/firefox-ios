@@ -9,7 +9,7 @@ import UIKit
 @MainActor
 final class CustomWallpaperEditorViewModel {
     /// Text and card colors matching the ones used by the wallpapers we upload on the server.
-    private struct Constants {
+    private enum Constants {
         static let lightColor = 0xFFFFFF
         static let darkColor = 0x000000
     }
