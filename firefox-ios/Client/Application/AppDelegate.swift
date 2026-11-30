@@ -560,7 +560,7 @@ extension AppDelegate {
             + "dom: \(domainsDescription)"
     }
 
-    private nonisolated static func typeDescription(of value: Any?) -> String {
+    nonisolated private static func typeDescription(of value: Any?) -> String {
         switch value {
         case nil:
             return "nil"
