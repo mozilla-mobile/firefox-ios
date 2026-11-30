@@ -282,6 +282,11 @@ struct BrowserViewControllerState: ScreenState {
     ) -> BrowserViewControllerState {
         switch action.actionType {
         case ToolbarMiddlewareActionType.didTapButton:
+            // We only want to respond to the `search` button in this reducer (e.g. ignore `cancel`)
+            guard action.buttonType == .search else {
+                return passthroughState(from: state, action: action)
+            }
+
             return state
                 .resetTransientState()
                 .copy(navigationDestination: NavigationDestination(.homepageZeroSearch))
