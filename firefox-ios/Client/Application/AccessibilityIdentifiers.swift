@@ -273,7 +273,7 @@ enum AccessibilityIdentifiers {
         static let collectionView = "FxCollectionView"
 
         enum ContextMenu {
-            static let changeWallpaper = "FirefoxHomepage.ContextMenu.ChangeWallpaper"
+            static let changeWallpaper = "Homepage.ContextMenu.ChangeWallpaper"
         }
 
         enum HomeTabBanner {
@@ -611,7 +611,7 @@ enum AccessibilityIdentifiers {
                 static let collectionDescription = "wallpaperCollectionDescription"
                 static let collectionButton = "wallpaperCollectionButton"
                 static let card = "wallpaperCard"
-                static let addPhotoButton = "wallpaperAddPhotoButton"
+                static let addPhotoButton = "wallpaperCustomAddPhotoButton"
             }
 
             static let specificSiteSettings = "SpecificSiteSettings"
