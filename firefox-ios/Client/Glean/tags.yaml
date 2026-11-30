@@ -161,6 +161,9 @@ User:
 VPN:
   description: Corresponds to the built-in VPN, including App Attest device authentication.
 
+Wallpapers:
+  description: Corresponds to homepage wallpapers, including custom wallpapers set from the photo library.
+
 WaybackMachine:
   description: Corresponds to Wayback Machine error page interactions
 

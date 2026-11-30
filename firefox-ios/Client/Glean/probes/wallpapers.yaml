@@ -1,0 +1,72 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# This file defines the metrics that are recorded by the Glean SDK. They are
+# automatically converted to Swift code at build time using the `glean_parser`
+# PyPI package.
+
+# This file is organized (roughly) alphabetically by metric names
+# for easy navigation
+
+---
+$schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
+
+$tags:
+  - Wallpapers
+
+###############################################################################
+# Documentation
+###############################################################################
+
+# Add your new metrics and/or events here.
+
+custom_wallpaper:
+  add_photo_button_tapped:
+    type: event
+    description: |
+      Recorded when the user taps the add photo button in the wallpaper
+      settings toolbar to set a custom wallpaper from the photo library.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  editor_shown:
+    type: event
+    description: |
+      Recorded when the custom wallpaper editor is shown after the user
+      picks a photo from the photo library.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  photo_load_failed:
+    type: event
+    description: |
+      Recorded when the photo picked from the photo library can't be loaded,
+      and an error alert is shown instead of the custom wallpaper editor.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  save_failed:
+    type: event
+    description: |
+      Recorded when the custom wallpaper can't be saved or set after the user
+      confirms it in the custom wallpaper editor.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never

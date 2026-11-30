@@ -11,6 +11,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     private let windowUUID: WindowUUID
     private let wallpaperManager: WallpaperManagerInterface
     private let imageLoader: PickedImageLoading
+    private let telemetry: WallpaperTelemetryProtocol
     private let onLoadingFinished: @MainActor () -> Void
     private let onWallpaperSet: @MainActor () -> Void
 
@@ -18,12 +19,14 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
          windowUUID: WindowUUID,
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          imageLoader: PickedImageLoading = PickedImageLoader(),
+         telemetry: WallpaperTelemetryProtocol = WallpaperTelemetry(),
          parentCoordinatorDelegate: ParentCoordinatorDelegate?,
          onLoadingFinished: @escaping @MainActor () -> Void,
          onWallpaperSet: @escaping @MainActor () -> Void) {
         self.windowUUID = windowUUID
         self.wallpaperManager = wallpaperManager
         self.imageLoader = imageLoader
+        self.telemetry = telemetry
         self.parentCoordinatorDelegate = parentCoordinatorDelegate
         self.onLoadingFinished = onLoadingFinished
         self.onWallpaperSet = onWallpaperSet
@@ -60,6 +63,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     func didLoad(_ image: UIImage?) {
         onLoadingFinished()
         guard let image else {
+            telemetry.customPhotoLoadFailed()
             presentPhotoLoadError()
             return
         }
@@ -74,7 +78,10 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
                 self?.router.dismiss(animated: true) { self?.finish() }
             },
             onConfirm: { [weak self] result in
-                guard case .success = result else { return }
+                guard case .success = result else {
+                    self?.telemetry.customSaveFailed()
+                    return
+                }
                 self?.router.dismiss(animated: true) {
                     self?.onWallpaperSet()
                     self?.finish()
@@ -83,6 +90,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         )
         editor.modalPresentationStyle = .overFullScreen
         router.present(editor)
+        telemetry.customEditorShown()
     }
 
     private func presentPhotoLoadError() {

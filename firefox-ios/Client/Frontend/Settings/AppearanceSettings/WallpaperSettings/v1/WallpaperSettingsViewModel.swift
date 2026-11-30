@@ -50,6 +50,7 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     private var wallpaperCollections = [WallpaperCollection]()
     private let windowUUID: WindowUUID
     private let featureFlagsProvider: FeatureFlagProviding
+    private let wallpaperTelemetry: WallpaperTelemetryProtocol
 
     var isCustomWallpaperEnabled: Bool {
         featureFlagsProvider.isEnabled(.customWallpapers)
@@ -60,13 +61,15 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         tabManager: TabManager,
         theme: Theme,
         windowUUID: WindowUUID,
-        featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve()
+        featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
+        wallpaperTelemetry: WallpaperTelemetryProtocol = WallpaperTelemetry()
     ) {
         self.wallpaperManager = wallpaperManager
         self.tabManager = tabManager
         self.theme = theme
         self.windowUUID = windowUUID
         self.featureFlagsProvider = featureFlagsProvider
+        self.wallpaperTelemetry = wallpaperTelemetry
         setupWallpapers()
     }
 
@@ -184,6 +187,10 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
             wallpaperCollections = wallpaperManager.availableCollections
         }
         selectedIndexPath = initialSelectedIndexPath
+    }
+
+    func addCustomWallpaperTapped() {
+        wallpaperTelemetry.customAddPhotoButtonTapped()
     }
 
     @MainActor

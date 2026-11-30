@@ -1150,6 +1150,21 @@ homepage:
       tags:
         - Homepage
 
+  change_wallpaper_menu_tapped:
+    type: event
+    description: |
+      Records when the user taps the "Change Wallpaper" action of the menu shown when long pressing an empty area of the homepage.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-XXXXX
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Homepage
+
 # Legacy IDs for continuity and for deletion-request
 legacy.ids:
   client_id:
