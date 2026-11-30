@@ -4,7 +4,7 @@
 
 import Common
 
-/// Computes the state that drives the BrowserViewController.
+/// Computes the state that drives the HomepageViewController.
 struct HomepageLens: StateLens {
     /// Main screen state
     let homepageState: HomepageState
