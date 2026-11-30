@@ -9,7 +9,11 @@ import WebDataTransfer
 @available(iOS 26.4, *)
 @MainActor
 protocol BrowserDataImporting {
-    func importData(token: UUID, onAPICompletion: @escaping @Sendable () -> Void) async -> BrowserTransferResult?
+    func importData(
+        token: UUID,
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
+        onAPICompletion: @escaping @Sendable () -> Void
+    ) async -> BrowserTransferResult?
 }
 
 @available(iOS 26.4, *)
@@ -20,14 +24,20 @@ extension BrowserDataImporter: BrowserDataImporting {}
 @MainActor
 final class BrowserDataImportHandler {
     private let importer: BrowserDataImporting
+    private let profile: Profile
     private let logger: Logger
 
-    convenience init(windowScene: UIWindowScene, logger: Logger = DefaultLogger.shared) {
-        self.init(importer: BrowserDataImporter(scene: windowScene), logger: logger)
+    convenience init(
+        windowScene: UIWindowScene,
+        profile: Profile = AppContainer.shared.resolve(),
+        logger: Logger = DefaultLogger.shared
+    ) {
+        self.init(importer: BrowserDataImporter(scene: windowScene), profile: profile, logger: logger)
     }
 
-    init(importer: BrowserDataImporting, logger: Logger = DefaultLogger.shared) {
+    init(importer: BrowserDataImporting, profile: Profile, logger: Logger = DefaultLogger.shared) {
         self.importer = importer
+        self.profile = profile
         self.logger = logger
     }
 
@@ -39,8 +49,10 @@ final class BrowserDataImportHandler {
             return nil
         }
 
+        let bookmarkStorage = PlacesBookmarkImportStorage(places: profile.places)
         return Task {
-            guard let result = await importer.importData(token: token, onAPICompletion: {}) else { return }
+            let imported = await importer.importData(token: token, bookmarkStorage: bookmarkStorage, onAPICompletion: {})
+            guard let result = imported else { return }
             logger.log("Browser data import finished: \(result.outcome)", level: .info, category: .lifecycle)
         }
     }

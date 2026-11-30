@@ -26,20 +26,39 @@ public final class BrowserDataImporter {
     /// - Parameter onAPICompletion: Called once the incoming data ends normally, independently of saving.
     public func importData(
         token: UUID,
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
         onAPICompletion: @escaping @Sendable () -> Void = {}
     ) async -> BrowserTransferResult? {
-        return await Self.importData(from: manager.importBrowserData(token: token), onAPICompletion: onAPICompletion)
+        return await Self.importData(
+            from: manager.importBrowserData(token: token),
+            bookmarkStorage: bookmarkStorage,
+            onAPICompletion: onAPICompletion
+        )
     }
 
     static func importData(
         from records: AsyncThrowingStream<BEBrowserData, Error>,
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
         onAPICompletion: @escaping @Sendable () -> Void
     ) async -> BrowserTransferResult? {
-        let session = BrowserDataImportSession(onAPICompletion: onAPICompletion)
+        let session = BrowserDataImportSession(bookmarkStorage: bookmarkStorage, onAPICompletion: onAPICompletion)
         return await session.run(records.map(Self.item(for:)))
     }
 
     nonisolated static func item(for record: BEBrowserData) -> BrowserDataImportItem {
-        return BrowserDataImportItem(sourceBrowserName: record.sourceApplicationLocalizedName, payload: .unsupported)
+        let payload: BrowserDataImportItem.Payload
+        switch record {
+        case let bookmark as BEBrowserDataBookmark:
+            payload = BrowserTransferBookmark(
+                sourceIdentifier: bookmark.identifier,
+                parentIdentifier: bookmark.parentIdentifier,
+                isFolder: bookmark.isFolder,
+                title: bookmark.title,
+                url: bookmark.url
+            ).map { .bookmark($0) } ?? .invalid
+        default:
+            payload = .unsupported
+        }
+        return BrowserDataImportItem(sourceBrowserName: record.sourceApplicationLocalizedName, payload: payload)
     }
 }
