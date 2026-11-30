@@ -250,12 +250,12 @@ private extension WallpaperSettingsViewController {
                 guard let self else { return }
                 switch result {
                 case .success:
-                    collectionView.reloadData()
-                    collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
+                    self.collectionView.reloadData()
+                    self.collectionView.selectItem(at: self.viewModel.selectedIndexPath, animated: true, scrollPosition: [])
                 case .failure(let error):
-                    logger.log("Could not delete custom wallpaper: \(error.localizedDescription)",
-                               level: .warning,
-                               category: .homepage)
+                    self.logger.log("Could not delete custom wallpaper: \(error.localizedDescription)",
+                                    level: .warning,
+                                    category: .wallpaper)
                 }
             }
         }
