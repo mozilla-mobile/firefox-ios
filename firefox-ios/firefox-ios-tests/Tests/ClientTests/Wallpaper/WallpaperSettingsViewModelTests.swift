@@ -261,6 +261,52 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
         XCTAssertEqual(subject.selectedIndexPath, IndexPath(row: 1, section: 0))
     }
 
+    func testCanDeleteWallpaper_customWallpaper_returnsTrue() {
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
+        (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
+
+        let subject = createSubject()
+
+        XCTAssertTrue(subject.canDeleteWallpaper(at: IndexPath(row: 1, section: 0)))
+    }
+
+    func testCanDeleteWallpaper_nonCustomWallpaper_returnsFalse() {
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
+        (wallpaperManager as? WallpaperManagerMock)?.currentWallpaper = customWallpaper
+
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.canDeleteWallpaper(at: IndexPath(row: 0, section: 0)))
+    }
+
+    func testDeleteCustomWallpaper_success_setsBaseWallpaperAndRemovesCustomCell() {
+        guard let mockManager = wallpaperManager as? WallpaperManagerMock else { return }
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
+        mockManager.currentWallpaper = customWallpaper
+        let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
+        let subject = createSubject()
+
+        subject.deleteCustomWallpaper { _ in }
+
+        XCTAssertEqual(mockManager.currentWallpaper, Wallpaper.baseWallpaper)
+        XCTAssertEqual(mockManager.removeUnusedAssetsCallCount, 1)
+        XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount)
+    }
+
+    func testDeleteCustomWallpaper_failure_keepsCustomCell() {
+        guard let mockManager = wallpaperManager as? WallpaperManagerMock else { return }
+        featureFlagsProvider.enabledFlags = [.customWallpapers]
+        mockManager.currentWallpaper = customWallpaper
+        mockManager.setCurrentWallpaperResult = .failure(WallpaperSettingsError.itemNotFound)
+        let classicCount = wallpaperManager.availableCollections[0].wallpapers.count
+        let subject = createSubject()
+
+        subject.deleteCustomWallpaper { _ in }
+
+        XCTAssertEqual(mockManager.removeUnusedAssetsCallCount, 0)
+        XCTAssertEqual(subject.numberOfWallpapers(in: 0), classicCount + 1)
+    }
+
     func createSubject() -> WallpaperSettingsViewModel {
         let subject = WallpaperSettingsViewModel(
             wallpaperManager: wallpaperManager,

@@ -152,6 +152,23 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         }
     }
 
+    func canDeleteWallpaper(at indexPath: IndexPath) -> Bool {
+        let wallpaper = wallpaperCollections[safe: indexPath.section]?.wallpapers[safe: indexPath.row]
+        return wallpaper?.id == CustomWallpaperEditorViewModel.wallpaperID
+    }
+
+    func deleteCustomWallpaper(completion: @escaping @Sendable (Result<Void, Error>) -> Void) {
+        let baseWallpaper = Wallpaper.baseWallpaper
+        wallpaperManager.setCurrentWallpaper(to: baseWallpaper) { [weak self] result in
+            if case .success = result {
+                self?.wallpaperManager.removeUnusedAssets()
+                self?.setupWallpapers()
+                self?.dispatchWallpaperSelected(baseWallpaper)
+            }
+            completion(result)
+        }
+    }
+
     func removeAssetsOnDismiss() {
         wallpaperManager.removeUnusedAssets()
     }
@@ -281,21 +298,24 @@ private extension WallpaperSettingsViewModel {
                                          object: .wallpaperSettings,
                                          value: .wallpaperSelected,
                                          extras: self.telemetryMetadata(for: wallpaper, in: collection))
-
-            // TODO: FXIOS-11486 Move interface for setting wallpaper into Wallpaper middleware
-            let wallpaperConfig = WallpaperConfiguration(wallpaper: wallpaper)
-            // We are passing the wallpaperConfiguration here even though right now it is not being used
-            // by the middleware that is responding to this action. It will be as soon as we move the wallpaper
-            // manager logic to the middleware.
-            ensureMainThread {
-                let action = WallpaperAction(
-                    wallpaperConfiguration: wallpaperConfig,
-                    windowUUID: self.windowUUID,
-                    actionType: WallpaperActionType.wallpaperSelected
-                )
-                store.dispatch(action)
-            }
+            self.dispatchWallpaperSelected(wallpaper)
             completion(result)
+        }
+    }
+
+    func dispatchWallpaperSelected(_ wallpaper: Wallpaper) {
+        // TODO: FXIOS-11486 Move interface for setting wallpaper into Wallpaper middleware
+        let wallpaperConfig = WallpaperConfiguration(wallpaper: wallpaper)
+        // We are passing the wallpaperConfiguration here even though right now it is not being used
+        // by the middleware that is responding to this action. It will be as soon as we move the wallpaper
+        // manager logic to the middleware.
+        ensureMainThread {
+            let action = WallpaperAction(
+                wallpaperConfiguration: wallpaperConfig,
+                windowUUID: self.windowUUID,
+                actionType: WallpaperActionType.wallpaperSelected
+            )
+            store.dispatch(action)
         }
     }
 

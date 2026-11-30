@@ -170,6 +170,21 @@ extension WallpaperSettingsViewController: UICollectionViewDelegate, UICollectio
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         downloadAndSetWallpaper(at: indexPath)
     }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard viewModel.canDeleteWallpaper(at: indexPath) else { return nil }
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            let deleteAction = UIAction(title: .Wallpapers.DeleteCustomWallpaper,
+                                        image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.delete),
+                                        attributes: .destructive) { _ in
+                self?.deleteCustomWallpaper()
+            }
+            return UIMenu(children: [deleteAction])
+        }
+    }
 }
 
 // MARK: - Private
@@ -227,6 +242,23 @@ private extension WallpaperSettingsViewController {
         let spinner = UIActivityIndicatorView(style: .medium)
         spinner.startAnimating()
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
+    }
+
+    func deleteCustomWallpaper() {
+        viewModel.deleteCustomWallpaper { [weak self] result in
+            ensureMainThread {
+                guard let self else { return }
+                switch result {
+                case .success:
+                    collectionView.reloadData()
+                    collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
+                case .failure(let error):
+                    logger.log("Could not delete custom wallpaper: \(error.localizedDescription)",
+                               level: .warning,
+                               category: .homepage)
+                }
+            }
+        }
     }
 
     func configureCollectionView() {

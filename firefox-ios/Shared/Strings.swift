@@ -7393,6 +7393,11 @@ extension String {
             tableName: "Wallpapers",
             value: "Try choosing a different photo.",
             comment: "Custom wallpaper: Message of the alert shown when the photo picked from the library can't be loaded.")
+        public static let DeleteCustomWallpaper = MZLocalizedString(
+            key: "Wallpapers.DeleteCustomWallpaper.v162",
+            tableName: "Wallpapers",
+            value: "Delete Wallpaper",
+            comment: "Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none.")
     }
 }
 
