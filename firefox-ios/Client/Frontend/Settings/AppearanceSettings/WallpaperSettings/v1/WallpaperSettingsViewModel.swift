@@ -153,11 +153,13 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     }
 
     func canDeleteWallpaper(at indexPath: IndexPath) -> Bool {
+        guard isCustomWallpaperEnabled else { return false }
         let wallpaper = wallpaperCollections[safe: indexPath.section]?.wallpapers[safe: indexPath.row]
         return wallpaper?.id == CustomWallpaperEditorViewModel.wallpaperID
     }
 
     func deleteCustomWallpaper(completion: @escaping @Sendable (Result<Void, Error>) -> Void) {
+        guard isCustomWallpaperEnabled else { return }
         let baseWallpaper = Wallpaper.baseWallpaper
         wallpaperManager.setCurrentWallpaper(to: baseWallpaper) { [weak self] result in
             if case .success = result {

@@ -279,6 +279,23 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
         XCTAssertFalse(subject.canDeleteWallpaper(at: IndexPath(row: 0, section: 0)))
     }
 
+    func testCanDeleteWallpaper_flagOff_returnsFalse() {
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.canDeleteWallpaper(at: IndexPath(row: 0, section: 0)))
+    }
+
+    func testDeleteCustomWallpaper_flagOff_doesNotChangeWallpaper() {
+        guard let mockManager = wallpaperManager as? WallpaperManagerMock else { return }
+        mockManager.currentWallpaper = customWallpaper
+        let subject = createSubject()
+
+        subject.deleteCustomWallpaper { _ in }
+
+        XCTAssertEqual(mockManager.setCurrentWallpaperCallCount, 0)
+        XCTAssertEqual(mockManager.removeUnusedAssetsCallCount, 0)
+    }
+
     func testDeleteCustomWallpaper_success_setsBaseWallpaperAndRemovesCustomCell() {
         guard let mockManager = wallpaperManager as? WallpaperManagerMock else { return }
         featureFlagsProvider.enabledFlags = [.customWallpapers]
