@@ -2445,7 +2445,7 @@ app_errors:
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
-  stale_skip_session_restore_cleared:
+  stale_tab_skip_session_restore_cleared:
     type: event
     description: |
       Recorded once on launch when a release build finds the debug "Skip Session Restore" setting enabled and

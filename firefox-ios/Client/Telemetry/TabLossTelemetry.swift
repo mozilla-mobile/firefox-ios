@@ -57,7 +57,7 @@ struct TabLossTelemetry: TabLossTelemetryRecording {
     }
 
     func recordStaleSkipSessionRestoreCleared(diagnostics: String) {
-        let extras = GleanMetrics.AppErrors.StaleSkipSessionRestoreClearedExtra(diagnostics: diagnostics)
-        gleanWrapper.recordEvent(for: GleanMetrics.AppErrors.staleSkipSessionRestoreCleared, extras: extras)
+        let extras = GleanMetrics.AppErrors.StaleTabSkipSessionRestoreClearedExtra(diagnostics: diagnostics)
+        gleanWrapper.recordEvent(for: GleanMetrics.AppErrors.staleTabSkipSessionRestoreCleared, extras: extras)
     }
 }
