@@ -250,18 +250,32 @@ class BaseTestCase: XCTestCase {
         try await super.setUp()
         knownFailureNote = nil
         continueAfterFailure = false
-        try recordHostLoadAndSkipIfOverloaded()
+        try recordHostLoadAndFailIfOverloaded()
         setUpApp()
         setUpScreenGraph()
     }
 
-    /// Records the host load as an activity; with `XCUI_MAX_HOST_LOAD` set, skips the test above that 1-minute average.
-    func recordHostLoadAndSkipIfOverloaded() throws {
+    /// Records the host load as an activity. With `XCUI_MAX_HOST_LOAD` set in the runner's environment
+    /// (pass it to xcodebuild as `TEST_RUNNER_XCUI_MAX_HOST_LOAD`, or add it to the test plan), a test
+    /// on a host above that 1-minute average fails before launching the app instead of running into
+    /// starvation failures. It fails rather than skips so an overloaded run cannot be reported green.
+    func recordHostLoadAndFailIfOverloaded() throws {
         let summary = hostLoadSummary()
         XCTContext.runActivity(named: "Host at setUp: \(summary)") { _ in }
         if let limit = ProcessInfo.processInfo.environment["XCUI_MAX_HOST_LOAD"].flatMap(Double.init),
            let load = hostLoadAverages()?.oneMinute, load > limit {
-            throw XCTSkip("Host 1-minute load average \(load) exceeds XCUI_MAX_HOST_LOAD=\(limit)")
+            throw HostOverloaded(load: load, limit: limit)
+        }
+    }
+
+    /// Thrown from `setUp` so the test is reported as failed, with this text, without running its body.
+    struct HostOverloaded: Error, CustomStringConvertible {
+        let load: Double
+        let limit: Double
+        var description: String {
+            let figures = String(format: "1-minute load average %.1f exceeds XCUI_MAX_HOST_LOAD=%.1f", load, limit)
+            return "Host overloaded: \(figures); the test did not run. "
+                + "Every test in this run fails this way until the load drops."
         }
     }
 
