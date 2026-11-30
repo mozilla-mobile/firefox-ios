@@ -5259,7 +5259,7 @@ extension String {
             public static let List = MZLocalizedString(
                 key: "TabGroups.IconNames.List.v163",
                 tableName: "TabGroups",
-                value: "List",
+                value: "Bullet List",
                 comment: "VoiceOver label for the list icon option in the tab group icon picker.")
             public static let Fire = MZLocalizedString(
                 key: "TabGroups.IconNames.Fire.v163",
@@ -5274,7 +5274,7 @@ extension String {
             public static let Bolt = MZLocalizedString(
                 key: "TabGroups.IconNames.Bolt.v163",
                 tableName: "TabGroups",
-                value: "Bolt",
+                value: "Lightning Bolt",
                 comment: "VoiceOver label for the lightning bolt icon in the tab group icon picker.")
             public static let Heart = MZLocalizedString(
                 key: "TabGroups.IconNames.Heart.v163",
@@ -5284,7 +5284,7 @@ extension String {
             public static let Sparkles = MZLocalizedString(
                 key: "TabGroups.IconNames.Sparkles.v163",
                 tableName: "TabGroups",
-                value: "Sparkles",
+                value: "Sparkle",
                 comment: "VoiceOver label for the sparkles icon option in the tab group icon picker.")
             public static let Lightbulb = MZLocalizedString(
                 key: "TabGroups.IconNames.Lightbulb.v163",
@@ -5359,8 +5359,8 @@ extension String {
             public static let Field = MZLocalizedString(
                 key: "TabGroups.IconNames.Field.v163",
                 tableName: "TabGroups",
-                value: "Field",
-                comment: "VoiceOver label for the sports field icon in the tab group icon picker.")
+                value: "Soccer ball",
+                comment: "VoiceOver label for the soccer ball icon in the tab group icon picker.")
             public static let Dumbbell = MZLocalizedString(
                 key: "TabGroups.IconNames.Dumbbell.v163",
                 tableName: "TabGroups",
@@ -5424,7 +5424,7 @@ extension String {
             public static let Chart = MZLocalizedString(
                 key: "TabGroups.IconNames.Chart.v163",
                 tableName: "TabGroups",
-                value: "Chart",
+                value: "Bar chart",
                 comment: "VoiceOver label for the bar chart icon in the tab group icon picker.")
         }
     }
