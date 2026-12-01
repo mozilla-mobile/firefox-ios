@@ -1159,7 +1159,7 @@ class BrowserViewController: UIViewController,
             })
         }
     }
-    
+
     /// Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux exlusively
     private func updateAddressBarVisibility() {
         let searchBarState = browserViewControllerLens?.homepageSearchBarState

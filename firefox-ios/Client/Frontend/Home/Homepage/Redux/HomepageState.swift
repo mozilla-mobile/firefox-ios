@@ -155,7 +155,6 @@ struct HomepageState: ScreenState, Equatable {
         )
     }
 
-
     static func defaultState(from state: HomepageState) -> HomepageState {
         return HomepageState(
             windowUUID: state.windowUUID,

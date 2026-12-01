@@ -986,7 +986,6 @@ final class HomepageViewController: UIViewController,
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
         guard homepageLens.shouldEmbedCenterSearch,
-            //homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
               embeddedAddressBarView.superview != nil
         else { return 0 }
 
