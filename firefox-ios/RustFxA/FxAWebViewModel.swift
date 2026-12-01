@@ -56,8 +56,17 @@ enum PairOAuthReply: Equatable {
 enum FxAAuthenticationStatusResponse {
     private static let pairingVersion = 2
 
-    static func json(localeProvider: LocaleProvider = SystemLocaleProvider()) -> String? {
-        let response = ["capabilities": authenticationStatusCapabilities(localeProvider: localeProvider)]
+    /// - Parameter signedInUserJSON: the `signedInUser` object as JSON. Left out of the reply when
+    ///   nil or unparseable, which the content server reads as signed out.
+    static func json(localeProvider: LocaleProvider = SystemLocaleProvider(),
+                     signedInUserJSON: String? = nil) -> String? {
+        var response: [String: Any] = [
+            "capabilities": authenticationStatusCapabilities(localeProvider: localeProvider)
+        ]
+        if let data = signedInUserJSON?.data(using: .utf8),
+           let signedInUser = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            response["signedInUser"] = signedInUser
+        }
         return FxAWebViewModel.webChannelJSONString(from: response)
     }
 
@@ -461,7 +470,11 @@ extension FxAWebViewModel {
                 }
                 """
         case .emailLoginFlow, .qrCode, .pairingV2:
-            guard let status = FxAAuthenticationStatusResponse.json(localeProvider: localeProvider) else {
+            // A signed in user can reach the pairing v2 deep link, and the content server needs
+            // to know so it can refuse to silently replace the account.
+            let signedInUserJSON = pageType.allowsPairOAuthStart ? fxa.getSignedInUserForWebChannel() : nil
+            guard let status = FxAAuthenticationStatusResponse.json(localeProvider: localeProvider,
+                                                                    signedInUserJSON: signedInUserJSON) else {
                 logger.log("Failed to serialize the \(cmd) reply", level: .warning, category: .sync)
                 return
             }
