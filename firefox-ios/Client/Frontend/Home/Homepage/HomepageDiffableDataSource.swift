@@ -25,6 +25,12 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         let isShowingCenterSearchBar: Bool
         let isShowingPrivacyNotice: Bool
         let isShowingMessageCard: Bool
+
+        var isCenterSearchBarDirectlyBelowHeader: Bool {
+            return isShowingCenterSearchBar
+                && !isShowingPrivacyNotice
+                && !isShowingMessageCard
+        }
     }
 
     enum HomeSection: Hashable {
