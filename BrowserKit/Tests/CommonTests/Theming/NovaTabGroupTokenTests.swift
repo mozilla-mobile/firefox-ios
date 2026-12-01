@@ -26,14 +26,14 @@ final class NovaTabGroupTokenTests: XCTestCase {
 
     func testPrimaryColorsMatchTheTheme() {
         let colors = [
-            ColorMapping(key: \.tabGroupYellow, light: NovaColors.Yellow40, dark: NovaColors.Yellow30),
-            ColorMapping(key: \.tabGroupOrange, light: NovaColors.Orange40, dark: NovaColors.Orange30),
-            ColorMapping(key: \.tabGroupRed, light: NovaColors.Red40, dark: NovaColors.Red30),
-            ColorMapping(key: \.tabGroupPink, light: NovaColors.Pink40, dark: NovaColors.Pink30),
-            ColorMapping(key: \.tabGroupPurple, light: NovaColors.Violet40, dark: NovaColors.Violet30),
-            ColorMapping(key: \.tabGroupBlue, light: NovaColors.Blue40, dark: NovaColors.Blue30),
-            ColorMapping(key: \.tabGroupCyan, light: NovaColors.Cyan40, dark: NovaColors.Cyan30),
-            ColorMapping(key: \.tabGroupGreen, light: NovaColors.Green40, dark: NovaColors.Green30),
+            ColorMapping(key: \.tabGroupYellow, light: NovaColors.Yellow50, dark: NovaColors.Yellow30),
+            ColorMapping(key: \.tabGroupOrange, light: NovaColors.Orange50, dark: NovaColors.Orange30),
+            ColorMapping(key: \.tabGroupRed, light: NovaColors.Red50, dark: NovaColors.Red30),
+            ColorMapping(key: \.tabGroupPink, light: NovaColors.Pink50, dark: NovaColors.Pink30),
+            ColorMapping(key: \.tabGroupPurple, light: NovaColors.Violet50, dark: NovaColors.Violet30),
+            ColorMapping(key: \.tabGroupBlue, light: NovaColors.Blue50, dark: NovaColors.Blue30),
+            ColorMapping(key: \.tabGroupCyan, light: NovaColors.Cyan50, dark: NovaColors.Cyan30),
+            ColorMapping(key: \.tabGroupGreen, light: NovaColors.Green50, dark: NovaColors.Green30),
             ColorMapping(key: \.tabGroupGrey, light: NovaColors.Gray50, dark: NovaColors.Gray40),
             ColorMapping(key: \.tabGroupNoColor, light: NovaColors.Gray5, dark: NovaColors.Gray75)
         ]
