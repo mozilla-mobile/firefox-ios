@@ -69,6 +69,9 @@ final class InstallationTelemetryService {
 
     func updateInstallationHistory() throws {
         guard canCollectTelemetry else { return }
+
+        recordAppStoreReceiptExists()
+
         initializeProcessingState()
 
         let currentHistory = try history.load()
@@ -80,6 +83,14 @@ final class InstallationTelemetryService {
         }
 
         try saveInstallationHistory(updatedHistory)
+    }
+
+    private func recordAppStoreReceiptExists() {
+        var receiptExists = false
+        if let receiptURL = Bundle.main.appStoreReceiptURL {
+            receiptExists = FileManager.default.fileExists(atPath: receiptURL.path)
+        }
+        telemetry.recordAppStoreReceiptExists(receiptExists)
     }
 
     /// Prepares history for a new installation with an updated count and last-seen date.
