@@ -42,6 +42,9 @@ final class SceneDelegateTests: XCTestCase, FeatureFlaggable {
     func testContinueUserActivity_browserDataTransferActivity_isNotRouted() throws {
         AppEventQueue.signal(event: .startupFlowComplete)
         let setup = try createSubjectWithCoordinator()
+        setup.delegate.browserDataTransferActivityHandler = BrowserDataTransferActivityHandler(
+            availability: BrowserDataTransferAvailability(isOperatingSystemSupported: false)
+        )
 
         for activityType in ["BEBrowserDataExchangeImportActivity", "BEBrowserDataExchangeExportActivity"] {
             let activity = NSUserActivity(activityType: activityType)
