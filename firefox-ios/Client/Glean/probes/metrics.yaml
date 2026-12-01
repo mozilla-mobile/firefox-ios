@@ -2850,7 +2850,8 @@ installation:
       - metrics
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17501
-    data_reviews: []
+    data_reviews:
+       - https://github.com/mozilla-mobile/firefox-ios/pull/36905
     data_sensitivity:
       - technical
     notification_emails:
