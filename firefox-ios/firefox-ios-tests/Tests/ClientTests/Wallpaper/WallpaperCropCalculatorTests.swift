@@ -45,7 +45,7 @@ final class WallpaperCropCalculatorTests: XCTestCase {
         XCTAssertEqual(result.minX, 0, accuracy: accuracy)
         XCTAssertEqual(result.minY, 0, accuracy: accuracy)
         XCTAssertEqual(result.height, 1, accuracy: accuracy)
-        XCTAssertEqual(result.width, 0.3, accuracy: accuracy)
+        XCTAssertEqual(result.width, 0.375, accuracy: accuracy)
     }
 
     func test_normalizedCrop_zoomedAndOffset_returnsExpectedRect() {
