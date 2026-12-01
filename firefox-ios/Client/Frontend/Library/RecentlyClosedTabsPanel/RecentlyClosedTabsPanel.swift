@@ -96,26 +96,16 @@ class RecentlyClosedTabsPanelSiteTableViewController: SiteTableViewController {
     override var shouldUsePrivateOverride: Bool { return true }
     override var tableViewStyle: UITableView.Style { return .libraryPanel }
 
-    fileprivate lazy var longPressRecognizer: UILongPressGestureRecognizer = {
-        return UILongPressGestureRecognizer(
-            target: self,
-            action: #selector(RecentlyClosedTabsPanelSiteTableViewController.longPress)
-        )
-    }()
+    private lazy var nativeMenuHelper = RecentlyClosedTabsNativeMenuHelper(
+        libraryPanelDelegate: libraryPanelDelegate,
+        recentlyClosedTabsDelegate: recentlyClosedTabsDelegate
+    )
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        tableView.addGestureRecognizer(longPressRecognizer)
         tableView.accessibilityIdentifier = "Recently Closed Tabs List"
+        tableView.dragDelegate = self
         self.recentlyClosedTabs = profile.recentlyClosedTabs.tabs
-    }
-
-    @objc
-    fileprivate func longPress(_ longPressGestureRecognizer: UILongPressGestureRecognizer) {
-        guard longPressGestureRecognizer.state == .began else { return }
-        let touchPoint = longPressGestureRecognizer.location(in: tableView)
-        guard let indexPath = tableView.indexPathForRow(at: touchPoint) else { return }
-        presentContextMenu(for: indexPath)
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -159,6 +149,57 @@ class RecentlyClosedTabsPanelSiteTableViewController: SiteTableViewController {
         return self.recentlyClosedTabs.count
     }
 
+    func tableView(
+        _ tableView: UITableView,
+        previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
+    ) -> UITargetedPreview? {
+        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+        return targetedPreview(for: indexPath)
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
+    ) -> UITargetedPreview? {
+        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+        return targetedPreview(for: indexPath)
+    }
+
+    private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
+        guard let cell = tableView.cellForRow(at: indexPath) else { return nil }
+
+        let parameters = UIPreviewParameters()
+        parameters.shadowPath = UIBezierPath()
+        return UITargetedPreview(view: cell, parameters: parameters)
+    }
+
+    func tableView(_ tableView: UITableView,
+                   contextMenuConfigurationForRowAt indexPath: IndexPath,
+                   point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let site = getSiteDetails(for: indexPath),
+              let menu = nativeMenuHelper.menu(for: site)
+        else { return nil }
+
+        return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
+    }
+
+    override func tableView(
+        _ tableView: UITableView,
+        itemsForBeginning session: UIDragSession,
+        at indexPath: IndexPath
+    ) -> [UIDragItem] {
+        guard let site = getSiteDetails(for: indexPath),
+              let url = URL(string: site.url),
+              let itemProvider = NSItemProvider(contentsOf: url)
+        else { return [] }
+
+        TelemetryWrapper.recordEvent(category: .action, method: .drag, object: .url, value: .homePanel)
+
+        let dragItem = UIDragItem(itemProvider: itemProvider)
+        dragItem.localObject = site
+        return [dragItem]
+    }
+
     // MARK: - Library Toolbar actions
     func handleBackButton() {
         // no implementation needed
@@ -169,16 +210,7 @@ class RecentlyClosedTabsPanelSiteTableViewController: SiteTableViewController {
     }
 }
 
-extension RecentlyClosedTabsPanelSiteTableViewController: LibraryPanelContextMenu {
-    func presentContextMenu(
-        for site: Site,
-        with indexPath: IndexPath,
-        completionHandler: @escaping () -> PhotonActionSheet?
-    ) {
-        guard let contextMenu = completionHandler() else { return }
-        self.present(contextMenu, animated: true, completion: nil)
-    }
-
+extension RecentlyClosedTabsPanelSiteTableViewController {
     func getSiteDetails(for indexPath: IndexPath) -> Site? {
         let closedTab = recentlyClosedTabs[indexPath.row]
         let site: Site
@@ -188,15 +220,5 @@ extension RecentlyClosedTabsPanelSiteTableViewController: LibraryPanelContextMen
             site = Site.createBasicSite(url: String(describing: closedTab.url), title: "")
         }
         return site
-    }
-
-    func getContextMenuActions(for site: Site, with indexPath: IndexPath) -> [PhotonRowActions]? {
-        guard let libraryPanelDelegate = libraryPanelDelegate else {
-            return getRecentlyClosedTabContexMenuActions(
-                for: site,
-                recentlyClosedPanelDelegate: recentlyClosedTabsDelegate
-            )
-        }
-        return getDefaultContextMenuActions(for: site, libraryPanelDelegate: libraryPanelDelegate)
     }
 }

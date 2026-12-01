@@ -501,6 +501,13 @@ enum AccessibilityIdentifiers {
             }
         }
 
+        enum RecentlyClosedTabsPanel {
+            enum ContextMenu {
+                static let openInNewTab = "RecentlyClosedTabsPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "RecentlyClosedTabsPanel.ContextMenu.OpenInPrivateTab"
+            }
+        }
+
         enum GroupedList {
             static let tableView = "grouped-items-table-view"
         }

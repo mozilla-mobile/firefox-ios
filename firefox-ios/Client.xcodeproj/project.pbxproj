@@ -415,6 +415,8 @@
 		2703E69630B09A9F00831691 /* HistoryNativeMenuHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703E69530B09A9800831691 /* HistoryNativeMenuHelper.swift */; };
 		2703E69830B0A1F300831691 /* HistoryNativeMenuHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703E69730B0A1EC00831691 /* HistoryNativeMenuHelperTests.swift */; };
 		2731333C3087B0BA00C904B2 /* WallpaperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2731333B3087B0AF00C904B2 /* WallpaperTests.swift */; };
+		273B180C30BF39CD00E07127 /* RecentlyClosedTabsNativeMenuHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273B180B30BF39C100E07127 /* RecentlyClosedTabsNativeMenuHelper.swift */; };
+		273B180E30BF427100E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273B180D30BF425F00E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift */; };
 		274A36CC239EB99400A21587 /* LibraryPanelContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 274A36CB239EB99400A21587 /* LibraryPanelContextMenu.swift */; };
 		274A36CE239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 274A36CD239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift */; };
 		27BD010C30645F330015306B /* WallpaperSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27BD010730645F330015306B /* WallpaperSettingsViewController.swift */; };
@@ -3501,6 +3503,8 @@
 		2703E69730B0A1EC00831691 /* HistoryNativeMenuHelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryNativeMenuHelperTests.swift; sourceTree = "<group>"; };
 		272F476F88D45C79446A586A /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		2731333B3087B0AF00C904B2 /* WallpaperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperTests.swift; sourceTree = "<group>"; };
+		273B180B30BF39C100E07127 /* RecentlyClosedTabsNativeMenuHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentlyClosedTabsNativeMenuHelper.swift; sourceTree = "<group>"; };
+		273B180D30BF425F00E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentlyClosedTabsNativeMenuHelperTests.swift; sourceTree = "<group>"; };
 		274A36CB239EB99400A21587 /* LibraryPanelContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPanelContextMenu.swift; sourceTree = "<group>"; };
 		274A36CD239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryViewController+LibraryPanelDelegate.swift"; sourceTree = "<group>"; };
 		27A946B38B52715F82C426C0 /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fi; path = fi.lproj/Today.strings; sourceTree = "<group>"; };
@@ -13904,6 +13908,15 @@
 			path = Tabs;
 			sourceTree = "<group>";
 		};
+		273B180A30BF39B100E07127 /* RecentlyClosedTabsPanel */ = {
+			isa = PBXGroup;
+			children = (
+				273B180B30BF39C100E07127 /* RecentlyClosedTabsNativeMenuHelper.swift */,
+				745DAB2F1CDAAFAA00D44181 /* RecentlyClosedTabsPanel.swift */,
+			);
+			path = RecentlyClosedTabsPanel;
+			sourceTree = "<group>";
+		};
 		274A36D1239EBAD600A21587 /* LibraryViewController */ = {
 			isa = PBXGroup;
 			children = (
@@ -15999,6 +16012,7 @@
 		8AED868128CA3A1F00351A50 /* Library */ = {
 			isa = PBXGroup;
 			children = (
+				273B180D30BF425F00E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift */,
 				2703E69730B0A1EC00831691 /* HistoryNativeMenuHelperTests.swift */,
 				0B7CF8852CAC1BFB00DC02F8 /* Bookmarks */,
 				8AF3B15D2AF99D2F009BB262 /* DownloadsPanelTests.swift */,
@@ -17306,6 +17320,7 @@
 		D05434F3225FDA3400FDE4EF /* Library */ = {
 			isa = PBXGroup;
 			children = (
+				273B180A30BF39B100E07127 /* RecentlyClosedTabsPanel */,
 				EDBD5C1B2DFA248B0050A59A /* HistoryTelemetry.swift */,
 				7AC7E04E2C160EB600051D4D /* Reader */,
 				2137785B297F1EFF00D01309 /* Downloads */,
@@ -17314,7 +17329,6 @@
 				8A01891B275E9C2A00923EFE /* ClearHistorySheetProvider.swift */,
 				D30B101D1AA7F9C600C01CA3 /* LibraryPanelHelper.swift */,
 				274A36D1239EBAD600A21587 /* LibraryViewController */,
-				745DAB2F1CDAAFAA00D44181 /* RecentlyClosedTabsPanel.swift */,
 				274A36CB239EB99400A21587 /* LibraryPanelContextMenu.swift */,
 				2165B2CB28748CD7004C0786 /* LibraryPanelDescriptor.swift */,
 			);
@@ -21566,6 +21580,7 @@
 				437A857827E43FE100E42764 /* FxAWebViewTelemetry.swift in Sources */,
 				C7F051692DB2F38000EC52C0 /* ContextMenuPreviewViewController.swift in Sources */,
 				E1442FD1294782D9003680B0 /* UIModalPresentationStyle+Photon.swift in Sources */,
+				273B180C30BF39CD00E07127 /* RecentlyClosedTabsNativeMenuHelper.swift in Sources */,
 				5A32C2B62AD8517200A9B5A4 /* MetricKitWrapper.swift in Sources */,
 				8A95FF642B1E969E00AC303D /* TelemetryContextualIdentifier.swift in Sources */,
 				F89453A92DA71D530022BA3F /* DeleteLoginsKeysSetting.swift in Sources */,
@@ -22352,6 +22367,7 @@
 				E1E6F8CE29D4B7E700068D8D /* GleanPlumbContextProviderTests.swift in Sources */,
 				8AC884212D5262070033ABF5 /* CrashTrackerTests.swift in Sources */,
 				AA742C7C2E904B9B00CF55B3 /* MicrosurveyTelemetryTests.swift in Sources */,
+				273B180E30BF427100E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift in Sources */,
 				C8DC90D02A067C5B0008832B /* MarkupParseUtilityTests.swift in Sources */,
 				1D59BFAC2FE3534300A5EFA1 /* BrowserViewControllerJSAlertTests.swift in Sources */,
 				21EEAA1B2D3AE3B300595119 /* BookmarksTelemetryTests.swift in Sources */,
