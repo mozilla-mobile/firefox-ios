@@ -497,6 +497,7 @@ final class HomepageViewController: UIViewController,
             translationX: 0,
             y: window.safeAreaInsets.top - frameInWindow.minY
         )
+        self.embeddedAddressBarView.alpha = 0.0
 
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
@@ -504,6 +505,7 @@ final class HomepageViewController: UIViewController,
             usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
             initialSpringVelocity: 0
         ) {
+            self.embeddedAddressBarView.alpha = 1.0
             self.embeddedAddressBarView.transform = .identity
         }
     }
@@ -648,6 +650,9 @@ final class HomepageViewController: UIViewController,
 
         snapshot.frame = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: window)
         window.addSubview(snapshot)
+        UIView.animate(withDuration: 0.1) {
+            snapshot.alpha = 0.0
+        }
 
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,

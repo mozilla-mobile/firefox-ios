@@ -1175,15 +1175,15 @@ class BrowserViewController: UIViewController,
     private func animateAddressToolbarIn() {
         addressToolbarContainer.alpha = 0
         addressToolbarContainer.isHidden = false
+        header.layoutIfNeeded()
 
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
             delay: 0,
-            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            usingSpringWithDamping: 1.0,
             initialSpringVelocity: 0
         ) {
             self.view.layoutIfNeeded()
-        } completion: { _ in
             self.addressToolbarContainer.alpha = 1
         }
     }
@@ -1194,7 +1194,7 @@ class BrowserViewController: UIViewController,
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
             delay: 0,
-            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            usingSpringWithDamping: 1.0,
             initialSpringVelocity: 0
         ) {
             self.addressToolbarContainer.isHidden = true
