@@ -20,21 +20,36 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
     var unreadableWindowUUIDs = Set<UUID>()
     var saveWindowData: WindowData?
     var onSave: (@Sendable (WindowData) -> Void)?
+    var suspendSavedTabIDs = false
+    var onFetchSavedTabIDs: (@Sendable () -> Void)?
+    private var savedTabIDsContinuation: CheckedContinuation<Void, Never>?
+    var suspendNextSave = false
+    var onSaving: (@Sendable () -> Void)?
+    private var saveContinuation: CheckedContinuation<Void, Never>?
     var clearAllWindowsDataCalled = 0
     var removeWindowDataCalled = 0
     var removeTabsError: Error?
+    var hasTrackedMergeTabs = false
+    var preparedMergeTabIDs = Set<UUID>()
+    var preparedMergeWindowUUID: UUID?
+    var suspendMoveTabs = false
+    var onMoveTabs: (@Sendable () -> Void)?
+    var moveTabsCalledCount = 0
+    private var moveTabsContinuation: CheckedContinuation<Void, Never>?
     var removedTabIDs = Set<UUID>()
     var removeTabsCalledCount = 0
     var suspendRemoveTabs = false
     var onRemoveTabs: (@Sendable () -> Void)?
     private var removeTabsContinuation: CheckedContinuation<Void, Never>?
     var removedWindowDataUUIDs: [WindowUUID] = []
+    private let windowUUIDsLock = NSLock()
     private var persistedTabWindowUUIDs: [UUID] = []
 
     func fetchWindowDataUUIDs() -> [UUID] {
-        return persistedTabWindowUUIDs
+        windowUUIDsLock.withLock { persistedTabWindowUUIDs }
     }
 
+    @MainActor
     func fetchWindowData(uuid: UUID) async -> WindowData? {
         fetchWindowDataCalledCount += 1
         if suspendFetch {
@@ -47,6 +62,30 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
         return windowData(for: uuid)
     }
 
+    @MainActor
+    func fetchSavedTabIDs() async throws -> Set<UUID> {
+        let windowIDs = fetchWindowDataUUIDs()
+        guard unreadableWindowUUIDs.isDisjoint(with: windowIDs) else { throw MockMoveError.unreadable }
+        var tabIDs = Set<UUID>()
+        for windowID in windowIDs {
+            guard let window = windowData(for: windowID) else { throw MockMoveError.unreadable }
+            tabIDs.formUnion(window.tabData.map(\.id))
+        }
+        if suspendSavedTabIDs {
+            await withCheckedContinuation {
+                savedTabIDsContinuation = $0
+                onFetchSavedTabIDs?()
+            }
+        }
+        return tabIDs
+    }
+
+    func resumeSavedTabIDs() {
+        savedTabIDsContinuation?.resume()
+        savedTabIDsContinuation = nil
+        suspendSavedTabIDs = false
+    }
+
     func resumeFetch() {
         let result = pendingFetchWindowUUID.flatMap { windowData(for: $0) }
         fetchContinuation?.resume(returning: result)
@@ -55,7 +94,15 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
         suspendFetch = false
     }
 
+    @MainActor
     func saveWindowData(window: WindowData, forced: Bool) async {
+        if suspendNextSave {
+            suspendNextSave = false
+            await withCheckedContinuation {
+                saveContinuation = $0
+                onSaving?()
+            }
+        }
         saveWindowDataCalledCount += 1
         saveWindowDataForcedValue = forced
         saveWindowData = window
@@ -63,10 +110,63 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
         onSave?(window)
     }
 
+    func resumeSave() {
+        saveContinuation?.resume()
+        saveContinuation = nil
+    }
+
+    @MainActor
     func clearAllWindowsData() async {
         clearAllWindowsDataCalled += 1
     }
 
+    @discardableResult
+    func prepareForWindowMerge(tabIDs: Set<UUID>, to windowUUID: UUID) -> Bool {
+        preparedMergeTabIDs = tabIDs
+        preparedMergeWindowUUID = windowUUID
+        return hasTrackedMergeTabs
+    }
+
+    @MainActor
+    func moveTabs(withIDs tabIDs: [UUID], to destination: WindowData) async throws -> TabDataMoveResult {
+        moveTabsCalledCount += 1
+        if suspendMoveTabs {
+            await withCheckedContinuation {
+                moveTabsContinuation = $0
+                onMoveTabs?()
+            }
+        }
+        guard unreadableWindowUUIDs.isEmpty else { throw MockMoveError.unreadable }
+        let requestedIDs = Set(tabIDs)
+        let saved = Array(windowDataByUUID.values) + [fetchTabWindowData].compactMap { $0 }
+        var records: [UUID: TabData] = [:]
+        for window in saved {
+            for tab in window.tabData where requestedIDs.contains(tab.id) { records[tab.id] = tab }
+        }
+        let tabs = tabIDs.compactMap { records[$0] }
+        guard tabs.count == tabIDs.count, tabs.allSatisfy({ !$0.isPrivate }) else { throw MockMoveError.unreadable }
+        windowDataByUUID = windowDataByUUID.mapValues { removingTabs(requestedIDs, from: $0) }
+        fetchTabWindowData = fetchTabWindowData.map { removingTabs(requestedIDs, from: $0) }
+        let existingIDs = Set(destination.tabData.map(\.id))
+        let updated = WindowData(id: destination.id,
+                                 activeTabId: destination.activeTabId,
+                                 tabData: destination.tabData + tabs.filter { !existingIDs.contains($0.id) })
+        windowDataByUUID[destination.id] = updated
+        saveWindowData = updated
+        return TabDataMoveResult(tabs: tabs)
+    }
+
+    func resumeMoveTabs() {
+        moveTabsContinuation?.resume()
+        moveTabsContinuation = nil
+        suspendMoveTabs = false
+    }
+
+    private enum MockMoveError: Error {
+        case unreadable
+    }
+
+    @MainActor
     func removeTabs(withIDs tabIDs: Set<UUID>) async throws {
         removeTabsCalledCount += 1
         if suspendRemoveTabs {
@@ -120,10 +220,10 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
 // Utilities for mocking available tab window UUIDs in unit tests.
 extension MockTabDataStore {
     func resetMockTabWindowUUIDs() {
-        persistedTabWindowUUIDs.removeAll()
+        windowUUIDsLock.withLock { persistedTabWindowUUIDs.removeAll() }
     }
 
     func injectMockTabWindowUUID(_ uuid: UUID) {
-        persistedTabWindowUUIDs.append(uuid)
+        windowUUIDsLock.withLock { persistedTabWindowUUIDs.append(uuid) }
     }
 }
