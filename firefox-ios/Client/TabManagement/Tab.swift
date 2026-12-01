@@ -87,7 +87,24 @@ class Tab: NSObject,
            ContentBlockerTab,
            TabWebViewDelegate,
            UIGestureRecognizerDelegate {
-    var groupID: TabGroupID?
+    private var initialGroupID: TabGroupID?
+    private weak var groupMembership: (any TabGroupMembershipLookup)?
+
+    var groupID: TabGroupID? {
+        guard let groupMembership else { return initialGroupID }
+        guard !isPrivate, let groupID = groupMembership.groupID(for: tabUUID),
+              groupMembership.activeWindow(for: groupID) == windowUUID else { return nil }
+        return groupID
+    }
+
+    func usesGroupMembershipLookup(_ lookup: any TabGroupMembershipLookup) -> Bool {
+        groupMembership === lookup
+    }
+
+    func setGroupMembershipLookup(_ lookup: any TabGroupMembershipLookup) {
+        groupMembership = lookup
+        initialGroupID = nil
+    }
 
     private var _isPrivate = false
     private(set) var isPrivate: Bool {
@@ -496,7 +513,7 @@ class Tab: NSObject,
          logger: Logger = DefaultLogger.shared,
          documentLogger: DocumentLogger = AppContainer.shared.resolve(),
          dispatchQueue: DispatchQueueInterface = DispatchQueue.global(qos: .background)) {
-        self.groupID = groupID
+        self.initialGroupID = groupID
         self.nightMode = false
         self.windowUUID = windowUUID
         self.noImageMode = false

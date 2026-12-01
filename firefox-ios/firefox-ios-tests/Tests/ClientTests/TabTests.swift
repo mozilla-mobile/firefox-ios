@@ -73,30 +73,62 @@ class TabTests: XCTestCase {
         XCTAssertFalse(tab.isNormal)
     }
 
-    func testGroupID_whenChangedOnNormalTab_preservesPrivacy() {
-        let tab = Tab(profile: mockProfile, groupID: UUID(), windowUUID: windowUUID)
-        let groupID = UUID()
+    func testGroupID_whenChangedOnNormalTab_preservesPrivacy() async throws {
+        let manager = TabGroupManager(storage: MockTabGroupStorage())
+        try await manager.restore()
+        let groupID = try manager.createGroup(title: "Group")
+        let tab = Tab(profile: mockProfile, windowUUID: windowUUID)
+        manager.registerTab(tab)
 
-        tab.groupID = groupID
+        try manager.moveTab(tab, to: groupID)
         XCTAssertEqual(tab.groupID, groupID)
         XCTAssertFalse(tab.isPrivate)
 
-        tab.groupID = nil
+        try manager.moveTab(tab, to: nil)
         XCTAssertNil(tab.groupID)
         XCTAssertFalse(tab.isPrivate)
+        try await manager.savePendingChanges()
     }
 
-    func testGroupID_whenChangedOnPrivateTab_preservesPrivacy() {
-        let tab = Tab(profile: mockProfile, isPrivate: true, groupID: UUID(), windowUUID: windowUUID)
-        let groupID = UUID()
+    func testGroupID_whenPrivateTabAssignedToGroup_preservesPrivacy() async throws {
+        let manager = TabGroupManager(storage: MockTabGroupStorage())
+        try await manager.restore()
+        let groupID = try manager.createGroup(title: "Group")
+        let tab = Tab(profile: mockProfile, isPrivate: true, windowUUID: windowUUID)
+        manager.registerTab(tab)
 
-        tab.groupID = groupID
-        XCTAssertEqual(tab.groupID, groupID)
-        XCTAssertTrue(tab.isPrivate)
-
-        tab.groupID = nil
+        XCTAssertThrowsError(try manager.moveTab(tab, to: groupID))
         XCTAssertNil(tab.groupID)
         XCTAssertTrue(tab.isPrivate)
+        try await manager.savePendingChanges()
+    }
+
+    func testGroupID_whenLookupMembershipChanges_readsCurrentMembership() {
+        let tab = Tab(profile: mockProfile, windowUUID: windowUUID)
+        let lookup = MockTabGroupManager()
+        let firstGroup = UUID()
+        let secondGroup = UUID()
+        lookup.membership[tab.tabUUID] = firstGroup
+        lookup.activeWindows[firstGroup] = windowUUID
+        lookup.activeWindows[secondGroup] = windowUUID
+        tab.setGroupMembershipLookup(lookup)
+        XCTAssertEqual(tab.groupID, firstGroup)
+
+        lookup.membership[tab.tabUUID] = secondGroup
+
+        XCTAssertEqual(tab.groupID, secondGroup)
+    }
+
+    func testGroupID_whenLookupGroupIsHostedElsewhere_returnsNil() {
+        let tab = Tab(profile: mockProfile, windowUUID: windowUUID)
+        let lookup = MockTabGroupManager()
+        let group = UUID()
+        lookup.membership[tab.tabUUID] = group
+        lookup.activeWindows[group] = UUID()
+
+        tab.setGroupMembershipLookup(lookup)
+
+        XCTAssertNil(tab.groupID)
     }
 
     func testShareURL_RemovingReaderModeComponents() {
