@@ -2841,6 +2841,22 @@ remote_settings:
     expires: never
 
 installation:
+  app_store_receipt_exists:
+    type: boolean
+    description: |
+      Whether an App Store receipt file is present at startup.
+    lifetime: application
+    send_in_pings:
+      - installation
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17501
+    data_reviews:
+       - https://github.com/mozilla-mobile/firefox-ios/pull/36905
+    data_sensitivity:
+      - technical
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: "2027-03-01"
   original_app_version:
     type: string
     description: |

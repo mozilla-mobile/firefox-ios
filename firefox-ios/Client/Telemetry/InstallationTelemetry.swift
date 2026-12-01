@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Foundation
 import Glean
 
 struct InstallationTelemetry {
@@ -9,6 +10,10 @@ struct InstallationTelemetry {
 
     init(gleanWrapper: GleanWrapper = DefaultGleanWrapper()) {
         self.gleanWrapper = gleanWrapper
+    }
+
+    func recordAppStoreReceiptExists(_ exists: Bool) {
+        gleanWrapper.setBoolean(for: GleanMetrics.Installation.appStoreReceiptExists, value: exists)
     }
 
     func recordInstallationHistory(count: Int64, lastSeenDate: Date?) {

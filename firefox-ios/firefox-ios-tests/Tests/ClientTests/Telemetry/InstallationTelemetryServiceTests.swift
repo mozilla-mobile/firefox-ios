@@ -145,11 +145,13 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
     }
 
-    func testUpdateInstallationHistory_onExistingInstallation_initializesHistoryWithoutMetrics() throws {
+    func testUpdateInstallationHistory_onExistingInstallation_initializesHistoryWithoutInstallationPing() throws {
         try createSubject(hasSeenIntro: true).updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value?.installCounter, 1)
-        XCTAssertTrue(mockGleanWrapper.savedEvents.isEmpty)
+        XCTAssertEqual(mockGleanWrapper.setBooleanCalled, 1)
+        XCTAssertTrue(mockGleanWrapper.savedQuantities.isEmpty)
+        XCTAssertEqual(mockGleanWrapper.recordDatetimeCalled, 0)
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
     }
 
@@ -162,7 +164,9 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockHistoryStore.saveCalled, 1)
         XCTAssertEqual(mockHistoryStore.value,
                        InstallationHistory(installCounter: 5, lastSeenDate: mockDateProvider.fixedDate))
-        XCTAssertTrue(mockGleanWrapper.savedEvents.isEmpty)
+        XCTAssertEqual(mockGleanWrapper.setBooleanCalled, 1)
+        XCTAssertTrue(mockGleanWrapper.savedQuantities.isEmpty)
+        XCTAssertEqual(mockGleanWrapper.recordDatetimeCalled, 0)
     }
 
     func testUpdateInstallationHistory_whenConsentIsPending_preservesStateAcrossServiceRecreation() throws {
@@ -231,7 +235,9 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         }
 
         XCTAssertEqual(mockHistoryStore.saveCalled, 0)
-        XCTAssertTrue(mockGleanWrapper.savedEvents.isEmpty)
+        XCTAssertEqual(mockGleanWrapper.setBooleanCalled, 1)
+        XCTAssertTrue(mockGleanWrapper.savedQuantities.isEmpty)
+        XCTAssertEqual(mockGleanWrapper.recordDatetimeCalled, 0)
     }
 
     func testUpdateInstallationHistory_whenHistoryIsCorrupt_replacesHistory() throws {
@@ -364,9 +370,8 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertNil(datetimes["installation.original_purchase_date"])
 
         try subject.updateInstallationHistory()
-        XCTAssertFalse(gleanSubmitPingByNameSync("installation", nil))
-        XCTAssertEqual(gleanGetStoredSubmittedPingsByName("installation").count, 1)
         XCTAssertTrue(gleanSubmitPingByNameSync("baseline", nil))
+        XCTAssertEqual(gleanGetStoredSubmittedPingsByName("installation").count, 1)
         let baselinePings = gleanGetStoredSubmittedPingsByName("baseline")
         XCTAssertFalse(baselinePings.contains { $0.payload?.contains("installation.install_counter") == true })
     }
