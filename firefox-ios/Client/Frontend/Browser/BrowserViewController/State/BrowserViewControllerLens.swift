@@ -39,7 +39,7 @@ struct BrowserViewControllerLens: StateLens {
         )
 
         let isAddressBarMinimized = toolbarState?.isAddressBarMinimized ?? false
-        let isCenterSearchEmbeddedInHomepage = CenterSearchEnabledBuilder.getShouldEmbedCenterSearch(
+        let isCenterSearchEmbeddedInHomepage = CenterSearchEmbedBuilder.getShouldEmbedCenterSearch(
             isCenterSearchEnabled: homepageStateSearchBarState.isCenterSearchEnabled,
             shouldHideEmbeddedSearchBarWhileEditing: homepageStateSearchBarState.shouldHideEmbeddedSearchBarWhileEditing,
             toolbarPosition: toolbarState?.toolbarPosition ?? .bottom

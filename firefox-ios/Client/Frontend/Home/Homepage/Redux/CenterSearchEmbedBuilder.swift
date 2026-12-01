@@ -5,7 +5,7 @@
 import Foundation
 import ToolbarKit
 
-enum CenterSearchEnabledBuilder {
+enum CenterSearchEmbedBuilder {
     /// Returns `true` if the Center Search should be embedded within the normal homepage.
     /// The embed only happens for iPhones who have the address bar position set to `top` in Settings. The proxy bar is
     /// hidden while the user is typing in the real address bar.
