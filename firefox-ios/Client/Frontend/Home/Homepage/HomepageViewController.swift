@@ -451,7 +451,9 @@ final class HomepageViewController: UIViewController,
             if homepageState.topSitesState != state.topSitesState { changed.append("topSitesState") }
             if homepageState.searchBarState != state.searchBarState { changed.append("searchBarState") }
             if homepageState.jumpBackInState != state.jumpBackInState { changed.append("jumpBackInState") }
-            if homepageState.trackerBlockerModuleState != state.trackerBlockerModuleState { changed.append("trackerBlockerModuleState") }
+            if homepageState.trackerBlockerModuleState != state.trackerBlockerModuleState {
+                changed.append("trackerBlockerModuleState")
+            }
             if homepageState.bookmarkState != state.bookmarkState { changed.append("bookmarkState") }
             if homepageState.merinoState != state.merinoState { changed.append("merinoState") }
             if homepageState.wallpaperState != state.wallpaperState { changed.append("wallpaperState") }
@@ -1298,8 +1300,15 @@ final class HomepageViewController: UIViewController,
 
     private func e05Capture(_ reason: String) {
         guard E05Trace.enabled, let window = viewIfLoaded?.window else { return }
-        E05Trace.capture(window, identifiers: [a11y.collectionView, a11y.SearchBar.itemCell,
-                         AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField], reason: reason)
+        E05Trace.capture(
+            window,
+            identifiers: [
+                a11y.collectionView,
+                a11y.SearchBar.itemCell,
+                AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField
+            ],
+            reason: reason
+        )
     }
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,

@@ -274,7 +274,8 @@ class MainMenuViewController: UIViewController,
                     return MenuSection(isHorizontalTabsSection: section.isHorizontalTabsSection,
                                        groupA11yLabel: section.groupA11yLabel,
                                        isExpanded: section.isExpanded,
-                                       isHomepage: section.isHomepage, options: options)
+                                       isHomepage: section.isHomepage,
+                                       options: options)
                 }
                 self.reloadTableView(with: data)
                 // Explicitly force the controlled replacement to finish before the command returns.
@@ -486,9 +487,11 @@ class MainMenuViewController: UIViewController,
     }
 
     func newState(state: MainMenuState) {
-        E03MenuProbe.record("menu-new-state", fields: ["changed": menuState != state,
-                                                      "navigating": state.navigationDestination != nil,
-                                                      "dismissing": state.shouldDismiss])
+        E03MenuProbe.record("menu-new-state", fields: [
+            "changed": menuState != state,
+            "navigating": state.navigationDestination != nil,
+            "dismissing": state.shouldDismiss
+        ])
         menuState = state
 
         isBrowserDefault = menuState.isBrowserDefault

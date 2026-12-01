@@ -731,8 +731,11 @@ final class ModeStateExperimentTests: BaseTestCase {
         let result = XCTWaiter.wait(for: [expectation], timeout: 5)
         let elapsed = (ProcessInfo.processInfo.systemUptime - start) * 1000
         let afterWait = sample()
-        let appMatches = result == .completed && matches(afterWait, requestedPrivate: requestedPrivate,
-                                                        expectedTabs: expectedTabs)
+        let appMatches = result == .completed && matches(
+            afterWait,
+            requestedPrivate: requestedPrivate,
+            expectedTabs: expectedTabs
+        )
         let modelMatches = userState.isPrivate == requestedPrivate
         let contractHolds = appMatches && modelMatches
         let evidence: [String: Any] = [

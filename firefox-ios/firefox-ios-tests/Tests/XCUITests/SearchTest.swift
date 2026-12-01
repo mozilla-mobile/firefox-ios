@@ -1456,7 +1456,9 @@ final class ConfigurationLifecycleExperimentTests: FeatureFlaggedTestBase {
 
     func test01EnabledThenBodyFailure() async throws {
         addLaunchArgument(jsonFileName: "defaultEnabledOn", featureName: feature)
-        guard try await runPhase("A-before-body-failure", resource: "defaultEnabledOn", expectedEnabled: true) else { return }
+        guard try await runPhase("A-before-body-failure", resource: "defaultEnabledOn", expectedEnabled: true) else {
+            return
+        }
         // This is an intentional XCTest failure, never an expected-failure suppression.
         XCTFail("E04_INTENTIONAL_BODY_FAILURE: verify actual teardown and the next test's setup")
     }
@@ -1476,7 +1478,9 @@ final class ConfigurationLifecycleExperimentTests: FeatureFlaggedTestBase {
         guard try await runPhase("reuse-A", resource: "defaultEnabledOn", expectedEnabled: true) else { return }
         app.terminate()
         addLaunchArgument(jsonFileName: "defaultEnabledOff", featureName: feature)
-        guard try await runPhase("reuse-B-before-replay", resource: "defaultEnabledOff", expectedEnabled: false) else { return }
+        guard try await runPhase("reuse-B-before-replay", resource: "defaultEnabledOff", expectedEnabled: false) else {
+            return
+        }
         app.terminate()
         // No new feature request: replay the existing setup helper. It should preserve B.
         // This deliberately composes public harness helpers, not an existing full test.
@@ -1575,7 +1579,6 @@ final class ConfigurationLifecycleExperimentTests: FeatureFlaggedTestBase {
         return effectiveMatches && uiMatches && resourceAccepted
     }
 }
-
 
 // E05 records natural state/UI activity. No reload injection, action retry or settling sleep.
 @MainActor

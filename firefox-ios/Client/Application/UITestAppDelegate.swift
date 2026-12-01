@@ -368,8 +368,11 @@ class UITestAppDelegate: AppDelegate {
     }
 
     private func registerE02bProbe() {
-        WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e02b", resource: "feature-state") {
-            [weak self] _, completion in
+        WebServer.sharedInstance.registerHandlerForMethod(
+            "GET",
+            module: "e02b",
+            resource: "feature-state"
+        ) { [weak self] _, completion in
             guard let self else { completion(GCDWebServerResponse(statusCode: 500)); return }
             let resources = ProcessInfo.processInfo.arguments.filter {
                 $0.starts(with: LaunchArguments.LoadExperiment)
@@ -392,17 +395,17 @@ class UITestAppDelegate: AppDelegate {
         }
     }
     private func registerE03Probe() {
-        WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e03", resource: "state") {
-            _, completion in
-            guard let data = try? JSONSerialization.data(withJSONObject: E03MenuProbe.receipt(),
-                                                       options: [.sortedKeys]) else {
+        WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e03", resource: "state") { _, completion in
+            guard let data = try? JSONSerialization.data(
+                withJSONObject: E03MenuProbe.receipt(),
+                options: [.sortedKeys]
+            ) else {
                 completion(GCDWebServerResponse(statusCode: 500)); return
             }
             completion(GCDWebServerDataResponse(data: data, contentType: "application/json"))
         }
         for command in ["before-observation", "after-observation", "before-action", "after-action", "swap", "burst"] {
-            WebServer.sharedInstance.registerHandlerForMethod("POST", module: "e03", resource: command) {
-                _, completion in
+            WebServer.sharedInstance.registerHandlerForMethod("POST", module: "e03", resource: command) { _, completion in
                 let accepted = E03MenuProbe.command(command)
                 guard let data = try? JSONSerialization.data(withJSONObject: [
                     "accepted": accepted, "appUptime": ProcessInfo.processInfo.systemUptime
@@ -416,17 +419,20 @@ class UITestAppDelegate: AppDelegate {
 
     private func registerE05Probe() {
         for resource in ["state", "before-observation", "after-observation", "after-action", "after-cancel"] {
-            WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e05", resource: resource) {
-                _, completion in
+            WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e05", resource: resource) { _, completion in
                 if resource != "state" {
                     E05Trace.record("test-marker", ["marker": resource])
                     for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
                         for window in scene.windows {
-                            E05Trace.capture(window, identifiers: [
-                                AccessibilityIdentifiers.FirefoxHomepage.collectionView,
-                                AccessibilityIdentifiers.FirefoxHomepage.SearchBar.itemCell,
-                                AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField
-                            ], reason: resource)
+                            E05Trace.capture(
+                                window,
+                                identifiers: [
+                                    AccessibilityIdentifiers.FirefoxHomepage.collectionView,
+                                    AccessibilityIdentifiers.FirefoxHomepage.SearchBar.itemCell,
+                                    AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField
+                                ],
+                                reason: resource
+                            )
                         }
                     }
                 }
@@ -439,5 +445,4 @@ class UITestAppDelegate: AppDelegate {
             }
         }
     }
-
 }

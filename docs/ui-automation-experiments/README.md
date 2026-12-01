@@ -16,6 +16,8 @@ python3 docs/ui-automation-experiments/collect-e05-results.py /path/to/new-resul
 
 Runners are provided for E01, E02a, E02b, E03, E04 and E05. They explicitly select the functional test plan and relevant cases. Do not apply the preserved patches to this branch: the combined experiment code is already present. Challenge assertions intentionally fail in several experiments, so judge reproduction by case identity, evidence and failure location rather than a green whole-suite run. Probe flags are enabled by the relevant test classes; normal runs do not enable the diagnostic endpoints.
 
+The branch also includes a post-run lint cleanup (license headers, formatting, and an unchanged assertion message split across two string literals). Frozen patches and excerpts retain the exact recorded source; the docs evidence directory is excluded from SwiftLint because it is not compiled. Simulator experiments were not rerun for this cleanup.
+
 The recorded runs predate this packaging commit. Creating this branch does not constitute another simulator run. See each experiment's provenance and limitations, including the separately documented E01 comment-only annotation.
 
 ## Recorded experiment E01

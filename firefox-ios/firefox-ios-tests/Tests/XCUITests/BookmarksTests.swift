@@ -1062,7 +1062,8 @@ final class NavigationArrivalExperimentTests: BaseTestCase {
                        "The fault must affect exactly the selected edge")
         XCTAssertEqual(reportedState, BrowserTabMenu, "Record whether the model claims arrival")
         XCTAssertTrue(waitResult == .completed && settingsAfterWait && bookmarksAfterWait,
-                      "ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent")
+                      "ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, "
+                      + "but independent menu markers are absent")
     }
 
     private func attachScreenshot(named name: String) {

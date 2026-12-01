@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
 // E03 diagnostic instrumentation. Opt-in only; not a production readiness contract.
 import UIKit
 
@@ -31,12 +35,14 @@ public enum E03MenuProbe {
     static func recordView(_ kind: String, view: UIView, generation: Int) {
         guard enabled else { return }
         let frame = view.convert(view.bounds, to: nil)
-        record(kind, fields: ["generation": generation,
-                             "identifier": view.accessibilityIdentifier ?? "",
-                             "attached": view.window != nil,
-                             "hidden": view.isHidden,
-                             "alpha": view.alpha,
-                             "frame": [frame.origin.x, frame.origin.y, frame.width, frame.height]])
+        record(kind, fields: [
+            "generation": generation,
+            "identifier": view.accessibilityIdentifier ?? "",
+            "attached": view.window != nil,
+            "hidden": view.isHidden,
+            "alpha": view.alpha,
+            "frame": [frame.origin.x, frame.origin.y, frame.width, frame.height]
+        ])
     }
 
     public static func captureViews(in root: UIView) {
