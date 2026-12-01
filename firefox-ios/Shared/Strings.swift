@@ -1349,7 +1349,7 @@ extension String {
             public static let ChangeWallpaper = MZLocalizedString(
                 key: "FirefoxHomepage.ContextualMenu.ChangeWallpaper.v162",
                 tableName: "FirefoxHomepage",
-                value: "Change Wallpaper",
+                value: "Change Wallpaper…",
                 comment: "The title of the context menu action shown when long pressing an empty area of the Firefox homepage. Tapping it opens the wallpaper settings screen.")
         }
 
