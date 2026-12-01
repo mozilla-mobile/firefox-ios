@@ -2847,7 +2847,7 @@ installation:
       Whether an App Store receipt file is present at startup.
     lifetime: application
     send_in_pings:
-      - metrics
+      - installation
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17501
     data_reviews:
