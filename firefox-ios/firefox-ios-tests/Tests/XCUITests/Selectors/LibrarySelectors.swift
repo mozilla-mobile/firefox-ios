@@ -20,6 +20,13 @@ protocol LibrarySelectorsSet {
     var BACK_BUTTON_iOS18: Selector { get }
     var GENERAL_BACK_BUTTON: Selector { get }
     var BOOKMARK_BACK_BUTTON: Selector { get }
+    var OPEN_IN_NEW_TAB_OPTION: Selector { get }
+    var OPEN_IN_PRIVATE_TAB_OPTION: Selector { get }
+    var EDIT_BOOKMARK_OPTION: Selector { get }
+    var ADD_TO_SHORTCUTS_OPTION: Selector { get }
+    var REMOVE_BOOKMARK_OPTION: Selector { get }
+    var SHARE_OPTION: Selector { get }
+    var DELETE_FOLDER_OPTION: Selector { get }
     var all: [Selector] { get }
 }
 
@@ -41,6 +48,14 @@ struct LibrarySelectors: LibrarySelectorsSet {
         static let backButtoniOS18 = "Bookmarks"
         static let generalBackButton = AccessibilityIdentifiers.GeneralizedIdentifiers.back
         static let bookmarkBackButton = AccessibilityIdentifiers.LibraryPanels.topLeftButton
+        static let contextMenu = AccessibilityIdentifiers.LibraryPanels.BookmarksPanel.ContextMenu.self
+        static let openInNewTabOption = contextMenu.openInNewTab
+        static let openInPrivateTabOption = contextMenu.openInPrivateTab
+        static let editBookmarkOption = contextMenu.editBookmark
+        static let addToShortcutsOption = contextMenu.addToShortcuts
+        static let removeBookmarkOption = contextMenu.removeBookmark
+        static let shareOption = contextMenu.share
+        static let deleteFolderOption = contextMenu.deleteFolder
     }
 
     let BOOKMARKS_LIST = Selector.tableIdOrLabel(
@@ -133,7 +148,51 @@ struct LibrarySelectors: LibrarySelectorsSet {
         groups: ["library", "bookmarks", "editBookmark"]
     )
 
+    let OPEN_IN_NEW_TAB_OPTION = Selector.buttonId(
+        IDs.openInNewTabOption,
+        description: "Open in New Tab option in the Bookmarks context menu",
+        groups: ["library", "bookmarks"]
+    )
+
+    let OPEN_IN_PRIVATE_TAB_OPTION = Selector.buttonId(
+        IDs.openInPrivateTabOption,
+        description: "Open in a Private Tab option in the Bookmarks context menu",
+        groups: ["library", "bookmarks"]
+    )
+
+    let EDIT_BOOKMARK_OPTION = Selector.buttonId(
+        IDs.editBookmarkOption,
+        description: "Edit Bookmark option in the Bookmarks context menu",
+        groups: ["library", "bookmarks"]
+    )
+
+    let ADD_TO_SHORTCUTS_OPTION = Selector.buttonId(
+        IDs.addToShortcutsOption,
+        description: "Add to Shortcuts option in the Bookmarks context menu",
+        groups: ["library", "bookmarks"]
+    )
+
+    let REMOVE_BOOKMARK_OPTION = Selector.buttonId(
+        IDs.removeBookmarkOption,
+        description: "Remove Bookmark option in the Bookmarks context menu",
+        groups: ["library", "bookmarks"]
+    )
+
+    let SHARE_OPTION = Selector.buttonId(
+        IDs.shareOption,
+        description: "Share option in the Bookmarks context menu",
+        groups: ["library", "bookmarks"]
+    )
+
+    let DELETE_FOLDER_OPTION = Selector.buttonId(
+        IDs.deleteFolderOption,
+        description: "Delete Folder option in the Bookmarks folder context menu",
+        groups: ["library", "bookmarks"]
+    )
+
     var all: [Selector] { [BOOKMARKS_LIST, DELETE_BUTTON, SIGN_IN_BUTTON, BOOKMARK_EMPTY_STATE,
                            EDIT_BUTTON, BOTTOM_LEFT_BUTTON, BOTTOM_SEARCH_BUTTON, TITLE_TEXT_FIELD,
-                           BOOKMARKS_FOLDER, DONE_BUTTON, BACK_BUTTON, BACK_BUTTON_iOS18, BOOKMARK_BACK_BUTTON] }
+                           BOOKMARKS_FOLDER, DONE_BUTTON, BACK_BUTTON, BACK_BUTTON_iOS18, BOOKMARK_BACK_BUTTON,
+                           OPEN_IN_NEW_TAB_OPTION, OPEN_IN_PRIVATE_TAB_OPTION, EDIT_BOOKMARK_OPTION,
+                           ADD_TO_SHORTCUTS_OPTION, REMOVE_BOOKMARK_OPTION, SHARE_OPTION, DELETE_FOLDER_OPTION] }
 }

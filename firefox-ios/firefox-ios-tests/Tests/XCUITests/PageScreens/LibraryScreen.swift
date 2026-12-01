@@ -25,7 +25,6 @@ final class LibraryScreen {
     private var backButton: XCUIElement { sel.BACK_BUTTON.element(in: app) }
     private var backButtoniOS18: XCUIElement { sel.BACK_BUTTON_iOS18.element(in: app) }
     private var generalBackButton: XCUIElement { sel.GENERAL_BACK_BUTTON.element(in: app) }
-    private var contextMenu: XCUIElement { app.tables["Context Menu"] }
     private var bookmarksNavigationBar: XCUIElement { sel.BOOKMARK_BACK_BUTTON.element(in: app) }
 
     func assertBookmarkExists(named name: String, timeout: TimeInterval = TIMEOUT_LONG) {
@@ -130,8 +129,24 @@ final class LibraryScreen {
         cell.press(forDuration: 1)
     }
 
-    func tapContextMenuOption(option: String) {
-        contextMenu.cells.buttons[option].waitAndTap()
+    func tapOpenInNewTabOption() {
+        selectContextMenuOption(sel.OPEN_IN_NEW_TAB_OPTION)
+    }
+
+    func tapOpenInPrivateTabOption() {
+        selectContextMenuOption(sel.OPEN_IN_PRIVATE_TAB_OPTION)
+    }
+
+    func tapRemoveBookmarkOption() {
+        selectContextMenuOption(sel.REMOVE_BOOKMARK_OPTION)
+    }
+
+    func tapDeleteFolderOption() {
+        selectContextMenuOption(sel.DELETE_FOLDER_OPTION)
+    }
+
+    func tapShareOption() {
+        selectContextMenuOption(sel.SHARE_OPTION)
     }
 
     func tapBookmarkDisclosureButton(at index: Int = 0) {
@@ -140,11 +155,15 @@ final class LibraryScreen {
         app.buttons[id].waitAndTap()
     }
 
-    func assertContextMenuOptions(_ options: [String]) {
-        BaseTestCase().mozWaitForElementToExist(contextMenu)
-        for option in options {
-            BaseTestCase().mozWaitForElementToExist(contextMenu.cells.buttons[option])
-        }
+    func assertBookmarkContextMenuOptionsExist() {
+        BaseTestCase().waitForElementsToExist([
+            sel.OPEN_IN_NEW_TAB_OPTION.element(in: app),
+            sel.OPEN_IN_PRIVATE_TAB_OPTION.element(in: app),
+            sel.EDIT_BOOKMARK_OPTION.element(in: app),
+            sel.ADD_TO_SHORTCUTS_OPTION.element(in: app),
+            sel.REMOVE_BOOKMARK_OPTION.element(in: app),
+            sel.SHARE_OPTION.element(in: app)
+        ])
     }
 
     func assertEditButtonExists() {
@@ -273,9 +292,13 @@ final class LibraryScreen {
         }
     }
 
-    func longPressAndSelectContextMenuOption(option: String) {
+    func longPressFirstItemInList() {
         app.tables.staticTexts.element(boundBy: 0).press(forDuration: 1)
-        BaseTestCase().mozWaitForElementToExist(contextMenu)
-        contextMenu.cells.buttons[option].waitAndTap()
+    }
+
+    private func selectContextMenuOption(_ selector: Selector) {
+        let button = selector.element(in: app)
+        button.waitAndTap()
+        BaseTestCase().mozWaitForElementToNotExist(button)
     }
 }

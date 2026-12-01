@@ -417,6 +417,8 @@
 		2731333C3087B0BA00C904B2 /* WallpaperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2731333B3087B0AF00C904B2 /* WallpaperTests.swift */; };
 		273B180C30BF39CD00E07127 /* RecentlyClosedTabsNativeMenuHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273B180B30BF39C100E07127 /* RecentlyClosedTabsNativeMenuHelper.swift */; };
 		273B180E30BF427100E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273B180D30BF425F00E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift */; };
+		273B19D130BF59FC00E07127 /* BookmarksNativeMenuHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273B19D030BF59F600E07127 /* BookmarksNativeMenuHelper.swift */; };
+		273B19D330BF633000E07127 /* BookmarksNativeMenuHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273B19D230BF631F00E07127 /* BookmarksNativeMenuHelperTests.swift */; };
 		274A36CC239EB99400A21587 /* LibraryPanelContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 274A36CB239EB99400A21587 /* LibraryPanelContextMenu.swift */; };
 		274A36CE239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 274A36CD239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift */; };
 		27BD010C30645F330015306B /* WallpaperSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27BD010730645F330015306B /* WallpaperSettingsViewController.swift */; };
@@ -3519,6 +3521,8 @@
 		2731333B3087B0AF00C904B2 /* WallpaperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperTests.swift; sourceTree = "<group>"; };
 		273B180B30BF39C100E07127 /* RecentlyClosedTabsNativeMenuHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentlyClosedTabsNativeMenuHelper.swift; sourceTree = "<group>"; };
 		273B180D30BF425F00E07127 /* RecentlyClosedTabsNativeMenuHelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentlyClosedTabsNativeMenuHelperTests.swift; sourceTree = "<group>"; };
+		273B19D030BF59F600E07127 /* BookmarksNativeMenuHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksNativeMenuHelper.swift; sourceTree = "<group>"; };
+		273B19D230BF631F00E07127 /* BookmarksNativeMenuHelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarksNativeMenuHelperTests.swift; sourceTree = "<group>"; };
 		274A36CB239EB99400A21587 /* LibraryPanelContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPanelContextMenu.swift; sourceTree = "<group>"; };
 		274A36CD239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryViewController+LibraryPanelDelegate.swift"; sourceTree = "<group>"; };
 		27A946B38B52715F82C426C0 /* fi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fi; path = fi.lproj/Today.strings; sourceTree = "<group>"; };
@@ -13458,6 +13462,7 @@
 		0B7CF8852CAC1BFB00DC02F8 /* Bookmarks */ = {
 			isa = PBXGroup;
 			children = (
+				273B19D230BF631F00E07127 /* BookmarksNativeMenuHelperTests.swift */,
 				2703CEDC30AE1F4700831691 /* ReaderNativeMenuHelperTests.swift */,
 				38BF9253302A3087008582D5 /* GroupedEditBookmarkViewControllerTests.swift */,
 				38BF9251302A3064008582D5 /* GroupedEditBookmarkDataSourceTests.swift */,
@@ -15210,6 +15215,7 @@
 		8A3233FF28627451003E1C33 /* Bookmarks */ = {
 			isa = PBXGroup;
 			children = (
+				273B19D030BF59F600E07127 /* BookmarksNativeMenuHelper.swift */,
 				0BDDB3422CA6E40F00D501DF /* Utitlity */,
 				0BDDB33B2CA6B19B00D501DF /* Edit Folder */,
 				0B8BF3732CA2EB3300E9812D /* Edit Bookmark */,
@@ -21104,6 +21110,7 @@
 				DD31E0FB1B382B520077078A /* TabPrintPageRenderer.swift in Sources */,
 				D81E45131F82C56D004EFFBA /* NewTabContentSettingsViewController.swift in Sources */,
 				E4CD9E911A6897FB00318571 /* ReaderMode.swift in Sources */,
+				273B19D130BF59FC00E07127 /* BookmarksNativeMenuHelper.swift in Sources */,
 				E51E24932EF1743D004F7785 /* ShareExtensionTelemetry.swift in Sources */,
 				8A15AB732D5FDB24008BB03C /* AutoplaySetting.swift in Sources */,
 				B2DFB7DF2B619DB80004CEA5 /* AddressListViewModel.swift in Sources */,
@@ -22356,6 +22363,7 @@
 				8CA6FA0E2E1D27E10032D57D /* OnboardingKitCardInfoModel.swift in Sources */,
 				61D17EF32FE30B1100BCDD52 /* MockNimbusUtils.swift in Sources */,
 				8A48808A2E68DC4300AD43D5 /* MockASOHttpManager.swift in Sources */,
+				273B19D330BF633000E07127 /* BookmarksNativeMenuHelperTests.swift in Sources */,
 				439B78182A09721600CAAE37 /* FormAutofillHelperTests.swift in Sources */,
 				8A7653C528A2E69100924ABF /* MockMerinoAPI.swift in Sources */,
 				8A83B74A2A265044002FF9AC /* SettingsCoordinatorTests.swift in Sources */,
