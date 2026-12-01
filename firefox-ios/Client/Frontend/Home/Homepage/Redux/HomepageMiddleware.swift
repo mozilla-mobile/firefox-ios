@@ -47,14 +47,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     lazy var homepageProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
-        if let action = action as? ToolbarModernAction {
-            switch action {
-            case .cancelEdit, .toolbarPositionChanged:
-                dispatchSearchBarConfigurationAction(state: state, windowUUID: windowUUID)
-            default:
-                break
-            }
-        } else if let action = action as? HomepageModernAction {
+        if let action = action as? HomepageModernAction {
             switch action {
             case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
                 // Trigger editing in the toolbar once the embedded search bar has completed its animation to the top
@@ -99,17 +92,11 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         case HomepageActionType.initialize:
             self.dispatchPrivacyNoticeConfigurationAction(action: action)
             self.dispatchNotificationCardConfigurationAction(action: action)
-            self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
-            initializeCenterSearch(action: action)
+            self.initializeCenterSearch(action: action)
 
         case HomepageActionType.notificationCardCloseButtonTapped,
             HomepageActionType.notificationCardEnableButtonTapped:
             self.handleNotificationCardDismissed(action: action)
-
-        case HomepageActionType.viewWillTransition, HomepageActionType.viewWillAppear,
-            GeneralBrowserActionType.navigateBack,
-            GeneralBrowserActionType.didCloseTabFromToolbar:
-            self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
 
         default:
             break
@@ -181,22 +168,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             notificationManager.enableNotifications(userDefaults: userDefaults, notificationCenter: notificationCenter)
         }
         profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationCardDismissed)
-    }
-
-    private func dispatchSearchBarConfigurationAction(state: AppState, windowUUID: WindowUUID) {
-        let isEditing = state.componentState(
-            ToolbarState.self,
-            for: .toolbar,
-            window: windowUUID
-        )?.addressToolbar.isEditing ?? false
-
-        store.dispatch(
-            HomepageAction(
-                isCenterSearchEnabled: self.shouldShowSearchBar(isEditing: isEditing),
-                windowUUID: windowUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
-        )
     }
 
     private func shouldShowSearchBar(

@@ -16,7 +16,6 @@ struct HomepageTelemetryExtras {
 struct HomepageAction: Action {
     let windowUUID: WindowUUID
     let actionType: ActionType
-    let isCenterSearchEnabled: Bool?
     let shouldShowSpacer: Bool?
     let numberOfTopSitesPerRow: Int?
     let telemetryExtras: HomepageTelemetryExtras?
@@ -25,7 +24,6 @@ struct HomepageAction: Action {
     let availableWallpaperHeight: CGFloat?
 
     init(
-        isCenterSearchEnabled: Bool? = nil,
         shouldShowSpacer: Bool? = nil,
         numberOfTopSitesPerRow: Int? = nil,
         telemetryExtras: HomepageTelemetryExtras? = nil,
@@ -37,7 +35,6 @@ struct HomepageAction: Action {
     ) {
         self.windowUUID = windowUUID
         self.actionType = actionType
-        self.isCenterSearchEnabled = isCenterSearchEnabled
         self.shouldShowSpacer = shouldShowSpacer
         self.numberOfTopSitesPerRow = numberOfTopSitesPerRow
         self.telemetryExtras = telemetryExtras

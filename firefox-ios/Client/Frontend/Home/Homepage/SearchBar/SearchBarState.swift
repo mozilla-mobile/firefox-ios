@@ -123,7 +123,7 @@ struct SearchBarState: StateType, Equatable {
             return state
                 .resetTransientState()
                 .copy(shouldHideEmbeddedSearchBarWhileEditing: false)
-            
+
         default:
             return defaultState(from: state)
         }
