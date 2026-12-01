@@ -749,8 +749,10 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     private func setLanguagePickerEnabled(_ enabled: Bool) {
-        FxNimbus.shared.features.translationsFeature.with { _ in
-            TranslationsFeature(languagePickerEnabled: enabled)
+        if enabled {
+            featureFlags.enabledFlags.insert(.translationLanguagePicker)
+        } else {
+            featureFlags.enabledFlags.remove(.translationLanguagePicker)
         }
     }
 }
