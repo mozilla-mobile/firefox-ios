@@ -10,6 +10,7 @@ import PhotosUI
 
 @MainActor
 final class CustomWallpaperCoordinatorTests: XCTestCase {
+    private var navigationController: MockNavigationController!
     private var router: MockRouter!
     private var parentCoordinator: MockParentCoordinator!
     private var wallpaperManager: WallpaperManagerMock!
@@ -18,13 +19,15 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies()
-        router = MockRouter(navigationController: MockNavigationController())
+        navigationController = MockNavigationController()
+        router = MockRouter(navigationController: navigationController)
         parentCoordinator = MockParentCoordinator()
         wallpaperManager = WallpaperManagerMock()
         loadingFinishedCount = 0
     }
 
     override func tearDown() async throws {
+        navigationController = nil
         router = nil
         parentCoordinator = nil
         wallpaperManager = nil
@@ -78,15 +81,15 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
 
     // MARK: - didLoad
 
-    func test_didLoad_withNilImage_presentsErrorAlertAndFinishes() {
+    func test_didLoad_withNilImage_presentsErrorAlertWithoutRouter() {
         let subject = createSubject()
 
         subject.didLoad(nil)
-        router.savedCompletion?()
 
-        XCTAssertEqual(router.presentCalled, 1)
-        XCTAssertTrue(router.presentedViewController is UIAlertController)
-        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertEqual(navigationController.presentCalled, 1)
+        XCTAssertTrue(navigationController.presentedViewController is UIAlertController)
+        XCTAssertEqual(router.presentCalled, 0)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
         XCTAssertEqual(loadingFinishedCount, 1)
     }
 

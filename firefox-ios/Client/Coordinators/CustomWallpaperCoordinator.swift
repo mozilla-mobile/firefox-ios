@@ -89,10 +89,10 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         let alert = UIAlertController(title: String.Wallpapers.PhotoLoadErrorTitle,
                                       message: String.Wallpapers.PhotoLoadErrorMessage,
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: .OKString, style: .default))
-        router.present(alert) { [weak self] in
+        alert.addAction(UIAlertAction(title: .OKString, style: .default) { [weak self] _ in
             self?.finish()
-        }
+        })
+        router.navigationController.present(alert, animated: true, completion: nil)
     }
 
     private func portraitScreenPixelSize() -> CGSize {
