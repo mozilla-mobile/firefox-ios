@@ -61,25 +61,18 @@ final class MenuTableView: UIView, UITableViewDelegate, UITableViewDataSource, U
                            forCellReuseIdentifier: MenuSquaresViewContentCell.cellIdentifier)
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            tableHelper.updateLayout(isAccessibilityCategory: isAccessibilityCategory)
-        }
-    }
-
     func setupAccessibilityIdentifiers(menuA11yId: String, menuA11yLabel: String) {
         tableView.accessibilityIdentifier = menuA11yId
         tableView.accessibilityLabel = menuA11yLabel
     }
 
     public func reloadTableView(with data: [MenuSection], isBannerVisible: Bool) {
-        tableHelper.updateData(
-            data,
-            theme: theme,
-            isBannerVisible: isBannerVisible,
-            isAccessibilityCategory: isAccessibilityCategory
-        )
+        // The horizontal tabs do not fit side by side at accessibility text sizes,
+        // so there they are shown as regular rows instead.
+        let sections = isAccessibilityCategory
+            ? data.map { $0.isHorizontalTabsSection ? $0.asRegularSection() : $0 }
+            : data
+        tableHelper.updateData(sections, theme: theme, isBannerVisible: isBannerVisible)
         tableHelper.reload()
     }
 

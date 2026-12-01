@@ -11,9 +11,6 @@ final class MenuTableViewHelper: NSObject {
     private var menuData: [MenuSection] = []
     private var theme: Theme?
     private var isBannerVisible = false
-    /// The horizontal tabs do not fit side by side at accessibility text sizes,
-    /// so each option of that section is shown as a regular row instead.
-    private var shouldStackHorizontalTabs = false
     var isHomepage = false
 
     init(tableView: UITableView) {
@@ -21,24 +18,10 @@ final class MenuTableViewHelper: NSObject {
         super.init()
     }
 
-    func updateData(
-        _ data: [MenuSection],
-        theme: Theme?,
-        isBannerVisible: Bool,
-        isAccessibilityCategory: Bool = false
-    ) {
+    func updateData(_ data: [MenuSection], theme: Theme?, isBannerVisible: Bool) {
         self.menuData = data
         self.theme = theme
         self.isBannerVisible = isBannerVisible
-        self.shouldStackHorizontalTabs = isAccessibilityCategory
-    }
-
-    /// Reloads the table when the text size moves in or out of the accessibility sizes,
-    /// as the horizontal tabs are laid out differently there.
-    func updateLayout(isAccessibilityCategory: Bool) {
-        guard shouldStackHorizontalTabs != isAccessibilityCategory else { return }
-        shouldStackHorizontalTabs = isAccessibilityCategory
-        reload()
     }
 
     func reload() {
@@ -51,7 +34,7 @@ final class MenuTableViewHelper: NSObject {
 
     func numberOfRowsInSection(_ section: Int) -> Int {
         if menuData[section].isHorizontalTabsSection {
-            return shouldStackHorizontalTabs ? menuData[section].options.count : 1
+            return 1
         } else if let isExpanded = menuData[section].isExpanded, isExpanded {
             return menuData[section].options.count
         } else {
@@ -70,7 +53,7 @@ final class MenuTableViewHelper: NSObject {
 
     @MainActor
     func cellForRowAt(_ tableView: UITableView, _ indexPath: IndexPath) -> UITableViewCell {
-        if menuData[indexPath.section].isHorizontalTabsSection, !shouldStackHorizontalTabs {
+        if menuData[indexPath.section].isHorizontalTabsSection {
             guard let cell = tableView.dequeueReusableCell(
                 withIdentifier: MenuSquaresViewContentCell.cellIdentifier,
                 for: indexPath) as? MenuSquaresViewContentCell else {
@@ -134,9 +117,8 @@ final class MenuTableViewHelper: NSObject {
         tableView.deselectRow(at: indexPath, animated: false)
         let section = menuData[indexPath.section]
 
-        // We handle the actions for horizontalTabs, in MenuSquaresViewContentCell,
-        // unless they are stacked as regular rows
-        if !section.isHorizontalTabsSection || shouldStackHorizontalTabs {
+        // We handle the actions for horizontalTabs, in MenuSquaresViewContentCell
+        if !section.isHorizontalTabsSection {
             if let action = section.options[indexPath.row].action {
                 action()
             }
