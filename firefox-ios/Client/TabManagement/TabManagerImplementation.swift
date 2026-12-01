@@ -15,6 +15,7 @@ final class TabManagerImplementation: NSObject,
                                       FeatureFlaggable,
                                       TabRestorerDelegate {
     let tabGroupManager: (any TabGroupManaging)?
+    private var isWindowClosed = false
     // Do not reintroduce tabs closed while an asynchronous restore is reading its saved snapshot.
     private var closedTabIDsDuringRestore = Set<TabUUID>()
     let windowUUID: WindowUUID
@@ -222,9 +223,60 @@ final class TabManagerImplementation: NSObject,
         guard let tabGroupManager else { return }
         try await tabGroupManager.restore()
         var managers = windowManager.allWindowTabManagers()
-        if !managers.contains(where: { $0 === self }) { managers.append(self) }
+        if !isWindowClosed, !managers.contains(where: { $0 === self }) { managers.append(self) }
         for manager in managers where manager.tabGroupManager === tabGroupManager {
             manager.tabs.forEach { tabGroupManager.registerTab($0) }
+        }
+        guard !isWindowClosed else { throw TabGroupManager.GroupError.closedWindow }
+    }
+
+    @discardableResult
+    func openTabGroup(_ groupID: TabGroupID) async throws -> WindowUUID {
+        guard let tabGroupManager else { return windowUUID }
+        try await restoreTabGroupMembership()
+        return try tabGroupManager.openGroup(groupID, in: windowUUID)
+    }
+
+    func deleteTabGroup(_ groupID: TabGroupID) async throws {
+        guard let tabGroupManager else { return }
+        try await restoreTabGroupMembership()
+        try await tabGroupManager.deleteGroup(groupID) { tabIDs in
+            let memberIDs = Set(tabIDs)
+            try await tabDataStore.removeTabs(withIDs: Set(memberIDs.compactMap(UUID.init(uuidString:))))
+            var managers = windowManager.allWindowTabManagers()
+            if !managers.contains(where: { $0 === self }) { managers.append(self) }
+            for manager in managers {
+                manager.removeTabsFromDeletedGroup(withIDs: memberIDs)
+            }
+        }
+    }
+
+    func removeTabsFromDeletedGroup(withIDs memberIDs: Set<TabUUID>) {
+        guard tabGroupManager != nil, !isWindowClosed else { return }
+        if isRestoringTabs { closedTabIDsDuringRestore.formUnion(memberIDs) }
+        let tabsToRemove = normalTabs.filter { memberIDs.contains($0.tabUUID) }
+        guard !tabsToRemove.isEmpty else { return }
+        let previous = selectedTab
+        removeTabs(tabsToRemove)
+        if let previous, tabs.contains(where: { $0 === previous }) {
+            if selectedTab !== previous { selectTab(previous, previous: previous) }
+        } else {
+            let ungroupedTabs = normalTabs.filter { $0.groupID == nil }
+            selectTab(mostRecentTab(inTabs: ungroupedTabs) ?? addTab(), previous: previous)
+        }
+    }
+
+    func prepareForWindowClose() {
+        guard let tabGroupManager, !isWindowClosed else { return }
+        isWindowClosed = true
+        normalTabs.forEach { saveSessionData(forTab: $0) }
+        tabGroupManager.reorderTabs(normalTabs.map(\.tabUUID), in: windowUUID)
+        tabGroupManager.closeWindow(windowUUID)
+        if isRestoringTabs {
+            isRestoringTabs = false
+            closedTabIDsDuringRestore.removeAll()
+            tabRestoreHasFinished = true
+            AppEventQueue.completed(.tabRestoration(windowUUID))
         }
     }
 
@@ -232,6 +284,7 @@ final class TabManagerImplementation: NSObject,
         do {
             try await restoreTabGroupMembership()
         } catch {
+            guard !isWindowClosed else { return }
             logger.log("Could not restore tab groups: \(error)", level: .warning, category: .tabs)
         }
     }
@@ -239,7 +292,7 @@ final class TabManagerImplementation: NSObject,
     /// Prunes stale membership only after accounting for all live and saved tabs.
     /// An incomplete or changing inventory leaves membership untouched.
     private func reconcileGroupMembership(restoredTabIDs: Set<TabUUID>) async {
-        guard let tabGroupManager, tabGroupManager.isLoaded else { return }
+        guard let tabGroupManager, tabGroupManager.isLoaded, !isWindowClosed else { return }
         let snapshot = tabGroupManager.groups
         let knownTabIDs = restoredTabIDs.union(liveWindowTabIDs())
         let allMembersAreKnown = snapshot.allSatisfy { group in
@@ -249,10 +302,10 @@ final class TabManagerImplementation: NSObject,
         let windowIDs = Set(tabDataStore.fetchWindowDataUUIDs())
         var tabIDs = Set<TabUUID>()
         for windowID in windowIDs {
-            guard let window = await tabDataStore.fetchWindowData(uuid: windowID) else { return }
+            guard let window = await tabDataStore.fetchWindowData(uuid: windowID), !isWindowClosed else { return }
             tabIDs.formUnion(window.tabData.map { $0.id.uuidString })
         }
-        guard windowIDs == Set(tabDataStore.fetchWindowDataUUIDs()),
+        guard !isWindowClosed, windowIDs == Set(tabDataStore.fetchWindowDataUUIDs()),
               snapshot == tabGroupManager.groups else { return }
         tabIDs.formUnion(restoredTabIDs)
         tabIDs.formUnion(liveWindowTabIDs())
@@ -597,11 +650,14 @@ final class TabManagerImplementation: NSObject,
             let shouldRestoreTabGroups = tabGroupManager != nil
             if shouldRestoreTabGroups {
                 await restoreTabGroups()
+                guard !isWindowClosed else { return }
             }
             let result = await restorer.restoreTabs(for: windowUUID)
+            guard !isWindowClosed else { return }
             if shouldRestoreTabGroups {
                 await reconcileGroupMembership(restoredTabIDs: Set(result.restoredTabs.map(\.tabUUID)))
             }
+            guard !isWindowClosed else { return }
             applyRestorationResult(result, preRestoreTabs: shouldRestoreTabGroups ? tabs : preRestoreTabs)
             TabErrorTelemetryHelper.shared.validateTabCountAfterRestoringTabs(windowUUID)
             logger.log("Tabs restore ended using TabRestorer", level: .debug, category: .tabs)
@@ -698,13 +754,16 @@ final class TabManagerImplementation: NSObject,
             let shouldRestoreTabGroups = tabGroupManager != nil
             if shouldRestoreTabGroups {
                 await restoreTabGroups()
+                guard !isWindowClosed else { return }
             }
             // Only attempt a tab data store fetch if we know we should have tabs on disk (ignore new windows)
             let windowData: WindowData? = windowIsNew ? nil : await tabDataStore.fetchWindowData(uuid: windowUUID)
+            guard !isWindowClosed else { return }
             if shouldRestoreTabGroups {
                 let restoredTabIDs = Set(windowData?.tabData.map { $0.id.uuidString } ?? [])
                 await reconcileGroupMembership(restoredTabIDs: restoredTabIDs)
             }
+            guard !isWindowClosed else { return }
             legacyBuildTabRestore(window: windowData)
             TabErrorTelemetryHelper.shared.validateTabCountAfterRestoringTabs(windowUUID)
             logger.log("Tabs restore ended after fetching window data", level: .debug, category: .tabs)
@@ -871,7 +930,7 @@ final class TabManagerImplementation: NSObject,
     func createTab(with tabData: TabData) -> Tab {
         let tab = Tab(profile: profile, isPrivate: tabData.isPrivate, windowUUID: windowUUID)
         populateTab(tab, from: tabData)
-        if !closedTabIDsDuringRestore.contains(tab.tabUUID) {
+        if !isWindowClosed, !closedTabIDsDuringRestore.contains(tab.tabUUID) {
             tabGroupManager?.registerTab(tab)
         }
         // Setting those here since `configureTab` applies those on the legacy path. Inlined here because the
@@ -1124,6 +1183,8 @@ final class TabManagerImplementation: NSObject,
     }
 
     func addTabs(fromWindowMergeData tabDataList: [TabData]) {
+        let movedIDs = Set(tabDataList.map { $0.id.uuidString })
+        tabGroupManager?.moveGroupsForWindowMerge(movedIDs, to: windowUUID)
         var existingUUIDs = Set(tabs.map { $0.tabUUID })
         var didAddTab = false
         for tabData in tabDataList where !existingUUIDs.contains(tabData.id.uuidString) {

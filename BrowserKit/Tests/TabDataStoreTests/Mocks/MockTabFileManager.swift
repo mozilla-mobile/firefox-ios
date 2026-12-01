@@ -11,8 +11,16 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
     var tabSessionDataDirectoryCalledCount = 0
     var windowDataDirectoryCalledCount = 0
     var pathContents: [URL]?
+    var directoryContents: [URL: [URL]]?
     var contentsOfDirectoryCalledCount = 0
     var windowData: WindowData?
+    var windowDataByPath: [URL: WindowData]?
+    var readError: Error?
+    var writeError: Error?
+    var onWriteWindowData: ((WindowData, URL) -> Void)?
+    var onReadWindowData: ((URL) -> Void)?
+    var onRemoveFileAt: ((URL) -> Void)?
+    var onWindowDataDirectory: (() -> Void)?
     var getWindowDataFromPathCalledCount = 0
     var writeWindowDataCalledCount = 0
     var fileExistsCalledCount = 0
@@ -30,6 +38,7 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
 
     func windowDataDirectory(isBackup: Bool) -> URL? {
         windowDataDirectoryCalledCount += 1
+        onWindowDataDirectory?()
         if isBackup {
             return backupDirectoryURL
         }
@@ -38,11 +47,14 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
 
     func contentsOfDirectory(at path: URL) -> [URL] {
         contentsOfDirectoryCalledCount += 1
-        return pathContents ?? []
+        return directoryContents?[path] ?? pathContents ?? []
     }
 
     func copyItem(at sourceURL: URL, to destinationURL: URL) throws {
         copyItemCalledCount += 1
+        if let windowDataByPath {
+            self.windowDataByPath?[destinationURL] = windowDataByPath[sourceURL]
+        }
     }
 
     func removeAllFilesAt(directory: URL) {
@@ -51,6 +63,9 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
 
     func removeFileAt(path: URL) {
         removeFileAtPathCalledCount += 1
+        windowDataByPath?[path] = nil
+        directoryContents?[path.deletingLastPathComponent()]?.removeAll { $0 == path }
+        onRemoveFileAt?(path)
     }
 
     func fileExists(atPath pathURL: URL) -> Bool {
@@ -64,11 +79,17 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
 
     func getWindowDataFromPath(path: URL) throws -> WindowData? {
         getWindowDataFromPathCalledCount += 1
+        if let readError { throw readError }
+        defer { onReadWindowData?(path) }
+        if let windowDataByPath { return windowDataByPath[path] }
         return windowData
     }
 
     func writeWindowData(windowData: WindowData, to url: URL) throws {
-        self.windowData = windowData
         writeWindowDataCalledCount += 1
+        if let writeError { throw writeError }
+        self.windowData = windowData
+        if windowDataByPath != nil { windowDataByPath?[url] = windowData }
+        onWriteWindowData?(windowData, url)
     }
 }
