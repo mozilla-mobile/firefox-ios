@@ -7,6 +7,32 @@ import XCTest
 @testable import WebDataTransfer
 
 final class BrowserDataImporterMappingTests: XCTestCase {
+    func testItem_bookmarkLink_mapsFieldsAndTreatsEmptyParentAsTopLevel() throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let url = try XCTUnwrap(URL(string: "https://example.com"))
+        let record = BEBrowserDataBookmark(
+            isFolder: false, title: "Example", identifier: "1", url: url, parentIdentifier: ""
+        )
+
+        guard case .bookmark(let bookmark) = BrowserDataImporter.item(for: record).payload else {
+            return XCTFail("Expected a bookmark")
+        }
+
+        XCTAssertEqual(
+            bookmark,
+            BrowserTransferBookmark(sourceIdentifier: "1", parentIdentifier: nil, kind: .link(url), title: "Example")
+        )
+    }
+
+    func testItem_bookmarkLinkWithoutURL_isInvalid() throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let record = BEBrowserDataBookmark(
+            isFolder: false, title: "Broken", identifier: "1", url: nil, parentIdentifier: nil
+        )
+
+        guard case .invalid = BrowserDataImporter.item(for: record).payload else { return XCTFail("Expected invalid") }
+    }
+
     func testItem_plainRecord_isUnsupportedAndKeepsSourceName() throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
         let record = BEBrowserData(
@@ -59,18 +85,29 @@ final class BrowserDataImporterMappingTests: XCTestCase {
                 sourceApplicationBundleIdentifier: "com.apple.mobilesafari",
                 sourceApplicationLocalizedName: "Safari"
             ))
+            continuation.yield(BEBrowserDataBookmark(
+                isFolder: false,
+                title: "Example",
+                identifier: "1",
+                url: URL(string: "https://example.com"),
+                parentIdentifier: nil
+            ))
             continuation.yield(BEBrowserDataExtension(
                 displayName: "Blocker", developerName: "Dev", identifier: "x", storeIdentifier: "1"
             ))
             continuation.finish()
         }
 
-        let imported = await BrowserDataImporter.importData(from: records, onAPICompletion: {})
+        let imported = await BrowserDataImporter.importData(
+            from: records,
+            bookmarkStorage: RecordingBookmarkStorage(),
+            onAPICompletion: {}
+        )
         let result = try XCTUnwrap(imported)
 
         XCTAssertTrue(result.apiCompleted)
         XCTAssertEqual(result.outcome, .success)
-        XCTAssertEqual(result.recordCount, 0)
+        XCTAssertEqual(result.recordCount, 1)
         XCTAssertEqual(result.sourceBrowserName, "Safari")
     }
 }

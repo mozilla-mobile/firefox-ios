@@ -16,17 +16,19 @@ final class BrowserDataImportHandlerTests: XCTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
+        DependencyHelperMock().bootstrapDependencies()
         logger = MockLogger()
     }
 
     override func tearDown() async throws {
         logger = nil
+        DependencyHelperMock().reset()
         try await super.tearDown()
     }
 
     func testReceiveImport_activityWithoutToken_logsWarning() throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
-        let subject = BrowserDataImportHandler(windowScene: try windowScene(), logger: logger)
+        let subject = BrowserDataImportHandler(windowScene: try windowScene(), profile: makeProfile(), logger: logger)
 
         subject.receiveImport(from: NSUserActivity(activityType: "BEBrowserDataExchangeImportActivity"))
 
@@ -40,7 +42,7 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         let importer = MockBrowserDataImporter(
             result: BrowserTransferResult(apiCompleted: true, outcome: .success, recordCount: 0)
         )
-        let subject = BrowserDataImportHandler(importer: importer, logger: logger)
+        let subject = BrowserDataImportHandler(importer: importer, profile: makeProfile(), logger: logger)
 
         await subject.receiveImport(from: importActivity(token: token))?.value
 
@@ -52,7 +54,7 @@ final class BrowserDataImportHandlerTests: XCTestCase {
     func testReceiveImport_cancelledImport_logsNothing() async throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
         let importer = MockBrowserDataImporter(result: nil)
-        let subject = BrowserDataImportHandler(importer: importer, logger: logger)
+        let subject = BrowserDataImportHandler(importer: importer, profile: makeProfile(), logger: logger)
 
         await subject.receiveImport(from: importActivity(token: UUID()))?.value
 
@@ -108,7 +110,11 @@ private final class MockBrowserDataImporter: BrowserDataImporting {
         self.result = result
     }
 
-    func importData(token: UUID, onAPICompletion: @escaping @Sendable () -> Void) async -> BrowserTransferResult? {
+    func importData(
+        token: UUID,
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
+        onAPICompletion: @escaping @Sendable () -> Void
+    ) async -> BrowserTransferResult? {
         receivedTokens.append(token)
         return result
     }

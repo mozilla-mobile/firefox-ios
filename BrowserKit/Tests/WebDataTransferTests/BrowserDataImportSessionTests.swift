@@ -10,7 +10,7 @@ final class BrowserDataImportSessionTests: XCTestCase {
 
     func testRun_mixedRecords_succeedsAndReportsAPICompletionOnce() async throws {
         let completions = APICompletionCounter()
-        let session = BrowserDataImportSession(onAPICompletion: completions.record)
+        let session = makeSession(onAPICompletion: completions.record)
 
         let result = try await run(stream([
             item("Safari", .unsupported),
@@ -77,7 +77,7 @@ final class BrowserDataImportSessionTests: XCTestCase {
 
         let result = try await run(
             stream([], error: StreamError()),
-            session: BrowserDataImportSession(onAPICompletion: completions.record)
+            session: makeSession(onAPICompletion: completions.record)
         )
 
         XCTAssertFalse(result.apiCompleted)
@@ -93,8 +93,19 @@ final class BrowserDataImportSessionTests: XCTestCase {
         XCTAssertEqual(result.sourceBrowserName, "Safari")
     }
 
-    func testRun_cancellationError_hasNoResult() async {
-        let result = await BrowserDataImportSession().run(stream([item(nil, .unsupported)], error: CancellationError()))
+    func testRun_cancellationError_hasNoResultButKeepsReceivedBookmarks() async {
+        let storage = RecordingBookmarkStorage()
+
+        let result = await makeSession(storage: storage)
+            .run(stream([item(nil, .bookmark(link("a", parent: nil)))], error: CancellationError()))
+
+        XCTAssertNil(result)
+        let calls = await storage.calls
+        XCTAssertEqual(calls.count, 2)
+    }
+
+    func testRun_cancellationAfterFailure_stillHasNoResult() async {
+        let result = await makeSession().run(stream([item(nil, .invalid)], error: CancellationError()))
 
         XCTAssertNil(result)
     }
@@ -102,8 +113,9 @@ final class BrowserDataImportSessionTests: XCTestCase {
     func testRun_cancelledTask_hasNoResultOrAPICompletion() async {
         let completions = APICompletionCounter()
         let (records, continuation) = AsyncThrowingStream<BrowserDataImportItem, Error>.makeStream()
+        let session = makeSession(onAPICompletion: completions.record)
         let task = Task {
-            await BrowserDataImportSession(onAPICompletion: completions.record).run(records)
+            await session.run(records)
         }
         continuation.yield(item("Safari", .unsupported))
         task.cancel()
@@ -114,7 +126,100 @@ final class BrowserDataImportSessionTests: XCTestCase {
         XCTAssertEqual(completions.count, 0)
     }
 
+    func testRun_bookmarks_areSavedAfterAPICompletion() async throws {
+        let storage = RecordingBookmarkStorage()
+        let session = makeSession(storage: storage)
+
+        let result = try await run(stream([
+            item("Safari", .bookmark(link("a", parent: "f"))),
+            item("Safari", .bookmark(BrowserTransferBookmark(
+                sourceIdentifier: "f",
+                parentIdentifier: nil,
+                kind: .folder,
+                title: "Folder"
+            )))
+        ]), session: session)
+
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 2)
+        let calls = await storage.calls
+        XCTAssertEqual(calls.first, .container(id: "id1"))
+    }
+
+    func testRun_bookmarksBeforeStreamError_areKeptAndImportFails() async throws {
+        let storage = RecordingBookmarkStorage()
+
+        let result = try await run(
+            stream([item(nil, .bookmark(link("a", parent: nil)))], error: StreamError()),
+            session: makeSession(storage: storage)
+        )
+
+        XCTAssertEqual(result.outcome, .failure(.unknown))
+        XCTAssertEqual(result.recordCount, 1)
+    }
+
+    func testRun_storageFailure_keepsAPICompletion() async throws {
+        let completions = APICompletionCounter()
+        let session = makeSession(
+            storage: RecordingBookmarkStorage(failsContainer: true),
+            onAPICompletion: completions.record
+        )
+
+        let result = try await run(stream([item(nil, .bookmark(link("a", parent: nil)))]), session: session)
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(completions.count, 1)
+    }
+
+    func testRun_invalidRecord_failsButSavesValidRecords() async throws {
+        let result = try await run(stream([
+            item(nil, .invalid),
+            item(nil, .bookmark(link("a", parent: nil)))
+        ]))
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.recordCount, 1)
+    }
+
+    func testRun_bookmarksBeyondLimit_failHonestlyAndKeepEarlierOnes() async throws {
+        let session = makeSession(maximumBookmarkCount: 2)
+
+        let result = try await run(stream((0..<3).map { item(nil, .bookmark(link("\($0)", parent: nil))) }), session: session)
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.recordCount, 2)
+    }
+
+    func testRun_withoutBookmarks_createsNoContainer() async throws {
+        let storage = RecordingBookmarkStorage()
+
+        _ = try await run(stream([item("Safari", .unsupported)]), session: makeSession(storage: storage))
+
+        let calls = await storage.calls
+        XCTAssertTrue(calls.isEmpty)
+    }
+
     // MARK: - Helpers
+
+    private func makeSession(
+        storage: RecordingBookmarkStorage = RecordingBookmarkStorage(),
+        maximumBookmarkCount: Int = 100_000,
+        onAPICompletion: @escaping @Sendable () -> Void = {}
+    ) -> BrowserDataImportSession {
+        return BrowserDataImportSession(
+            bookmarkStorage: storage,
+            maximumBookmarkCount: maximumBookmarkCount,
+            onAPICompletion: onAPICompletion
+        )
+    }
+
+    private func link(_ id: String, parent: String?) -> BrowserTransferBookmark {
+        let url = URL(string: "https://example.com/\(id)")!
+        return BrowserTransferBookmark(sourceIdentifier: id, parentIdentifier: parent, kind: .link(url), title: id)
+    }
 
     private func item(_ name: String?, _ payload: BrowserDataImportItem.Payload) -> BrowserDataImportItem {
         return BrowserDataImportItem(sourceBrowserName: name, payload: payload)
@@ -132,9 +237,9 @@ final class BrowserDataImportSessionTests: XCTestCase {
 
     private func run(
         _ records: AsyncThrowingStream<BrowserDataImportItem, Error>,
-        session: BrowserDataImportSession = BrowserDataImportSession()
+        session: BrowserDataImportSession? = nil
     ) async throws -> BrowserTransferResult {
-        let result = await session.run(records)
+        let result = await (session ?? makeSession()).run(records)
         return try XCTUnwrap(result)
     }
 }
