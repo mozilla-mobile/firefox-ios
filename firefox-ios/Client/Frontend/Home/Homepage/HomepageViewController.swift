@@ -458,7 +458,7 @@ final class HomepageViewController: UIViewController,
                 print("🐉 IHC - Homepage VC trigger startAnimatingEmbeddedSearchBarToTop")
 
                 // Mock animation complete
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
                     // Fire next one-shot when bar has reached top of screen (end of `translation animation 1` animation)
                     store.dispatch(
                         HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,

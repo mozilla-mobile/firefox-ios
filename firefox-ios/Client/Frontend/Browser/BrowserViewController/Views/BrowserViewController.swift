@@ -1140,12 +1140,15 @@ class BrowserViewController: UIViewController,
                                    || contentContainer.hasHomepage
         addressToolbarContainer.isHidden = state.isCenterSearchEmbeddedInHomepage
                                            && isDisplayingHomepage
+
+        updateAddressBarVisibility()
+
         if state.homepageSearchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
             // One-shot. Trigger the Animation 2: `addressBarSwap animation`. Show the real address bar (with cross fade?)
             print("🐉 IHC - BVC trigger animation to swap bars from BVC side")
 
             // Demo: Pretend that animation has ended. We need to enable editing after animation has completed.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
                 // TODO trigger animation to open keyboard. Possibly this happens in parallel to the swap above, but that
                 // might complicate the swap states.
                 print("🐉 IHC - BVC starts editing on real toolbar")
@@ -1155,6 +1158,19 @@ class BrowserViewController: UIViewController,
                 )
             })
         }
+    }
+    
+    /// Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux exlusively
+    private func updateAddressBarVisibility() {
+        let searchBarState = browserViewControllerLens?.homepageSearchBarState
+        let shouldHide = (searchBarState?.isCenterSearchEnabled ?? false)
+                      && (browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false)
+                      && contentContainer.hasHomepage
+
+        guard addressToolbarContainer.isHidden != shouldHide else { return }
+
+        print("🐉 IHC - BVC addressToolbarContainer.isHidden \(shouldHide)")
+        addressToolbarContainer.isHidden = shouldHide
     }
 
     private func showToastType(toast: ToastType) {
@@ -1988,6 +2004,7 @@ class BrowserViewController: UIViewController,
 
     func frontEmbeddedContent(_ viewController: ContentContainable) {
         contentContainer.update(content: viewController)
+        updateAddressBarVisibility()
         updateVerticalBarBackground()
         statusBarOverlay.resetState(isHomepage: contentContainer.hasHomepage)
         updateContentContainerTopConstraint()
@@ -2006,12 +2023,16 @@ class BrowserViewController: UIViewController,
         addChild(viewController)
         viewController.willMove(toParent: self)
         contentContainer.add(content: viewController)
+        updateAddressBarVisibility()
+
         // Forces a layout pass for the homepage to fix a Duo bug where a stale layout
         // animates when the homepage is selected after folding/unfolding the device
         if viewController is HomepageViewController {
             contentContainer.layoutIfNeeded()
         }
+
         viewController.didMove(toParent: self)
+
         updateVerticalBarBackground()
         statusBarOverlay.resetState(isHomepage: contentContainer.hasHomepage)
         updateContentContainerTopConstraint()
