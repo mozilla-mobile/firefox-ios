@@ -39,6 +39,106 @@ final class TabGroupManagerTests: XCTestCase {
         return tab
     }
 
+    func testDeleteGroup_whileRemovingSavedTabs_rejectsMembershipMovesAndConcurrentDeletion() async throws {
+        let manager = try await createSubject()
+        let group = try manager.createGroup(title: "Delete")
+        let otherGroup = try manager.createGroup(title: "Other")
+        let member = makeTab()
+        let otherTab = makeTab(window: member.windowUUID)
+        manager.registerTab(member)
+        manager.registerTab(otherTab)
+        try manager.moveTab(member, to: group)
+        try manager.moveTab(otherTab, to: otherGroup)
+        let removal = SuspendedTabRemoval()
+        let deletion = Task { try await manager.deleteGroup(group, removingTabs: removal.remove) }
+        await fulfillment(of: [removal.started], timeout: 5)
+        defer { removal.resume() }
+
+        XCTAssertThrowsError(try manager.moveTab(member, to: otherGroup))
+        XCTAssertThrowsError(try manager.moveTab(member, to: nil))
+        XCTAssertThrowsError(try manager.moveTab(otherTab, to: group))
+        XCTAssertThrowsError(try manager.deleteGroup(group))
+        var concurrentRemovalCalled = false
+        do {
+            try await manager.deleteGroup(group) { _ in concurrentRemovalCalled = true }
+            XCTFail("Expected concurrent deletion to be rejected")
+        } catch {
+            guard case TabGroupManager.GroupError.groupDeletionInProgress = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+        }
+        XCTAssertFalse(concurrentRemovalCalled)
+        XCTAssertEqual(manager.tabIDs(in: group), [member.tabUUID])
+        XCTAssertEqual(manager.groupID(for: otherTab.tabUUID), otherGroup)
+        XCTAssertEqual(removal.removedTabIDs, [member.tabUUID])
+
+        removal.resume()
+        try await deletion.value
+
+        XCTAssertEqual(manager.groups.map(\.id), [otherGroup])
+        XCTAssertNil(member.groupID)
+        XCTAssertEqual(otherTab.groupID, otherGroup)
+    }
+
+    func testDeleteGroup_whenSavedTabRemovalFails_preservesMetadataAndAllowsRetry() async throws {
+        let manager = try await createSubject()
+        let group = try manager.createGroup(title: "Retry")
+        let member = makeTab()
+        manager.registerTab(member)
+        try manager.moveTab(member, to: group)
+        try await manager.savePendingChanges()
+        let expected = manager.groups
+        let removal = SuspendedTabRemoval()
+        removal.shouldFail = true
+        let deletion = Task { try await manager.deleteGroup(group, removingTabs: removal.remove) }
+        await fulfillment(of: [removal.started], timeout: 5)
+        defer { removal.resume() }
+
+        removal.resume()
+        do {
+            try await deletion.value
+            XCTFail("Expected saved tab removal to fail")
+        } catch {
+            guard case SuspendedTabRemoval.Failure.save = error else { return XCTFail("Unexpected error: \(error)") }
+        }
+
+        XCTAssertEqual(manager.groups, expected)
+        XCTAssertEqual(member.groupID, group)
+        XCTAssertEqual(manager.activeWindow(for: group), member.windowUUID)
+        try await manager.deleteGroup(group) { tabIDs in
+            XCTAssertEqual(tabIDs, [member.tabUUID])
+        }
+        XCTAssertTrue(manager.groups.isEmpty)
+    }
+
+    func testReconcileMembership_whileDeletingGroup_preservesPendingMembersAndAllowsRestoration() async throws {
+        let member = makeTab()
+        let missingID = UUID().uuidString
+        let group = TabGroup(title: "Delete", tabIDs: [member.tabUUID, missingID])
+        let other = TabGroup(title: "Other", tabIDs: [UUID().uuidString])
+        let storage = MockTabGroupStorage()
+        await storage.setSnapshot(TabGroupSnapshot(groups: [group, other]))
+        let manager = try await createSubject(storage: storage)
+        manager.registerTab(member)
+        let removal = SuspendedTabRemoval()
+        let deletion = Task { try await manager.deleteGroup(group.id, removingTabs: removal.remove) }
+        await fulfillment(of: [removal.started], timeout: 5)
+        defer { removal.resume() }
+
+        manager.reconcileMembership(with: [])
+
+        XCTAssertEqual(manager.tabIDs(in: group.id), group.tabIDs)
+        XCTAssertTrue(manager.tabIDs(in: other.id).isEmpty)
+        XCTAssertTrue(manager.canRestoreTab(member.tabUUID, in: member.windowUUID))
+        manager.removeTab(member.tabUUID)
+        XCTAssertEqual(manager.tabIDs(in: group.id), [missingID])
+
+        removal.resume()
+        try await deletion.value
+
+        XCTAssertEqual(manager.groups.map(\.id), [other.id])
+    }
+
     func testLoadOnceAndNoWritesForReading() async throws {
         let storage = MockTabGroupStorage()
         let manager = try await createSubject(storage: storage)
@@ -479,5 +579,31 @@ final class TabGroupManagerTests: XCTestCase {
         manager = nil
         XCTAssertTrue(isManagerReleased())
         XCTAssertNil(tab.groupID)
+    }
+}
+
+@MainActor
+private final class SuspendedTabRemoval {
+    let started = XCTestExpectation(description: "Saved tab removal started")
+    var removedTabIDs: [TabUUID] = []
+    var shouldFail = false
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    enum Failure: Error {
+        case save
+    }
+
+    func remove(_ tabIDs: [TabUUID]) async throws {
+        removedTabIDs = tabIDs
+        await withCheckedContinuation {
+            continuation = $0
+            started.fulfill()
+        }
+        if shouldFail { throw Failure.save }
+    }
+
+    func resume() {
+        continuation?.resume()
+        continuation = nil
     }
 }

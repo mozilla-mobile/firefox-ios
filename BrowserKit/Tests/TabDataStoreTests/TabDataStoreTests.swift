@@ -220,11 +220,224 @@ final class TabDataStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(mockFileManager.removeAllFilesAtCalledCount, 2)
     }
 
+    @MainActor
+    func testRemoveTabs_updatesPrimaryAndBackupAndPreservesUnrelatedWindows() async throws {
+        let tabs = Array(createMockTabs().prefix(3))
+        let window = WindowData(id: defaultTestTabWindowUUID, activeTabId: tabs[1].id, tabData: tabs)
+        let paths = configureSavedWindow(window)
+        let backup = WindowData(id: window.id, activeTabId: tabs[2].id, tabData: [tabs[0], tabs[2]])
+        mockFileManager.windowDataByPath?[paths.backup] = backup
+        let unrelated = createMockWindow(uuid: UUID())
+        let unrelatedURL = paths.primary.deletingLastPathComponent()
+            .appendingPathComponent("window-\(unrelated.id.uuidString)")
+        mockFileManager.windowDataByPath?[unrelatedURL] = unrelated
+        mockFileManager.directoryContents?[unrelatedURL.deletingLastPathComponent()]?.append(unrelatedURL)
+        let subject = createSubject()
+
+        try await subject.removeTabs(withIDs: [tabs[0].id])
+
+        let expectedPrimary = WindowData(id: window.id, activeTabId: tabs[1].id, tabData: [tabs[1], tabs[2]])
+        let expectedBackup = WindowData(id: window.id, activeTabId: tabs[2].id, tabData: [tabs[2]])
+        try assertSavedWindow(at: paths.primary, equals: expectedPrimary)
+        try assertSavedWindow(at: paths.backup, equals: expectedBackup)
+        try assertSavedWindow(at: unrelatedURL, equals: unrelated)
+        XCTAssertEqual(mockFileManager.writeWindowDataCalledCount, 2)
+    }
+
+    @MainActor
+    func testRemoveTabs_selectsSurvivingTabWhenSelectedTabIsRemoved() async throws {
+        let tabs = Array(createMockTabs().prefix(2))
+        let window = WindowData(id: defaultTestTabWindowUUID, activeTabId: tabs[0].id, tabData: tabs)
+        let paths = configureSavedWindow(window)
+        let subject = createSubject()
+
+        try await subject.removeTabs(withIDs: [tabs[0].id])
+
+        let expected = WindowData(id: window.id, activeTabId: tabs[1].id, tabData: [tabs[1]])
+        try assertSavedWindow(at: paths.primary, equals: expected)
+        try assertSavedWindow(at: paths.backup, equals: expected)
+    }
+
+    @MainActor
+    func testRemoveTabs_removingAllTabsKeepsEmptyWindow() async throws {
+        let window = createMockWindow(uuid: defaultTestTabWindowUUID)
+        let paths = configureSavedWindow(window)
+        let subject = createSubject()
+
+        try await subject.removeTabs(withIDs: Set(window.tabData.map(\.id)))
+
+        let expected = WindowData(id: window.id, activeTabId: window.activeTabId, tabData: [])
+        try assertSavedWindow(at: paths.primary, equals: expected)
+        try assertSavedWindow(at: paths.backup, equals: expected)
+    }
+
+    @MainActor
+    func testRemoveTabs_unreadableBackupDoesNotRewritePrimary() async throws {
+        let window = createMockWindow(uuid: defaultTestTabWindowUUID)
+        let paths = configureSavedWindow(window)
+        mockFileManager.windowDataByPath?[paths.backup] = nil
+        let subject = createSubject()
+
+        do {
+            try await subject.removeTabs(withIDs: [window.tabData[0].id])
+            XCTFail("Expected an unreadable saved window to stop deletion")
+        } catch {
+            XCTAssertTrue(error is DefaultTabDataStore.TabDataError)
+        }
+
+        try assertSavedWindow(at: paths.primary, equals: window)
+        XCTAssertEqual(mockFileManager.writeWindowDataCalledCount, 0)
+    }
+
+    @MainActor
+    func testRemoveTabs_propagatesReadFailureWithoutWriting() async throws {
+        let window = createMockWindow(uuid: defaultTestTabWindowUUID)
+        configureSavedWindow(window)
+        mockFileManager.readError = TestError.failed
+        let subject = createSubject()
+
+        do {
+            try await subject.removeTabs(withIDs: [window.tabData[0].id])
+            XCTFail("Expected the read failure")
+        } catch {
+            XCTAssertTrue(error is TestError)
+        }
+
+        XCTAssertEqual(mockFileManager.writeWindowDataCalledCount, 0)
+    }
+
+    @MainActor
+    func testRemoveTabs_propagatesWriteFailureAndDoesNotSuppressLaterSaves() async throws {
+        let window = createMockWindow(uuid: defaultTestTabWindowUUID)
+        let paths = configureSavedWindow(window)
+        mockFileManager.writeError = TestError.failed
+        let subject = createSubject()
+
+        do {
+            try await subject.removeTabs(withIDs: [window.tabData[0].id])
+            XCTFail("Expected the write failure")
+        } catch {
+            XCTAssertTrue(error is TestError)
+        }
+
+        mockFileManager.writeError = nil
+        await subject.saveWindowData(window: window, forced: true)
+        try assertSavedWindow(at: paths.primary, equals: window)
+    }
+
+    @MainActor
+    func testRemoveTabs_pendingAndLaterSavesDoNotRestoreRemovedTabs() async throws {
+        let tabs = Array(createMockTabs().prefix(2))
+        let window = WindowData(id: defaultTestTabWindowUUID, activeTabId: tabs[1].id, tabData: tabs)
+        let paths = configureSavedWindow(window)
+        let subject = createSubject(throttleTime: NSEC_PER_SEC)
+        await subject.saveWindowData(window: window, forced: false)
+
+        try await subject.removeTabs(withIDs: [tabs[0].id])
+        let saved = expectation(description: "Pending window save")
+        mockFileManager.onWriteWindowData = { _, _ in saved.fulfill() }
+        await fulfillment(of: [saved], timeout: 5)
+        mockFileManager.onWriteWindowData = nil
+
+        let expected = WindowData(id: window.id, activeTabId: tabs[1].id, tabData: [tabs[1]])
+        try assertSavedWindow(at: paths.primary, equals: expected)
+        try assertSavedWindow(at: paths.backup, equals: expected)
+        await subject.saveWindowData(window: window, forced: true)
+        try assertSavedWindow(at: paths.primary, equals: expected)
+    }
+
+    @MainActor
+    func testRemoveTabs_anotherStoresPendingSaveDoesNotRestoreRemovedTabs() async throws {
+        let tabs = Array(createMockTabs().prefix(2))
+        let window = WindowData(id: defaultTestTabWindowUUID, activeTabId: tabs[1].id, tabData: tabs)
+        let paths = configureSavedWindow(window)
+        let pendingWriter = createSubject(throttleTime: NSEC_PER_SEC)
+        let subject = createSubject()
+        await pendingWriter.saveWindowData(window: window, forced: false)
+
+        try await subject.removeTabs(withIDs: [tabs[0].id])
+        let saved = expectation(description: "Another store's pending save")
+        mockFileManager.onWriteWindowData = { _, _ in saved.fulfill() }
+        await fulfillment(of: [saved], timeout: 5)
+        mockFileManager.onWriteWindowData = nil
+
+        let expected = WindowData(id: window.id, activeTabId: tabs[1].id, tabData: [tabs[1]])
+        try assertSavedWindow(at: paths.primary, equals: expected)
+        try assertSavedWindow(at: paths.backup, equals: expected)
+        await pendingWriter.saveWindowData(window: window, forced: true)
+        try assertSavedWindow(at: paths.primary, equals: expected)
+    }
+
+    @MainActor
+    func testRemoveWindowData_duringAnotherStoresTabRemovalDoesNotRecreateWindow() async throws {
+        let tabs = Array(createMockTabs().prefix(2))
+        let window = WindowData(id: defaultTestTabWindowUUID, activeTabId: tabs[1].id, tabData: tabs)
+        let paths = configureSavedWindow(window)
+        let subject = createSubject()
+        let windowRemover = createSubject()
+        let snapshotRead = expectation(description: "Tab removal captured the source window")
+        let resumeRead = DispatchSemaphore(value: 0)
+        defer { resumeRead.signal() }
+        mockFileManager.onReadWindowData = { url in
+            guard url == paths.primary else { return }
+            snapshotRead.fulfill()
+            XCTAssertEqual(resumeRead.wait(timeout: .now() + 10), .success)
+        }
+        let tabRemoval = Task { try await subject.removeTabs(withIDs: [tabs[0].id]) }
+        await fulfillment(of: [snapshotRead], timeout: 5)
+        let removalRequested = expectation(description: "Another store requested window removal")
+        let removedWhileReading = expectation(description: "Window removal must wait for tab removal")
+        removedWhileReading.isInverted = true
+        mockFileManager.onWindowDataDirectory = { removalRequested.fulfill() }
+        mockFileManager.onRemoveFileAt = { _ in removedWhileReading.fulfill() }
+
+        let windowRemoval = Task { await windowRemover.removeWindowData(forUUIDs: [window.id]) }
+        await fulfillment(of: [removalRequested], timeout: 5)
+        await fulfillment(of: [removedWhileReading], timeout: 0.1)
+        mockFileManager.onRemoveFileAt = nil
+        resumeRead.signal()
+        try await tabRemoval.value
+        await windowRemoval.value
+
+        XCTAssertNil(mockFileManager.windowDataByPath?[paths.primary])
+        XCTAssertEqual(mockFileManager.removeFileAtPathCalledCount, 1)
+    }
+
     // MARK: - Helpers
+    private enum TestError: Error {
+        case failed
+    }
+
+    @discardableResult
+    private func configureSavedWindow(_ window: WindowData) -> (primary: URL, backup: URL) {
+        let profileDirectory = URL(fileURLWithPath: "/test-profile").appendingPathComponent(UUID().uuidString)
+        let primaryDirectory = profileDirectory.appendingPathComponent("window-data")
+        let backupDirectory = profileDirectory.appendingPathComponent("window-data-backup")
+        let fileName = "window-\(window.id.uuidString)"
+        let primary = primaryDirectory.appendingPathComponent(fileName)
+        let backup = backupDirectory.appendingPathComponent(fileName)
+        mockFileManager.primaryDirectoryURL = primaryDirectory
+        mockFileManager.backupDirectoryURL = backupDirectory
+        mockFileManager.directoryContents = [primaryDirectory: [primary], backupDirectory: [backup]]
+        mockFileManager.windowDataByPath = [primary: window, backup: window]
+        mockFileManager.fileExists = true
+        return (primary, backup)
+    }
+
+    private func assertSavedWindow(at url: URL,
+                                   equals expected: WindowData,
+                                   file: StaticString = #filePath,
+                                   line: UInt = #line) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let actual = try XCTUnwrap(mockFileManager.windowDataByPath?[url], file: file, line: line)
+        XCTAssertEqual(try encoder.encode(actual), try encoder.encode(expected), file: file, line: line)
+    }
+
     @MainActor
     func createSubject(throttleTime: UInt64 = 100) -> TabDataStore {
         let subject = DefaultTabDataStore(fileManager: mockFileManager,
-                                          throttleTime: 100)
+                                          throttleTime: throttleTime)
         trackForMemoryLeaks(subject)
         return subject
     }

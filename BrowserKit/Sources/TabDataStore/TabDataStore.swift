@@ -28,6 +28,24 @@ public protocol TabDataStore: Sendable {
     /// Erases the on-disk data for tab windows matching the provided UUIDs.
     /// - Parameter forUUIDs: the UUIDs to delete the on-disk tab files for.
     func removeWindowData(forUUIDs: [WindowUUID]) async
+
+    /// Removes matching tabs from saved window files and their backups.
+    func removeTabs(withIDs tabIDs: Set<UUID>) async throws
+}
+
+private final class TabDataWriteCoordinator: @unchecked Sendable {
+    static let shared = TabDataWriteCoordinator()
+    private let lock = NSLock()
+    private var removedTabIDs: [String: Set<UUID>] = [:]
+
+    func withLock<T>(for directory: URL, _ operation: (inout Set<UUID>) throws -> T) rethrows -> T {
+        try lock.withLock {
+            let path = directory.standardizedFileURL.path
+            var tabIDs = removedTabIDs[path] ?? []
+            defer { removedTabIDs[path] = tabIDs.isEmpty ? nil : tabIDs }
+            return try operation(&tabIDs)
+        }
+    }
 }
 
 public actor DefaultTabDataStore: TabDataStore {
@@ -217,14 +235,11 @@ public actor DefaultTabDataStore: TabDataStore {
             // Once the throttle time has passed initiate the save and reset the bool
             try? await Task.sleep(nanoseconds: throttleTime)
             nextSaveIsScheduled = false
-            if fileManager.fileExists(atPath: path) {
-                createWindowDataBackup(windowPath: path)
-            }
-            await writeWindowDataToFile(path: path)
+            await writeWindowDataToFile(path: path, createBackup: true)
         }
     }
 
-    private func writeWindowDataToFile(path: URL) async {
+    private func writeWindowDataToFile(path: URL, createBackup: Bool = false) async {
         do {
             guard let windowDataToSave = windowDataToSave else {
                 logger.log("Tried to save window data but found nil",
@@ -232,7 +247,13 @@ public actor DefaultTabDataStore: TabDataStore {
                            category: .tabs)
                 return
             }
-            try fileManager.writeWindowData(windowData: windowDataToSave, to: path)
+            try TabDataWriteCoordinator.shared.withLock(for: path.deletingLastPathComponent()) { removedTabIDs in
+                if createBackup, fileManager.fileExists(atPath: path) {
+                    createWindowDataBackup(windowPath: path)
+                }
+                let window = removingTabs(removedTabIDs, from: windowDataToSave)
+                try fileManager.writeWindowData(windowData: window, to: path)
+            }
         } catch {
             logger.log("Failed to save window data: \(error)",
                        level: .warning,
@@ -242,28 +263,69 @@ public actor DefaultTabDataStore: TabDataStore {
 
     // MARK: - Deleting Window Data
 
+    public func removeTabs(withIDs tabIDs: Set<UUID>) async throws {
+        guard !tabIDs.isEmpty else { return }
+        guard let primaryDirectory = fileManager.windowDataDirectory(isBackup: false),
+              let backupDirectory = fileManager.windowDataDirectory(isBackup: true) else {
+            throw TabDataError.failedToFetchData
+        }
+
+        try TabDataWriteCoordinator.shared.withLock(for: primaryDirectory) { removedTabIDs in
+            let files = [primaryDirectory, backupDirectory].flatMap { fileManager.contentsOfDirectory(at: $0) }
+            var updates: [(window: WindowData, url: URL)] = []
+            for url in files where windowUUID(fromURL: url) != nil {
+                guard let window = try fileManager.getWindowDataFromPath(path: url) else {
+                    throw TabDataError.failedToFetchData
+                }
+                let updated = removingTabs(tabIDs, from: window)
+                if updated.tabData.count != window.tabData.count {
+                    updates.append((updated, url))
+                }
+            }
+
+            for update in updates {
+                try fileManager.writeWindowData(windowData: update.window, to: update.url)
+            }
+            removedTabIDs.formUnion(tabIDs)
+        }
+    }
+
+    private func removingTabs(_ tabIDs: Set<UUID>, from window: WindowData) -> WindowData {
+        guard !tabIDs.isEmpty else { return window }
+        let tabs = window.tabData.filter { !tabIDs.contains($0.id) }
+        guard tabs.count != window.tabData.count else { return window }
+        let activeTabID = tabIDs.contains(window.activeTabId)
+            ? tabs.first?.id ?? window.activeTabId : window.activeTabId
+        return WindowData(id: window.id, activeTabId: activeTabID, tabData: tabs)
+    }
+
     public func clearAllWindowsData() async {
         guard let directoryURL = fileManager.windowDataDirectory(isBackup: false),
               let backupURL = fileManager.windowDataDirectory(isBackup: true) else {
             return
         }
-        fileManager.removeAllFilesAt(directory: directoryURL)
-        fileManager.removeAllFilesAt(directory: backupURL)
+        TabDataWriteCoordinator.shared.withLock(for: directoryURL) { removedTabIDs in
+            fileManager.removeAllFilesAt(directory: directoryURL)
+            fileManager.removeAllFilesAt(directory: backupURL)
+            removedTabIDs.removeAll()
+        }
     }
 
     public func removeWindowData(forUUIDs uuids: [WindowUUID]) async {
         guard let directoryURL = fileManager.windowDataDirectory(isBackup: false) else { return }
 
-        let fileURLs = fileManager.contentsOfDirectory(at: directoryURL)
+        TabDataWriteCoordinator.shared.withLock(for: directoryURL) { _ in
+            let fileURLs = fileManager.contentsOfDirectory(at: directoryURL)
 
-        for url in fileURLs {
-            guard let uuid = windowUUID(fromURL: url) else { continue }
-            guard uuids.contains(where: { $0 == uuid }) else {
-                logger.log("Will not remove window data for UUID: \(uuid)", level: .info, category: .tabs)
-                continue
+            for url in fileURLs {
+                guard let uuid = windowUUID(fromURL: url) else { continue }
+                guard uuids.contains(where: { $0 == uuid }) else {
+                    logger.log("Will not remove window data for UUID: \(uuid)", level: .info, category: .tabs)
+                    continue
+                }
+                logger.log("Removing window data for UUID: \(uuid)", level: .info, category: .tabs)
+                fileManager.removeFileAt(path: url)
             }
-            logger.log("Removing window data for UUID: \(uuid)", level: .info, category: .tabs)
-            fileManager.removeFileAt(path: url)
         }
     }
 
