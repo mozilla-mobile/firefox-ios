@@ -11,7 +11,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     private let windowUUID: WindowUUID
     private let wallpaperManager: WallpaperManagerInterface
     private let imageLoader: PickedImageLoading
-    private let telemetry: WallpaperTelemetryProtocol
+    private let telemetry: CustomWallpaperTelemetryProtocol
     private let onLoadingFinished: @MainActor () -> Void
     private let onWallpaperSet: @MainActor () -> Void
 
@@ -19,7 +19,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
          windowUUID: WindowUUID,
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          imageLoader: PickedImageLoading = PickedImageLoader(),
-         telemetry: WallpaperTelemetryProtocol = WallpaperTelemetry(),
+         telemetry: CustomWallpaperTelemetryProtocol = CustomWallpaperTelemetry(),
          parentCoordinatorDelegate: ParentCoordinatorDelegate?,
          onLoadingFinished: @escaping @MainActor () -> Void,
          onWallpaperSet: @escaping @MainActor () -> Void) {
@@ -63,7 +63,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     func didLoad(_ image: UIImage?) {
         onLoadingFinished()
         guard let image else {
-            telemetry.customPhotoLoadFailed()
+            telemetry.photoLoadFailed()
             presentPhotoLoadError()
             return
         }
@@ -79,7 +79,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
             },
             onConfirm: { [weak self] result in
                 guard case .success = result else {
-                    self?.telemetry.customSaveFailed()
+                    self?.telemetry.saveFailed()
                     return
                 }
                 self?.router.dismiss(animated: true) {
@@ -90,7 +90,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         )
         editor.modalPresentationStyle = .overFullScreen
         router.present(editor)
-        telemetry.customEditorShown()
+        telemetry.editorShown()
     }
 
     private func presentPhotoLoadError() {

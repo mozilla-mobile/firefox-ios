@@ -1706,11 +1706,11 @@
 		C0D3CA000000000000000006 /* MockSystemCameraTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3CA000000000000000005 /* MockSystemCameraTelemetry.swift */; };
 		C0D3CA000000000000000008 /* MockTabLossTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3CA000000000000000007 /* MockTabLossTelemetry.swift */; };
 		C0D3F1000000000000000002 /* SystemPhotoPickerTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F1000000000000000001 /* SystemPhotoPickerTelemetry.swift */; };
-		C0D3F2000000000000000002 /* WallpaperTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F2000000000000000001 /* WallpaperTelemetry.swift */; };
+		C0D3F2000000000000000002 /* CustomWallpaperTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F2000000000000000001 /* CustomWallpaperTelemetry.swift */; };
 		C0D3F1000000000000000004 /* SystemPhotoPickerTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F1000000000000000003 /* SystemPhotoPickerTelemetryTests.swift */; };
-		C0D3F2000000000000000004 /* WallpaperTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F2000000000000000003 /* WallpaperTelemetryTests.swift */; };
+		C0D3F2000000000000000004 /* CustomWallpaperTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F2000000000000000003 /* CustomWallpaperTelemetryTests.swift */; };
 		C0D3F1000000000000000006 /* MockSystemPhotoPickerTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F1000000000000000005 /* MockSystemPhotoPickerTelemetry.swift */; };
-		C0D3F2000000000000000006 /* MockWallpaperTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F2000000000000000005 /* MockWallpaperTelemetry.swift */; };
+		C0D3F2000000000000000006 /* MockCustomWallpaperTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0D3F2000000000000000005 /* MockCustomWallpaperTelemetry.swift */; };
 		C209316E2F3CA52E00F0B05C /* QuickAnswersCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C209316D2F3CA52E00F0B05C /* QuickAnswersCoordinator.swift */; };
 		C20931722F3CAB0100F0B05C /* QuickAnswersCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20931712F3CAB0100F0B05C /* QuickAnswersCoordinatorTests.swift */; };
 		C2126EF82F4477EE001C01FE /* SummarizerLanguageExpansionConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2126EF72F4477EE001C01FE /* SummarizerLanguageExpansionConfiguration.swift */; };
@@ -11520,11 +11520,11 @@
 		C0D3CA000000000000000005 /* MockSystemCameraTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockSystemCameraTelemetry.swift; sourceTree = "<group>"; };
 		C0D3CA000000000000000007 /* MockTabLossTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTabLossTelemetry.swift; sourceTree = "<group>"; };
 		C0D3F1000000000000000001 /* SystemPhotoPickerTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemPhotoPickerTelemetry.swift; sourceTree = "<group>"; };
-		C0D3F2000000000000000001 /* WallpaperTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperTelemetry.swift; sourceTree = "<group>"; };
+		C0D3F2000000000000000001 /* CustomWallpaperTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWallpaperTelemetry.swift; sourceTree = "<group>"; };
 		C0D3F1000000000000000003 /* SystemPhotoPickerTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemPhotoPickerTelemetryTests.swift; sourceTree = "<group>"; };
-		C0D3F2000000000000000003 /* WallpaperTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperTelemetryTests.swift; sourceTree = "<group>"; };
+		C0D3F2000000000000000003 /* CustomWallpaperTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWallpaperTelemetryTests.swift; sourceTree = "<group>"; };
 		C0D3F1000000000000000005 /* MockSystemPhotoPickerTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockSystemPhotoPickerTelemetry.swift; sourceTree = "<group>"; };
-		C0D3F2000000000000000005 /* MockWallpaperTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockWallpaperTelemetry.swift; sourceTree = "<group>"; };
+		C0D3F2000000000000000005 /* MockCustomWallpaperTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockCustomWallpaperTelemetry.swift; sourceTree = "<group>"; };
 		C0FF42DD9A2428BC0251F299 /* bn */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bn; path = bn.lproj/AuthenticationManager.strings; sourceTree = "<group>"; };
 		C1014811AAA7568AE6738714 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Storage.strings; sourceTree = "<group>"; };
 		C1114054A20B1072F603BD52 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/ClearHistoryConfirm.strings; sourceTree = "<group>"; };
@@ -15873,7 +15873,7 @@
 				804500B94A2E44F9A4D703D9 /* InstallationTelemetryTests.swift */,
 				C0D3CA000000000000000003 /* SystemCameraTelemetryTests.swift */,
 				C0D3F1000000000000000003 /* SystemPhotoPickerTelemetryTests.swift */,
-				C0D3F2000000000000000003 /* WallpaperTelemetryTests.swift */,
+				C0D3F2000000000000000003 /* CustomWallpaperTelemetryTests.swift */,
 				8A87E98B2E70792F006F0239 /* FxSuggestTelemetryTests.swift */,
 				C7F0514F2D95EA5C00EC52C0 /* HistoryDeletionUtilityTelemetryTests.swift */,
 				0A686B3B2CDB70DC0090E146 /* MainMenuTelemetryTests.swift */,
@@ -17141,7 +17141,7 @@
 				C0D3CA000000000000000005 /* MockSystemCameraTelemetry.swift */,
 				C0D3CA000000000000000007 /* MockTabLossTelemetry.swift */,
 				C0D3F1000000000000000005 /* MockSystemPhotoPickerTelemetry.swift */,
-				C0D3F2000000000000000005 /* MockWallpaperTelemetry.swift */,
+				C0D3F2000000000000000005 /* MockCustomWallpaperTelemetry.swift */,
 				ED575BD22D00F9D00056BCDA /* MockTemporaryDocument.swift */,
 				C80C11F228B3CD3E0062922A /* MockTests */,
 				5AA75A622A46272000533F8D /* MockThemeManager.swift */,
@@ -18166,7 +18166,7 @@
 				A1B2C3D40000000000000001 /* GoogleLensTelemetry.swift */,
 				C0D3CA000000000000000001 /* SystemCameraTelemetry.swift */,
 				C0D3F1000000000000000001 /* SystemPhotoPickerTelemetry.swift */,
-				C0D3F2000000000000000001 /* WallpaperTelemetry.swift */,
+				C0D3F2000000000000000001 /* CustomWallpaperTelemetry.swift */,
 				3933D4F32EF3357D00C0C4E3 /* DefaultBrowserUtilityTelemetry.swift */,
 				8A732A812DE8AFCA0099F575 /* FxSuggestTelemetry.swift */,
 				8CA4E80C2D22C066007207C1 /* GleanUsageReporting.swift */,
@@ -21048,7 +21048,7 @@
 				CDD7D2B885574E4CB64841D5 /* InstallationTelemetryService.swift in Sources */,
 				C0D3CA000000000000000002 /* SystemCameraTelemetry.swift in Sources */,
 				C0D3F1000000000000000002 /* SystemPhotoPickerTelemetry.swift in Sources */,
-				C0D3F2000000000000000002 /* WallpaperTelemetry.swift in Sources */,
+				C0D3F2000000000000000002 /* CustomWallpaperTelemetry.swift in Sources */,
 				0E4AF8652D764046002E4238 /* DownloadProgressManager.swift in Sources */,
 				819656192C80ECFE00E62323 /* MainMenuMiddleware.swift in Sources */,
 				8A4593C72BF7BECA002758DE /* MicrosurveyTableViewCell.swift in Sources */,
@@ -22064,7 +22064,7 @@
 				A9FB64F32F044586AF061F51 /* InstallationTelemetryTests.swift in Sources */,
 				C0D3CA000000000000000004 /* SystemCameraTelemetryTests.swift in Sources */,
 				C0D3F1000000000000000004 /* SystemPhotoPickerTelemetryTests.swift in Sources */,
-				C0D3F2000000000000000004 /* WallpaperTelemetryTests.swift in Sources */,
+				C0D3F2000000000000000004 /* CustomWallpaperTelemetryTests.swift in Sources */,
 				219935F12B07DFA200E5966F /* TabDisplayPanelTests.swift in Sources */,
 				0B7B053D2D647D00007FD7AC /* TemporaryDocumentTests.swift in Sources */,
 				C714D6372E46570700FC02E6 /* ShortcutsLibraryStateTests.swift in Sources */,
@@ -22412,7 +22412,7 @@
 				C0D3CA000000000000000006 /* MockSystemCameraTelemetry.swift in Sources */,
 				C0D3CA000000000000000008 /* MockTabLossTelemetry.swift in Sources */,
 				C0D3F1000000000000000006 /* MockSystemPhotoPickerTelemetry.swift in Sources */,
-				C0D3F2000000000000000006 /* MockWallpaperTelemetry.swift in Sources */,
+				C0D3F2000000000000000006 /* MockCustomWallpaperTelemetry.swift in Sources */,
 				C80C11F028B3C9150062922A /* MockUserDefaults.swift in Sources */,
 				A5C6EA07305958FA0062B3A8 /* RustFirefoxAccountsProfileCacheTests.swift in Sources */,
 				AA4D99432E857AF300BB039D /* MockRecentSearchProvider.swift in Sources */,

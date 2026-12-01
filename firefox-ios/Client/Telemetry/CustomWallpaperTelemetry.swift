@@ -4,33 +4,33 @@
 
 import Glean
 
-protocol WallpaperTelemetryProtocol {
-    func customAddPhotoButtonTapped()
-    func customEditorShown()
-    func customPhotoLoadFailed()
-    func customSaveFailed()
+protocol CustomWallpaperTelemetryProtocol {
+    func addPhotoButtonTapped()
+    func editorShown()
+    func photoLoadFailed()
+    func saveFailed()
 }
 
-struct WallpaperTelemetry: WallpaperTelemetryProtocol {
+struct CustomWallpaperTelemetry: CustomWallpaperTelemetryProtocol {
     private let gleanWrapper: GleanWrapper
 
     init(gleanWrapper: GleanWrapper = DefaultGleanWrapper()) {
         self.gleanWrapper = gleanWrapper
     }
 
-    func customAddPhotoButtonTapped() {
+    func addPhotoButtonTapped() {
         gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.addPhotoButtonTapped)
     }
 
-    func customEditorShown() {
+    func editorShown() {
         gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.editorShown)
     }
 
-    func customPhotoLoadFailed() {
+    func photoLoadFailed() {
         gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.photoLoadFailed)
     }
 
-    func customSaveFailed() {
+    func saveFailed() {
         gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.saveFailed)
     }
 }

@@ -14,7 +14,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
     private var router: MockRouter!
     private var parentCoordinator: MockParentCoordinator!
     private var wallpaperManager: WallpaperManagerMock!
-    private var telemetry: MockWallpaperTelemetry!
+    private var telemetry: MockCustomWallpaperTelemetry!
     private var loadingFinishedCount = 0
 
     override func setUp() async throws {
@@ -24,7 +24,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         router = MockRouter(navigationController: navigationController)
         parentCoordinator = MockParentCoordinator()
         wallpaperManager = WallpaperManagerMock()
-        telemetry = MockWallpaperTelemetry()
+        telemetry = MockCustomWallpaperTelemetry()
         loadingFinishedCount = 0
     }
 
@@ -113,8 +113,8 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
 
         subject.didLoad(nil)
 
-        XCTAssertEqual(telemetry.customPhotoLoadFailedCalled, 1)
-        XCTAssertEqual(telemetry.customEditorShownCalled, 0)
+        XCTAssertEqual(telemetry.photoLoadFailedCalled, 1)
+        XCTAssertEqual(telemetry.editorShownCalled, 0)
     }
 
     func test_didLoad_withImage_recordsEditorShown() {
@@ -122,8 +122,8 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
 
         subject.didLoad(UIImage())
 
-        XCTAssertEqual(telemetry.customEditorShownCalled, 1)
-        XCTAssertEqual(telemetry.customPhotoLoadFailedCalled, 0)
+        XCTAssertEqual(telemetry.editorShownCalled, 1)
+        XCTAssertEqual(telemetry.photoLoadFailedCalled, 0)
     }
 
     // MARK: - Helpers

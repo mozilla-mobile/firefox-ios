@@ -7,7 +7,7 @@ import XCTest
 
 @testable import Client
 
-final class WallpaperTelemetryTests: XCTestCase {
+final class CustomWallpaperTelemetryTests: XCTestCase {
     private var gleanWrapper: MockGleanWrapper!
 
     override func setUp() {
@@ -20,33 +20,33 @@ final class WallpaperTelemetryTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_customAddPhotoButtonTapped_recordsEvent() throws {
-        createSubject().customAddPhotoButtonTapped()
+    func test_addPhotoButtonTapped_recordsEvent() throws {
+        createSubject().addPhotoButtonTapped()
 
         try assertRecorded(GleanMetrics.CustomWallpaper.addPhotoButtonTapped)
     }
 
-    func test_customEditorShown_recordsEvent() throws {
-        createSubject().customEditorShown()
+    func test_editorShown_recordsEvent() throws {
+        createSubject().editorShown()
 
         try assertRecorded(GleanMetrics.CustomWallpaper.editorShown)
     }
 
-    func test_customPhotoLoadFailed_recordsEvent() throws {
-        createSubject().customPhotoLoadFailed()
+    func test_photoLoadFailed_recordsEvent() throws {
+        createSubject().photoLoadFailed()
 
         try assertRecorded(GleanMetrics.CustomWallpaper.photoLoadFailed)
     }
 
-    func test_customSaveFailed_recordsEvent() throws {
-        createSubject().customSaveFailed()
+    func test_saveFailed_recordsEvent() throws {
+        createSubject().saveFailed()
 
         try assertRecorded(GleanMetrics.CustomWallpaper.saveFailed)
     }
 
     // MARK: - Helpers
-    private func createSubject() -> WallpaperTelemetry {
-        return WallpaperTelemetry(gleanWrapper: gleanWrapper)
+    private func createSubject() -> CustomWallpaperTelemetry {
+        return CustomWallpaperTelemetry(gleanWrapper: gleanWrapper)
     }
 
     private func assertRecorded(_ event: EventMetricType<NoExtras>,

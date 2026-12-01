@@ -13,7 +13,7 @@ import XCTest
 final class WallpaperSettingsViewModelTests: XCTestCase {
     private var wallpaperManager: WallpaperManagerInterface!
     private var featureFlagsProvider: MockNimbusFeatureFlags!
-    private var wallpaperTelemetry: MockWallpaperTelemetry!
+    private var customWallpaperTelemetry: MockCustomWallpaperTelemetry!
     private let customWallpaper = Wallpaper(id: CustomWallpaperEditorViewModel.wallpaperID,
                                             textColor: nil,
                                             cardColor: nil,
@@ -24,14 +24,14 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
 
         wallpaperManager = WallpaperManagerMock()
         featureFlagsProvider = MockNimbusFeatureFlags()
-        wallpaperTelemetry = MockWallpaperTelemetry()
+        customWallpaperTelemetry = MockCustomWallpaperTelemetry()
         addWallpaperCollections()
     }
 
     override func tearDown() async throws {
         wallpaperManager = nil
         featureFlagsProvider = nil
-        wallpaperTelemetry = nil
+        customWallpaperTelemetry = nil
         try await super.tearDown()
     }
 
@@ -209,7 +209,7 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
 
         subject.addCustomWallpaperTapped()
 
-        XCTAssertEqual(wallpaperTelemetry.customAddPhotoButtonTappedCalled, 1)
+        XCTAssertEqual(customWallpaperTelemetry.addPhotoButtonTappedCalled, 1)
     }
 
     func testIsAddPhotoEnabled_flagOn_returnsTrue() {
@@ -354,7 +354,7 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
             theme: LightTheme(),
             windowUUID: .XCTestDefaultUUID,
             featureFlagsProvider: featureFlagsProvider,
-            wallpaperTelemetry: wallpaperTelemetry
+            customWallpaperTelemetry: customWallpaperTelemetry
         )
         trackForMemoryLeaks(subject)
         return subject
