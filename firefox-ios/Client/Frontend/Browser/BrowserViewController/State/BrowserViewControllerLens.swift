@@ -5,7 +5,7 @@
 import Common
 
 /// Computes the state that drives the BrowserViewController.
-struct BrowserViewControllerLens: StateLens {
+struct BrowserViewControllerLens: StateLens, FeatureFlaggable {
     /// Main screen state
     let browserViewControllerState: BrowserViewControllerState
     /// State regarding the homepage's embedded search bar
@@ -41,7 +41,7 @@ struct BrowserViewControllerLens: StateLens {
         let isAddressBarMinimized = toolbarState?.isAddressBarMinimized ?? false
         let isCenterSearchEmbeddedInHomepage = CenterSearchEmbedBuilder.getShouldEmbedCenterSearch(
             isCenterSearchEnabled: homepageStateSearchBarState.isCenterSearchEnabled,
-            shouldHideEmbeddedSearchBarWhileEditing: homepageStateSearchBarState.shouldHideEmbeddedSearchBarWhileEditing,
+            addressBarIsEditing: toolbarState?.addressToolbar.isEditing ?? false,
             toolbarPosition: toolbarState?.toolbarPosition ?? .bottom
         )
 

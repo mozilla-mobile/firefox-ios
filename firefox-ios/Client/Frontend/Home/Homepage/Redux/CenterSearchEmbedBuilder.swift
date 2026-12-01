@@ -12,12 +12,12 @@ enum CenterSearchEmbedBuilder {
     ///
     /// - Parameters:
     ///   - isCenterSearchEnabled: Whether the feature flag is enabled.
-    ///   - shouldHideEmbeddedSearchBarWhileEditing: Whether the user is currently typing in the real address bar.
+    ///   - addressBarIsEditing: Whether the user is currently typing in the real address bar.
     ///   - toolbarPosition: The position of the toolbar. The embed only happens for .top toolbar position.
     @MainActor
     static func getShouldEmbedCenterSearch(
         isCenterSearchEnabled: Bool,
-        shouldHideEmbeddedSearchBarWhileEditing: Bool,
+        addressBarIsEditing: Bool,
         toolbarPosition: AddressToolbarPosition,
     ) -> Bool {
         let isPhone = UIDevice.current.userInterfaceIdiom == .phone
@@ -25,6 +25,6 @@ enum CenterSearchEmbedBuilder {
         return isCenterSearchEnabled
                && toolbarPosition == .top
                && isPhone
-               && !shouldHideEmbeddedSearchBarWhileEditing
+               && !addressBarIsEditing
     }
 }

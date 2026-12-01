@@ -16,11 +16,6 @@ struct SearchBarState: StateType, Equatable {
     /// Whether the embedded center search bar feature is enabled on the homepage
     let isCenterSearchEnabled: Bool
 
-    /// Whether the embedded center search bar should be hidden. This happens after it has completed its animation to the top
-    /// position, where it will then swap with the real address bar implementation so the user can type a search query or
-    /// a URL.
-    let shouldHideEmbeddedSearchBarWhileEditing: Bool
-
     /// One-shot trigger for part one of the animation to swap the proxy and real address bars (translation).
     let startAnimatingEmbeddedSearchBarToTop: Bool
 
@@ -31,7 +26,6 @@ struct SearchBarState: StateType, Equatable {
         self.init(
             windowUUID: windowUUID,
             isCenterSearchEnabled: false,
-            shouldHideEmbeddedSearchBarWhileEditing: false,
             startAnimatingEmbeddedSearchBarToTop: false,
             startAnimatingEmbeddedToRealAddressBarSwap: false
         )
@@ -40,13 +34,11 @@ struct SearchBarState: StateType, Equatable {
     init(
         windowUUID: WindowUUID,
         isCenterSearchEnabled: Bool,
-        shouldHideEmbeddedSearchBarWhileEditing: Bool,
         startAnimatingEmbeddedSearchBarToTop: Bool,
         startAnimatingEmbeddedToRealAddressBarSwap: Bool
     ) {
         self.windowUUID = windowUUID
         self.isCenterSearchEnabled = isCenterSearchEnabled
-        self.shouldHideEmbeddedSearchBarWhileEditing = shouldHideEmbeddedSearchBarWhileEditing
         self.startAnimatingEmbeddedSearchBarToTop = startAnimatingEmbeddedSearchBarToTop
         self.startAnimatingEmbeddedToRealAddressBarSwap = startAnimatingEmbeddedToRealAddressBarSwap
     }
@@ -61,8 +53,6 @@ struct SearchBarState: StateType, Equatable {
             return handle(homepageMiddlewareAction: action, forWindowUUID: actionWindowUUID, forState: state)
         } else if let action = action as? HomepageModernAction {
             return handle(homepageAction: action, forWindowUUID: actionWindowUUID, forState: state)
-        } else if let action = action as? ToolbarModernAction {
-            return handle(toolbarAction: action, forWindowUUID: actionWindowUUID, forState: state)
         } else {
             return defaultState(from: state)
         }
@@ -104,26 +94,6 @@ struct SearchBarState: StateType, Equatable {
                 .resetTransientState()
                 .copy(startAnimatingEmbeddedToRealAddressBarSwap: true)
 
-        case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
-            return state
-                .resetTransientState()
-                .copy(shouldHideEmbeddedSearchBarWhileEditing: true)
-        }
-    }
-
-    private static func handle(
-        toolbarAction action: ToolbarModernAction,
-        forWindowUUID windowUUID: WindowUUID,
-        forState state: Self
-    ) -> Self {
-        switch action {
-        case .cancelEdit:
-            // TODO: FXIOS-16914 After the user cancels editing in the real address bar, we need to animate the embedded
-            // proxy address bar back into the center of the homepage, reversing our earlier animations.
-            return state
-                .resetTransientState()
-                .copy(shouldHideEmbeddedSearchBarWhileEditing: false)
-
         default:
             return defaultState(from: state)
         }
@@ -133,7 +103,6 @@ struct SearchBarState: StateType, Equatable {
         return SearchBarState(
             windowUUID: state.windowUUID,
             isCenterSearchEnabled: state.isCenterSearchEnabled,
-            shouldHideEmbeddedSearchBarWhileEditing: state.shouldHideEmbeddedSearchBarWhileEditing,
             startAnimatingEmbeddedSearchBarToTop: false,
             startAnimatingEmbeddedToRealAddressBarSwap: false
         )
