@@ -1169,7 +1169,7 @@ class BrowserViewController: UIViewController,
         guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
 
         addressToolbarContainer.isHidden = shouldHideAddressBar
-        addressToolbarContainer.accessibilityElementsHidden = !shouldHideAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
     }
 
     private func showToastType(toast: ToastType) {
