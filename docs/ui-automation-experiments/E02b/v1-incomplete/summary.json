@@ -1,0 +1,55 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "3749329D-54F5-4D91-A104-D1C3D875E475",
+        "deviceName" : "iPhone 18 Pro",
+        "modelName" : "iPhone 18 Pro",
+        "osBuildNumber" : "24A434",
+        "osVersion" : "27.0",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 0,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Configuration 1"
+      }
+    }
+  ],
+  "environmentDescription" : "FullFunctionalTestPlan · Built with macOS 26.6.2",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1796082472.353,
+  "passedTests" : 0,
+  "result" : "Failed",
+  "runtimeWarnings" : [
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+    }
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1796082338.355,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - FEATURE_CONFIGURATION_CONTRACT_VIOLATION: missing-disabled; requested setting must be loaded and effective",
+      "targetName" : "XCUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline()",
+      "testIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline",
+      "testName" : "testMissingDisabledResourceAfterEnabledBaseline()"
+    }
+  ],
+  "title" : "Test - Fennec",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 1
+}

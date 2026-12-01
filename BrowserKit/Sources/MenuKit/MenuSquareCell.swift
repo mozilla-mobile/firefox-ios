@@ -39,6 +39,8 @@ final class MenuSquareView: UIView, ThemeApplicable {
     private var dividerView: UIView = .build()
 
     // MARK: - Properties
+    private let e03Generation = E03MenuProbe.nextGeneration()
+
     var model: MenuElement?
     private var shouldShowDivider = true
     var cellTapCallback: (() -> Void)?
@@ -59,6 +61,7 @@ final class MenuSquareView: UIView, ThemeApplicable {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        E03MenuProbe.recordView("layout", view: self, generation: e03Generation)
         if #unavailable(iOS 26.0) {
             layer.cornerRadius = UX.cornerRadius
             self.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner,
@@ -85,6 +88,15 @@ final class MenuSquareView: UIView, ThemeApplicable {
         self.accessibilityTraits = .button
 
         self.shouldShowDivider = shouldShowDivider
+        if E03MenuProbe.enabled {
+            accessibilityValue = "E03:\(e03Generation)"
+            E03MenuProbe.recordView("configure", view: self, generation: e03Generation)
+        }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        E03MenuProbe.recordView("window-change", view: self, generation: e03Generation)
     }
 
     private func setupView() {
@@ -152,6 +164,7 @@ final class MenuSquareView: UIView, ThemeApplicable {
 
     @objc
     private func handleTap() {
+        E03MenuProbe.recordView("tap-handler", view: self, generation: e03Generation)
         cellTapCallback?()
     }
 

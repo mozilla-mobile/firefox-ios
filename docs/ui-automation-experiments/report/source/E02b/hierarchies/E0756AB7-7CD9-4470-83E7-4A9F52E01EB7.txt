@@ -1,0 +1,187 @@
+Attributes: Application, 0x10a0efac0, pid: 40537, label: 'Fennec (jackiejohnson)'
+Element subtree:
+ →Application, 0x10a0efac0, pid: 40537, label: 'Fennec (jackiejohnson)'
+    Window (Main), 0x10a0efd40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x10a0ef840, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x10a0ef0c0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x10a0ef700, {{-402.0, -874.0}, {1206.0, 2622.0}}
+          Other, 0x10a0ef480, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x10a0edcc0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x10a0edb80, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x10a0eda40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10a0ecf00, {{0.0, 0.0}, {402.0, 62.0}}, identifier: 'Browser.topBlurView'
+                  Other, 0x10a0ecc80, {{0.0, 0.0}, {402.0, 62.0}}, identifier: 'Browser.statusBarOverlay'
+                  Other, 0x10a0efe80, {{0.0, 0.0}, {402.0, 732.0}}, identifier: 'Browser.contentContainer'
+                    Other, 0x10ac36800, {{0.0, 0.0}, {402.0, 732.0}}
+                      Other, 0x10af40000, {{0.0, 0.0}, {402.0, 732.0}}
+                        Image, 0x10af40140, {{0.0, 0.0}, {402.0, 732.0}}
+                      CollectionView, 0x10af40280, {{0.0, 0.0}, {402.0, 732.0}}, identifier: 'FxCollectionView'
+                        Other, 0x10af403c0, {{0.0, 0.0}, {402.0, 732.0}}
+                          Other, 0x10af40500, {{0.0, 0.0}, {402.0, 102.0}}
+                        Other, 0x10af40640, {{0.0, 0.0}, {402.0, 732.0}}
+                        Cell, 0x10af40780, {{16.0, 102.0}, {370.0, 44.0}}
+                          Other, 0x10af408c0, {{16.0, 102.0}, {370.0, 44.0}}
+                            Other, 0x10af40a00, {{131.0, 102.0}, {140.0, 44.0}}
+                              Image, 0x10af40b40, {{131.0, 102.0}, {140.0, 44.0}}, identifier: 'FxHomeLogoID', label: 'Firefox'
+                                Image, 0x10af40c80, {{131.0, 104.0}, {40.0, 40.0}}, identifier: 'fxHomeHeaderLogoBall'
+                                Image, 0x10af40dc0, {{181.0, 104.0}, {90.0, 40.0}}, identifier: 'fxHomeHeaderLogoText'
+                        Link, 0x10af40f00, {{16.0, 206.0}, {80.3, 80.3}}, identifier: 'TopSitesCell', label: 'Pinned: Google'
+                          Other, 0x10af41040, {{16.0, 206.0}, {80.3, 80.3}}
+                            Other, 0x10af41180, {{26.3, 206.0}, {60.0, 60.0}}
+                              Image, 0x10af412c0, {{26.3, 206.0}, {8.0, 8.0}}, identifier: 'pinExtraSmall'
+                              Image, 0x10af41400, {{26.3, 206.0}, {60.0, 60.0}}, identifier: 'google'
+                            Other, 0x10af41540, {{16.0, 272.0}, {80.3, 14.3}}
+                              StaticText, 0x10af41680, {{35.7, 272.0}, {41.3, 14.3}}, label: 'Google'
+                        Link, 0x10af417c0, {{112.3, 206.0}, {80.3, 80.3}}, identifier: 'TopSitesCell', label: 'Facebook'
+                          Other, 0x10af41900, {{112.3, 206.0}, {80.3, 80.3}}
+                            Other, 0x10af41a40, {{122.7, 206.0}, {60.0, 60.0}}
+                              Image, 0x10af41b80, {{122.7, 206.0}, {60.0, 60.0}}, identifier: 'facebook'
+                            Other, 0x10af41cc0, {{112.3, 272.0}, {80.3, 14.3}}
+                              StaticText, 0x10af41e00, {{124.7, 272.0}, {56.0, 14.3}}, label: 'Facebook'
+                        Link, 0x10af41f40, {{208.7, 206.0}, {80.3, 80.3}}, identifier: 'TopSitesCell', label: 'YouTube'
+                          Other, 0x10af42080, {{208.7, 206.0}, {80.3, 80.3}}
+                            Other, 0x10af421c0, {{219.0, 206.0}, {60.0, 60.0}}
+                              Image, 0x10af42300, {{227.0, 214.0}, {44.0, 44.0}}, identifier: 'youtube'
+                            Other, 0x10af42440, {{208.7, 272.0}, {80.3, 14.3}}
+                              StaticText, 0x10af42580, {{224.3, 272.0}, {49.3, 14.3}}, label: 'YouTube'
+                        Link, 0x10af426c0, {{305.0, 206.0}, {80.3, 80.3}}, identifier: 'TopSitesCell', label: 'Amazon'
+                          Other, 0x10af42800, {{305.0, 206.0}, {80.3, 80.3}}
+                            Other, 0x10af42940, {{315.3, 206.0}, {60.0, 60.0}}
+                              Image, 0x10af42a80, {{315.3, 206.0}, {60.0, 60.0}}, identifier: 'amazon'
+                            Other, 0x10af42bc0, {{305.0, 272.0}, {80.3, 14.3}}
+                              StaticText, 0x10af42d00, {{321.7, 272.0}, {47.0, 14.3}}, label: 'Amazon'
+                        Link, 0x10af42e40, {{16.0, 302.3}, {80.3, 80.3}}, identifier: 'TopSitesCell', label: 'Wikipedia'
+                          Other, 0x10af42f80, {{16.0, 302.3}, {80.3, 80.3}}
+                            Other, 0x10af430c0, {{26.3, 302.3}, {60.0, 60.0}}
+                              Image, 0x10af43200, {{26.3, 302.3}, {60.0, 60.0}}, identifier: 'wikipedia'
+                            Other, 0x10af43340, {{16.0, 368.3}, {80.3, 14.3}}
+                              StaticText, 0x10af43480, {{27.7, 368.3}, {57.0, 14.3}}, label: 'Wikipedia'
+                        Cell, 0x10af435c0, {{16.0, 426.7}, {370.0, 50.0}}
+                          Other, 0x10af43700, {{16.0, 426.7}, {370.0, 50.0}}
+                            Button, 0x10af43840, {{118.0, 436.0}, {166.3, 31.7}}, identifier: 'TrackerBlockerModule.containerPill', label: 'You’re Protected'
+                              Image, 0x10af43980, {{134.0, 441.7}, {20.0, 20.0}}, identifier: 'TrackerBlockerModule.shieldIcon'
+                              StaticText, 0x10af43ac0, {{162.0, 444.0}, {106.3, 15.7}}, identifier: 'TrackerBlockerModule.titleLabel', label: 'You’re Protected'
+                        Cell, 0x10af43c00, {{0.0, 520.7}, {402.0, 78.3}}
+                        Other, 0x10af43d40, {{16.0, 599.0}, {370.0, 101.0}}
+                          Other, 0x10af43e80, {{16.0, 640.0}, {370.0, 60.0}}, identifier: 'pocketTitle', label: 'News'
+                          Other, 0x10af44000, {{16.0, 700.0}, {370.0, 61.0}}
+                            Other, 0x10af44140, {{16.0, 716.0}, {370.0, 37.0}}
+                              ScrollView, 0x10af44280, {{16.0, 716.0}, {370.0, 37.0}}
+                                Other, 0x10af443c0, {{16.0, 716.0}, {2364.0, 37.0}}
+                                  Button, 0x10af44500, {{16.0, 716.0}, {45.0, 37.0}}, identifier: 'Category.All', label: 'All', Selected
+                                  Button, 0x10af44640, {{71.0, 716.0}, {137.0, 37.0}}, identifier: 'Category.All.top_stories_section', label: 'Popular Today'
+                                  Button, 0x10af44780, {{218.0, 716.0}, {102.0, 37.0}}, identifier: 'Category.All.explained', label: 'Explained'
+                                  Button, 0x10af448c0, {{330.0, 716.0}, {109.0, 37.0}}, identifier: 'Category.All.headlines', label: 'The Latest'
+                                  Button, 0x10af44a00, {{449.0, 716.0}, {154.0, 37.0}}, identifier: 'Category.All.featured-videos', label: 'Featured Videos'
+                                  Button, 0x10af44b40, {{613.0, 716.0}, {72.0, 37.0}}, identifier: 'Category.All.music', label: 'Music'
+                                  Button, 0x10af44c80, {{695.0, 716.0}, {152.0, 37.0}}, identifier: 'Category.All.by-the-numbers', label: 'By the Numbers'
+                                  Button, 0x10af44dc0, {{857.0, 716.0}, {64.0, 37.0}}, identifier: 'Category.All.food', label: 'Food'
+                                  Button, 0x10af44f00, {{931.0, 716.0}, {77.0, 37.0}}, identifier: 'Category.All.health', label: 'Health'
+                                  Button, 0x10af45040, {{1018.0, 716.0}, {63.0, 37.0}}, identifier: 'Category.All.tech', label: 'Tech'
+                                  Button, 0x10af45180, {{1091.0, 716.0}, {56.0, 37.0}}, identifier: 'Category.All.nfl', label: 'NFL'
+                                  Button, 0x10af452c0, {{1157.0, 716.0}, {82.0, 37.0}}, identifier: 'Category.All.government', label: 'Politics'
+                                  Button, 0x10af45400, {{1249.0, 716.0}, {138.0, 37.0}}, identifier: 'Category.All.arts', label: 'Entertainment'
+                                  Button, 0x10af45540, {{1397.0, 716.0}, {112.0, 37.0}}, identifier: 'Category.All.small-wins', label: 'Small Wins'
+                                  Button, 0x10af45680, {{1519.0, 716.0}, {154.0, 37.0}}, identifier: 'Category.All.photojournalism', label: 'Photojournalism'
+                                  Button, 0x10af457c0, {{1683.0, 716.0}, {81.0, 37.0}}, identifier: 'Category.All.movies', label: 'Movies'
+                                  Button, 0x10af45900, {{1774.0, 716.0}, {77.0, 37.0}}, identifier: 'Category.All.sports', label: 'Sports'
+                                  Button, 0x10af45a40, {{1861.0, 716.0}, {127.0, 37.0}}, identifier: 'Category.All.in-conversation', label: 'Perspectives'
+                                  Button, 0x10af45b80, {{1998.0, 716.0}, {150.0, 37.0}}, identifier: 'Category.All.home', label: 'Home & Garden'
+                                  Button, 0x10af45cc0, {{2158.0, 716.0}, {125.0, 37.0}}, identifier: 'Category.All.connections', label: 'Connections'
+                                  Button, 0x10af45e00, {{2293.0, 716.0}, {87.0, 37.0}}, identifier: 'Category.All.education-science', label: 'Science'
+                                Other, 0x10af45f40, {{353.0, 716.0}, {30.0, 37.0}}, label: 'Vertical scroll bar, 7 pages', value: 0%
+                                Other, 0x10af46080, {{353.0, 716.0}, {30.0, 37.0}}, label: 'Vertical scroll bar, 7 pages', value: 0%
+                        Cell, 0x10af461c0, {{16.0, 716.0}, {370.0, 282.0}}, identifier: 'PocketCell', label: '25-year-old dies 2 days after running Philadelphia Marathon, ABC News'
+                          Other, 0x10af46300, {{16.0, 716.0}, {370.0, 282.0}}
+                            Other, 0x10af46440, {{24.0, 724.0}, {354.0, 180.0}}
+                              Image, 0x10af46580, {{24.0, 724.0}, {354.0, 180.0}}
+                            StaticText, 0x10af466c0, {{32.0, 912.0}, {338.0, 38.3}}, label: '25-year-old dies 2 days after running Philadelphia Marathon'
+                            Other, 0x10af46800, {{32.0, 964.0}, {338.0, 18.0}}
+                              Image, 0x10af46940, {{32.0, 965.0}, {16.0, 16.0}}
+                              StaticText, 0x10af46a80, {{56.0, 964.0}, {314.0, 18.0}}, label: 'ABC News'
+                        Other, 0x10af46bc0, {{0.0, 699.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                          Other, 0x10af46d00, {{3.0, 726.0}, {393.0, 3.0}}
+                        Other, 0x10af46e40, {{0.0, 699.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                          Other, 0x10af46f80, {{3.0, 726.0}, {393.0, 3.0}}
+                  Other, 0x10af470c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x10af47200, {{0.0, 732.0}, {402.0, 60.0}}, identifier: 'Browser.overKeyboardContainer'
+                    Other, 0x10af47340, {{0.0, 732.0}, {402.0, 60.0}}
+                      Other, 0x10af47480, {{0.0, 732.0}, {402.0, 60.0}}
+                        Other, 0x10af475c0, {{0.0, 732.0}, {402.0, 1.0}}, identifier: 'TabToolbar.toolbarTopBorderView'
+                        Other, 0x10af47700, {{0.0, 740.0}, {402.0, 44.0}}
+                          Other, 0x10af47840, {{16.0, 740.0}, {370.0, 44.0}}
+                            Other, 0x10af47980, {{16.0, 740.0}, {370.0, 44.0}}
+                              Other, 0x10af47ac0, {{110.0, 740.0}, {0.0, 44.0}}
+                              TextField, 0x10af47c00, {{118.0, 740.0}, {182.3, 44.0}}, identifier: 'AddressToolbar.address', placeholderValue: 'Search or enter address'
+                  Other, 0x10af47d40, {{0.0, 732.0}, {402.0, 142.0}}, identifier: 'Browser.bottomBlurView'
+                  Other, 0x10af47e80, {{0.0, 792.0}, {402.0, 82.0}}, identifier: 'Browser.bottomContainer'
+                    Other, 0x119088000, {{0.0, 792.0}, {402.0, 82.0}}
+                      Other, 0x119088140, {{0.0, 792.0}, {402.0, 48.0}}
+                        Other, 0x119088280, {{16.0, 792.0}, {370.0, 48.0}}
+                          Button, 0x1190883c0, {{16.0, 792.0}, {48.0, 48.0}}, identifier: 'TabToolbar.backButton', label: 'Back', Disabled
+                          Button, 0x119088500, {{96.7, 792.0}, {48.0, 48.0}}, identifier: 'TabToolbar.forwardButton', label: 'Forward', Disabled
+                          Button, 0x119088640, {{177.0, 792.0}, {48.0, 48.0}}, identifier: 'TabToolbar.searchButton', label: 'Search'
+                          Button, 0x119088780, {{257.7, 792.0}, {48.0, 48.0}}, identifier: 'TabToolbar.menuButton', label: 'Main Menu'
+                          Button, 0x1190888c0, {{338.0, 792.0}, {48.0, 48.0}}, identifier: 'TabToolbar.tabsButton', label: 'Tabs open', value: 1
+                            StaticText, 0x119088a00, {{338.0, 809.3}, {48.0, 13.3}}, label: '1'
+            Toolbar, 0x119088b40, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar'
+              Other, 0x119088c80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x119088dc0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x119088f00, {{-402.0, -874.0}, {1206.0, 2622.0}}
+        Other, 0x119089040, {{0.0, 62.0}, {402.0, 812.0}}
+          Other, 0x119089180, {{0.0, 62.0}, {402.0, 812.0}}
+            Other, 0x1190892c0, {{0.0, 62.0}, {402.0, 812.0}}
+              NavigationBar, 0x119089400, {{0.0, 78.0}, {402.0, 54.0}}, identifier: 'Open Tabs'
+                StaticText, 0x119089540, {{158.7, 89.7}, {84.7, 20.7}}, label: 'Open Tabs'
+                Button, 0x119089680, {{346.0, 82.0}, {36.0, 36.0}}, identifier: 'doneButtonTabTray', label: 'Done'
+              Other, 0x1190897c0, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x119089900, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x119089a40, {{0.0, 62.0}, {402.0, 812.0}}
+                    Toolbar, 0x119089b80, {{0.0, 132.0}, {402.0, 48.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                    Other, 0x119089cc0, {{0.0, 180.0}, {402.0, 694.0}}
+                      Other, 0x119089e00, {{0.0, 180.0}, {402.0, 608.0}}
+                        Other, 0x119089f40, {{0.0, 180.0}, {402.0, 608.0}}
+                          Other, 0x11908a080, {{0.0, 180.0}, {402.0, 608.0}}
+                            Other, 0x11908a1c0, {{0.0, 180.0}, {402.0, 608.0}}, label: 'Tabs Tray'
+                              Other, 0x11908a300, {{0.0, 180.0}, {402.0, 608.0}}
+                                CollectionView, 0x11908a440, {{0.0, 180.0}, {402.0, 608.0}}, identifier: 'TabDisplayView.collectionView'
+                                  Cell, 0x11908a580, {{18.0, 200.0}, {175.0, 200.0}}, identifier: 'TabDisplayView.tabCell_0_0', label: 'Homepage. Currently selected tab.'
+                                    Other, 0x11908a6c0, {{18.0, 200.0}, {175.0, 200.0}}
+                                      Other, 0x11908a800, {{18.0, 200.0}, {175.0, 200.0}}
+                                        Other, 0x11908a940, {{18.0, 200.0}, {175.0, 44.0}}
+                                          Button, 0x11908aa80, {{157.0, 206.0}, {32.0, 32.0}}, label: 'crossLarge'
+                                          StaticText, 0x11908abc0, {{50.0, 200.0}, {113.0, 44.0}}, label: 'Homepage'
+                                          Image, 0x11908ad00, {{24.0, 212.0}, {20.0, 20.0}}, identifier: 'faviconFox'
+                                        Image, 0x11908ae40, {{18.0, 244.0}, {175.0, 156.0}}
+                                  Other, 0x11908af80, {{369.0, 180.0}, {30.0, 608.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x11908b0c0, {{396.0, 141.0}, {3.0, 36.0}}
+                                  Other, 0x11908b200, {{0.0, 755.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                    Other, 0x11908b340, {{-39.0, 782.0}, {36.0, 3.0}}
+                                  Other, 0x11908b480, {{369.0, 180.0}, {30.0, 608.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                    Other, 0x11908b5c0, {{396.0, 141.0}, {3.0, 36.0}}
+                                  Other, 0x11908b700, {{0.0, 755.0}, {402.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                    Other, 0x11908b840, {{-39.0, 782.0}, {36.0, 3.0}}
+                        Toolbar, 0x11908b980, {{0.0, 180.0}, {402.0, 608.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                          Other, 0x11908bac0, {{0.0, 180.0}, {402.0, 608.0}}
+              Toolbar, 0x11908bc00, {{0.0, 62.0}, {402.0, 812.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                Other, 0x11908bd40, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x11908be80, {{0.0, 62.0}, {402.0, 812.0}}
+                    Other, 0x119090000, {{0.0, 62.0}, {402.0, 812.0}}
+                      Other, 0x119090140, {{0.0, 62.0}, {0.0, 0.0}}
+                        Other, 0x119090280, {{28.0, 798.0}, {48.0, 48.0}}
+                          Other, 0x1190903c0, {{28.0, 798.0}, {48.0, 48.0}}
+                            Other, 0x119090500, {{33.0, 803.0}, {38.0, 38.0}}
+                              Other, 0x119090640, {{33.0, 803.0}, {38.0, 38.0}}
+                                Button, 0x119090780, {{33.0, 803.0}, {38.0, 38.0}}, identifier: 'closeAllTabsButtonTabTray', label: 'Close All Tabs'
+                        Other, 0x1190908c0, {{326.0, 798.0}, {48.0, 48.0}}
+                          Other, 0x119090a00, {{326.0, 798.0}, {48.0, 48.0}}
+                            Other, 0x119090b40, {{331.0, 803.0}, {38.0, 38.0}}
+                              Other, 0x119090c80, {{331.0, 803.0}, {38.0, 38.0}}
+                                Button, 0x119090dc0, {{331.0, 803.0}, {38.0, 38.0}}, identifier: 'newTabButtonTabTray', label: 'Add Tab'
+Path to element:
+ →Application, 0x10a0efac0, pid: 40537, label: 'Fennec (jackiejohnson)'
+Query chain:
+ →Find: Target Application 'org.mozilla.ios.Fennec'
+  Output: {
+    Application, 0x119090f00, pid: 40537, label: 'Fennec (jackiejohnson)'
+  }

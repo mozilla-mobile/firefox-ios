@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "builtAt": "2026-11-30",
+  "title": "Firefox iOS UI automation evidence review",
+  "iosRevision": "a74221b132a95111c85322ae63a420a57303beda",
+  "mappaMundiRevision": "f56a6e483163a761adc8cd25c337db0ed1eac524",
+  "fenixRevision": "b2cc20d169134292bc346ebcb1d87e3e29b07835",
+  "newRuntimeRunsInSweep": 0,
+  "evidenceArchive": {
+    "file": "E01-original-evidence.zip",
+    "bytes": 64384690,
+    "sha256": "d657699f48f27537aa8bddbc18af1af408f258f6f16bbccc0f2e97032ccff9ed"
+  },
+  "sourceExcerptCount": 239,
+  "reports": [
+    "ui-automation-decision-brief.md",
+    "mappamundi-fenix-technical-audit.md",
+    "mappamundi-snapshot-followup.md",
+    "xctest-builtins-technical-audit.md",
+    "efficiency-comparative-taxonomy.md",
+    "ios-redraw-race-evaluation.md",
+    "configuration-state-lifecycle-comparison.md"
+  ],
+  "completedExperiments": [
+    "E01",
+    "E02a",
+    "E02b",
+    "E03",
+    "E04",
+    "E05"
+  ],
+  "E02aValidatedCases": 5,
+  "E02aCalibrationCases": 5,
+  "E02aEvidenceArchive": {
+    "file": "E02a-original-evidence.zip",
+    "bytes": 184000671,
+    "sha256": "568f77029a9b4bdded16c30b78f3064b0c42dc80de3644afeecffb4f4f68d293"
+  },
+  "E02bValidatedCases": 3,
+  "E02bCalibrationCases": 3,
+  "E02bIncompleteAttempts": 1,
+  "E02bEvidenceArchive": {
+    "file": "E02b-original-evidence.zip",
+    "bytes": 203051366,
+    "sha256": "834bed7ba8a986d197dd8c6efa840716ab9128cc3f9d6d771caf4b9ced099a12"
+  },
+  "E03Cases": 5,
+  "E03RuntimeRuns": 1,
+  "E03BuildOnlyFailures": 3,
+  "E03EvidenceArchive": {
+    "file": "E03-original-evidence.zip",
+    "bytes": 69179206,
+    "sha256": "efbb614647f7c532775c1c5a660b4582bb4803b86c380c9b863266ef38b81382"
+  },
+  "E04Cases": 4,
+  "E04RuntimeRuns": 1,
+  "E04IntentionalBodyFailures": 1,
+  "E04ConfigurationContractFailures": 1,
+  "E04EvidenceArchive": {
+    "file": "E04-original-evidence.zip",
+    "bytes": 91062218,
+    "sha256": "5f721e11a0566975dfc0ae853bdb9bbf9a7f4f717580af17576fe3a0f3507c43"
+  },
+  "E05Cases": 4,
+  "E05RuntimeRuns": 1,
+  "E05TracedLaunches": 3,
+  "E05Cycles": 12,
+  "E05EvidenceArchive": {
+    "file": "E05-original-evidence.zip",
+    "bytes": 53613490,
+    "sha256": "df43690f8311785476f9d486be9766c206bf63b029b40677201ad9ca624fcb77"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repositoryCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "worktree": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment",
+  "xcode": "Xcode 27.1\nBuild version 27A9275",
+  "simulatorUDID": "3749329D-54F5-4D91-A104-D1C3D875E475",
+  "testPlan": "FullFunctionalTestPlan",
+  "testClass": "NavigationArrivalExperimentTests",
+  "originalSourceSHA256": {
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift": "cc1d4d80103eaaa7249585cab89e6efaf08f310b2d5eb6bb9c93a4627e449639",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerToolbarNavigation.swift": "0bf27a99baabc62b66178a2fd5884e86356fe6d6a4b1361e4d306be36c98d3fd"
+  },
+  "originalSchemeSHA256": "5375b206a7ab454540aaee4e5f58b5dd5be829fcc96bef1dbfed1a8c55f00272",
+  "scope": "Experiment 1 only; one normal control and two independently launched suppressed-edge cases; no expected-failure annotation or retries.",
+  "mappaMundiCommit": "f56a6e483163a761adc8cd25c337db0ed1eac524",
+  "buildExitCode": 0,
+  "probeSHA256": "08f7a96a22d5e3aa76455c206ae2a70dd2c63a6df51501200a2b151fa01f7a4d",
+  "patchSHA256": "3b88a097f29220132dd450a74db5017de62ea413d994ab1620fadcf17b07e33a",
+  "testExitCode": 65,
+  "deviceOS": "iOS 27.0 (24A434)",
+  "originalSourcesUnchanged": true,
+  "originalSchemeUnchanged": true
+}

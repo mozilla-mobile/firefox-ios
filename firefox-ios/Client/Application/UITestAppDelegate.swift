@@ -7,11 +7,21 @@ import Foundation
 import Shared
 import Kingfisher
 import WebKit
+import GCDWebServers
+import MenuKit
+import Redux
 
 import class MozillaAppServices.HardcodedNimbusFeatures
 
 class UITestAppDelegate: AppDelegate {
     nonisolated static let dirForTestProfile = "\(UITestAppDelegate.appRootDir())/profile.testProfile"
+
+    // E02b diagnostics are opt-in and record the existing loader's behavior without enforcing it.
+    private var e02bLoaderReturned = false
+    private var e02bInjectedFeatureNames: [String] = []
+    private var e02bProbeEnabled: Bool {
+        AppConstants.isRunningUITests && ProcessInfo.processInfo.environment["E02B_FEATURE_PROBE"] == "1"
+    }
 
     private var internalProfile: Profile?
 
@@ -253,6 +263,10 @@ class UITestAppDelegate: AppDelegate {
 
         Tab.ChangeUserAgent.clear()
 
+        // Register before super starts the existing loopback server; no server/auth policy changes.
+        if E05Trace.enabled { registerE05Probe() }
+        if e02bProbeEnabled { registerE02bProbe() }
+        if E03MenuProbe.enabled { registerE03Probe() }
         return super.application(application, willFinishLaunchingWithOptions: launchOptions)
     }
 
@@ -318,6 +332,7 @@ class UITestAppDelegate: AppDelegate {
 
     // MARK: - Private
     private func loadExperiment() {
+        defer { if e02bProbeEnabled { e02bLoaderReturned = true } }
         let argumentExperimentFile = ProcessInfo.processInfo.arguments.filter { string in
             string.starts(with: LaunchArguments.LoadExperiment)
         }
@@ -349,5 +364,80 @@ class UITestAppDelegate: AppDelegate {
         }
         let features = HardcodedNimbusFeatures(with: injectingFeature)
         features.connect(with: FxNimbus.shared)
+        if e02bProbeEnabled { e02bInjectedFeatureNames = injectingFeature.keys.sorted() }
     }
+
+    private func registerE02bProbe() {
+        WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e02b", resource: "feature-state") {
+            [weak self] _, completion in
+            guard let self else { completion(GCDWebServerResponse(statusCode: 500)); return }
+            let resources = ProcessInfo.processInfo.arguments.filter {
+                $0.starts(with: LaunchArguments.LoadExperiment)
+            }.map { $0.replacingOccurrences(of: LaunchArguments.LoadExperiment, with: "") }
+            let utility = DefaultTabTrayUtils()
+            let evidence: [String: Any] = [
+                "loaderReturned": self.e02bLoaderReturned,
+                "injectedFeatureNames": self.e02bInjectedFeatureNames,
+                "requestedResources": resources.map { name in
+                    ["name": name, "existsInBundle": Bundle.main.url(forResource: name, withExtension: "json") != nil]
+                },
+                "nimbusEnabled": FxNimbus.shared.features.tabTrayUiExperiments.value().enabled,
+                "providerEnabled": utility.isTabTrayUIExperimentsEnabled,
+                "displayExperimentUI": utility.shouldDisplayExperimentUI()
+            ]
+            guard let data = try? JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys]) else {
+                completion(GCDWebServerResponse(statusCode: 500)); return
+            }
+            completion(GCDWebServerDataResponse(data: data, contentType: "application/json"))
+        }
+    }
+    private func registerE03Probe() {
+        WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e03", resource: "state") {
+            _, completion in
+            guard let data = try? JSONSerialization.data(withJSONObject: E03MenuProbe.receipt(),
+                                                       options: [.sortedKeys]) else {
+                completion(GCDWebServerResponse(statusCode: 500)); return
+            }
+            completion(GCDWebServerDataResponse(data: data, contentType: "application/json"))
+        }
+        for command in ["before-observation", "after-observation", "before-action", "after-action", "swap", "burst"] {
+            WebServer.sharedInstance.registerHandlerForMethod("POST", module: "e03", resource: command) {
+                _, completion in
+                let accepted = E03MenuProbe.command(command)
+                guard let data = try? JSONSerialization.data(withJSONObject: [
+                    "accepted": accepted, "appUptime": ProcessInfo.processInfo.systemUptime
+                ], options: [.sortedKeys]) else {
+                    completion(GCDWebServerResponse(statusCode: 500)); return
+                }
+                completion(GCDWebServerDataResponse(data: data, contentType: "application/json"))
+            }
+        }
+    }
+
+    private func registerE05Probe() {
+        for resource in ["state", "before-observation", "after-observation", "after-action", "after-cancel"] {
+            WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e05", resource: resource) {
+                _, completion in
+                if resource != "state" {
+                    E05Trace.record("test-marker", ["marker": resource])
+                    for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+                        for window in scene.windows {
+                            E05Trace.capture(window, identifiers: [
+                                AccessibilityIdentifiers.FirefoxHomepage.collectionView,
+                                AccessibilityIdentifiers.FirefoxHomepage.SearchBar.itemCell,
+                                AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField
+                            ], reason: resource)
+                        }
+                    }
+                }
+                let receipt: [String: Any] = resource == "state" ? E05Trace.receipt()
+                    : ["appUptime": ProcessInfo.processInfo.systemUptime]
+                guard let data = try? JSONSerialization.data(withJSONObject: receipt, options: [.sortedKeys]) else {
+                    completion(GCDWebServerResponse(statusCode: 500)); return
+                }
+                completion(GCDWebServerDataResponse(data: data, contentType: "application/json"))
+            }
+        }
+    }
+
 }

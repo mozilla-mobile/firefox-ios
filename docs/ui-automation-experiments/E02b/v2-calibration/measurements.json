@@ -1,0 +1,467 @@
+{
+  "experiment": "E02b",
+  "version": 2,
+  "cases": [
+    {
+      "test": "FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 34 seconds",
+        "durationInSeconds": 34.57548797130585,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796082517.779,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline",
+        "testName": "testMissingDisabledResourceAfterEnabledBaseline()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                          "lineNumber": 1277
+                        }
+                      }
+                    ],
+                    "name": "XCTAssertTrue failed - FEATURE_CONFIGURATION_CONTRACT_VIOLATION: missing-disabled; requested setting must be loaded and effective",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                      "lineNumber": 1277
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "34s",
+                "durationInSeconds": 34.57548797130585,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "34s",
+            "durationInSeconds": 34.57548797130585,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": true,
+          "experiment": "E02b-feature-configuration-v2",
+          "phase": "baseline-no-override",
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": []
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:16424",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "requestedResource": "none",
+          "resourceAccepted": true,
+          "test": "-[FeatureConfigurationExperimentTests testMissingDisabledResourceAfterEnabledBaseline]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        },
+        {
+          "contractHolds": false,
+          "effectiveMatchesRequest": false,
+          "expectedEnabled": false,
+          "experiment": "E02b-feature-configuration-v2",
+          "phase": "missing-disabled",
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": [
+              {
+                "existsInBundle": false,
+                "name": "E02b_missing_defaultEnabledOff"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:16424",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTE02b_missing_defaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "E02b_missing_defaultEnabledOff",
+          "resourceAccepted": false,
+          "test": "-[FeatureConfigurationExperimentTests testMissingDisabledResourceAfterEnabledBaseline]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": false,
+          "waitCompleted": false
+        }
+      ]
+    },
+    {
+      "test": "FeatureConfigurationExperimentTests/testValidDisabledResource()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 15 seconds",
+        "durationInSeconds": 15.57754397392273,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796082552.354,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "FeatureConfigurationExperimentTests/testValidDisabledResource()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testValidDisabledResource",
+        "testName": "testValidDisabledResource()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                          "lineNumber": 1277
+                        }
+                      }
+                    ],
+                    "name": "XCTAssertTrue failed - FEATURE_CONFIGURATION_CONTRACT_VIOLATION: valid-disabled; requested setting must be loaded and effective",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                      "lineNumber": 1277
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "15s",
+                "durationInSeconds": 15.57754397392273,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testValidDisabledResource",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "15s",
+            "durationInSeconds": 15.57754397392273,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": false,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": false,
+          "experiment": "E02b-feature-configuration-v2",
+          "phase": "valid-disabled",
+          "receipt": {
+            "displayExperimentUI": false,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": false,
+            "providerEnabled": false,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOff"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:16424",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOff",
+          "resourceAccepted": true,
+          "test": "-[FeatureConfigurationExperimentTests testValidDisabledResource]",
+          "uiAfterProbe": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": false,
+          "waitCompleted": false
+        }
+      ]
+    },
+    {
+      "test": "FeatureConfigurationExperimentTests/testValidEnabledResource()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 11 seconds",
+        "durationInSeconds": 11.387027025222778,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796082567.933,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "FeatureConfigurationExperimentTests/testValidEnabledResource()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testValidEnabledResource",
+        "testName": "testValidEnabledResource()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Passed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "11s",
+                "durationInSeconds": 11.387027025222778,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/FeatureConfigurationExperimentTests/testValidEnabledResource",
+                "nodeType": "Test Plan Configuration",
+                "result": "Passed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "11s",
+            "durationInSeconds": 11.387027025222778,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Passed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": true,
+          "experiment": "E02b-feature-configuration-v2",
+          "phase": "valid-enabled",
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:16424",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOn",
+          "resourceAccepted": true,
+          "test": "-[FeatureConfigurationExperimentTests testValidEnabledResource]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        }
+      ]
+    }
+  ]
+}

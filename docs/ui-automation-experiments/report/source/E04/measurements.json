@@ -1,0 +1,2226 @@
+{
+  "experiment": "E04",
+  "runtimeRuns": 1,
+  "summary": {
+    "devicesAndConfigurations": [
+      {
+        "device": {
+          "architecture": "arm64",
+          "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+          "deviceName": "iPhone 18 Pro",
+          "modelName": "iPhone 18 Pro",
+          "osBuildNumber": "24A434",
+          "osVersion": "27.0",
+          "platform": "iOS Simulator"
+        },
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "passedTests": 2,
+        "skippedTests": 0,
+        "testPlanConfiguration": {
+          "configurationId": "1",
+          "configurationName": "Configuration 1"
+        }
+      }
+    ],
+    "environmentDescription": "FullFunctionalTestPlan \u00b7 Built with macOS 26.6.2",
+    "expectedFailures": 0,
+    "failedTests": 2,
+    "finishTime": 1796085681.501,
+    "passedTests": 2,
+    "result": "Failed",
+    "runtimeWarnings": [
+      {
+        "issueType": "Runtime Warning",
+        "message": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+      },
+      {
+        "issueType": "Runtime Warning",
+        "message": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+      },
+      {
+        "issueType": "Runtime Warning",
+        "message": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+      },
+      {
+        "issueType": "Runtime Warning",
+        "message": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+      }
+    ],
+    "skippedTests": 0,
+    "startTime": 1796085585.836,
+    "statistics": [],
+    "testFailures": [
+      {
+        "failureText": "failed - E04_INTENTIONAL_BODY_FAILURE: verify actual teardown and the next test's setup",
+        "targetName": "XCUITests",
+        "testIdentifier": 1,
+        "testIdentifierString": "ConfigurationLifecycleExperimentTests/test01EnabledThenBodyFailure()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test01EnabledThenBodyFailure",
+        "testName": "test01EnabledThenBodyFailure()"
+      },
+      {
+        "failureText": "XCTAssertTrue failed - CONFIGURATION_REPLAY_CONTRACT_VIOLATION: reuse-B-after-replay; requested setting must be loaded and effective",
+        "targetName": "XCUITests",
+        "testIdentifier": 4,
+        "testIdentifierString": "ConfigurationLifecycleExperimentTests/test04RepeatedConfigurationThenSetupReplay()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test04RepeatedConfigurationThenSetupReplay",
+        "testName": "test04RepeatedConfigurationThenSetupReplay()"
+      }
+    ],
+    "title": "Test - Fennec",
+    "topInsights": [],
+    "totalTestCount": 4
+  },
+  "checks": {
+    "actualOrder": [
+      "test01EnabledThenBodyFailure",
+      "test02DisabledFreshInstance",
+      "test03EnabledFreshInstance",
+      "test04RepeatedConfigurationThenSetupReplay"
+    ],
+    "orderedABAEstablished": true,
+    "distinctTestInstances": true,
+    "sameRunnerProcess": true,
+    "allFourTeardownsObserved": true,
+    "allObservedTeardownsStoppedApp": true,
+    "phaseCount": 6,
+    "phaseContracts": {
+      "A-before-body-failure": true,
+      "B-fresh-after-failure": true,
+      "A-fresh-after-B": true,
+      "reuse-B-after-replay": false,
+      "reuse-B-before-replay": true,
+      "reuse-A": true
+    }
+  },
+  "cases": [
+    {
+      "test": "ConfigurationLifecycleExperimentTests/test01EnabledThenBodyFailure()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 19 seconds",
+        "durationInSeconds": 19.258782982826233,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796085590.507,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ConfigurationLifecycleExperimentTests/test01EnabledThenBodyFailure()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test01EnabledThenBodyFailure",
+        "testName": "test01EnabledThenBodyFailure()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                          "lineNumber": 1461
+                        }
+                      }
+                    ],
+                    "name": "failed - E04_INTENTIONAL_BODY_FAILURE: verify actual teardown and the next test's setup",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                      "lineNumber": 1461
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "19s",
+                "durationInSeconds": 19.258782982826233,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test01EnabledThenBodyFailure",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "19s",
+            "durationInSeconds": 19.258782982826233,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": true,
+          "experiment": "E04-configuration-lifecycle-v1",
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+          "phase": "A-before-body-failure",
+          "priorLifecycle": [],
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOn",
+          "resourceAccepted": true,
+          "runnerPID": 59585,
+          "storedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        }
+      ],
+      "lifecycle": [
+        {
+          "finalArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+          "notRunningAfterSuper": true,
+          "runnerPID": 59585,
+          "stateAfterSuper": 1,
+          "stateBeforeSuper": 4,
+          "storedArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+          "testSucceeded": false
+        }
+      ]
+    },
+    {
+      "test": "ConfigurationLifecycleExperimentTests/test02DisabledFreshInstance()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 12 seconds",
+        "durationInSeconds": 12.11738896369934,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796085609.766,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ConfigurationLifecycleExperimentTests/test02DisabledFreshInstance()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test02DisabledFreshInstance",
+        "testName": "test02DisabledFreshInstance()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Passed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "12s",
+                "durationInSeconds": 12.11738896369934,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test02DisabledFreshInstance",
+                "nodeType": "Test Plan Configuration",
+                "result": "Passed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "12s",
+            "durationInSeconds": 12.11738896369934,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Passed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": false,
+          "experiment": "E04-configuration-lifecycle-v1",
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "4874AF95-95AA-4C4E-83DF-EA6F308748F7",
+          "phase": "B-fresh-after-failure",
+          "priorLifecycle": [
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+              "testSucceeded": false
+            }
+          ],
+          "receipt": {
+            "displayExperimentUI": false,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": false,
+            "providerEnabled": false,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOff"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOff",
+          "resourceAccepted": true,
+          "runnerPID": 59585,
+          "storedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test02DisabledFreshInstance]",
+          "uiAfterProbe": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "legacyTitleExists": true,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "legacyTitleExists": true,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "legacyTitleExists": true,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        }
+      ],
+      "lifecycle": [
+        {
+          "finalArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "4874AF95-95AA-4C4E-83DF-EA6F308748F7",
+          "notRunningAfterSuper": true,
+          "runnerPID": 59585,
+          "stateAfterSuper": 1,
+          "stateBeforeSuper": 4,
+          "storedArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test02DisabledFreshInstance]",
+          "testSucceeded": false
+        }
+      ]
+    },
+    {
+      "test": "ConfigurationLifecycleExperimentTests/test03EnabledFreshInstance()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 11 seconds",
+        "durationInSeconds": 11.461091041564941,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796085621.884,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ConfigurationLifecycleExperimentTests/test03EnabledFreshInstance()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test03EnabledFreshInstance",
+        "testName": "test03EnabledFreshInstance()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Passed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "11s",
+                "durationInSeconds": 11.461091041564941,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test03EnabledFreshInstance",
+                "nodeType": "Test Plan Configuration",
+                "result": "Passed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "11s",
+            "durationInSeconds": 11.461091041564941,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Passed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": true,
+          "experiment": "E04-configuration-lifecycle-v1",
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "C9E5FAD6-A7B3-4ACD-941D-BE0330BF663C",
+          "phase": "A-fresh-after-B",
+          "priorLifecycle": [
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "4874AF95-95AA-4C4E-83DF-EA6F308748F7",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test02DisabledFreshInstance]",
+              "testSucceeded": false
+            }
+          ],
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOn",
+          "resourceAccepted": true,
+          "runnerPID": 59585,
+          "storedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test03EnabledFreshInstance]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        }
+      ],
+      "lifecycle": [
+        {
+          "finalArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "C9E5FAD6-A7B3-4ACD-941D-BE0330BF663C",
+          "notRunningAfterSuper": true,
+          "runnerPID": 59585,
+          "stateAfterSuper": 1,
+          "stateBeforeSuper": 4,
+          "storedArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test03EnabledFreshInstance]",
+          "testSucceeded": false
+        }
+      ]
+    },
+    {
+      "test": "ConfigurationLifecycleExperimentTests/test04RepeatedConfigurationThenSetupReplay()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 39 seconds",
+        "durationInSeconds": 39.65634799003601,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796085633.347,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ConfigurationLifecycleExperimentTests/test04RepeatedConfigurationThenSetupReplay()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test04RepeatedConfigurationThenSetupReplay",
+        "testName": "test04RepeatedConfigurationThenSetupReplay()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                          "lineNumber": 1573
+                        }
+                      }
+                    ],
+                    "name": "XCTAssertTrue failed - CONFIGURATION_REPLAY_CONTRACT_VIOLATION: reuse-B-after-replay; requested setting must be loaded and effective",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+                      "lineNumber": 1573
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "39s",
+                "durationInSeconds": 39.65634799003601,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ConfigurationLifecycleExperimentTests/test04RepeatedConfigurationThenSetupReplay",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "39s",
+            "durationInSeconds": 39.65634799003601,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "observations": [
+        {
+          "contractHolds": false,
+          "effectiveMatchesRequest": false,
+          "expectedEnabled": false,
+          "experiment": "E04-configuration-lifecycle-v1",
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "9CA2430A-9738-405F-82FB-35A43744162E",
+          "phase": "reuse-B-after-replay",
+          "priorLifecycle": [
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "4874AF95-95AA-4C4E-83DF-EA6F308748F7",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test02DisabledFreshInstance]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "C9E5FAD6-A7B3-4ACD-941D-BE0330BF663C",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test03EnabledFreshInstance]",
+              "testSucceeded": false
+            }
+          ],
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              },
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOff"
+              },
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "requestedResource": "defaultEnabledOff",
+          "resourceAccepted": true,
+          "runnerPID": 59585,
+          "storedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test04RepeatedConfigurationThenSetupReplay]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": false,
+          "waitCompleted": false
+        },
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": false,
+          "experiment": "E04-configuration-lifecycle-v1",
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "9CA2430A-9738-405F-82FB-35A43744162E",
+          "phase": "reuse-B-before-replay",
+          "priorLifecycle": [
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "4874AF95-95AA-4C4E-83DF-EA6F308748F7",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test02DisabledFreshInstance]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "C9E5FAD6-A7B3-4ACD-941D-BE0330BF663C",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test03EnabledFreshInstance]",
+              "testSucceeded": false
+            }
+          ],
+          "receipt": {
+            "displayExperimentUI": false,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": false,
+            "providerEnabled": false,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              },
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOff"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOff",
+          "resourceAccepted": true,
+          "runnerPID": 59585,
+          "storedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test04RepeatedConfigurationThenSetupReplay]",
+          "uiAfterProbe": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "legacyTitleExists": true,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "legacyTitleExists": true,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": false,
+            "customRegularExists": false,
+            "legacySelectorExists": false,
+            "legacyTitleExists": true,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        },
+        {
+          "contractHolds": true,
+          "effectiveMatchesRequest": true,
+          "expectedEnabled": true,
+          "experiment": "E04-configuration-lifecycle-v1",
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "9CA2430A-9738-405F-82FB-35A43744162E",
+          "phase": "reuse-A",
+          "priorLifecycle": [
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "1ED5B92D-4924-4A9D-ACFE-AF2971A9B039",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test01EnabledThenBodyFailure]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "4874AF95-95AA-4C4E-83DF-EA6F308748F7",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOff",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test02DisabledFreshInstance]",
+              "testSucceeded": false
+            },
+            {
+              "finalArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+              ],
+              "initialArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "instanceID": "C9E5FAD6-A7B3-4ACD-941D-BE0330BF663C",
+              "notRunningAfterSuper": true,
+              "runnerPID": 59585,
+              "stateAfterSuper": 1,
+              "stateBeforeSuper": 4,
+              "storedArguments": [
+                "FIREFOX_TEST",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS",
+                "LOAD_EXPERIMENTdefaultEnabledOn",
+                "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+                "FIREFOX_CLEAR_PROFILE",
+                "FIREFOX_SKIP_INTRO",
+                "FIREFOX_SKIP_WHATS_NEW",
+                "FIREFOX_SKIP_ETP_COVER_SHEET",
+                "FIREFOX_USE_STAGE_SERVER",
+                "SKIP_DEFAULT_BROWSER_ONBOARDING",
+                "FIREFOX_SKIP_TERMS_OF_USE",
+                "DEVICE_NAME",
+                "GCDWEBSERVER_PORT:44282",
+                "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+                "DISABLE_ANIMATIONS"
+              ],
+              "test": "-[ConfigurationLifecycleExperimentTests test03EnabledFreshInstance]",
+              "testSucceeded": false
+            }
+          ],
+          "receipt": {
+            "displayExperimentUI": true,
+            "injectedFeatureNames": [
+              "tab-tray-ui-experiments"
+            ],
+            "loaderReturned": true,
+            "nimbusEnabled": true,
+            "providerEnabled": true,
+            "requestedResources": [
+              {
+                "existsInBundle": true,
+                "name": "defaultEnabledOn"
+              }
+            ]
+          },
+          "requestedFeature": "tab-tray-ui-experiments",
+          "requestedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments"
+          ],
+          "requestedResource": "defaultEnabledOn",
+          "resourceAccepted": true,
+          "runnerPID": 59585,
+          "storedLaunchArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test04RepeatedConfigurationThenSetupReplay]",
+          "uiAfterProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeProbe": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiBeforeWait": {
+            "customPrivateExists": true,
+            "customRegularExists": true,
+            "legacySelectorExists": false,
+            "legacyTitleExists": false,
+            "trayExists": true
+          },
+          "uiMatchesRequest": true,
+          "waitCompleted": true
+        }
+      ],
+      "lifecycle": [
+        {
+          "finalArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "initialArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "instanceID": "9CA2430A-9738-405F-82FB-35A43744162E",
+          "notRunningAfterSuper": true,
+          "runnerPID": 59585,
+          "stateAfterSuper": 1,
+          "stateBeforeSuper": 4,
+          "storedArguments": [
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "LOAD_EXPERIMENTdefaultEnabledOff",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_TEST",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS",
+            "LOAD_EXPERIMENTdefaultEnabledOn",
+            "EXPERIMENT_FEATURE_NAMEtab-tray-ui-experiments",
+            "FIREFOX_CLEAR_PROFILE",
+            "FIREFOX_SKIP_INTRO",
+            "FIREFOX_SKIP_WHATS_NEW",
+            "FIREFOX_SKIP_ETP_COVER_SHEET",
+            "FIREFOX_USE_STAGE_SERVER",
+            "SKIP_DEFAULT_BROWSER_ONBOARDING",
+            "FIREFOX_SKIP_TERMS_OF_USE",
+            "DEVICE_NAME",
+            "GCDWEBSERVER_PORT:44282",
+            "FIREFOX_SKIP_CONTEXTUAL_HINTS",
+            "DISABLE_ANIMATIONS"
+          ],
+          "test": "-[ConfigurationLifecycleExperimentTests test04RepeatedConfigurationThenSetupReplay]",
+          "testSucceeded": false
+        }
+      ]
+    }
+  ]
+}

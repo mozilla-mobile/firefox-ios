@@ -1,0 +1,37 @@
+[
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/FeatureFlaggedTestBase.swift",
+    "start": 11,
+    "end": 57,
+    "code": "class FeatureFlaggedTestBase: BaseTestCase {\n    override func setUpApp() {\n        // Important: `app.launch()` must be called explicitly in each test case.\n        setUpLaunchArguments()\n    }\n\n    /// Adds experiment data and feature flag information to the app's launch arguments.\n    ///\n    /// - Parameters:\n    ///   - jsonFileName: The name of the JSON file containing experiment configurations.\n    ///   - featureName: The feature name as defined in the Nimbus feature YAML file,\n    ///                  written in kebab-case under the `features:` section.\n    func addLaunchArgument(jsonFileName: String, featureName: String) {\n        var launchArgs = app.launchArguments\n        launchArgs.append(\"\\(LaunchArguments.LoadExperiment)\\(jsonFileName)\")\n        launchArgs.append(\"\\(LaunchArguments.ExperimentFeatureName)\\(featureName)\")\n        app.launchArguments = launchArgs\n        launchArguments = launchArgs + launchArguments\n    }\n}\n\n/// Provides utilities to enable experiments and feature flags for an entire test class.\n/// Use this when *all* tests in the class require the same experiment and feature flag.\n///\n/// See also:\n/// https://github.com/mozilla-mobile/firefox-ios/wiki/Automated-UI-Tests#experiments--feature-flags\nclass FeatureFlaggedTestSuite: FeatureFlaggedTestBase {\n    /// Set these variables inside the `setUpExperimentVariables()` method.\n    var jsonFileName: String!\n    var featureName: String!\n\n    override func setUpApp() {\n        addLaunchArgument(jsonFileName: jsonFileName, featureName: featureName)\n    }\n\n    override func setUp() async throws {\n        continueAfterFailure = false\n        setUpExperimentVariables()\n        setUpApp()\n        setUpLaunchArguments()\n        setUpScreenGraph()\n    }\n\n    // Important: `launchApp` must be called explicitly in each test case.\n    func launchApp() {\n        app.launch()\n        mozWaitForElementToExist(app.windows.otherElements.firstMatch)",
+    "fileSHA256": "e967445e9050c5830a8a0c3092c9155fe650b2d4769920627b3d9f6cc9e767bc"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BaseTestCase.swift",
+    "start": 232,
+    "end": 257,
+    "code": "    func setUpLaunchArguments() {\n        // iOS 17 XCTest crashes the app once it is quarantined for high logging volume\n        // https://mozilla-hub.atlassian.net/browse/MTE-6254\n        if #available(iOS 18, *) {\n        } else if #available(iOS 17, *) {\n            app.launchEnvironment[\"OS_ACTIVITY_MODE\"] = \"disable\"\n        }\n        if !launchArguments.contains(\"FIREFOX_PERFORMANCE_TEST\") {\n            app.launchArguments = [LaunchArguments.Test] + launchArguments\n        } else {\n            app.launchArguments = [LaunchArguments.PerformanceTest] + launchArguments\n        }\n    }\n\n    /// Annotates every failure recorded in the current test, e.g. with a known bug link.\n    nonisolated(unsafe) private var knownFailureNote: String?\n\n    override func setUp() async throws {\n        try await super.setUp()\n        knownFailureNote = nil\n        continueAfterFailure = false\n        setUpApp()\n        setUpScreenGraph()\n    }\n\n    /// Skips the current test when a third-party page it depends on is unreachable or answers with a",
+    "fileSHA256": "13e416070e87cd71facba179199f5833352ce3a85e656769c2f4cac220dd0874"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BaseTestCase.swift",
+    "start": 291,
+    "end": 294,
+    "code": "        guard let platform = specificForPlatform else { return false }\n        return UIDevice.current.userInterfaceIdiom != platform\n    }\n",
+    "fileSHA256": "13e416070e87cd71facba179199f5833352ce3a85e656769c2f4cac220dd0874"
+  },
+  {
+    "path": "firefox-ios/Client/Application/UITestAppDelegate.swift",
+    "start": 320,
+    "end": 355,
+    "code": "    private func loadExperiment() {\n        let argumentExperimentFile = ProcessInfo.processInfo.arguments.filter { string in\n            string.starts(with: LaunchArguments.LoadExperiment)\n        }\n\n        let argumentFeatureName = ProcessInfo.processInfo.arguments.filter { string in\n            string.starts(with: LaunchArguments.ExperimentFeatureName)\n        }\n\n        guard !argumentExperimentFile.isEmpty, !argumentFeatureName.isEmpty else { return }\n\n        let experimentsName = argumentFeatureName.map { string in\n            string.replacingOccurrences(of: LaunchArguments.ExperimentFeatureName, with: \"\")\n        }\n        let experimentFileName = argumentExperimentFile.map { string in\n            string.replacingOccurrences(of: LaunchArguments.LoadExperiment, with: \"\")\n        }\n\n        var injectingFeature = [String: String]()\n\n        for index in 0..<experimentsName.count {\n            let fileURL = Bundle.main.url(forResource: experimentFileName[index], withExtension: \"json\")\n            if let fileURL {\n                do {\n                    let fileContent = try String(contentsOf: fileURL)\n                    injectingFeature[experimentsName[index]] = fileContent\n                } catch {\n                }\n            }\n        }\n        let features = HardcodedNimbusFeatures(with: injectingFeature)\n        features.connect(with: FxNimbus.shared)\n    }\n}",
+    "fileSHA256": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+    "start": 915,
+    "end": 926,
+    "code": "        throw XCTSkip(\"Pre Search experiment (Trending + Recent Searches) is on hold\")\n        /*\n        if !isFennec {\n            throw XCTSkip(\"Skipping test because trending search is off on Firefox\")\n        }\n\n        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")\n        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"recent-searches-feature\")\n\n        launchIntoSettings()\n        navigator.goto(SearchSettings)\n        navigator.nowAt(SearchSettings)",
+    "fileSHA256": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523"
+  }
+]

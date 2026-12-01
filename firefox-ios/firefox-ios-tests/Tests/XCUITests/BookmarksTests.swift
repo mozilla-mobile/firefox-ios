@@ -960,3 +960,115 @@ class BookmarksTests: FeatureFlaggedTestBase {
         mozWaitForValueContains(url, value: "localhost")
     }
 }
+
+// Experiment E01: compare the navigator's reported destination with independent UI evidence.
+// Kept in an existing test source so the experiment does not require project-file changes.
+// The two suppressed-tap cases intentionally fail the arrival assertion; they are separate runs,
+// not retries. See docs/ui-automation-experiments/README.md for interpretation and reproduction.
+@MainActor
+final class NavigationArrivalExperimentTests: BaseTestCase {
+    override func setUp() async throws {
+        // Configure the fault before BaseTestCase constructs the graph; reset it in tearDown.
+        NavigationArrivalExperiment.suppressMenuTap = name.contains("Suppressed")
+        NavigationArrivalExperiment.suppressedTapCount = 0
+        try await super.setUp()
+    }
+
+    override func tearDown() async throws {
+        NavigationArrivalExperiment.suppressMenuTap = false
+        NavigationArrivalExperiment.suppressedTapCount = 0
+        try await super.tearDown()
+    }
+
+    func testControlMenuArrival() throws {
+        try verifyMenuArrival()
+    }
+
+    func testSuppressedMenuTapFirstAttempt() throws {
+        try verifyMenuArrival()
+    }
+
+    func testSuppressedMenuTapSecondAttempt() throws {
+        try verifyMenuArrival()
+    }
+
+    private func verifyMenuArrival() throws {
+        let home = app.collectionViews[AccessibilityIdentifiers.FirefoxHomepage.collectionView]
+        let menuButton = app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton]
+        let settings = app.tables.cells[AccessibilityIdentifiers.MainMenu.settings]
+        let bookmarks = app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.bookmarks]
+        XCTAssertTrue(home.waitForExistence(timeout: 10), "Probe requires the actual home screen")
+        XCTAssertTrue(menuButton.waitForExistence(timeout: 10), "Probe requires the real menu button")
+        XCTAssertTrue(menuButton.isHittable, "Control must start with an actionable menu button")
+        XCTAssertFalse(settings.exists, "Menu Settings marker must be absent before navigation")
+        XCTAssertFalse(bookmarks.exists, "Menu Bookmarks marker must be absent before navigation")
+
+        // Adopt model state only after observing the real source and the absent destination.
+        navigator.nowAt(NewTabScreen)
+        XCTAssertEqual(navigator.screenState, NewTabScreen)
+        attachScreenshot(named: "before-navigation")
+        // Wall-clock diagnostics only: this is not a performance benchmark or an IPC measurement.
+        let started = ProcessInfo.processInfo.systemUptime
+        navigator.goto(BrowserTabMenu)
+        let returned = ProcessInfo.processInfo.systemUptime
+        let reportedState = navigator.screenState
+        let settingsAtReturn = settings.exists
+        let bookmarksAtReturn = bookmarks.exists
+
+        // These are fresh UI observations, not assertions against navigator.userState.
+        // The observation window allows delayed arrival; it does not retry the missing gesture.
+        let arrival = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in settings.exists && bookmarks.exists }, object: nil
+        )
+        let waitStarted = ProcessInfo.processInfo.systemUptime
+        let waitResult = XCTWaiter.wait(for: [arrival], timeout: 5)
+        let waitFinished = ProcessInfo.processInfo.systemUptime
+        let settingsAfterWait = settings.exists
+        let bookmarksAfterWait = bookmarks.exists
+        let homeAfterWait = home.exists
+        let menuButtonHittableAfterWait = menuButton.isHittable
+        let evidence: [String: Any] = [
+            "experiment": "navigation-arrival-noop-v1",
+            "test": name,
+            "suppressed": NavigationArrivalExperiment.suppressMenuTap,
+            "suppressedTapCount": NavigationArrivalExperiment.suppressedTapCount,
+            "source": NewTabScreen,
+            "requestedDestination": BrowserTabMenu,
+            "reportedDestination": reportedState,
+            "gotoReturned": true,
+            "gotoElapsedMs": (returned - started) * 1000,
+            "observationWindowElapsedMs": (waitFinished - waitStarted) * 1000,
+            "observationTimeoutSeconds": 5,
+            "arrivalWaitCompleted": waitResult == .completed,
+            "settingsExistsAtReturn": settingsAtReturn,
+            "bookmarksExistsAtReturn": bookmarksAtReturn,
+            "settingsExistsAfterWait": settingsAfterWait,
+            "bookmarksExistsAfterWait": bookmarksAfterWait,
+            "homeExistsAfterWait": homeAfterWait,
+            "menuButtonHittableAfterWait": menuButtonHittableAfterWait,
+            "os": ProcessInfo.processInfo.operatingSystemVersionString
+        ]
+        // Persist evidence before the deliberate failing assertion can terminate the test.
+        let data = try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = "navigation-arrival-evidence.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("NAVIGATION_ARRIVAL_EVIDENCE " + String(decoding: data, as: UTF8.self))
+        attachScreenshot(named: "after-navigation-and-observation")
+
+        XCTAssertEqual(NavigationArrivalExperiment.suppressedTapCount,
+                       NavigationArrivalExperiment.suppressMenuTap ? 1 : 0,
+                       "The fault must affect exactly the selected edge")
+        XCTAssertEqual(reportedState, BrowserTabMenu, "Record whether the model claims arrival")
+        XCTAssertTrue(waitResult == .completed && settingsAfterWait && bookmarksAfterWait,
+                      "ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent")
+    }
+
+    private func attachScreenshot(named name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "experiment": "E02b",
+  "recordedAt": "2026-11-30T23:45:20.205777+00:00",
+  "iosCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "patchSHA256": "491370ae0b62a64c5386967b0d037f6851e0e44222bcda485b050a0b4d183318",
+  "feature": "tab-tray-ui-experiments",
+  "probe": "Opt-in read-only GET /e02b/feature-state on existing UI-test loopback server; loader-return and injected-key bookkeeping; getters first queried after UI observation. No changes to flag selection, input rejection, server binding or authentication.",
+  "fault": "Request off using deliberately absent E02b_missing_defaultEnabledOff.json, after same-case baseline enabled observation.",
+  "E01FaultDisabled": true,
+  "originalCheckoutBefore": {
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523"
+  },
+  "validResources": {
+    "defaultEnabledOn.json": "{\n    \"enabled\": true\n}\n",
+    "defaultEnabledOff.json": "{\n    \"enabled\": false\n}\n"
+  },
+  "excluded": "No database fixture or performance tests; no MappaMundi action needed for direct tab-tray opening; no Android runtime comparison."
+}

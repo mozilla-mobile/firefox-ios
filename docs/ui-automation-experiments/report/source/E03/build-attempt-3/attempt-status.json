@@ -1,0 +1,4 @@
+{
+  "status": "build_failed_no_tests_run",
+  "reason": "Synchronous XCTWaiter.wait is disallowed directly inside an async function. Moved bounded wait into a synchronous main-actor helper, matching prior experiment setup."
+}

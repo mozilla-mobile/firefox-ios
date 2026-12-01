@@ -1,0 +1,14 @@
+[
+  {
+    "file": "testControlRegularPrivateRegular-E02a-select-regular.png",
+    "caption": "Positive control: regular mode is selected after the correct regular-mode action; model and observed mode agree."
+  },
+  {
+    "file": "testExistingPrivatePanelSequenceWithModeOracle-E02a-existing-toggle-off-private-selector.png",
+    "caption": "Existing sequence: the app still shows Private selected after the supposed return to regular mode. The recorded model says regular."
+  },
+  {
+    "file": "testInjectedStaleModelSkipsModeSetup-E02a-injected-private-model-then-toggle-on.png",
+    "caption": "Injected stale model: the app remains on regular Tabs while the model claims private and toggleOn performs no corrective selection."
+  }
+]

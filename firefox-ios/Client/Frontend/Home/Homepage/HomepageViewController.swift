@@ -231,6 +231,8 @@ final class HomepageViewController: UIViewController,
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        E05Trace.record("homepage-layout")
+        e05Capture("homepage-layout")
         updateWallpaperConstraints(availableWallpaperHeight: homepageState.wallpaperState.availableWallpaperHeight)
 
         /// FXIOS-13970: Legacy homepage layout was appearing blank on iOS 15. The root cause was from applying the diffable
@@ -440,6 +442,22 @@ final class HomepageViewController: UIViewController,
     }
 
     func newState(state: HomepageState) {
+        if E05Trace.enabled {
+            var changed: [String] = []
+            if homepageState.headerState != state.headerState { changed.append("headerState") }
+            if homepageState.privacyNoticeState != state.privacyNoticeState { changed.append("privacyNoticeState") }
+            if homepageState.notificationCardState != state.notificationCardState { changed.append("notificationCardState") }
+            if homepageState.messageState != state.messageState { changed.append("messageState") }
+            if homepageState.topSitesState != state.topSitesState { changed.append("topSitesState") }
+            if homepageState.searchBarState != state.searchBarState { changed.append("searchBarState") }
+            if homepageState.jumpBackInState != state.jumpBackInState { changed.append("jumpBackInState") }
+            if homepageState.trackerBlockerModuleState != state.trackerBlockerModuleState { changed.append("trackerBlockerModuleState") }
+            if homepageState.bookmarkState != state.bookmarkState { changed.append("bookmarkState") }
+            if homepageState.merinoState != state.merinoState { changed.append("merinoState") }
+            if homepageState.wallpaperState != state.wallpaperState { changed.append("wallpaperState") }
+            if homepageState.telemetryState != state.telemetryState { changed.append("telemetryState") }
+            E05Trace.record("homepage-state", ["changedFields": changed, "guardAllowsUpdate": homepageState != state])
+        }
         wallpaperView.wallpaperState = state.wallpaperState
 
         // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change
@@ -1278,15 +1296,24 @@ final class HomepageViewController: UIViewController,
         }
     }
 
+    private func e05Capture(_ reason: String) {
+        guard E05Trace.enabled, let window = viewIfLoaded?.window else { return }
+        E05Trace.capture(window, identifiers: [a11y.collectionView, a11y.SearchBar.itemCell,
+                         AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField], reason: reason)
+    }
+
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
+        E05Trace.record("homepage-refresh-request")
+        e05Capture("before-refresh")
         dataSource?.updateSnapshot(
             state: homepageState,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
             animatingDifferences: animatingDifferences
-        ) {
+        ) { [weak self] in
+            self?.e05Capture("refresh-complete")
             completion?()
         }
     }
@@ -1380,6 +1407,9 @@ final class HomepageViewController: UIViewController,
 
     // MARK: - UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        if let cell = collectionView.cellForItem(at: indexPath) {
+            E05Trace.recordView("homepage-selection-handler", cell)
+        }
         guard let item = dataSource?.itemIdentifier(for: indexPath) else {
             self.logger.log(
                 "Item selected at \(indexPath) but does not navigate anywhere",

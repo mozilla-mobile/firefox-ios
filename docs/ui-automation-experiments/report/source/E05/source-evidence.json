@@ -1,0 +1,44 @@
+[
+  {
+    "path": "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift",
+    "start": 442,
+    "end": 466,
+    "code": "    func newState(state: HomepageState) {\n        wallpaperView.wallpaperState = state.wallpaperState\n\n        // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change\n        // this is a quick workaround to avoid blocking the main thread by calling apply snapshot many times.\n        if homepageState != state {\n            let animatingDifferences = state.wallpaperState.availableContentHeight\n                                        == homepageState.wallpaperState.availableContentHeight\n            self.homepageState = state\n\n            embeddedAddressBarView.isHidden = !state.searchBarState.isShowingCenterSearchBar\n\n            refreshHomepageDataSourceSnapshot(\n                animatingDifferences: animatingDifferences\n            ) { [weak self] in\n                self?.collectionView?.layoutIfNeeded()\n                self?.updateNewsTransitionHeaderProgress()\n            }\n            updateWallpaperConstraints(availableWallpaperHeight: state.wallpaperState.availableWallpaperHeight)\n        }\n\n        // FXIOS-11523 - Trigger impression when user opens homepage view new tab + scroll to top\n        if state.telemetryState.shouldTriggerImpression {\n            resetTrackedObjects()\n            trackVisibleItemImpressions()",
+    "fileSHA256": "2a3f6f402c76ad58b097fc31e301f99b2550fd1f768aeca09e126132b9b495c2"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift",
+    "start": 232,
+    "end": 262,
+    "code": "    override func viewDidLayoutSubviews() {\n        super.viewDidLayoutSubviews()\n        updateWallpaperConstraints(availableWallpaperHeight: homepageState.wallpaperState.availableWallpaperHeight)\n\n        /// FXIOS-13970: Legacy homepage layout was appearing blank on iOS 15. The root cause was from applying the diffable\n        /// data source snapshot before the view had finished it's first layout pass, causing the snapshot to be ignored.\n        /// This issue seems to be resolved by the SDK on later iOS versions\n        if !didFinishFirstLayout {\n            didFinishFirstLayout = true\n            store.dispatch(\n                HomepageAction(\n                    numberOfTopSitesPerRow: numberOfTilesPerRow(for: availableWidth),\n                    windowUUID: windowUUID,\n                    actionType: HomepageActionType.initialize\n                )\n            )\n        }\n\n        let numberOfTilesPerRow = numberOfTilesPerRow(for: availableWidth)\n        guard homepageState.topSitesState.numberOfTilesPerRow != numberOfTilesPerRow else {\n            return\n        }\n\n        store.dispatch(\n            HomepageAction(\n                numberOfTopSitesPerRow: numberOfTilesPerRow,\n                windowUUID: windowUUID,\n                actionType: HomepageActionType.viewDidLayoutSubviews\n            )\n        )\n    }",
+    "fileSHA256": "2a3f6f402c76ad58b097fc31e301f99b2550fd1f768aeca09e126132b9b495c2"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Home/Homepage/HomepageDiffableDataSource.swift",
+    "start": 195,
+    "end": 205,
+    "code": "        snapshot.appendSections([spacerSection])\n        snapshot.appendItems([.spacer], toSection: spacerSection)\n\n        if let stories = getMerinoStories(with: state.merinoState, selectedNewsfeedCategoryID: selectedNewsfeedCategoryID) {\n            let pocketSection = HomeSection.pocket(textColor)\n            snapshot.appendSections([pocketSection])\n            snapshot.appendItems(stories, toSection: pocketSection)\n        }\n\n        apply(snapshot, animatingDifferences: animatingDifferences, completion: completion)\n    }",
+    "fileSHA256": "bfdf23a90bab87c3adf43b25195c54e094da98ab4fb1eb4ecbd6a737c1d12367"
+  },
+  {
+    "path": "BrowserKit/Sources/Redux/Store.swift",
+    "start": 108,
+    "end": 146,
+    "code": "        isProcessingActions = false\n    }\n\n    private func executeAction(_ action: Either<Action, ModernAction>, forWindowUUID windowUUID: WindowUUID) {\n        // Each active screen state is given an opportunity to be reduced using the dispatched action\n        // (Note: this is true even if the action's UUID differs from the screen's window's UUID).\n        // Typically, reducers should compare the action's UUID to the incoming state UUID and skip\n        // processing for actions originating in other windows.\n        // Note that only reducers for active screens are processed.\n        let newState: State\n        switch action {\n        case .legacy(let legacyAction):\n            newState = reducer.legacyReducer(state, legacyAction)\n        case .modern(let modernAction):\n             newState = reducer.modernReducer(state, modernAction, windowUUID)\n        }\n\n        // Middlewares are all given an opportunity to respond to the action. This is only done once\n        // per middleware, regardless of how many active windows or screen states there are. (This\n        // differs slightly from reducers, which are called once for each screen.)\n        middlewares.forEach { middleware in\n            switch action {\n            case .legacy(let legacyAction):\n                middleware.legacyMiddleware(newState, legacyAction)\n            case .modern(let modernAction):\n                middleware.modernMiddleware(newState, modernAction, windowUUID)\n            }\n        }\n\n        state = newState\n    }\n\n    private func subscribe<SubState, S: StoreSubscriber>(\n        _ subscriber: S,\n        mainSubscription: Subscription<State>,\n        transformedSubscription: Subscription<SubState>?\n    ) {\n        let subscriptionWrapper = SubscriptionWrapper(\n            originalSubscription: mainSubscription,",
+    "fileSHA256": "aa069d26585bb219aa9721bdeb62ee1abfc5d1f286f1f1f69dd91d2fd5504b52"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift",
+    "start": 464,
+    "end": 486,
+    "code": "                                                        self?.delegate?.contextMenu(for: actionType)\n                                                    },\n                                                    windowUUID: windowUUID)\n\n        shouldDisplayCompact = newModel.shouldDisplayCompact\n\n        guard self.model != newModel else { return }\n        updateSkeletonAddressBarsAlpha(forMinimizedAddressBar: newModel.isAddressBarMinimized)\n        // in case we are in edit mode but overlay is not active yet we have to activate it\n        // so that `inOverlayMode` is set to true so we avoid getting stuck in overlay mode\n        // Redux already has isEditing == true here, so we only sync the local flag/UI to avoid\n        // re-dispatch didStartEditingUrl, which can race with an in-flight cancelEdit.\n        if newModel.isEditing, !inOverlayMode {\n            inOverlayMode = true\n            delegate?.addressToolbarDidEnterOverlayMode(self)\n        }\n        updateProgressBarPosition(toolbarState.toolbarPosition)\n        // When frame is zero it means the toolbar hasn't appeared on screen yet for the first time\n        // so to prevent a flashy animation on start disable the animation.\n        let shouldAnimate = newModel.shouldAnimate && frame != .zero\n        regularToolbar.configure(\n            config: newModel.addressToolbarConfig,\n            toolbarPosition: toolbarState.toolbarPosition,",
+    "fileSHA256": "59fa115249b15e4848dbe3815b1f93a4f3086e79d57329c2fe623e08ab15ea18"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/XCUIElementHelpers.swift",
+    "start": 165,
+    "end": 173,
+    "code": "        return true\n    }\n\n    /// Waits for the UI element and then taps if it exists.\n    func waitAndTap(timeout: TimeInterval? = TIMEOUT) {\n        self.mozWaitForElementToExist(timeout: timeout)\n        self.tap()\n    }\n",
+    "fileSHA256": "68c7f23cd39b71b661110ce3a9f0e6009a0a61a6ede5e60a2d8312fbb0fb4c88"
+  }
+]

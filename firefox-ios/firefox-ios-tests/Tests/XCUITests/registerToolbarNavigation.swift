@@ -5,6 +5,14 @@
 import XCTest
 import MappaMundi
 
+// E01 fault seam: scoped to the NewTabScreen menu edge and disabled for other test classes.
+// Suppressing a gesture tests missing-arrival detection; it does not simulate UI redraw timing.
+@MainActor
+enum NavigationArrivalExperiment {
+    static var suppressMenuTap = false
+    static var suppressedTapCount = 0
+}
+
 @MainActor
 private func configureURLBarAvailable(_ screenState: MMScreenStateNode<FxUserState>, app: XCUIApplication) {
     let textField = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
@@ -64,7 +72,14 @@ func registerToolBarNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppl
             }
         }
         makeURLBarAvailable(screenState, app: app)
-        screenState.tap(app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton], to: BrowserTabMenu)
+        // Preserve the original tap registration exactly in the control arm.
+        if NavigationArrivalExperiment.suppressMenuTap {
+            screenState.gesture(to: BrowserTabMenu) {
+                NavigationArrivalExperiment.suppressedTapCount += 1
+            }
+        } else {
+            screenState.tap(app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton], to: BrowserTabMenu)
+        }
 
         if isTablet {
             screenState.tap(

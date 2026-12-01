@@ -768,6 +768,7 @@ final class AddressToolbarContainer: UIView,
 
     // MARK: - Overlay Mode
     func enterOverlayMode(_ locationText: String?, pasted: Bool, search: Bool) {
+        E05Trace.record("overlay-enter", ["pasted": pasted, "search": search])
         guard let windowUUID else { return }
 
         inOverlayMode = true
@@ -787,6 +788,7 @@ final class AddressToolbarContainer: UIView,
     }
 
     func leaveOverlayMode(reason: URLBarLeaveOverlayModeReason, shouldCancelLoading cancel: Bool) {
+        E05Trace.record("overlay-leave")
         guard let windowUUID,
               let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID)
         else { return }

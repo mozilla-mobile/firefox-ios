@@ -1,0 +1,4 @@
+{
+  "status": "build_failed_no_tests_run",
+  "reason": "Task.sleep(for:) unavailable at BrowserKit iOS 15 deployment target; use equivalent nanoseconds API."
+}

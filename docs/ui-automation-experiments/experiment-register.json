@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-30",
+  "baseCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "reportPlan": {
+    "format": "navigable HTML report with downloadable evidence bundle",
+    "sections": [
+      "Decision brief",
+      "Taxonomy and fair Fenix comparison",
+      "Experiment index",
+      "Per-experiment hypothesis, source ownership, controls, oracle, results, limitations, reproduction",
+      "Artifact provenance"
+    ],
+    "portableLinks": true,
+    "rawEvidence": "Preserve original run artifacts; store large xcresult bundles separately from source commits. Review paths and captured content before publication."
+  },
+  "experiments": [
+    {
+      "id": "E01",
+      "title": "Navigation arrival after a suppressed menu tap",
+      "status": "completed",
+      "testClass": "NavigationArrivalExperimentTests",
+      "result": {
+        "controlPassed": 1,
+        "challengeFailed": 2,
+        "meaning": "Independent arrival assertion catches the absent menu while the navigator reports arrival."
+      },
+      "evidenceDirectory": "../navigation-arrival-experiment",
+      "executedPatch": "../navigation-arrival-experiment/experiment.patch",
+      "commentedPatch": "experiment-01-commented.patch",
+      "commentOnlyUpdate": true,
+      "commentedVersionRerun": false,
+      "originalPatchSHA256": "3b88a097f29220132dd450a74db5017de62ea413d994ab1620fadcf17b07e33a",
+      "commentedPatchSHA256": "2adccf1adc8fb863137dc5d831a5d55da1bcc3efede5ef73ff9c8e0000c4a7cc",
+      "limits": [
+        "One edge; fault injection does not measure natural failure rate.",
+        "Does not prove stale snapshots, UI churn, configuration mismatch, or leakage."
+      ]
+    },
+    {
+      "id": "E02",
+      "title": "Requested configuration versus effective state",
+      "status": "completed",
+      "parts": [
+        {
+          "id": "E02a",
+          "owner": "MappaMundi state helpers and Fennec mode-action registrations",
+          "target": "toggleOn / toggleOff / synchronizeWithUserState",
+          "control": "Observe regular, select private, observe private, select regular, observe regular.",
+          "challenge": "Repeat an already-selected mode; replay the existing private-selector toggleOff call; separately introduce an explicitly labeled wrong model flag to test the trust boundary.",
+          "oracle": "Independent selected-mode UI state plus mode-specific marker; app-side mode readback if accessibility is insufficient. Record requested, model, and observed state separately.",
+          "limits": "Model mutation is a deliberate negative control, not a naturally reproduced app defect. Route synchronization alone promises model-route consistency, not app synchronization.",
+          "status": "completed",
+          "result": {
+            "validatedRun": {
+              "passed": 2,
+              "failed": 3,
+              "skipped": 0,
+              "expectedFailures": 0
+            },
+            "calibrationRun": {
+              "passed": 1,
+              "failed": 4,
+              "baselineOracleFailures": 3
+            },
+            "meaning": "Correct control and unchanged existing test pass; instrumented replay exposes missing regular-mode transition. Repeated selection inverts model; injected stale Boolean skips setup."
+          },
+          "evidenceDirectory": "../mode-state-experiment",
+          "report": "../ui-automation-report/experiment-e02a.html"
+        },
+        {
+          "id": "E02b",
+          "owner": "Fennec FeatureFlaggedTestBase and UITestAppDelegate.loadExperiment",
+          "target": "Actual feature configuration pipeline used alongside MappaMundi",
+          "control": "Apply a supported feature with valid enabled and disabled bundled JSON.",
+          "challenge": "Use a missing JSON filename for the same requested feature, keeping all other inputs fixed.",
+          "oracle": "Observed effective feature getter and feature-specific UI behavior; capture whether the existing setup rejects the request before adding the independent assertion.",
+          "limits": "Choose a feature whose controls produce distinct observable behavior on this simulator; baseline must be opposite the challenged request. Unknown baseline or unavailable feature is inconclusive, not success. Do not attribute a loader failure to the MappaMundi package.",
+          "status": "completed",
+          "result": {
+            "experiment": "E02b",
+            "attempts": [
+              {
+                "version": 1,
+                "status": "interrupted_incomplete",
+                "exit": 75,
+                "controlsRun": false,
+                "directory": "feature-configuration-experiment-incomplete"
+              },
+              {
+                "version": 2,
+                "status": "oracle_calibration",
+                "passed": 1,
+                "failed": 2,
+                "directory": "feature-configuration-experiment-calibration",
+                "reason": "Disabled effective values and screenshot correct; segmented-control query failed to recognize the UI."
+              },
+              {
+                "version": 3,
+                "status": "completed",
+                "passed": 2,
+                "failed": 1,
+                "skipped": 0,
+                "expectedFailures": 0,
+                "directory": "feature-configuration-experiment",
+                "meaning": "Both valid controls pass. Missing disabled resource is ignored; enabled values and UI remain. Added contract assertion is sole failure."
+              }
+            ],
+            "notStatisticalRepeats": true
+          },
+          "report": "../ui-automation-report/experiment-e02b.html",
+          "evidenceDirectory": "../feature-configuration-experiment",
+          "sourceExposure": {
+            "activeMissingResourceCallsites": 5,
+            "missingResourceNames": [
+              "homepageRedesignOff",
+              "storiesRedesignOff"
+            ],
+            "fullCallerTestsRun": false
+          }
+        }
+      ],
+      "acceptance": "Preserve controls, first-attempt evidence, and failure stage. A bounded passing experiment rules out the tested path only."
+    },
+    {
+      "id": "E03",
+      "title": "UI replacement between observation and action",
+      "status": "completed",
+      "scope": "Retain original locator/redraw question; instrument actual app lifecycle and test action boundaries without inferring snapshot reuse from elapsed time alone.",
+      "testClass": "UIReplacementExperimentTests",
+      "result": {
+        "passed": 4,
+        "failed": 1,
+        "meaning": "Named graph locator follows replacement; captured-coordinate challenge hits History; natural and burst controls pass. Natural rapid redraw/private stale-cache mechanism not demonstrated."
+      },
+      "report": "../ui-automation-report/experiment-e03.html",
+      "evidenceDirectory": "../ui-replacement-experiment",
+      "limits": [
+        "One runtime run; three build-only failures retained.",
+        "Injected swap/reloads are not natural frequency evidence.",
+        "Burst completed about 1.219s before gesture handler; narrower private resolution-to-delivery window unobserved.",
+        "Probe-disabled control uses same binary, not pristine instrumentation-free code."
+      ]
+    },
+    {
+      "id": "E04",
+      "title": "Configuration and lifecycle carryover",
+      "status": "completed",
+      "scope": "Ordered fresh-test A/B/A after a recorded body failure, plus same-instance conflicting feature requests and setup replay. No broad persisted-state audit.",
+      "testClass": "ConfigurationLifecycleExperimentTests",
+      "result": {
+        "passed": 2,
+        "failed": 2,
+        "intentionalBodyFailures": 1,
+        "configurationContractFailures": 1,
+        "allTeardownsStoppedApp": true,
+        "meaning": "Fresh instances honored A/B/A. Setup replay restored older enabled request within the same instance."
+      },
+      "report": "../ui-automation-report/experiment-e04.html",
+      "evidenceDirectory": "../configuration-lifecycle-experiment"
+    },
+    {
+      "id": "E05",
+      "title": "Natural homepage state and UI updates",
+      "status": "completed",
+      "testClass": "NaturalHomepageUpdateExperimentTests",
+      "scope": "Four natural launches, three edit/cancel cycles each; one probe-disabled and three traced cases. No injected updates or retries.",
+      "result": {
+        "passed": 4,
+        "failed": 0,
+        "appliesPerTracedLaunch": 13,
+        "startupAppliesPerTracedLaunch": 7,
+        "sameSectionItemIdentifiersPerTracedLaunch": 10,
+        "maximumOutstandingApplies": 5,
+        "meaning": "Natural repeated applies confirmed. No sampled target replacement, duplicate-target overlap or wrong outcome; narrow private resolution-to-delivery race not exercised."
+      },
+      "report": "../ui-automation-report/experiment-e05.html",
+      "evidenceDirectory": "../natural-homepage-update-experiment"
+    }
+  ]
+}

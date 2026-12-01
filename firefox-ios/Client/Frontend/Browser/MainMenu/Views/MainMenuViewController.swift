@@ -262,6 +262,28 @@ class MainMenuViewController: UIViewController,
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if E03MenuProbe.enabled {
+            E03MenuProbe.record("menu-appeared")
+            E03MenuProbe.reload = { [weak self] swap in
+                guard let self, self.view.window != nil else { return false }
+                E03MenuProbe.record("injected-reload-begin", fields: ["swap": swap])
+                let data = self.menuState.menuElements.map { section in
+                    guard swap, section.isHorizontalTabsSection, section.options.count >= 2 else { return section }
+                    var options = section.options
+                    options.swapAt(0, 1)
+                    return MenuSection(isHorizontalTabsSection: section.isHorizontalTabsSection,
+                                       groupA11yLabel: section.groupA11yLabel,
+                                       isExpanded: section.isExpanded,
+                                       isHomepage: section.isHomepage, options: options)
+                }
+                self.reloadTableView(with: data)
+                // Explicitly force the controlled replacement to finish before the command returns.
+                self.view.layoutIfNeeded()
+                E03MenuProbe.captureViews(in: self.view)
+                E03MenuProbe.record("injected-reload-end", fields: ["swap": swap])
+                return true
+            }
+        }
         updateModalA11y()
 
         if shouldDisplayHintView() {
@@ -464,6 +486,9 @@ class MainMenuViewController: UIViewController,
     }
 
     func newState(state: MainMenuState) {
+        E03MenuProbe.record("menu-new-state", fields: ["changed": menuState != state,
+                                                      "navigating": state.navigationDestination != nil,
+                                                      "dismissing": state.shouldDismiss])
         menuState = state
 
         isBrowserDefault = menuState.isBrowserDefault
@@ -742,6 +767,8 @@ class MainMenuViewController: UIViewController,
 
     // MARK: - MenuTableViewDelegate
     func reloadTableView(with data: [MenuSection]) {
+        E03MenuProbe.record("menu-reload-begin")
         menuContent.reloadDataView(with: data)
+        E03MenuProbe.record("menu-reload-returned")
     }
 }

@@ -1,0 +1,75 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "3749329D-54F5-4D91-A104-D1C3D875E475",
+        "deviceName" : "iPhone 18 Pro",
+        "modelName" : "iPhone 18 Pro",
+        "osBuildNumber" : "24A434",
+        "osVersion" : "27.0",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 2,
+      "passedTests" : 1,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Configuration 1"
+      }
+    }
+  ],
+  "environmentDescription" : "FullFunctionalTestPlan · Built with macOS 26.6.2",
+  "expectedFailures" : 0,
+  "failedTests" : 2,
+  "finishTime" : 1796079213.151,
+  "passedTests" : 1,
+  "result" : "Failed",
+  "runtimeWarnings" : [
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+    },
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+    },
+    {
+      "issueType" : "Runtime Warning",
+      "message" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method."
+    }
+  ],
+  "skippedTests" : 0,
+  "startTime" : 1796079122.249,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent",
+      "targetName" : "XCUITests",
+      "testIdentifier" : 2,
+      "testIdentifierString" : "NavigationArrivalExperimentTests/testSuppressedMenuTapFirstAttempt()",
+      "testIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/NavigationArrivalExperimentTests/testSuppressedMenuTapFirstAttempt",
+      "testName" : "testSuppressedMenuTapFirstAttempt()"
+    },
+    {
+      "failureText" : "XCTAssertTrue failed - ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent",
+      "targetName" : "XCUITests",
+      "testIdentifier" : 3,
+      "testIdentifierString" : "NavigationArrivalExperimentTests/testSuppressedMenuTapSecondAttempt()",
+      "testIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/NavigationArrivalExperimentTests/testSuppressedMenuTapSecondAttempt",
+      "testName" : "testSuppressedMenuTapSecondAttempt()"
+    }
+  ],
+  "title" : "Test - Fennec",
+  "topInsights" : [
+    {
+      "category" : "Common Failures",
+      "impact" : "100% of failures",
+      "text" : "2 runs of 2 tests failed with XCTAssertTrue failed - ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent"
+    }
+  ],
+  "totalTestCount" : 3
+}

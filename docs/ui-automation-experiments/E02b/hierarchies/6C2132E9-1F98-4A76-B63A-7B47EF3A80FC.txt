@@ -1,0 +1,88 @@
+Attributes: Application, 0x1190912c0, pid: 40636, label: 'Fennec (jackiejohnson)'
+Element subtree:
+ →Application, 0x1190912c0, pid: 40636, label: 'Fennec (jackiejohnson)'
+    Window (Main), 0x119091180, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x119091540, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x119091680, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x1190917c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x119091900, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x119091cc0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x119091e00, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x1190921c0, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x119093e80, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x119093700, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x119093840, {{0.0, 0.0}, {402.0, 874.0}}
+                      ScrollView, 0x119093c00, {{0.0, 0.0}, {402.0, 874.0}}
+                        Other, 0x119093d40, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x119093980, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x119093ac0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x119092e40, {{0.0, 0.0}, {402.0, 874.0}}
+                                Other, 0x119092f80, {{0.0, 0.0}, {402.0, 874.0}}, label: 'Tabs Tray'
+                                  Other, 0x119093480, {{0.0, 0.0}, {402.0, 874.0}}
+                                    CollectionView, 0x1190935c0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'TabDisplayView.collectionView'
+                                      Other, 0x1190930c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x119093340, {{0.0, 0.0}, {402.0, 102.0}}
+                                        Other, 0x119093200, {{0.0, 748.0}, {402.0, 126.0}}
+                                      Other, 0x1190926c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Cell, 0x119092800, {{18.0, 82.0}, {175.0, 200.0}}, identifier: 'TabDisplayView.tabCell_0_0', label: 'Homepage. Currently selected tab.'
+                                        Other, 0x119092940, {{18.0, 82.0}, {175.0, 200.0}}
+                                          Other, 0x119092a80, {{18.0, 82.0}, {175.0, 200.0}}
+                                            Button, 0x119092d00, {{151.0, 78.0}, {44.0, 44.0}}, identifier: 'tabCloseButton'
+                                              StaticText, 0x119092bc0, {{151.0, 78.0}, {0.0, 0.0}}
+                                            Other, 0x119092580, {{161.0, 88.0}, {24.0, 24.0}}
+                                              Other, 0x119092300, {{161.0, 88.0}, {24.0, 24.0}}
+                                            Image, 0x119092440, {{164.0, 91.0}, {18.0, 18.0}}, identifier: 'crossMedium'
+                                      Other, 0x119091f40, {{18.0, 262.0}, {175.0, 20.0}}
+                                        Other, 0x119092080, {{62.7, 290.0}, {86.0, 16.0}}
+                                          Other, 0x119091b80, {{62.7, 290.0}, {16.0, 16.0}}
+                                            Image, 0x119091a40, {{62.7, 290.0}, {16.0, 16.0}}, identifier: 'faviconFox'
+                                          StaticText, 0x119091400, {{82.7, 290.3}, {66.0, 15.7}}, label: 'Homepage'
+                                      Other, 0x10a0efc00, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x118120000, {{396.0, 717.7}, {3.0, 95.7}}
+                                      Other, 0x118120140, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x118120280, {{334.3, 868.0}, {7.0, 3.0}}
+                                      Other, 0x1181203c0, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                                        Other, 0x118120500, {{396.0, 717.7}, {3.0, 95.7}}
+                                      Other, 0x118120640, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Horizontal scroll bar, 1 page', value: 0%
+                                        Other, 0x118120780, {{334.3, 868.0}, {7.0, 3.0}}
+                                  Other, 0x1181208c0, {{0.0, 0.0}, {402.0, 874.0}}
+                            Toolbar, 0x118120a00, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar'
+                              Other, 0x118120b40, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x118120c80, {{0.0, 719.0}, {402.0, 69.0}}, identifier: 'navBarTabTray'
+                    Other, 0x118120dc0, {{16.0, 727.0}, {370.0, 45.0}}
+                    Other, 0x118120f00, {{16.0, 727.0}, {370.0, 45.0}}
+                      Other, 0x118121040, {{84.0, 731.3}, {218.0, 36.3}}
+                        Button, 0x118121180, {{84.0, 731.3}, {76.0, 36.3}}, identifier: 'selectorCell0', label: 'Private'
+                          StaticText, 0x1181212c0, {{95.7, 739.3}, {52.7, 20.3}}, label: 'Private'
+                        Button, 0x118121400, {{172.0, 731.3}, {58.0, 36.3}}, identifier: 'selectorCell1', label: 'Tabs'
+                          StaticText, 0x118121540, {{182.0, 739.3}, {38.0, 20.3}}, label: 'Tabs'
+                        Button, 0x118121680, {{242.0, 731.3}, {60.0, 36.3}}, identifier: 'selectorCell2', label: 'Sync'
+                          StaticText, 0x1181217c0, {{253.0, 739.3}, {38.0, 20.3}}, label: 'Sync'
+                      Other, 0x118121900, {{172.0, 731.3}, {58.0, 36.3}}
+          Toolbar, 0x118121a40, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'Toolbar', label: 'Toolbar'
+            Other, 0x118121b80, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x118121cc0, {{0.0, 62.0}, {402.0, 812.0}}
+                Other, 0x118121e00, {{0.0, 62.0}, {402.0, 812.0}}
+                  Other, 0x118121f40, {{0.0, 62.0}, {0.0, 0.0}}
+                    Other, 0x118122080, {{28.0, 798.0}, {48.0, 48.0}}
+                      Other, 0x1181221c0, {{28.0, 798.0}, {48.0, 48.0}}
+                        Other, 0x118122300, {{33.0, 803.0}, {38.0, 38.0}}
+                          Other, 0x118122440, {{33.0, 803.0}, {38.0, 38.0}}
+                            Button, 0x118122580, {{33.0, 803.0}, {38.0, 38.0}}, identifier: 'closeAllTabsButtonTabTray', label: 'Close All Tabs'
+                    Other, 0x1181226c0, {{177.0, 798.0}, {48.0, 48.0}}
+                      Other, 0x118122800, {{177.0, 798.0}, {48.0, 48.0}}
+                        Other, 0x118122940, {{182.0, 803.0}, {38.0, 38.0}}
+                          Other, 0x118122a80, {{182.0, 803.0}, {38.0, 38.0}}
+                            Button, 0x118122bc0, {{182.0, 803.0}, {38.0, 38.0}}, identifier: 'newTabButtonTabTray', label: 'Add Tab'
+                    Other, 0x118122d00, {{326.0, 798.0}, {48.0, 48.0}}
+                      Other, 0x118122e40, {{326.0, 798.0}, {48.0, 48.0}}
+                        Other, 0x118122f80, {{331.0, 803.0}, {38.0, 38.0}}
+                          Other, 0x1181230c0, {{331.0, 803.0}, {38.0, 38.0}}
+                            Button, 0x118123200, {{331.0, 803.0}, {38.0, 38.0}}, identifier: 'doneButtonTabTray', label: 'Done'
+Path to element:
+ →Application, 0x1190912c0, pid: 40636, label: 'Fennec (jackiejohnson)'
+Query chain:
+ →Find: Target Application 'org.mozilla.ios.Fennec'
+  Output: {
+    Application, 0x118123340, pid: 40636, label: 'Fennec (jackiejohnson)'
+  }

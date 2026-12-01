@@ -1,0 +1,28 @@
+{
+  "experiment": "E03",
+  "runtimeRuns": 1,
+  "runtimeResult": {
+    "passed": 4,
+    "failed": 1,
+    "skipped": 0,
+    "expectedFailures": 0,
+    "failure": "Added captured-coordinate recipient/destination assertion"
+  },
+  "buildAttempts": [
+    {
+      "status": "build_failed_no_tests_run",
+      "reason": "Task.sleep(for:) unavailable at BrowserKit iOS 15 deployment target; use equivalent nanoseconds API.",
+      "directory": "ui-replacement-experiment-build-attempt-1"
+    },
+    {
+      "status": "build_failed_no_tests_run",
+      "reason": "SwiftLint force_try rejection in new diagnostic endpoint serialization. Replaced with guarded encoding and HTTP 500 on failure.",
+      "directory": "ui-replacement-experiment-build-attempt-2"
+    },
+    {
+      "status": "build_failed_no_tests_run",
+      "reason": "Synchronous XCTWaiter.wait is disallowed directly inside an async function. Moved bounded wait into a synchronous main-actor helper, matching prior experiment setup.",
+      "directory": "ui-replacement-experiment-build-attempt-3"
+    }
+  ]
+}

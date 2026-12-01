@@ -1,0 +1,440 @@
+{
+  "revision": "a74221b132a95111c85322ae63a420a57303beda",
+  "scope": "Manually traced examples from the frozen lexical sweep. E02a subsequently ran the unchanged C03 test and an instrumented replay. Other cases remain source review; risk is claim-specific.",
+  "examples": [
+    {
+      "id": "C01",
+      "title": "A global accessibility audit does not identify the audited destination",
+      "test": "A11ySettingsTests.testSettingsMenuPageAudit",
+      "category": "Navigation",
+      "status": "Candidate",
+      "priority": "High",
+      "mechanism": "The test adopts NewTabScreen, calls goto(SettingsScreen), then audits the whole app. The Settings graph registration has no mandatory arrival predicate. E01 confirmed this missing-postcondition mechanism on a different menu edge, not a false pass in this test.",
+      "consequence": "If a normally returning Settings transition leaves another accessible surface visible, the global audit can succeed on that surface. The test would not establish that Settings was audited. This counterexample requires the earlier native interactions to return without a recorded failure.",
+      "mitigation": "performAccessibilityAudit is a real, failing audit and the catch records XCTFail. A native tap that fails also fails the test. The source additionally returns normally on unsupported configurations; that is a separate zero-work reporting issue.",
+      "repair": "Require Settings identity and the intended audit population before the audit; throw XCTSkip for unsupported configurations.",
+      "experiment": "E01 mechanism confirmed; this call site not executed under fault injection.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/A11ySettingsTests.swift",
+          "start": 8,
+          "end": 24,
+          "code": "    func testSettingsMenuPageAudit() throws {\n        guard #available(iOS 17.0, *), !skipPlatform else { return }\n        XCTContext\n            .runActivity(named: \"When I open the Settings Screen\") { _ in\n                navigator.nowAt(NewTabScreen)\n                navigator.goto(SettingsScreen)\n            }\n\n        XCTContext\n            .runActivity(named: \"Then I perform the Accessibility Audit on Settings Screen\") { _ in\n                do {\n                    try app.performAccessibilityAudit()\n                } catch {\n                    XCTFail(\"Accessibility audit failed with error: \\(error)\")\n                }\n            }\n    }",
+          "fileSHA256": "94258c6138c13bdcbb151e5c588e8aec1aadde7c381288255ff59b4744201623"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerSettingsNavigation.swift",
+          "start": 10,
+          "end": 28,
+          "code": "    let table = app.tables.element(boundBy: 0)\n\n    // Where `launchIntoSettings` places the navigator: the browser behind Settings, reached through a deeplink.\n    // Entering Settings from here gives it a back edge, which `nowAt(SettingsScreen)` would not.\n    map.addScreenState(SettingsDeeplinkEntry) { screenState in\n        screenState.noop(to: SettingsScreen)\n        screenState.noop(to: NewTabScreen)\n    }\n\n    map.addScreenState(SettingsScreen) { screenState in\n        screenState.tap(table.cells[\"Sync\"], to: SyncSettings, if: \"fxaUsername != nil\")\n        screenState.tap(table.cells[\"SignInToSync\"], to: Intro_FxASignin, if: \"fxaUsername == nil\")\n        screenState.tap(table.cells[AccessibilityIdentifiers.Settings.Search.searchNavigationBar], to: SearchSettings)\n        screenState.tap(table.cells[\"NewTab\"], to: NewTabSettings)\n        screenState.tap(table.cells[AccessibilityIdentifiers.Settings.Homepage.homeSettings], to: HomeSettings)\n        screenState.tap(table.cells[\"DisplayThemeOption\"], to: DisplaySettings)\n        screenState.tap(table.cells[AccessibilityIdentifiers.Settings.SearchBar.searchBarSetting], to: ToolbarSettings)\n        screenState.tap(table.cells[AccessibilityIdentifiers.Settings.Browsing.title], to: BrowsingSettings)\n        screenState.tap(table.cells[AccessibilityIdentifiers.Settings.Summarize.title], to: SummarizeSettings)",
+          "fileSHA256": "40971c513f3e348c3f14bb06b82ce9a8b7691bdd531c2438ee10f0e65a401277"
+        }
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "Opposite bookmark checks contain the same navigation-only code",
+      "test": "BookmarksTests.testBookmarkingUI",
+      "category": "Navigation and oracle",
+      "status": "Source-confirmed gap",
+      "priority": "High",
+      "mechanism": "checkBookmarked and checkUnbookmarked both navigate to the bookmarks panel, tap Done, and assign BrowserTab. Neither checks record identity, presence, or absence. The test uses these helpers as opposite assertions.",
+      "consequence": "An unintended bookmark for the second page can escape the claimed not-bookmarked check. Persistence across the intermediate return is also not directly checked by these helpers. Navigation to the panel is weaker than its claimed contents.",
+      "mitigation": "The later unbookmark helper targets a removal control for the first URL, so a complete failure to create that bookmark may still fail later. The tab-label assertion also checks a real label. This is not proof that every bookmark defect passes the full test.",
+      "repair": "Check the expected URL/title in the verified bookmarks list, check the second URL is absent, and verify deletion afterward.",
+      "experiment": "Static helper trace; no bookmark mutation experiment run.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+          "start": 65,
+          "end": 76,
+          "code": "    private func checkBookmarked() {\n        navigator.goto(LibraryPanel_Bookmarks)\n        app.buttons[\"Done\"].waitAndTap()\n        navigator.nowAt(BrowserTab)\n    }\n\n    private func checkUnbookmarked() {\n        navigator.goto(LibraryPanel_Bookmarks)\n        app.buttons[\"Done\"].waitAndTap()\n        navigator.nowAt(BrowserTab)\n    }\n",
+          "fileSHA256": "cc1d4d80103eaaa7249585cab89e6efaf08f310b2d5eb6bb9c93a4627e449639"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+          "start": 78,
+          "end": 112,
+          "code": "    func testBookmarkingUI() {\n        app.launch()\n        // Go to a webpage, and add to bookmarks, check it's added\n        navigator.openURL(path(forTestPage: url_1))\n        navigator.nowAt(BrowserTab)\n        toolbarScreen.assertTabsButtonExists()\n        bookmark()\n        toolbarScreen.assertTabsButtonExists()\n        checkBookmarked()\n\n        // Load a different page on a new tab, check it's not bookmarked\n        if iPad() {\n            navigator.performAction(Action.CloseURLBarOpen)\n        }\n        navigator.performAction(Action.OpenNewTabFromTabTray)\n        navigator.openURL(path(forTestPage: url_2[\"url\"]!))\n\n        navigator.nowAt(BrowserTab)\n        toolbarScreen.assertTabsButtonExists()\n        checkUnbookmarked()\n\n        // Go back, check it's still bookmarked, check it's on bookmarks home panel\n        waitForTabsButton()\n        navigator.goto(TabTray)\n        let identifier = \"\\(AccessibilityIdentifiers.TabTray.tabCell)_0_0\"\n        XCTAssertEqual(app.cells[identifier].label, TestLabels.exampleDomain)\n        app.cells[identifier].waitAndTap()\n        navigator.nowAt(BrowserTab)\n        toolbarScreen.assertTabsButtonExists()\n        checkBookmarked()\n\n        // Open it, then unbookmark it, and check it's no longer on bookmarks home panel\n        unbookmark(url: urlLabelExample_3)\n        toolbarScreen.assertTabsButtonExists()\n    }",
+          "fileSHA256": "cc1d4d80103eaaa7249585cab89e6efaf08f310b2d5eb6bb9c93a4627e449639"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BaseTestCase.swift",
+          "start": 422,
+          "end": 435,
+          "code": "    func unbookmark(url: String) {\n        let toolbarScreen = ToolbarScreen(app: app)\n        let mainMenu = MainMenuScreen(app: app)\n        toolbarScreen.tapSettingsMenuButton()\n        mainMenu.tapBookmarks()\n        app.buttons[\"Edit\"].waitAndTap()\n        if #available(iOS 17, *) {\n            app.buttons[\"Remove \" + url].waitAndTap()\n        } else {\n            app.buttons[\"Delete \" + url].waitAndTap()\n        }\n        app.buttons[\"Delete\"].waitAndTap()\n        app.buttons[\"Done\"].waitAndTap()\n    }",
+          "fileSHA256": "13e416070e87cd71facba179199f5833352ce3a85e656769c2f4cac220dd0874"
+        }
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Returning to regular mode invokes the private selector",
+      "test": "PrivateBrowsingTest.testPrivateBrowserPanelView",
+      "category": "State and configuration",
+      "status": "Runtime-confirmed coverage gap",
+      "priority": "High",
+      "mechanism": "The test calls toggleOff(isPrivate, ToggleExperimentPrivateMode), then toggleOn with that same private selector. Both selector actions invert the model Boolean. toggleOff merely negates its supplied flag before deciding whether to act.",
+      "consequence": "E02a confirms the model records regular then private while the observed selector stays private at both checkpoints. The original final one-tab assertion still passes. The unchanged original test passed separately; the instrumented replay failed only its added mode-transition assertion.",
+      "mitigation": "The test checks an initial zero count and final one count. It can catch some tab defects. Those counts do not independently identify the selected mode or prove the intermediate journey.",
+      "repair": "Use the regular selector for regular mode; independently observe selected mode before deciding to skip an action and after selecting it.",
+      "experiment": "E02a completed. Correct regular/private/regular control passed; repeated private selection reproduced model inversion. An independently labeled injected stale-model case demonstrated the Boolean-based skip boundary. See the E02a page for calibration, controls and limits.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+          "start": 197,
+          "end": 227,
+          "code": "    func testPrivateBrowserPanelView() {\n        navigator.nowAt(NewTabScreen)\n        // If no private tabs are open, there should be a initial screen with label Private Browsing\n        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n\n        let numPrivTabsFirstTime = app.otherElements[tabsTray].cells.count\n        XCTAssertEqual(\n            numPrivTabsFirstTime,\n            0,\n            \"The number of tabs is not correct, there should not be any private tab yet\"\n        )\n\n        // If a private tab is open Private Browsing screen is not shown anymore\n\n        if userState.isPrivate {\n            app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].waitAndTap()\n            navigator.nowAt(BrowserTab)\n        }\n        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))\n        // Wait until the page loads and go to regular browser\n        waitUntilPageLoad()\n        waitForTabsButton()\n        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n\n        // Go back to private browsing\n        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n\n        navigator.nowAt(TabTray)\n        let numPrivTabsOpen = app.otherElements[tabsTray].cells.count\n        XCTAssertEqual(numPrivTabsOpen, 1, \"The number of private tabs is not correct\")\n    }",
+          "fileSHA256": "4d50add97d2f9b6f78df5f4878760fed3d9c4804b15977072b63f8aec9c30f65"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerTabTrayNavigation.swift",
+          "start": 74,
+          "end": 100,
+          "code": "        screenState.tap(regularModeSelector, forAction: Action.ToggleRegularMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(privateModeSelector, forAction: Action.TogglePrivateMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(syncModeSelector, forAction: Action.ToggleSyncMode) { userState in\n        }\n\n        // Tab tray selector for the tab tray UI experiment\n        screenState.tap(regularModeExperimentSelector, forAction: Action.ToggleExperimentRegularMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(privateModeExperimentSelector, forAction: Action.ToggleExperimentPrivateMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(syncModeExperimentSelector, forAction: Action.ToggleExperimentSyncMode) { userState in\n        }\n\n        screenState.onEnter { userState in\n            let tabsTray = AccessibilityIdentifiers.TabTray.tabsTray\n            let exists = NSPredicate(format: \"exists == true\")\n            let expectation = XCTNSPredicateExpectation(predicate: exists, object: app.otherElements[tabsTray])\n            let _ = XCTWaiter().wait(for: [expectation], timeout: 5) // swiftlint:disable:this redundant_discardable_let\n            userState.numTabs = Int(app.otherElements[tabsTray].cells.count)\n        }\n    }",
+          "fileSHA256": "a45012b00dae75e51c573237580e42f0381c5fe47a83e68a8fa77b8700051eec"
+        }
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "Graph bookkeeping assertions should not be counted as product-mode coverage",
+      "test": "ScreenGraphTest.testSimpleToggleAction",
+      "category": "State and configuration",
+      "status": "Scope limitation",
+      "priority": "Medium",
+      "mechanism": "The custom graph callbacks assign nightMode before tapping. The test asserts that same Boolean and navigator.screenState. These are model checks, not independent observations of visual night mode.",
+      "consequence": "A product mode that does not change after a normally returning tap can leave these model assertions satisfied.",
+      "mitigation": "This is reasonably interpreted as a test of MappaMundi bookkeeping. Under that stated scope the model assertions are appropriate; it becomes misleading if used as evidence of app mode correctness.",
+      "repair": "Label the test as graph-contract coverage; add an independent visual or behavior oracle in a product-mode test.",
+      "experiment": "E02a can test the broader state boundary; this synthetic graph test was not rerun.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ScreenGraphTest.swift",
+          "start": 80,
+          "end": 101,
+          "code": "    func testSimpleToggleAction() {\n        navigator.userState.url = \"https://mozilla.org\"\n        navigator.performAction(TestActions.LoadURLByTyping)\n        waitUntilPageLoad()\n        // Switch night mode on, by toggling.\n        navigator.performAction(TestActions.ToggleNightMode)\n        XCTAssertTrue(navigator.userState.nightMode)\n\n        navigator.nowAt(BrowserTab)\n        navigator.goto(BrowserTabMenuMore)\n        XCTAssertEqual(navigator.screenState, BrowserTabMenuMore)\n\n        // Nothing should happen here, because night mode is already on.\n        navigator.toggleOn(navigator.userState.nightMode, withAction: TestActions.ToggleNightMode)\n        XCTAssertTrue(navigator.userState.nightMode)\n        XCTAssertEqual(navigator.screenState, BrowserTabMenuMore)\n\n        // Switch night mode off.\n        navigator.toggleOff(navigator.userState.nightMode, withAction: TestActions.ToggleNighModeOff)\n        XCTAssertFalse(navigator.userState.nightMode)\n        XCTAssertEqual(navigator.screenState, BrowserTabMenuMore)\n    }",
+          "fileSHA256": "e6a324d4b96ceccf97d2b8d7cb044a2e65cb649d4a933df3982da01d39027290"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ScreenGraphTest.swift",
+          "start": 169,
+          "end": 179,
+          "code": "    map.addScreenState(BrowserTabMenuMore) { screenState in\n        // Web Site Dark Mode\n        screenState.gesture(forAction: TestActions.ToggleNightMode) { userState in\n            userState.nightMode = true\n            app.tables.cells[AccessibilityIdentifiers.MainMenu.nightMode].tap()\n        }\n        screenState.gesture(forAction: TestActions.ToggleNighModeOff) { userState in\n            userState.nightMode = false\n            app.tables.cells[AccessibilityIdentifiers.MainMenu.nightMode].tap()\n        }\n    }",
+          "fileSHA256": "e6a324d4b96ceccf97d2b8d7cb044a2e65cb649d4a933df3982da01d39027290"
+        }
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "Accessibility label reports do not enforce zero violations",
+      "test": "A11ySettingsTests.testSettingsAccessibilityLabels",
+      "category": "General test quality",
+      "status": "Source-confirmed gap",
+      "priority": "High",
+      "mechanism": "After goto(SettingsScreen), the test collects labels and attaches a report. generateAndAttachReport records no assertion for a nonempty violation collection. The collector excludes unlabeled controls with empty identifiers and skips absent elements.",
+      "consequence": "Missing labels can be reported while the test remains green. An empty or incomplete population can also produce an all-elements-labeled message. Unverified destination compounds the coverage ambiguity.",
+      "mitigation": "An informational report can intentionally pass; its status must then not be interpreted as a label-quality gate. Neighboring native accessibility audits do fail on reported audit errors.",
+      "repair": "Declare report-only versus gating intent. For a gate, assert the intended page, meaningful population and zero unexpected violations; record excluded and disappeared counts.",
+      "experiment": "Static false-pass mechanism; no accessibility mutation run.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/A11ySettingsTests.swift",
+          "start": 68,
+          "end": 105,
+          "code": "    func testSettingsAccessibilityLabels() {\n        let sanitizedTestName = self.name.replacingOccurrences(of: \"()\", with: \"\").replacingOccurrences(of: \".\", with: \"_\")\n        var missingLabels: [A11yUtils.MissingAccessibilityElement] = []\n        XCTContext\n            .runActivity(named: \"When I open the Settings Main Menu\") { _ in\n                navigator.nowAt(NewTabScreen)\n                navigator.goto(SettingsScreen)\n            }\n        XCTContext\n            .runActivity(named: \"When I get the accessibility labels\") { _ in\n                A11yUtils.checkButtonLabels(in: app,\n                                            screenName: \"Main Setting Page\",\n                                            missingLabels: &missingLabels\n                )\n\n                A11yUtils.checkMissingLabels(\n                    in: app.images.allElementsBoundByIndex,\n                    screenName: \"Main Setting Page\",\n                    missingLabels: &missingLabels,\n                    elementType: \"Image\"\n                )\n\n                A11yUtils.checkMissingLabels(\n                    in: app.staticTexts.allElementsBoundByIndex,\n                    screenName: \"Main Setting Page\",\n                    missingLabels: &missingLabels,\n                    elementType: \"Static Text\"\n                )\n            }\n\n        XCTContext\n            .runActivity(named: \"Then I generate the report\") { _ in\n                // Generate Report\n                A11yUtils.generateAndAttachReport(missingLabels: missingLabels,\n                                                  testName: sanitizedTestName,\n                                                  generateCsv: false)\n            }\n    }",
+          "fileSHA256": "94258c6138c13bdcbb151e5c588e8aec1aadde7c381288255ff59b4744201623"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/A11yUtils.swift",
+          "start": 21,
+          "end": 37,
+          "code": "    public static func checkMissingLabels(in elements: [XCUIElement],\n                                          screenName: String,\n                                          missingLabels: inout [MissingAccessibilityElement],\n                                          elementType: String) {\n        for element in elements {\n            let hasA11yLabel = !(element.accessibilityLabel?.isEmpty ?? true)\n            let hasLabel = !(element.label.isEmpty) // Checks visible UI label\n\n            guard element.exists else { continue }\n            if !hasA11yLabel && !hasLabel && !element.identifier.isEmpty {\n                missingLabels.append(A11yUtils.MissingAccessibilityElement(\n                    elementType: elementType,\n                    identifier: element.identifier,\n                    screen: screenName\n                ))\n            }\n        }",
+          "fileSHA256": "859d1413a62ac84e29b9839bc0c4638c20578b56bac09302656c9068d36cbe94"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/A11yUtils.swift",
+          "start": 101,
+          "end": 126,
+          "code": "    public static func generateAndAttachReport(missingLabels: [MissingAccessibilityElement],\n                                               testName: String,\n                                               generateTxt: Bool = true,\n                                               generateCsv: Bool = true) {\n        XCTContext.runActivity(named: \"Accessibility Report - \\(testName)\") { activity in\n            if missingLabels.isEmpty {\n                activity.add(XCTAttachment(string: \"\u2705 All elements have accessibility labels \ud83c\udf89\"))\n            }\n\n            if generateTxt {\n                let reportText = generateTxtReport(missingLabels: missingLabels)\n                // Save to files\n                let txtFilePath = saveReportToFile(report: reportText, fileName: \"AccessibilityReport_\\(testName).txt\")\n                // Attach reports to Xcode test results\n                let txtAttachment = XCTAttachment(contentsOfFile: txtFilePath)\n                txtAttachment.lifetime = .keepAlways\n                activity.add(txtAttachment)\n            }\n            if generateCsv {\n                let reportCSV = generateCSVReport(missingLabels: missingLabels)\n                let csvFilePath = saveReportToFile(report: reportCSV, fileName: \"AccessibilityReport_\\(testName).csv\")\n                let csvAttachment = XCTAttachment(contentsOfFile: csvFilePath)\n                csvAttachment.lifetime = .keepAlways\n                activity.add(csvAttachment)\n            }\n        }",
+          "fileSHA256": "859d1413a62ac84e29b9839bc0c4638c20578b56bac09302656c9068d36cbe94"
+        }
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "Filtering is exercised but its result is not asserted",
+      "test": "DataManagementTests.testFilterWebsiteData",
+      "category": "Navigation and oracle",
+      "status": "Source-confirmed gap",
+      "priority": "High",
+      "mechanism": "The test uses openURL/nowAt to prepare pages, navigates to WebsiteDataSettings, types mozilla, checks only the Search results table, and cancels. The filtered row-count assertion is commented out. Its final count is for the restored unfiltered list.",
+      "consequence": "A filter that shows all entries, or no entries, can satisfy the remaining filtering-stage check if the table exists and cancel restores the list. Page-load assumptions can also leave the seeded population uncertain.",
+      "mitigation": "There are real checks for the settings screen and post-cancel population. They do not assert matching and nonmatching identities while the filter is active. No prebuilt database fixture is used by this selected method.",
+      "repair": "Verify the initial domain identities, assert inclusion and exclusion during filtering, then independently assert cancel restores them.",
+      "experiment": "Static false-pass counterexample; no filter mutation run.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/DataManagementTests.swift",
+          "start": 87,
+          "end": 126,
+          "code": "    func testFilterWebsiteData() {\n        cleanAllData()\n        navigator.nowAt(BrowserTab)\n        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))\n        navigator.nowAt(BrowserTab)\n        navigator.openURL(path(forTestPage: TestPages.exampleHTML))\n        navigator.nowAt(NewTabScreen)\n        waitForTabsButton()\n        // The Settings button may not be visible on iOS 15\n        if #unavailable(iOS 16) {\n            navigator.goto(BrowserTabMenu)\n            app.swipeUp()\n        }\n        navigator.goto(WebsiteDataSettings)\n        mozWaitForElementToExist(app.tables.otherElements[\"Website Data\"])\n        app.tables.otherElements[\"Website Data\"].swipeDown()\n        mozWaitForElementToExist(app.searchFields[\"Filter Sites\"])\n        navigator.performAction(Action.TapOnFilterWebsites)\n        app.typeText(\"mozilla\")\n        mozWaitForElementToExist(app.tables[\"Search results\"])\n        // \"localhost\" still exist in the debugDescription, but is not visible.\n        // I cannot test for visibility at the moment.\n        // let expectedSearchResults = app.tables[\"Search results\"].cells.count\n        // XCTAssertEqual(expectedSearchResults, 1)\n        if #available(iOS 26, *) {\n            if iPad() {\n                app.buttons[\"Clear text\"].waitAndTap()\n            } else {\n                app.buttons[\"close\"].waitAndTap()\n            }\n        } else {\n            app.buttons[\"Cancel\"].waitAndTap()\n        }\n        mozWaitForElementToExist(app.tables.otherElements[\"Website Data\"])\n        if #available(iOS 17, *) {\n            XCTAssertGreaterThan(app.cells.images.count, 1)\n        } else {\n            XCTAssertGreaterThan(app.cells.staticTexts.count-1, 1)\n        }\n    }",
+          "fileSHA256": "a1bdee7bcf51c66f41a76b7400fa6792165e0657e8ddbd906c38c9074a29c318"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BaseTestCase.swift",
+          "start": 487,
+          "end": 496,
+          "code": "    /// - Parameter timeout: how long the loading indicator may stay up. Raise it for slow resources.\n    func waitUntilPageLoad(timeout: TimeInterval = 10) {\n        let app = XCUIApplication()\n        let progressIndicator = app.progressIndicators.element(boundBy: 0)\n        if progressIndicator.mozWaitForElementToExist(timeout: 5, failOnTimeout: false) {\n            // Wait for the loading indicator to disappear\n            mozWaitForElementToNotExist(progressIndicator, timeout: timeout, failOnTimeout: false)\n        }\n    }\n",
+          "fileSHA256": "13e416070e87cd71facba179199f5833352ce3a85e656769c2f4cac220dd0874"
+        }
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "Feature injection has no generic effective-value receipt",
+      "test": "SearchTest.testSearchEngine",
+      "category": "State and configuration",
+      "status": "Candidate",
+      "priority": "Medium",
+      "mechanism": "The test requests searchTermInAddressBarOff for toolbar-refactor-feature, launches, then runs search-engine checks. The common launch loader silently skips missing resource files/read errors rather than failing setup.",
+      "consequence": "A broken override can be diagnosed much later as a navigation or address-bar failure. If the channel default already matches the request, the test may pass without demonstrating that injection worked.",
+      "mitigation": "The test deliberately checks engine-specific address-bar behavior, which can detect a materially wrong effective configuration. This is not a demonstrated false pass of search-engine functionality.",
+      "repair": "Validate requested inputs, observe the effective required setting before the body, and keep engine-host assertions as the product oracle.",
+      "experiment": "E02b confirms silent missing-resource handling for a different feature, with valid on/off controls. This particular SearchTest caller was not run, and its valid filename is not one of the five missing-resource callsites.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+          "start": 231,
+          "end": 244,
+          "code": "    func testSearchEngine() {\n        // The engine is verified through the host shown in the address bar, so keep the search term\n        // from replacing the URL there regardless of the channel default for this flag.\n        addLaunchArgument(jsonFileName: \"searchTermInAddressBarOff\", featureName: \"toolbar-refactor-feature\")\n        app.launch()\n        navigator.nowAt(NewTabScreen)\n        // Change to the each search engine and verify the search uses it\n        changeSearchEngine(searchEngine: \"Bing\")\n        changeSearchEngine(searchEngine: \"DuckDuckGo\")\n        changeSearchEngine(searchEngine: \"Google\")\n        changeSearchEngine(searchEngine: \"Perplexity\")\n        changeSearchEngine(searchEngine: \"Wikipedia\")\n        changeSearchEngine(searchEngine: \"eBay\")\n    }",
+          "fileSHA256": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/FeatureFlaggedTestBase.swift",
+          "start": 11,
+          "end": 30,
+          "code": "class FeatureFlaggedTestBase: BaseTestCase {\n    override func setUpApp() {\n        // Important: `app.launch()` must be called explicitly in each test case.\n        setUpLaunchArguments()\n    }\n\n    /// Adds experiment data and feature flag information to the app's launch arguments.\n    ///\n    /// - Parameters:\n    ///   - jsonFileName: The name of the JSON file containing experiment configurations.\n    ///   - featureName: The feature name as defined in the Nimbus feature YAML file,\n    ///                  written in kebab-case under the `features:` section.\n    func addLaunchArgument(jsonFileName: String, featureName: String) {\n        var launchArgs = app.launchArguments\n        launchArgs.append(\"\\(LaunchArguments.LoadExperiment)\\(jsonFileName)\")\n        launchArgs.append(\"\\(LaunchArguments.ExperimentFeatureName)\\(featureName)\")\n        app.launchArguments = launchArgs\n        launchArguments = launchArgs + launchArguments\n    }\n}",
+          "fileSHA256": "e967445e9050c5830a8a0c3092c9155fe650b2d4769920627b3d9f6cc9e767bc"
+        }
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "Enrollment state is checked but effective feature behavior is a separate claim",
+      "test": "ExperimentIntegrationTests.testStudiesToggleDisablesExperiment",
+      "category": "State and configuration",
+      "status": "Scope limitation",
+      "priority": "Medium",
+      "mechanism": "The test verifies the studies switch changes from 1 to 0 and checks an enrollment checkmark. The enrollment helper uses a substring experiment-name query and a general checkmark-button query; XCTAssertNotNil on the query is not an element-existence assertion.",
+      "consequence": "The checkmark can establish only the UI state it actually identifies. It does not by itself prove that every effective feature value reverted or that feature behavior changed.",
+      "mitigation": "The element tap can fail on missing/ambiguous matches, and the switch assertions are meaningful. If the claim is limited to UI enrollment state, this is substantially stronger than model-only checks.",
+      "repair": "Scope the checkmark to the exact experiment/branch; verify a known enrolled precondition. Add effective-value/behavior checks only when the test claims deactivation of the feature itself.",
+      "experiment": "Config/enrollment boundary documented; live rollout experiment not run.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ExperimentIntegrationTests.swift",
+          "start": 139,
+          "end": 149,
+          "code": "    func testStudiesToggleDisablesExperiment() {\n        navigator.goto(SettingsScreen)\n        let studiesToggle = app.switches.matching(\n            NSPredicate(format: \"identifier CONTAINS 'settings.studiesToggle'\")\n        )\n        wait(forElement: studiesToggle.element, timeout: TIMEOUT)\n        XCTAssertEqual(studiesToggle.element.value as? String, \"1\")\n        studiesToggle.element.waitAndTap()\n        XCTAssertEqual(studiesToggle.element.value as? String, \"0\")\n        XCTAssertFalse(checkExperimentEnrollment(experimentName: experimentName))\n    }",
+          "fileSHA256": "4db2ad2dd3ea71ef2d881b78a9e944e17d076da05341e68ddc2667c2f781da92"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ExperimentIntegrationTests.swift",
+          "start": 38,
+          "end": 59,
+          "code": "    func checkExperimentEnrollment(experimentName: String) -> Bool {\n        navigator.goto(SettingsScreen)\n\n        if !secretMenu {\n            enableSecretMenu()\n        }\n        let experiments = app.tables.cells.containing(NSPredicate(format: \"label CONTAINS 'Experiments'\"))\n        experiments.element.waitAndTap()\n\n        let experiment = app.tables.cells.containing(NSPredicate(format: \"label CONTAINS '\\(experimentName)'\"))\n        XCTAssertNotNil(experiment)\n\n        experiment.element.waitAndTap()\n\n        let checkmark = app.buttons.matching(\n            NSPredicate(format: \"label CONTAINS 'checkmark'\")\n        )\n        if checkmark.element.exists {\n            return true\n        } else {\n            return false\n        }",
+          "fileSHA256": "4db2ad2dd3ea71ef2d881b78a9e944e17d076da05341e68ddc2667c2f781da92"
+        }
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "Keeps both copies can accept replacement",
+      "test": "ShareToolbarTests.testSavePdfToFilesOffersTheDocumentAndKeepsBothCopies",
+      "category": "General test quality",
+      "status": "Source-confirmed gap",
+      "priority": "High",
+      "mechanism": "The test saves twice but checks picker metadata/dismissal and browser return. The duplicate-name helper chooses the first existing button from Keep Both and Replace. It does not establish two persisted files.",
+      "consequence": "If only Replace is offered, the helper can overwrite the first file and the test can still satisfy its remaining assertions. This defect sits in the share helper, not MappaMundi.",
+      "mitigation": "Document naming, PDF offering, picker dismissal and toolbar/address checks are useful UI assertions. They do not establish file cardinality or payload contents.",
+      "repair": "Control the initial destination, require Keep Both, then verify two distinct persisted files and their expected content.",
+      "experiment": "Static conditional false-pass mechanism; no save/replace mutation run.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+          "start": 189,
+          "end": 203,
+          "code": "    func testSavePdfToFilesOffersTheDocumentAndKeepsBothCopies() throws {\n        guard #available(iOS 17, *) else {\n            throw XCTSkip(\"Sharing a PDF document from the toolbar requires iOS 17 or later\")\n        }\n        app.launch()\n\n        openShareSheetFromToolbar(url: pdfUrl)\n        shareSheet.assertShareSheetDocumentName(loremIpsumPdfBaseName)\n        shareSheet.assertShareSheetOffersPdfDocument()\n        saveCurrentDocumentToFiles(named: loremIpsumPdfBaseName)\n\n        // Saving the same document a second time succeeds: iOS keeps both copies rather than failing\n        toolbar.tapShareButton()\n        saveCurrentDocumentToFiles(named: loremIpsumPdfBaseName)\n    }",
+          "fileSHA256": "c133ff9601761b8cfe31607942f06f4a796da491af1082adae529c7c3bb326df"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+          "start": 286,
+          "end": 297,
+          "code": "    private func saveCurrentDocumentToFiles(named baseName: String) {\n        openSaveToFilesPicker()\n        documentPicker.assertFileNameIsPrefilled(baseName)\n        documentPicker.save()\n        documentPicker.assertDismissed()\n        shareSheet.dismissShareSheetIfPresented()\n        // The toolbar is only hittable once the sheet is really gone, so this proves the save\n        // returned to the rendered PDF rather than leaving the sheet on screen.\n        toolbar.assertToolbarIsVisible()\n        browser.assertAddressBarContains(value: PDF_website[\"pdfValue\"]!, timeout: PDF_TIMEOUT)\n    }\n",
+          "fileSHA256": "c133ff9601761b8cfe31607942f06f4a796da491af1082adae529c7c3bb326df"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PageScreens/DocumentPickerScreen.swift",
+          "start": 128,
+          "end": 142,
+          "code": "    /// Saving a document whose name is already taken prompts before overwriting; keep both copies.\n    /// A tap during the alert's appear animation is ignored, so tap again while the alert stays up.\n    private func resolveDuplicateNameAlertIfPresented() {\n        let alert = alerts.firstMatch\n        guard alert.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) else { return }\n        guard let button = [\"Keep Both\", \"Replace\"].map({ alert.buttons[$0] }).first(where: \\.exists) else { return }\n        for _ in 1...2 {\n            button.mozWaitElementHittable(timeout: TIMEOUT)\n            button.tap()\n            if BaseTestCase().mozWaitForElementToNotExist(alert, timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {\n                return\n            }\n        }\n        XCTFail(\"The duplicate name alert stayed open. \\(pickerState)\")\n    }",
+          "fileSHA256": "3893e07bd18f13e639591b9cd5ed4c4711e654bc9bcfb35e013f211a8992e263"
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Unreadable screenshot data can satisfy the dark assertion",
+      "test": "NightModeTests.testWebsiteDarkModeOption",
+      "category": "General test quality",
+      "status": "Source-confirmed gap",
+      "priority": "High",
+      "mechanism": "The visual oracle maps failed pixel extraction to an empty array, then maps an empty array to luminance 0. The dark predicate accepts values below 0.35.",
+      "consequence": "A transient helper-side conversion failure during the dark check can be interpreted as valid black pixels. A generic dark overlay can also satisfy average brightness without proving the desired content rendering.",
+      "mitigation": "This test first verifies Example Domain and checks light/dark/light plus menu state. Those are useful controls. A screenshot API error that already records an XCTest issue still fails; the identified path is a silent local conversion failure.",
+      "repair": "Represent unreadable pixels as an error, require valid sample counts, preserve the asserted image and verify the intended unobscured document.",
+      "experiment": "Static data-flow proof; no injected conversion failure run.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/NightModeTests.swift",
+          "start": 48,
+          "end": 71,
+          "code": "    func testWebsiteDarkModeOption() {\n        browserScreen.navigateToURLAndAssertExampleDomain(path(forTestPage: TestPages.exampleHTML))\n        waitUntilPageLoad()\n        browserScreen.assertWebContentIs(dark: false)\n\n        openExpandedMainMenu()\n        mainMenuScreen.assertWebsiteDarkModeIs(on: false)\n        mainMenuScreen.tapWebsiteDarkMode()\n        browserScreen.assertWebContentIs(dark: true)\n\n        toolbarScreen.tapSettingsMenuButton()\n        mainMenuScreen.tapSettings()\n        settingScreen.assertSettingsTableIsLight()\n        settingScreen.closeSettingsWithDoneButton()\n\n        openExpandedMainMenu()\n        mainMenuScreen.assertWebsiteDarkModeIs(on: true)\n        mainMenuScreen.tapWebsiteDarkMode()\n        browserScreen.assertWebContentIs(dark: false)\n\n        openExpandedMainMenu()\n        mainMenuScreen.assertWebsiteDarkModeIs(on: false)\n        mainMenuScreen.closeMenu()\n    }",
+          "fileSHA256": "dd13498dd05a513911eb6862ad704c5ddd8b9660ff0a593d6fc6c2fe323ab308"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PageScreens/BrowserScreen.swift",
+          "start": 127,
+          "end": 134,
+          "code": "    /// Asserts the page renders dark (Website Dark Mode on) or light, judged by the web view's average luminance.\n    func assertWebContentIs(dark isDark: Bool, timeout: TimeInterval = TIMEOUT) {\n        let webView = sel.WEB_VIEW.element(in: app)\n        BaseTestCase().mozWaitForElementToExist(webView, timeout: timeout)\n        let matches = webView.waitForLuminance(timeout: timeout) { isDark ? $0 < 0.35 : $0 > 0.65 }\n        let expected = isDark ? \"dark\" : \"light\"\n        XCTAssertTrue(matches, \"The web content should be \\(expected), luminance: \\(webView.averageLuminance())\")\n    }",
+          "fileSHA256": "a07216c5ddb77d7b0a99019596abf9d08b811314d77bab24a976faf923a4c354"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/XCUIElementHelpers.swift",
+          "start": 329,
+          "end": 340,
+          "code": "    /// Mean relative luminance of the element's on-screen pixels, from 0 (black) to 1 (white).\n    func averageLuminance() -> Double {\n        let pixels = sampledRGBAPixels()\n        guard !pixels.isEmpty else { return 0 }\n        var total = 0.0\n        for offset in stride(from: 0, to: pixels.count, by: 4) {\n            total += 0.2126 * Double(pixels[offset])\n                + 0.7152 * Double(pixels[offset + 1])\n                + 0.0722 * Double(pixels[offset + 2])\n        }\n        return total / Double(pixels.count / 4) / 255\n    }",
+          "fileSHA256": "68c7f23cd39b71b661110ce3a9f0e6009a0a61a6ede5e60a2d8312fbb0fb4c88"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/XCUIElementHelpers.swift",
+          "start": 380,
+          "end": 400,
+          "code": "    /// The element's screenshot scaled down to `side` x `side` RGBA bytes, or empty if it can't be drawn.\n    private func sampledRGBAPixels(side: Int = 32) -> [UInt8] {\n        guard let image = screenshot().image.cgImage else { return [] }\n        var pixels = [UInt8](repeating: 0, count: side * side * 4)\n        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in\n            guard let context = CGContext(\n                data: buffer.baseAddress,\n                width: side,\n                height: side,\n                bitsPerComponent: 8,\n                bytesPerRow: side * 4,\n                space: CGColorSpaceCreateDeviceRGB(),\n                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue\n            ) else { return false }\n            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))\n            return true\n        }\n        return drawn ? pixels : []\n    }\n\n    /// Waits until `averageLuminance()` satisfies `condition`. Returns false on timeout instead of failing.",
+          "fileSHA256": "68c7f23cd39b71b661110ce3a9f0e6009a0a61a6ede5e60a2d8312fbb0fb4c88"
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "title": "Below a header is weaker than membership in its section",
+      "test": "AIControlsTests.testPageSummariesSettingsSections",
+      "category": "General test quality",
+      "status": "Source-confirmed gap",
+      "priority": "Medium",
+      "mechanism": "The helper asserts that the row is below the General header. It does not establish an upper bound at the next section or semantic section membership. Its predicate can succeed once; the comment about waiting until movement stops is stronger than the implementation.",
+      "consequence": "A row moved to a later section may remain below General and pass. Separate frame observations during layout changes are a race candidate; that temporal mechanism has not been measured here.",
+      "mitigation": "Existence and waiter completion are asserted. Subsequent tests verify actual toggle/language controls. Those do not establish which section contained the entry row.",
+      "repair": "Use semantic section containment where available, otherwise check both section bounds under an explicit observation contract; keep navigation readiness separate from section membership.",
+      "experiment": "Section-placement and redraw experiments remain unrun.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+          "start": 156,
+          "end": 168,
+          "code": "    func testPageSummariesSettingsSections() throws {\n        try skipIfAIFeaturesCannotBeForced()\n        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")\n        app.launch()\n\n        toolBarScreen.openSettingsFromMenu()\n        settingsScreen.assertSummarizeSettingsIsInGeneralSection()\n        settingsScreen.openSummarizeSettings()\n        summarizeSettingScreen.assertSummarizeAndShakeTogglesAreOnByDefault()\n        summarizeSettingScreen.assertLanguageSectionShowsWebsiteLanguage()\n        summarizeSettingScreen.openLanguagePicker()\n        summarizeSettingScreen.assertLanguageOptionsExist()\n    }",
+          "fileSHA256": "83a25beb1ff4caa7f99bd00bc941956f6e40205215165409a66ae7f789b75fcb"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PageScreens/SettingScreen.swift",
+          "start": 401,
+          "end": 416,
+          "code": "    private func assertCellIsInGeneralSection(_ cellSelector: Selector, timeout: TimeInterval) {\n        let cell = cellSelector.element(in: app)\n        let header = sel.GENERAL_SECTION_HEADER.element(in: app)\n        BaseTestCase().mozWaitForElementToExist(sel.SETTINGS_TABLE.element(in: app))\n        BaseTestCase().mozWaitForElementToExist(cell)\n        BaseTestCase().mozWaitForElementToExist(header)\n\n        // Each frame comes from its own snapshot, so poll until the table stops moving after launch\n        let isBelowHeader = NSPredicate { _, _ in cell.isBelow(element: header) }\n        let expectation = XCTNSPredicateExpectation(predicate: isBelowHeader, object: nil)\n        XCTAssertEqual(\n            XCTWaiter().wait(for: [expectation], timeout: timeout),\n            .completed,\n            \"'\\(cellSelector.description)' (\\(cell.frame)) is not below the General header (\\(header.frame))\"\n        )\n    }",
+          "fileSHA256": "240643b224a9e5bf0c9d99ae8b38c0dfc1ea0f5fdcae6bfc9d138bff546b0221"
+        }
+      ]
+    },
+    {
+      "id": "C12",
+      "title": "Independent download assertions contain some navigation risk",
+      "test": "DownloadsTests.testDownloadBLOBFile",
+      "category": "Navigation",
+      "status": "Mitigated example",
+      "priority": "Lower residual risk",
+      "mechanism": "The test calls goto(BrowserTabMenu) then goto(LibraryPanel_Downloads), but does not stop at model arrival. It requires the Downloads table, one item and the expected size.",
+      "consequence": "A missing menu arrival is more likely to fail a later required interaction or destination assertion than silently pass this test. If it fails later, attribution can still obscure the navigation cause.",
+      "mitigation": "The table and count/size checks are real app evidence. They do not prove the downloaded payload bytes or the success of every intermediate gesture. The filename is generated, which the test explicitly acknowledges.",
+      "repair": "Keep those checks; add verified navigation arrival and a stable download identity/content oracle if the claim includes file integrity.",
+      "experiment": "Counterexample to treating every goto caller as a false-pass test; not rerun.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/DownloadsTests.swift",
+          "start": 97,
+          "end": 108,
+          "code": "    func testDownloadBLOBFile() {\n        downloadBLOBFile()\n        mozWaitForElementToExist(app.buttons[\"Downloads\"])\n        navigator.goto(BrowserTabMenu)\n        navigator.goto(LibraryPanel_Downloads)\n\n        mozWaitForElementToExist(app.tables[\"DownloadsTable\"])\n        // There should be one item downloaded. It's name and size should be shown\n        checkTheNumberOfDownloadedItems(items: 1)\n        // We can only check for the BLOB file size since the name is generated\n        mozWaitForElementToExist(app.tables.cells.staticTexts[testBLOBFileSize])\n    }",
+          "fileSHA256": "3bb550ae8f5dbf4e45e3d3c17273d72097e9d5611336027479300eabccc3e780"
+        }
+      ]
+    },
+    {
+      "id": "C13",
+      "title": "An absent menu item can pass when the menu itself never arrived",
+      "test": "SettingsTests.testSummarizeContentSettingsWithToggleOnOff_hostedSummarizeExperimentOn",
+      "category": "Navigation",
+      "status": "Candidate",
+      "priority": "High",
+      "mechanism": "After disabling summarization, the test calls goto(BrowserTabMenu) and requires only the summarize option to be absent. There is no independent menu-presence check at that negative assertion.",
+      "consequence": "If the menu transition returns without presenting the menu, the option is absent on the still-visible settings surface, satisfying this particular check. E01 confirms that model arrival can outpace real arrival after a no-effect action; this is a concrete caller where negative evidence is especially weak.",
+      "mitigation": "The test first verifies the item present, checks the actual switch value, and later verifies the item reappears after enabling. Those are meaningful controls. They do not prove the menu was present during the disabled-state check, and the complete mutated test may still fail later.",
+      "repair": "Require a stable menu identity and a positive control item before asserting the summarize option absent; scope the negative query to that menu.",
+      "experiment": "High-priority follow-up fault site. E01 ran a different source-to-menu edge; this test has not been mutated or rerun.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+          "start": 210,
+          "end": 244,
+          "code": "    func testSummarizeContentSettingsWithToggleOnOff_hostedSummarizeExperimentOn() {\n        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")\n        app.launch()\n        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))\n        navigator.nowAt(BrowserTab)\n        navigator.goto(BrowserTabMenu)\n        let summarizeContentMenuOption = app.tables.cells[AccessibilityIdentifiers.MainMenu.summarizePage]\n        mozWaitForElementToExist(summarizeContentMenuOption)\n        navigator.goto(SettingsScreen)\n        let table = app.tables.element(boundBy: 0)\n        mozWaitForElementToExist(table)\n        navigator.goto(SummarizeSettings)\n        let settingsQuery = AccessibilityIdentifiers.Settings.self\n        let summarizeContentSwitch = app.switches[settingsQuery.Summarize.summarizeContentSwitch]\n        let gesturesSectionTitle = app.tables.staticTexts[\"GESTURES\"]\n        let shakeGestureSwitch = app.switches[settingsQuery.Summarize.shakeGestureSwitch]\n        waitForElementsToExist([gesturesSectionTitle, shakeGestureSwitch])\n        summarizeContentSwitch.tap()\n        mozWaitForElementToNotExist(gesturesSectionTitle)\n        mozWaitForElementToNotExist(shakeGestureSwitch)\n        XCTAssertEqual(summarizeContentSwitch.value as? String,\n                       \"0\",\n                       \"Summarize content - toggle is enabled by default\")\n        navigator.goto(BrowserTabMenu)\n        mozWaitForElementToNotExist(summarizeContentMenuOption)\n\n        navigator.goto(SummarizeSettings)\n        summarizeContentSwitch.tap()\n        waitForElementsToExist([gesturesSectionTitle, shakeGestureSwitch])\n        XCTAssertEqual(summarizeContentSwitch.value as? String,\n                       \"1\",\n                       \"Summarize content - toggle is enabled by default\")\n        navigator.goto(BrowserTabMenu)\n        mozWaitForElementToExist(summarizeContentMenuOption)\n    }",
+          "fileSHA256": "19f4a693a71957564fa88038e20e484fbf0d9f36069dbe16a9c1801a214f2570"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerTabMenuNavigation.swift",
+          "start": 51,
+          "end": 64,
+          "code": "    map.addScreenState(BrowserTabMenu) { screenState in\n        // Bookmarks\n        screenState.tap(app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.bookmarks], to: LibraryPanel_Bookmarks)\n        // History\n        screenState.tap(\n            app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.history],\n            to: LibraryPanel_History)\n        // Downloads\n        screenState.tap(\n            app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.downloads], to: LibraryPanel_Downloads\n        )\n        // More Options\n        screenState.gesture(to: BrowserTabMenuMore) { expandTabMenuIfNeeded(in: app) }\n        // Tracking Protections",
+          "fileSHA256": "4e8ea86c644a96964175aa16481b3e2f928e8947b05c13aa79ac1cb836fefe53"
+        }
+      ]
+    },
+    {
+      "id": "C14",
+      "title": "A private-mode marker adds evidence beyond the Boolean",
+      "test": "SettingsTests.testSummarizePageMainMenuButton_hostedSummarizeExperimentOn",
+      "category": "State and configuration",
+      "status": "Mitigated example",
+      "priority": "Lower residual risk",
+      "mechanism": "The test uses toggleOn and nowAt, but then calls assertPrivateModeMessageCardExists before validating the menu in private browsing.",
+      "consequence": "An incorrect private-mode Boolean alone is less likely to conceal a failed transition because the independent marker must exist. The marker still does not prove every underlying privacy property.",
+      "mitigation": "The private UI marker is a useful containment check. The menu helper also verifies the summarize row relationship rather than asserting only navigator.screenState.",
+      "repair": "Keep independent mode evidence and scope it to the active surface. Add an effective feature receipt if the claim includes proving the injected configuration was applied.",
+      "experiment": "Source-reviewed counterexample to blanket model-only criticism; not rerun.",
+      "snippets": [
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+          "start": 248,
+          "end": 261,
+          "code": "    func testSummarizePageMainMenuButton_hostedSummarizeExperimentOn() {\n        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")\n        app.launch()\n        let mainMenuScreen = MainMenuScreen(app: app)\n        validateSummarizePageMainMenuButton(mainMenuScreen)\n\n        // Repeat in private browsing\n        navigator.nowAt(BrowserTab)\n        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n        navigator.performAction(Action.OpenNewTabFromTabTray)\n        navigator.nowAt(NewTabScreen)\n        BrowserScreen(app: app).assertPrivateModeMessageCardExists()\n        validateSummarizePageMainMenuButton(mainMenuScreen)\n    }",
+          "fileSHA256": "19f4a693a71957564fa88038e20e484fbf0d9f36069dbe16a9c1801a214f2570"
+        },
+        {
+          "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+          "start": 263,
+          "end": 272,
+          "code": "    private func validateSummarizePageMainMenuButton(_ mainMenuScreen: MainMenuScreen) {\n        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))\n        waitUntilPageLoad()\n        navigator.nowAt(BrowserTab)\n        navigator.goto(BrowserTabMenu)\n        // The item is added once the page has been checked for summarization\n        mainMenuScreen.assertSummarizePageIsBelowFindInPage(timeout: TIMEOUT_LONG)\n        mainMenuScreen.closeMenu()\n        navigator.nowAt(BrowserTab)\n    }",
+          "fileSHA256": "19f4a693a71957564fa88038e20e484fbf0d9f36069dbe16a9c1801a214f2570"
+        }
+      ]
+    }
+  ]
+}

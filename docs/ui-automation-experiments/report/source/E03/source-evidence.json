@@ -1,0 +1,86 @@
+[
+  {
+    "path": "BrowserKit/Sources/MenuKit/MenuSquareCell.swift",
+    "start": 70,
+    "end": 102,
+    "code": "    func configureCellWith(\n        model: MenuElement,\n        shouldShowDivider: Bool = true,\n        mainMenuHelper: MainMenuInterface = MainMenuHelper()\n    ) {\n        self.model = model\n        self.mainMenuHelper = mainMenuHelper\n        self.setTitle(with: model.title)\n        self.icon.image = UIImage(named: model.iconName)?.withRenderingMode(.alwaysTemplate)\n        self.backgroundContentView.layer.cornerRadius = UX.backgroundViewCornerRadius\n        self.isAccessibilityElement = true\n        self.isUserInteractionEnabled = !model.isEnabled ? false : true\n        self.accessibilityIdentifier = model.a11yId\n        self.accessibilityLabel = model.a11yLabel\n        self.accessibilityHint = model.a11yHint\n        self.accessibilityTraits = .button\n\n        self.shouldShowDivider = shouldShowDivider\n    }\n\n    private func setupView() {\n        self.addSubview(backgroundContentView)\n        backgroundContentView.addSubview(contentStackView)\n        contentStackView.addArrangedSubview(icon)\n        contentStackView.addArrangedSubview(titleLabel)\n\n        if #available(iOS 26.0, *) {\n            backgroundContentView.addSubview(dividerView)\n            NSLayoutConstraint.activate([\n                dividerView.widthAnchor.constraint(equalToConstant: UX.dividerWidth),\n                dividerView.trailingAnchor.constraint(equalTo: backgroundContentView.trailingAnchor),\n                dividerView.topAnchor.constraint(equalTo: backgroundContentView.topAnchor),\n                dividerView.bottomAnchor.constraint(equalTo: backgroundContentView.bottomAnchor),",
+    "fileSHA256": "eeff87ff5b73fc79998594c82fc9640702ff36725e945c474c32ce86913d1935"
+  },
+  {
+    "path": "BrowserKit/Sources/MenuKit/MenuSquareCell.swift",
+    "start": 165,
+    "end": 175,
+    "code": "        } else {\n            let alpha: CGFloat = mainMenuHelper?.backgroundAlpha() ?? 1.0\n            backgroundContentView.backgroundColor = theme.colors.layerSurfaceMedium.withAlphaComponent(alpha)\n        }\n        icon.tintColor = theme.colors.iconPrimary\n        titleLabel.textColor = theme.colors.textSecondary\n    }\n}",
+    "fileSHA256": "eeff87ff5b73fc79998594c82fc9640702ff36725e945c474c32ce86913d1935"
+  },
+  {
+    "path": "BrowserKit/Sources/MenuKit/MenuSquaresViewContentCell.swift",
+    "start": 68,
+    "end": 94,
+    "code": "\n    func reloadData(with data: [MenuSection], and groupA11yLabel: String?) {\n        menuData = data\n        setupHorizontalTabs()\n        contentStackView.accessibilityLabel = groupA11yLabel\n    }\n\n    private func setupHorizontalTabs() {\n        contentStackView.removeAllArrangedViews()\n        guard let horizontalTabsSection else { return }\n        for (index, option) in horizontalTabsSection.options.enumerated() {\n            let isLastOption = index == horizontalTabsSection.options.count - 1\n            let squareView: MenuSquareView = .build { [weak self] view in\n                guard let self else { return }\n                view.configureCellWith(model: option, shouldShowDivider: !isLastOption)\n                if let theme { view.applyTheme(theme: theme) }\n                view.cellTapCallback = {\n                    option.action?()\n                }\n            }\n            contentStackView.addArrangedSubview(squareView)\n        }\n    }\n\n    // MARK: - Theme Applicable\n    func applyTheme(theme: Theme) {\n        self.theme = theme",
+    "fileSHA256": "5db7de4ab59b36c633242622fdd5899aed7f9a812c1f35a74d6aa0d2fe72681b"
+  },
+  {
+    "path": "BrowserKit/Sources/MenuKit/MenuTableViewHelper.swift",
+    "start": 24,
+    "end": 30,
+    "code": "        self.isBannerVisible = isBannerVisible\n    }\n\n    func reload() {\n        tableView?.reloadData()\n    }\n",
+    "fileSHA256": "a54fa1b900a74aea4a00fb31b99a0ec290cf258606b29d5cfd4bc54890c21fed"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift",
+    "start": 466,
+    "end": 494,
+    "code": "    func newState(state: MainMenuState) {\n        menuState = state\n\n        isBrowserDefault = menuState.isBrowserDefault\n        menuContent.updateDefaultBrowserStatus(to: isBrowserDefault)\n        isPhoneLandscape = menuState.isPhoneLandscape\n\n        if let siteProtectionsData = menuState.siteProtectionsData {\n            updateSiteProtectionsHeaderWith(siteProtectionsData: siteProtectionsData)\n        }\n\n        if let navigationDestination = menuState.navigationDestination {\n            coordinator?.navigateTo(navigationDestination, animated: true)\n            return\n        }\n\n        if menuState.shouldDismiss {\n            coordinator?.dismissMenuModal(animated: true)\n            return\n        }\n\n        changeDetentIfNecessary()\n        removeHintViewIfNecessary()\n        reloadTableView(with: menuState.menuElements)\n\n        if menuState.moreCellTapped {\n            let expandedHint = String.MainMenu.ToolsSection.AccessibilityLabels.ExpandedHint\n            menuContent.announceAccessibility(expandedHint: expandedHint)\n        }",
+    "fileSHA256": "6f5367323a9ddab8bda07e85db6670dba1d1d61eba98695350d3182a7fda7a56"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/XCUIElementHelpers.swift",
+    "start": 8,
+    "end": 19,
+    "code": "/// build phase) since they don't otherwise share a base test case class.\nextension XCUIElement {\n    func tap(force: Bool) {\n        // There appears to be a bug with tapping elements sometimes, despite them being on-screen\n        // and tappable, due to hittable being false.\n        // See: http://stackoverflow.com/a/33534187/1248491\n        if isHittable {\n            tap()\n        } else if force {\n            coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()\n        }\n    }",
+    "fileSHA256": "68c7f23cd39b71b661110ce3a9f0e6009a0a61a6ede5e60a2d8312fbb0fb4c88"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/XCUIElementHelpers.swift",
+    "start": 153,
+    "end": 173,
+    "code": "    @discardableResult\n    func mozWaitForElementToExist(timeout: TimeInterval? = TIMEOUT, failOnTimeout: Bool = true) -> Bool {\n        let startTime = Date()\n        while !exists {\n            if let timeout = timeout, Date().timeIntervalSince(startTime) > timeout {\n                if failOnTimeout {\n                    XCTFail(\"Timed out waiting for element \\(self) to exist in \\(timeout) seconds\")\n                }\n                return false\n            }\n            usleep(10000)\n        }\n        return true\n    }\n\n    /// Waits for the UI element and then taps if it exists.\n    func waitAndTap(timeout: TimeInterval? = TIMEOUT) {\n        self.mozWaitForElementToExist(timeout: timeout)\n        self.tap()\n    }\n",
+    "fileSHA256": "68c7f23cd39b71b661110ce3a9f0e6009a0a61a6ede5e60a2d8312fbb0fb4c88"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerTabMenuNavigation.swift",
+    "start": 51,
+    "end": 61,
+    "code": "    map.addScreenState(BrowserTabMenu) { screenState in\n        // Bookmarks\n        screenState.tap(app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.bookmarks], to: LibraryPanel_Bookmarks)\n        // History\n        screenState.tap(\n            app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.history],\n            to: LibraryPanel_History)\n        // Downloads\n        screenState.tap(\n            app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.downloads], to: LibraryPanel_Downloads\n        )",
+    "fileSHA256": "4e8ea86c644a96964175aa16481b3e2f928e8947b05c13aa79ac1cb836fefe53"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/MainMenu/MainMenuConfigurationUtility.swift",
+    "start": 98,
+    "end": 145,
+    "code": "    // Horizontal Tabs Section\n    private func getHorizontalTabsSection(with uuid: WindowUUID, tabInfo: MainMenuTabInfo) -> MenuSection {\n        return MenuSection(\n            isHorizontalTabsSection: true,\n            groupA11yLabel: .MainMenu.ToolsSection.AccessibilityLabels.LibraryOptions,\n            isHomepage: tabInfo.isHomepage,\n            options: [\n            MenuElement(\n                title: .MainMenu.PanelLinkSection.Bookmarks,\n                iconName: Icons.bookmarksTray,\n                isEnabled: true,\n                isActive: false,\n                a11yLabel: .MainMenu.PanelLinkSection.AccessibilityLabels.Bookmarks,\n                a11yHint: \"\",\n                a11yId: AccessibilityIdentifiers.MainMenu.bookmarks,\n                action: {\n                    store.dispatch(\n                        MainMenuAction(\n                            windowUUID: uuid,\n                            actionType: MainMenuActionType.tapNavigateToDestination,\n                            navigationDestination: MenuNavigationDestination(.bookmarks),\n                            telemetryInfo: TelemetryInfo(isHomepage: tabInfo.isHomepage)\n                        )\n                    )\n                }\n            ),\n            MenuElement(\n                title: .MainMenu.PanelLinkSection.History,\n                iconName: Icons.history,\n                isEnabled: true,\n                isActive: false,\n                a11yLabel: .MainMenu.PanelLinkSection.AccessibilityLabels.History,\n                a11yHint: \"\",\n                a11yId: AccessibilityIdentifiers.MainMenu.history,\n                action: {\n                    store.dispatch(\n                        MainMenuAction(\n                            windowUUID: uuid,\n                            actionType: MainMenuActionType.tapNavigateToDestination,\n                            navigationDestination: MenuNavigationDestination(.history),\n                            telemetryInfo: TelemetryInfo(isHomepage: tabInfo.isHomepage)\n                        )\n                    )\n                }\n            ),\n            MenuElement(\n                title: .MainMenu.PanelLinkSection.Downloads,\n                iconName: Icons.downloads,",
+    "fileSHA256": "ff5d8ebcf700dc28e2183b91c8df2e58aa60f64146022e676269e129f2daec02"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PageScreens/WebFormScreen.swift",
+    "start": 43,
+    "end": 60,
+    "code": "\n    /// The \"Use saved password\" pill is missing from the accessibility tree on iOS 26, so when it can't be\n    /// found, tap the spot it is drawn at: centred between the accessory bar's Next and Done buttons.\n    func tapUseSavedPasswordButton() {\n        let savedPasswordButton = webForm.USE_SAVED_PASSWORD_BUTTON.element(in: app)\n        if savedPasswordButton.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {\n            savedPasswordButton.waitAndTap()\n            return\n        }\n        let nextButton = webForm.KEYBOARD_NEXT_BUTTON.element(in: app)\n        let doneButton = webForm.KEYBOARD_DONE_BUTTON.element(in: app)\n        BaseTestCase().waitForElementsToExist([nextButton, doneButton])\n        let pillCenter = CGVector(\n            dx: (nextButton.frame.maxX + doneButton.frame.minX) / 2,\n            dy: nextButton.frame.midY\n        )\n        app.coordinate(withNormalizedOffset: .zero).withOffset(pillCenter).tap()\n    }",
+    "fileSHA256": "28702f9bc61891a919ade1bd5cf9165bfdd98494407b2ba98fef91121dbfa353"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/LoginsTests.swift",
+    "start": 291,
+    "end": 320,
+    "code": "    // Regression\n    func testUseSavedPasswordAsksForAuthentication() throws {\n        if iPad() {\n            throw XCTSkip(\"The Use saved password pill is not accessible on iPad and can't be tapped reliably\")\n        }\n        // Precondition: a login is saved for the test server\n        saveLogin(givenUrl: testLoginPage)\n\n        // Step 1: a login form for the saved login is opened\n        navigator.nowAt(BrowserTab)\n        navigator.openURL(urlLogin)\n        waitUntilPageLoad()\n        webFormScreen.waitForLoginForm()\n\n        // Step 2: the keyboard is shown with the saved password option\n        webFormScreen.tapUsernameField()\n\n        // Step 3: the saved password option asks for device authentication\n        webFormScreen.tapUseSavedPasswordButton()\n        loginSettingsScreen.assertPasscodePromptShown()\n\n        // Step 4: the simulator's passcode prompt has no Cancel, so unlock it and close the saved logins\n        // sheet instead, which returns to the web page without filling the saved login\n        loginSettingsScreen.unlockLoginsView()\n        webFormScreen.closeSavedLoginsSheet()\n        webFormScreen.waitForLoginForm()\n        webFormScreen.assertUsernameFieldIsEmpty()\n    }\n\n    // https://mozilla.testrail.io/index.php?/cases/view/2306953",
+    "fileSHA256": "70aea7b90a070280a2dbfb15ed9d83cbe1dd777123bad98450c6c6f40cb2d075"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PageScreens/MainMenuScreen.swift",
+    "start": 99,
+    "end": 108,
+    "code": "        BaseTestCase().mozWaitForElementToExist(settings)\n        settings.waitAndTap()\n    }\n\n    func tapBookmarks() {\n        let bookmarks = sel.BOOKMARKS_BUTTON.element(in: app)\n        BaseTestCase().mozWaitForElementToExist(bookmarks)\n        bookmarks.waitAndTap()\n    }\n",
+    "fileSHA256": "8d9264f80f03071daa32cf99e49465df2f191ce760c6c56fcc9434e754f6205c"
+  }
+]

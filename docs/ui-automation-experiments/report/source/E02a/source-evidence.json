@@ -1,0 +1,50 @@
+[
+  {
+    "repository": "firefox-ios",
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+    "start": 197,
+    "end": 227,
+    "code": "    func testPrivateBrowserPanelView() {\n        navigator.nowAt(NewTabScreen)\n        // If no private tabs are open, there should be a initial screen with label Private Browsing\n        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n\n        let numPrivTabsFirstTime = app.otherElements[tabsTray].cells.count\n        XCTAssertEqual(\n            numPrivTabsFirstTime,\n            0,\n            \"The number of tabs is not correct, there should not be any private tab yet\"\n        )\n\n        // If a private tab is open Private Browsing screen is not shown anymore\n\n        if userState.isPrivate {\n            app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].waitAndTap()\n            navigator.nowAt(BrowserTab)\n        }\n        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))\n        // Wait until the page loads and go to regular browser\n        waitUntilPageLoad()\n        waitForTabsButton()\n        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n\n        // Go back to private browsing\n        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n\n        navigator.nowAt(TabTray)\n        let numPrivTabsOpen = app.otherElements[tabsTray].cells.count\n        XCTAssertEqual(numPrivTabsOpen, 1, \"The number of private tabs is not correct\")\n    }",
+    "baseFileSHA256": "4d50add97d2f9b6f78df5f4878760fed3d9c4804b15977072b63f8aec9c30f65"
+  },
+  {
+    "repository": "firefox-ios",
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerTabTrayNavigation.swift",
+    "start": 39,
+    "end": 100,
+    "code": "        // Both iPad and iPhone use the same accessibility identifiers for buttons,\n        // even thought they may be in separate locations design wise.\n        screenState.tap(app.buttons[AccessibilityIdentifiers.TabTray.newTabButton],\n                        forAction: Action.OpenNewTabFromTabTray,\n                        transitionTo: NewTabScreen)\n\n        screenState.tap(app.buttons[\"closeAllTabsButtonTabTray\"], to: CloseTabMenu)\n\n        var regularModeSelector: XCUIElement\n        var privateModeSelector: XCUIElement\n        var syncModeSelector: XCUIElement\n\n        var regularModeExperimentSelector: XCUIElement\n        var privateModeExperimentSelector: XCUIElement\n        var syncModeExperimentSelector: XCUIElement\n\n        if isTablet {\n            regularModeSelector = app.navigationBars.segmentedControls.buttons.element(boundBy: 0)\n            privateModeSelector = app.navigationBars.segmentedControls.buttons.element(boundBy: 1)\n            syncModeSelector = app.navigationBars.segmentedControls.buttons.element(boundBy: 2)\n            regularModeExperimentSelector = regularModeSelector\n            privateModeExperimentSelector = privateModeSelector\n            syncModeExperimentSelector = syncModeSelector\n        } else {\n            regularModeSelector = app.toolbars[\"Toolbar\"]\n                .segmentedControls[AccessibilityIdentifiers.TabTray.navBarSegmentedControl].buttons.element(boundBy: 0)\n            privateModeSelector = app.toolbars[\"Toolbar\"]\n                .segmentedControls[AccessibilityIdentifiers.TabTray.navBarSegmentedControl].buttons.element(boundBy: 1)\n            syncModeSelector = app.toolbars[\"Toolbar\"]\n                .segmentedControls[AccessibilityIdentifiers.TabTray.navBarSegmentedControl].buttons.element(boundBy: 2)\n\n            regularModeExperimentSelector = app.buttons[\"\\(AccessibilityIdentifiers.TabTray.selectorCell)\\(1)\"]\n            privateModeExperimentSelector = app.buttons[\"\\(AccessibilityIdentifiers.TabTray.selectorCell)\\(0)\"]\n            syncModeExperimentSelector = app.buttons[\"\\(AccessibilityIdentifiers.TabTray.selectorCell)\\(2)\"]\n        }\n        screenState.tap(regularModeSelector, forAction: Action.ToggleRegularMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(privateModeSelector, forAction: Action.TogglePrivateMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(syncModeSelector, forAction: Action.ToggleSyncMode) { userState in\n        }\n\n        // Tab tray selector for the tab tray UI experiment\n        screenState.tap(regularModeExperimentSelector, forAction: Action.ToggleExperimentRegularMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(privateModeExperimentSelector, forAction: Action.ToggleExperimentPrivateMode) { userState in\n            userState.isPrivate = !userState.isPrivate\n        }\n        screenState.tap(syncModeExperimentSelector, forAction: Action.ToggleExperimentSyncMode) { userState in\n        }\n\n        screenState.onEnter { userState in\n            let tabsTray = AccessibilityIdentifiers.TabTray.tabsTray\n            let exists = NSPredicate(format: \"exists == true\")\n            let expectation = XCTNSPredicateExpectation(predicate: exists, object: app.otherElements[tabsTray])\n            let _ = XCTWaiter().wait(for: [expectation], timeout: 5) // swiftlint:disable:this redundant_discardable_let\n            userState.numTabs = Int(app.otherElements[tabsTray].cells.count)\n        }\n    }",
+    "baseFileSHA256": "a45012b00dae75e51c573237580e42f0381c5fe47a83e68a8fa77b8700051eec"
+  },
+  {
+    "repository": "MappaMundi",
+    "path": "Sources/MMNavigator.swift",
+    "start": 55,
+    "end": 57,
+    "code": "    public func synchronizeWithUserState() {\n        _ = userStateShouldChangeGraph(self.userState)\n    }",
+    "baseFileSHA256": "98216fafe994ac0d3de6d5f201acb3dbf0b9a0f19f0fb74a6e027e57a982ae0f"
+  },
+  {
+    "repository": "MappaMundi",
+    "path": "Sources/MMNavigator.swift",
+    "start": 241,
+    "end": 249,
+    "code": "    public func toggleOn(_ flag: Bool, withAction action: String, file: String = #file, line: UInt = #line) {\n        if !flag {\n            performAction(action, file: file, line: line)\n        }\n    }\n\n    public func toggleOff(_ flag: Bool, withAction action: String, file: String = #file, line: UInt = #line) {\n        toggleOn(!flag, withAction: action, file: file, line: line)\n    }",
+    "baseFileSHA256": "98216fafe994ac0d3de6d5f201acb3dbf0b9a0f19f0fb74a6e027e57a982ae0f"
+  },
+  {
+    "repository": "firefox-ios",
+    "path": "firefox-ios/Client/Frontend/Browser/Tabs/Views/CustomSelectorView/TabTraySelectorView.swift",
+    "start": 257,
+    "end": 275,
+    "code": "    @objc\n    private func sectionSelected(_ sender: UIButton) {\n        let oldValue = selectedIndex\n        selectedIndex = sender.tag\n        selectNewSection(from: oldValue, to: selectedIndex, sender: sender)\n    }\n\n    func selectNewSection(from fromIndex: Int, to toIndex: Int, sender: UIButton) {\n        guard buttons.indices.contains(fromIndex),\n              buttons.indices.contains(toIndex) else { return }\n\n        animateStackViewToCenterSelectedButton()\n        animateSelectionBackground(to: sender)\n        adjustSelectedButtonFont(toIndex: toIndex)\n\n        let panelType = TabTrayPanelType.getExperimentConvert(index: toIndex)\n        delegate?.didSelectSection(panelType: panelType)\n    }\n",
+    "baseFileSHA256": "135b1433b0af46206cbbd017fa577c43a66b2312b88d9afbdc5178231597d247"
+  },
+  {
+    "repository": "firefox-ios",
+    "path": "firefox-ios/Client/Frontend/Browser/Tabs/Views/CustomSelectorView/TabTraySelectorView.swift",
+    "start": 297,
+    "end": 308,
+    "code": "    func adjustSelectedButtonFont(toIndex: Int) {\n        for (index, button) in buttons.enumerated() {\n            button.transform = .identity\n            let isSelected = index == toIndex\n            button.isSelected = isSelected\n\n            let font = isSelected\n                ? FXFontStyles.Bold.body.systemFont()\n                : FXFontStyles.Regular.body.systemFont()\n            button.applySelectedFontChange(font: font)\n        }\n    }",
+    "baseFileSHA256": "135b1433b0af46206cbbd017fa577c43a66b2312b88d9afbdc5178231597d247"
+  }
+]

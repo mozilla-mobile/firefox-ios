@@ -1,0 +1,47 @@
+[
+  {
+    "id": "src-a78db2208239",
+    "path": "firefox/mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/ui/efficiency/helpers/StateProbe.kt",
+    "line": 412,
+    "start": 408,
+    "end": 431,
+    "code": "            .onFailure { Log.i(TAG, \"state probe failed at $phase: ${it.message}\") }\n        return snapshot\n    }\n\n    fun assertIsolated(phase: String, testId: String) {\n        val snapshot = record(phase, testId)\n        val state = snapshot.contributions.flatMap { it.values.entries }.associate { it.toPair() }\n        val violations =\n            contributors\n                .flatMap { contributor -> contributor.boundaryBaseline.entries }\n                .filter { (field, expected) -> state[field] != expected }\n                .map { (field, _) -> \"$field=${state[field]}\" }\n        runCatching {\n            TestLogging.installed()\n                .record(\n                    \"isolation\",\n                    mapOf(\n                        \"phase\" to phase,\n                        \"testId\" to testId,\n                        \"verified\" to violations.isEmpty(),\n                        \"violations\" to violations.joinToString(\",\"),\n                    ),\n                )\n        }",
+    "fileSHA256": "e2fa9d0de861aea3551cf852565735039b11b85052e0e3997a4b9fedf4a9a415"
+  },
+  {
+    "id": "src-189d9f3cb505",
+    "path": "firefox/mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/ui/efficiency/helpers/BaseTest.kt",
+    "line": 207,
+    "start": 203,
+    "end": 226,
+    "code": "                val lifecycleTrace = ActivityLifecycleTrace.start(description.displayName)\n                try {\n                    val cfg = currentExecutionContext.launchConfig\n                    _pageContext = null\n                    requireAppDataCleanup(\"before\", description.displayName)\n                    RuntimeStateCleaner.restore(\"before\", description.displayName)\n                    StateProbe.assertIsolated(\"afterSetup\", description.displayName)\n                    RuntimePermissionRequirements.assertSatisfied(description)\n                    _composeRule =\n                        AndroidComposeTestRuleV2(\n                            HomeActivityIntentTestRule(\n                                skipOnboarding = cfg.skipOnboarding,\n                                isPageLoadTranslationsPromptEnabled = cfg.isPageLoadTranslationsPromptEnabled,\n                                isPocketEnabled = cfg.isPocketEnabled,\n                                isBookmarksHomeFeatureEnabled = cfg.isBookmarksHomeFeatureEnabled,\n                                isRecentlyVisitedFeatureEnabled = cfg.isRecentlyVisitedFeatureEnabled,\n                                shouldUseExpandedToolbar = cfg.shouldUseExpandedToolbar,\n                                isTabStripEnabled = cfg.isTabStripEnabled,\n                                shakeToSummarizeFeatureFlagEnabled = cfg.shakeToSummarizeFeatureFlagEnabled,\n                                isPrivateModeAndStoriesEntryPointEnabled = cfg.isPrivateModeAndStoriesEntryPointEnabled,\n                            )\n                        ) {\n                            it.activity\n                        }",
+    "fileSHA256": "41e6ff9299c9a0bef527b2ca63fa043c9a1dcdefe4dafba804fbc98e21957af6"
+  },
+  {
+    "id": "src-1c4b5e45e5cc",
+    "path": "firefox/mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/ui/efficiency/helpers/BaseTest.kt",
+    "line": 319,
+    "start": 315,
+    "end": 338,
+    "code": "                            composeRule.apply(dumpOnFailure, description).evaluate()\n                        } catch (t: Throwable) {\n                            executionFailure = t\n                        }\n                        attemptFinalization.beginCleanup()\n                        val appCleanupFailures = mutableListOf<Throwable>()\n                        runCatching { requireAppDataCleanup(\"after\", description.displayName) }\n                            .exceptionOrNull()\n                            ?.let {\n                                attemptFinalization.recordCleanupFailure(\"appData\")\n                                appCleanupFailures += it\n                            }\n                        runCatching { StateProbe.assertIsolated(\"afterCleanup\", description.displayName) }\n                            .exceptionOrNull()\n                            ?.let {\n                                attemptFinalization.recordCleanupFailure(\"stateIsolation\")\n                                appCleanupFailures += it\n                            }\n                        appCleanupFailures.firstOrNull()?.let { primaryFailure ->\n                            appCleanupFailures.drop(1).forEach(primaryFailure::addSuppressed)\n                        }\n                        val appCleanupFailure = appCleanupFailures.firstOrNull()\n                        executionFailure?.let { failure ->\n                            appCleanupFailure?.let(failure::addSuppressed)",
+    "fileSHA256": "41e6ff9299c9a0bef527b2ca63fa043c9a1dcdefe4dafba804fbc98e21957af6"
+  },
+  {
+    "id": "src-18e96a12e02e",
+    "path": "firefox/mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/ui/efficiency/helpers/BaseTest.kt",
+    "line": 65,
+    "start": 61,
+    "end": 84,
+    "code": " * [InputStateCleaner], and [ActivityStateCleaner] own process-global UI flags, input, and activity/task teardown.\n *\n * ## What is NOT cleared by either\n *\n * The Gecko profile, which is not under /data/data at all --- it lives in app-scoped external storage and holds\n * cookies, HSTS state, certificates, Gecko-side site permissions, localStorage and IndexedDB. Also: the default search\n * engine metadata, preference keys outside the harness allowlist, Nimbus, Glean, and process memory not named by the\n * runtime cleaner. Under `am instrument` the process is shared across a class's methods, so every unnamed in-memory\n * resource can cross between them.\n *\n * The full account, with what reads each layer, is in mission-control/docs/STATE-BOUNDARIES.md.\n *\n * ## Logging\n *\n * A test describes WHAT is being tested; the harness owns HOW it runs --- navigation, selectors, waiting --- and\n * therefore owns the observability for those. Two streams come out of that: a human one on the `Eff` tag and structured\n * records on `EffJson`. Four tools outside this repository parse them, so the shape is a contract and lives in\n * logging/log-format.json.\n */\nabstract class BaseTest(\n    private val defaultLaunchConfig: LaunchConfig = LaunchConfig(),\n    private val defaultExecutionRequirements: EfficiencyExecutionRequirements = EfficiencyExecutionRequirements(),\n) {\n",
+    "fileSHA256": "41e6ff9299c9a0bef527b2ca63fa043c9a1dcdefe4dafba804fbc98e21957af6"
+  },
+  {
+    "id": "src-fab4d18315e2",
+    "path": "firefox/mobile/android/fenix/app/src/androidTest/java/org/mozilla/fenix/ui/efficiency/navigation/LaunchConfig.kt",
+    "line": 12,
+    "start": 8,
+    "end": 31,
+    "code": " * App launch/state a page is reached under. Mirrors the HomeActivityIntentTestRule flags on BaseTest, with the same\n * defaults \u2014 so LaunchConfig() equals the harness's normal launch. Declare a non-default value on a page's AppEntry\n * edge when the page only exists under a special launch (e.g. onboarding).\n */\ndata class LaunchConfig(\n    val skipOnboarding: Boolean = true,\n    val isPageLoadTranslationsPromptEnabled: Boolean = false,\n    val isPocketEnabled: Boolean = true,\n    val isBookmarksHomeFeatureEnabled: Boolean = true,\n    val isRecentlyVisitedFeatureEnabled: Boolean = true,\n    val shouldUseExpandedToolbar: Boolean = false,\n    val isTabStripEnabled: Boolean = false,\n    // Disabled by default because the \"Add to Home screen\" PWA prompt pops over the page on a\n    // repeat visit to an installable site and covers the engine view, breaking navigation.\n    // Enabled by default to mirror the app's Nimbus default (shake-to-summarize ships on), so\n    // LaunchConfig() still equals the harness's normal launch. Declared explicitly here so a page\n    // that depends on the \"Page summaries\" settings entry does not rely on that implicit default.\n    val shakeToSummarizeFeatureFlagEnabled: Boolean = true,\n    // Disabled by default (matches HomeActivityIntentTestRule): gates the experimental homepage\n    // header (private-mode button, wordmark, and stories entry point). Enable it for tests that\n    // verify that header; the stories button within it additionally requires isPocketEnabled.\n    val isPrivateModeAndStoriesEntryPointEnabled: Boolean = false,\n) {\n    /** Flat map for the structured log, so a trace records the app the test actually launched. */",
+    "fileSHA256": "1116b6fbb32b002ba2b5c171b776991935c0981b75b922012079c28d03f293d2"
+  }
+]

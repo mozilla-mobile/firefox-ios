@@ -1,0 +1,36 @@
+{
+  "scope": "Pinned HEAD only; simple line/function-boundary literal-call search, not a Swift parser. Excludes appended experiments. No exhaustive dynamic call-graph claim.",
+  "setupCalls": [
+    {
+      "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BaseTestCase.swift",
+      "line": 222,
+      "code": "setUpLaunchArguments()",
+      "function": "func setUpAppWithoutLaunching() {"
+    },
+    {
+      "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BaseTestCase.swift",
+      "line": 232,
+      "code": "func setUpLaunchArguments() {",
+      "function": "func setUpLaunchArguments() {"
+    },
+    {
+      "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/FeatureFlaggedTestBase.swift",
+      "line": 14,
+      "code": "setUpLaunchArguments()",
+      "function": "override func setUpApp() {"
+    },
+    {
+      "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/FeatureFlaggedTestBase.swift",
+      "line": 50,
+      "code": "setUpLaunchArguments()",
+      "function": "override func setUp() async throws {"
+    },
+    {
+      "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/MultiWindowTests.swift",
+      "line": 15,
+      "code": "super.setUpLaunchArguments()",
+      "function": "override func setUp() async throws {"
+    }
+  ],
+  "sameLiteralFeatureRepeatedWithinFunction": []
+}

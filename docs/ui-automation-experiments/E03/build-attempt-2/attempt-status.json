@@ -1,0 +1,4 @@
+{
+  "status": "build_failed_no_tests_run",
+  "reason": "SwiftLint force_try rejection in new diagnostic endpoint serialization. Replaced with guarded encoding and HTTP 500 on failure."
+}

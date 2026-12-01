@@ -1,0 +1,69 @@
+{
+  "experiment": "E05",
+  "recordedAt": "2026-12-01T00:53:24.370422+00:00",
+  "iosCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "patchSHA256": "489c364c3f0ac13a7e016bb48a5ee6de2b8d74161c62531fb32d57637adb43bc",
+  "files": {
+    "BrowserKit/Sources/Redux/E05Trace.swift": {
+      "baseSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executedFileSHA256": "6f783c69644482ddf3047ce715b4f03caf75f6f41abade5222d5ff5c6403ae27"
+    },
+    "BrowserKit/Sources/Redux/Store.swift": {
+      "baseSHA256": "aa069d26585bb219aa9721bdeb62ee1abfc5d1f286f1f1f69dd91d2fd5504b52",
+      "executedFileSHA256": "84c8deaa1fcd801bb51ba65e7aac00516f649b2c04a7c759efbd8af07b9407de"
+    },
+    "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift": {
+      "baseSHA256": "2a3f6f402c76ad58b097fc31e301f99b2550fd1f768aeca09e126132b9b495c2",
+      "executedFileSHA256": "054f6fd1ff59d4c087baef467bb67d058a3d5e61c4b8a5dcecd4d7264d7fdcc8"
+    },
+    "firefox-ios/Client/Frontend/Home/Homepage/HomepageDiffableDataSource.swift": {
+      "baseSHA256": "bfdf23a90bab87c3adf43b25195c54e094da98ab4fb1eb4ecbd6a737c1d12367",
+      "executedFileSHA256": "ea7257af574d06b4125b01601cb1e116de67f8eddbce1eaabc99fc2acf5b330e"
+    },
+    "firefox-ios/Client/Frontend/Home/Homepage/SearchBar/SearchBarCell.swift": {
+      "baseSHA256": "536fe5f64d1444b56c8e637e2aa9eb48d65e6c440e4fed7da3c7464ec0eb1c9c",
+      "executedFileSHA256": "190f080b6dbd859c214782d5a5d896f8e0d4b690ebe2b56796d0d587d287b8bf"
+    },
+    "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift": {
+      "baseSHA256": "59fa115249b15e4848dbe3815b1f93a4f3086e79d57329c2fe623e08ab15ea18",
+      "executedFileSHA256": "b3b512e141d25275a704a60e8eb9c63ecbbbde006578a296d87516ea29df4c6e"
+    },
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": {
+      "baseSHA256": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9",
+      "executedFileSHA256": "de645cce5ff161a39d802a0f8533bc98e482afe8121a070fc95d7ab01e0e0bae"
+    },
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": {
+      "baseSHA256": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523",
+      "executedFileSHA256": "3f2c3cea868b9157b1a630e10c3f71fc19347e9be4fc7f48a447e3b0be1690ed"
+    }
+  },
+  "combinedExecutedSwiftSHA256": {
+    "BrowserKit/Sources/MenuKit/MenuSquareCell.swift": "a6de31883193b136a0d18ed59f79df61ce7aa161da1dde0f09507cdcc41c4024",
+    "BrowserKit/Sources/MenuKit/MenuSquaresViewContentCell.swift": "f0cdeb760cf11643aca9e75d8fd3a6bc2083f2234db69ad8d85a85a26c32f848",
+    "BrowserKit/Sources/Redux/Store.swift": "84c8deaa1fcd801bb51ba65e7aac00516f649b2c04a7c759efbd8af07b9407de",
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": "de645cce5ff161a39d802a0f8533bc98e482afe8121a070fc95d7ab01e0e0bae",
+    "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift": "6d55d1bf598cf8feee5cde4697b1543511e6ded8e354971eb9f53ca1f219baa5",
+    "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift": "b3b512e141d25275a704a60e8eb9c63ecbbbde006578a296d87516ea29df4c6e",
+    "firefox-ios/Client/Frontend/Home/Homepage/HomepageDiffableDataSource.swift": "ea7257af574d06b4125b01601cb1e116de67f8eddbce1eaabc99fc2acf5b330e",
+    "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift": "054f6fd1ff59d4c087baef467bb67d058a3d5e61c4b8a5dcecd4d7264d7fdcc8",
+    "firefox-ios/Client/Frontend/Home/Homepage/SearchBar/SearchBarCell.swift": "190f080b6dbd859c214782d5a5d896f8e0d4b690ebe2b56796d0d587d287b8bf",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift": "6e01cfaa09ae0802552c06d9e90c33329d8eef532d4e1950b9f413c398c5fd75",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift": "e273bd385e8326c6fd4bc50ae1c372e196c4b8b4af9aa995805a3e71ce63ce1c",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": "3f2c3cea868b9157b1a630e10c3f71fc19347e9be4fc7f48a447e3b0be1690ed",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerToolbarNavigation.swift": "5043ceea73669bdd208c94c6d881fafa66502a1feb679161248e358e01de6bdc",
+    "BrowserKit/Sources/MenuKit/E03MenuProbe.swift": "0a869c7b5bec2047f9c0a782d41d08e94da655bfa22dbbde60758d8dbc07149e",
+    "BrowserKit/Sources/Redux/E05Trace.swift": "6f783c69644482ddf3047ce715b4f03caf75f6f41abade5222d5ff5c6403ae27"
+  },
+  "patchScope": "Standalone E05 against pinned base; actual executed checkout also contains earlier dormant experiments. Full diff and all changed/new Swift source preserved. User scheme change excluded from standalone patch.",
+  "scope": "Four independent launches; one probe-disabled control and three traced cases; three ordinary address-field edit/cancel cycles each. No injected reloads, forced layout, action retry or settling sleep.",
+  "trace": "Main-actor bounded in-memory events, Redux execution context, homepage changed fields, diffable apply start/completion with equality of section/item identifiers, weak-key per-UIView generations, targeted view inventories at callbacks and test markers, overlay entry/exit callback. No AX identifiers or values modified.",
+  "limits": [
+    "Instrumented callbacks and view-tree traversal perturb timing; disabled control is same binary.",
+    "Existing UITest animation disabling/speedup retained; not a human frame-rate experiment.",
+    "Outstanding apply calls need not mean simultaneous UIKit rendering.",
+    "Attached/unhidden views and intersecting rectangles are overlap candidates, not proof of visual occlusion.",
+    "Overlay-entry callback is semantic app handling, not low-level touch recipient capture.",
+    "Private XCTest resolution/snapshot times and displayed-frame counts remain unobserved."
+  ],
+  "mappaMundiCommit": "f56a6e483163a761adc8cd25c337db0ed1eac524"
+}

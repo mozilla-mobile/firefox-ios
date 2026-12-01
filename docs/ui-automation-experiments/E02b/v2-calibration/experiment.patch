@@ -1,0 +1,199 @@
+diff --git a/firefox-ios/Client/Application/UITestAppDelegate.swift b/firefox-ios/Client/Application/UITestAppDelegate.swift
+index b45f135848..00efda647d 100644
+--- a/firefox-ios/Client/Application/UITestAppDelegate.swift
++++ b/firefox-ios/Client/Application/UITestAppDelegate.swift
+@@ -7,12 +7,20 @@ import Foundation
+ import Shared
+ import Kingfisher
+ import WebKit
++import GCDWebServers
+ 
+ import class MozillaAppServices.HardcodedNimbusFeatures
+ 
+ class UITestAppDelegate: AppDelegate {
+     nonisolated static let dirForTestProfile = "\(UITestAppDelegate.appRootDir())/profile.testProfile"
+ 
++    // E02b diagnostics are opt-in and record the existing loader's behavior without enforcing it.
++    private var e02bLoaderReturned = false
++    private var e02bInjectedFeatureNames: [String] = []
++    private var e02bProbeEnabled: Bool {
++        AppConstants.isRunningUITests && ProcessInfo.processInfo.environment["E02B_FEATURE_PROBE"] == "1"
++    }
++
+     private var internalProfile: Profile?
+ 
+     override var profile: Profile {
+@@ -253,6 +261,8 @@ class UITestAppDelegate: AppDelegate {
+ 
+         Tab.ChangeUserAgent.clear()
+ 
++        // Register before super starts the existing loopback server; no server/auth policy changes.
++        if e02bProbeEnabled { registerE02bProbe() }
+         return super.application(application, willFinishLaunchingWithOptions: launchOptions)
+     }
+ 
+@@ -318,6 +328,7 @@ class UITestAppDelegate: AppDelegate {
+ 
+     // MARK: - Private
+     private func loadExperiment() {
++        defer { if e02bProbeEnabled { e02bLoaderReturned = true } }
+         let argumentExperimentFile = ProcessInfo.processInfo.arguments.filter { string in
+             string.starts(with: LaunchArguments.LoadExperiment)
+         }
+@@ -349,5 +360,31 @@ class UITestAppDelegate: AppDelegate {
+         }
+         let features = HardcodedNimbusFeatures(with: injectingFeature)
+         features.connect(with: FxNimbus.shared)
++        if e02bProbeEnabled { e02bInjectedFeatureNames = injectingFeature.keys.sorted() }
++    }
++
++    private func registerE02bProbe() {
++        WebServer.sharedInstance.registerHandlerForMethod("GET", module: "e02b", resource: "feature-state") {
++            [weak self] _, completion in
++            guard let self else { completion(GCDWebServerResponse(statusCode: 500)); return }
++            let resources = ProcessInfo.processInfo.arguments.filter {
++                $0.starts(with: LaunchArguments.LoadExperiment)
++            }.map { $0.replacingOccurrences(of: LaunchArguments.LoadExperiment, with: "") }
++            let utility = DefaultTabTrayUtils()
++            let evidence: [String: Any] = [
++                "loaderReturned": self.e02bLoaderReturned,
++                "injectedFeatureNames": self.e02bInjectedFeatureNames,
++                "requestedResources": resources.map { name in
++                    ["name": name, "existsInBundle": Bundle.main.url(forResource: name, withExtension: "json") != nil]
++                },
++                "nimbusEnabled": FxNimbus.shared.features.tabTrayUiExperiments.value().enabled,
++                "providerEnabled": utility.isTabTrayUIExperimentsEnabled,
++                "displayExperimentUI": utility.shouldDisplayExperimentUI()
++            ]
++            guard let data = try? JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys]) else {
++                completion(GCDWebServerResponse(statusCode: 500)); return
++            }
++            completion(GCDWebServerDataResponse(data: data, contentType: "application/json"))
++        }
+     }
+ }
+diff --git a/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift b/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift
+index 749cbaab38..2f0308df10 100644
+--- a/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift
++++ b/firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift
+@@ -1162,3 +1162,120 @@ class SearchTests: FeatureFlaggedTestBase {
+         waitUntilPageLoad()
+     }
+ }
++
++// E02b uses the real launch-argument helper and loader, with an opt-in read-only
++// app probe. A missing filename is the only injected fault; no flag is forced by the probe.
++@MainActor
++final class FeatureConfigurationExperimentTests: FeatureFlaggedTestBase {
++    private let feature = "tab-tray-ui-experiments"
++    private let missingFile = "E02b_missing_defaultEnabledOff"
++    private var baselineArguments: [String] = []
++
++    override func setUp() async throws {
++        try await super.setUp()
++        // A fail-fast assertion in this async experiment stalled the initial runner at teardown.
++        // Record failures normally; explicit guards stop invalid preconditions from continuing.
++        continueAfterFailure = true
++        XCTAssertFalse(iPad(), "E02b controls target the iPhone tab-tray layouts")
++        baselineArguments = app.launchArguments
++        app.launchEnvironment["E02B_FEATURE_PROBE"] = "1"
++    }
++
++    func testValidEnabledResource() async throws {
++        _ = try await runPhase("valid-enabled", resource: "defaultEnabledOn", expectedEnabled: true)
++    }
++
++    func testValidDisabledResource() async throws {
++        _ = try await runPhase("valid-disabled", resource: "defaultEnabledOff", expectedEnabled: false)
++    }
++
++    func testMissingDisabledResourceAfterEnabledBaseline() async throws {
++        // Check the opposite baseline in this same case; never infer it from another test's order.
++        guard try await runPhase("baseline-no-override", resource: nil, expectedEnabled: true) else { return }
++        app.terminate()
++        _ = try await runPhase("missing-disabled", resource: missingFile, expectedEnabled: false)
++    }
++
++    private func uiSample() -> [String: Bool] {
++        [
++            "trayExists": app.otherElements[AccessibilityIdentifiers.TabTray.tabsTray].exists,
++            "customRegularExists": app.buttons["\(AccessibilityIdentifiers.TabTray.selectorCell)1"].exists,
++            "customPrivateExists": app.buttons["\(AccessibilityIdentifiers.TabTray.selectorCell)0"].exists,
++            "legacySelectorExists": app.segmentedControls[AccessibilityIdentifiers.TabTray.navBarSegmentedControl].exists
++        ]
++    }
++
++    private func matches(_ sample: [String: Bool], enabled: Bool) -> Bool {
++        sample["trayExists"] == true && sample["customRegularExists"] == enabled &&
++        sample["customPrivateExists"] == enabled && sample["legacySelectorExists"] == !enabled
++    }
++
++    private func waitForRequestedUI(enabled: Bool) -> Bool {
++        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in
++            matches(uiSample(), enabled: enabled)
++        }, object: nil)
++        return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
++    }
++
++    private func runPhase(_ phase: String, resource: String?, expectedEnabled: Bool) async throws -> Bool {
++        // Give every launch one request. This avoids confounding the missing-file experiment
++        // with the helper's separate repeated-argument accumulation behavior.
++        app.launchArguments = baselineArguments
++        launchArguments = baselineArguments
++        if let resource { addLaunchArgument(jsonFileName: resource, featureName: feature) }
++        let requestedArguments = app.launchArguments
++        app.launch()
++        guard app.collectionViews[AccessibilityIdentifiers.FirefoxHomepage.collectionView]
++            .waitForExistence(timeout: 15) else {
++            XCTFail("Precondition: require an independently identified home screen")
++            return false
++        }
++        app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].tap()
++        let beforeWait = uiSample()
++        let waited = waitForRequestedUI(enabled: expectedEnabled)
++        let beforeProbe = uiSample()
++
++        // Read the getters only after the app has built its tray. This probe does not repair
++        // configuration, change flags, alter the UI, or reject missing input for the loader.
++        let url = try XCTUnwrap(URL(string: "http://localhost:\(serverPort)/e02b/feature-state"))
++        var request = URLRequest(url: url)
++        request.timeoutInterval = 10
++        request.cachePolicy = .reloadIgnoringLocalCacheData
++        let (data, response) = try await URLSession.shared.data(for: request)
++        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200, "Probe must be reachable")
++        let receipt = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
++        let afterProbe = uiSample()
++        let injected = receipt["injectedFeatureNames"] as? [String] ?? []
++        let effectiveMatches = receipt["nimbusEnabled"] as? Bool == expectedEnabled &&
++            receipt["providerEnabled"] as? Bool == expectedEnabled &&
++            receipt["displayExperimentUI"] as? Bool == expectedEnabled
++        let uiMatches = waited && matches(beforeProbe, enabled: expectedEnabled) &&
++            matches(afterProbe, enabled: expectedEnabled)
++        let resourceAccepted = resource == nil || injected.contains(feature)
++        let evidence: [String: Any] = [
++            "experiment": "E02b-feature-configuration-v2", "test": name, "phase": phase,
++            "requestedResource": resource ?? "none", "requestedFeature": feature,
++            "expectedEnabled": expectedEnabled, "requestedLaunchArguments": requestedArguments,
++            "uiBeforeWait": beforeWait, "uiBeforeProbe": beforeProbe, "uiAfterProbe": afterProbe,
++            "waitCompleted": waited, "receipt": receipt,
++            "effectiveMatchesRequest": effectiveMatches, "uiMatchesRequest": uiMatches,
++            "resourceAccepted": resourceAccepted,
++            "contractHolds": effectiveMatches && uiMatches && resourceAccepted
++        ]
++        let evidenceData = try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys])
++        let attachment = XCTAttachment(data: evidenceData, uniformTypeIdentifier: "public.json")
++        attachment.name = "E02b-\(phase)-evidence.json"
++        attachment.lifetime = .keepAlways
++        add(attachment)
++        print("E02B_EVIDENCE " + String(decoding: evidenceData, as: UTF8.self))
++        let screenshot = XCTAttachment(screenshot: app.screenshot())
++        screenshot.name = "E02b-\(phase)"
++        screenshot.lifetime = .keepAlways
++        add(screenshot)
++
++        XCTAssertEqual(receipt["loaderReturned"] as? Bool, true, "Loader must have returned")
++        XCTAssertTrue(effectiveMatches && uiMatches && resourceAccepted,
++                      "FEATURE_CONFIGURATION_CONTRACT_VIOLATION: \(phase); requested setting must be loaded and effective")
++        return effectiveMatches && uiMatches && resourceAccepted
++    }
++}

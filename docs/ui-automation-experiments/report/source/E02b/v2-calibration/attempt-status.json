@@ -1,0 +1,7 @@
+{
+  "status": "completed_calibration",
+  "tests": 3,
+  "passed": 1,
+  "failed": 2,
+  "reason": "Valid-disabled effective values and screenshot correct; original experimental segmented-control locator returned false. V3 corrects UI oracle, retains diagnostic query and adds hierarchy. Not an independent statistical repeat."
+}
