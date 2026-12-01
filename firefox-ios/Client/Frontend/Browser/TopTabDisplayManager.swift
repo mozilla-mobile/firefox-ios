@@ -340,7 +340,7 @@ class TopTabDisplayManager: NSObject {
         // TODO: FXIOS-TODO - Why do we call get tabs here, can we remove it
         _ = getTabs()
         tabsPanelTelemetry.tabClosed(mode: tab.isPrivate ? .private : .normal)
-        tabManager.removeTab(tab.tabUUID)
+        TabGroupsSessionStore.closeTab(tab, in: tabManager)
     }
 
     // When using 'Close All', hide all the tabs so they don't animate their deletion individually

@@ -133,8 +133,8 @@ final class VPNMiddleware {
         case .closeThisTab(let alertType):
             telemetry.recordAlertOptionSelected(.closeThisTab, alertType: alertType)
             let tabManager = windowManager.tabManager(for: windowUUID)
-            if let selectedTab = tabManager?.selectedTab {
-                tabManager?.removeTab(selectedTab.tabUUID)
+            if let tabManager, let selectedTab = tabManager.selectedTab {
+                TabGroupsSessionStore.closeTab(selectedTab, in: tabManager)
             }
             await stopVPN(source: .closeThisTab)
         case .closeAllTabs(let alertType):
