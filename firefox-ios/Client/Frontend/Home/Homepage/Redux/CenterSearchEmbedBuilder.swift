@@ -21,10 +21,12 @@ enum CenterSearchEmbedBuilder {
         toolbarPosition: AddressToolbarPosition,
     ) -> Bool {
         let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+        let isPortraitOrientation = UIDevice.current.orientation == .portrait
 
         return isCenterSearchEnabled
                && toolbarPosition == .top
                && isPhone
+               && isPortraitOrientation
                && !addressBarIsEditing
     }
 }
