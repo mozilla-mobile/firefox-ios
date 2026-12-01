@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import TabDataStore
 import UIKit
 
 /// Stores sRGB RGBA values for light and dark appearances.
@@ -51,5 +52,26 @@ struct CodableColor: Codable, Equatable, Sendable {
                           green: Double(components[1]),
                           blue: Double(components[2]),
                           alpha: Double(components[3]))
+    }
+}
+
+extension CodableColor {
+    init(light: TabGroupData.Color, dark: TabGroupData.Color?) {
+        self.light = Self.components(from: light)
+        self.dark = dark.map(Self.components(from:))
+    }
+
+    var lightData: TabGroupData.Color { Self.colorData(from: light) }
+    var darkData: TabGroupData.Color? { dark.map(Self.colorData(from:)) }
+
+    private static func components(from data: TabGroupData.Color) -> Components {
+        Components(red: data.red, green: data.green, blue: data.blue, alpha: data.alpha)
+    }
+
+    private static func colorData(from components: Components) -> TabGroupData.Color {
+        TabGroupData.Color(red: components.red,
+                           green: components.green,
+                           blue: components.blue,
+                           alpha: components.alpha)
     }
 }
