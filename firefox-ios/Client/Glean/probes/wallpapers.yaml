@@ -28,7 +28,7 @@ custom_wallpaper:
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
@@ -40,7 +40,7 @@ custom_wallpaper:
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
@@ -52,7 +52,7 @@ custom_wallpaper:
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
@@ -64,7 +64,7 @@ custom_wallpaper:
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/XXXXX
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
