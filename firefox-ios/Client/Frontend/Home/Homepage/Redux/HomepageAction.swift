@@ -65,8 +65,15 @@ enum HomepageActionType: ActionType {
 }
 
 enum HomepageModernAction: ModernAction {
+    /// Fired when the user taps the proxy center search bar embedded within the normal homepage.
     case didTapEmbeddedCenterSearchBar
+
+    // TODO: FXIOS-16914 Add a parameter to this action to know if firing in forward or reverse (starting vs. ending editing)
+    /// Fired when part one of the animation to swap the proxy and real address bars is complete (translation).
     case didFinishTranslatingEmbeddedCenterSearchBarToTop
+
+    // TODO: FXIOS-16914 Add a parameter to this action to know if firing in forward or reverse (starting vs. ending editing)
+    /// Fired when part two of the animation to swap the proxy and real address bars is complete (cross fade).
     case didFinishAnimatingEmbeddedToRealAddressBarSwap
 }
 
@@ -83,5 +90,6 @@ enum HomepageMiddlewareActionType: ActionType {
 }
 
 enum HomepageMiddlewareModernActionType: ModernAction {
+    /// Fired when the enable state for the Center Search feature is first set (or changed).
     case didInitializeCenterSearch(isEnabled: Bool)
 }

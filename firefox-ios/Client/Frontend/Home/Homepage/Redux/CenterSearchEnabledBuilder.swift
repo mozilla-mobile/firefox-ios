@@ -6,9 +6,13 @@ import Foundation
 import ToolbarKit
 
 enum CenterSearchEnabledBuilder {
-    /// Returns true if the center search should be embedded within the normal homepage. Embed only happens for iPhones.
+    /// Returns `true` if the Center Search should be embedded within the normal homepage.
+    /// The embed only happens for iPhones who have the address bar position set to `top` in Settings. The proxy bar is
+    /// hidden while the user is typing in the real address bar.
+    ///
     /// - Parameters:
     ///   - isCenterSearchEnabled: Whether the feature flag is enabled.
+    ///   - shouldHideEmbeddedSearchBarWhileEditing: Whether the user is currently typing in the real address bar.
     ///   - toolbarPosition: The position of the toolbar. The embed only happens for .top toolbar position.
     @MainActor
     static func getShouldEmbedCenterSearch(
@@ -18,8 +22,6 @@ enum CenterSearchEnabledBuilder {
     ) -> Bool {
         let isPhone = UIDevice.current.userInterfaceIdiom == .phone
 
-        // FIXME: We should actually have a property in BVC State which knows this so it doesn't have to be inferred
-        // FIXME: We need to know if private or not, does that live in Redux state anywhere?
         return isCenterSearchEnabled
                && toolbarPosition == .top
                && isPhone

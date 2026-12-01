@@ -8,20 +8,23 @@ import Foundation
 import Redux
 import Shared
 
-/// State for the search bar section that is used in the homepage
+/// State for the Center Search bar that is embedded in the homepage when the Center Search feature is enabled.
 @Copyable
 struct SearchBarState: StateType, Equatable {
     var windowUUID: WindowUUID
 
-    /// Whether the embedded center search bar is enabled on the homepage
+    /// Whether the embedded center search bar feature is enabled on the homepage
     let isCenterSearchEnabled: Bool
 
-    /// Whether the embedded search bar should be hidden. This happens after it has completed its animation to the top
+    /// Whether the embedded center search bar should be hidden. This happens after it has completed its animation to the top
     /// position, where it will then swap with the real address bar implementation so the user can type a search query or
     /// a URL.
     let shouldHideEmbeddedSearchBarWhileEditing: Bool
 
+    /// One-shot trigger for part one of the animation to swap the proxy and real address bars (translation).
     let startAnimatingEmbeddedSearchBarToTop: Bool
+
+    /// One-shot trigger for part two of the animation to swap the proxy and real address bars (cross fade).
     let startAnimatingEmbeddedToRealAddressBarSwap: Bool
 
     init(windowUUID: WindowUUID) {
@@ -66,32 +69,8 @@ struct SearchBarState: StateType, Equatable {
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
-        guard action.windowUUID == .unavailable || action.windowUUID == state.windowUUID
-        else {
-            return defaultState(from: state)
-        }
-
-        switch action.actionType {
-        case HomepageMiddlewareActionType.configuredSearchBar:
-            return handleSearchBarInitialization(action: action, state: state)
-
-        // Hide homepage search bar when entering zero search state or editing
-        case GeneralBrowserActionType.enteredZeroSearchScreen,
-            ToolbarActionType.didStartEditingUrl:
-            // FIXME do we actually want to do this or is this a simple lens calculation? if editing, hide bar.
-            fallthrough
-//            return handleHidingSearchBar(action: action, state: state)
-        default:
-            return defaultState(from: state)
-        }
-    }
-
-    private static func handleSearchBarInitialization(action: Action, state: Self) -> SearchBarState {
-        guard let isCenterSearchEnabled = (action as? HomepageAction)?.isCenterSearchEnabled else {
-            return defaultState(from: state)
-        }
-
-        return state.copy(isCenterSearchEnabled: isCenterSearchEnabled)
+        // This state does not handle any legacy actions.
+        return defaultState(from: state)
     }
 
     // MARK: Specific ModernAction type handlers
@@ -121,8 +100,6 @@ struct SearchBarState: StateType, Equatable {
                 .copy(startAnimatingEmbeddedSearchBarToTop: true)
 
         case .didFinishTranslatingEmbeddedCenterSearchBarToTop:
-            // Should BVCState coordinates the next animation? Can that happen via Lens? Is that insane??
-            //                return defaultState(from: state)
             return state
                 .resetTransientState()
                 .copy(startAnimatingEmbeddedToRealAddressBarSwap: true)
@@ -141,11 +118,12 @@ struct SearchBarState: StateType, Equatable {
     ) -> Self {
         switch action {
         case .cancelEdit:
-            // After the user cancels editing in the real address bar, we need to animate the embedded proxy address
-            // bar back into the center of the homepage, reversing our earlier animations.
+            // TODO: FXIOS-16914 After the user cancels editing in the real address bar, we need to animate the embedded
+            // proxy address bar back into the center of the homepage, reversing our earlier animations.
             return state
                 .resetTransientState()
                 .copy(shouldHideEmbeddedSearchBarWhileEditing: false)
+            
         default:
             return defaultState(from: state)
         }

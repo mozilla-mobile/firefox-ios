@@ -12,7 +12,7 @@ struct BrowserViewControllerLens: StateLens {
     let homepageSearchBarState: SearchBarState
     /// Whether the address bar is minimized
     let isAddressBarMinimized: Bool
-    /// Whether or not the proxy search bar is embedded in the homepage. If true when the normal homepage is showing, then
+    /// Whether or not the proxy search bar is embedded in the homepage. If `true` and the normal homepage is showing, then
     /// the "real" address bar must be hidden.
     let isCenterSearchEmbeddedInHomepage: Bool
 

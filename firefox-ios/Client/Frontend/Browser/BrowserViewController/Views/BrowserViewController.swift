@@ -1132,26 +1132,15 @@ class BrowserViewController: UIViewController,
         }
 
         dismissModalsIfStartAtHome()
-        // FIXME: browserViewType == .normalHomepage || contentContainer.hasHomepage
-        // These checks should actually be from Redux state not imperative navigation that is untracked in Redux
-        // FIXME: Then the check below should be a pure redux check not checking imperative state changes which do NOT
-        // call this newState method (currently this is insufficient / a bug).
-        let isDisplayingHomepage = state.browserViewControllerState.browserViewType == .normalHomepage
-                                   || contentContainer.hasHomepage
-        addressToolbarContainer.isHidden = state.isCenterSearchEmbeddedInHomepage
-                                           && isDisplayingHomepage
 
         updateAddressBarVisibility()
 
+        // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
         if state.homepageSearchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
-            // One-shot. Trigger the Animation 2: `addressBarSwap animation`. Show the real address bar (with cross fade?)
-            print("🐉 IHC - BVC trigger animation to swap bars from BVC side")
-
-            // Demo: Pretend that animation has ended. We need to enable editing after animation has completed.
+            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                // TODO trigger animation to open keyboard. Possibly this happens in parallel to the swap above, but that
-                // might complicate the swap states.
-                print("🐉 IHC - BVC starts editing on real toolbar")
+                // TODO: FXIOS-16914 After animation completes, fire this action.
                 store.dispatch(
                     HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap,
                     forWindowUUID: self.windowUUID
@@ -1160,17 +1149,27 @@ class BrowserViewController: UIViewController,
         }
     }
 
-    /// Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux exlusively
+    /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within
+    /// the homepage.
+    ///
+    /// Note: Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux, it is
+    /// necessary to call this method on all imperative paths that update the content container's embedded content inside the
+    /// BVC.
     private func updateAddressBarVisibility() {
-        let searchBarState = browserViewControllerLens?.homepageSearchBarState
-        let shouldHide = (searchBarState?.isCenterSearchEnabled ?? false)
-                      && (browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false)
-                      && contentContainer.hasHomepage
+        let isCenterSearchEnabled = browserViewControllerLens?.homepageSearchBarState.isCenterSearchEnabled ?? false
+        let isCenterSearchEmbeddedInHomepage = browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false
+        // Imperative path check; the logic of what is currently embedded in the BVC's content container is not logic that
+        // has been fully migrated to Redux yet
+        let isDisplayingHomepage = contentContainer.hasHomepage
 
-        guard addressToolbarContainer.isHidden != shouldHide else { return }
+        let shouldHideAddressBar = isCenterSearchEnabled
+                                   && isCenterSearchEmbeddedInHomepage
+                                   && isDisplayingHomepage
 
-        print("🐉 IHC - BVC addressToolbarContainer.isHidden \(shouldHide)")
-        addressToolbarContainer.isHidden = shouldHide
+        guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
+
+        addressToolbarContainer.isHidden = shouldHideAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = !shouldHideAddressBar
     }
 
     private func showToastType(toast: ToastType) {
