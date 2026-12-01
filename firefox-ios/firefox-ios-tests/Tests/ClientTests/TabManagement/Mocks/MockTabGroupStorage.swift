@@ -12,6 +12,9 @@ actor MockTabGroupStorage: TabGroupStorage {
     var loadCount = 0
     var failLoad = false
     var failSave = false
+    private var pauseLoad = false
+    private var loadContinuation: CheckedContinuation<Void, Never>?
+    private var loadStarted: CheckedContinuation<Void, Never>?
     private var pauseSave = false
     private var saveContinuation: CheckedContinuation<Void, Never>?
     private var saveStarted: CheckedContinuation<Void, Never>?
@@ -21,7 +24,18 @@ actor MockTabGroupStorage: TabGroupStorage {
         failLoad = load
         failSave = save
     }
+    func suspendNextLoad() { pauseLoad = true }
     func suspendNextSave() { pauseSave = true }
+
+    func waitUntilLoading() async {
+        if loadContinuation != nil { return }
+        await withCheckedContinuation { loadStarted = $0 }
+    }
+
+    func resumeLoad() {
+        loadContinuation?.resume()
+        loadContinuation = nil
+    }
 
     func waitUntilSaving() async {
         if saveContinuation != nil { return }
@@ -33,8 +47,16 @@ actor MockTabGroupStorage: TabGroupStorage {
         saveContinuation = nil
     }
 
-    func load() throws -> TabGroupSnapshot {
+    func load() async throws -> TabGroupSnapshot {
         loadCount += 1
+        if pauseLoad {
+            pauseLoad = false
+            await withCheckedContinuation {
+                loadContinuation = $0
+                loadStarted?.resume()
+                loadStarted = nil
+            }
+        }
         if failLoad { throw Failure.load }
         return snapshot
     }
