@@ -1,6 +1,7 @@
 # The configuration for the wallpapersImprovementsFeature feature
 features:
   wallpapers-improvements-feature:
+    no-lint: [MISSING_CONTACTS]
     description: >
       Controls wallpaper improvements, such as setting a custom wallpaper from the photo library.
     variables:
