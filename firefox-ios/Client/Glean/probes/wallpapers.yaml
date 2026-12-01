@@ -16,10 +16,8 @@ $tags:
   - Wallpapers
 
 ###############################################################################
-# Documentation
+# Custom wallpapers and wallpapers improvements metrics
 ###############################################################################
-
-# Add your new metrics and/or events here.
 
 custom_wallpaper:
   add_photo_button_tapped:
