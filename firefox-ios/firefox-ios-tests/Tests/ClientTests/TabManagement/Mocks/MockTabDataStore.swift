@@ -9,10 +9,17 @@ import XCTest
 
 final class MockTabDataStore: TabDataStore, @unchecked Sendable {
     var fetchWindowDataCalledCount = 0
+    var suspendFetch = false
+    var onFetch: (@Sendable () -> Void)?
+    private var fetchContinuation: CheckedContinuation<WindowData?, Never>?
+    private var pendingFetchWindowUUID: UUID?
     var saveWindowDataCalledCount = 0
     var saveWindowDataForcedValue = false
     var fetchTabWindowData: WindowData?
+    var windowDataByUUID: [UUID: WindowData] = [:]
+    var unreadableWindowUUIDs = Set<UUID>()
     var saveWindowData: WindowData?
+    var onSave: (@Sendable (WindowData) -> Void)?
     var clearAllWindowsDataCalled = 0
     var removeWindowDataCalled = 0
     var removedWindowDataUUIDs: [WindowUUID] = []
@@ -24,17 +31,39 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
 
     func fetchWindowData(uuid: UUID) async -> WindowData? {
         fetchWindowDataCalledCount += 1
-        return fetchTabWindowData
+        if suspendFetch {
+            pendingFetchWindowUUID = uuid
+            return await withCheckedContinuation {
+                fetchContinuation = $0
+                onFetch?()
+            }
+        }
+        return windowData(for: uuid)
+    }
+
+    func resumeFetch() {
+        let result = pendingFetchWindowUUID.flatMap { windowData(for: $0) }
+        fetchContinuation?.resume(returning: result)
+        fetchContinuation = nil
+        pendingFetchWindowUUID = nil
+        suspendFetch = false
     }
 
     func saveWindowData(window: WindowData, forced: Bool) async {
         saveWindowDataCalledCount += 1
         saveWindowDataForcedValue = forced
         saveWindowData = window
+        if windowDataByUUID[window.id] != nil { windowDataByUUID[window.id] = window }
+        onSave?(window)
     }
 
     func clearAllWindowsData() async {
         clearAllWindowsDataCalled += 1
+    }
+
+    private func windowData(for uuid: UUID) -> WindowData? {
+        guard !unreadableWindowUUIDs.contains(uuid) else { return nil }
+        return windowDataByUUID[uuid] ?? fetchTabWindowData
     }
 
     var removeWindowDataExpectation: XCTestExpectation?

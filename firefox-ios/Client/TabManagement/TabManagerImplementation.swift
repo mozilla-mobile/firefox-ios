@@ -14,6 +14,8 @@ final class TabManagerImplementation: NSObject,
                                       TabManager,
                                       FeatureFlaggable,
                                       TabRestorerDelegate {
+    let tabGroupManager: (any TabGroupManaging)?
+    private var excludedTabIDsDuringRestore = Set<TabUUID>()
     let windowUUID: WindowUUID
 
     var tabEventWindowResponseType: TabEventHandlerWindowResponseType { return .singleWindow(windowUUID) }
@@ -110,6 +112,8 @@ final class TabManagerImplementation: NSObject,
          logger: Logger = DefaultLogger.shared,
          uuid: ReservedWindowUUID,
          tabDataStore: TabDataStore? = nil,
+         tabGroupManager: (any TabGroupManaging)? = nil,
+         isTabGroupsEnabled: Bool = TabGroupsFeatureFlag.isEnabled,
          tabSessionStore: TabSessionStore = DefaultTabSessionStore(),
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          windowManager: WindowManager = AppContainer.shared.resolve(),
@@ -118,6 +122,9 @@ final class TabManagerImplementation: NSObject,
     ) {
         let dataStore =  tabDataStore ?? DefaultTabDataStore(logger: logger, fileManager: DefaultTabFileManager())
         self.tabDataStore = dataStore
+        self.tabGroupManager = isTabGroupsEnabled
+            ? tabGroupManager ?? AppContainer.shared.resolve((any TabGroupManaging)?.self)
+            : nil
         self.tabSessionStore = tabSessionStore
         self.imageStore = imageStore
         self.notificationCenter = notificationCenter
@@ -130,6 +137,7 @@ final class TabManagerImplementation: NSObject,
         self.tabs = tabs
 
         super.init()
+        tabs.forEach { self.tabGroupManager?.registerTab($0) }
 
         GlobalTabEventHandlers.configure(with: profile)
 
@@ -202,9 +210,53 @@ final class TabManagerImplementation: NSObject,
         navigationDelegate = delegate
     }
 
+    // MARK: - Tab Groups
+    func restoreTabGroupMembership() async throws {
+        guard let tabGroupManager else { return }
+        try await tabGroupManager.restore()
+        var managers = windowManager.allWindowTabManagers()
+        if !managers.contains(where: { $0 === self }) { managers.append(self) }
+        for manager in managers where manager.tabGroupManager === tabGroupManager {
+            manager.tabs.forEach { tabGroupManager.registerTab($0) }
+        }
+    }
+
+    private func restoreTabGroups() async {
+        do {
+            try await restoreTabGroupMembership()
+            await reconcileGroupMembership()
+        } catch {
+            logger.log("Could not restore tab groups: \(error)", level: .warning, category: .tabs)
+        }
+    }
+
+    private func reconcileGroupMembership() async {
+        guard let tabGroupManager, tabGroupManager.isLoaded else { return }
+        let snapshot = tabGroupManager.groups
+        let windowIDs = Set(tabDataStore.fetchWindowDataUUIDs())
+        var tabIDs = Set<TabUUID>()
+        for windowID in windowIDs {
+            guard let window = await tabDataStore.fetchWindowData(uuid: windowID) else { return }
+            tabIDs.formUnion(window.tabData.map { $0.id.uuidString })
+        }
+        guard windowIDs == Set(tabDataStore.fetchWindowDataUUIDs()),
+              snapshot == tabGroupManager.groups else { return }
+        tabIDs.formUnion(tabs.map(\.tabUUID))
+        for manager in windowManager.allWindowTabManagers() {
+            tabIDs.formUnion(manager.tabs.map(\.tabUUID))
+        }
+        tabGroupManager.reconcileMembership(with: tabIDs)
+    }
+
     // MARK: - Remove Tab
     func removeTab(_ tabUUID: TabUUID) {
-        guard let index = tabs.firstIndex(where: { $0.tabUUID == tabUUID }) else { return }
+        guard let index = tabs.firstIndex(where: { $0.tabUUID == tabUUID }) else {
+            if let tabGroupManager, isRestoringTabs {
+                excludedTabIDsDuringRestore.insert(tabUUID)
+                tabGroupManager.removeTab(tabUUID)
+            }
+            return
+        }
 
         let tab = tabs[index]
         removeTab(tab, flushToDisk: true)
@@ -273,6 +325,8 @@ final class TabManagerImplementation: NSObject,
 
         tab.cancelDocumentDownload()
         let prevCount = count
+        if tabGroupManager != nil, isRestoringTabs { excludedTabIDsDuringRestore.insert(tab.tabUUID) }
+        tabGroupManager?.removeTab(tab.tabUUID)
         tabs.remove(at: removalIndex)
         assert(count == prevCount - 1, "Make sure the tab count was actually removed")
         if count != prevCount - 1 {
@@ -409,13 +463,19 @@ final class TabManagerImplementation: NSObject,
                         flushToDisk: Bool,
                         zombie: Bool,
                         isPrivate: Bool = false,
-                        groupID: TabGroupID? = nil
+                        groupID: TabGroupID? = nil,
+                        deferAdmission: Bool = false
     ) -> Tab {
         let tab = Tab(profile: profile,
                       isPrivate: isPrivate,
                       groupID: groupID,
                       windowUUID: windowUUID)
-        configureTab(tab, request: request, afterTab: afterTab, flushToDisk: flushToDisk, zombie: zombie)
+        configureTab(tab,
+                     request: request,
+                     afterTab: afterTab,
+                     flushToDisk: flushToDisk,
+                     zombie: zombie,
+                     deferAdmission: deferAdmission)
         return tab
     }
 
@@ -520,8 +580,11 @@ final class TabManagerImplementation: NSObject,
         )
 
         Task { @MainActor in
+            if tabGroupManager != nil {
+                await restoreTabGroups()
+            }
             let result = await restorer.restoreTabs(for: windowUUID)
-            applyRestorationResult(result, preRestoreTabs: preRestoreTabs)
+            applyRestorationResult(result, preRestoreTabs: tabGroupManager == nil ? preRestoreTabs : tabs)
             TabErrorTelemetryHelper.shared.validateTabCountAfterRestoringTabs(windowUUID)
             logger.log("Tabs restore ended using TabRestorer", level: .debug, category: .tabs)
             logger.log("Normal tabs count; \(normalTabs.count), Private tabs count; \(privateTabs.count)",
@@ -597,6 +660,9 @@ final class TabManagerImplementation: NSObject,
 
     private func startLegacyRestoreTabsTask() {
         Task { @MainActor in
+            if tabGroupManager != nil {
+                await restoreTabGroups()
+            }
             // Only attempt a tab data store fetch if we know we should have tabs on disk (ignore new windows)
             let windowData: WindowData? = windowIsNew ? nil : await tabDataStore.fetchWindowData(uuid: windowUUID)
             legacyBuildTabRestore(window: windowData)
@@ -607,11 +673,7 @@ final class TabManagerImplementation: NSObject,
     }
 
     private func legacyBuildTabRestore(window: WindowData?) {
-        defer {
-            isRestoringTabs = false
-            tabRestoreHasFinished = true
-            AppEventQueue.completed(.tabRestoration(windowUUID))
-        }
+        defer { finishTabRestoration() }
 
         let nonPrivateTabs = window?.tabData.filter { !$0.isPrivate }
 
@@ -648,10 +710,13 @@ final class TabManagerImplementation: NSObject,
     /// Creates the webview so needs to live on the main thread
     private func legacyGenerateTabs(from windowData: WindowData) {
         // Clear in memory tabs for tab restore
+        let liveTabs = tabGroupManager == nil ? [] : tabs
+        let liveIDs = Set(liveTabs.map(\.tabUUID))
         tabs = [Tab]()
-        let filteredTabs = legacyFilterPrivateTabs(from: windowData,
-                                                   clearPrivateTabs: shouldClearPrivateTabs)
-        var tabToSelect: Tab?
+        let filteredTabs = legacyFilterTabs(from: windowData,
+                                            clearPrivateTabs: shouldClearPrivateTabs)
+            .filter { !liveIDs.contains($0.id.uuidString) }
+        var tabToSelect = liveTabs.first { $0.tabUUID == windowData.activeTabId.uuidString }
 
         for tabData in filteredTabs {
             let newTab = legacyConfigureNewTab(with: tabData)
@@ -660,6 +725,7 @@ final class TabManagerImplementation: NSObject,
             }
         }
 
+        tabs.append(contentsOf: liveTabs)
         logger.log("There was \(filteredTabs.count) tabs restored",
                    level: .debug,
                    category: .tabs)
@@ -671,21 +737,28 @@ final class TabManagerImplementation: NSObject,
     /// always land last. Picks a selected tab from the restoration result when available, falling
     /// back to the most recent normal tab or a freshly created one.
     private func applyRestorationResult(_ result: TabRestorationResult, preRestoreTabs: [Tab]) {
-        defer {
-            isRestoringTabs = false
-            tabRestoreHasFinished = true
-            AppEventQueue.completed(.tabRestoration(windowUUID))
-        }
+        defer { finishTabRestoration() }
 
-        tabs = result.restoredTabs + preRestoreTabs
+        let liveIDs = Set(preRestoreTabs.map(\.tabUUID))
+        let restoredTabs: [Tab]
+        if let tabGroupManager {
+            restoredTabs = result.restoredTabs.filter {
+                !liveIDs.contains($0.tabUUID) && !excludedTabIDsDuringRestore.contains($0.tabUUID)
+                    && tabGroupManager.canRestoreTab($0.tabUUID, in: windowUUID)
+            }
+        } else {
+            restoredTabs = result.restoredTabs
+        }
+        tabs = restoredTabs + preRestoreTabs
 
         // Notify delegates of tabs restore before selecting a tab due to tab.tabDelegate assignment
         for delegate in delegates {
             delegate.get()?.tabManagerDidRestoreTabs(self)
         }
 
+        let selectionTabs = tabGroupManager == nil ? result.restoredTabs : tabs
         let tabToSelect: Tab? = result.selectedTabUUID.flatMap { uuid in
-            result.restoredTabs.first(where: { $0.tabUUID == uuid })
+            selectionTabs.first(where: { $0.tabUUID == uuid })
         }
         handleTabSelectionAfterRestore(tabToSelect: tabToSelect)
 
@@ -693,9 +766,25 @@ final class TabManagerImplementation: NSObject,
         cleanUpTabSessionData()
     }
 
+    private func finishTabRestoration() {
+        let tabsWereClosed = !excludedTabIDsDuringRestore.isEmpty
+        isRestoringTabs = false
+        excludedTabIDsDuringRestore.removeAll()
+        tabRestoreHasFinished = true
+        if tabGroupManager != nil, tabsWereClosed { preserveTabs(immediate: true) }
+        AppEventQueue.completed(.tabRestoration(windowUUID))
+    }
+
     private func legacyConfigureNewTab(with tabData: TabData) -> Tab? {
-        let newTab = addTab(flushToDisk: false, zombie: true, isPrivate: tabData.isPrivate)
+        let newTab = addTab(flushToDisk: false,
+                            zombie: true,
+                            isPrivate: tabData.isPrivate,
+                            deferAdmission: tabGroupManager != nil)
         populateTab(newTab, from: tabData)
+        if let tabGroupManager {
+            tabGroupManager.registerTab(newTab)
+            notifyAddedTab(newTab, placeNextToParentTab: false)
+        }
         restoreScreenshot(for: newTab)
         return newTab
     }
@@ -742,6 +831,9 @@ final class TabManagerImplementation: NSObject,
     func createTab(with tabData: TabData) -> Tab {
         let tab = Tab(profile: profile, isPrivate: tabData.isPrivate, windowUUID: windowUUID)
         populateTab(tab, from: tabData)
+        if !excludedTabIDsDuringRestore.contains(tab.tabUUID) {
+            tabGroupManager?.registerTab(tab)
+        }
         // Setting those here since `configureTab` applies those on the legacy path. Inlined here because the
         // deeplink-optimization path intentionally bypasses `addTab` / `configureTab`.
         tab.navigationDelegate = navigationDelegate
@@ -750,10 +842,16 @@ final class TabManagerImplementation: NSObject,
         return tab
     }
 
-    private func legacyFilterPrivateTabs(from windowData: WindowData, clearPrivateTabs: Bool) -> [TabData] {
+    private func legacyFilterTabs(from windowData: WindowData, clearPrivateTabs: Bool) -> [TabData] {
         var savedTabs = windowData.tabData
+        if let tabGroupManager {
+            savedTabs = savedTabs.filter {
+                !excludedTabIDsDuringRestore.contains($0.id.uuidString)
+                    && tabGroupManager.canRestoreTab($0.id.uuidString, in: windowUUID)
+            }
+        }
         if clearPrivateTabs {
-            savedTabs = windowData.tabData.filter { !$0.isPrivate }
+            savedTabs = savedTabs.filter { !$0.isPrivate }
         }
         return savedTabs
     }
@@ -891,6 +989,11 @@ final class TabManagerImplementation: NSObject,
                                         activeTabId: self.selectedTabUUID ?? UUID(),
                                         tabData: self.generateTabDataForSaving())
             await tabDataStore.saveWindowData(window: windowData, forced: forced)
+            do {
+                try await tabGroupManager?.savePendingChanges()
+            } catch {
+                logger.log("Could not save tab groups: \(error)", level: .warning, category: .tabs)
+            }
 
             // Save simple tabs, used by widget extension
             windowManager.performMultiWindowAction(.saveSimpleTabs)
@@ -1248,6 +1351,7 @@ final class TabManagerImplementation: NSObject,
 
     private func openWindowsTabUUIDs() -> Set<String> {
         var uuids = Set(tabs.map { $0.tabUUID })
+        uuids.formUnion(tabGroupManager?.persistedTabIDs.map { $0.uuidString } ?? [])
         // This window may not be registered with the WindowManager yet during its own restore.
         for tabManager in windowManager.allWindowTabManagers() {
             uuids.formUnion(tabManager.tabs.map { $0.tabUUID })
@@ -1282,10 +1386,14 @@ final class TabManagerImplementation: NSObject,
         if url.isFxHomeUrl {
             tabToSelect = addTab(PrivilegedRequest(url: url) as URLRequest,
                                  afterTab: selectedTab,
-                                 isPrivate: selectedTab.isPrivate)
+                                 isPrivate: selectedTab.isPrivate,
+                                 groupID: selectedTab.groupID)
         } else {
             let request = URLRequest(url: url)
-            tabToSelect = addTab(request, afterTab: selectedTab, isPrivate: selectedTab.isPrivate)
+            tabToSelect = addTab(request,
+                                 afterTab: selectedTab,
+                                 isPrivate: selectedTab.isPrivate,
+                                 groupID: selectedTab.groupID)
         }
         selectTab(tabToSelect)
         removeTab(selectedTab.tabUUID)
@@ -1312,6 +1420,7 @@ final class TabManagerImplementation: NSObject,
             selectedIndex = previousSelectedIndex
         }
 
+        tabGroupManager?.reorderTabs(normalTabs.map(\.tabUUID), in: windowUUID)
         commitChanges()
     }
 
@@ -1390,7 +1499,8 @@ final class TabManagerImplementation: NSObject,
         afterTab parent: Tab? = nil,
         flushToDisk: Bool,
         zombie: Bool,
-        isPopup: Bool = false
+        isPopup: Bool = false,
+        deferAdmission: Bool = false
     ) {
         assert(Thread.isMainThread)
         // If network is not available webView(_:didCommit:) is not going to be called
@@ -1407,11 +1517,9 @@ final class TabManagerImplementation: NSObject,
             tabs.insert(tab, at: insertIndex)
         }
 
-        delegates.forEach {
-            $0.get()?.tabManager(self,
-                                 didAddTab: tab,
-                                 placeNextToParentTab: placeNextToParentTab,
-                                 isRestoring: !tabRestoreHasFinished)
+        if !deferAdmission {
+            tabGroupManager?.registerTab(tab)
+            notifyAddedTab(tab, placeNextToParentTab: placeNextToParentTab)
         }
 
         // Create the webview right away for tabs that are not zombies
@@ -1449,6 +1557,15 @@ final class TabManagerImplementation: NSObject,
 
         if flushToDisk {
             commitChanges()
+        }
+    }
+
+    private func notifyAddedTab(_ tab: Tab, placeNextToParentTab: Bool) {
+        delegates.forEach {
+            $0.get()?.tabManager(self,
+                                 didAddTab: tab,
+                                 placeNextToParentTab: placeNextToParentTab,
+                                 isRestoring: !tabRestoreHasFinished)
         }
     }
 

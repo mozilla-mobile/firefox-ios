@@ -11,6 +11,13 @@ import XCTest
 @testable import Client
 
 class MockTabManager: TabManager {
+    lazy var tabGroupManager: (any TabGroupManaging)? = MockTabGroupManager()
+
+    func restoreTabGroupMembership() async throws {
+        try await tabGroupManager?.restore()
+        tabs.forEach { tabGroupManager?.registerTab($0) }
+    }
+
     let windowUUID: WindowUUID
     var isRestoringTabs = false
     var tabRestoreHasFinished = false
