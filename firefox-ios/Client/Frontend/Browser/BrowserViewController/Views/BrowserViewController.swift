@@ -104,6 +104,9 @@ class BrowserViewController: UIViewController,
     /// Bottom constraint of `searchController.view`. The anchor it targets depends on the search bar
     /// position (`overKeyboardContainer.top` for bottom bar, `view.bottom` for top bar)
     private var searchControllerBottomConstraint: NSLayoutConstraint?
+    /// Top constraint of `searchController.view`. The anchor it targets depends on the search bar
+    /// position (`view.top` for bottom bar, `header.bottom` for top bar)
+    private var searchControllerTopConstraint: NSLayoutConstraint?
     var searchSessionState: SearchSessionState?
     /// The SAP to associate with the next address bar search, for search-config-v3.
     /// Set when a widget search opens the address bar (cleared when editing session ends)
@@ -438,6 +441,14 @@ class BrowserViewController: UIViewController,
         return isBottomSearchBar ? overKeyboardContainer.topAnchor : view.bottomAnchor
     }
 
+    /// The anchor `searchController.view`'s top is pinned to, based on the current search bar position.
+    /// - Bottom search bar: `view.top`, so the suggestions also cover the status bar and the content
+    ///   behind them (e.g. homepage shortcuts) doesn't show through above them.
+    /// - Top search bar: `header.bottom`, below the address bar
+    private var searchControllerTopAnchor: NSLayoutYAxisAnchor {
+        return isBottomSearchBar ? view.topAnchor : header.bottomAnchor
+    }
+
     // MARK: Data management
 
     let profile: Profile
@@ -748,17 +759,8 @@ class BrowserViewController: UIViewController,
             return isScrollAlphaZero && webView.scrollView.contentSize.height > view.bounds.height
         }()
 
-        if isBottomSearchBar {
-            header.isClearBackground = false
-
-            let isFxHomeTab = tabManager.selectedTab?.isFxHomeTab ?? false
-            let offset = scrollOffset ?? statusBarOverlay.scrollOffset
-            topBlurView.alpha = isFxHomeTab ? offset : 1
-        } else {
-            header.isClearBackground = true
-            topBlurView.alpha = 1
-        }
-
+        header.isClearBackground = !isBottomSearchBar
+        topBlurView.alpha = 1
         overKeyboardContainer.isClearBackground = !isKeyboardShowing || shouldClearBackground
         bottomContainer.isClearBackground = true
         bottomBlurView.isHidden = isScrollAlphaZero
@@ -952,6 +954,21 @@ class BrowserViewController: UIViewController,
 
     func sceneDidActivateNotification() {
         privacyWindowHelper.removeWindow()
+        discardKeyboardStateIfKeyboardIsGone()
+    }
+
+    /// The keyboard can be dismissed while the app is in the background without a hide notification
+    /// reaching us, which would leave the keyboard spacer pushing the bottom address bar up the screen.
+    private func discardKeyboardStateIfKeyboardIsGone() {
+        guard keyboardState != nil, !containsFirstResponder(view.window ?? view) else { return }
+
+        updateKeyboardState(nil)
+        adjustBottomSearchBarForKeyboard()
+        updateBottomContentStackViewConstraints()
+    }
+
+    private func containsFirstResponder(_ view: UIView) -> Bool {
+        return view.isFirstResponder || view.subviews.contains { containsFirstResponder($0) }
     }
 
     func appWillResignActiveNotification() {
@@ -1079,7 +1096,12 @@ class BrowserViewController: UIViewController,
     }
 
     func newState(state: BrowserViewControllerLens) {
+        let previousLens = browserViewControllerLens
         browserViewControllerLens = state
+
+        if let previousLens, previousLens.isAddressBarMinimized != state.isAddressBarMinimized {
+            updateBlurViews()
+        }
 
         if state.browserViewControllerState.reloadWebView {
             updateContentInHomePanel(state.browserViewControllerState.browserViewType)
@@ -2347,7 +2369,7 @@ class BrowserViewController: UIViewController,
         guard let searchController = self.searchController else { return }
         searchController.searchAccessPoint = pendingSearchAccessPoint ?? .default
 
-        // If searchController is already presented only update the bottom anchor
+        // If searchController is already presented only update the top and bottom anchors
         // based in `bottomSearchBar` position
         guard searchController.view.superview == nil else {
             updateSearchControllerConstraints()
@@ -2358,10 +2380,12 @@ class BrowserViewController: UIViewController,
         view.addSubview(searchController.view)
         searchController.view.translatesAutoresizingMaskIntoConstraints = false
 
+        let topConstraint = searchController.view.topAnchor.constraint(equalTo: searchControllerTopAnchor)
         let bottomConstraint = searchController.view.bottomAnchor.constraint(equalTo: searchControllerBottomAnchor)
+        searchControllerTopConstraint = topConstraint
         searchControllerBottomConstraint = bottomConstraint
         NSLayoutConstraint.activate([
-            searchController.view.topAnchor.constraint(equalTo: header.bottomAnchor),
+            topConstraint,
             searchController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             searchController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             bottomConstraint
@@ -2379,9 +2403,15 @@ class BrowserViewController: UIViewController,
         contentContainer.accessibilityElementsHidden = true
     }
 
-    /// Updates `searchController.view`'s bottom constraint to match the current search bar position
+    /// Updates `searchController.view`'s top and bottom constraints to match the current search bar position.
     private func updateSearchControllerConstraints() {
         guard let searchController, searchController.view.superview != nil else { return }
+
+        searchControllerTopConstraint?.isActive = false
+        searchControllerTopConstraint = searchController.view.topAnchor.constraint(
+            equalTo: searchControllerTopAnchor
+        )
+        searchControllerTopConstraint?.isActive = true
 
         searchControllerBottomConstraint?.isActive = false
         searchControllerBottomConstraint = searchController.view.bottomAnchor.constraint(
@@ -2407,6 +2437,7 @@ class BrowserViewController: UIViewController,
         searchController.willMove(toParent: nil)
         searchController.view.removeFromSuperview()
         searchController.removeFromParent()
+        searchControllerTopConstraint = nil
         searchControllerBottomConstraint = nil
 
         contentContainer.accessibilityElementsHidden = false
@@ -2788,20 +2819,18 @@ class BrowserViewController: UIViewController,
     }
 
     func updateReaderModeState(for tab: Tab?, readerModeState: ReaderModeState) {
+        store.dispatch(ToolbarModernAction.readerModeStateDidChange(readerModeState: readerModeState),
+                       forWindowUUID: windowUUID)
+
         if isSummarizerToolbarFeatureEnabled {
             let action = ToolbarMiddlewareAction(
-                readerModeState: readerModeState,
                 windowUUID: windowUUID,
                 actionType: ToolbarMiddlewareActionType.loadSummaryState
             )
             store.dispatch(action)
         } else {
-            let action = ToolbarAction(
-                readerModeState: readerModeState,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.readerModeStateChanged
-            )
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.canSummarizeDidChange(canSummarize: false),
+                           forWindowUUID: windowUUID)
         }
     }
 
@@ -2889,12 +2918,12 @@ class BrowserViewController: UIViewController,
     private func dispatchBackForwardToolbarAction(canGoBack: Bool? = nil,
                                                   canGoForward: Bool? = nil,
                                                   windowUUID: UUID) {
+        // Skip when both values are nil, there is nothing to update. If only one is set, the
+        // reducer keeps the current state for the other.
         guard canGoBack != nil || canGoForward != nil else { return }
-        let action = ToolbarAction(canGoBack: canGoBack,
-                                   canGoForward: canGoForward,
-                                   windowUUID: windowUUID,
-                                   actionType: ToolbarActionType.backForwardButtonStateChanged)
-        store.dispatch(action)
+
+        let action = ToolbarModernAction.backForwardButtonStateChanged(canGoBack: canGoBack, canGoForward: canGoForward)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 
     /// Used to handle general navigation for views that can be presented from multiple places
@@ -2966,24 +2995,12 @@ class BrowserViewController: UIViewController,
             navigationHandler?.showShortcutsLibrary()
         case .quickAnswers(let transitionType):
             navigationHandler?.showQuickAnswers(transitionType: transitionType)
+        case .foxDash:
+            navigationHandler?.showFoxDash()
         case .privacyNoticeLink(let url):
             navigationHandler?.showPrivacyNoticeLink(url: url)
         case .certificatesFromErrorPage:
-            guard let errorPageURL = type.errorPageURL,
-                  let originalURL = type.url,
-                  let title = type.certificateTitle else {
-                logger.log(
-                    "errorPageURL, url or certificateTitle should not be nil when navigating for certificatesFromErrorPage",
-                    level: .warning,
-                    category: .coordinator
-                )
-                return
-            }
-            navigationHandler?.showCertificatesFromErrorPage(
-                errorPageURL: errorPageURL,
-                originalURL: originalURL,
-                title: title
-            )
+            handleCertificatesFromErrorPage(for: type)
         case .nativeErrorPageLearnMore:
             guard let url = type.url else {
                 logger.log(
@@ -2997,6 +3014,24 @@ class BrowserViewController: UIViewController,
         case .readerMode:
             toggleReaderMode()
         }
+    }
+
+    private func handleCertificatesFromErrorPage(for type: NavigationDestination) {
+        guard let errorPageURL = type.errorPageURL,
+              let originalURL = type.url,
+              let title = type.certificateTitle else {
+            logger.log(
+                "errorPageURL, url or certificateTitle should not be nil when navigating for certificatesFromErrorPage",
+                level: .warning,
+                category: .coordinator
+            )
+            return
+        }
+        navigationHandler?.showCertificatesFromErrorPage(
+            errorPageURL: errorPageURL,
+            originalURL: originalURL,
+            title: title
+        )
     }
 
     private func handleDisplayActions(for state: BrowserViewControllerState) {
@@ -4569,6 +4604,7 @@ extension BrowserViewController: LegacyTabDelegate {
                 guard let self,
                       let tab,
                       tab === self.tabManager.selectedTab,
+                      self.featureFlagsProvider.isEnabled(.vpnLeakGuardToast),
                       ProxyLeakGuardNoticeTracker.shared.shouldShowNotice()
                 else { return }
                 self.showProxyLeakGuardToast(isPrivate: tab.isPrivate)
@@ -4780,8 +4816,7 @@ extension BrowserViewController: SearchViewControllerDelegate {
 
     func updateForDefaultSearchEngineDidChange() {
         // Update search icon when the search engine changes
-        let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.searchEngineDidChange)
-        store.dispatch(action)
+        store.dispatch(SearchSettingsModernAction.searchEngineDidChange, forWindowUUID: windowUUID)
         searchController?.reloadSearchEngines()
         searchController?.reloadData()
     }
@@ -5259,6 +5294,8 @@ extension BrowserViewController: KeyboardHelperDelegate {
 
     func keyboardHelper(_ keyboardHelper: KeyboardHelper, keyboardDidHideWithState state: KeyboardState) {
         updateKeyboardState(nil)
+        adjustBottomSearchBarForKeyboard()
+        updateBottomContentStackViewConstraints()
         let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID)
         let isEditing = toolbarState?.addressToolbar.isEditing == true
         if !isEditing {
@@ -5300,12 +5337,21 @@ extension BrowserViewController: KeyboardHelperDelegate {
         let wasKeyboardShowing = keyboardState != nil
         // Show and frame change notifications can describe a hidden keyboard (e.g. on rotation),
         // so only keep the state while the keyboard is actually on screen.
-        keyboardState = state.flatMap { $0.intersectionHeightForView(view) > 0 ? $0 : nil }
+        keyboardState = state.flatMap { isKeyboardOnScreen($0) ? $0 : nil }
         guard (keyboardState != nil) != wasKeyboardShowing else { return }
 
         UIView.performWithoutAnimation {
             updateBlurViews()
         }
+    }
+
+    /// On iPhone the keyboard is always docked and spans the full width of the view. Frames sent while returning
+    /// from the background can be rotated for the other orientation and overlap the view without any keyboard there.
+    private func isKeyboardOnScreen(_ state: KeyboardState) -> Bool {
+        let overlap = state.intersectionForView(view)
+        guard overlap.size.height > 0 else { return false }
+        guard UIDevice.current.userInterfaceIdiom != .pad else { return true }
+        return overlap.size.width >= view.bounds.width - 1
     }
 
     private func cancelEditingMode() {

@@ -439,7 +439,10 @@ class ReadingListPanel: UITableViewController,
 
     private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
         guard let cell = tableView.cellForRow(at: indexPath) else { return nil }
-        return UITargetedPreview(view: cell)
+
+        let parameters = UIPreviewParameters()
+        parameters.shadowPath = UIBezierPath()
+        return UITargetedPreview(view: cell, parameters: parameters)
     }
 
     override func tableView(_ tableView: UITableView,

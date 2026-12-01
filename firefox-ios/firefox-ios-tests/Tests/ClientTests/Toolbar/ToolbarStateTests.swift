@@ -287,21 +287,6 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(newState.isScrolled)
     }
 
-    func test_searchEngineDidChangeAction_returnsExpectedState() {
-        let initialState = createSubject()
-        let reducer = toolbarReducer()
-
-        let newState = reducer.legacyReducer(
-            initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.searchEngineDidChange)
-        )
-
-        XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
-        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
-    }
-
     func test_googleLensAvailabilityDidChangeAction_updatesAddressToolbarGoogleLensAvailability() {
         let initialState = createSubject()
         let reducer = toolbarReducer()
@@ -558,20 +543,37 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(newState.toolbarPosition, initialState.toolbarPosition)
     }
 
-    func test_readerModeStateChangedAction_onHomepage_returnsExpectedState() {
-        let initialState = createSubject()
+    func test_canSummarizeDidChangeAction_setsCanSummarizeAndKeepsReaderModeState() {
+        let initialState = createSubject().copy(
+            addressToolbar: createSubject().addressToolbar.copy(readerModeState: .active)
+        )
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                readerModeState: .available,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.readerModeStateChanged
-            )
+            ToolbarModernAction.canSummarizeDidChange(canSummarize: true),
+            windowUUID
         )
 
-        XCTAssertNotEqual(newState.addressToolbar, initialState.addressToolbar)
+        XCTAssertTrue(newState.addressToolbar.canSummarize)
+        XCTAssertEqual(newState.addressToolbar.readerModeState, .active)
+        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
+    }
+
+    func test_readerModeStateDidChangeAction_setsReaderModeStateAndKeepsCanSummarize() {
+        let initialState = createSubject().copy(
+            addressToolbar: createSubject().addressToolbar.copy(canSummarize: true)
+        )
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.readerModeStateDidChange(readerModeState: .active),
+            windowUUID
+        )
+
+        XCTAssertEqual(newState.addressToolbar.readerModeState, .active)
+        XCTAssertTrue(newState.addressToolbar.canSummarize)
         XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
@@ -597,19 +599,45 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let reducer = toolbarReducer()
 
         let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             urlDidChangeState,
-            ToolbarAction(
-                canGoBack: true,
-                canGoForward: false,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.backForwardButtonStateChanged
-            )
+            ToolbarModernAction.backForwardButtonStateChanged(canGoBack: false, canGoForward: true),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
-        XCTAssertTrue(newState.canGoBack)
-        XCTAssertFalse(newState.canGoForward)
+        XCTAssertFalse(newState.canGoBack)
+        XCTAssertTrue(newState.canGoForward)
+    }
+
+    func test_backForwardButtonStateChangedAction_withOnlyCanGoBack_keepsCanGoForward() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
+        let newState = reducer.modernReducer(
+            urlDidChangeState,
+            ToolbarModernAction.backForwardButtonStateChanged(canGoBack: false, canGoForward: nil),
+            windowUUID
+        )
+
+        XCTAssertFalse(newState.canGoBack)
+        XCTAssertEqual(newState.canGoForward, urlDidChangeState.canGoForward)
+    }
+
+    func test_backForwardButtonStateChangedAction_withOnlyCanGoForward_keepsCanGoBack() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
+        let newState = reducer.modernReducer(
+            urlDidChangeState,
+            ToolbarModernAction.backForwardButtonStateChanged(canGoBack: nil, canGoForward: true),
+            windowUUID
+        )
+
+        XCTAssertTrue(newState.canGoForward)
+        XCTAssertEqual(newState.canGoBack, urlDidChangeState.canGoBack)
     }
 
     func test_traitCollectionDidChangeAction_returnsExpectedState() {
@@ -729,14 +757,10 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let reducer = toolbarReducer()
 
         let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             urlDidChangeState,
-            ToolbarAction(
-                canGoBack: true,
-                canGoForward: false,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.backForwardButtonStateChanged
-            )
+            ToolbarModernAction.backForwardButtonStateChanged(canGoBack: true, canGoForward: false),
+            windowUUID
         )
 
         XCTAssertTrue(newState.shouldAnimate)

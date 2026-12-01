@@ -35,6 +35,14 @@ enum AccessibilityIdentifiers {
         static let topBorder = "TabToolbar.toolbarTopBorderView"
     }
 
+    enum QuickAnswers {
+        enum OptIn {
+            static let continueButton = "QuickAnswers.OptIn.continueButton"
+            static let learnMoreButton = "QuickAnswers.OptIn.learnMoreButton"
+            static let closeButton = "QuickAnswers.OptIn.closeButton"
+        }
+    }
+
     enum Browser {
         enum QuickAnswers {
             static let returnPill = "Browser.QuickAnswers.ReturnPill"
@@ -483,6 +491,14 @@ enum AccessibilityIdentifiers {
         enum HistoryPanel {
             static let tableView = "History List"
             static let recentlyClosedCell = "HistoryPanel.recentlyClosedCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "HistoryPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "HistoryPanel.ContextMenu.OpenInPrivateTab"
+                static let addToShortcuts = "HistoryPanel.ContextMenu.AddToShortcuts"
+                static let deleteFromHistory = "HistoryPanel.ContextMenu.DeleteFromHistory"
+                static let share = "HistoryPanel.ContextMenu.Share"
+            }
         }
 
         enum GroupedList {
@@ -506,6 +522,12 @@ enum AccessibilityIdentifiers {
         enum DownloadsPanel {
             static let tableView = "DownloadsTable"
         }
+    }
+
+    enum VPNOnboardingSheet {
+        static let closeButton = "VPNOnboardingSheet.closeButton"
+        static let ctaButton = "VPNOnboardingSheet.ctaButton"
+        static let learnMoreButton = "VPNOnboardingSheet.learnMoreButton"
     }
 
     enum WallpaperEngagementSheet {

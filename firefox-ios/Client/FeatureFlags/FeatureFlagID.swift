@@ -28,6 +28,7 @@ enum FeatureFlagID: String, CaseIterable {
     case downloadLiveActivities
     case firefoxJpGuideDefaultSite
     case firefoxSuggestFeature
+    case foxDash
     case googleLens
     case googleLensSearchInterstitial
     case hntSponsoredShortcuts
@@ -85,6 +86,8 @@ enum FeatureFlagID: String, CaseIterable {
     case unifiedSearch
     case videoIntroOnboarding
     case vpnFeature
+    case vpnLeakGuardToast
+    case vpnOnboardingSheet
     case wallpaperEngagementSheet
     case waybackMachine
     case webViewDocumentFetchRefactor
@@ -132,6 +135,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .customReaderModeScheme,
                 .deeplinkOptimizationRefactor,
                 .downloadLiveActivities,
+                .foxDash,
                 .googleLens,
                 .googleLensSearchInterstitial,
                 .homepageAddShortcutTile,
@@ -173,6 +177,8 @@ enum FeatureFlagID: String, CaseIterable {
                 .trendingSearches,
                 .unifiedSearch,
                 .vpnFeature,
+                .vpnLeakGuardToast,
+                .vpnOnboardingSheet,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:
             return rawValue + PrefsKeys.FeatureFlags.DebugSuffixKey
