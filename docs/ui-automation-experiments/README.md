@@ -1,6 +1,6 @@
 # UI automation experiment record
 
-This WIP branch (`wip/MTE-6627-mappamundi-audit`) preserves the six experiment parts and the audit for [MTE-6627](https://mozilla-hub.atlassian.net/browse/MTE-6627). It contains diagnostic instrumentation and deliberately failing challenge tests, not production fixes. The original application checkout is unchanged by the experiments.
+This WIP branch (`jackiej/MTE-6627-mappamundi-audit`) preserves the six experiment parts and the audit for [MTE-6627](https://mozilla-hub.atlassian.net/browse/MTE-6627). It contains diagnostic instrumentation and deliberately failing challenge tests, not production fixes. The original application checkout is unchanged by the experiments.
 
 ## Start here
 
