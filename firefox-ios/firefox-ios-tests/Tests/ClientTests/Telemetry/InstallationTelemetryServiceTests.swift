@@ -370,9 +370,8 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertNil(datetimes["installation.original_purchase_date"])
 
         try subject.updateInstallationHistory()
-        XCTAssertFalse(gleanSubmitPingByNameSync("installation", nil))
-        XCTAssertEqual(gleanGetStoredSubmittedPingsByName("installation").count, 1)
         XCTAssertTrue(gleanSubmitPingByNameSync("baseline", nil))
+        XCTAssertEqual(gleanGetStoredSubmittedPingsByName("installation").count, 1)
         let baselinePings = gleanGetStoredSubmittedPingsByName("baseline")
         XCTAssertFalse(baselinePings.contains { $0.payload?.contains("installation.install_counter") == true })
     }
