@@ -454,6 +454,15 @@ enum AccessibilityIdentifiers {
                 "tabGroupEditor.icon.\(id)"
             }
         }
+
+        enum DestinationMenu {
+            static let groupsMenu = "tabGroupsTray.groupsMenu"
+            static let createGroup = "tabGroupsDestinationMenu.createGroup"
+
+            static func destination(_ id: String) -> String {
+                "tabGroupsDestinationMenu.destination.\(id)"
+            }
+        }
     }
 
     enum TabTray {
