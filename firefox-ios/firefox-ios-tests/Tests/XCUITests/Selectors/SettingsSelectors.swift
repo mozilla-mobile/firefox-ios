@@ -44,6 +44,7 @@ protocol SettingsSelectorsSet {
     var BROWSING_LINKS_SECTION: Selector { get }
     var BLOCK_POPUPS_SWITCH: Selector { get }
     var TOOLBAR_CELL: Selector { get }
+    var HOMEPAGE_CELL: Selector { get }
     var BOTTOM_TOOLBAR_BUTTON: Selector { get }
     var TOP_TOOLBAR_BUTTON: Selector { get }
     var NAVIGATION_TOOLBAR_HOME_BUTTON: Selector { get }
@@ -52,16 +53,17 @@ protocol SettingsSelectorsSet {
     var SEARCH_CELL: Selector { get }
     var BROWSING_CELL_TITLE: Selector { get }
     var BLOCK_IMAGES_SWITCH_TITLE: Selector { get }
+    var AD_BLOCKER_SWITCH: Selector { get }
 
     // Send Data
-    var SEND_DATA_CELL: Selector { get }
-    var SEND_CRASH_REPORTS_CELL: Selector { get }
 
     // Translation
     var TRANSLATION_CELL_TITLE: Selector { get }
 
     // Page Summaries
     var SUMMARIZE_CELL: Selector { get }
+    var QUICK_ANSWERS_CELL: Selector { get }
+    func quickAnswersCellStatus(_ status: String) -> Selector
     var GENERAL_SECTION_HEADER: Selector { get }
 
     var NO_IMAGE_MODE_STATUS_SWITCH: Selector { get }
@@ -90,6 +92,7 @@ struct SettingsSelectors: SettingsSelectorsSet {
         static let settingTitle = "Settings"
         static let mainSettingsTable = AccessibilityIdentifiers.Settings.tableViewController
         static let toolbarCellSettings = AccessibilityIdentifiers.Settings.SearchBar.searchBarSetting
+        static let homepageCell = AccessibilityIdentifiers.Settings.Homepage.homeSettings
         static let bottomToolbarButton = AccessibilityIdentifiers.Settings.SearchBar.bottomSetting
         static let topToolbarButton = AccessibilityIdentifiers.Settings.SearchBar.topSetting
         static let navigationToolbarHomeButton = AccessibilityIdentifiers.Settings.NavigationToolbar.homeButton
@@ -98,12 +101,13 @@ struct SettingsSelectors: SettingsSelectorsSet {
         static let searchCellTitle = AccessibilityIdentifiers.Settings.Search.title
         static let browsingCellTitle = AccessibilityIdentifiers.Settings.Browsing.title
         static let blockImages = AccessibilityIdentifiers.Settings.BlockImages.title
+        // Mirrors PrefsKeys.BlockAds, used as the switch identifier
+        static let adBlockerSwitch = "blockAds"
         static let noImageModeStatus = "NoImageModeStatus"
         static let translationCellTitle = AccessibilityIdentifiers.Settings.Translation.title
         static let summarizeCell = AccessibilityIdentifiers.Settings.Summarize.title
+        static let quickAnswersCell = AccessibilityIdentifiers.Settings.QuickAnswers.title
         static let generalSectionHeader = "GENERAL"
-        static let sendData = "settings.sendUsageData"
-        static let sendCrashReports = "settings.sendCrashReports"
     }
 
     // Core Element Selector
@@ -276,6 +280,12 @@ struct SettingsSelectors: SettingsSelectorsSet {
         groups: ["settings", "browsing"]
     )
 
+    let HOMEPAGE_CELL = Selector.tableCellById(
+        IDs.homepageCell,
+        description: "Homepage setting",
+        groups: ["settings"]
+    )
+
     let TOOLBAR_CELL = Selector.tableCellById(
         IDs.toolbarCellSettings,
         description: "Toolbar Search Bar Setting",
@@ -330,6 +340,12 @@ struct SettingsSelectors: SettingsSelectorsSet {
         groups: ["settings", "browsing"]
     )
 
+    let AD_BLOCKER_SWITCH = Selector.switchById(
+        IDs.adBlockerSwitch,
+        description: "Ad Blocker switch in Browsing settings",
+        groups: ["settings", "browsing"]
+    )
+
     let NO_IMAGE_MODE_STATUS_SWITCH = Selector.anyId(
         IDs.noImageModeStatus,
         description: "No Image Mode Status switch",
@@ -348,22 +364,25 @@ struct SettingsSelectors: SettingsSelectorsSet {
         groups: ["settings", "summarizer"]
     )
 
+    let QUICK_ANSWERS_CELL = Selector.tableCellById(
+        IDs.quickAnswersCell,
+        description: "Quick Answers settings cell",
+        groups: ["settings", "quick_answers"]
+    )
+
+    func quickAnswersCellStatus(_ status: String) -> Selector {
+        Selector.staticTextByExactLabel(
+            status,
+            in: QUICK_ANSWERS_CELL,
+            description: "'\(status)' status on the right of the Quick Answers settings cell",
+            groups: ["settings", "quick_answers"]
+        )
+    }
+
     let GENERAL_SECTION_HEADER = Selector.staticTextInTablesByLabel(
         IDs.generalSectionHeader,
         description: "General section header in Settings",
         groups: ["settings"]
-    )
-
-    let SEND_DATA_CELL = Selector.switchById(
-        IDs.sendData,
-        description: "Send Technical Data settings cell",
-        groups: ["settings", "send data"]
-    )
-
-    let SEND_CRASH_REPORTS_CELL = Selector.switchById(
-        IDs.sendCrashReports,
-        description: "Send Crash Reports settings cell",
-        groups: ["settings", "send data"]
     )
 
     func ALL_CELLS() -> [Selector] {
@@ -456,9 +475,8 @@ struct SettingsSelectors: SettingsSelectorsSet {
          PRIVACY_POLICY_CELL, LOGINS_CELL, CREDIT_CARDS_CELL, ADDRESS_CELL,
          CLEAR_PRIVATE_DATA_CELL, WEBSITE_DATA_CELL, ALERT_OK_BUTTON, NEW_TAB_CELL, TITLE, TABLE, BROWSING_LINKS_SECTION,
          NAVIGATIONBAR, CONNECT_SETTING, BLOCK_POPUPS_SWITCH, TOOLBAR_CELL, BOTTOM_TOOLBAR_BUTTON, TOP_TOOLBAR_BUTTON,
-         NAVIGATION_TOOLBAR_HOME_BUTTON, NAVIGATION_TOOLBAR_NEW_TAB_BUTTON, DEFAULT_BROWSER_CELL,
-         SEARCH_CELL, BROWSING_CELL_TITLE, BLOCK_IMAGES_SWITCH_TITLE, NO_IMAGE_MODE_STATUS_SWITCH,
-         TRANSLATION_CELL_TITLE, SUMMARIZE_CELL, GENERAL_SECTION_HEADER, SEND_DATA_CELL, SEND_CRASH_REPORTS_CELL,
-         APPEARANCE_NAVIGATION_BAR]
+         HOMEPAGE_CELL, NAVIGATION_TOOLBAR_HOME_BUTTON, NAVIGATION_TOOLBAR_NEW_TAB_BUTTON, DEFAULT_BROWSER_CELL,
+         SEARCH_CELL, BROWSING_CELL_TITLE, BLOCK_IMAGES_SWITCH_TITLE, AD_BLOCKER_SWITCH, NO_IMAGE_MODE_STATUS_SWITCH,
+         TRANSLATION_CELL_TITLE, SUMMARIZE_CELL, QUICK_ANSWERS_CELL, GENERAL_SECTION_HEADER, APPEARANCE_NAVIGATION_BAR]
     }
 }

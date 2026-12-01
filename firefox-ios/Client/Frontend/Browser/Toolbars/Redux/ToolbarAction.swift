@@ -17,17 +17,11 @@ struct ToolbarAction: Action {
     let searchTerm: String?
     let isPrivate: Bool?
     let isShowingNavigationToolbar: Bool?
-    let isShowingTopTabs: Bool?
     let canGoBack: Bool?
     let canGoForward: Bool?
-    let canSummarize: Bool
-    let readerModeState: ReaderModeState?
-    let addressBorderPosition: AddressToolbarBorderPosition?
-    let displayNavBorder: Bool?
     let hasOnlySecureContent: Bool?
     let isWebsiteMode: Bool?
     let safeListedURLImageName: String?
-    let isLoading: Bool?
     let middleButton: NavigationBarMiddleButtonType?
     let isTranslationsEnabled: Bool?
     let translationConfiguration: TranslationConfiguration?
@@ -41,17 +35,11 @@ struct ToolbarAction: Action {
          searchTerm: String? = nil,
          isPrivate: Bool? = nil,
          isShowingNavigationToolbar: Bool? = nil,
-         isShowingTopTabs: Bool? = nil,
          canGoBack: Bool? = nil,
          canGoForward: Bool? = nil,
-         canSummarize: Bool = false,
-         readerModeState: ReaderModeState? = nil,
-         addressBorderPosition: AddressToolbarBorderPosition = .none,
-         displayNavBorder: Bool? = nil,
          hasOnlySecureContent: Bool? = nil,
          isWebsiteMode: Bool? = nil,
          safeListedURLImageName: String? = nil,
-         isLoading: Bool? = nil,
          shouldShowKeyboard: Bool? = nil,
          middleButton: NavigationBarMiddleButtonType? = nil,
          isTranslationsEnabled: Bool? = nil,
@@ -69,17 +57,11 @@ struct ToolbarAction: Action {
         self.searchTerm = searchTerm
         self.isPrivate = isPrivate
         self.isShowingNavigationToolbar = isShowingNavigationToolbar
-        self.isShowingTopTabs = isShowingTopTabs
         self.canGoBack = canGoBack
         self.canGoForward = canGoForward
-        self.readerModeState = readerModeState
-        self.addressBorderPosition = addressBorderPosition
-        self.displayNavBorder = displayNavBorder
         self.hasOnlySecureContent = hasOnlySecureContent
         self.isWebsiteMode = isWebsiteMode
         self.safeListedURLImageName = safeListedURLImageName
-        self.isLoading = isLoading
-        self.canSummarize = canSummarize
         self.middleButton = middleButton
         self.isTranslationsEnabled = isTranslationsEnabled
         self.translationConfiguration = translationConfiguration
@@ -104,16 +86,16 @@ enum ToolbarModernAction: ModernAction {
     /// the address bar's keyboard should be shown while editing. shouldShow is `false` when the
     /// keyboard hides (or a search engine is selected) while isEditing. `true` when the keyboard
     /// genuinely finishes presenting while still editing. Also restores `shouldShowKeyboard` after it
-    /// was set to `false` by a path that doesn't fully leave overlay mode (like scrolling the
-    /// homepage mid-edit via `cancelEditOnHomepage`)
+    /// was set to `false` by a path that doesn't fully leave overlay mode
     case didKeyboardRequestChange(shouldShow: Bool)
 
-    /// The user scrolled while editing. Cancels editing only if there's no committed website (Homepage),
-    /// otherwise just hides the keyboard (visually still looks like homepage but is zero search state)
-    case cancelEditOnHomepage
+    /// The user left address bar editing. `url` is the committed website to restore,
+    /// or `nil` to keep the address bar's current URL.
+    case cancelEdit(url: URL?)
 
-    /// The user pasted text into the address bar, entering editing mode with the pasted term.
-    case didPasteSearchTerm(searchTerm: String?)
+    /// Sets the address bar's search term and puts it into editing mode with the keyboard shown. Sent when
+    /// the user pastes into the address bar, and when search suggestions highlight or append a row's text.
+    case searchTermDidSet(searchTerm: String?)
 
     /// The number of tabs in the window changed.
     case numberOfTabsChanged(count: Int)
@@ -129,6 +111,17 @@ enum ToolbarModernAction: ModernAction {
     /// where the lock icon isn't shown. The lock icon itself is derived from these in the Lens.
     case lockIconChanged(hasOnlySecureContent: Bool, isWebsiteMode: Bool)
 
+    /// The page's loading state changed. Drives the reload/stop button and the share and translate
+    /// icons' enabled state. Also sent with `false` when the user taps stop, since stopping doesn't
+    /// always update the web view's own loading state.
+    case websiteLoadingStateDidChange(isLoading: Bool)
+
+    /// The address bar was moved to the top or bottom of the screen.
+    case toolbarPositionChanged(position: SearchBarPosition)
+
+    /// The trait collection changed, which can change whether the navigation toolbar and the top tabs are shown.
+    case traitCollectionDidChange(isShowingNavigationToolbar: Bool, isShowingTopTabs: Bool)
+
     /// The menu button's warning badge changed, for example when the account needs the user's attention.
     case showMenuWarningBadge(isShown: Bool)
 
@@ -142,27 +135,28 @@ enum ToolbarModernAction: ModernAction {
     /// The text in the address bar changed between empty and non-empty while editing. Only sent when
     /// `isEmpty` differs from the current state, not on every keystroke.
     case searchTermDidChange(isEmpty: Bool)
+
+    /// The user tapped the address bar's clear button. Clears the stored search term and leaves the
+    /// address bar editing with an empty search.
+    case searchTermDidClear
+
+    /// The selected tab's back or forward availability changed. Each value is `nil` when it did not change,
+    /// so the state keeps its current value for it.
+    case backForwardButtonStateChanged(canGoBack: Bool?, canGoForward: Bool?)
+
+    /// Whether the selected page can be summarized changed.
+    case canSummarizeDidChange(canSummarize: Bool)
+
+    /// The reader mode state of the selected tab changed.
+    case readerModeStateDidChange(readerModeState: ReaderModeState)
 }
 
 enum ToolbarActionType: ActionType {
     case didLoadToolbars
     case urlDidChange
-    case didSetTextInLocationView
-    case borderPositionChanged
-    case toolbarPositionChanged
     case didStartEditingUrl
-    case cancelEdit
-    case readerModeStateChanged
-    case backForwardButtonStateChanged
-    case traitCollectionDidChange
-    case websiteLoadingStateDidChange
-    case searchEngineDidChange
-    case googleLensSettingDidChange
-    case clearSearch
-    case didSummarizeSettingsChange
     // User submitted a search term to load the search request
     case didSubmitSearchTerm
-    case didSetSearchTerm
     case didStartTyping
     case navigationMiddleButtonDidChange
 }
@@ -174,14 +168,12 @@ struct ToolbarMiddlewareAction: Action {
     let buttonTapped: UIButton?
     let gestureType: ToolbarButtonGesture?
     let scrollOffset: CGPoint?
-    let readerModeState: ReaderModeState?
     let isGoogleLensEnabled: Bool?
 
     init(buttonType: ToolbarActionConfiguration.ActionType? = nil,
          buttonTapped: UIButton? = nil,
          gestureType: ToolbarButtonGesture? = nil,
          scrollOffset: CGPoint? = nil,
-         readerModeState: ReaderModeState? = nil,
          isGoogleLensEnabled: Bool? = nil,
          windowUUID: WindowUUID,
          actionType: ActionType) {
@@ -189,7 +181,6 @@ struct ToolbarMiddlewareAction: Action {
         self.actionType = actionType
         self.buttonType = buttonType
         self.buttonTapped = buttonTapped
-        self.readerModeState = readerModeState
         self.gestureType = gestureType
         self.scrollOffset = scrollOffset
         self.isGoogleLensEnabled = isGoogleLensEnabled

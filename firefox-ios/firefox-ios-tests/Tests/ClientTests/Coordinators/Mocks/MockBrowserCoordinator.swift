@@ -56,10 +56,13 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
     var popToBVCCalled = 0
     var openLearnMoreFromNativeErrorPageCalled = 0
     var showQuickAnswersCalled = 0
+    var showFoxDashCalled = 0
     var showGoogleLensPhotoPickerCalled = 0
     var showGoogleLensCameraCalled = 0
     var showVPNFailureAlertCalled = 0
     var showVPNDataLimitAlertCalled = 0
+    var showVPNLocationUnavailableAlertCalled = 0
+    var showVPNConnectionFailedAlertCalled = 0
     var searchGoogleLensCalled = 0
     var searchGoogleLensSource: GoogleLensTelemetry.Source?
     var searchGoogleLensTimerId: GleanTimerId?
@@ -194,6 +197,10 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
         showQuickAnswersCalled += 1
     }
 
+    func showFoxDash() {
+        showFoxDashCalled += 1
+    }
+
     func showGoogleLensPhotoPicker() {
         showGoogleLensPhotoPickerCalled += 1
     }
@@ -208,6 +215,14 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
 
     func showVPNDataLimitAlert(dataLimitBytes: Int64) {
         showVPNDataLimitAlertCalled += 1
+    }
+
+    func showVPNLocationUnavailableAlert() {
+        showVPNLocationUnavailableAlertCalled += 1
+    }
+
+    func showVPNConnectionFailedAlert() {
+        showVPNConnectionFailedAlertCalled += 1
     }
 
     func searchGoogleLens(with image: UIImage,

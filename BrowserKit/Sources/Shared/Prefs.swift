@@ -20,6 +20,7 @@ public enum PrefsKeys {
     // Highest figure-count boundary already reported to telemetry for the lifetime
     // blocked-tracker total. Reset alongside the stats above.
     public static let TrackerBlockStatsReportedFigures = "trackerBlockStatsReportedFigures"
+    public static let FoxDashBestScore = "foxDashBestScore"
 
     // Global sync state for rust sync manager
     public static let RustSyncManagerPersistedState = "rustSyncManagerPersistedStateKey"
@@ -177,7 +178,13 @@ public enum PrefsKeys {
     public enum VPNSettings {
         public static let endpointEnvironment = "vpnEndpointEnvironment"
         public static let lastUsedEnvironment = "vpnLastUsedEnvironment"
+        public static let onboardingSheetShown = "vpnOnboardingSheetShown"
         public static let selectedCountryCode = "vpnSelectedCountryCode"
+        // TODO: FXIOS-17399 Remove these four debug hooks after testing
+        public static let simulateQuotaExceeded = "vpnSimulateQuotaExceeded"
+        public static let simulatedQuotaResetDate = "vpnSimulatedQuotaResetDate"
+        public static let simulateConnectionFailure = "vpnSimulateConnectionFailure"
+        public static let simulateLocationFallback = "vpnSimulateLocationFallback"
     }
 
     public enum UserFeatureFlagPrefs {

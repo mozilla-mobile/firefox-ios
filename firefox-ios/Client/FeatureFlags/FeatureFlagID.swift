@@ -28,6 +28,7 @@ enum FeatureFlagID: String, CaseIterable {
     case downloadLiveActivities
     case firefoxJpGuideDefaultSite
     case firefoxSuggestFeature
+    case foxDash
     case googleLens
     case googleLensSearchInterstitial
     case hntSponsoredShortcuts
@@ -55,6 +56,7 @@ enum FeatureFlagID: String, CaseIterable {
     case quickAnswers
     case quickAnswersOptInRedesign
     case quickAnswersFollowUp
+    case quickAnswersReturnToAnswer
     case recentSearches
     case relayIntegration
     case reportBrokenSite
@@ -68,6 +70,8 @@ enum FeatureFlagID: String, CaseIterable {
     case summarizerAppAttestAuth
     case summarizerLanguageExpansion
     case summarizerPermissiveGuardrails
+    case syncStringUpdates
+    case tabGroups
     case tabScrollRefactorFeature
     case tabTrayiPadUIExperiments
     case tabTrayScreenshotButtonStyle
@@ -75,12 +79,15 @@ enum FeatureFlagID: String, CaseIterable {
     case tabTrayUIExperiments
     case tosFeature
     case touFeature
+    case touNotificationRedesign
     case translation
     case translationLanguagePicker
     case trendingSearches
     case unifiedSearch
     case videoIntroOnboarding
     case vpnFeature
+    case vpnLeakGuardToast
+    case vpnOnboardingSheet
     case wallpaperEngagementSheet
     case waybackMachine
     case webViewDocumentFetchRefactor
@@ -128,6 +135,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .customReaderModeScheme,
                 .deeplinkOptimizationRefactor,
                 .downloadLiveActivities,
+                .foxDash,
                 .googleLens,
                 .googleLensSearchInterstitial,
                 .homepageAddShortcutTile,
@@ -148,6 +156,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .quickAnswers,
                 .quickAnswersOptInRedesign,
                 .quickAnswersFollowUp,
+                .quickAnswersReturnToAnswer,
                 .recentSearches,
                 .relayIntegration,
                 .reportBrokenSite,
@@ -157,6 +166,8 @@ enum FeatureFlagID: String, CaseIterable {
                 .summarizerAppAttestAuth,
                 .summarizerLanguageExpansion,
                 .summarizerPermissiveGuardrails,
+                .syncStringUpdates,
+                .tabGroups,
                 .tabScrollRefactorFeature,
                 .tabTrayScreenshotButtonStyle,
                 .tabTrayUIExperiments,
@@ -166,6 +177,8 @@ enum FeatureFlagID: String, CaseIterable {
                 .trendingSearches,
                 .unifiedSearch,
                 .vpnFeature,
+                .vpnLeakGuardToast,
+                .vpnOnboardingSheet,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:
             return rawValue + PrefsKeys.FeatureFlags.DebugSuffixKey

@@ -12,21 +12,26 @@ import Shared
 @Copyable
 struct SearchBarState: StateType, Equatable {
     var windowUUID: WindowUUID
-    let shouldShowSearchBar: Bool
+    // FIXME: FXIOS-17392 UI state should be moved to a homepage lens
+    let isShowingCenterSearchBar: Bool
+    let isHomepageVisible: Bool
 
     init(windowUUID: WindowUUID) {
         self.init(
             windowUUID: windowUUID,
-            shouldShowSearchBar: false
+            isShowingCenterSearchBar: false,
+            isHomepageVisible: false
         )
     }
 
-    private init(
+    init(
         windowUUID: WindowUUID,
-        shouldShowSearchBar: Bool
+        isShowingCenterSearchBar: Bool,
+        isHomepageVisible: Bool
     ) {
         self.windowUUID = windowUUID
-        self.shouldShowSearchBar = shouldShowSearchBar
+        self.isShowingCenterSearchBar = isShowingCenterSearchBar
+        self.isHomepageVisible = isHomepageVisible
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -46,10 +51,16 @@ struct SearchBarState: StateType, Equatable {
         case HomepageMiddlewareActionType.configuredSearchBar:
             return handleSearchBarInitialization(action: action, state: state)
 
-        // Hide homepage search bar when entering zero search state or
-        // when address toolbar is shown
+        case HomepageActionType.viewWillAppear:
+            return state.copy(isHomepageVisible: true)
+
+        case HomepageActionType.viewWillDisappear:
+            return state
+                .copy(isShowingCenterSearchBar: false)
+                .copy(isHomepageVisible: false)
+
+        // Hide homepage search bar when entering zero search state or editing
         case GeneralBrowserActionType.enteredZeroSearchScreen,
-            GeneralBrowserActionType.didUnhideToolbar,
             ToolbarActionType.didStartEditingUrl:
             return handleHidingSearchBar(action: action, state: state)
         default:
@@ -58,25 +69,26 @@ struct SearchBarState: StateType, Equatable {
     }
 
     private static func handleSearchBarInitialization(action: Action, state: Self) -> SearchBarState {
-        guard let isSearchBarEnabled = (action as? HomepageAction)?.isSearchBarEnabled else {
+        guard let isCenterSearchEnabled = (action as? HomepageAction)?.isCenterSearchEnabled else {
             return defaultState(from: state)
         }
 
         return state.copy(
-            shouldShowSearchBar: isSearchBarEnabled
+            isShowingCenterSearchBar: isCenterSearchEnabled && state.isHomepageVisible
         )
     }
 
     private static func handleHidingSearchBar(action: Action, state: Self) -> SearchBarState {
         return state.copy(
-            shouldShowSearchBar: false
+            isShowingCenterSearchBar: false
         )
     }
 
     static func defaultState(from state: SearchBarState) -> SearchBarState {
         return SearchBarState(
             windowUUID: state.windowUUID,
-            shouldShowSearchBar: state.shouldShowSearchBar
+            isShowingCenterSearchBar: state.isShowingCenterSearchBar,
+            isHomepageVisible: state.isHomepageVisible
         )
     }
 }

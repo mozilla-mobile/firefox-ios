@@ -77,6 +77,7 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
         navigationHandler: QuickAnswersNavigationHandler?,
         transitionType: QuickAnswersTransitionType,
         prefs: Prefs,
+        sessionStorage: QuickAnswersSessionStorage,
         windowUUID: WindowUUID,
         themeManager: any ThemeManager,
         telemetry: QuickAnswersTelemetry,
@@ -87,7 +88,13 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
     ) {
         self.init(
             navigationHandler: navigationHandler,
-            viewModel: QuickAnswersViewModel(prefs: prefs, telemetry: telemetry, configFetcher: configFetcher),
+            viewModel: QuickAnswersViewModel(
+                prefs: prefs,
+                sessionStorage: sessionStorage,
+                isReturningToAnswer: transitionType == .returnToAnswer,
+                telemetry: telemetry,
+                configFetcher: configFetcher
+            ),
             transitionType: transitionType,
             windowUUID: windowUUID,
             themeManager: themeManager,
@@ -113,15 +120,22 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
         self.themeManager = themeManager
         self.notificationCenter = notificationCenter
         self.stringsConfiguration = stringsConfiguration
-        let sourceRevealAnimator: SourceRevealTransitionAnimator = switch transitionType {
+        let returnAnimator = switch transitionType {
         case let .sourceReveal(sourceRect):
-            SourceRevealTransitionAnimator(sourceRect: sourceRect, isOptInVisible: viewModel.isOptInRequired)
+            ReturnToBrowserTransitionAnimator(
+                isActive: { [weak viewModel] in
+                    viewModel?.hasParkedSession ?? false
+                },
+                fallback: SourceRevealTransitionAnimator(sourceRect: sourceRect, isOptInVisible: viewModel.isOptInRequired)
+            )
+        case .returnToAnswer:
+            ReturnToBrowserTransitionAnimator(isActive: { true }, fallback: nil)
         }
         self.transitionDelegate = OptInTransitionAnimator(
             isOptInSheetPending: { [weak viewModel] in
                 viewModel?.isOptInSheetRequired ?? false
             },
-            fallback: sourceRevealAnimator
+            fallback: returnAnimator
         )
         self.viewModel = viewModel
         self.learnMoreURL = learnMoreURL
@@ -141,10 +155,14 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
         applyTheme()
         listenForThemeChanges(withNotificationCenter: notificationCenter)
         registerCallbacks()
+        if let session = viewModel.restoredSession {
+            UIView.performWithoutAnimation { showRestoredSession(session) }
+        }
     }
 
     override public func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        guard viewModel.restoredSession == nil else { return }
         viewModel.startFlow()
     }
 
@@ -222,16 +240,7 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
                     self?.errorHandler.handleSearchError(error)
                 } else {
                     self?.triggerHaptic()
-                    self?.backgroundEffectView.showResult(blobsRevealDelay: UX.resultBlobsFadeDelay)
-                    self?.showFollowUpButton()
-                    self?.contentView.configureResult(
-                        result.resultText,
-                        modelName: self?.viewModel.modelDisplayName ?? "",
-                        sources: result.sources
-                    ) { [weak self] url in
-                        self?.viewModel.recordCitationTapped()
-                        self?.dismiss(with: url)
-                    }
+                    self?.showResult(result)
                 }
             }
         }
@@ -249,6 +258,32 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
         )
     }
 
+    private func showResult(_ result: SearchResult) {
+        backgroundEffectView.showResult(blobsRevealDelay: UX.resultBlobsFadeDelay)
+        showFollowUpButton()
+        contentView.configureResult(
+            result.resultText,
+            modelName: viewModel.modelDisplayName,
+            sources: result.sources
+        ) { [weak self] url in
+            self?.openCitation(url)
+        }
+    }
+
+    private func showRestoredSession(_ session: QuickAnswersSessionSnapshot) {
+        contentView.configureTranscript(session.question)
+        showResult(session.result)
+    }
+
+    private func openCitation(_ url: URL) {
+        triggerHaptic()
+        if viewModel.handleCitationTap() {
+            navigationHandler?.parkQuickAnswers(with: .url(url))
+        } else {
+            navigationHandler?.dismissQuickAnswers(with: .url(url))
+        }
+    }
+
     @available(iOS 17.0, *)
     private func presentPrivacyTip() {
         privacyTipPresenter.present(
@@ -263,12 +298,48 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
             contentView.showOptIn()
             return
         }
-        let controller = OptInViewController(
+        present(makeOptInController(), animated: true) { [weak self] in
+            self?.revealBackdrop()
+        }
+    }
+
+    func makeOptInController() -> OnboardingSheetViewController {
+        let strings = stringsConfiguration.optInRedesign
+        let accessibilityIdentifiers = stringsConfiguration.optInAccessibilityIdentifiers
+        let sheetConfiguration = OnboardingSheetConfiguration(
+            heroImageName: StandardImageIdentifiers.Large.audioWave,
+            heroGradient: .aiStrong,
+            title: strings.title,
+            description: strings.description,
+            rows: [
+                OnboardingSheetRow(
+                    imageName: StandardImageIdentifiers.ExtraLarge.saveArrow,
+                    title: strings.nothingGetsSavedTitle,
+                    subtitle: strings.nothingGetsSavedDescription
+                ),
+                OnboardingSheetRow(
+                    imageName: StandardImageIdentifiers.ExtraLarge.personSpeaking,
+                    title: strings.privateByDesignTitle,
+                    subtitle: strings.privateByDesignDescription
+                ),
+                OnboardingSheetRow(
+                    imageName: StandardImageIdentifiers.ExtraLarge.database,
+                    title: strings.noTrainingTitle,
+                    subtitle: strings.noTrainingDescription
+                )
+            ],
+            learnMoreTitle: strings.learnMore,
+            ctaTitle: strings.continueButton,
+            closeAccessibilityLabel: stringsConfiguration.closeAccessibilityLabel,
+            ctaAccessibilityIdentifier: accessibilityIdentifiers.continueButton,
+            learnMoreAccessibilityIdentifier: accessibilityIdentifiers.learnMoreButton,
+            closeAccessibilityIdentifier: accessibilityIdentifiers.closeButton
+        )
+        let controller = OnboardingSheetViewController(
             windowUUID: windowUUID,
             themeManager: themeManager,
-            strings: stringsConfiguration.optInRedesign,
-            closeAccessibilityLabel: stringsConfiguration.closeAccessibilityLabel,
-            onContinue: { [weak self] in
+            configuration: sheetConfiguration,
+            onCTA: { [weak self] in
                 self?.presentedViewController?.dismiss(animated: true)
                 self?.viewModel.completeOptIn()
             },
@@ -279,9 +350,10 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
                 self?.dismiss(with: nil)
             }
         )
-        present(controller, animated: true) { [weak self] in
-            self?.revealBackdrop()
-        }
+        controller.modalPresentationStyle = .formSheet
+        // The choice has to be made through the buttons, so the sheet can't be dragged away.
+        controller.isModalInPresentation = true
+        return controller
     }
 
     /// Fades in this screen, which the presentation transition keeps hidden while the opt-in sheet slides up.
@@ -295,6 +367,9 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
     }
 
     // MARK: - Presentation transition
+    /// Scaled by the return to browser transition in place of the whole view.
+    var transitionContentView: UIView { contentView }
+
     func prepareForPresentationTransition(sourceRect: CGRect, isOptInVisible: Bool) {
         contentView.prepareForPresentationTransition(
             sourceRect: sourceRect,

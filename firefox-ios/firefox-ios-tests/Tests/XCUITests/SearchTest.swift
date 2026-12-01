@@ -302,16 +302,17 @@ class SearchTests: FeatureFlaggedTestBase {
     // https://mozilla.testrail.io/index.php?/cases/view/2436092
     // Smoketest
     func testSearchAfterTypingTwoWords() {
-        let browserScreen = BrowserScreen(app: app)
-        let fooText = "foo bar"
+        let searchTerm = "foo bar"
         // With the flag on, the address bar shows the search term instead of the URL once the
         // results page of the search engine has loaded.
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOn", featureName: "toolbar-refactor-feature")
         app.launch()
-        navigator.goto(URLBarOpen)
-        app.typeText(fooText)
-        app.typeText(XCUIKeyboardKey.return.rawValue)
-        browserScreen.assertAddressBarContains(value: fooText, timeout: TIMEOUT)
+        browserScreen.searchFromAddressBar(term: searchTerm)
+        browserScreen.assertAddressBarValueEquals(searchTerm, timeout: TIMEOUT_PICKER_PROBE)
+        browserScreen.typeOnSearchBar(text: XCUIKeyboardKey.return.rawValue)
+        browserScreen.assertAddressBarLeftEditMode()
+        waitUntilPageLoad()
+        browserScreen.assertAddressBarContains(value: searchTerm)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306943
@@ -879,7 +880,7 @@ class SearchTests: FeatureFlaggedTestBase {
     }
 
     // MARK: - Pre Search (Trending Searches + Recent Searches)
-    // https://mozilla.testrail.io/index.php?/cases/view/3296489
+    // https://mozilla.testrail.io/index.php?/cases/view/4467172
     func testTrendingSearches_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -909,7 +910,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296488
+    // https://mozilla.testrail.io/index.php?/cases/view/4467171
     func testTrendingSearchesSettingsToggleOn_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -940,7 +941,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296487
+    // https://mozilla.testrail.io/index.php?/cases/view/4467170
     func testTrendingSearchesSettingsToggleOff_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -971,7 +972,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296486
+    // https://mozilla.testrail.io/index.php?/cases/view/4467169
     func testTrendingSearches_afterClearingURL_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1003,7 +1004,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296485
+    // https://mozilla.testrail.io/index.php?/cases/view/4467168
     func testRecentSearches_recentSearchesExperimentOn()  throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1032,7 +1033,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296482
+    // https://mozilla.testrail.io/index.php?/cases/view/4467167
     func testRecentSearchesWithNoRecentSearches_recentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1053,7 +1054,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296480
+    // https://mozilla.testrail.io/index.php?/cases/view/4467166
     func testRecentSearchesSettingsToggleOn_recentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1086,7 +1087,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296479
+    // https://mozilla.testrail.io/index.php?/cases/view/4467165
     func testRecentSearchesSettingsToggleOff_recentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1118,7 +1119,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296478
+    // https://mozilla.testrail.io/index.php?/cases/view/4467164
     func testTrendingSearchesAndRecentSearchesSettingsToggleOn_trendingSearchesAndRecentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*

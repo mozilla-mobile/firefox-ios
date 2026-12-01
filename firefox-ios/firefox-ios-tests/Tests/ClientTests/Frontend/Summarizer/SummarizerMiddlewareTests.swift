@@ -78,8 +78,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionType, .showSummarizer)
         XCTAssertEqual(actionCalled.summarizerTrigger, .shakeGesture)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     func test_shakeMotionAction_withoutValidConfigurationAndShakeEnabled_dispatchesToastAction() throws {
@@ -110,8 +108,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionType, .showToast)
         XCTAssertEqual(actionCalled.toastType, .shakeToSummarizeNotAvailable)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     func test_shakeMotionAction_withoutValidConfigurationAndShakeDisabled_doesNotDispatchToastAction() throws {
@@ -136,8 +132,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
         wait(for: [expectation], timeout: 1.0)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 0)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     func test_shakeMotionAction_whenTabIsHomePage_doesNotDispatchToastAction() throws {
@@ -163,8 +157,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
         wait(for: [expectation], timeout: 1)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 0)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     func test_shakeMotionAction_withoutWebView_doesNotDispatchMiddlewareAction() throws {
@@ -185,10 +177,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
         wait(for: [expectation], timeout: 1)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 0)
-        // the summarizer provider strong retains the middleware as per redux is designed
-        // thus trackForMemoryLeaks would fail, the only way is to release the closure by assigning a new one
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     // MARK: - didTapReaderModeBarSummarizerButton
@@ -218,8 +206,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionType, .showSummarizer)
         XCTAssertEqual(actionCalled.summarizerTrigger, .readerModeBarButton)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     // MARK: - showReaderMode
@@ -249,8 +235,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
 
         XCTAssertEqual(actionType, .showReaderModeBarSummarizerButton)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
     func test_showReaderModeAction_withInvalidConfiguration_dispatchesNotAvailableAction() throws {
@@ -279,65 +263,74 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
 
         XCTAssertEqual(actionType, .summaryNotAvailable)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
     }
 
-    // MARK: - didSummarizeSettingsChange
-    func test_didSummarizeSettingsChange_withCanSummarizeTrue_withValidConfig_dispatchesShowButtonAction() throws {
+    // MARK: - SummarizeSettingsModernAction
+    func test_summarizeSettingDidChange_whenEnabled_withValidConfig_dispatchesShowButtonAndCanSummarizeTrue() throws {
         setupWebViewForTabManager()
         setupSuccessSummarizerConfiguration()
         let subject = createSubject()
-
-        let action = ToolbarAction(
-            canSummarize: true,
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.didSummarizeSettingsChange
-        )
         let expectation = XCTestExpectation(description: "Summarize settings change dispatched")
-
+        expectation.expectedFulfillmentCount = 2
         mockStore.dispatchCalled = {
             expectation.fulfill()
         }
 
-        subject.summarizerProvider.legacyMiddleware(AppState(), action)
+        subject.summarizerProvider.modernMiddleware(
+            AppState(),
+            SummarizeSettingsModernAction.summarizeSettingDidChange(isEnabled: true),
+            .XCTestDefaultUUID
+        )
 
         wait(for: [expectation], timeout: 1)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? SummarizeAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? SummarizeMiddlewareActionType)
-
         XCTAssertEqual(actionType, .showReaderModeBarSummarizerButton)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
+        XCTAssertEqual(canSummarizeAction(), true)
     }
 
-    func test_didSummarizeSettingsChange_withCanSummarizeFalse_dispatchesNotAvailableAction() throws {
+    func test_summarizeSettingDidChange_whenEnabled_withInvalidConfig_dispatchesNotAvailableAndCanSummarizeFalse() throws {
+        setupWebViewForTabManager()
+        mockSummarizerNimbusUtils.isSummarizeFeatureToggledOn = true
+        mockSummarizerNimbusUtils.isSummarizeFeatureEnabled = true
+        mockSummarizationChecker.overrideResponse = MockSummarizationChecker.failure
         let subject = createSubject()
-
-        let action = ToolbarAction(
-            canSummarize: false,
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.didSummarizeSettingsChange
-        )
-        let expectation = XCTestExpectation(description: "Summarize not available dispatched")
-
+        let expectation = XCTestExpectation(description: "Summarize settings change dispatched")
+        expectation.expectedFulfillmentCount = 2
         mockStore.dispatchCalled = {
             expectation.fulfill()
         }
 
-        subject.summarizerProvider.legacyMiddleware(AppState(), action)
+        subject.summarizerProvider.modernMiddleware(
+            AppState(),
+            SummarizeSettingsModernAction.summarizeSettingDidChange(isEnabled: true),
+            .XCTestDefaultUUID
+        )
 
         wait(for: [expectation], timeout: 1)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? SummarizeAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? SummarizeMiddlewareActionType)
+        XCTAssertEqual(actionType, .summaryNotAvailable)
+        XCTAssertEqual(canSummarizeAction(), false)
+    }
 
+    func test_summarizeSettingDidChange_whenDisabled_dispatchesNotAvailableAndCanSummarizeFalse() throws {
+        let subject = createSubject()
+
+        subject.summarizerProvider.modernMiddleware(
+            AppState(),
+            SummarizeSettingsModernAction.summarizeSettingDidChange(isEnabled: false),
+            .XCTestDefaultUUID
+        )
+
+        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? SummarizeAction)
+        let actionType = try XCTUnwrap(actionCalled.actionType as? SummarizeMiddlewareActionType)
         XCTAssertEqual(actionType, .summaryNotAvailable)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-
-        releaseMiddlewareProvidersFromMemory(subject)
+        XCTAssertEqual(canSummarizeAction(), false)
     }
 
     // MARK: - makeConfiguration
@@ -454,27 +447,23 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
             summarizerLanguageProvider: mockSummarizerLanguageProvider,
             summarizerConfigProvider: mockSummarizerConfigProvider
         )
-        trackForMemoryLeaks(subject)
-        return subject
-    }
 
-    /// Our middleware providers always retain a strong reference to `self` for ease of use. Thus, `trackForMemoryLeaks` will
-    /// fail in our unit tests due to a strong circular reference to the middleware retained by its provider closures. In
-    /// practice, this is not a memory leak issue, as we permanently allocate and retain our middleware providers for the
-    /// entire app lifecycle.
-    ///
-    /// As a work around for unit tests, we should release each middleware's provider closures from memory by assigning an
-    /// empty closure, which does not strongly retain `self`.
-    private func releaseMiddlewareProvidersFromMemory(_ subject: SummarizerMiddleware) {
-        subject.summarizerProvider = emptyMiddlewareProviderFactory()
-        subject.legacyProvider = emptyLegacyMiddlewareFactory()
-        subject.modernProvider = emptyMiddlewareFactory()
+        return subject
     }
 
     private func setupWebViewForTabManager(isHomePage: Bool = false) {
         let tab = MockTab(profile: makeProfile(), windowUUID: .XCTestDefaultUUID, isHomePage: isHomePage)
         tab.webView = MockTabWebView(tab: tab)
         mockTabManager.selectedTab = tab
+    }
+
+    private func canSummarizeAction() -> Bool? {
+        for case let action as ToolbarModernAction in mockStore.dispatchedModernActions {
+            if case let .canSummarizeDidChange(canSummarize) = action {
+                return canSummarize
+            }
+        }
+        return nil
     }
 
     private func setupSuccessSummarizerConfiguration() {

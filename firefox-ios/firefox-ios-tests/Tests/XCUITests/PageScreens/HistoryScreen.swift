@@ -23,10 +23,20 @@ final class HistoryScreen {
         historyEntryExample.firstMatch.swipeLeft()
     }
 
+    func longPressMozillaEntry() {
+        let entry = sel.HISTORY_ENTRY_MOZILLA.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(entry)
+        entry.press(forDuration: 1.0)
+    }
+
     func tapDeleteButton() {
         let delete = sel.DELETE_BUTTON.element(in: app)
         BaseTestCase().mozWaitForElementToExist(delete)
         delete.waitAndTap()
+    }
+
+    func tapShareOption() {
+        selectContextMenuOption(sel.SHARE_OPTION)
     }
 
     func assertExampleEntryRemoved() {
@@ -64,5 +74,11 @@ final class HistoryScreen {
         } else {
             BaseTestCase().mozWaitForElementToNotExist(element, timeout: timeout)
         }
+    }
+
+    private func selectContextMenuOption(_ selector: Selector) {
+        let button = selector.element(in: app)
+        button.waitAndTap()
+        BaseTestCase().mozWaitForElementToNotExist(button)
     }
 }

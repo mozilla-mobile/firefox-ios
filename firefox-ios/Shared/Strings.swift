@@ -29,16 +29,16 @@ public enum Strings {
 ///   - comment: The comment is an explanation aimed towards people that will translate the string value. Make sure it follow the l10n documentation
 ///   https://mozilla-l10n.github.io/documentation/localization/dev_best_practices.html#add-localization-notes
 private func MZLocalizedString(
-    key: String,
+    key: StaticString,
     tableName: String?,
     value: String?,
-    comment: String
+    comment: StaticString
 ) -> String {
-    return NSLocalizedString(key,
-                             tableName: tableName,
-                             bundle: Strings.bundle,
-                             value: value ?? "",
-                             comment: comment)
+    return String(localized: key,
+                  defaultValue: String.LocalizationValue(value ?? ""),
+                  table: tableName,
+                  bundle: Strings.bundle,
+                  comment: comment)
 }
 
 // This file contains all strings for Firefox iOS.
@@ -518,6 +518,24 @@ extension String {
                 value: "Address for %@",
                 comment: "Accessibility label for an address list item in autofill settings screen. The %@ parameter is the address of the user that will read the name, street, city, state, postal code if available.")
             public enum Edit {
+                public static let DeleteAddressTitle = MZLocalizedString(
+                    key: "Addresses.EditAddress.Alert.DeleteTitle.v162",
+                    tableName: "EditAddress",
+                    value: "Delete Address?",
+                    comment: "Title of the confirmation dialog shown when the user deletes a saved address."
+                )
+                public static let DeleteAddressMessage = MZLocalizedString(
+                    key: "Addresses.EditAddress.Alert.DeleteMessage.v162",
+                    tableName: "EditAddress",
+                    value: "This will delete the address from %@ on all of your synced devices.",
+                    comment: "Message in the address deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the address also deletes it from the user's synced devices."
+                )
+                public static let DeleteButtonTitle = MZLocalizedString(
+                    key: "Addresses.EditAddress.Alert.DeleteButton.v162",
+                    tableName: "EditAddress",
+                    value: "Delete",
+                    comment: "Primary button in the address deletion confirmation dialog. Tapping it deletes the saved address."
+                )
                 public static let AddressRemoveError = MZLocalizedString(
                     key: "Addresses.Toast.AddressSaveError.v130",
                     tableName: "EditAddress",
@@ -1063,6 +1081,22 @@ extension String {
 
         // System alert actions and descriptions
         public enum Alert {
+            public static let DeleteCardTitle = MZLocalizedString(
+                key: "CreditCard.Alert.DeleteCard.Title.v162",
+                tableName: "Alert",
+                value: "Delete Card?",
+                comment: "Title of the confirmation dialog shown when the user deletes a saved credit card.")
+            public static let DeleteCardSublabel = MZLocalizedString(
+                key: "CreditCard.Alert.DeleteCard.Message.v162",
+                tableName: "Alert",
+                value: "This will delete the card from %@ on all of your synced devices.",
+                comment: "Message in the card deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the card also deletes it from the user's synced devices.")
+            public static let DeleteCardButtonTitle = MZLocalizedString(
+                key: "CreditCard.Alert.DeleteCard.Button.Title.v162",
+                tableName: "Alert",
+                value: "Delete",
+                comment: "Primary button in the card deletion confirmation dialog. Tapping it deletes the saved credit card.")
+
             public static let RemoveCardTitle = MZLocalizedString(
                 key: "CreditCard.SnackBar.RemoveCardTitle.v122",
                 tableName: "Alert",
@@ -1568,6 +1602,11 @@ extension String {
                 comment: "Within the history panel, a user can navigate into a screen with only grouped history items. Within that screen, a user can now swipe to delete a single item in the list. This label informs the user of a deletion action on the item.")
 
             public enum ClearHistorySheet {
+                public static let TitleV2 = MZLocalizedString(
+                    key: "LibraryPanel.History.ClearHistorySheet.Title.v162",
+                    tableName: "HistoryPanel",
+                    value: "Delete history, cookies, and other browsing data from %@, including history synced with other devices.",
+                    comment: "Message of the confirmation dialogue to clear browsing data. Explains what data will be deleted, including history synced with other devices. %@ is the app name (e.g. Firefox).")
                 public static let Title = MZLocalizedString(
                     key: "LibraryPanel.History.Title.v138",
                     tableName: "HistoryPanel",
@@ -1754,14 +1793,12 @@ extension String {
                 key: "NativeErrorPage.CellularDataRestricted.TitleLabel.v156",
                 tableName: "NativeErrorPage",
                 value: "Cellular data is turned off for %@.",
-                comment: "On error page, title shown when the app can't connect because cellular data is turned off " +
-                         "for this specific app in iOS settings. %@ is the app name (e.g. Firefox).")
+                comment: "On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox).")
             public static let Description = MZLocalizedString(
                 key: "NativeErrorPage.CellularDataRestricted.Description.v156",
                 tableName: "NativeErrorPage",
                 value: "Connect to Wi-Fi or go to iOS Settings and turn on cellular data for %@.",
-                comment: "On error page, message shown when the app can't connect because cellular data is turned off " +
-                         "for the app and explaining to the user how to troubleshoot. %@ is the app name (e.g. Firefox).")
+                comment: "On error page, message shown when the app can't connect because cellular data is turned off for the app and explaining to the user how to troubleshoot. %@ is the app name (e.g. Firefox).")
         }
         public enum GenericError {
             public static let TitleLabel = MZLocalizedString(
@@ -3323,6 +3360,22 @@ extension String {
 // MARK: - VPN
 extension String {
     public enum VPN {
+        public enum ProxyLeakGuard {
+            public static let BlockedContentToast = MZLocalizedString(
+                key: "VPN.ProxyLeakGuard.BlockedContentToast.v163",
+                tableName: "VPN",
+                value: "VPN Blocked Part of This Page To Protect Your Location",
+                comment: "Short notification (toast) shown at the bottom of the screen while the VPN is on, when a website tries to use a feature that would connect directly without the VPN, such as video or voice calls, live features, or some sign-in requests. Firefox blocks that part of the page because it could reveal the user’s real location."
+            )
+
+            public static let LearnMoreButton = MZLocalizedString(
+                key: "VPN.ProxyLeakGuard.LearnMoreButton.v163",
+                tableName: "VPN",
+                value: "Learn More",
+                comment: "Button on the short notification (toast) displayed when the VPN is on and Firefox blocks a website feature that would bypass the VPN and could reveal the user’s real location. Tapping it opens a support article explaining why the feature was blocked."
+            )
+        }
+
         public enum Settings {
             public static let Title = MZLocalizedString(
                 key: "VPN.Settings.Title.v160",
@@ -3445,6 +3498,13 @@ extension String {
                 comment: "Title of an onboarding card that introduces the built-in VPN. %1$@ is the app name (for example, Firefox)."
             )
 
+            public static let Subheading = MZLocalizedString(
+                key: "VPN.Onboarding.Subheading.v162",
+                tableName: "Onboarding",
+                value: "Help hide your location from websites while you browse.",
+                comment: "Subtitle text on the VPN onboarding card. Explains that the VPN helps hide where the user is from the websites they visit."
+            )
+
             public static let WifiSubheading = MZLocalizedString(
                 key: "VPN.Onboarding.WifiSubheading.v160",
                 tableName: "Onboarding",
@@ -3485,6 +3545,13 @@ extension String {
                 tableName: "Onboarding",
                 value: "Start using it without signing in",
                 comment: "Body text below the “5 GB, Free Every Month” (VPN.Onboarding.LimitSubheading.v160) subheading on the VPN onboarding card. Explains that the user can start using the VPN without signing in to an account. “it” refers to the VPN."
+            )
+
+            public static let TurnOnVPNButton = MZLocalizedString(
+                key: "VPN.Onboarding.TurnOnVPNButton.v162",
+                tableName: "Onboarding",
+                value: "Turn On VPN",
+                comment: "Text on a button on the VPN onboarding card. Tapping it turns on the VPN."
             )
         }
 
@@ -3673,6 +3740,41 @@ extension String {
                 value: "Finding Locations…",
                 comment: "Text displayed on the locations screen when the app loads a list of locations for the user to pick from. “Locations” here means the locations of VPN servers the user can connect to."
             )
+
+            public static let NoLocationsTitle = MZLocalizedString(
+                key: "VPN.LocationPicker.NoLocationsTitle.v162",
+                tableName: "Settings",
+                value: "Couldn’t Load Locations",
+                comment: "Title shown on the VPN location picker screen when the app fails to load a list of locations. “Locations” here means the locations of VPN servers the user can connect to."
+            )
+
+            public static let NoLocationsSubtitle = MZLocalizedString(
+                key: "VPN.LocationPicker.NoLocationsSubtitle.v162",
+                tableName: "Settings",
+                value: "Try again in a few minutes.",
+                comment: "Subtitle text shown on the VPN location picker screen when the app fails to load a list of locations. Suggests the user try loading the list of locations again soon. “Locations” here means the locations of VPN servers the user can connect to."
+            )
+
+            public static let LocationUnavailableTitle = MZLocalizedString(
+                key: "VPN.LocationPicker.LocationUnavailableTitle.v162",
+                tableName: "VPN",
+                value: "Location Unavailable",
+                comment: "Title of the popup shown when the VPN server the user picked can’t be used right now. “Location” means the VPN server’s location."
+            )
+
+            public static let LocationUnavailableBody = MZLocalizedString(
+                key: "VPN.LocationPicker.LocationUnavailableBody.v162",
+                tableName: "VPN",
+                value: "We’ve switched you to the recommended location.",
+                comment: "Body text of the popup shown when the VPN server the user picked can’t be used right now. Explains that the VPN has connected through the recommended location instead. The recommended location is the one with the fastest connection. “Location” means the VPN server’s location."
+            )
+
+            public static let LocationUnavailableButtonText = MZLocalizedString(
+                key: "VPN.LocationPicker.LocationUnavailableButtonText.v162",
+                tableName: "VPN",
+                value: "OK",
+                comment: "Button on the popup shown when the VPN server location the user picked can’t be used right now. Indicates the user understands and acknowledges the location has changed. Tapping it closes the popup."
+            )
         }
     }
 }
@@ -3686,6 +3788,37 @@ extension String {
                 tableName: nil,
                 value: "Rate on App Store",
                 comment: "A label indicating the action that a user can rate the Firefox app in the App store.")
+        }
+
+        public enum DataManagement {
+            public static let SyncedHistoryDeletionMessage = MZLocalizedString(
+                key: "Settings.DataManagement.SyncedHistoryDeletion.Message.v162",
+                tableName: "ClearHistoryConfirm",
+                value: "This deletes the selected data from this device, including browsing history synced from other devices. It won’t delete data on those devices.",
+                comment: "Message of confirmation dialogue in Data Management. Displayed when browsing history is selected for deletion and the user has a sync account. Explains that selected data is deleted only from the current device and does not impact any other devices connected to the same account.")
+            public static let DeleteButtonTitle = MZLocalizedString(
+                key: "Settings.DataManagement.SyncedHistoryDeletion.Button.Title.v162",
+                tableName: "ClearHistoryConfirm",
+                value: "Delete",
+                comment: "Primary button in the Data Management confirmation dialog. Tapping it deletes the selected browsing data.")
+        }
+
+        public enum Disconnect {
+            public static let AlertTitle = MZLocalizedString(
+                key: "Settings.Disconnect.Alert.Title.v162",
+                tableName: "Settings",
+                value: "Disconnect?",
+                comment: "Title of the confirmation dialog to disconnect the device from the user's account.")
+            public static let AlertBody = MZLocalizedString(
+                key: "Settings.Disconnect.Alert.Body.v162",
+                tableName: "Settings",
+                value: "%@ will stop syncing this device with your account. Your browsing data stays on this device.",
+                comment: "Body of the disconnect confirmation dialog. Explains that syncing stops but local browsing data is preserved on the device. %@ is the app name (e.g. Firefox).")
+            public static let ButtonTitle = MZLocalizedString(
+                key: "Settings.Disconnect.Button.Title.v162",
+                tableName: "Settings",
+                value: "Disconnect?",
+                comment: "Button in account settings that opens a confirmation dialog to disconnect the device and no longer sync it with the user's account.")
         }
 
         public enum General {
@@ -4777,6 +4910,24 @@ extension String {
                     value: "Sync and Save Data",
                     comment: "Title for the page where the user sign in to their Firefox Sync account.")
             }
+
+            public enum UpdateBanner {
+                public static let Title = MZLocalizedString(
+                    key: "Settings.Sync.UpdateBanner.Title.v162",
+                    tableName: "Settings",
+                    value: "Sync Update",
+                    comment: "Title of the dismissible banner above Manage Account & Devices in account settings, announcing that sync choices now apply only to this device.")
+                public static let Body = MZLocalizedString(
+                    key: "Settings.Sync.UpdateBanner.Body.v162",
+                    tableName: "Settings",
+                    value: "Your sync choices now apply only to this device.",
+                    comment: "Body of the sync update banner in account settings. Explains that the user's sync preferences affect only the current device.")
+                public static let LearnMore = MZLocalizedString(
+                    key: "Settings.Sync.UpdateBanner.LearnMore.v162",
+                    tableName: "Settings",
+                    value: "Learn more…",
+                    comment: "Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device.")
+            }
         }
 
         public enum Search {
@@ -5034,6 +5185,16 @@ extension String {
         }
 
         public enum Sync {
+            public static let SignInDescription = MZLocalizedString(
+                key: "TabsTray.Sync.SignIn.Description.v162",
+                tableName: "TabsTray",
+                value: "Sign in to view open tabs on your other devices.",
+                comment: "Description shown in the synced tabs panel when the user is signed out. Signing in lets the user view tabs open on their other devices.")
+            public static let Refresh = MZLocalizedString(
+                key: "TabsTray.Sync.RefreshButton.Title.v162",
+                tableName: "TabsTray",
+                value: "Refresh",
+                comment: "Button in the synced tabs panel of the tab tray. Tapping it refreshes the list of tabs from the user's other devices.")
             public static let SyncTabs = MZLocalizedString(
                 key: "TabsTray.SyncTabs.SyncTabsButton.Title.v119",
                 tableName: "TabsTray",
@@ -6892,6 +7053,11 @@ extension String {
                 tableName: "MainMenu",
                 value: "Ad Blocker",
                 comment: "On the main menu, at the top, title for a badge next to Protections that opens the ad blocker setting.")
+            public static let VPN = MZLocalizedString(
+                key: "MainMenu.SiteProtection.VPN.Title.v162",
+                tableName: "MainMenu",
+                value: "VPN",
+                comment: "On the main menu, at the top, title for a badge next to Protections that opens the VPN settings.")
             public static let ProtectionsOn = MZLocalizedString(
                 key: "MainMenu.SiteProtection.ProtectionsOn.Title.v141",
                 tableName: "MainMenu",
@@ -7909,6 +8075,11 @@ extension String {
         tableName: nil,
         value: "If a site doesn’t work as expected, tap the lock in the address bar and turn off Enhanced Tracking Protection for that page.",
         comment: "Footer information for tracker protection level.")
+    public static let TrackingProtectionLevelFooterStrict = MZLocalizedString(
+        key: "Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161",
+        tableName: nil,
+        value: "If a site isn’t working, open the menu and try turning Enhanced Tracking Protection off.",
+        comment: "Footer information for tracker protection level.")
     public static let TrackerProtectionLearnMore = MZLocalizedString(
         key: "Settings.TrackingProtection.LearnMore",
         tableName: nil,
@@ -8606,6 +8777,24 @@ extension String {
 
 // MARK: - DeleteLoginAlert
 extension String {
+    public enum DeleteLoginAlert {
+        public static let Title = MZLocalizedString(
+            key: "DeleteLoginAlert.Title.v162",
+            tableName: "LoginManager",
+            value: "Delete Password?",
+            comment: "Title of the confirmation dialog shown when the user deletes a saved password.")
+        public static let SyncedMessage = MZLocalizedString(
+            key: "DeleteLoginAlert.Message.Synced.v162",
+            tableName: "LoginManager",
+            value: "This will delete the password from %@ on all of your synced devices.",
+            comment: "Message in the password deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the password also deletes it from the user's synced devices.")
+        public static let DeleteButtonTitle = MZLocalizedString(
+            key: "DeleteLoginAlert.DeleteButton.Title.v162",
+            tableName: "LoginManager",
+            value: "Delete",
+            comment: "Primary button in the password deletion confirmation dialog. Tapping it deletes the saved password.")
+    }
+
     public static let DeleteLoginAlertTitle = MZLocalizedString(
         key: "DeleteLoginsAlert.Title.v122",
         tableName: "LoginManager",
@@ -9776,74 +9965,6 @@ extension String {
     /// https://github.com/mozilla-mobile/firefox-ios/wiki/How-to-add-and-modify-Strings#oldstrings-struct
     /// periphery:ignore - These strings are getting removed every couple of months
     enum OldStrings {
-        enum v158 {
-            public static let TitleLabel = MZLocalizedString(
-                key: "NativeErrorPage.GenericError.TitleLabel.v131",
-                tableName: "NativeErrorPage",
-                value: "Be careful. Something doesn’t look right.",
-                comment: "On error page, this is the title for generic error.")
-            public static let Description = MZLocalizedString(
-                key: "NativeErrorPage.GenericError.Description.v134",
-                tableName: "NativeErrorPage",
-                value: "The owner of %@ hasn’t set it up properly and a secure connection can’t be created.",
-                comment: "On error page, this is the description for a generic error. %@ is the site url.")
-        }
-        enum v157 {
-            public static let Title = MZLocalizedString(
-                key: "ContextualHints.Translations.Title.v145",
-                tableName: "ContextualHints",
-                value: "%@ Speaks Your Language",
-                comment: "Contextual hints are little popups that appear for the users informing them of new features. This is the title of one that points the user to the new translation icon on the toolbar. %@ is the app name (e.g. Firefox).")
-            public static let Body = MZLocalizedString(
-                key: "ContextualHints.Translations.Body.v145",
-                tableName: "ContextualHints",
-                value: "Fast, private translations are ready when you are.",
-                comment: "Contextual hints are little popups that appear for the users informing them of new features. This is the body description of one that points the user to the new translation icon on the toolbar.")
-        }
-        enum v156 {
-            public static let WebCompatReporterFieldsURLPlaceholder = MZLocalizedString(
-                key: "WebCompatReporter.Fields.URLPlaceholder.v154",
-                tableName: "WebCompatReporter",
-                value: "URL",
-                comment: "Placeholder shown in the URL field when no web address has been entered, in the Report a Website Issue form.")
-            public static let DetailsAccessibilityLabel = MZLocalizedString(
-                key: "WebCompatReporter.Fields.DetailsAccessibilityLabel.v154",
-                tableName: "WebCompatReporter",
-                value: "Describe the issue in detail",
-                comment: "Accessibility label for the multiline field where the user can describe the website problem in their own words, in the Report a Website Issue form.")
-            public enum Wallpaper {
-                public static let Title = MZLocalizedString(
-                    key: "Onboarding.Wallpaper.Title.v114",
-                    tableName: "Onboarding",
-                    value: "Choose a %@ Wallpaper",
-                    comment: "Title for the wallpaper onboarding page in our Onboarding screens. This describes to the user that they can choose different wallpapers. %@ is the app name (e.g. Firefox).")
-                public static let Action = MZLocalizedString(
-                    key: "Onboarding.Wallpaper.Action.v114",
-                    tableName: "Onboarding",
-                    value: "Set Wallpaper",
-                    comment: "Description for the wallpaper onboarding page in our Onboarding screens. This describes to the user that they can set a wallpaper.")
-                public static let SelectorTitle = MZLocalizedString(
-                    key: "Onboarding.Wallpaper.SelectorTitle.v114",
-                    tableName: "Onboarding",
-                    value: "Try a splash of color",
-                    comment: "Title for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that they can choose different wallpapers.")
-                public static let SelectorDescription = MZLocalizedString(
-                    key: "Onboarding.Wallpaper.Description.v114",
-                    tableName: "Onboarding",
-                    value: "Choose a wallpaper that speaks to you.",
-                    comment: "Description for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that they can choose different wallpapers.")
-                public static let ClassicWallpaper = MZLocalizedString(
-                    key: "Onboarding.Wallpaper.Accessibility.Classic.v114",
-                    tableName: "Onboarding",
-                    value: "Classic Wallpaper",
-                    comment: "Accessibility label for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that which type of wallpaper they are seeing.")
-                public static let LimitedEditionWallpaper = MZLocalizedString(
-                    key: "Onboarding.Wallpaper.Accessibility.LimitedEdition.v114",
-                    tableName: "Onboarding",
-                    value: "Limited Edition Wallpaper",
-                    comment: "Accessibility label for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that which type of wallpaper they are seeing.")
-            }
-        }
     }
 }
 

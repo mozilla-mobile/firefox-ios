@@ -157,6 +157,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .foxDash,
+                titleText: format(string: "Fox Dash"),
+                statusText: format(string: "Toggle to enable the Fox Dash easter egg on the homepage logo")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .googleLens,
                 titleText: format(string: "Google Lens"),
                 statusText: format(string: "Toggle to enable Google Lens entry points")
@@ -292,6 +299,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .quickAnswersReturnToAnswer,
+                titleText: format(string: "Quick Answers Return to Answer"),
+                statusText: format(string: "Toggle to keep Quick Answers alive after tapping a citation")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .relayIntegration,
                 titleText: format(string: "Relay Email Masks"),
                 statusText: format(string: "Toggle to enable Relay mask feature")
@@ -362,6 +376,20 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .syncStringUpdates,
+                titleText: format(string: "Sync String Updates"),
+                statusText: format(string: "Toggle to enable the updated sync strings")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .tabGroups,
+                titleText: format(string: "Tab Groups"),
+                statusText: format(string: "Toggle to enable Tab Groups")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .tabScrollRefactorFeature,
                 titleText: format(string: "Tab scroll refactor"),
                 statusText: format(string: "Toggle to enable tab scroll refactor feature")
@@ -421,6 +449,20 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .vpnFeature,
                 titleText: format(string: "VPN"),
                 statusText: format(string: "Toggle to enable the VPN feature")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnLeakGuardToast,
+                titleText: format(string: "VPN Leak Guard Toast"),
+                statusText: format(string: "Toggle to show a toast when the proxy leak guard blocks content")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnOnboardingSheet,
+                titleText: format(string: "VPN Onboarding Sheet"),
+                statusText: format(string: "Toggle to show the VPN onboarding sheet on websites")
             ) { [weak self] _ in
                 self?.reloadView()
             },

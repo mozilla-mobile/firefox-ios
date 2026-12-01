@@ -20,6 +20,7 @@ final class VPNManagerTests: XCTestCase {
     private var mockServerManager: MockVPNServerManager!
     private var mockProxyConfigurator: MockProxyConfigurator!
     private var mockAuthCreator: MockVPNAuthCreator!
+    private var leakNoticeTracker: ProxyLeakGuardNoticeTracker!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -35,6 +36,7 @@ final class VPNManagerTests: XCTestCase {
         mockServerManager = MockVPNServerManager()
         mockProxyConfigurator = MockProxyConfigurator()
         mockAuthCreator = MockVPNAuthCreator()
+        leakNoticeTracker = ProxyLeakGuardNoticeTracker()
         DependencyHelperMock().bootstrapDependencies(
             injectedProfile: mockProfile,
             injectedWindowManager: mockWindowManager
@@ -51,6 +53,7 @@ final class VPNManagerTests: XCTestCase {
         mockServerManager = nil
         mockProxyConfigurator = nil
         mockAuthCreator = nil
+        leakNoticeTracker = nil
         try await super.tearDown()
     }
 
@@ -59,7 +62,7 @@ final class VPNManagerTests: XCTestCase {
     func testStart_setsIsRunning() async throws {
         let subject = createSubject()
 
-        try await subject.start()
+        try await subject.start(countryCode: nil)
 
         XCTAssertTrue(subject.isRunning)
     }
@@ -69,7 +72,7 @@ final class VPNManagerTests: XCTestCase {
         mockGuardian.onPassRotation = { rotationStarted.fulfill() }
         let subject = createSubject()
 
-        try await subject.start()
+        try await subject.start(countryCode: nil)
         await fulfillment(of: [rotationStarted], timeout: 1)
 
         XCTAssertEqual(mockGuardian.passRotationInitialPasses.map(\.bearerToken), ["initial-token"])
@@ -77,7 +80,7 @@ final class VPNManagerTests: XCTestCase {
 
     func testStart_whenPassRotates_appliesProxyWithoutSessionReset() async throws {
         let subject = createSubject()
-        try await subject.start()
+        try await subject.start(countryCode: nil)
         let rotationApplied = expectation(description: "Rotated pass applied")
         mockProxyConfigurator.onApply = { rotationApplied.fulfill() }
 
@@ -95,7 +98,7 @@ final class VPNManagerTests: XCTestCase {
     func testStart_KicksOffWebViewReloadAndProxyApplication() async throws {
         let subject = createSubject()
 
-        try await subject.start()
+        try await subject.start(countryCode: nil)
 
         XCTAssertEqual(mockTabManager.tearDownWebViewsForProxyChangeCalled, 1)
         XCTAssertEqual(mockTabManager.restoreSelectedTabForProxyChangeCalled, 1)
@@ -147,10 +150,99 @@ final class VPNManagerTests: XCTestCase {
         mockProfile.prefs.setString(VPNEnvironment.prod.rawValue, forKey: PrefsKeys.VPNSettings.endpointEnvironment)
         let subject = createSubject()
 
-        try await subject.start()
+        try await subject.start(countryCode: nil)
 
         XCTAssertEqual(mockServerManager.selectServerCalled, 1)
         XCTAssertEqual(mockProxyConfigurator.params.count, 1)
+    }
+
+    func testStart_selectsServerForCountryCode() async throws {
+        let subject = createSubject()
+
+        try await subject.start(countryCode: "DE")
+
+        XCTAssertEqual(mockServerManager.selectServerCountryCodes, ["DE"])
+    }
+
+    // MARK: - start while running
+
+    func testStart_whenRunning_appliesServerForNewCountryCode() async throws {
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+
+        try await subject.start(countryCode: "DE")
+
+        XCTAssertEqual(mockServerManager.selectServerCountryCodes, [nil, "DE"])
+        XCTAssertEqual(mockProxyConfigurator.params.count, 2)
+        let params = try XCTUnwrap(mockProxyConfigurator.params.last)
+        XCTAssertEqual(params.configs.count, 1)
+        XCTAssertTrue(params.forcingSessionReset)
+        XCTAssertEqual(mockTabManager.tearDownWebViewsForProxyChangeCalled, 2)
+        XCTAssertEqual(mockTabManager.restoreSelectedTabForProxyChangeCalled, 2)
+        XCTAssertTrue(subject.isRunning)
+    }
+
+    func testStart_whenRunning_restartsPassRotationWithNewPass() async throws {
+        let rotationStarted = expectation(description: "Pass rotation started")
+        rotationStarted.expectedFulfillmentCount = 2
+        mockGuardian.onPassRotation = { rotationStarted.fulfill() }
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+        mockGuardian.passResult = .success(makePass(token: "new-token"))
+
+        try await subject.start(countryCode: "DE")
+        await fulfillment(of: [rotationStarted], timeout: 1)
+
+        XCTAssertEqual(mockGuardian.passRotationInitialPasses.map(\.bearerToken), ["initial-token", "new-token"])
+    }
+
+    func testStart_whenRunningAndGetPassFails_throwsAndKeepsCurrentProxy() async throws {
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+        mockGuardian.passResult = .failure(URLError(.notConnectedToInternet))
+
+        do {
+            try await subject.start(countryCode: "DE")
+            XCTFail("Expected start to throw")
+        } catch {}
+
+        XCTAssertEqual(mockServerManager.selectServerCalled, 1)
+        XCTAssertEqual(mockProxyConfigurator.params.count, 1)
+        XCTAssertEqual(mockTabManager.tearDownWebViewsForProxyChangeCalled, 1)
+        XCTAssertTrue(subject.isRunning)
+    }
+
+    func testStart_whenRunningAndNoServerFound_throwsAndKeepsCurrentProxy() async throws {
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+        mockServerManager.server = nil
+
+        do {
+            try await subject.start(countryCode: "DE")
+            XCTFail("Expected start to throw")
+        } catch {}
+
+        XCTAssertEqual(mockProxyConfigurator.params.count, 1)
+        XCTAssertEqual(mockTabManager.tearDownWebViewsForProxyChangeCalled, 1)
+        XCTAssertTrue(subject.isRunning)
+    }
+
+    func testSelectedCountryCode_readsFromPref() {
+        let subject = createSubject()
+
+        mockProfile.prefs.setString("DE", forKey: PrefsKeys.VPNSettings.selectedCountryCode)
+
+        XCTAssertEqual(subject.selectedCountryCode, "DE")
+    }
+
+    func testStart_whenSelectionFallsBack_savesFallbackCountry() async throws {
+        mockServerManager.didFallBack = true
+        let subject = createSubject()
+
+        try await subject.start(countryCode: "DE")
+
+        XCTAssertEqual(subject.selectedCountryCode, "US")
+        XCTAssertEqual(mockProfile.prefs.stringForKey(PrefsKeys.VPNSettings.selectedCountryCode), "US")
     }
 
     // MARK: - events
@@ -159,7 +251,7 @@ final class VPNManagerTests: XCTestCase {
         let subject = createSubject()
         var iterator = subject.events.makeAsyncIterator()
 
-        try await subject.start()
+        try await subject.start(countryCode: nil)
 
         let event = await iterator.next()
         guard case .passUpdated(let pass) = event else {
@@ -168,10 +260,21 @@ final class VPNManagerTests: XCTestCase {
         XCTAssertEqual(pass.bearerToken, "initial-token")
     }
 
+    func testStart_whenStartFails_emitsConnectionFailed() async {
+        mockGuardian.passResult = .failure(URLError(.notConnectedToInternet))
+        let subject = createSubject()
+        var iterator = subject.events.makeAsyncIterator()
+
+        await assertStartThrows(subject)
+
+        let event = await iterator.next()
+        XCTAssertEqual(event, .connectionFailed)
+    }
+
     func testPassRotation_emitsPassUpdated() async throws {
         let subject = createSubject()
         var iterator = subject.events.makeAsyncIterator()
-        try await subject.start()
+        try await subject.start(countryCode: nil)
         _ = await iterator.next()
 
         mockGuardian.rotation.continuation.yield(makePass(token: "rotated-token"))
@@ -186,7 +289,7 @@ final class VPNManagerTests: XCTestCase {
     func testPassRotationFailure_emitsRotationFailed() async throws {
         let subject = createSubject()
         var iterator = subject.events.makeAsyncIterator()
-        try await subject.start()
+        try await subject.start(countryCode: nil)
         _ = await iterator.next()
 
         mockGuardian.rotation.continuation.finish(throwing: URLError(.notConnectedToInternet))
@@ -197,9 +300,28 @@ final class VPNManagerTests: XCTestCase {
 
     // MARK: - stop
 
+    func testStart_whenServerSelectionFellBack_setsIsUsingFallback() async throws {
+        mockServerManager.didFallBack = true
+        let subject = createSubject()
+
+        try await subject.start(countryCode: "DE")
+
+        XCTAssertTrue(subject.isUsingFallback)
+    }
+
+    func testStop_clearsIsUsingFallback() async throws {
+        mockServerManager.didFallBack = true
+        let subject = createSubject()
+        try await subject.start(countryCode: "DE")
+
+        await subject.stop()
+
+        XCTAssertFalse(subject.isUsingFallback)
+    }
+
     func testStop_clearsProxyAndStopsRunning() async throws {
         let subject = createSubject()
-        try await subject.start()
+        try await subject.start(countryCode: nil)
 
         await subject.stop()
 
@@ -209,6 +331,105 @@ final class VPNManagerTests: XCTestCase {
         let stopCall = try XCTUnwrap(mockProxyConfigurator.params.last)
         XCTAssertTrue(stopCall.configs.isEmpty)
         XCTAssertTrue(stopCall.forcingSessionReset)
+    }
+
+    func testStop_resetsLeakNoticeForNextSession() async throws {
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+        XCTAssertTrue(leakNoticeTracker.shouldShowNotice())
+
+        await subject.stop()
+
+        XCTAssertTrue(leakNoticeTracker.shouldShowNotice())
+    }
+
+    func testStart_whenRunning_keepsLeakNoticeShown() async throws {
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+        XCTAssertTrue(leakNoticeTracker.shouldShowNotice())
+
+        try await subject.start(countryCode: "DE")
+
+        XCTAssertFalse(leakNoticeTracker.shouldShowNotice())
+    }
+
+    // MARK: - refreshUsage
+
+    func testRefreshUsage_updatesUsageValues() async throws {
+        mockGuardian.usageResult = .success(makeUsage(maxGB: 2, remainingGB: 1, reset: .distantFuture))
+        let subject = createSubject()
+
+        try await subject.refreshUsage()
+
+        XCTAssertEqual(subject.dataLimitInGB, 2)
+        XCTAssertEqual(subject.usedDataInGB, 1)
+        XCTAssertEqual(subject.usageFraction, 0.5)
+        XCTAssertFalse(subject.isLimitReached)
+        XCTAssertFalse(subject.isRunning)
+    }
+
+    func testRefreshUsage_withNoDataRemaining_setsLimitReached() async throws {
+        mockGuardian.usageResult = .success(makeUsage(maxGB: 2, remainingGB: 0, reset: .distantFuture))
+        let subject = createSubject()
+
+        try await subject.refreshUsage()
+
+        XCTAssertTrue(subject.isLimitReached)
+    }
+
+    func testRefreshUsage_whenGuardianFails_throwsAndKeepsPreviousUsage() async throws {
+        mockGuardian.usageResult = .success(makeUsage(maxGB: 2, remainingGB: 1, reset: .distantFuture))
+        let subject = createSubject()
+        try await subject.refreshUsage()
+        mockGuardian.usageResult = .failure(URLError(.notConnectedToInternet))
+
+        do {
+            try await subject.refreshUsage()
+            XCTFail("Expected refreshUsage to throw")
+        } catch {}
+
+        XCTAssertEqual(subject.dataLimitInGB, 2)
+        XCTAssertEqual(subject.usedDataInGB, 1)
+    }
+
+    func testRefreshUsage_whenTokenProviderUnavailable_throws() async {
+        let subject = createSubject(injectGuardian: false)
+
+        do {
+            try await subject.refreshUsage()
+            XCTFail("Expected refreshUsage to throw")
+        } catch VPNError.tokenProviderUnavailable {
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
+
+    // MARK: - isUsageResetDue
+
+    func testIsUsageResetDue_withNoUsage_isFalse() {
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.isUsageResetDue)
+        XCTAssertFalse(subject.isLimitReached)
+    }
+
+    func testIsUsageResetDue_withFutureReset_isFalse() async throws {
+        mockGuardian.usageResult = .success(makeUsage(maxGB: 2, remainingGB: 0, reset: .distantFuture))
+        let subject = createSubject()
+
+        try await subject.refreshUsage()
+
+        XCTAssertFalse(subject.isUsageResetDue)
+    }
+
+    func testIsUsageResetDue_withPastReset_isTrueAndClearsLimitReached() async throws {
+        mockGuardian.usageResult = .success(makeUsage(maxGB: 2, remainingGB: 0, reset: .distantPast))
+        let subject = createSubject()
+
+        try await subject.refreshUsage()
+
+        XCTAssertTrue(subject.isUsageResetDue)
+        XCTAssertFalse(subject.isLimitReached)
     }
 
     // MARK: - Helpers
@@ -221,7 +442,8 @@ final class VPNManagerTests: XCTestCase {
             guardian: injectGuardian ? mockGuardian : nil,
             authCreator: mockAuthCreator,
             serverManager: mockServerManager,
-            proxyApplier: mockProxyConfigurator
+            proxyApplier: mockProxyConfigurator,
+            leakNoticeTracker: leakNoticeTracker
         )
         trackForMemoryLeaks(subject)
         return subject
@@ -231,9 +453,14 @@ final class VPNManagerTests: XCTestCase {
                                    file: StaticString = #filePath,
                                    line: UInt = #line) async {
         do {
-            try await subject.start()
+            try await subject.start(countryCode: nil)
             XCTFail("Expected start to throw", file: file, line: line)
         } catch {}
+    }
+
+    private func makeUsage(maxGB: Int64, remainingGB: Int64, reset: Date) -> VPNProxyUsage {
+        let bytesPerGB: Int64 = 1 << 30
+        return VPNProxyUsage(max: maxGB * bytesPerGB, remaining: remainingGB * bytesPerGB, reset: reset, unlimited: false)
     }
 
     private func makePass(token: String) -> VPNProxyPass {
@@ -241,7 +468,7 @@ final class VPNManagerTests: XCTestCase {
             bearerToken: token,
             notBefore: Date(),
             expiresAt: Date().addingTimeInterval(3600),
-            usage: nil
+            usage: VPNProxyUsage(max: 1_000, remaining: 1_000, reset: .distantFuture, unlimited: false)
         )
     }
 }

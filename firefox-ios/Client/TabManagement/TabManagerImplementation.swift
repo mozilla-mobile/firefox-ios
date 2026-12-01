@@ -460,6 +460,12 @@ final class TabManagerImplementation: NSObject,
         else {
             ensureAtLeastOneSelectedTab()
             signalTabRestorationSkipped()
+
+            // swiftlint:disable line_length
+            logger.log("Skipping legacy tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests), debug: \(DebugSettingsBundleOptions.skipSessionRestore):  (\(DebugSettingsBundleOptions.skipSessionRestoreDiagnostics()))",
+                       level: .warning,
+                       category: .tabs)
+            // swiftlint:enable line_length
             return
         }
 
@@ -491,6 +497,13 @@ final class TabManagerImplementation: NSObject,
         else {
             ensureAtLeastOneSelectedTab()
             signalTabRestorationSkipped()
+
+            // swiftlint:disable line_length
+            logger.log("Skipping tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests), debug: \(DebugSettingsBundleOptions.skipSessionRestore), \(DebugSettingsBundleOptions.skipSessionRestoreDiagnostics())",
+                       level: .warning,
+                       category: .tabs)
+            // swiftlint:enable line_length
+
             return
         }
 
