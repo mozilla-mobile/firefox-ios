@@ -598,23 +598,15 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
     }
 
     private func headerBottomInset(config: HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration) -> CGFloat {
-        return isCenterSearchBarDirectlyBelowHeader(config: config)
+        return config.isCenterSearchBarDirectlyBelowHeader
             ? UX.CenterSearchBarConstants.spacingBelowHeader
             : UX.spacingBetweenSections
-    }
-
-    private func isCenterSearchBarDirectlyBelowHeader(
-        config: HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration
-    ) -> Bool {
-        return config.isShowingCenterSearchBar
-            && !config.isShowingPrivacyNotice
-            && !config.isShowingMessageCard
     }
 
     private func centerSearchBarTopInset(
         config: HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration
     ) -> CGFloat {
-        return isCenterSearchBarDirectlyBelowHeader(config: config) ? 0 : UX.standardInset
+        return config.isCenterSearchBarDirectlyBelowHeader ? 0 : UX.standardInset
     }
 
     private func getPrivacyNoticeSectionHeight(environment: NSCollectionLayoutEnvironment) -> CGFloat {

@@ -711,6 +711,37 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         XCTAssertEqual(snapshot.itemIdentifiers(inSection: .centerSearchBar(config)), [.searchBar])
     }
 
+    // MARK: - CenterSearchBarLayoutConfiguration
+    func test_isCenterSearchBarDirectlyBelowHeader_withOnlyCenterSearchBarShowing_returnsTrue() {
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: true)
+
+        XCTAssertTrue(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
+    func test_isCenterSearchBarDirectlyBelowHeader_withCenterSearchBarHidden_returnsFalse() {
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: false)
+
+        XCTAssertFalse(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
+    func test_isCenterSearchBarDirectlyBelowHeader_withPrivacyNoticeShowing_returnsFalse() {
+        let config = centerSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: true,
+            isShowingPrivacyNotice: true
+        )
+
+        XCTAssertFalse(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
+    func test_isCenterSearchBarDirectlyBelowHeader_withMessageCardShowing_returnsFalse() {
+        let config = centerSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: true,
+            isShowingMessageCard: true
+        )
+
+        XCTAssertFalse(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
     // MARK: - telemetryItemType
     func test_telemetryItemType_withQuickAnswersButtonShown_returnsQuickAnswersEntryPoint() {
         let item = HomepageItem.header(headerState(showQuickAnswersButton: true), nil, false)
