@@ -104,14 +104,14 @@ private struct NovaLightColourPalette: ThemeColourPalette {
 
     // MARK: - Tab Group
 
-    let tabGroupYellow = NovaColors.Yellow40
-    let tabGroupOrange = NovaColors.Orange40
-    let tabGroupRed = NovaColors.Red40
-    let tabGroupPink = NovaColors.Pink40
-    let tabGroupPurple = NovaColors.Violet40
-    let tabGroupBlue = NovaColors.Blue40
-    let tabGroupCyan = NovaColors.Cyan40
-    let tabGroupGreen = NovaColors.Green40
+    let tabGroupYellow = NovaColors.Yellow50
+    let tabGroupOrange = NovaColors.Orange50
+    let tabGroupRed = NovaColors.Red50
+    let tabGroupPink = NovaColors.Pink50
+    let tabGroupPurple = NovaColors.Violet50
+    let tabGroupBlue = NovaColors.Blue50
+    let tabGroupCyan = NovaColors.Cyan50
+    let tabGroupGreen = NovaColors.Green50
     let tabGroupGrey = NovaColors.Gray50
     let tabGroupNoColor = NovaColors.Gray5
 
