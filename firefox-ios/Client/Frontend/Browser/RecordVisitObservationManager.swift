@@ -35,7 +35,11 @@ class RecordVisitObservationManager: RecordVisitObserving, @unchecked Sendable {
         historyHandler.applyObservation(visitObservation: visitObservation) { [weak self] result in
             switch result {
             case .success:
-                self?.lastObservationRecorded = visitObservation
+                // The completion runs on the Places writer queue, while `lastObservationRecorded` is read
+                // on the main thread in `recordVisit`. Write it on main to avoid a data race.
+                ensureMainThread {
+                    self?.lastObservationRecorded = visitObservation
+                }
             case .failure(let error):
                 self?.logger.log(error.localizedDescription,
                                  level: .warning,
