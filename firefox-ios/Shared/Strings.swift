@@ -5507,6 +5507,11 @@ extension String {
                 tableName: "TabGroups",
                 value: "Tab group options",
                 comment: "VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs.")
+            public static let TabsButtonInGroup = MZLocalizedString(
+                key: "TabGroups.Accessibility.TabsButtonInGroup.v163",
+                tableName: "TabGroups",
+                value: "Tabs in %@",
+                comment: "VoiceOver label for the tabs button in the browser toolbar while a tab group is shown. %@ is the name of the tab group. The number of tabs in the group is read out separately.")
             public static let NewTabButton = MZLocalizedString(
                 key: "TabGroups.Accessibility.NewTabButton.v163",
                 tableName: "TabGroups",
