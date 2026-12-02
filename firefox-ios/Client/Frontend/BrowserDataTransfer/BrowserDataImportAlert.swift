@@ -9,7 +9,7 @@ import WebDataTransfer
 @MainActor
 enum BrowserDataImportAlert {
     /// Used when the source browser is not known, such as for an invalid import request.
-    static let fallbackSourceBrowserName = "Safari"
+    static let fallbackSourceBrowserName = "Browser"
 
     static func make(for result: BrowserTransferResult) -> UIAlertController {
         let sourceBrowserName = result.sourceBrowserName ?? fallbackSourceBrowserName
