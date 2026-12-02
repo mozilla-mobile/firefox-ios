@@ -516,6 +516,26 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
+    func test_tabGroupAppearanceChangedAction_updatesStateWithoutChangingTabCount() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(initialState, ToolbarModernAction.tabGroupAppearanceChanged, windowUUID)
+
+        XCTAssertNotEqual(newState, initialState)
+        XCTAssertEqual(newState.numberOfTabs, initialState.numberOfTabs)
+        XCTAssertEqual(ToolbarState.defaultState(from: newState), newState)
+    }
+
+    func test_tabGroupAppearanceChangedAction_fromAnotherWindow_doesNotChangeState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(initialState, ToolbarModernAction.tabGroupAppearanceChanged, WindowUUID())
+
+        XCTAssertEqual(newState, initialState)
+    }
+
     func test_toolbarPositionChangedAction_returnsExpectedState() {
         let initialState = createSubject()
         let reducer = toolbarReducer()

@@ -71,8 +71,8 @@ final class TabGroupsTrayNativeToolbar: NSObject {
 
         override func sizeThatFits(_ size: CGSize) -> CGSize { intrinsicContentSize }
 
-        func update(add: UIView, done: UIView) {
-            let views = [add, panel, done]
+        func update(leading: UIView, done: UIView) {
+            let views = [leading, panel, done]
             accessibilityElements = views
             guard arrangedSubviews != views else { return }
             arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -113,11 +113,12 @@ final class TabGroupsTrayNativeToolbar: NSObject {
     private(set) var items: [UIBarButtonItem] = []
     private let onAction: (TabGroupsTrayBarAction) -> Void
     private var buttonSize = TabGroupsTrayBarMetrics.buttonSize
+    private var leadingAction: TabGroupsTrayBarAction = .addTab
 
-    private lazy var addButton = UIBarButtonItem(image: UIImage(named: StandardImageIdentifiers.Large.plus),
-                                                 style: .plain,
-                                                 target: self,
-                                                 action: #selector(addTab))
+    private lazy var leadingButton = UIBarButtonItem(image: nil,
+                                                     style: .plain,
+                                                     target: self,
+                                                     action: #selector(leadingButtonTapped))
     private lazy var doneButton = UIBarButtonItem(image: UIImage(named: StandardImageIdentifiers.Large.checkmark),
                                                   style: .plain,
                                                   target: self,
@@ -136,7 +137,7 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         guard #available(iOS 26.0, *),
               let glassPanelItem, items.contains(glassPanelItem),
               let panel = glassPanelItem.customView as? TabGroupsTrayGlassPanel,
-              let add = addButton.customView, let done = doneButton.customView else { return items }
+              let leading = leadingButton.customView, let done = doneButton.customView else { return items }
         let row: GlassRow
         let item: UIBarButtonItem
         if let existingItem = glassRowItem, let existingRow = existingItem.customView as? GlassRow {
@@ -148,7 +149,7 @@ final class TabGroupsTrayNativeToolbar: NSObject {
             item.hidesSharedBackground = true
             glassRowItem = item
         }
-        row.update(add: add, done: done)
+        row.update(leading: leading, done: done)
         row.preferredWidth = panel.preferredWidth.map {
             $0 + 2 * (TabGroupsTrayBarMetrics.glassButtonSize + TabGroupsTrayBarMetrics.bottomBarSpacing)
         }
@@ -165,14 +166,17 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         if #available(iOS 26.0, *) {
             panelItem.hidesSharedBackground = true
         }
-        addButton.accessibilityIdentifier = "tabGroupsTray.addTab"
         doneButton.accessibilityIdentifier = "tabGroupsTray.done"
         reviewButton.accessibilityIdentifier = "tabGroupsTray.showSelections"
     }
 
-    func update(viewModel: TabGroupsTrayBarViewModel, usesGlassButtons: Bool) {
+    func update(viewModel: TabGroupsTrayBarViewModel,
+                usesGlassButtons: Bool,
+                syncTabsTitle: String? = nil) {
         configurePanels(viewModel: viewModel)
-        configureButtons(viewModel: viewModel, usesGlassButtons: usesGlassButtons)
+        configureButtons(viewModel: viewModel,
+                         usesGlassButtons: usesGlassButtons,
+                         syncTabsTitle: syncTabsTitle)
 
         if viewModel.selectedTabCount != nil {
             reviewButton.title = viewModel.selectionReviewTitle
@@ -223,7 +227,7 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         } else {
             panel = panelItem
         }
-        return [addButton, leadingSpace, panel, trailingSpace, doneButton]
+        return [leadingButton, leadingSpace, panel, trailingSpace, doneButton]
     }
 
     @available(iOS 26.0, *)
@@ -271,15 +275,25 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         panelSelector.sizeToFit()
     }
 
-    private func configureButtons(viewModel: TabGroupsTrayBarViewModel, usesGlassButtons: Bool) {
+    private func configureButtons(viewModel: TabGroupsTrayBarViewModel,
+                                  usesGlassButtons: Bool,
+                                  syncTabsTitle: String?) {
         buttonSize = TabGroupsTrayBarMetrics.buttonSize
-        addButton.accessibilityLabel = viewModel.addTabAccessibilityLabel
+        let showsSync = syncTabsTitle != nil
+        leadingAction = showsSync ? .syncTabs : .addTab
+        leadingButton.accessibilityLabel = syncTabsTitle ?? viewModel.addTabAccessibilityLabel
+        leadingButton.accessibilityIdentifier = showsSync
+            ? AccessibilityIdentifiers.TabTray.syncTabsButton
+            : "tabGroupsTray.addTab"
+        let leadingImageName = showsSync
+            ? StandardImageIdentifiers.Large.arrowClockwise
+            : StandardImageIdentifiers.Large.plus
+        leadingButton.image = UIImage(named: leadingImageName)?.withRenderingMode(.alwaysTemplate)
         doneButton.accessibilityLabel = viewModel.doneAccessibilityLabel
-        addButton.style = .plain
+        leadingButton.style = .plain
         doneButton.style = .plain
-        addButton.tintColor = UIColor(viewModel.colors.primaryText)
+        leadingButton.tintColor = UIColor(viewModel.colors.primaryText)
         doneButton.tintColor = UIColor(viewModel.colors.plainDoneTint ?? viewModel.activeTint)
-        addButton.image = UIImage(named: StandardImageIdentifiers.Large.plus)?.withRenderingMode(.alwaysTemplate)
         doneButton.image = UIImage(systemName: "checkmark.circle.fill")
         if #available(iOS 26.0, *), usesGlassButtons {
             buttonSize = TabGroupsTrayBarMetrics.glassButtonSize
@@ -287,20 +301,20 @@ final class TabGroupsTrayNativeToolbar: NSObject {
             doneButton.tintColor = UIColor(viewModel.activeTint)
             doneButton.image = UIImage(named: StandardImageIdentifiers.Large.checkmark)?
                 .withTintColor(UIColor(viewModel.colors.onEmphasis), renderingMode: .alwaysOriginal)
-            var addConfiguration = UIButton.Configuration.clearGlass()
-            addConfiguration.image = addButton.image
-            addConfiguration.baseForegroundColor = addButton.tintColor
-            configureGlassButton(addButton, configuration: addConfiguration, action: #selector(addTab))
+            var leadingConfiguration = UIButton.Configuration.clearGlass()
+            leadingConfiguration.image = leadingButton.image
+            leadingConfiguration.baseForegroundColor = leadingButton.tintColor
+            configureGlassButton(leadingButton, configuration: leadingConfiguration, action: #selector(leadingButtonTapped))
             var doneConfiguration = UIButton.Configuration.prominentClearGlass()
             doneConfiguration.image = doneButton.image
             doneConfiguration.baseBackgroundColor = doneButton.tintColor
             doneConfiguration.baseForegroundColor = UIColor(viewModel.colors.onEmphasis)
             configureGlassButton(doneButton, configuration: doneConfiguration, action: #selector(done))
         } else {
-            addButton.customView = nil
+            leadingButton.customView = nil
             doneButton.customView = nil
             if #available(iOS 26.0, *) {
-                addButton.hidesSharedBackground = false
+                leadingButton.hidesSharedBackground = false
                 doneButton.hidesSharedBackground = false
             }
         }
@@ -325,7 +339,7 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         item.hidesSharedBackground = true
     }
 
-    @objc private func addTab() { onAction(.addTab) }
+    @objc private func leadingButtonTapped() { onAction(leadingAction) }
     @objc private func done() { onAction(.done) }
     @objc private func showSelections() { onAction(.showSelections) }
 

@@ -112,3 +112,29 @@ enum TabGroupColorPalette {
         return stored
     }
 }
+
+extension TabGroupColorPalette {
+    private static let borderGradientAngle: CGFloat = 95.54 * .pi / 180
+    private static let borderGradientLocations: [CGFloat] = [0.2068, 0.7934]
+
+    /// Draws a tab card's border gradient. With Tab Groups it follows the designs: almost left to right,
+    /// with each color held near its own end. Otherwise it runs corner to corner.
+    static func borderGradientImage(size: CGSize, colors: [CGColor]) -> UIImage {
+        let usesDesignGeometry = TabGroupsFeatureFlag.isEnabled && colors.count == borderGradientLocations.count
+        var start = CGPoint.zero
+        var end = CGPoint(x: size.width, y: size.height)
+        if usesDesignGeometry {
+            let direction = CGVector(dx: sin(borderGradientAngle), dy: -cos(borderGradientAngle))
+            let halfLength = (abs(size.width * direction.dx) + abs(size.height * direction.dy)) / 2
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            start = CGPoint(x: center.x - direction.dx * halfLength, y: center.y - direction.dy * halfLength)
+            end = CGPoint(x: center.x + direction.dx * halfLength, y: center.y + direction.dy * halfLength)
+        }
+        return UIGraphicsImageRenderer(size: size).image { context in
+            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                            colors: colors as CFArray,
+                                            locations: usesDesignGeometry ? borderGradientLocations : nil) else { return }
+            context.cgContext.drawLinearGradient(gradient, start: start, end: end, options: [])
+        }
+    }
+}

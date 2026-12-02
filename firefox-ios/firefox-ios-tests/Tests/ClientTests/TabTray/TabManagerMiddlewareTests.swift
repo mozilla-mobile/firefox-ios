@@ -846,6 +846,35 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         XCTAssertFalse(actionCalled.tabPeekModel?.canCopyURL ?? false)
     }
 
+    func testRefreshTabsRebuildsTheCurrentPanelFromLiveTabs() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        mockTabManager.normalTabs = [createTab(profile: mockProfile)]
+        mockTabManager.privateTabs = [Tab(profile: mockProfile, isPrivate: true, windowUUID: .XCTestDefaultUUID)]
+        let subject = createSubject()
+        for isPrivate in [false, true] {
+            let panel = TabsPanelState(windowUUID: .XCTestDefaultUUID, isPrivateMode: isPrivate)
+            let state = AppState(presentedComponents: PresentedComponentsState(components: [.tabsPanel(panel)]))
+            mockStore.dispatchedActions.removeAll()
+
+            subject.modernProvider(state, TabPanelViewModernAction.refreshTabs, .XCTestDefaultUUID)
+
+            let action = try XCTUnwrap(mockStore.dispatchedActions.last as? TabPanelMiddlewareAction)
+            let expected = isPrivate ? mockTabManager.privateTabs : mockTabManager.normalTabs
+            XCTAssertEqual(action.actionType as? TabPanelMiddlewareActionType, .refreshTabs)
+            XCTAssertEqual(action.tabDisplayModel?.isPrivateMode, isPrivate)
+            XCTAssertEqual(action.tabDisplayModel?.tabs.map(\.tabUUID), expected.map(\.tabUUID))
+        }
+    }
+
+    func testRefreshTabsWithFeatureDisabledDoesNotChangeThePanel() {
+        setFeatureFlag(.tabGroups, isEnabled: false)
+        let subject = createSubject()
+
+        subject.modernProvider(appState, TabPanelViewModernAction.refreshTabs, .XCTestDefaultUUID)
+
+        XCTAssertTrue(mockStore.dispatchedActions.isEmpty)
+    }
+
     // MARK: Test addNewTab action
 
     func testAddNewTab_callsAddNewTabTelemetry_forNormalTabs() {
@@ -1009,6 +1038,52 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
 
         XCTAssertEqual(mockTabManager.removeTabCalledWith, [absentTabID])
         XCTAssertFalse(mockTabManager.addTabWasCalled)
+    }
+
+    @MainActor
+    func testGroupReorder_usesStableIDsOnlyForEnabledNormalTabs() {
+        let scenarios = [(true, false), (false, false), (true, true)]
+        for (enabled, isPrivate) in scenarios {
+            setFeatureFlag(.tabGroups, isEnabled: enabled)
+            mockTabManager.reorderTabIDsCalledWith.removeAll()
+            mockTabManager.reorderTabsCalledWith.removeAll()
+            mockStore.dispatchedActions.removeAll()
+            let ids = ["second-tab", "first-tab"]
+            let move = MoveTabData(originIndex: 1, destinationIndex: 0, isPrivate: isPrivate, orderedTabIDs: ids)
+            let action = TabPanelViewAction(panelType: isPrivate ? .privateTabs : .tabs,
+                                            moveTabData: move,
+                                            windowUUID: .XCTestDefaultUUID,
+                                            actionType: TabPanelViewActionType.moveTab)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            XCTAssertEqual(mockTabManager.reorderTabIDsCalledWith, enabled && !isPrivate ? [ids] : [])
+            XCTAssertTrue(mockTabManager.reorderTabsCalledWith.isEmpty)
+            let refresh = mockStore.dispatchedActions.last as? TabPanelMiddlewareAction
+            XCTAssertEqual(refresh?.actionType as? TabPanelMiddlewareActionType, .refreshTabs)
+        }
+    }
+
+    @MainActor
+    func testLegacyReorder_keepsIndexBasedPathForBothBrowsingModes() {
+        let scenarios = [(false, false), (true, false), (true, true)]
+        for (enabled, isPrivate) in scenarios {
+            setFeatureFlag(.tabGroups, isEnabled: enabled)
+            mockTabManager.reorderTabsCalledWith.removeAll()
+            let move = MoveTabData(originIndex: 2, destinationIndex: 0, isPrivate: isPrivate)
+            let action = TabPanelViewAction(panelType: isPrivate ? .privateTabs : .tabs,
+                                            moveTabData: move,
+                                            windowUUID: .XCTestDefaultUUID,
+                                            actionType: TabPanelViewActionType.moveTab)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.count, 1)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.isPrivate, isPrivate)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.originIndex, 2)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.destinationIndex, 0)
+            XCTAssertTrue(mockTabManager.reorderTabIDsCalledWith.isEmpty)
+        }
     }
 
     // MARK: - Helpers
