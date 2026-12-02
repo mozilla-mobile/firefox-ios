@@ -94,9 +94,9 @@ vpn:
           `webauthn` (see `VPNLeakGuardBlockedAPI`).
     # TODO: Add the ticket and data review PR.
     bugs:
-      - https://mozilla-hub.atlassian.net/browse/TODO
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17515
     data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/TODO
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36929
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
