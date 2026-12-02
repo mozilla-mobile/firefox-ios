@@ -10,6 +10,8 @@ private enum UX {
     static let barHorizontalPadding: CGFloat = 16
     static let labelSpacing: CGFloat = 8
     static let labelHorizontalPadding: CGFloat = 12
+    static let selectionSpacing: CGFloat = 10
+    static let disabledOpacity: CGFloat = 0.5
     static let groupIconSize: CGFloat = 24
     static let chevronSize: CGFloat = 8
     static let chevronBackgroundSize: CGFloat = 20
@@ -21,33 +23,70 @@ private enum UX {
     static let glassLabelHorizontalInsetIOS27: CGFloat = -5
 }
 
-struct TabGroupsTrayTopBar<DestinationControl: View, MoreControl: View>: View {
+struct TabGroupsTrayTopBar<DestinationControl: View, MoreControl: View, SelectionControls: View>: View {
     let viewModel: TabGroupsTrayBarViewModel
     let onAction: (TabGroupsTrayBarAction) -> Void
     private let destinationControl: DestinationControl
     private let moreControl: MoreControl
+    private let selectionControls: SelectionControls
 
     init(viewModel: TabGroupsTrayBarViewModel,
          onAction: @escaping (TabGroupsTrayBarAction) -> Void,
          @ViewBuilder destinationControl: () -> DestinationControl,
-         @ViewBuilder moreControl: () -> MoreControl) {
+         @ViewBuilder moreControl: () -> MoreControl,
+         @ViewBuilder selectionControls: () -> SelectionControls) {
         self.viewModel = viewModel
         self.onAction = onAction
         self.destinationControl = destinationControl()
         self.moreControl = moreControl()
+        self.selectionControls = selectionControls()
     }
 
     var body: some View {
-        ZStack {
-            HStack {
-                Spacer()
-                moreControl
+        Group {
+            if viewModel.selectedTabCount != nil {
+                selectionHeader
+            } else {
+                ZStack {
+                    HStack {
+                        Spacer()
+                        moreControl
+                    }
+                    destinationControl
+                        .padding(.horizontal, UX.destinationHorizontalInset)
+                }
             }
-            destinationControl
-                .padding(.horizontal, UX.destinationHorizontalInset)
         }
         .padding(.horizontal, UX.barHorizontalPadding)
         .frame(minHeight: TabGroupsTrayBarMetrics.topHeight)
+    }
+
+    private var selectionHeader: some View {
+        HStack(spacing: UX.selectionSpacing) {
+            Button(viewModel.selectionToggleTitle) {
+                onAction(.toggleSelectAll)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(viewModel.colors.primaryText)
+            .padding(.horizontal, UX.labelHorizontalPadding)
+            .frame(minHeight: TabGroupsTrayBarMetrics.buttonSize)
+            .tabGroupsGlass(in: Capsule(), fallbackTint: viewModel.colors.glassTint)
+            .accessibilityIdentifier(AccessibilityIdentifiers.TabGroups.Tray.toggleSelectAll)
+
+            Spacer(minLength: 0)
+
+            selectionControls
+                .disabled(!viewModel.hasSelectedTabs)
+                .opacity(viewModel.hasSelectedTabs ? 1 : UX.disabledOpacity)
+                .tabGroupsGlass(in: Capsule(), fallbackTint: viewModel.colors.glassTint)
+
+            TabGroupsTrayDoneButton(viewModel: viewModel,
+                                    accessibilityLabel: viewModel.finishSelectionAccessibilityLabel,
+                                    identifier: AccessibilityIdentifiers.TabGroups.Tray.finishSelection) {
+                onAction(.finishSelection)
+            }
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -119,6 +158,20 @@ struct TabGroupsMoreControlLabel: View {
             .contentShape(Circle())
             .tabGroupsMenuGlassLabel()
             .accessibilityHidden(true)
+    }
+}
+
+struct TabGroupsSelectionActionLabel: View {
+    let title: String
+    var color = Color(uiColor: .label)
+
+    var body: some View {
+        Text(title)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, UX.labelHorizontalPadding)
+            .frame(minHeight: TabGroupsTrayBarMetrics.buttonSize)
+            .contentShape(Rectangle())
     }
 }
 
