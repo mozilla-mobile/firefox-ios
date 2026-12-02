@@ -121,7 +121,8 @@ enum TabPanelViewModernAction: ModernAction {
     case addNewTab(ofType: TabsDisplayViewPanelType)
 }
 
-/// Tab group changes requested from the tab tray, applied to the window's tab manager by `TabManagerMiddleware`.
+/// Tab group changes requested from the tab tray and browser menus, applied to the window's tab manager
+/// by `TabManagerMiddleware`.
 enum TabGroupsAction: ModernAction, Equatable {
     /// Shows the group, or All Tabs when nil.
     case selectTabGroup(TabGroupID?)
