@@ -34,13 +34,15 @@ class IntegrationTests: BaseTestCase {
                                LaunchArguments.SkipWhatsNew,
                                LaunchArguments.SkipETPCoverSheet,
                                LaunchArguments.LoadDatabasePrefix + historyDB,
-                               LaunchArguments.SkipContextualHints]
+                               LaunchArguments.SkipContextualHints,
+                               LaunchArguments.SkipTermsOfUse]
         } else if testFxAChinaServer.contains(key) {
             launchArguments = [LaunchArguments.SkipIntro,
                                LaunchArguments.FxAChinaServer,
                                LaunchArguments.SkipWhatsNew,
                                LaunchArguments.SkipETPCoverSheet,
-                               LaunchArguments.SkipContextualHints]
+                               LaunchArguments.SkipContextualHints,
+                               LaunchArguments.SkipTermsOfUse]
         } else if testModernKitOnboarding.contains(key) {
             launchArguments = [LaunchArguments.ClearProfile,
                                LaunchArguments.StageServer,
