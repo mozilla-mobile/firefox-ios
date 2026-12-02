@@ -24,6 +24,7 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		03105DCB1DB884167FDC263C /* TabGroupsSelectedTabsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16AB229F3161EBC151DB3D2 /* TabGroupsSelectedTabsSheet.swift */; };
 		032CE5F62EBA0C04007CCC0D /* ToUExperiencePointsCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 032CE5F52EBA0C04007CCC0D /* ToUExperiencePointsCalculatorTests.swift */; };
 		033A5FCC2E5F001200A84E8A /* TermsOfUseTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033A5FCB2E5F001200A84E8A /* TermsOfUseTelemetryTests.swift */; };
 		033A62002E77FE9900A84E8A /* ResetTermsOfServiceAcceptancePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033A61FF2E77FE9900A84E8A /* ResetTermsOfServiceAcceptancePage.swift */; };
@@ -12123,6 +12124,7 @@
 		D11142C4ABCD3CBBB8C749D0 /* hi-IN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "hi-IN"; path = "hi-IN.lproj/PrivateBrowsing.strings"; sourceTree = "<group>"; };
 		D1504B5491C90F2173E13F4D /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		D15D49D4942687A9EAFE3AC5 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		D16AB229F3161EBC151DB3D2 /* TabGroupsSelectedTabsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsSelectedTabsSheet.swift; sourceTree = "<group>"; };
 		D19B43BF89F6A47FDCC5A328 /* su */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = su; path = su.lproj/ErrorPages.strings; sourceTree = "<group>"; };
 		D1A0B7C12F00000100000001 /* WebsiteDataManagementViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebsiteDataManagementViewModelTests.swift; sourceTree = "<group>"; };
 		D20246EBAE7615F6F0F4703B /* si */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = si; path = si.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -15054,6 +15056,7 @@
 				B71ED6CA127640B0BCE23F99 /* TabGroupsTrayBarView.swift */,
 				6C19206DB930423C8595D66C /* TabGroupsTrayBarViewModel.swift */,
 				324B65977A82E98077294ED4 /* TabGroupsTrayNativeToolbar.swift */,
+				D16AB229F3161EBC151DB3D2 /* TabGroupsSelectedTabsSheet.swift */,
 				50A54EA7015F4D4E9414B291 /* TabGroupsTrayBarPreview.swift */,
 			);
 			path = TabGroupsTrayBars;
@@ -21157,6 +21160,7 @@
 				9E215E5FDA2D4E13AF65691A /* TabGroupsTrayBarView.swift in Sources */,
 				5BD223A469704526975D563D /* TabGroupsTrayBarViewModel.swift in Sources */,
 				D9EE8644F1EB1E952F8B4584 /* TabGroupsTrayNativeToolbar.swift in Sources */,
+				03105DCB1DB884167FDC263C /* TabGroupsSelectedTabsSheet.swift in Sources */,
 				F81030D895E54226B944783A /* TabGroupsTrayBarPreview.swift in Sources */,
 				8C1953322B85EAB500761B20 /* AutofillHeaderView.swift in Sources */,
 				8A7AE4442BAB510B0072DAEC /* LibraryPanelCoordinatorDelegate.swift in Sources */,
