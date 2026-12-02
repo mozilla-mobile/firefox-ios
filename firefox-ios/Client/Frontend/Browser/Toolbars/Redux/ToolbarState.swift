@@ -40,6 +40,7 @@ struct ToolbarState: ScreenState, Sendable {
     var isAccessoryViewVisible: Bool
     // Whether the page content is scrolled past the top; the address toolbar border depends on it
     var isScrolled: Bool
+    var tabGroupAppearanceRevision: Int
 
     init(appState: AppState, uuid: WindowUUID) {
         guard let toolbarState = appState.componentState(
@@ -72,7 +73,8 @@ struct ToolbarState: ScreenState, Sendable {
                   nextTabScreenshot: toolbarState.nextTabScreenshot,
                   isAddressBarMinimized: toolbarState.isAddressBarMinimized,
                   isAccessoryViewVisible: toolbarState.isAccessoryViewVisible,
-                  isScrolled: toolbarState.isScrolled
+                  isScrolled: toolbarState.isScrolled,
+                  tabGroupAppearanceRevision: toolbarState.tabGroupAppearanceRevision
         )
     }
 
@@ -125,7 +127,8 @@ struct ToolbarState: ScreenState, Sendable {
         nextTabScreenshot: UIImage?,
         isAddressBarMinimized: Bool,
         isAccessoryViewVisible: Bool,
-        isScrolled: Bool
+        isScrolled: Bool,
+        tabGroupAppearanceRevision: Int = 0
     ) {
         self.windowUUID = windowUUID
         self.toolbarPosition = toolbarPosition
@@ -149,6 +152,7 @@ struct ToolbarState: ScreenState, Sendable {
         self.isAddressBarMinimized = isAddressBarMinimized
         self.isAccessoryViewVisible = isAccessoryViewVisible
         self.isScrolled = isScrolled
+        self.tabGroupAppearanceRevision = tabGroupAppearanceRevision
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -238,6 +242,9 @@ struct ToolbarState: ScreenState, Sendable {
             return state.copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
                                                                                           action,
                                                                                           actionWindowUUID))
+
+        case .tabGroupAppearanceChanged:
+            return state.copy(tabGroupAppearanceRevision: state.tabGroupAppearanceRevision + 1)
 
         case .toolbarPositionChanged(let position):
             return state.copy(toolbarPosition: addressToolbarPositionFromSearchBarPosition(position))
@@ -409,6 +416,7 @@ struct ToolbarState: ScreenState, Sendable {
                             nextTabScreenshot: state.nextTabScreenshot,
                             isAddressBarMinimized: state.isAddressBarMinimized,
                             isAccessoryViewVisible: state.isAccessoryViewVisible,
-                            isScrolled: state.isScrolled)
+                            isScrolled: state.isScrolled,
+                            tabGroupAppearanceRevision: state.tabGroupAppearanceRevision)
     }
 }

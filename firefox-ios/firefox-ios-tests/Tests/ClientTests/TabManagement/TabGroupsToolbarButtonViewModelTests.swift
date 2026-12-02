@@ -194,6 +194,81 @@ final class TabGroupsToolbarButtonViewModelTests: TabManagerTestsBase {
     }
 
     @MainActor
+    func testNeedsRedraw_whenDrawnGroupIsRemovedWithoutChangingTabCount() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = generateTabs(count: 2)
+        let manager = createSubject(tabs: tabs, groupManager: groups)
+        let windowUUID = manager.windowUUID
+        register(manager)
+        let ids = tabs.map(\.tabUUID)
+        let groupID = try XCTUnwrap(manager.createTabGroup(name: "Work", tabIDs: [ids[0]]))
+        let action = ToolbarActionConfiguration(actionType: .tabs,
+                                                iconName: "tabCount",
+                                                numberOfTabs: 2,
+                                                isEnabled: true,
+                                                a11yLabel: "Tabs",
+                                                a11yId: "tabs")
+        XCTAssertNotNil(TabGroupsToolbarButtonViewModel.configure(action, for: windowUUID).bottomLeadingBadgeImage)
+        XCTAssertFalse(TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID))
+
+        try manager.ungroupTabGroup(groupID)
+
+        XCTAssertEqual(manager.normalTabs.count, 2)
+        XCTAssertTrue(TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID))
+        XCTAssertNil(TabGroupsToolbarButtonViewModel.configure(action, for: windowUUID).bottomLeadingBadgeImage)
+        XCTAssertFalse(TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID))
+    }
+
+    @MainActor
+    func testNeedsRedraw_whenDrawnGroupIconChanges() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = generateTabs(count: 1)
+        let manager = createSubject(tabs: tabs, groupManager: groups)
+        let windowUUID = manager.windowUUID
+        register(manager)
+        let ids = tabs.map(\.tabUUID)
+        let groupID = try XCTUnwrap(manager.createTabGroup(name: "Work", icon: .sfSymbol("bag.fill"), tabIDs: ids))
+        let action = ToolbarActionConfiguration(actionType: .tabs,
+                                                iconName: "tabCount",
+                                                numberOfTabs: 1,
+                                                isEnabled: true,
+                                                a11yLabel: "Tabs",
+                                                a11yId: "tabs")
+        _ = TabGroupsToolbarButtonViewModel.configure(action, for: windowUUID)
+
+        manager.updateTabGroup(groupID, name: "Renamed", icon: .sfSymbol("bag.fill"), color: groups.groups[0].color)
+        XCTAssertFalse(TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID))
+
+        manager.updateTabGroup(groupID, name: "Renamed", icon: .sfSymbol("house.fill"), color: groups.groups[0].color)
+        XCTAssertTrue(TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID))
+    }
+
+    @MainActor
+    func testNeedsRedraw_isFalseWhenGroupBadgeIsNotDrawn() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = generateTabs(count: 1)
+        let manager = createSubject(tabs: tabs, groupManager: groups)
+        let windowUUID = manager.windowUUID
+        register(manager)
+        let ids = tabs.map(\.tabUUID)
+        let privateAction = ToolbarActionConfiguration(actionType: .tabs,
+                                                       iconName: "tabCount",
+                                                       badgeImageName: "privateMode",
+                                                       numberOfTabs: 1,
+                                                       isEnabled: true,
+                                                       a11yLabel: "Private Tabs",
+                                                       a11yId: "tabs")
+        _ = TabGroupsToolbarButtonViewModel.configure(privateAction, for: windowUUID)
+
+        manager.createTabGroup(name: "Work", tabIDs: ids)
+
+        XCTAssertFalse(TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID))
+    }
+
+    @MainActor
     func testConfigure_withScreenshotButton_preservesScreenshotsAndUsesGroupCount() async throws {
         let groups = TabGroupManager()
         groups.load([])

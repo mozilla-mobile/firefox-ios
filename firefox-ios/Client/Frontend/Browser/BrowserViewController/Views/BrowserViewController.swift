@@ -5181,6 +5181,12 @@ extension BrowserViewController: TabManagerDelegate {
             let count = selectedTab.isPrivate ? tabManager.privateTabs.count : tabManager.normalTabs.count
             updateToolbarTabCount(count)
         }
+        redrawTabGroupsToolbarButtonIfNeeded()
+    }
+
+    func redrawTabGroupsToolbarButtonIfNeeded() {
+        guard TabGroupsToolbarButtonViewModel.needsRedraw(for: windowUUID) else { return }
+        store.dispatch(ToolbarModernAction.tabGroupAppearanceChanged, forWindowUUID: windowUUID)
     }
 
     func tabManagerUpdateCount() {

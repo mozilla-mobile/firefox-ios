@@ -10,6 +10,12 @@ import XCTest
 @testable import Client
 
 final class TabGroupsTrayBarTests: XCTestCase {
+    func testTopPadding_onlyAddsSpaceInCompactHeight() {
+        XCTAssertEqual(TabGroupsTrayBarMetrics.topPadding(for: UITraitCollection(verticalSizeClass: .compact)),
+                       TabGroupsTrayBarMetrics.compactHeightTopPadding)
+        XCTAssertEqual(TabGroupsTrayBarMetrics.topPadding(for: UITraitCollection(verticalSizeClass: .regular)), 0)
+    }
+
     func testSelectionLabels_withNoSelection_promptAndSelectAll() {
         let model = makeViewModel(selectedTabCount: 0)
 
@@ -82,6 +88,28 @@ final class TabGroupsTrayBarTests: XCTestCase {
         XCTAssertEqual(receivedAction, .addTab)
         send(done)
         XCTAssertEqual(receivedAction, .done)
+    }
+
+    @MainActor
+    func testNativeToolbar_syncActionUsesLeadingSlotAndRestoresAddTab() throws {
+        var receivedAction: TabGroupsTrayBarAction?
+        let toolbar = TabGroupsTrayNativeToolbar { receivedAction = $0 }
+        toolbar.update(viewModel: makeViewModel(selectedPanel: .syncedTabs), syncTabsTitle: "Refresh")
+        let syncItem = try XCTUnwrap(toolbar.items.first)
+
+        XCTAssertEqual(syncItem.accessibilityIdentifier, AccessibilityIdentifiers.TabTray.syncTabsButton)
+        XCTAssertEqual(syncItem.accessibilityLabel, "Refresh")
+        send(syncItem)
+        XCTAssertEqual(receivedAction, .syncTabs)
+
+        let tabsModel = makeViewModel()
+        toolbar.update(viewModel: tabsModel)
+        let addItem = try XCTUnwrap(toolbar.items.first)
+
+        XCTAssertEqual(addItem.accessibilityIdentifier, "tabGroupsTray.addTab")
+        XCTAssertEqual(addItem.accessibilityLabel, tabsModel.addTabAccessibilityLabel)
+        send(addItem)
+        XCTAssertEqual(receivedAction, .addTab)
     }
 
     @MainActor
