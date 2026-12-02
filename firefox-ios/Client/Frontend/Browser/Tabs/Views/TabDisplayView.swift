@@ -37,6 +37,12 @@ final class TabDisplayView: UIView,
 
     let panelType: TabTrayPanelType
     private(set) var tabsState: TabsPanelState
+    var showsOnlySelectedTabs = false {
+        didSet { reviewedTabIDs = nil }
+    }
+    /// The tabs a selection review shows, captured when it first loads so that tabs deselected
+    /// during the review stay visible until it closes.
+    private var reviewedTabIDs: Set<TabUUID>?
     private var performingChainedOperations = false
     private var tabsSectionManager: TabsSectionManager
     private let windowUUID: WindowUUID
@@ -204,12 +210,18 @@ final class TabDisplayView: UIView,
     }
 
     /// Shows the panel's tabs, or only the selected tab group's tabs in the normal tabs panel.
-    private func updateDisplayedTabs(from state: TabsPanelState) {
+    /// A selection review follows its panel's state through this, without scrolling or adding tabs.
+    func updateDisplayedTabs(from state: TabsPanelState) {
         let didSelectionChange = tabsState.isSelectingTabs != state.isSelectingTabs
             || tabsState.selectedTabIDs != state.selectedTabIDs
         var displayedState = state
         if panelType == .tabs {
             displayedState.tabs = state.tabsInSelectedTabGroup
+        }
+        if showsOnlySelectedTabs {
+            let reviewedIDs = reviewedTabIDs ?? state.selectedTabIDs
+            reviewedTabIDs = reviewedIDs
+            displayedState.tabs = displayedState.tabs.filter { reviewedIDs.contains($0.tabUUID) }
         }
         let isFiltered = displayedState.tabs.count != state.tabs.count
         tabsState = displayedState
@@ -313,7 +325,8 @@ final class TabDisplayView: UIView,
 
     func applyTheme(theme: Theme) {
         self.theme = theme
-        collectionView.backgroundColor = theme.isNova ? theme.colors.layer1 : theme.colors.layer3
+        let background = theme.isNova ? theme.colors.layer1 : theme.colors.layer3
+        collectionView.backgroundColor = showsOnlySelectedTabs ? .clear : background
         collectionView.visibleCells.forEach { ($0 as? ThemeApplicable)?.applyTheme(theme: theme) }
         updateSelectionAppearance()
         collectionView.visibleSupplementaryViews(ofKind: TabTitleSupplementaryView.cellIdentifier)
@@ -329,6 +342,13 @@ final class TabDisplayView: UIView,
         else { return TabDisplayViewSection.tabs }
 
         return snapshot.sectionIdentifiers[sectionIndex]
+    }
+
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+        guard tabsState.isSelectingTabs, showsOnlySelectedTabs, TabGroupsFeatureFlag.isEnabled else { return true }
+        guard let item = dataSource.itemIdentifier(for: indexPath), case .tab(let tab) = item else { return false }
+        store.dispatch(TabSelectionAction.toggleTab(tab.tabUUID), forWindowUUID: windowUUID)
+        return false
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

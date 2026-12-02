@@ -46,6 +46,21 @@ final class TabGroupsSelectionTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(mockStore.dispatchedModernActions.contains { $0 is TabSelectionAction })
     }
 
+    func testCollectionViewSelection_outsideSelectedTabsReview_keepsUIKitSelection() {
+        let indexPath = IndexPath(item: 0, section: 0)
+        for (isSelecting, showsOnlySelected) in [(false, false), (true, false), (false, true)] {
+            let subject = createSubject(state: makeState(isSelectingTabs: isSelecting))
+            subject.showsOnlySelectedTabs = showsOnlySelected
+
+            XCTAssertTrue(subject.collectionView(subject.collectionView, shouldSelectItemAt: indexPath))
+        }
+        let review = makeReview(from: makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0"]))
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+
+        XCTAssertTrue(review.collectionView(review.collectionView, shouldSelectItemAt: indexPath))
+        XCTAssertTrue(mockStore.dispatchedModernActions.isEmpty)
+    }
+
     func testSelectionMode_disablesDraggingImmediately() {
         let subject = createSubject()
         XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
@@ -140,6 +155,55 @@ final class TabGroupsSelectionTests: XCTestCase, StoreTestUtility {
             XCTAssertEqual(checkmark.tintColor, theme.colors.iconPrimary)
             XCTAssertEqual(try selectionRing(of: cell).borderColor, theme.colors.iconSecondary.cgColor)
         }
+    }
+
+    func testSelectedReview_usesSharedIndicatorAndSynchronizesSelectedCells() throws {
+        let theme = NovaLightTheme()
+        let source = createSubject()
+        source.applyTheme(theme: theme)
+        let selectingState = makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0", "tab-1"])
+        let review = makeReview(from: selectingState)
+        review.applyTheme(theme: theme)
+
+        let cells = try (0..<2).map { try realizedCell(in: review, at: $0) }
+        let indicator = try selectionSubview("tabGroupsSelection.indicator", in: cells[0])
+
+        XCTAssertEqual(source.collectionView.backgroundColor, theme.colors.layer1)
+        XCTAssertEqual(review.collectionView.backgroundColor, .clear)
+        XCTAssertEqual(indicator.backgroundColor, theme.colors.actionPrimary)
+        XCTAssertFalse(try selectionSubview("tabGroupsSelection.checkmark", in: indicator).isHidden)
+        XCTAssertEqual(try selectionRing(of: cells[0]).borderColor, theme.colors.actionPrimary.cgColor)
+        for (index, cell) in cells.enumerated() {
+            XCTAssertTrue(cell.isSelected, "Review card \(index) selection")
+            XCTAssertTrue(cell.accessibilityTraits.contains(.selected), "Review card \(index) traits")
+        }
+
+        review.updateDisplayedTabs(from: makeState())
+
+        for (index, cell) in cells.enumerated() {
+            XCTAssertFalse(cell.isSelected, "Review card \(index) after selection ends")
+            XCTAssertFalse(cell.accessibilityTraits.contains(.selected), "Review card \(index) traits after selection ends")
+        }
+    }
+
+    func testSelectedReview_tapDispatchesToggleAndKeepsDeselectedTabsVisibleUntilReviewCloses() throws {
+        let review = makeReview(from: makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0", "tab-1", "tab-2"]))
+
+        XCTAssertFalse(review.collectionView(review.collectionView, shouldSelectItemAt: IndexPath(item: 1, section: 0)))
+        XCTAssertEqual(mockStore.dispatchedModernActions.last as? TabSelectionAction, .toggleTab("tab-1"))
+
+        review.updateDisplayedTabs(from: makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0", "tab-2"]))
+
+        XCTAssertEqual(review.tabsState.tabs.map(\.tabUUID), ["tab-0", "tab-1", "tab-2"])
+        XCTAssertFalse(try realizedCell(in: review, at: 1).isSelected)
+
+        review.updateDisplayedTabs(from: makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0", "tab-1", "tab-2"]))
+
+        XCTAssertTrue(try realizedCell(in: review, at: 1).isSelected)
+
+        let reopenedReview = makeReview(from: makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0", "tab-2"]))
+
+        XCTAssertEqual(reopenedReview.tabsState.tabs.map(\.tabUUID), ["tab-0", "tab-2"])
     }
 
     func testSelection_synchronizesAllSelectedCellsAndAccessibilityTraits() throws {
@@ -250,6 +314,19 @@ final class TabGroupsSelectionTests: XCTestCase, StoreTestUtility {
     }
 
     // MARK: - Helpers
+
+    private func makeReview(from state: TabsPanelState,
+                            file: StaticString = #filePath,
+                            line: UInt = #line) -> TabDisplayView {
+        let review = TabDisplayView(panelType: .tabs,
+                                    state: state,
+                                    windowUUID: .XCTestDefaultUUID,
+                                    tabTrayUtils: MockTabTrayUtils())
+        review.showsOnlySelectedTabs = true
+        review.updateDisplayedTabs(from: state)
+        trackForMemoryLeaks(review, file: file, line: line)
+        return review
+    }
 
     private func realizedCell(in subject: TabDisplayView, at index: Int = 0) throws -> UICollectionViewCell {
         subject.frame = CGRect(x: 0, y: 0, width: 390, height: 844)

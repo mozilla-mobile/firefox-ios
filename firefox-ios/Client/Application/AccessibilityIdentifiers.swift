@@ -520,6 +520,10 @@ enum AccessibilityIdentifiers {
             static let indicator = "tabGroupsSelection.indicator"
             static let checkmark = "tabGroupsSelection.checkmark"
         }
+
+        enum SelectedTabs {
+            static let done = "tabGroupsSelectedTabs.done"
+        }
     }
 
     enum TabTray {
