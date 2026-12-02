@@ -222,7 +222,7 @@ private extension WallpaperSettingsViewController {
 
     @objc
     func addPhotoTapped() {
-        viewModel.addCustomWallpaperTapped()
+        viewModel.addPhotoButtonTapped()
         showAddPhotoLoading(true)
         wallpaperSettingsDelegate?.pressedAddCustomWallpaper(onLoadingFinished: { [weak self] in
             self?.showAddPhotoLoading(false)

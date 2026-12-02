@@ -204,10 +204,10 @@ final class WallpaperSettingsViewModelTests: XCTestCase {
 
     // MARK: - Custom wallpaper
 
-    func test_addCustomWallpaperTapped_recordsAddPhotoTapped() {
+    func test_addPhotoButtonTapped_recordsAddPhotoButtonTapped() {
         let subject = createSubject()
 
-        subject.addCustomWallpaperTapped()
+        subject.addPhotoButtonTapped()
 
         XCTAssertEqual(customWallpaperTelemetry.addPhotoButtonTappedCalled, 1)
     }

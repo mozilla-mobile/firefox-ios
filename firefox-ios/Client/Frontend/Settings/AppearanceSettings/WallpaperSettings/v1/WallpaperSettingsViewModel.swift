@@ -189,7 +189,7 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         selectedIndexPath = initialSelectedIndexPath
     }
 
-    func addCustomWallpaperTapped() {
+    func addPhotoButtonTapped() {
         customWallpaperTelemetry.addPhotoButtonTapped()
     }
 
