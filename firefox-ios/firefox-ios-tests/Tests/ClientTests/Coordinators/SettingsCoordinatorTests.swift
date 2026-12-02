@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Glean
 import XCTest
 
 @testable import Client
@@ -104,6 +105,20 @@ final class SettingsCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(Set(routed.browserDataTransferActions.keys), [.import])
         XCTAssertEqual(Set(pressed.browserDataTransferActions.keys), [.import])
+    }
+
+    func testImportAction_recordsOneTapEventWithoutExtras() throws {
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+        subject.start(with: .clearPrivateData)
+        let viewController = try XCTUnwrap(mockRouter.pushedViewController as? ClearPrivateDataTableViewController)
+
+        viewController.browserDataTransferActions[.import]?()
+
+        let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<NoExtras>)
+        XCTAssert(savedMetric === GleanMetrics.BrowserDataTransfer.importButtonTapped)
+        XCTAssertEqual(gleanWrapper.recordEventNoExtraCalled, 1)
+        XCTAssertEqual(gleanWrapper.recordEventCalled, 0)
     }
 
     func testFxaSettingsRoute_showsFxaSettingsPage() throws {
@@ -697,7 +712,7 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     // MARK: - Helper
-    func createSubject() -> SettingsCoordinator {
+    func createSubject(gleanWrapper: GleanWrapper = DefaultGleanWrapper()) -> SettingsCoordinator {
         let subject = SettingsCoordinator(
             router: mockRouter,
             wallpaperManager: wallpaperManager,
@@ -705,7 +720,8 @@ final class SettingsCoordinatorTests: XCTestCase {
             relayController: MockRelayController(),
             gleanUsageReportingMetricsService: MockGleanUsageReportingMetricsService(
                 profile: makeProfile()
-            )
+            ),
+            gleanWrapper: gleanWrapper
         )
         trackForMemoryLeaks(subject)
         return subject

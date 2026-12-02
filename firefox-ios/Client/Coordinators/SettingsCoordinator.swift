@@ -43,6 +43,7 @@ final class SettingsCoordinator: BaseCoordinator,
     weak var parentCoordinator: SettingsCoordinatorDelegate?
     private var windowUUID: WindowUUID { return tabManager.windowUUID }
     private let settingsTelemetry: SettingsTelemetry
+    private let browserDataImportTelemetry: BrowserDataImportTelemetry
 
     init(
         router: Router,
@@ -60,6 +61,7 @@ final class SettingsCoordinator: BaseCoordinator,
         self.themeManager = themeManager
         self.gleanUsageReportingMetricsService = gleanUsageReportingMetricsService
         self.settingsTelemetry = SettingsTelemetry(gleanWrapper: gleanWrapper)
+        self.browserDataImportTelemetry = BrowserDataImportTelemetry(gleanWrapper: gleanWrapper)
         self.relayController = relayController
         super.init(router: router)
 
@@ -367,7 +369,8 @@ final class SettingsCoordinator: BaseCoordinator,
 
     private func makeClearPrivateDataViewController() -> ClearPrivateDataTableViewController {
         let viewController = ClearPrivateDataTableViewController(profile: profile, tabManager: tabManager)
-        viewController.browserDataTransferActions[.import] = { [weak viewController] in
+        viewController.browserDataTransferActions[.import] = { [weak self, weak viewController] in
+            self?.browserDataImportTelemetry.importButtonTapped()
             guard #available(iOS 26.4, *),
                   let windowScene = viewController?.view.window?.windowScene,
                   let sceneDelegate = windowScene.delegate as? SceneDelegate else { return }

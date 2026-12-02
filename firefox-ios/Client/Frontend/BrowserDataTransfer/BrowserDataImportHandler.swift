@@ -28,12 +28,14 @@ final class BrowserDataImportHandler {
     private weak var windowScene: UIWindowScene?
     private let profile: Profile
     private let availability: BrowserDataTransferAvailability
+    private let telemetry: BrowserDataImportTelemetry
     private let logger: Logger
 
     convenience init(
         windowScene: UIWindowScene,
         profile: Profile = AppContainer.shared.resolve(),
         availability: BrowserDataTransferAvailability = BrowserDataTransferAvailability(),
+        telemetry: BrowserDataImportTelemetry = BrowserDataImportTelemetry(),
         logger: Logger = DefaultLogger.shared
     ) {
         self.init(
@@ -41,6 +43,7 @@ final class BrowserDataImportHandler {
             windowScene: windowScene,
             profile: profile,
             availability: availability,
+            telemetry: telemetry,
             logger: logger
         )
     }
@@ -50,12 +53,14 @@ final class BrowserDataImportHandler {
         windowScene: UIWindowScene?,
         profile: Profile,
         availability: BrowserDataTransferAvailability,
+        telemetry: BrowserDataImportTelemetry,
         logger: Logger = DefaultLogger.shared
     ) {
         self.importer = importer
         self.windowScene = windowScene
         self.profile = profile
         self.availability = availability
+        self.telemetry = telemetry
         self.logger = logger
     }
 
@@ -77,10 +82,15 @@ final class BrowserDataImportHandler {
         }
 
         let bookmarkStorage = PlacesBookmarkImportStorage(places: profile.places)
+        let telemetry = telemetry
         let backgroundActivity = BrowserDataTransferBackgroundActivity(places: profile.places)
         backgroundActivity.begin()
         return Task {
-            let result = await importer.importData(token: token, bookmarkStorage: bookmarkStorage, onAPICompletion: {})
+            let result = await importer.importData(
+                token: token,
+                bookmarkStorage: bookmarkStorage,
+                onAPICompletion: { telemetry.importSucceeded() }
+            )
             backgroundActivity.end()
             NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
             guard let result else { return }

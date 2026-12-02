@@ -1,0 +1,54 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# This file defines the metrics that are recorded by the Glean SDK. They are
+# automatically converted to Swift code at build time using the `glean_parser`
+# PyPI package.
+
+# This file is organized (roughly) alphabetically by metric names
+# for easy navigation
+
+---
+$schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
+
+$tags:
+  - BrowserDataImport
+
+###############################################################################
+# Documentation
+###############################################################################
+
+# Add your new metrics and/or events here.
+# Browser data import
+
+browser_data_transfer:
+  import_button_tapped:
+    type: event
+    description: |
+      Recorded once each time the user taps "Import from another Browser" in
+      Settings > Data Management while the import action is shown. Not recorded
+      for imports started from another browser.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17040
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/TODO
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  import_successful:
+    type: event
+    description: |
+      Recorded once when the BrowserKit import data stream for an import ends
+      normally, whether Firefox or another browser started the import. This
+      measures API completion only: it does not mean Firefox saved every
+      record, and it is still recorded if saving later fails or nothing was
+      added. Not recorded for API errors, cancellation, or when only the
+      system import sheet completes.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17040
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/TODO
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never

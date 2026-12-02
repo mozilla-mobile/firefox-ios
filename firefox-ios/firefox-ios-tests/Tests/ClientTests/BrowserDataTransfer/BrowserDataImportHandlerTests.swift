@@ -4,6 +4,7 @@
 
 import BrowserKit
 import Common
+import Glean
 import TestKit
 import WebDataTransfer
 import XCTest
@@ -13,15 +14,18 @@ import XCTest
 @MainActor
 final class BrowserDataImportHandlerTests: XCTestCase {
     private var logger: MockLogger!
+    private var gleanWrapper: MockGleanWrapper!
 
     override func setUp() async throws {
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies()
         logger = MockLogger()
+        gleanWrapper = MockGleanWrapper()
     }
 
     override func tearDown() async throws {
         logger = nil
+        gleanWrapper = nil
         DependencyHelperMock().reset()
         try await super.tearDown()
     }
@@ -52,6 +56,29 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         XCTAssertEqual(importer.receivedTokens, [token])
         XCTAssertEqual(logger.savedMessage, "Browser data import finished: success")
         XCTAssertEqual(logger.savedLevel, .info)
+    }
+
+    func testReceiveImport_apiCompletion_recordsImportSuccessful() async throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let importer = MockBrowserDataImporter(
+            result: BrowserTransferResult(apiCompleted: true, outcome: .failure(.savingFailed), recordCount: 0)
+        )
+        let subject = makeSubject(importer: importer)
+
+        await subject.receiveImport(from: importActivity(token: UUID()))?.value
+
+        let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<NoExtras>)
+        XCTAssert(savedMetric === GleanMetrics.BrowserDataTransfer.importSuccessful)
+        XCTAssertEqual(gleanWrapper.recordEventNoExtraCalled, 1)
+    }
+
+    func testReceiveImport_cancelledImport_recordsNothing() async throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let subject = makeSubject(importer: MockBrowserDataImporter(result: nil))
+
+        await subject.receiveImport(from: importActivity(token: UUID()))?.value
+
+        XCTAssertTrue(gleanWrapper.savedEvents.isEmpty)
     }
 
     func testReceiveImport_cancelledImport_logsNothing() async throws {
@@ -122,6 +149,7 @@ final class BrowserDataImportHandlerTests: XCTestCase {
             windowScene: nil,
             profile: makeProfile(),
             availability: availability ?? self.availability(),
+            telemetry: BrowserDataImportTelemetry(gleanWrapper: gleanWrapper),
             logger: logger
         )
     }
@@ -169,6 +197,9 @@ private final class MockBrowserDataImporter: BrowserDataImporting {
         onAPICompletion: @escaping @Sendable () -> Void
     ) async -> BrowserTransferResult? {
         receivedTokens.append(token)
+        if result?.apiCompleted == true {
+            onAPICompletion()
+        }
         return result
     }
 }
