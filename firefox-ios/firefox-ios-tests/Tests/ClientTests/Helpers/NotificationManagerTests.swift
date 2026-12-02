@@ -58,4 +58,36 @@ class NotificationManagerTests: XCTestCase {
         XCTAssertEqual(center.addedRequest?.content.categoryIdentifier,
                        NotificationCloseTabs.notificationCategoryId)
     }
+
+    @MainActor
+    func testEnableNotificationsOrOpenSettings_whenCanAsk_requestsAuthorization() async {
+        let subject = MockNotificationManager()
+        subject.hasNoPermissionAndCanAsk = true
+        let applicationHelper = MockApplicationHelper()
+
+        await subject.enableNotificationsOrOpenSettings(
+            applicationHelper: applicationHelper,
+            userDefaults: MockUserDefaults(),
+            notificationCenter: MockNotificationCenter()
+        )
+
+        XCTAssertTrue(subject.requestAuthorizationCalled)
+        XCTAssertEqual(applicationHelper.openNotificationSettingsCalled, 0)
+    }
+
+    @MainActor
+    func testEnableNotificationsOrOpenSettings_whenAlreadyDeclined_opensNotificationSettings() async {
+        let subject = MockNotificationManager()
+        subject.hasNoPermissionAndCanAsk = false
+        let applicationHelper = MockApplicationHelper()
+
+        await subject.enableNotificationsOrOpenSettings(
+            applicationHelper: applicationHelper,
+            userDefaults: MockUserDefaults(),
+            notificationCenter: MockNotificationCenter()
+        )
+
+        XCTAssertFalse(subject.requestAuthorizationCalled)
+        XCTAssertEqual(applicationHelper.openNotificationSettingsCalled, 1)
+    }
 }

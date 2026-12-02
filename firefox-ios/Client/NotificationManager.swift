@@ -42,6 +42,21 @@ extension NotificationManagerProtocol {
             notificationCenter.post(name: .RegisterForPushNotifications)
         }
     }
+
+    /// Requests notification authorization if the user hasn't been asked yet. Otherwise opens the app's
+    /// notification settings, since the system prompt can't be shown more than once.
+    @MainActor
+    func enableNotificationsOrOpenSettings(
+        applicationHelper: ApplicationHelper = DefaultApplicationHelper(),
+        userDefaults: UserDefaultsInterface = UserDefaults.standard,
+        notificationCenter: NotificationProtocol = NotificationCenter.default
+    ) async {
+        if await hasNoPermissionAndCanAsk() {
+            enableNotifications(userDefaults: userDefaults, notificationCenter: notificationCenter)
+        } else {
+            applicationHelper.openNotificationSettings()
+        }
+    }
 }
 
 // TODO: FXIOS-14114 - NotificationManager @unchecked Sendable

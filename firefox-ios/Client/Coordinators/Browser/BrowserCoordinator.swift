@@ -369,17 +369,20 @@ final class BrowserCoordinator: BaseCoordinator,
         let manager = IntroScreenManager(prefs: profile.prefs)
         guard manager.shouldUseContinuousOnboarding, !manager.shouldShowIntroScreen else { return }
 
-        let cards = OnboardingCardScheduler(prefs: profile.prefs).getDueCards()
+        let scheduler = OnboardingCardScheduler(prefs: profile.prefs)
+        let cards = scheduler.getDueCards()
         guard !cards.isEmpty else { return }
 
-        let canRequestNotifications = await NotificationManager().hasNoPermissionAndCanAsk()
+        let notificationsEnabled = await NotificationManager().hasPermission()
         let cardsToShow = cards.filter { card in
             switch card.cardType {
-            case .notifications: return canRequestNotifications
+            case .notifications: return !notificationsEnabled
             case .sync: return !profile.hasSyncableAccount()
             }
         }
-        guard !cardsToShow.isEmpty, browserViewController.presentedViewController == nil else { return }
+        guard browserViewController.presentedViewController == nil else { return }
+        scheduler.markDueCardsShown()
+        guard !cardsToShow.isEmpty else { return }
 
         let view = OnboardingFlowView(
             cards: cardsToShow,
@@ -404,7 +407,9 @@ final class BrowserCoordinator: BaseCoordinator,
     private func handleOnboardingCardAction(_ action: OnboardingCardButtonAction) {
         switch action {
         case .enableNotifications:
-            NotificationManager().enableNotifications()
+            Task { [applicationHelper] in
+                await NotificationManager().enableNotificationsOrOpenSettings(applicationHelper: applicationHelper)
+            }
         case .declineNotifications:
             profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationsDeclined)
         case .signIn:
