@@ -28,7 +28,7 @@ public protocol ActionType: Sendable {}
 /// Used to describe an action that can be dispatched by the redux store.
 /// `ModernAction` is the replacement for the old `Action` and `ActionType` protocols, which will be deprecated
 /// in the future.
-public protocol ModernAction: Sendable {
+public protocol ModernAction: Sendable, Equatable {
     var description: String { get }
 }
 

@@ -16,9 +16,11 @@ struct SearchBarState: StateType, Equatable {
     /// Whether the embedded center search bar feature is enabled on the homepage
     let isCenterSearchEnabled: Bool
 
+    // TODO: FXIOS-16914 Probably we make these enums so we play the animation forward/backward
     /// One-shot trigger for part one of the animation to swap the proxy and real address bars (translation).
     let startAnimatingEmbeddedSearchBarToTop: Bool
 
+    // TODO: FXIOS-16914 Probably we make these enums so we play the animation forward/backward
     /// One-shot trigger for part two of the animation to swap the proxy and real address bars (cross fade).
     let startAnimatingEmbeddedToRealAddressBarSwap: Bool
 
@@ -49,7 +51,7 @@ struct SearchBarState: StateType, Equatable {
         // Only handle actions on this window
         guard state.windowUUID == actionWindowUUID else { return defaultState(from: state) }
 
-        if let action = action as? HomepageMiddlewareModernActionType {
+        if let action = action as? HomepageMiddlewareModernAction {
             return handle(homepageMiddlewareAction: action, forWindowUUID: actionWindowUUID, forState: state)
         } else if let action = action as? HomepageModernAction {
             return handle(homepageAction: action, forWindowUUID: actionWindowUUID, forState: state)
@@ -66,7 +68,7 @@ struct SearchBarState: StateType, Equatable {
     // MARK: Specific ModernAction type handlers
 
     private static func handle(
-        homepageMiddlewareAction action: HomepageMiddlewareModernActionType,
+        homepageMiddlewareAction action: HomepageMiddlewareModernAction,
         forWindowUUID windowUUID: WindowUUID,
         forState state: Self
     ) -> Self {

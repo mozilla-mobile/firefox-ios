@@ -701,6 +701,22 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
         return (action, actionCount)
     }
 
+    private func getModernActionInfo(
+        for actionType: HomepageMiddlewareModernAction.Type
+    ) throws -> (HomepageMiddlewareModernAction, Int) {
+        let actionsCalled = try XCTUnwrap(mockStore.dispatchedModernActions)
+
+        let action = try XCTUnwrap(actionsCalled.first(where: {
+            type(of: $0) == type(of: actionType)
+        }) as? HomepageMiddlewareModernAction)
+
+        let actionCount = actionsCalled.filter {
+            type(of: $0) == type(of: actionType)
+        }.count
+
+        return (action, actionCount)
+    }
+
     // MARK: StoreTestUtility
     func setupAppState() -> AppState {
         return AppState(

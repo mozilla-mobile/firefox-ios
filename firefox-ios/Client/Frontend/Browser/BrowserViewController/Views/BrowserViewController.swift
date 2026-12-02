@@ -1151,6 +1151,8 @@ class BrowserViewController: UIViewController,
 
     /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within
     /// the homepage.
+    /// - Parameter viewSize: The size of the BVC view. This might be the new size of the view (if animating a rotation).
+    ///                       Otherwise, it is simply the BVC view's `bounds.size`.
     ///
     /// Note: Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux, it is
     /// necessary to call this method on all imperative paths that update the content container's embedded content inside the

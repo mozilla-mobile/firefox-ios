@@ -488,7 +488,7 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
     }
 
     func test_didTapButtonToolbarAction_withHomepageSearch_andSearchButtonType_navigateToZeroSearch() {
-        setupStoreForSearchBar()
+        setupStoreForSearchBar(isCenterSearchEnabled: false)
         let initialState = createSubject()
         let reducer = browserViewControllerReducer()
 
@@ -512,7 +512,7 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
     }
 
     func test_didTapButtonToolbarAction_withHomepageSearch_andNoButtonType_navigateToZeroSearch() {
-        setupStoreForSearchBar()
+        setupStoreForSearchBar(isCenterSearchEnabled: false)
         let initialState = createSubject()
         let reducer = browserViewControllerReducer()
 
@@ -703,7 +703,7 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
         }
 
     /// We need to set up the state for the homepage search bar in order to test method that relies on this state
-    func setupStoreForSearchBar() {
+    func setupStoreForSearchBar(isCenterSearchEnabled: Bool) {
         let initialHomepageState = HomepageState
             .reducer.legacyReducer(
                 HomepageState(windowUUID: .XCTestDefaultUUID),
@@ -712,15 +712,11 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
                     actionType: HomepageActionType.viewWillAppear
                 )
             )
-        let newHomepageState = HomepageState
-            .reducer.legacyReducer(
-                initialHomepageState,
-                HomepageAction(
-                    isCenterSearchEnabled: true,
-                    windowUUID: .XCTestDefaultUUID,
-                    actionType: HomepageMiddlewareActionType.configuredSearchBar
-                )
-            )
+        let newHomepageState = HomepageState.reducer.modernReducer(
+            initialHomepageState,
+            HomepageMiddlewareModernAction.didInitializeCenterSearch(isEnabled: isCenterSearchEnabled),
+            .XCTestDefaultUUID
+        )
 
         StoreTestUtilityHelper.setupStore(
             with: AppState(

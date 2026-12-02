@@ -188,7 +188,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private func initializeCenterSearch(action: Action) {
         guard let action = action as? HomepageAction else { return }
         store.dispatch(
-            HomepageMiddlewareModernActionType.didInitializeCenterSearch(
+            HomepageMiddlewareModernAction.didInitializeCenterSearch(
                 isEnabled: isCenterSearchEnabled
             ),
             forWindowUUID: action.windowUUID
