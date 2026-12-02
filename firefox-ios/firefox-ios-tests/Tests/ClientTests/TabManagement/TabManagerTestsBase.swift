@@ -55,6 +55,7 @@ class TabManagerTestsBase: XCTestCase {
     @MainActor
     func createSubject(tabs: [Tab] = [],
                        windowUUID: WindowUUID? = nil,
+                       shouldSkipSessionRestore: Bool = false,
                        file: StaticString = #filePath,
                        line: UInt = #line) -> TabManagerImplementation {
         let subject = TabManagerImplementation(
@@ -64,7 +65,8 @@ class TabManagerTestsBase: XCTestCase {
             tabDataStore: mockTabStore,
             tabSessionStore: mockSessionStore,
             themeManager: mockThemeManager,
-            tabs: tabs
+            tabs: tabs,
+            shouldSkipSessionRestore: shouldSkipSessionRestore
         )
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject
