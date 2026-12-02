@@ -11,4 +11,6 @@ struct TabDisplayModel: Equatable {
     var privateTabsCount: String
     var undoCloseType: ToastType?
     var enableDeleteTabsButton: Bool
+    var tabGroups: [TabGroup] = []
+    var selectedTabGroupID: TabGroupID?
 }

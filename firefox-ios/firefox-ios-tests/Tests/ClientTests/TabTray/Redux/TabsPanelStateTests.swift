@@ -61,6 +61,36 @@ final class TabPanelStateTests: XCTestCase {
     }
 
     @MainActor
+    func testTabsState_tabPanelUpdates_keepTheWindowsTabGroups() {
+        let reducer = tabsPanelReducer()
+        let group = TabGroup(title: "Work")
+        var groupedTab = TabModel.emptyState(tabUUID: createTabUUID(), title: "Grouped")
+        groupedTab.groupID = group.id
+        var tabDisplayModel = TabDisplayModel(isPrivateMode: false,
+                                              tabs: [groupedTab],
+                                              normalTabsCount: "1",
+                                              privateTabsCount: "0",
+                                              enableDeleteTabsButton: true)
+        tabDisplayModel.tabGroups = [group]
+        tabDisplayModel.selectedTabGroupID = group.id
+        let actionTypes: [TabPanelMiddlewareActionType] = [.didLoadTabPanel, .didChangeTabPanel, .refreshTabs]
+
+        for actionType in actionTypes {
+            let action = TabPanelMiddlewareAction(tabDisplayModel: tabDisplayModel,
+                                                  windowUUID: .XCTestDefaultUUID,
+                                                  actionType: actionType)
+            let newState = reducer.legacyReducer(createInitialState(), action)
+
+            XCTAssertEqual(newState.tabGroups, [group])
+            XCTAssertEqual(newState.selectedTabGroupID, group.id)
+            XCTAssertEqual(newState.tabs.map(\.groupID), [group.id])
+            let keptState = TabsPanelState.defaultState(from: newState)
+            XCTAssertEqual(keptState.tabGroups, [group])
+            XCTAssertEqual(keptState.selectedTabGroupID, group.id)
+        }
+    }
+
+    @MainActor
     func testTabsState_willAppearTabPanel() throws {
         let tabs = createOneSelectedTab()
         let expectedIndex = tabs.firstIndex(where: \.isSelected)
