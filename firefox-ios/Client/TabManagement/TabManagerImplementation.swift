@@ -903,17 +903,16 @@ final class TabManagerImplementation: NSObject,
         tabConfigurationProvider.updateMediaTypesRequiringUserActionForPlayback(mediaType)
     }
 
-    /// After a tab becomes selected, eagerly load its screenshot and those of its
-    /// immediate neighbours so the toolbar swipe preview and the tab tray have what they need (ADR 0008).
+    /// After a tab becomes selected, eagerly load its screenshot and those of the tabs the toolbar
+    /// stacks beside it so the toolbar swipe preview and the tab tray have what they need (ADR 0008).
     /// Dispatches `didSetTabScreenshot` once, after all three screenshots are loaded (screenshot loading is asynchronous).
     @MainActor
     private func preloadScreenshotsAroundSelectedTab() {
-        guard let selectedTab else { return }
-        let currentTabs = tabsInCurrentGroup
-        guard let selectedIndex = currentTabs.firstIndex(of: selectedTab) else { return }
+        guard let selectedTab,
+              let previews = TabGroupsToolbarButtonViewModel.toolbarPreviewTabs(in: self, requiresScreenshot: false)
+        else { return }
 
-        let radius = 1
-        let tabsToLoad = (-radius...radius).compactMap { currentTabs[safe: selectedIndex + $0] }
+        let tabsToLoad = [previews.previous, selectedTab, previews.next].compactMap { $0 }
         let group = DispatchGroup()
         for tab in tabsToLoad {
             group.enter()
@@ -930,14 +929,13 @@ final class TabManagerImplementation: NSObject,
     // MARK: - Redux
     @MainActor
     private func dispatchDidSetScreenshotAction(for tab: Tab) {
-        guard selectedTab === tab else { return }
-        let currentTabs = tabsInCurrentGroup
-        guard let index = currentTabs.firstIndex(of: tab) else { return }
+        guard selectedTab === tab,
+              let previews = TabGroupsToolbarButtonViewModel.toolbarPreviewTabs(in: self) else { return }
 
         store.dispatch(
             ToolbarModernAction.didSetTabScreenshot(
-                previousTabScreenshot: currentTabs[safe: index-1]?.screenshot,
-                nextTabScreenshot: currentTabs[safe: index+1]?.screenshot
+                previousTabScreenshot: previews.previous?.screenshot,
+                nextTabScreenshot: previews.next?.screenshot
             ),
             forWindowUUID: windowUUID
         )

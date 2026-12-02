@@ -1545,6 +1545,7 @@
 		A1F0C0DE3100000000000008 /* VPNMiddlewareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE3100000000000007 /* VPNMiddlewareTests.swift */; };
 		A1F0D0012F70000100ABC001 /* NewsTransitionHeaderCellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0D0002F70000100ABC001 /* NewsTransitionHeaderCellTests.swift */; };
 		A1F50DB9DA59532C05258755 /* ImageLuminanceCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F23A55BD62CD5D644B1D9BAD /* ImageLuminanceCalculatorTests.swift */; };
+		A2886E91CCDFBB62A787283C /* TabGroupsToolbarButtonViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E85248B06CFD18B54BBE1BC /* TabGroupsToolbarButtonViewModelTests.swift */; };
 		A4E7FFB2CEDA430BBE1DBE72 /* TabGroupsContextMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968AAD477776464B81B4E109 /* TabGroupsContextMenuView.swift */; };
 		A510DA2030939AFF0041229B /* ThemedSwitchTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A510DA1F30939AFF0041229B /* ThemedSwitchTableViewCell.swift */; };
 		A5163EFB4448DCBC295F4B00 /* GCDWebServers in Frameworks */ = {isa = PBXBuildFile; productRef = 3802E29A8D8E43B4A359EBC5 /* GCDWebServers */; };
@@ -2194,6 +2195,7 @@
 		D8BA178F206D477C0023AC00 /* DeferredTestUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BA1783206D3FB70023AC00 /* DeferredTestUtils.swift */; };
 		D8BA1790206D47830023AC00 /* DeferredTestUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BA1783206D3FB70023AC00 /* DeferredTestUtils.swift */; };
 		D8BA1791206D47A80023AC00 /* DeferredTestUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BA1783206D3FB70023AC00 /* DeferredTestUtils.swift */; };
+		D8F4DDB9254C4BCD84DAFDAC /* TabGroupsToolbarButtonViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5195CBE18A41A3A92E57B1 /* TabGroupsToolbarButtonViewModel.swift */; };
 		D8FDEB57220CFE970069A582 /* UIImage+ImageEffects.m in Sources */ = {isa = PBXBuildFile; fileRef = D8FDEB55220CFE970069A582 /* UIImage+ImageEffects.m */; };
 		D9EE8644F1EB1E952F8B4584 /* TabGroupsTrayNativeToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324B65977A82E98077294ED4 /* TabGroupsTrayNativeToolbar.swift */; };
 		DA27EEDB28BADF4700DD6F5D /* MenuBuilderHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA27EEDA28BADF4700DD6F5D /* MenuBuilderHelper.swift */; };
@@ -10412,6 +10414,7 @@
 		7E23439F925CBE35FCD89243 /* ms */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ms; path = ms.lproj/3DTouchActions.strings; sourceTree = "<group>"; };
 		7E2C473F8175E549E7B2D5DC /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Intro.strings; sourceTree = "<group>"; };
 		7E3244FCBCC3B024E10AD62B /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/Intro.strings; sourceTree = "<group>"; };
+		7E85248B06CFD18B54BBE1BC /* TabGroupsToolbarButtonViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsToolbarButtonViewModelTests.swift; sourceTree = "<group>"; };
 		7E98405C9095C6102A2D9CEC /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Storage.strings; sourceTree = "<group>"; };
 		7EDC48EDAD21358996E3971E /* ca */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ca; path = ca.lproj/Intro.strings; sourceTree = "<group>"; };
 		7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabManagerGroupMembershipTests.swift"; sourceTree = "<group>"; };
@@ -13208,6 +13211,7 @@
 		FDF94C2AA243464396D36C0E /* ml */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ml; path = ml.lproj/Intro.strings; sourceTree = "<group>"; };
 		FE3942FC91D27BAECC071BFC /* hi-IN */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "hi-IN"; path = "hi-IN.lproj/HistoryPanel.strings"; sourceTree = "<group>"; };
 		FE3B4273905FC3005AD8D665 /* hsb */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hsb; path = hsb.lproj/Intro.strings; sourceTree = "<group>"; };
+		FE5195CBE18A41A3A92E57B1 /* TabGroupsToolbarButtonViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsToolbarButtonViewModel.swift; sourceTree = "<group>"; };
 		FE864D8695CDDBFCA933AE76 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = "ko.lproj/Default Browser.strings"; sourceTree = "<group>"; };
 		FEBD422B91171A97887B19BC /* ast */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ast; path = ast.lproj/Shared.strings; sourceTree = "<group>"; };
 		FEED00012F00000100000001 /* ThemeManagerResolveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeManagerResolveTests.swift; sourceTree = "<group>"; };
@@ -15228,6 +15232,14 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		892B4D726A8E4F99A4B4BC67 /* TabGroupsButton */ = {
+			isa = PBXGroup;
+			children = (
+				FE5195CBE18A41A3A92E57B1 /* TabGroupsToolbarButtonViewModel.swift */,
+			);
+			path = TabGroupsButton;
+			sourceTree = "<group>";
+		};
 		8A00BD852CAB3FC200680AF9 /* Homepage */ = {
 			isa = PBXGroup;
 			children = (
@@ -16300,6 +16312,7 @@
 				8A3FD28F2FABB9BA001F5DE9 /* TabManagerReorderTabsTests.swift */,
 				C38C7F7C1F1A42D8937CCF24 /* TabManagerTabGroupsTests.swift */,
 				9861A6A024B27D42B33B475E /* TabManagerTabGroupsSelectionTests.swift */,
+				7E85248B06CFD18B54BBE1BC /* TabGroupsToolbarButtonViewModelTests.swift */,
 				8AE65C042FE219A500CBBE66 /* TabManagerRestoreScreenshotTests.swift */,
 				8AFC09552FA54A240070CA11 /* TabManagerRestoreTabsTests.swift */,
 				5A475E8929DB87F2009C13FD /* TabManagerTests.swift */,
@@ -18022,6 +18035,7 @@
 				E19F86022D6F4B49007453A7 /* ToolbarLayoutStyle.swift */,
 				E1B9A2C12CAD91EF00F6A0E9 /* ToolbarTelemetry.swift */,
 				BD865A5C2F55C6E100BE5AE0 /* TabTrayButtonStyle.swift */,
+				892B4D726A8E4F99A4B4BC67 /* TabGroupsButton */,
 			);
 			path = Toolbars;
 			sourceTree = "<group>";
@@ -21133,6 +21147,7 @@
 				C010A110B200C300D4000001 /* TabGroupColorPalette.swift in Sources */,
 				69D292EF051E4389AF6ECF3C /* TabGroupsPickerViewModel.swift in Sources */,
 				7C9A1EA8F1BF4ECE2AE232A5 /* TabGroupsDestinationMenuView.swift in Sources */,
+				D8F4DDB9254C4BCD84DAFDAC /* TabGroupsToolbarButtonViewModel.swift in Sources */,
 				A4E7FFB2CEDA430BBE1DBE72 /* TabGroupsContextMenuView.swift in Sources */,
 				387C4224FD39487B96575230 /* TabGroupsContextMenuViewModel.swift in Sources */,
 				486D128DE36B48B28BDCF92D /* TabGroupsContextMenuPreview.swift in Sources */,
@@ -22755,6 +22770,7 @@
 				8A3FD2922FABB9BA001F5DE9 /* TabManagerReorderTabsTests.swift in Sources */,
 				C38C7F7C1F1A42D8937CCF23 /* TabManagerTabGroupsTests.swift in Sources */,
 				CB229C3DBF374FCB5F7BE2EC /* TabManagerTabGroupsSelectionTests.swift in Sources */,
+				A2886E91CCDFBB62A787283C /* TabGroupsToolbarButtonViewModelTests.swift in Sources */,
 				E169C6E82979CA0E0017B8D7 /* URLMailTests.swift in Sources */,
 				8A7A26E129D4785900EA76F1 /* MockRouter.swift in Sources */,
 				965C3C96293431FC006499ED /* MockLaunchSessionProvider.swift in Sources */,
