@@ -45,6 +45,10 @@ final class TabGroupsTrayNativeToolbar: NSObject {
                                                   style: .plain,
                                                   target: self,
                                                   action: #selector(done))
+    private lazy var reviewButton = UIBarButtonItem(title: nil,
+                                                    style: .plain,
+                                                    target: self,
+                                                    action: #selector(showSelections))
     private lazy var panelItem: UIBarButtonItem = {
         guard #available(iOS 26.0, *) else { return UIBarButtonItem(customView: panelSelector) }
         return UIBarButtonItem(customView: TabGroupsTrayGlassPanel { [weak self] in self?.onAction(.selectPanel($0)) })
@@ -60,13 +64,22 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         panelSelector.addTarget(self, action: #selector(selectPanel), for: .valueChanged)
         addButton.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.addTab
         doneButton.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.done
+        reviewButton.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.showSelections
     }
 
     func update(viewModel: TabGroupsTrayBarViewModel) {
         configurePanels(viewModel: viewModel)
         configureButtons(viewModel: viewModel)
 
-        items = [addButton, leadingSpace, panelItem, trailingSpace, doneButton]
+        guard viewModel.selectedTabCount != nil else {
+            items = [addButton, leadingSpace, panelItem, trailingSpace, doneButton]
+            return
+        }
+        reviewButton.title = viewModel.selectionReviewTitle
+        reviewButton.accessibilityLabel = viewModel.selectionReviewTitle
+        reviewButton.isEnabled = viewModel.hasSelectedTabs
+        reviewButton.tintColor = UIColor(viewModel.colors.primaryText)
+        items = [leadingSpace, reviewButton, trailingSpace]
     }
 
     /// Stretches the selector across `availableWidth`, leaving room for a button and its spacing on each side.
@@ -115,6 +128,7 @@ final class TabGroupsTrayNativeToolbar: NSObject {
 
     @objc private func addTab() { onAction(.addTab) }
     @objc private func done() { onAction(.done) }
+    @objc private func showSelections() { onAction(.showSelections) }
 
     @objc private func selectPanel() {
         let index = panelSelector.selectedSegmentIndex

@@ -16,6 +16,7 @@ struct TabModel: Equatable, Identifiable, Hashable {
     let screenshot: UIImage?
     let hasHomeScreenshot: Bool
     let hasScreenshotOnDisk: Bool
+    var groupID: TabGroupID?
 
     /// Hash only the stable identity. `==` intentionally remains synthesized (full content):
     /// Redux subscriptions rely on content inequality to propagate updates, and the diffable
