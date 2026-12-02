@@ -21,12 +21,23 @@ enum CenterSearchEmbedBuilder {
         toolbarPosition: AddressToolbarPosition,
     ) -> Bool {
         let isPhone = UIDevice.current.userInterfaceIdiom == .phone
-        let isPortraitOrientation = UIDevice.current.orientation == .portrait
 
         return isCenterSearchEnabled
                && toolbarPosition == .top
                && isPhone
-               && isPortraitOrientation
                && !addressBarIsEditing
+    }
+
+    /// The Center Search can only be embedded when the user is on an iPhone in portrait orientation.
+    ///
+    /// Note:
+    /// This check is outside of the `getShouldEmbedCenterSearch` because device orientation changes are handled imperatively
+    /// in the BrowserViewController today (i.e. no Redux actions are triggered on orientation changes, which we would need
+    /// to trigger calls to `newState()`.
+    @MainActor
+    static func isOrientationCompatibleWithCenterSearch(givenSize size: CGSize) -> Bool {
+        let isPortraitOrientation = size.height > size.width
+
+        return isPortraitOrientation
     }
 }
