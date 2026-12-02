@@ -7391,7 +7391,7 @@ extension String {
         public static let PhotoLoadErrorMessage = MZLocalizedString(
             key: "Wallpapers.PhotoLoadError.Message.v162",
             tableName: "Wallpapers",
-            value: "Try choosing a different image.",
+            value: "Try using a different image.",
             comment: "Custom wallpaper: Message of the alert shown when the image picked from the library can't be loaded.")
         public static let DeleteCustomWallpaper = MZLocalizedString(
             key: "Wallpapers.DeleteCustomWallpaper.v162",
