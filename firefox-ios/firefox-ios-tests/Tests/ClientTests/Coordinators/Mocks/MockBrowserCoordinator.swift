@@ -28,6 +28,7 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
     var showShareSheetCalled = 0
     var showTabTrayCalled = 0
     var showNewTabGroupEditorCalled = 0
+    var showNewTabGroupEditorURL: URL?
     var showNewTabGroupEditorMovingTabID: TabUUID?
     var showQrCodeCalled = 0
     var didFinishCalled = 0
@@ -173,8 +174,9 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
         openInNewTabCalled += 1
     }
 
-    func showNewTabGroupEditor(movingTabID: TabUUID?) {
+    func showNewTabGroupEditor(url: URL?, movingTabID: TabUUID?) {
         showNewTabGroupEditorCalled += 1
+        showNewTabGroupEditorURL = url
         showNewTabGroupEditorMovingTabID = movingTabID
     }
 
