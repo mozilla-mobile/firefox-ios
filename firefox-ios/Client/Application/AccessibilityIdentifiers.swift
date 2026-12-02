@@ -455,6 +455,21 @@ enum AccessibilityIdentifiers {
             }
         }
 
+        enum ContextMenu {
+            static let more = "tabGroupsTray.more"
+            static let selectTabs = "tabGroupsContextMenu.selectTabs"
+            static let shareGroup = "tabGroupsContextMenu.shareGroup"
+            static let closeOlderTabs = "tabGroupsContextMenu.closeOlderTabs"
+            static let closeTabs = "tabGroupsContextMenu.closeTabs"
+            static let customizeGroup = "tabGroupsContextMenu.customizeGroup"
+            static let ungroup = "tabGroupsContextMenu.ungroup"
+            static let deleteGroup = "tabGroupsContextMenu.deleteGroup"
+
+            static func closeTabsOlderThan(_ age: String) -> String {
+                "tabGroupsContextMenu.\(age)"
+            }
+        }
+
         enum DestinationMenu {
             static let groupsMenu = "tabGroupsTray.groupsMenu"
             static let createGroup = "tabGroupsDestinationMenu.createGroup"
