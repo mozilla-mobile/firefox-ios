@@ -30,7 +30,7 @@ final class BrowserDataImportAlertTests: XCTestCase {
     func testSuccess_withoutSourceName_usesFallbackName() {
         let alert = BrowserDataImportAlert.make(for: result(.success, recordCount: 1, name: nil))
 
-        XCTAssertEqual(alert.title, String(format: Success.Title, "Safari"))
+        XCTAssertEqual(alert.title, String(format: Success.Title, "Browser"))
     }
 
     func testFailure_everyReason_usesGenericCopyWithSourceName() {
@@ -50,7 +50,7 @@ final class BrowserDataImportAlertTests: XCTestCase {
     func testFailure_withoutSourceName_usesFallbackName() {
         let alert = BrowserDataImportAlert.makeFailure()
 
-        XCTAssertEqual(alert.title, String(format: Failure.Title, "Safari"))
+        XCTAssertEqual(alert.title, String(format: Failure.Title, "Browser"))
     }
 
     private func result(
