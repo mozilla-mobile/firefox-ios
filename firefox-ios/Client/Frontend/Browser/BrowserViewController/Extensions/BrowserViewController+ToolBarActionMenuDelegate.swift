@@ -442,8 +442,19 @@ extension BrowserViewController {
                         image: image,
                         identifier: UIAction.Identifier("tabGroupsToolbar.newGroup")) { [weak self] _ in
             guard TabGroupsFeatureFlag.isEnabled else { return }
-            self?.navigationHandler?.showNewTabGroupEditor(movingTabID: tabID)
+            self?.navigationHandler?.showNewTabGroupEditor(url: nil, movingTabID: tabID)
         }
+    }
+
+    func openLinkInTabGroup(url: URL, groupID: TabGroupID?) {
+        guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true,
+              let controller = TabGroupsSessionStore.controller(for: windowUUID, tabManager: tabManager),
+              controller.canMoveTabs(to: groupID) else { return }
+        controller.selectGroup(id: groupID)
+        let tab = tabManager.addTab(URLRequest(url: url), isPrivate: false, groupID: groupID)
+        tabManager.selectTab(tab)
+        controller.recordSelectedTab(tab.tabUUID, normalTabIDs: tabManager.normalTabs.map(\.tabUUID))
+        updateTabCountUsingTabManager(tabManager)
     }
 
     private func switchToToolbarGroup(_ groupID: UUID?) {
