@@ -961,6 +961,40 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     // MARK: - BrowserNavigationHandler
+    func showNewTabGroupEditor(movingTabID: TabUUID? = nil) {
+        guard TabGroupsFeatureFlag.isEnabled,
+              tabManager.selectedTab?.isPrivate != true,
+              browserViewController.presentedViewController == nil,
+              !router.isPresenting,
+              let controller = TabGroupsSessionStore.controller(for: windowUUID, tabManager: tabManager) else { return }
+        let editor = TabGroupEditorView(windowUUID: windowUUID,
+                                        themeManager: themeManager,
+                                        onCancel: { [weak self] in self?.router.dismiss(animated: true) }
+        ) { [weak self] name, icon, color in
+            guard TabGroupsFeatureFlag.isEnabled, let self else { return }
+            let tabIDs = movingTabID.map { [$0] } ?? []
+            if let movingTabID {
+                guard let tab = self.tabManager.getTabForUUID(uuid: movingTabID), !tab.isPrivate else { return }
+            }
+            let normalIDs = self.tabManager.normalTabs.map(\.tabUUID)
+            guard let groupID = controller.createGroup(name: name,
+                                                       icon: icon,
+                                                       color: color,
+                                                       tabIDs: tabIDs,
+                                                       normalTabIDs: normalIDs) else { return }
+            let tab = movingTabID.flatMap { self.tabManager.getTabForUUID(uuid: $0) }
+                ?? self.tabManager.addTab(nil, isPrivate: false, groupID: groupID)
+            self.tabManager.selectTab(tab)
+            controller.recordSelectedTab(tab.tabUUID, normalTabIDs: self.tabManager.normalTabs.map(\.tabUUID))
+            self.router.dismiss(animated: true)
+            self.browserViewController.updateTabCountUsingTabManager(self.tabManager)
+        }
+        let host = UIHostingController(rootView: editor)
+        host.modalPresentationStyle = .pageSheet
+        host.sheetPresentationController?.detents = [.large()]
+        router.present(host, animated: true)
+    }
+
     func openInNewTab(url: URL, isPrivate: Bool, selectNewTab: Bool) {
         browserViewController.homePanelDidRequestToOpenInNewTab(
             url,

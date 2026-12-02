@@ -902,6 +902,269 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     @MainActor
+    private func createTabGroupManager() async throws -> TabGroupManager {
+        let groups = TabGroupManager(storage: MockTabGroupStorage())
+        try await groups.restore()
+        tabManager.tabGroupManager = groups
+        tabManager.normalTabs.forEach { groups.registerTab($0) }
+        trackForMemoryLeaks(groups)
+        addTeardownBlock { @MainActor [weak tabManager, weak groups] in
+            try await groups?.savePendingChanges()
+            tabManager?.tabGroupManager = nil
+        }
+        return groups
+    }
+
+    func testNativeToolbarTabsMenuShowsGroupsAndMoveDestinations() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        let tab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        tabManager.selectedTab = tab
+        tabManager.normalTabs = [tab]
+        _ = try await createTabGroupManager()
+        let controller = try XCTUnwrap(
+            TabGroupsSessionStore.controller(for: subject.windowUUID, tabManager: tabManager))
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+        controller.createGroup(name: "Work", icon: .sfSymbol("bag.fill"), tabIDs: [tab.tabUUID], normalTabIDs: [tab.tabUUID])
+
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let sections = menu.children.compactMap { $0 as? UIMenu }
+        XCTAssertEqual(sections.map(\.children.count), [2, 2, 2])
+        let groupMenus = sections[1].children.compactMap { $0 as? UIMenu }
+        XCTAssertEqual(groupMenus.map(\.title),
+                       [String.Toolbars.TabToolbarLongPressActionsMenu.SwitchTabGroups,
+                        String.Toolbars.TabToolbarLongPressActionsMenu.MoveToTabGroup])
+        let expectedSwitch = try XCTUnwrap(UIImage(systemName: "rectangle.portrait.on.rectangle.portrait.angled")?.pngData())
+        let expectedPhone = try XCTUnwrap(UIImage(named: StandardImageIdentifiers.Large.deviceMobileGradient)?.pngData())
+        let expectedNewGroup = try XCTUnwrap(UIImage(named: StandardImageIdentifiers.Large.newTabGroup)?.pngData())
+        XCTAssertEqual(try XCTUnwrap(groupMenus.first?.image?.pngData()), expectedSwitch)
+        for (index, destinationMenu) in groupMenus.enumerated() {
+            let destinations = menuActions(in: destinationMenu)
+            XCTAssertEqual(destinations.map(\.title),
+                           [String(format: String.TabGroups.UngroupedTabsTitle, "0"),
+                            "Work",
+                            index == 0 ? String.TabGroups.NewTabGroupSwitcherMenu : String.TabGroups.NewTabGroupMenu])
+            XCTAssertEqual(destinations[1].state, .on)
+            XCTAssertEqual(try XCTUnwrap(destinations[0].image?.pngData()), expectedPhone)
+            XCTAssertEqual(destinations[0].image?.renderingMode, .alwaysOriginal)
+            XCTAssertNotNil(destinations[1].image)
+            XCTAssertEqual(destinations[1].image?.renderingMode, .alwaysOriginal)
+            XCTAssertEqual(try XCTUnwrap(destinations[2].image?.pngData()), expectedNewGroup)
+        }
+        let closureActions = menuActions(in: sections[2])
+        XCTAssertEqual(closureActions.first?.title, String(format: .TabGroups.CloseAllTabs, "1"))
+        XCTAssertTrue(closureActions.allSatisfy { $0.attributes.contains(.destructive) })
+    }
+
+    func testNativeToolbarMoveDisablesForeignGroupWhileSwitchRemainsAvailable() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        let tab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        tabManager.selectedTab = tab
+        tabManager.normalTabs = [tab]
+        let groups = try await createTabGroupManager()
+        let foreignGroup = try groups.createGroup(title: "Other Window")
+        _ = try groups.openGroup(foreignGroup, in: UUID())
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let groupSection = try XCTUnwrap(menu.children[1] as? UIMenu)
+        let switchMenu = try XCTUnwrap(groupSection.children.first as? UIMenu)
+        let moveMenu = try XCTUnwrap(groupSection.children.last as? UIMenu)
+        let switchDestination = try XCTUnwrap(menuActions(in: switchMenu).first { $0.title == "Other Window" })
+        let moveDestination = try XCTUnwrap(menuActions(in: moveMenu).first { $0.title == "Other Window" })
+
+        XCTAssertFalse(switchDestination.attributes.contains(.disabled))
+        XCTAssertTrue(moveDestination.attributes.contains(.disabled))
+    }
+
+    @available(iOS 16.0, *)
+    func testNativeToolbarNewGroupActions_forwardCreationAndMoveToNavigationHandler() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        let tab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        tabManager.selectedTab = tab
+        tabManager.normalTabs = [tab]
+        _ = try await createTabGroupManager()
+        let controller = try XCTUnwrap(
+            TabGroupsSessionStore.controller(for: subject.windowUUID, tabManager: tabManager))
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+        controller.createGroup(name: "Work", tabIDs: [tab.tabUUID], normalTabIDs: [tab.tabUUID])
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let groupSection = try XCTUnwrap(menu.children[1] as? UIMenu)
+        let destinationMenus = groupSection.children.compactMap { $0 as? UIMenu }
+        XCTAssertEqual(destinationMenus.count, 2)
+
+        for (index, destinationMenu) in destinationMenus.enumerated() {
+            let newGroup = try XCTUnwrap(menuActions(in: destinationMenu).first {
+                $0.identifier.rawValue == "tabGroupsToolbar.newGroup"
+            })
+
+            newGroup.performWithSender(nil, target: nil)
+
+            XCTAssertEqual(browserCoordinator.showNewTabGroupEditorCalled, index + 1)
+            XCTAssertEqual(browserCoordinator.showNewTabGroupEditorMovingTabID, index == 0 ? nil : tab.tabUUID)
+        }
+    }
+
+    @available(iOS 16.0, *)
+    func testNativeToolbarTabsMenuSwitchesAndMovesActiveTab() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        let mobileTab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        let groupTab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        tabManager.normalTabs = [mobileTab, groupTab]
+        tabManager.selectedTab = mobileTab
+        tabManager.tabsByUUID[groupTab.tabUUID] = groupTab
+        _ = try await createTabGroupManager()
+        let controller = try XCTUnwrap(
+            TabGroupsSessionStore.controller(for: subject.windowUUID, tabManager: tabManager))
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+        let groupID = try XCTUnwrap(controller.createGroup(name: "Work",
+                                                           tabIDs: [groupTab.tabUUID],
+                                                           normalTabIDs: [mobileTab.tabUUID, groupTab.tabUUID]))
+        controller.selectGroup(id: nil)
+
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let groupSection = try XCTUnwrap(menu.children[1] as? UIMenu)
+        let switchMenu = try XCTUnwrap(groupSection.children.first as? UIMenu)
+        let groupAction = try XCTUnwrap(menuActions(in: switchMenu).first { $0.title == "Work" })
+        let selection = expectation(description: "Group selected after opening")
+        controller.onChange = { _ in selection.fulfill() }
+        groupAction.performWithSender(nil, target: nil)
+        await fulfillment(of: [selection], timeout: 5)
+        controller.onChange = nil
+
+        XCTAssertEqual(controller.state.selectedGroupID, groupID)
+        XCTAssertEqual(tabManager.selectedTab?.tabUUID, groupTab.tabUUID)
+
+        let updatedMenu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let actionsSection = try XCTUnwrap(updatedMenu.children[1] as? UIMenu)
+        let moveMenu = try XCTUnwrap(actionsSection.children.last as? UIMenu)
+        let moveToMobile = try XCTUnwrap(menuActions(in: moveMenu).first)
+        moveToMobile.performWithSender(nil, target: nil)
+
+        XCTAssertNil(controller.state.selectedGroupID)
+        XCTAssertEqual(controller.visibleTabIDs(normalTabIDs: tabManager.normalTabs.map(\.tabUUID)),
+                       [mobileTab.tabUUID, groupTab.tabUUID])
+        XCTAssertEqual(tabManager.selectedTab?.tabUUID, groupTab.tabUUID)
+    }
+
+    @available(iOS 16.0, *)
+    func testNativeToolbarTabsMenu_usesBrowserGroupWhenTrayDestinationDiffers() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let manager = ToolbarGroupClosingTabManager()
+        tabManager = manager
+        let subject = createSubject()
+        let tabs: [Tab] = (0..<5).map { _ in MockTab(profile: profile, windowUUID: subject.windowUUID) }
+        manager.tabs = tabs
+        manager.normalTabs = tabs
+        manager.selectedTab = tabs[0]
+        manager.tabsByUUID = Dictionary(uniqueKeysWithValues: tabs.map { ($0.tabUUID, $0) })
+        let groups = try await createTabGroupManager()
+        let browserGroup = try groups.createGroup(title: "Browser")
+        let trayGroup = try groups.createGroup(title: "Tray")
+        try groups.moveTabs(Array(tabs.prefix(2)), to: browserGroup)
+        try groups.moveTabs(Array(tabs.suffix(3)), to: trayGroup)
+        let controller = try XCTUnwrap(TabGroupsSessionStore.controller(for: subject.windowUUID, tabManager: manager))
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+        controller.selectGroup(id: trayGroup)
+
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+
+        XCTAssertEqual(controller.state.selectedGroupID, trayGroup)
+        let groupSection = try XCTUnwrap(menu.children[1] as? UIMenu)
+        let switchMenu = try XCTUnwrap(groupSection.children.first as? UIMenu)
+        let destinations = menuActions(in: switchMenu)
+        XCTAssertEqual(destinations.first { $0.title == "Browser" }?.state, .on)
+        XCTAssertEqual(destinations.first { $0.title == "Tray" }?.state, .off)
+        let closeAll = try XCTUnwrap(menuActions(in: menu).first {
+            $0.identifier.rawValue == "tabGroupsToolbar.closeAllTabs"
+        })
+        XCTAssertEqual(closeAll.title, String(format: .TabGroups.CloseAllTabs, "2"))
+
+        closeAll.performWithSender(nil, target: nil)
+
+        XCTAssertEqual(manager.removedTabIDs, Array(tabs.prefix(2)).map(\.tabUUID))
+    }
+
+    func testNativeToolbarTabsMenuPreservesPrivateTabActions() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        tabManager.selectedTab = MockTab(profile: profile, isPrivate: true, windowUUID: subject.windowUUID)
+        _ = try await createTabGroupManager()
+        let controller = try XCTUnwrap(
+            TabGroupsSessionStore.controller(for: subject.windowUUID, tabManager: tabManager))
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+        controller.createGroup(name: "Work", normalTabIDs: [])
+
+        let menu = subject.makeTabsLongPressMenu()
+        let sections = menu.children.compactMap { $0 as? UIMenu }
+        XCTAssertEqual(sections.map(\.children.count), [2, 1])
+        XCTAssertEqual(menuActions(in: menu).map(\.title),
+                       [String.KeyboardShortcuts.NewTab,
+                        String.KeyboardShortcuts.NewPrivateTab,
+                        String.Toolbars.TabToolbarLongPressActionsMenu.CloseThisTabButton])
+    }
+
+    func testNativeToolbarTabsMenuWithFlagOffPreservesOriginalActionsDespiteGroups() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        _ = try await createTabGroupManager()
+        let controller = try XCTUnwrap(
+            TabGroupsSessionStore.controller(for: subject.windowUUID, tabManager: tabManager))
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+        controller.createGroup(name: "Work", normalTabIDs: [])
+
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+
+        let menu = subject.makeTabsLongPressMenu()
+        let sections = menu.children.compactMap { $0 as? UIMenu }
+        XCTAssertEqual(sections.map(\.children.count), [2, 1])
+        XCTAssertEqual(menuActions(in: menu).map(\.title),
+                       [String.KeyboardShortcuts.NewTab,
+                        String.KeyboardShortcuts.NewPrivateTab,
+                        String.Toolbars.TabToolbarLongPressActionsMenu.CloseThisTabButton])
+    }
+
+    func testNativeToolbarTabsMenuWithoutGroupManagerPreservesOriginalActions() {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        tabManager.tabGroupManager = nil
+
+        let menu = subject.makeTabsLongPressMenu()
+
+        XCTAssertEqual(menu.children.compactMap { $0 as? UIMenu }.map(\.children.count), [2, 1])
+        XCTAssertEqual(menuActions(in: menu).map(\.title),
+                       [String.KeyboardShortcuts.NewTab,
+                        String.KeyboardShortcuts.NewPrivateTab,
+                        String.Toolbars.TabToolbarLongPressActionsMenu.CloseThisTabButton])
+    }
+
+    func testNativeToolbarTabsMenuWithoutGroupsOffersDirectCreationAndCountedClosure() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let subject = createSubject()
+        let tabs = (0..<2).map { _ in MockTab(profile: profile, windowUUID: subject.windowUUID) }
+        tabManager.normalTabs = tabs
+        tabManager.selectedTab = tabs[0]
+        _ = try await createTabGroupManager()
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let sections = menu.children.compactMap { $0 as? UIMenu }
+        XCTAssertEqual(sections.map(\.children.count), [2, 1, 2])
+        let groupAction = try XCTUnwrap(sections[1].children.first as? UIAction)
+        XCTAssertEqual(groupAction.title, String.Toolbars.TabToolbarLongPressActionsMenu.MoveToNewTabGroup)
+        let expectedImage = try XCTUnwrap(UIImage(systemName: "arrow.up.forward.square")?.pngData())
+        XCTAssertEqual(try XCTUnwrap(groupAction.image?.pngData()), expectedImage)
+        let closeAll = try XCTUnwrap(sections[2].children.first as? UIAction)
+        XCTAssertEqual(closeAll.title, String(format: .TabGroups.CloseAllTabs, "2"))
+        XCTAssertTrue(closeAll.attributes.contains(.destructive))
+    }
+
+    @MainActor
     func testStartNavigationButtonDoubleTapTimer_singleTap_doesNotDispatchDoubleTap() {
         let subject = createSubject()
         defer { subject.navigationHintDoubleTapTimer?.invalidate() }
@@ -999,6 +1262,14 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     // MARK: - Private
+
+    private func menuActions(in menu: UIMenu) -> [UIAction] {
+        menu.children.flatMap { element -> [UIAction] in
+            if let action = element as? UIAction { return [action] }
+            if let submenu = element as? UIMenu { return menuActions(in: submenu) }
+            return []
+        }
+    }
 
     private func createSubject(gleanWrapper: GleanWrapper = DefaultGleanWrapper(),
                                summarizerNimbusUtils: SummarizerNimbusUtils = DefaultSummarizerNimbusUtils(),
@@ -1135,5 +1406,13 @@ class MockAppStartupTelemetry: AppStartupTelemetry {
 
     func sendStartupTelemetry() {
         sendStartupTelemetryCalled += 1
+    }
+}
+
+private final class ToolbarGroupClosingTabManager: MockTabManager {
+    private(set) var removedTabIDs: [TabUUID] = []
+
+    override func removeTabs(_ tabs: [Tab]) {
+        removedTabIDs = tabs.map(\.tabUUID)
     }
 }
