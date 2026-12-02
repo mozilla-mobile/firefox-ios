@@ -225,7 +225,10 @@ final class AddressToolbarContainerModel: Equatable {
         self.trailingPageActions = Self.mapActions(addressToolbarContainerLens.trailingPageActions,
                                                    longPressMenuProvider: longPressMenuProvider,
                                                    windowUUID: windowUUID)
-        self.browserActions = Self.mapActions(addressToolbarContainerLens.browserActions,
+        let browserActions = addressToolbarContainerLens.browserActions.map {
+            TabGroupsToolbarButtonViewModel.configure($0, buttonState: state.tabGroupsButton)
+        }
+        self.browserActions = Self.mapActions(browserActions,
                                               longPressMenuProvider: longPressMenuProvider,
                                               windowUUID: windowUUID)
         self.editingAccessoryAction = state.addressToolbar.editingAccessoryAction.map {
@@ -310,6 +313,9 @@ final class AddressToolbarContainerModel: Equatable {
             title: action.actionLabel,
             badgeImageName: action.badgeImageName,
             bottomBadgeImage: action.bottomBadgeImage,
+            bottomLeadingBadgeImage: action.bottomLeadingBadgeImage,
+            bottomLeadingBadgeShadowColor: action.bottomLeadingBadgeShadowColor,
+            usesFramedTabThumbnails: action.usesFramedTabThumbnails,
             maskImageName: action.maskImageName,
             templateModeForImage: action.templateModeForImage,
             loadingConfig: action.loadingConfig,

@@ -5181,6 +5181,7 @@ extension BrowserViewController: TabManagerDelegate {
             let count = selectedTab.isPrivate ? tabManager.privateTabs.count : tabManager.normalTabs.count
             updateToolbarTabCount(count)
         }
+        updateTabGroupsToolbarButton(TabGroupsToolbarButtonState(tabManager: tabManager))
     }
 
     func tabManagerUpdateCount() {
@@ -5195,6 +5196,15 @@ extension BrowserViewController: TabManagerDelegate {
         else { return }
 
         store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: count), forWindowUUID: windowUUID)
+    }
+
+    private func updateTabGroupsToolbarButton(_ buttonState: TabGroupsToolbarButtonState?) {
+        guard let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID),
+              toolbarState.tabGroupsButton != buttonState
+        else { return }
+
+        store.dispatch(ToolbarModernAction.tabGroupsButtonChanged(buttonState: buttonState),
+                       forWindowUUID: windowUUID)
     }
 }
 

@@ -40,6 +40,8 @@ struct ToolbarState: ScreenState, Sendable {
     var isAccessoryViewVisible: Bool
     // Whether the page content is scrolled past the top; the address toolbar border depends on it
     var isScrolled: Bool
+    /// What the tabs button shows when Tab Groups drives it, or nil when it doesn't
+    var tabGroupsButton: TabGroupsToolbarButtonState?
 
     init(appState: AppState, uuid: WindowUUID) {
         guard let toolbarState = appState.componentState(
@@ -72,7 +74,8 @@ struct ToolbarState: ScreenState, Sendable {
                   nextTabScreenshot: toolbarState.nextTabScreenshot,
                   isAddressBarMinimized: toolbarState.isAddressBarMinimized,
                   isAccessoryViewVisible: toolbarState.isAccessoryViewVisible,
-                  isScrolled: toolbarState.isScrolled
+                  isScrolled: toolbarState.isScrolled,
+                  tabGroupsButton: toolbarState.tabGroupsButton
         )
     }
 
@@ -125,7 +128,8 @@ struct ToolbarState: ScreenState, Sendable {
         nextTabScreenshot: UIImage?,
         isAddressBarMinimized: Bool,
         isAccessoryViewVisible: Bool,
-        isScrolled: Bool
+        isScrolled: Bool,
+        tabGroupsButton: TabGroupsToolbarButtonState? = nil
     ) {
         self.windowUUID = windowUUID
         self.toolbarPosition = toolbarPosition
@@ -149,6 +153,7 @@ struct ToolbarState: ScreenState, Sendable {
         self.isAddressBarMinimized = isAddressBarMinimized
         self.isAccessoryViewVisible = isAccessoryViewVisible
         self.isScrolled = isScrolled
+        self.tabGroupsButton = tabGroupsButton
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -233,6 +238,9 @@ struct ToolbarState: ScreenState, Sendable {
 
         case .numberOfTabsChanged(let count):
             return state.copy(numberOfTabs: count)
+
+        case .tabGroupsButtonChanged(let buttonState):
+            return state.copy(tabGroupsButton: buttonState)
 
         case .navigationMiddleButtonDidChange:
             return state.copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
@@ -409,6 +417,7 @@ struct ToolbarState: ScreenState, Sendable {
                             nextTabScreenshot: state.nextTabScreenshot,
                             isAddressBarMinimized: state.isAddressBarMinimized,
                             isAccessoryViewVisible: state.isAccessoryViewVisible,
-                            isScrolled: state.isScrolled)
+                            isScrolled: state.isScrolled,
+                            tabGroupsButton: state.tabGroupsButton)
     }
 }

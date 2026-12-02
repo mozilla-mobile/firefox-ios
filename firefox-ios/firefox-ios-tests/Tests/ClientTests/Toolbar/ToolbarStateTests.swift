@@ -568,6 +568,28 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
+    func test_tabGroupsButtonChangedAction_returnsExpectedState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+        let buttonState = TabGroupsToolbarButtonState(tabCount: 3, selectedGroup: TabGroup(title: "Work"))
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.tabGroupsButtonChanged(buttonState: buttonState),
+            windowUUID
+        )
+        let clearedState = reducer.modernReducer(
+            newState,
+            ToolbarModernAction.tabGroupsButtonChanged(buttonState: nil),
+            windowUUID
+        )
+
+        XCTAssertNil(initialState.tabGroupsButton)
+        XCTAssertEqual(newState.tabGroupsButton, buttonState)
+        XCTAssertEqual(newState.numberOfTabs, initialState.numberOfTabs)
+        XCTAssertNil(clearedState.tabGroupsButton)
+    }
+
     func test_toolbarPositionChangedAction_returnsExpectedState() {
         let initialState = createSubject()
         let reducer = toolbarReducer()
