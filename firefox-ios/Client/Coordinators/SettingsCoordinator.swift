@@ -168,8 +168,7 @@ final class SettingsCoordinator: BaseCoordinator,
             return viewController
 
         case .clearPrivateData:
-            let viewController = ClearPrivateDataTableViewController(profile: profile, tabManager: tabManager)
-            return viewController
+            return makeClearPrivateDataViewController()
 
         case .fxa:
             let fxaParams = FxALaunchParams(entrypoint: .fxaDeepLinkSetting, query: [:])
@@ -363,8 +362,18 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedClearPrivateData() {
+        router.push(makeClearPrivateDataViewController())
+    }
+
+    private func makeClearPrivateDataViewController() -> ClearPrivateDataTableViewController {
         let viewController = ClearPrivateDataTableViewController(profile: profile, tabManager: tabManager)
-        router.push(viewController)
+        viewController.browserDataTransferActions[.import] = { [weak viewController] in
+            guard #available(iOS 26.4, *),
+                  let windowScene = viewController?.view.window?.windowScene,
+                  let sceneDelegate = windowScene.delegate as? SceneDelegate else { return }
+            sceneDelegate.browserDataTransferActivityHandler.importHandler(for: windowScene).startImport()
+        }
+        return viewController
     }
 
     func pressedVPN() {

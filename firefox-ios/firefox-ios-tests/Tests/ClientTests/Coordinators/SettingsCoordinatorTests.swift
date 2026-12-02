@@ -94,6 +94,18 @@ final class SettingsCoordinatorTests: XCTestCase {
         XCTAssertTrue(mockRouter.pushedViewController is ClearPrivateDataTableViewController)
     }
 
+    func testClearPrivateDataEntryPoints_provideOnlyImportTransferAction() throws {
+        let subject = createSubject()
+
+        subject.start(with: .clearPrivateData)
+        let routed = try XCTUnwrap(mockRouter.pushedViewController as? ClearPrivateDataTableViewController)
+        subject.pressedClearPrivateData()
+        let pressed = try XCTUnwrap(mockRouter.pushedViewController as? ClearPrivateDataTableViewController)
+
+        XCTAssertEqual(Set(routed.browserDataTransferActions.keys), [.import])
+        XCTAssertEqual(Set(pressed.browserDataTransferActions.keys), [.import])
+    }
+
     func testFxaSettingsRoute_showsFxaSettingsPage() throws {
         let subject = createSubject()
 

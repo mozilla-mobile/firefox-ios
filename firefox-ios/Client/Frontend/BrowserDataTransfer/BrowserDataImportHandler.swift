@@ -9,6 +9,7 @@ import WebDataTransfer
 @available(iOS 26.4, *)
 @MainActor
 protocol BrowserDataImporting {
+    func requestImport() async
     func importData(
         token: UUID,
         bookmarkStorage: BrowserDataBookmarkImportStorage,
@@ -19,26 +20,51 @@ protocol BrowserDataImporting {
 @available(iOS 26.4, *)
 extension BrowserDataImporter: BrowserDataImporting {}
 
-/// Receives browser data imports for one window scene.
+/// Starts and receives browser data imports for one window scene and presents their results there.
 @available(iOS 26.4, *)
 @MainActor
 final class BrowserDataImportHandler {
     private let importer: BrowserDataImporting
+    private weak var windowScene: UIWindowScene?
     private let profile: Profile
+    private let availability: BrowserDataTransferAvailability
     private let logger: Logger
 
     convenience init(
         windowScene: UIWindowScene,
         profile: Profile = AppContainer.shared.resolve(),
+        availability: BrowserDataTransferAvailability = BrowserDataTransferAvailability(),
         logger: Logger = DefaultLogger.shared
     ) {
-        self.init(importer: BrowserDataImporter(scene: windowScene), profile: profile, logger: logger)
+        self.init(
+            importer: BrowserDataImporter(scene: windowScene),
+            windowScene: windowScene,
+            profile: profile,
+            availability: availability,
+            logger: logger
+        )
     }
 
-    init(importer: BrowserDataImporting, profile: Profile, logger: Logger = DefaultLogger.shared) {
+    init(
+        importer: BrowserDataImporting,
+        windowScene: UIWindowScene?,
+        profile: Profile,
+        availability: BrowserDataTransferAvailability,
+        logger: Logger = DefaultLogger.shared
+    ) {
         self.importer = importer
+        self.windowScene = windowScene
         self.profile = profile
+        self.availability = availability
         self.logger = logger
+    }
+
+    /// Presents the system sheet for choosing a source browser. The data arrives later through an import activity.
+    func startImport() {
+        guard availability.isAvailable(.import) else { return }
+        Task {
+            await importer.requestImport()
+        }
     }
 
     /// Returns the task that receives the data, or `nil` when the activity has no import token.
@@ -46,14 +72,44 @@ final class BrowserDataImportHandler {
     func receiveImport(from userActivity: NSUserActivity) -> Task<Void, Never>? {
         guard let token = BrowserDataImporter.token(from: userActivity.userInfo) else {
             logger.log("Browser data import activity has no valid token", level: .warning, category: .lifecycle)
+            present(BrowserDataImportAlert.makeFailure())
             return nil
         }
 
         let bookmarkStorage = PlacesBookmarkImportStorage(places: profile.places)
+        let backgroundActivity = BrowserDataTransferBackgroundActivity(places: profile.places)
+        backgroundActivity.begin()
         return Task {
-            let imported = await importer.importData(token: token, bookmarkStorage: bookmarkStorage, onAPICompletion: {})
-            guard let result = imported else { return }
+            let result = await importer.importData(token: token, bookmarkStorage: bookmarkStorage, onAPICompletion: {})
+            backgroundActivity.end()
+            NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
+            guard let result else { return }
             logger.log("Browser data import finished: \(result.outcome)", level: .info, category: .lifecycle)
+            present(BrowserDataImportAlert.make(for: result))
+        }
+    }
+
+    /// Presents on top of the scene once the app's startup flow has finished, so cold launch results stay visible.
+    private func present(_ alert: UIAlertController) {
+        AppEventQueue.wait(for: [.startupFlowComplete]) { [weak self] in
+            ensureMainThread {
+                let windows = self?.windowScene?.windows ?? []
+                guard var presenter = (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController else {
+                    return
+                }
+                while let presented = presenter.presentedViewController {
+                    presenter = presented
+                }
+                if presenter.isBeingDismissed,
+                   let parent = presenter.presentingViewController,
+                   let transitionCoordinator = presenter.transitionCoordinator {
+                    transitionCoordinator.animate(alongsideTransition: nil) { _ in
+                        parent.present(alert, animated: true)
+                    }
+                } else {
+                    presenter.present(alert, animated: true)
+                }
+            }
         }
     }
 }

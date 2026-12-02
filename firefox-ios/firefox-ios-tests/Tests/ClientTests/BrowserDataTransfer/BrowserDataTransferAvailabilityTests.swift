@@ -105,7 +105,7 @@ final class BrowserDataTransferAvailabilityTests: XCTestCase {
             registeredActivityTypes: allActivityTypes
         )
 
-        XCTAssertFalse(subject.isAvailable(.import))
+        XCTAssertTrue(subject.isAvailable(.import))
         XCTAssertFalse(subject.isAvailable(.export))
     }
 
