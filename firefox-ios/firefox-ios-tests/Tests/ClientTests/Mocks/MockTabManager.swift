@@ -128,7 +128,16 @@ class MockTabManager: TabManager {
 
     func willSwitchTabMode(leavingPBM: Bool) {}
 
-    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {}
+    var reorderTabsCalledWith: [MoveTabData] = []
+    var reorderTabIDsCalledWith: [[TabUUID]] = []
+    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {
+        reorderTabsCalledWith.append(MoveTabData(originIndex: visibleFromIndex,
+                                                 destinationIndex: visibleToIndex,
+                                                 isPrivate: privateMode))
+    }
+    func reorderTabs(_ orderedTabIDs: [TabUUID]) {
+        reorderTabIDsCalledWith.append(orderedTabIDs)
+    }
 
     func preserveTabs(immediate: Bool) {}
 

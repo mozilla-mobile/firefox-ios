@@ -100,6 +100,8 @@ enum ToolbarModernAction: ModernAction {
     /// The number of tabs in the window changed.
     case numberOfTabsChanged(count: Int)
 
+    case tabGroupAppearanceChanged
+
     /// Enables or disables address bar animations. Disabled by the tab tray and tab swipes, and stays
     /// disabled until a non-homepage URL change or the next edit session re-enables it.
     case animationStateChanged(shouldAnimate: Bool)

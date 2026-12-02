@@ -362,8 +362,8 @@ final class TabManagerImplementation: NSObject,
         let windowIDs = Set(tabDataStore.fetchWindowDataUUIDs())
         guard let savedTabIDs = try? await tabDataStore.fetchSavedTabIDs() else { return }
         var tabIDs = Set(savedTabIDs.map(\.uuidString))
-        guard !isWindowClosed, windowIDs == Set(tabDataStore.fetchWindowDataUUIDs()),
-              snapshot == tabGroupManager.groups else { return }
+        guard windowIDs == Set(tabDataStore.fetchWindowDataUUIDs()),
+              snapshot == tabGroupManager.groups, !isWindowClosed else { return }
         tabIDs.formUnion(restoredTabIDs)
         tabIDs.formUnion(liveWindowTabIDs())
         tabGroupManager.reconcileMembership(with: tabIDs)
@@ -710,7 +710,6 @@ final class TabManagerImplementation: NSObject,
                 guard !isWindowClosed else { return }
             }
             let result = await restorer.restoreTabs(for: windowUUID)
-            guard !isWindowClosed else { return }
             if shouldRestoreTabGroups {
                 await reconcileGroupMembership(restoredTabIDs: Set(result.restoredTabs.map(\.tabUUID)))
             }
@@ -815,7 +814,6 @@ final class TabManagerImplementation: NSObject,
             }
             // Only attempt a tab data store fetch if we know we should have tabs on disk (ignore new windows)
             let windowData: WindowData? = windowIsNew ? nil : await tabDataStore.fetchWindowData(uuid: windowUUID)
-            guard !isWindowClosed else { return }
             if shouldRestoreTabGroups {
                 let restoredTabIDs = Set(windowData?.tabData.map { $0.id.uuidString } ?? [])
                 await reconcileGroupMembership(restoredTabIDs: restoredTabIDs)
@@ -1608,6 +1606,35 @@ final class TabManagerImplementation: NSObject,
         }
 
         tabGroupManager?.reorderTabs(normalTabs.map(\.tabUUID), in: windowUUID)
+        commitChanges()
+    }
+
+    func reorderTabs(_ orderedTabIDs: [TabUUID]) {
+        guard let tabGroupManager, tabGroupManager.isLoaded, !isRestoringTabs, !isWindowClosed else { return }
+        let requestedIDs = Set(orderedTabIDs)
+        let indices = tabs.indices.filter { requestedIDs.contains(tabs[$0].tabUUID) }
+        guard !orderedTabIDs.isEmpty, requestedIDs.count == orderedTabIDs.count,
+              indices.count == orderedTabIDs.count else { return }
+        let members = indices.map { tabs[$0] }
+        guard orderedTabIDs != members.map(\.tabUUID) else { return }
+        let groupID = tabGroupManager.groupID(for: members[0].tabUUID)
+        guard members.allSatisfy({
+            !$0.isPrivate && $0.groupID == groupID && tabGroupManager.groupID(for: $0.tabUUID) == groupID
+        }) else { return }
+        if let groupID, tabGroupManager.activeWindow(for: groupID) != windowUUID { return }
+        let tabsByID = Dictionary(uniqueKeysWithValues: members.map { ($0.tabUUID, $0) })
+        let orderedTabs = orderedTabIDs.compactMap { tabsByID[$0] }
+        let previousSelection = selectedTab
+        var reorderedTabs = tabs
+        for (index, tab) in zip(indices, orderedTabs) {
+            reorderedTabs[index] = tab
+        }
+        tabs = reorderedTabs
+        if let previousSelection,
+           let previousSelectedIndex = tabs.firstIndex(of: previousSelection) {
+            selectedIndex = previousSelectedIndex
+        }
+        tabGroupManager.reorderTabs(normalTabs.map(\.tabUUID), in: windowUUID)
         commitChanges()
     }
 

@@ -175,21 +175,136 @@ final class TabGroupsSelectionTests: XCTestCase {
         XCTAssertFalse(cell.accessibilityTraits.contains(.selected))
     }
 
-    func testGroupFilter_keepsDraggingDisabledAfterSelectionModeEnds() async throws {
+    func testGroupFilter_restoresDraggingAfterSelectionModeEnds() async throws {
         let subject = createSubject()
         XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
         subject.tabGroupsController = try await makeGroupController(tabIDs: ["tab-1"])
-        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
         subject.isSelectingTabs = true
+        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
 
         subject.isSelectingTabs = false
 
         XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), ["tab-1"])
-        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
 
         subject.tabGroupsController = nil
 
         XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
+    }
+
+    func testFilteredDrag_mapsDisplayedOrderToStableTabIDs() async throws {
+        let subject = createSubject(tabIDs: ["tab-0", "tab-1", "tab-2", "tab-3", "tab-4"])
+        subject.tabGroupsController = try await makeGroupController(tabIDs: ["tab-1", "tab-3", "tab-4"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+
+        let moveData = subject.tabGroupMoveData(for: "tab-4", to: IndexPath(item: 0, section: 0), context: context)
+        let move = try XCTUnwrap(moveData)
+
+        XCTAssertEqual(move.originIndex, 2)
+        XCTAssertEqual(move.destinationIndex, 0)
+        XCTAssertEqual(move.orderedTabIDs, ["tab-4", "tab-1", "tab-3"])
+        XCTAssertFalse(move.isPrivate)
+        XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), context.tabIDs)
+    }
+
+    func testFilteredDrag_keepsOriginalSlotAValidDestination() async throws {
+        let subject = createSubject()
+        subject.tabGroupsController = try await makeGroupController(tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+
+        let moveData = subject.tabGroupMoveData(for: "tab-2", to: IndexPath(item: 1, section: 0), context: context)
+        let move = try XCTUnwrap(moveData)
+
+        XCTAssertEqual(move.originIndex, 1)
+        XCTAssertEqual(move.destinationIndex, 1)
+        XCTAssertEqual(move.orderedTabIDs, context.tabIDs)
+        XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), context.tabIDs)
+    }
+
+    func testFilteredDrag_acceptsDropAfterLastTabAndRejectsInvalidDestinationOrTab() async throws {
+        let subject = createSubject()
+        subject.tabGroupsController = try await makeGroupController(tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+
+        let move = subject.tabGroupMoveData(for: "tab-0", to: IndexPath(item: 2, section: 0), context: context)
+
+        XCTAssertEqual(move?.orderedTabIDs, ["tab-2", "tab-0"])
+        for destination in [IndexPath(item: 99, section: 0), IndexPath(item: 0, section: 99)] {
+            XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+        }
+        XCTAssertNil(subject.tabGroupMoveData(for: "missing", to: IndexPath(item: 0, section: 0), context: context))
+        let foreignContext = TabDisplayView.TabGroupDragContext(windowUUID: UUID(),
+                                                                groupID: context.groupID,
+                                                                tabIDs: context.tabIDs)
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: IndexPath(item: 0, section: 0), context: foreignContext))
+    }
+
+    func testFilteredDrag_rejectsDropAfterDestinationGroupOrVisibleTabsChange() async throws {
+        let subject = createSubject()
+        let controller = try await makeGroupController(tabIDs: ["tab-0", "tab-2"])
+        subject.tabGroupsController = controller
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+        controller.selectGroup(id: nil)
+        subject.refreshGroupFilter()
+
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: IndexPath(item: 0, section: 0), context: context))
+
+        controller.selectGroup(id: context.groupID)
+        subject.newState(state: makeState(tabIDs: ["tab-0", "tab-1"]))
+
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-0", to: IndexPath(item: 1, section: 0), context: context))
+    }
+
+    func testFilteredDrag_rejectsSelectionSheetAndFlagChanges() async throws {
+        let subject = createSubject()
+        subject.tabGroupsController = try await makeGroupController(tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+        let destination = IndexPath(item: 0, section: 0)
+        subject.isSelectingTabs = true
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+
+        subject.isSelectingTabs = false
+        subject.showsOnlySelectedTabs = true
+        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+
+        subject.showsOnlySelectedTabs = false
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+    }
+
+    func testCancelledFilteredDrag_discardsContextWithoutReordering() async throws {
+        let subject = createSubject()
+        subject.tabGroupsController = try await makeGroupController(tabIDs: ["tab-0", "tab-2"])
+        let session = TabGroupTestDragSession()
+        let originalIDs = subject.tabsState.tabs.map(\.tabUUID)
+        let items = subject.collectionView(subject.collectionView,
+                                           itemsForBeginning: session,
+                                           at: IndexPath(item: 0, section: 0))
+        XCTAssertEqual(items.count, 1)
+        XCTAssertNotNil(session.localContext as? TabDisplayView.TabGroupDragContext)
+        XCTAssertTrue(subject.collectionView(subject.collectionView,
+                                             itemsForBeginning: session,
+                                             at: IndexPath(item: 0, section: 99)).isEmpty)
+
+        subject.collectionView(subject.collectionView, dragSessionDidEnd: session)
+
+        XCTAssertNil(session.localContext)
+        XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), originalIDs)
+    }
+
+    func testFlagDisabled_keepsLegacyDragPayloadWithoutGroupContext() {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+        let subject = createSubject()
+        let session = TabGroupTestDragSession()
+
+        let items = subject.collectionView(subject.collectionView,
+                                           itemsForBeginning: session,
+                                           at: IndexPath(item: 0, section: 0))
+
+        XCTAssertEqual((items.first?.localObject as? TabModel)?.tabUUID, "tab-0")
+        XCTAssertNil(session.localContext)
     }
 
     func testSelectionIndicator_showsEmptyCheckedAndHiddenStates() throws {
@@ -355,6 +470,44 @@ final class TabGroupsSelectionTests: XCTestCase {
         XCTAssertNil(cell.subviews.first { $0.accessibilityIdentifier == "tabGroupsSelection.indicator" })
     }
 
+    func testClassicCell_selectionModeHidesAndRestoresCloseAccessibility() throws {
+        let cell = TabCell(frame: .zero)
+        trackForMemoryLeaks(cell)
+        cell.setTabSelectionMode(false, theme: nil)
+        let action = try XCTUnwrap(cell.accessibilityCustomActions?.first)
+        XCTAssertEqual(action.name, String.TabsTray.TabTrayCloseAccessibilityCustomAction)
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+
+        cell.setTabSelectionMode(true, theme: nil)
+
+        XCTAssertNil(cell.accessibilityHint)
+        XCTAssertNil(cell.accessibilityCustomActions)
+
+        cell.setTabSelectionMode(false, theme: nil)
+
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+        XCTAssertTrue(cell.accessibilityCustomActions?.first === action)
+    }
+
+    func testExperimentCell_selectionModeHidesAndRestoresCloseAccessibility() throws {
+        let cell = ExperimentTabCell(frame: .zero)
+        trackForMemoryLeaks(cell)
+        cell.setTabSelectionMode(false, theme: nil)
+        let action = try XCTUnwrap(cell.accessibilityCustomActions?.first)
+        XCTAssertEqual(action.name, String.TabsTray.TabTrayCloseAccessibilityCustomAction)
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+
+        cell.setTabSelectionMode(true, theme: nil)
+
+        XCTAssertNil(cell.accessibilityHint)
+        XCTAssertNil(cell.accessibilityCustomActions)
+
+        cell.setTabSelectionMode(false, theme: nil)
+
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+        XCTAssertTrue(cell.accessibilityCustomActions?.first === action)
+    }
+
     private func realizedCell(in subject: TabDisplayView, at index: Int = 0) throws -> UICollectionViewCell {
         subject.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         subject.layoutIfNeeded()
@@ -405,4 +558,16 @@ final class TabGroupsSelectionTests: XCTestCase {
         trackForMemoryLeaks(controller)
         return controller
     }
+}
+
+@MainActor
+private final class TabGroupTestDragSession: NSObject, UIDragSession {
+    let items: [UIDragItem] = []
+    let allowsMoveOperation = true
+    let isRestrictedToDraggingApplication = true
+    var localContext: Any?
+
+    func location(in view: UIView) -> CGPoint { .zero }
+    func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool { false }
+    func canLoadObjects(ofClass aClass: NSItemProviderReading.Type) -> Bool { false }
 }
