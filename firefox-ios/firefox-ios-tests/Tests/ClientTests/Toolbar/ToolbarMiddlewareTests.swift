@@ -49,6 +49,122 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         try await super.tearDown()
     }
 
+    func testNumberOfTabsChanged_afterBackgroundMembershipMove_refreshesCachedNeighbor() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = try ["a.circle", "b.circle", "c.circle"].map { try makeTab(screenshotName: $0) }
+        let manager = createTabManager(tabs: tabs, groupManager: groups)
+        manager.selectTab(tabs[0])
+        let selectedTime = tabs[0].lastExecutedTime
+        let neighborTime = tabs[1].lastExecutedTime
+        createTabGroupsSubject(tabManager: manager)
+        store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: 3), forWindowUUID: windowUUID)
+        XCTAssertTrue(try toolbarState().nextTabScreenshot === tabs[1].screenshot)
+        let groupID = try groups.createGroup(title: "Work")
+
+        groups.assign([tabs[1]], to: groupID)
+        store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: 3), forWindowUUID: windowUUID)
+
+        let state = try toolbarState()
+        XCTAssertEqual(state.numberOfTabs, 3)
+        XCTAssertNil(state.previousTabScreenshot)
+        XCTAssertTrue(state.nextTabScreenshot === tabs[2].screenshot)
+        XCTAssertTrue(manager.selectedTab === tabs[0])
+        XCTAssertEqual(tabs[0].lastExecutedTime, selectedTime)
+        XCTAssertEqual(tabs[1].lastExecutedTime, neighborTime)
+    }
+
+    func testNumberOfTabsChanged_afterBackgroundRemovalAndAddition_refreshesCachedNeighbor() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = try ["a.circle", "b.circle", "c.circle"].map { try makeTab(screenshotName: $0) }
+        let manager = createTabManager(tabs: tabs, groupManager: groups)
+        manager.selectTab(tabs[0])
+        createTabGroupsSubject(tabManager: manager)
+        store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: 3), forWindowUUID: windowUUID)
+        XCTAssertTrue(try toolbarState().nextTabScreenshot === tabs[1].screenshot)
+
+        manager.removeTab(tabs[1].tabUUID)
+        store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: 2), forWindowUUID: windowUUID)
+        XCTAssertTrue(try toolbarState().nextTabScreenshot === tabs[2].screenshot)
+
+        let addedTab = manager.addTab(afterTab: tabs[0], zombie: true)
+        addedTab.setScreenshot(try XCTUnwrap(UIImage(systemName: "d.circle")))
+        store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: 3), forWindowUUID: windowUUID)
+
+        XCTAssertTrue(try toolbarState().nextTabScreenshot === addedTab.screenshot)
+        XCTAssertTrue(manager.selectedTab === tabs[0])
+    }
+
+    func testNumberOfTabsChanged_usesOnlyTheSelectedGroupInTheActionWindow() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = try ["a.circle", "b.circle", "c.circle"].map { try makeTab(screenshotName: $0) }
+        let groupID = try groups.createGroup(title: "Work")
+        groups.assign([tabs[0], tabs[2]], to: groupID)
+        tabManager.tabs = tabs
+        tabManager.normalTabs = tabs
+        tabManager.selectedTab = tabs[0]
+        tabManager.tabGroupManager = groups
+        let otherWindow = WindowUUID()
+        let otherManager = MockTabManager(windowUUID: otherWindow)
+        let otherTab = try makeTab(screenshotName: "d.circle", windowUUID: otherWindow)
+        otherManager.tabs = [otherTab]
+        otherManager.normalTabs = [otherTab]
+        otherManager.selectedTab = otherTab
+        let subject = createTabGroupsSubject(tabManager: tabManager, otherTabManager: otherManager)
+        let otherState = ToolbarState(windowUUID: otherWindow)
+        StoreTestUtilityHelper.setupStore(
+            with: AppState(presentedComponents: PresentedComponentsState(components: [
+                .toolbar(ToolbarState(windowUUID: windowUUID)), .toolbar(otherState)
+            ])),
+            middlewares: [subject.toolbarProvider]
+        )
+
+        store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: 3), forWindowUUID: windowUUID)
+
+        XCTAssertTrue(try toolbarState().nextTabScreenshot === tabs[2].screenshot)
+        XCTAssertEqual(try toolbarState(windowUUID: otherWindow), otherState)
+        XCTAssertTrue(tabManager.selectedTab === tabs[0])
+        XCTAssertTrue(otherManager.selectedTab === otherTab)
+    }
+
+    func testNumberOfTabsChanged_withPrivateSelection_doesNotDispatchScreenshots() throws {
+        let privateTab = try makeTab(screenshotName: "a.circle", isPrivate: true)
+        tabManager.selectedTab = privateTab
+        tabManager.tabs = [privateTab]
+        tabManager.privateTabs = [privateTab]
+        let subject = createTabGroupsSubject(tabManager: tabManager)
+        StoreTestUtilityHelper.setupStore(with: mockStore)
+
+        subject.toolbarProvider.modernMiddleware(
+            mockStore.state,
+            ToolbarModernAction.numberOfTabsChanged(count: 1),
+            windowUUID
+        )
+
+        XCTAssertTrue(mockStore.dispatchedModernActions.isEmpty)
+        XCTAssertTrue(tabManager.selectedTab === privateTab)
+    }
+
+    func testNumberOfTabsChanged_withFeatureDisabled_doesNotDispatchScreenshots() throws {
+        let tabs = try ["a.circle", "b.circle"].map { try makeTab(screenshotName: $0) }
+        tabManager.tabs = tabs
+        tabManager.normalTabs = tabs
+        tabManager.selectedTab = tabs[0]
+        let subject = createTabGroupsSubject(tabManager: tabManager, isEnabled: false)
+        StoreTestUtilityHelper.setupStore(with: mockStore)
+
+        subject.toolbarProvider.modernMiddleware(
+            mockStore.state,
+            ToolbarModernAction.numberOfTabsChanged(count: 2),
+            windowUUID
+        )
+
+        XCTAssertTrue(mockStore.dispatchedModernActions.isEmpty)
+        XCTAssertTrue(tabManager.selectedTab === tabs[0])
+    }
+
     // MARK: GeneralBrowserMiddlewareAction
     func testBrowserDidLoad_dispatchesDidLoadToolbars() throws {
         let subject = createSubject()
@@ -1015,7 +1131,8 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     private func createSubject(
         featureFlagsProvider: FeatureFlagProviding = MockNimbusFeatureFlags(),
         userPreferences: UserFeaturePreferring? = nil,
-        searchEnginesManager: SearchEnginesManagerProvider = MockSearchEnginesManager()
+        searchEnginesManager: SearchEnginesManagerProvider = MockSearchEnginesManager(),
+        windowManager: WindowManager? = nil
     ) -> ToolbarMiddleware {
         return ToolbarMiddleware(
             toolbarTelemetry: ToolbarTelemetry(gleanWrapper: mockGleanWrapper),
@@ -1025,8 +1142,53 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
             featureFlagsProvider: featureFlagsProvider,
             userPreferences: userPreferences ?? makeUserPreferences(),
             searchEnginesManager: searchEnginesManager,
-            windowManager: windowManager,
+            windowManager: windowManager ?? self.windowManager,
         )
+    }
+
+    @discardableResult
+    private func createTabGroupsSubject(tabManager: TabManager,
+                                        isEnabled: Bool = true,
+                                        otherTabManager: TabManager? = nil) -> ToolbarMiddleware {
+        let windows = WindowManagerImplementation(tabDataStore: MockTabDataStore())
+        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: tabManager), uuid: tabManager.windowUUID)
+        if let otherTabManager {
+            windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: otherTabManager), uuid: otherTabManager.windowUUID)
+        }
+        let flags = MockNimbusFeatureFlags()
+        flags.enabledFlags = isEnabled ? [.tabGroups] : []
+        DependencyHelperMock().bootstrapDependencies(injectedWindowManager: windows,
+                                                     injectedTabManager: tabManager,
+                                                     injectedFeatureFlagProvider: flags)
+        let subject = createSubject(featureFlagsProvider: flags, windowManager: windows)
+        StoreTestUtilityHelper.setupStore(with: setupAppState(), middlewares: [subject.toolbarProvider])
+        return subject
+    }
+
+    private func createTabManager(tabs: [Tab], groupManager: TabGroupManager) -> TabManagerImplementation {
+        let manager = TabManagerImplementation(profile: profile,
+                                               imageStore: MockDiskImageStore(),
+                                               uuid: ReservedWindowUUID(uuid: windowUUID, isNew: false),
+                                               tabDataStore: MockTabDataStore(),
+                                               tabGroupManager: groupManager,
+                                               isTabGroupsEnabled: true,
+                                               tabSessionStore: MockTabSessionStore(),
+                                               themeManager: MockThemeManager(),
+                                               tabs: tabs)
+        trackForMemoryLeaks(manager)
+        return manager
+    }
+
+    private func makeTab(screenshotName: String,
+                         isPrivate: Bool = false,
+                         windowUUID: WindowUUID = .XCTestDefaultUUID) throws -> Tab {
+        let tab = Tab(profile: profile, isPrivate: isPrivate, windowUUID: windowUUID)
+        tab.setScreenshot(try XCTUnwrap(UIImage(systemName: screenshotName)))
+        return tab
+    }
+
+    private func toolbarState(windowUUID: WindowUUID = .XCTestDefaultUUID) throws -> ToolbarState {
+        try XCTUnwrap(store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID))
     }
 
     private func makeUserPreferences(googleLensEnabled: Bool = true) -> MockUserFeaturePreferences {
