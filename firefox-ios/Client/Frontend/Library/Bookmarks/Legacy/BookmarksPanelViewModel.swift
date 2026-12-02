@@ -200,7 +200,7 @@ final class BookmarksPanelViewModel: BookmarksPanelViewModelProtocol, FeatureFla
                     : .LegacyAppMenu.AddPinToShortcutsConfirmMessage
                     successHandler(message)
                 } else {
-                    let logMessage = isPinned ? "Could not remove pinned site" : "Could not add pinne site"
+                    let logMessage = isPinned ? "Could not remove pinned site" : "Could not add pinned site"
                     logger.log(logMessage, level: .debug, category: .library)
                 }
             }
