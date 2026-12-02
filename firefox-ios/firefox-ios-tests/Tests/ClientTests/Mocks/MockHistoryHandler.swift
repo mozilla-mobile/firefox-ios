@@ -14,6 +14,10 @@ final class MockHistoryHandler: HistoryHandler {
     var applyObservationCallCount = 0
     var nextResult: Result<Void, Error> = .success(())
     var onApply: (() -> Void)?
+    /// When true, `applyObservation` stores its completion in `pendingApplyCompletion` instead of calling it,
+    /// so tests can invoke it from a different thread (e.g. to mimic the Places writer queue).
+    var shouldDeferApplyCompletion = false
+    var pendingApplyCompletion: (@Sendable (Result<Void, any Error>) -> Void)?
 
     // MARK: History Metadata
     var getMostRecentSearchHistoryMetadataCallCount = 0
@@ -52,9 +56,14 @@ final class MockHistoryHandler: HistoryHandler {
         self.clearResult = clearResult
     }
 
-    func applyObservation(visitObservation: VisitObservation, completion: (Result<Void, any Error>) -> Void) {
+    func applyObservation(visitObservation: VisitObservation,
+                          completion: @Sendable @escaping (Result<Void, any Error>) -> Void) {
         applyObservationCallCount += 1
         applied.append(visitObservation)
+        guard !shouldDeferApplyCompletion else {
+            pendingApplyCompletion = completion
+            return
+        }
         completion(nextResult)
         onApply?()
     }

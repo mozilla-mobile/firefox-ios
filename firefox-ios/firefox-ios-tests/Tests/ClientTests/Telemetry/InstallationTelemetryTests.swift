@@ -21,6 +21,29 @@ final class InstallationTelemetryTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testRecordAppStoreReceiptExists_whenTrue_recordsTrue() throws {
+        let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
+
+        subject.recordAppStoreReceiptExists(true)
+
+        let metric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? BooleanMetricType)
+        XCTAssert(metric === GleanMetrics.Installation.appStoreReceiptExists)
+        XCTAssertEqual(mockGleanWrapper.savedBooleans, [true])
+        XCTAssertEqual(mockGleanWrapper.setBooleanCalled, 1)
+        XCTAssertEqual(mockGleanWrapper.recordEventCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.recordEventNoExtraCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
+    }
+
+    func testRecordAppStoreReceiptExists_whenFalse_recordsFalse() {
+        let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
+
+        subject.recordAppStoreReceiptExists(false)
+
+        XCTAssertEqual(mockGleanWrapper.savedBooleans, [false])
+        XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
+    }
+
     func testRecordInstallationHistory_recordsCountAndLastSeenDate() throws {
         let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
         let lastSeenDate = Date(timeIntervalSince1970: 45_296)
