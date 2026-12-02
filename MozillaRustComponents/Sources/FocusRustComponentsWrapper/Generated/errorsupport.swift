@@ -507,6 +507,15 @@ fileprivate struct FfiConverterString: FfiConverter {
         writeBytes(&buf, value.utf8)
     }
 }
+/**
+ * Report an unexpected error in a component
+ *
+ * Call this to report an unexpected error via the rust-component-errors ping.
+ * `type_name` identifies the error, it should be prefixed with `[component_name]-`.
+ *
+ * The common path for this is through the `GetErrorHandling` trait.
+ * See `handling.rs` for details on that.
+ */
 public func reportError(typeName: String, message: String)  {try! rustCall() {
         uniffiCallStatus in
     uniffi_error_support_fn_func_report_error(
@@ -531,7 +540,7 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
-    if (uniffi_error_support_checksum_func_report_error() != 35092) {
+    if (uniffi_error_support_checksum_func_report_error() != 8629) {
         return InitializationResult.apiChecksumMismatch
     }
 
