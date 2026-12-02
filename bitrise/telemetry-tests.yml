@@ -7,28 +7,22 @@ pipelines:
       Set TELEMETRY_SCHEME to Fennec (default) or Firefox when starting the build. Both schemes build the Debug
       configuration, like the nightly pipelines, so only the scheme changes.
     workflows:
-      firefox_telemetry_tests_iphone: {}
-      firefox_telemetry_tests_ipad: {}
+      firefox_telemetry_tests_build: {}
+      firefox_telemetry_tests_iphone:
+        depends_on:
+        - firefox_telemetry_tests_build
+      firefox_telemetry_tests_ipad:
+        depends_on:
+        - firefox_telemetry_tests_build
 
 workflows:
-  firefox_telemetry_tests_iphone:
-    envs:
-    - SLACK_TITLE: Telemetry Tests iPhone
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
-    after_run:
-    - _firefox_telemetry_tests
-
-  firefox_telemetry_tests_ipad:
-    envs:
-    - SLACK_TITLE: Telemetry Tests iPad
-    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
-    after_run:
-    - _firefox_telemetry_tests
-
-  _firefox_telemetry_tests:
+  firefox_telemetry_tests_build:
     description: >-
-      Shared steps for the telemetry tests workflows. The tests are selected by their `// Telemetry` label
-      and run under FullFunctionalTestPlan, which provides their launch configuration.
+      Select the telemetry tests and build the app once for the iPhone and iPad workflows. The tests are selected
+      by their `// Telemetry` label and run under FullFunctionalTestPlan, which provides their launch configuration.
+    envs:
+    - SLACK_TITLE: Telemetry Tests build
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
     before_run:
     - 1_git_clone_and_post_clone
     - 2_certificate_and_profile
@@ -61,7 +55,10 @@ workflows:
             echo "Scheme: $SCHEME"
             echo "Telemetry tests:"
             echo "$TESTS"
-            envman add --key TELEMETRY_TESTS --value "$TESTS"
+
+            TESTS_FILE="$BITRISE_SOURCE_DIR/telemetry-tests.txt"
+            echo "$TESTS" > "$TESTS_FILE"
+            envman add --key TELEMETRY_TESTS_FILE --value "$TESTS_FILE"
     - restore-spm-cache@3:
         is_always_run: true
     - activate-build-cache-for-xcode@0: {}
@@ -75,6 +72,73 @@ workflows:
         - test_plan: FullFunctionalTestPlan
         - xcodebuild_options: $XCODEBUILD_OPTIONS
         - destination: $DESTINATION
+    - deploy-to-bitrise-io@2:
+        inputs:
+        - pipeline_intermediate_files: |-
+            BITRISE_TEST_BUNDLE_PATH
+            TELEMETRY_TESTS_FILE
+    - share-pipeline-variable@1:
+        inputs:
+        - variables: SCHEME
+    - slack@4:
+        is_always_run: true
+        run_if: ".IsBuildFailed"
+        inputs:
+        - title: ''
+        - author_name: ''
+        - webhook_url: "$WEBHOOK_SLACK_TOKEN"
+        - footer_icon_on_error: https://emoji.slack-edge.com/T07DB2PSS3W/testops-notify/55edcdb3371320b6.png
+        - footer_on_error: Created by Mobile Test Engineering
+        - pretext_on_error: "*Firefox-iOS* :firefox: *${SLACK_TITLE}* :x:"
+        - message_on_error: ''
+        - color_on_error: danger
+        - timestamp: 'no'
+        - fields: |
+            Branch | ${BITRISE_GIT_BRANCH}
+            Scheme | ${SCHEME}
+        - buttons: |
+            Build Log|${BITRISE_BUILD_URL}
+
+  firefox_telemetry_tests_iphone:
+    envs:
+    - SLACK_TITLE: Telemetry Tests iPhone
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    after_run:
+    - _firefox_telemetry_tests_run
+
+  firefox_telemetry_tests_ipad:
+    envs:
+    - SLACK_TITLE: Telemetry Tests iPad
+    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    after_run:
+    - _firefox_telemetry_tests_run
+
+  _firefox_telemetry_tests_run:
+    description: Run the telemetry tests from the test bundle built by firefox_telemetry_tests_build.
+    before_run:
+    - 1_git_clone_and_post_clone
+    steps:
+    - pull-intermediate-files@1: {}
+    - script@1:
+        title: Find the test bundle
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+
+            XCTESTRUN=$(find "$BITRISE_TEST_BUNDLE_PATH" -name "${SCHEME}_FullFunctionalTestPlan_*.xctestrun" | head -n 1)
+            if [[ -z "$XCTESTRUN" ]]; then
+              echo "No ${SCHEME}_FullFunctionalTestPlan .xctestrun found in $BITRISE_TEST_BUNDLE_PATH"
+              exit 1
+            fi
+            if [[ ! -s "$TELEMETRY_TESTS_FILE" ]]; then
+              echo "The telemetry tests list is missing or empty: $TELEMETRY_TESTS_FILE"
+              exit 1
+            fi
+            echo "Test bundle: $XCTESTRUN"
+            echo "Telemetry tests:"
+            cat "$TELEMETRY_TESTS_FILE"
+            envman add --key TELEMETRY_XCTESTRUN --value "$XCTESTRUN"
     - script@1:
         title: Determine device type
         is_always_run: true
@@ -84,7 +148,8 @@ workflows:
         title: Run telemetry tests
         timeout: 1800
         inputs:
-        - only_testing: $TELEMETRY_TESTS
+        - xctestrun: $TELEMETRY_XCTESTRUN
+        - only_testing: $TELEMETRY_TESTS_FILE
         - destination: $DESTINATION
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - script@1:
