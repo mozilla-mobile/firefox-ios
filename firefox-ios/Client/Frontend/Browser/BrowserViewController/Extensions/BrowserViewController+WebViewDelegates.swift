@@ -440,16 +440,31 @@ extension BrowserViewController: WKUIDelegate {
                        title: String?,
                        image: URL?,
                        currentTab: Tab,
-                       webView: WKWebView) -> [UIAction] {
+                       webView: WKWebView) -> [UIMenuElement] {
         let actionBuilder = WebContextMenuActionsProvider(menuType: image != nil ? .image : .web)
         let isJavascriptScheme = (url.scheme?.caseInsensitiveCompare("javascript") == .orderedSame)
+        let groupController = isPrivate || isJavascriptScheme
+            ? nil : TabGroupsSessionStore.controller(for: windowUUID, tabManager: tabManager)
 
         if !isPrivate && !isJavascriptScheme {
-            actionBuilder.addOpenInNewTab(url: url, currentTab: currentTab, addTab: addTab)
+            let groupTitle = groupController?.state.groups.first { $0.id == currentTab.groupID }?.title
+            actionBuilder.addOpenInNewTab(url: url, currentTab: currentTab, groupTitle: groupTitle, addTab: addTab)
         }
 
         if !isJavascriptScheme {
             actionBuilder.addOpenInNewPrivateTab(url: url, currentTab: currentTab, addTab: addTab)
+        }
+
+        if let groupController {
+            actionBuilder.addOpenInTabGroup(url: url,
+                                            currentTab: currentTab,
+                                            groups: groupController.state.groups,
+                                            ungroupedTabCount: tabManager.normalTabs.filter { $0.groupID == nil }.count,
+                                            openInGroup: { [weak self] url, groupID in
+                self?.openLinkInTabGroup(url: url, groupID: groupID)
+            }, openInNewGroup: { [weak self] url in
+                self?.navigationHandler?.showNewTabGroupEditor(url: url, movingTabID: nil)
+            })
         }
 
         // The context menu is built synchronously on the main thread, so we cap the bookmark
