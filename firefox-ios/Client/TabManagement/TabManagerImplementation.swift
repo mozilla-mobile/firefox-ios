@@ -1415,6 +1415,32 @@ final class TabManagerImplementation: NSObject,
         commitChanges()
     }
 
+    /// Reorders the tabs of one group in place. Other tabs keep their positions.
+    func reorderTabs(_ orderedTabIDs: [TabUUID]) {
+        guard let tabGroupManager, tabGroupManager.isLoaded, !isRestoringTabs else { return }
+        let requestedIDs = Set(orderedTabIDs)
+        let indices = tabs.indices.filter { requestedIDs.contains(tabs[$0].tabUUID) }
+        guard !orderedTabIDs.isEmpty, requestedIDs.count == orderedTabIDs.count,
+              indices.count == orderedTabIDs.count else { return }
+        let members = indices.map { tabs[$0] }
+        guard orderedTabIDs != members.map(\.tabUUID) else { return }
+        let groupID = tabGroupID(of: members[0])
+        guard members.allSatisfy({ !$0.isPrivate && tabGroupID(of: $0) == groupID }) else { return }
+        let tabsByID = Dictionary(uniqueKeysWithValues: members.map { ($0.tabUUID, $0) })
+        let orderedTabs = orderedTabIDs.compactMap { tabsByID[$0] }
+        let previousSelection = selectedTab
+        var reorderedTabs = tabs
+        for (index, tab) in zip(indices, orderedTabs) {
+            reorderedTabs[index] = tab
+        }
+        tabs = reorderedTabs
+        if let previousSelection,
+           let previousSelectedIndex = tabs.firstIndex(of: previousSelection) {
+            selectedIndex = previousSelectedIndex
+        }
+        commitChanges()
+    }
+
     func expireLoginAlerts() {
         for tab in tabs {
             tab.expireLoginAlert()

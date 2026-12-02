@@ -9,6 +9,14 @@ struct MoveTabData {
     let originIndex: Int
     let destinationIndex: Int
     let isPrivate: Bool
+    let orderedTabIDs: [TabUUID]?
+
+    init(originIndex: Int, destinationIndex: Int, isPrivate: Bool, orderedTabIDs: [TabUUID]? = nil) {
+        self.originIndex = originIndex
+        self.destinationIndex = destinationIndex
+        self.isPrivate = isPrivate
+        self.orderedTabIDs = orderedTabIDs
+    }
 }
 
 struct TabPanelViewAction: Action {
@@ -111,6 +119,22 @@ enum ScreenshotActionType: ActionType {
 // MARK: Modernizing actions
 enum TabPanelViewModernAction: ModernAction {
     case addNewTab(ofType: TabsDisplayViewPanelType)
+}
+
+/// Tab group changes requested from the tab tray, applied to the window's tab manager by `TabManagerMiddleware`.
+enum TabGroupsAction: ModernAction, Equatable {
+    /// Shows the group, or All Tabs when nil.
+    case selectTabGroup(TabGroupID?)
+    case createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID])
+    case updateTabGroup(TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor)
+    /// Moves a tab from its card's menu.
+    case moveTab(TabUUID, toGroup: TabGroupID?)
+    /// Moves the tabs picked in selection mode, then shows the group they moved to.
+    case moveSelectedTabs([TabUUID], toGroup: TabGroupID?)
+    /// Closes the tabs, or only those last used before the given date.
+    case closeTabs([TabUUID], lastUsedBefore: Date? = nil)
+    case ungroupTabGroup(TabGroupID)
+    case deleteTabGroup(TabGroupID)
 }
 
 // MARK: ModernAction Payload Types

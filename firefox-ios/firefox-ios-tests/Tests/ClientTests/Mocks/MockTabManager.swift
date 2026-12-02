@@ -15,6 +15,11 @@ class MockTabManager: TabManager {
     var deletedTabGroupIDs: [TabGroupID] = []
     var ungroupedTabGroupIDs: [TabGroupID] = []
     var selectedTabGroupID: TabGroupID?
+    var selectTabGroupCalledWith: [(groupID: TabGroupID?, selectingTab: Bool)] = []
+    var createTabGroupResult: TabGroupID?
+    var createTabGroupCalledWith: [(name: String, tabIDs: [TabUUID])] = []
+    var updateTabGroupCalledWith: [(groupID: TabGroupID, name: String)] = []
+    var moveTabsCalledWith: [(tabIDs: [TabUUID], groupID: TabGroupID?)] = []
 
     var tabGroups: [TabGroup] {
         let localIDs = Set(normalTabs.compactMap(tabGroupID(of:)))
@@ -69,16 +74,22 @@ class MockTabManager: TabManager {
     }
 
     func selectTabGroup(_ groupID: TabGroupID?, selectingTab: Bool) {
+        selectTabGroupCalledWith.append((groupID, selectingTab))
         selectedTabGroupID = groupID
     }
 
     func createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID]) -> TabGroupID? {
-        nil
+        createTabGroupCalledWith.append((name, tabIDs))
+        return createTabGroupResult
     }
 
-    func updateTabGroup(_ groupID: TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor) {}
+    func updateTabGroup(_ groupID: TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor) {
+        updateTabGroupCalledWith.append((groupID, name))
+    }
 
-    func moveTabs(_ tabIDs: [TabUUID], toGroup groupID: TabGroupID?) {}
+    func moveTabs(_ tabIDs: [TabUUID], toGroup groupID: TabGroupID?) {
+        moveTabsCalledWith.append((tabIDs, groupID))
+    }
 
     let windowUUID: WindowUUID
     var isRestoringTabs = false
@@ -108,6 +119,7 @@ class MockTabManager: TabManager {
 
     var removeTabsByURLCalled = 0
     var removeTabCalledWith: [TabUUID] = []
+    var removeTabsCalledWith: [[Tab]] = []
     var removeAllTabsCalledWith: [Bool] = []
 
     var addedTabs: [Tab] = []
@@ -158,7 +170,9 @@ class MockTabManager: TabManager {
 
     func reAddTabs(tabsToAdd: [Tab], previousTabUUID: String) {}
 
-    func removeTabs(_ tabs: [Tab]) {}
+    func removeTabs(_ tabs: [Tab]) {
+        removeTabsCalledWith.append(tabs)
+    }
 
     func removeTab(_ tabUUID: TabUUID) {
         removeTabCalledWith.append(tabUUID)
@@ -182,7 +196,16 @@ class MockTabManager: TabManager {
 
     func willSwitchTabMode(leavingPBM: Bool) {}
 
-    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {}
+    var reorderTabsCalledWith: [MoveTabData] = []
+    var reorderTabIDsCalledWith: [[TabUUID]] = []
+    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {
+        reorderTabsCalledWith.append(MoveTabData(originIndex: visibleFromIndex,
+                                                 destinationIndex: visibleToIndex,
+                                                 isPrivate: privateMode))
+    }
+    func reorderTabs(_ orderedTabIDs: [TabUUID]) {
+        reorderTabIDsCalledWith.append(orderedTabIDs)
+    }
 
     func preserveTabs(immediate: Bool) {}
 

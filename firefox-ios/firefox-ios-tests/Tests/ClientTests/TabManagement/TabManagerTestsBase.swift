@@ -90,6 +90,14 @@ class TabManagerTestsBase: XCTestCase {
         return manager
     }
 
+    /// A normal tab outside any tab manager, for adding to a window under test.
+    @MainActor
+    func makeTab(groupID: TabGroupID?) -> Tab {
+        let tab = Tab(profile: mockProfile, groupID: groupID, windowUUID: UUID())
+        tab.url = URL(string: "https://example.com/\(UUID().uuidString)")
+        return tab
+    }
+
     func setIsDeeplinkOptimizationRefactorEnabled(_ enabled: Bool) {
         FxNimbus.shared.features.deeplinkOptimizationRefactorFeature.with { _ in
             return DeeplinkOptimizationRefactorFeature(enabled: enabled)

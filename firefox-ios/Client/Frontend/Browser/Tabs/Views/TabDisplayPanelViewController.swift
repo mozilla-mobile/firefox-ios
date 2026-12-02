@@ -29,6 +29,7 @@ final class TabDisplayPanelViewController: UIViewController,
     var themeManager: ThemeManager
     var themeListenerCancellable: Any?
     var tabsState: TabsPanelState
+    var usesTabGroupsTrayLayout = false
     private let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
     private var viewHasAppeared = false
@@ -305,6 +306,15 @@ final class TabDisplayPanelViewController: UIViewController,
     }
 
     private func updateInsets() {
+        if TabGroupsFeatureFlag.isEnabled, usesTabGroupsTrayLayout {
+            let bottomInset = TabGroupsTrayBarMetrics.bottomHeight + TabGroupsTrayBarMetrics.contentSpacing
+            let topInset = TabGroupsTrayBarMetrics.topHeight + TabGroupsTrayBarMetrics.topPadding(for: traitCollection)
+            tabDisplayView.updateInsets(top: topInset, bottom: bottomInset)
+            if panelType == .privateTabs {
+                emptyPrivateTabsView.updateInsets(top: topInset, bottom: bottomInset)
+            }
+            return
+        }
         if isCompactLayout {
             let topInset = traitCollection.hasVerticalSystemBar ? UX.verticalBarTopPadding : 0
             let bottomInset = if emptyPrivateTabsView.needsSafeArea {

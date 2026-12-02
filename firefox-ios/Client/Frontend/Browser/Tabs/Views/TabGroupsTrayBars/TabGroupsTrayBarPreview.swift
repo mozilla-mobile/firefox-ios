@@ -132,7 +132,7 @@ private struct TabGroupsTrayBarPreviewHost: View {
         case .createGroupFromSelection:
             selectedTabCount = nil
             isGroupSelected = true
-        case .done, .showSelections:
+        case .done, .showSelections, .syncTabs:
             break
         }
     }

@@ -8,17 +8,29 @@ import UIKit
 @MainActor
 enum TabGroupsToolbarButtonViewModel {
     private static let badges = NSCache<NSUUID, CachedBadge>()
+    private static var drawnButtons = [WindowUUID: DrawnButton]()
+
+    /// Whether the group badge or count last drawn for this window no longer matches its tab groups.
+    static func needsRedraw(for windowUUID: WindowUUID,
+                            windowManager: WindowManager = AppContainer.shared.resolve()) -> Bool {
+        guard TabGroupsFeatureFlag.isEnabled,
+              let drawn = drawnButtons[windowUUID],
+              let tabManager = groupedTabManager(for: windowUUID, windowManager: windowManager) else { return false }
+        return drawn != DrawnButton(tabManager)
+    }
 
     static func configure(_ action: ToolbarActionConfiguration,
                           for windowUUID: WindowUUID,
                           windowManager: WindowManager = AppContainer.shared.resolve()) -> ToolbarActionConfiguration {
-        guard TabGroupsFeatureFlag.isEnabled,
-              action.actionType == .tabs,
-              action.badgeImageName == nil,
-              let tabManager = windowManager.windows[windowUUID]?.tabManager,
-              tabManager.tabGroupManager != nil else { return action }
+        guard TabGroupsFeatureFlag.isEnabled, action.actionType == .tabs else { return action }
+        guard action.badgeImageName == nil,
+              let tabManager = groupedTabManager(for: windowUUID, windowManager: windowManager) else {
+            drawnButtons[windowUUID] = nil
+            return action
+        }
         let group = tabManager.tabGroups.first { $0.id == tabManager.selectedTabGroupID }
         let count = tabManager.tabsInSelectedTabGroup.count
+        drawnButtons[windowUUID] = DrawnButton(group: group, count: count)
         var configured = action
         configured.iconName = nil
         configured.usesFramedTabThumbnails = true
@@ -63,6 +75,33 @@ enum TabGroupsToolbarButtonViewModel {
         let earlier = items[..<index].reversed().lazy.filter(isUsable)
         let later = items[(index + 1)...].lazy.filter(isUsable)
         return (earlier.first ?? later.dropFirst().first, later.first ?? earlier.dropFirst().first)
+    }
+
+    private static func groupedTabManager(for windowUUID: WindowUUID, windowManager: WindowManager) -> TabManager? {
+        guard let tabManager = windowManager.windows[windowUUID]?.tabManager,
+              tabManager.tabGroupManager != nil else { return nil }
+        return tabManager
+    }
+
+    /// What the tabs button shows: the selected group's badge and the tab count.
+    private struct DrawnButton: Equatable {
+        let groupID: TabGroupID?
+        let icon: TabGroupIcon?
+        let color: CodableColor?
+        let count: Int
+
+        init(group: TabGroup?, count: Int) {
+            groupID = group?.id
+            icon = group?.icon
+            color = group?.color
+            self.count = count
+        }
+
+        @MainActor
+        init(_ tabManager: TabManager) {
+            self.init(group: tabManager.tabGroups.first { $0.id == tabManager.selectedTabGroupID },
+                      count: tabManager.tabsInSelectedTabGroup.count)
+        }
     }
 
     @MainActor
