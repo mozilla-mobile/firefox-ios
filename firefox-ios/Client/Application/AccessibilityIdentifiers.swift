@@ -957,6 +957,8 @@ enum AccessibilityIdentifiers {
         }
 
         enum Debug {
+            static let menu = "Settings.Debug.menu"
+            static let search = "Settings.Debug.search"
             static let offloadBackgroundWebViews = "Settings.Debug.OffloadBackgroundWebViews"
         }
     }

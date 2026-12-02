@@ -268,6 +268,15 @@ final class SettingsCoordinator: BaseCoordinator,
         router.push(creditCardViewController)
     }
 
+    func showDebugSettings() {
+        let debugViewController = DebugSettingsTableViewController(
+            profile: profile,
+            tabManager: tabManager,
+            parentCoordinator: self
+        )
+        router.push(debugViewController)
+    }
+
     func showExperiments() {
         let experimentsViewController = ExperimentsViewController()
         router.push(experimentsViewController)

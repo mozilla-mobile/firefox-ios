@@ -7,7 +7,7 @@ import Shared
 
 @testable import Client
 
-class MockDebugSettingsDelegate: DebugSettingsDelegate {
+class MockDebugSettingsDelegate: DebugSettingsDelegate, AppSettingsDebugDelegate {
     var pressedVersionCalled = 0
     var pressedShowTourCalled = 0
     var pressedExperimentsCalled = 0
