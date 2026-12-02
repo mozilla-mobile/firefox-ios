@@ -145,6 +145,25 @@ final class DefaultVPNTelemetryTests: XCTestCase {
         XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
     }
 
+    func test_recordLeakGuardToastShown_recordsEventWithBlockedAPI() throws {
+        let subject = createSubject()
+        let event = GleanMetrics.Vpn.leakGuardToastShown
+        typealias EventExtrasType = GleanMetrics.Vpn.LeakGuardToastShownExtra
+
+        subject.recordLeakGuardToastShown(blockedAPI: .webAuthn)
+
+        let savedExtras = try XCTUnwrap(gleanWrapper.savedExtras.first as? EventExtrasType)
+        let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<EventExtrasType>)
+        XCTAssertEqual(gleanWrapper.recordEventCalled, 1)
+        XCTAssertEqual(savedExtras.blockedApi, "webauthn")
+        XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
+    }
+
+    func test_leakGuardBlockedAPI_mapsProxyLeakGuardAPIs() {
+        XCTAssertEqual(VPNLeakGuardBlockedAPI(.directConnection).rawValue, "webrtc")
+        XCTAssertEqual(VPNLeakGuardBlockedAPI(.webAuthnRelatedOrigin).rawValue, "webauthn")
+    }
+
     func test_connectionFailureReason_mapsErrors() {
         let usage = VPNProxyUsage(
             max: 5_368_709_120,

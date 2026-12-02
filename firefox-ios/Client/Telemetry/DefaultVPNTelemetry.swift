@@ -85,6 +85,18 @@ enum VPNAlertOption: String {
     case closeAllTabs = "close_all_tabs"
 }
 
+enum VPNLeakGuardBlockedAPI: String {
+    case webRTC = "webrtc"
+    case webAuthn = "webauthn"
+
+    init(_ api: ProxyLeakGuardHelper.BlockedAPI) {
+        switch api {
+        case .directConnection: self = .webRTC
+        case .webAuthnRelatedOrigin: self = .webAuthn
+        }
+    }
+}
+
 /// Records VPN events that originate in the client rather than in VPNKit.
 protocol VPNClientTelemetry {
     /// `countryCode` is the selected location, or `VPNServerManager.recommendedCountryCode`.
@@ -99,6 +111,7 @@ protocol VPNClientTelemetry {
     func recordOnboardingCancelled()
     func recordOnboardingPrimaryButtonTapped()
     func recordOnboardingLearnMoreLinkTapped()
+    func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI)
 }
 
 struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
@@ -180,5 +193,10 @@ struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
 
     func recordOnboardingLearnMoreLinkTapped() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingLearnMoreLinkTapped)
+    }
+
+    func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI) {
+        let extras = GleanMetrics.Vpn.LeakGuardToastShownExtra(blockedApi: blockedAPI.rawValue)
+        gleanWrapper.recordEvent(for: GleanMetrics.Vpn.leakGuardToastShown, extras: extras)
     }
 }

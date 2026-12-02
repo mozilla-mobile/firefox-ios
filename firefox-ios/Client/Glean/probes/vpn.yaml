@@ -80,6 +80,26 @@ vpn:
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
+  leak_guard_toast_shown:
+    type: event
+    description: |
+      Recorded when the toast saying a site's request was blocked to keep the
+      VPN from leaking the user's IP address is shown. Shown at most once per
+      VPN session.
+    extra_keys:
+      blocked_api:
+        type: string
+        description: |
+          The blocked API that triggered the toast. One of `webrtc` or
+          `webauthn` (see `VPNLeakGuardBlockedAPI`).
+    # TODO: Add the ticket and data review PR.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/TODO
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/TODO
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
   onboarding_shown:
     type: event
     description: |

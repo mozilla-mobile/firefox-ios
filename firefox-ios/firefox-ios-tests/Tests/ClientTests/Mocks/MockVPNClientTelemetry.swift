@@ -62,4 +62,6 @@ final class MockVPNClientTelemetry: VPNClientTelemetry {
     func recordOnboardingLearnMoreLinkTapped() {
         onboardingLearnMoreLinkTappedCount += 1
     }
+
+    func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI) {}
 }
