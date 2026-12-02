@@ -179,9 +179,23 @@ final class CustomWallpaperEditorViewController: UIViewController,
         setLoading(true)
         viewModel.confirm(currentCrop: currentCrop(),
                           isLandscape: isLandscape(scrollView.bounds.size)) { [weak self] result in
-            if case .failure = result { self?.setLoading(false) }
+            if case .failure = result {
+                self?.setLoading(false)
+                self?.presentSaveError()
+            }
             self?.onConfirm(result)
         }
+    }
+
+    private func presentSaveError() {
+        let alert = UIAlertController(title: .CouldntChangeWallpaperErrorTitle,
+                                      message: .CouldntChangeWallpaperErrorBody,
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: .WallpaperErrorTryAgain, style: .default) { [weak self] _ in
+            self?.confirm()
+        })
+        alert.addAction(UIAlertAction(title: .WallpaperErrorDismiss, style: .cancel))
+        present(alert, animated: true)
     }
 
     private func cancel() {
