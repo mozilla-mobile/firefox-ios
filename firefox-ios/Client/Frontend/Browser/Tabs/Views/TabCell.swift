@@ -76,6 +76,9 @@ final class TabCell: UICollectionViewCell,
     }
 
     private var borderGradientColors: [CGColor]?
+    /// Created the first time the tray selects tabs, which only happens with Tab Groups.
+    private var selectionIndicator: TabSelectionIndicatorView?
+    private var selectionRingColor: UIColor?
 
     // MARK: - Initializer
 
@@ -173,6 +176,11 @@ final class TabCell: UICollectionViewCell,
 
     private func updateBorder(theme: Theme, isSelected: Bool, isPrivate: Bool) {
         borderGradientColors = nil
+        if let selectionRingColor {
+            layer.borderWidth = UX.borderWidth
+            layer.borderColor = selectionRingColor.cgColor
+            return
+        }
         layer.borderWidth = isSelected ? UX.borderWidth : 0
 
         guard isSelected else {
@@ -261,6 +269,31 @@ final class TabCell: UICollectionViewCell,
         updateBorder(theme: theme, isSelected: selected, isPrivate: isPrivate)
     }
 
+    func setTabSelectionMode(_ isSelectingTabs: Bool,
+                             isSelected: Bool = false,
+                             style: TabSelectionStyle? = nil,
+                             theme: Theme?) {
+        let wasSelectingTabs = selectionIndicator?.isHidden == false
+        if isSelectingTabs, selectionIndicator == nil {
+            let indicator = TabSelectionIndicatorView()
+            indicator.pin(to: self)
+            selectionIndicator = indicator
+        }
+        selectionRingColor = isSelectingTabs && isSelected ? style?.ringColor : nil
+        selectionIndicator?.isHidden = !isSelectingTabs
+        if let style { selectionIndicator?.configure(isSelected: isSelected, style: style) }
+        if isSelectingTabs || wasSelectingTabs {
+            self.isSelected = isSelectingTabs && isSelected
+            if self.isSelected {
+                accessibilityTraits.insert(.selected)
+            } else {
+                accessibilityTraits.remove(.selected)
+            }
+        }
+        guard let theme else { return }
+        updateBorder(theme: theme, isSelected: isSelectedTab, isPrivate: tabModel?.isPrivate ?? false)
+    }
+
     // MARK: - UICollectionViewCell
 
     override func layoutSubviews() {
@@ -280,6 +313,8 @@ final class TabCell: UICollectionViewCell,
         backgroundHolder.alpha = 1
         faviconBG.isHidden = true
         borderGradientColors = nil
+        selectionRingColor = nil
+        selectionIndicator?.isHidden = true
         layer.borderColor = UIColor.clear.cgColor
         layer.borderWidth = 0
         layer.shadowOffset = .zero
@@ -368,5 +403,74 @@ final class TabCell: UICollectionViewCell,
         } else {
             return baseName
         }
+    }
+}
+
+/// Colors of a tab card's selection ring and checkmark while the tray is selecting tabs.
+struct TabSelectionStyle {
+    let ringColor: UIColor
+    let fillColor: UIColor
+    let checkmarkColor: UIColor
+    let shadowColor: UIColor
+}
+
+/// The checkmark circle in the corner of a tab card while the tray is selecting tabs.
+final class TabSelectionIndicatorView: UIView {
+    private enum UX {
+        static let size: CGFloat = 24
+        static let inset: CGFloat = 8
+        static let borderWidth: CGFloat = 1.5
+        static let shadowRadius: CGFloat = 2
+        static let checkmarkSize: CGFloat = 16
+    }
+
+    private let checkmark = UIImageView(image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.checkmark))
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        translatesAutoresizingMaskIntoConstraints = false
+        isHidden = true
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Selection.indicator
+        layer.cornerRadius = UX.size / 2
+        layer.borderWidth = UX.borderWidth
+        layer.borderColor = UIColor.white.cgColor
+        layer.shadowRadius = UX.shadowRadius
+        layer.shadowOffset = .zero
+        layer.shadowOpacity = 1
+        checkmark.translatesAutoresizingMaskIntoConstraints = false
+        checkmark.contentMode = .scaleAspectFit
+        checkmark.tintColor = .white
+        checkmark.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Selection.checkmark
+        addSubview(checkmark)
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: UX.size),
+            heightAnchor.constraint(equalToConstant: UX.size),
+            checkmark.widthAnchor.constraint(equalToConstant: UX.checkmarkSize),
+            checkmark.heightAnchor.constraint(equalToConstant: UX.checkmarkSize),
+            checkmark.centerXAnchor.constraint(equalTo: centerXAnchor),
+            checkmark.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    /// Adds the indicator to the top trailing corner of `cell`.
+    func pin(to cell: UIView) {
+        cell.addSubview(self)
+        NSLayoutConstraint.activate([
+            topAnchor.constraint(equalTo: cell.topAnchor, constant: UX.inset),
+            trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -UX.inset)
+        ])
+    }
+
+    func configure(isSelected: Bool, style: TabSelectionStyle) {
+        backgroundColor = isSelected ? style.fillColor : .clear
+        layer.shadowColor = style.shadowColor.cgColor
+        checkmark.tintColor = style.checkmarkColor
+        checkmark.isHidden = !isSelected
     }
 }

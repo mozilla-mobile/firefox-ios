@@ -348,13 +348,18 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
     private func getTabsDisplayModel(for isPrivateMode: Bool,
                                      uuid: WindowUUID) -> TabDisplayModel {
         let tabs = refreshTabs(for: isPrivateMode, uuid: uuid)
-        return TabDisplayModel(
+        var tabDisplayModel = TabDisplayModel(
             isPrivateMode: isPrivateMode,
             tabs: tabs,
             normalTabsCount: normalTabsCountTextForTabTray(for: uuid),
             privateTabsCount: privateTabsCountTextForTabTray(for: uuid),
             enableDeleteTabsButton: shouldEnableDeleteTabsButton(for: uuid, isPrivateMode: isPrivateMode)
         )
+        if let tabManager = groupedTabManager(for: uuid, isPrivateMode: isPrivateMode) {
+            tabDisplayModel.tabGroups = tabManager.tabGroups
+            tabDisplayModel.selectedTabGroupID = tabManager.selectedTabGroupID
+        }
+        return tabDisplayModel
     }
 
     /// Gets the list of tabs from `TabManager` and builds the array of TabModel to use in TabDisplayView
@@ -364,6 +369,7 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         var tabs = [TabModel]()
         guard let tabManager = tabManager(for: uuid) else { return [] }
         let selectedTab = tabManager.selectedTab
+        let groupedTabManager = groupedTabManager(for: uuid, isPrivateMode: isPrivateMode)
         let tabManagerTabs = isPrivateMode ? tabManager.privateTabs : tabManager.normalTabs
         tabManagerTabs.forEach { tab in
             let tabModel = TabModel(tabUUID: tab.tabUUID,
@@ -374,11 +380,18 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                                     url: tab.url,
                                     screenshot: tab.screenshot,
                                     hasHomeScreenshot: tab.hasHomeScreenshot,
-                                    hasScreenshotOnDisk: tab.screenshotUUID != nil)
+                                    hasScreenshotOnDisk: tab.screenshotUUID != nil,
+                                    groupID: groupedTabManager?.tabGroupID(of: tab))
             tabs.append(tabModel)
         }
 
         return tabs
+    }
+
+    /// The window's tab manager when its normal tabs are shown in groups.
+    private func groupedTabManager(for uuid: WindowUUID, isPrivateMode: Bool) -> TabManager? {
+        guard TabGroupsFeatureFlag.isEnabled, !isPrivateMode else { return nil }
+        return tabManager(for: uuid)
     }
 
     /// Creates a new tab in `TabManager` using optional `URLRequest`
