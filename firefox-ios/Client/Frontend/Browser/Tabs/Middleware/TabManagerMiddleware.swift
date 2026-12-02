@@ -398,12 +398,13 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         switch action {
         case .selectTabGroup(let groupID):
             tabManager.selectTabGroup(groupID, selectingTab: isBrowsingNormally)
-        case let .createTabGroup(name, icon, color, tabIDs):
+        case let .createTabGroup(name, icon, color, tabIDs, url):
             guard let groupID = tabManager.createTabGroup(name: name, icon: icon, color: color, tabIDs: tabIDs) else {
                 return
             }
             if tabIDs.isEmpty {
-                let tab = tabManager.addTab(nil, afterTab: nil, zombie: false, isPrivate: false, groupID: groupID)
+                let request = url.map { URLRequest(url: $0) }
+                let tab = tabManager.addTab(request, afterTab: nil, zombie: false, isPrivate: false, groupID: groupID)
                 if isBrowsingNormally { tabManager.selectTab(tab) }
             } else if isBrowsingNormally {
                 tabManager.selectTabGroup(groupID, selectingTab: true)
@@ -418,6 +419,11 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
             if isBrowsingNormally, let tab = tabIDs.last.flatMap({ tabManager.getTabForUUID(uuid: $0) }) {
                 tabManager.selectTab(tab)
             }
+        case let .openURLInTabGroup(url, groupID):
+            guard tabManager.canMoveTabs(toGroup: groupID) else { return }
+            tabManager.selectTabGroup(groupID, selectingTab: false)
+            let tab = tabManager.addTab(URLRequest(url: url), isPrivate: false, groupID: groupID)
+            if isBrowsingNormally { tabManager.selectTab(tab) }
         case let .closeTabs(tabIDs, lastUsedBefore):
             let cutoff = lastUsedBefore?.toTimestamp()
             tabManager.removeTabs(tabIDs.compactMap { tabManager.getTabForUUID(uuid: $0) }.filter { tab in

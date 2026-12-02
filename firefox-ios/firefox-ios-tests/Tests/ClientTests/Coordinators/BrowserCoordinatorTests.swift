@@ -575,6 +575,22 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(mockRouter.dismissCalled, 1)
     }
 
+    func testShowNewTabGroupEditor_onSave_requestsAGroupOpeningTheLink() async throws {
+        let subject = try await createTabGroupEditorSubject()
+        let url = try XCTUnwrap(URL(string: "https://example.com/linked-page"))
+        subject.showNewTabGroupEditor(url: url)
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+
+        host.rootView.onSave("Work", TabGroup.defaultIcon, TabGroupColorPalette.defaultColor)
+
+        XCTAssertEqual(groupRequests(), [.createTabGroup(name: "Work",
+                                                         icon: TabGroup.defaultIcon,
+                                                         color: TabGroupColorPalette.defaultColor,
+                                                         tabIDs: [],
+                                                         url: url)])
+        XCTAssertEqual(mockRouter.dismissCalled, 1)
+    }
+
     func testShowNewTabGroupEditor_rejectsMissingOrPrivateMovingTab() async throws {
         let subject = try await createTabGroupEditorSubject()
         let movedTab = try XCTUnwrap(tabManager.selectedTab)
