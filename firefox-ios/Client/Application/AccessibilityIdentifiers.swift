@@ -463,6 +463,16 @@ enum AccessibilityIdentifiers {
                 "tabGroupsDestinationMenu.destination.\(id)"
             }
         }
+
+        enum Tray {
+            static let panelSelector = "tabGroupsTray.panelSelector"
+            static let addTab = "tabGroupsTray.addTab"
+            static let done = "tabGroupsTray.done"
+
+            static func panel(_ name: String) -> String {
+                "tabGroupsTray.panel.\(name)"
+            }
+        }
     }
 
     enum TabTray {
