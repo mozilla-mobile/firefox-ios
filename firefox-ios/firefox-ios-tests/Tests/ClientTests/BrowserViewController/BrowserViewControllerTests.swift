@@ -993,6 +993,9 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
     /// We need to set up the state for the homepage search bar in order to test method that relies on this state.
     func setupStoreForSearchBar() {
+        let initialBrowserViewControllerState = BrowserViewControllerState(
+            windowUUID: .XCTestDefaultUUID
+        )
         let initialHomepageState = HomepageState
             .reducer.legacyReducer(
                 HomepageState(windowUUID: .XCTestDefaultUUID),
@@ -1001,24 +1004,14 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                     actionType: HomepageActionType.viewWillAppear
                 )
             )
-        let newHomepageState = HomepageState
-            .reducer.legacyReducer(
-                initialHomepageState,
-                HomepageAction(
-                    windowUUID: .XCTestDefaultUUID,
-                    actionType: HomepageMiddlewareActionType.configuredSearchBar
-                )
-            )
         mockStore = MockStoreForMiddleware(state: AppState(
             presentedComponents: PresentedComponentsState(
                 components: [
                     .browserViewController(
-                        BrowserViewControllerState(
-                            windowUUID: .XCTestDefaultUUID
-                        )
+                        initialBrowserViewControllerState
                     ),
                     .homepage(
-                        newHomepageState
+                        initialHomepageState
                     )
                 ]
             )

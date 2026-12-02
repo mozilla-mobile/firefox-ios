@@ -2385,6 +2385,8 @@
 		ED07C0F52CCB020B006C0627 /* SearchEngineSelectionMiddlewareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED07C0F32CCB0200006C0627 /* SearchEngineSelectionMiddlewareTests.swift */; };
 		ED08F2FC30B7951300E4A100 /* HomepageLensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED08F2FB30B7951300E4A100 /* HomepageLensTests.swift */; };
 		ED204D5630B8E3AA00607B0B /* CenterSearchEmbedBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED204D5530B8E3AA00607B0B /* CenterSearchEmbedBuilder.swift */; };
+		ED22C6AB30C0C451002D2403 /* LensTestUtility.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED22C6AA30C0C451002D2403 /* LensTestUtility.swift */; };
+		ED22C6AD30C0C8B7002D2403 /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED22C6AC30C0C8B7002D2403 /* CenterSearchEmbedBuilderTests.swift */; };
 		ED232EA02DFA3BF30046DA47 /* UserTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED232E9F2DFA3BF00046DA47 /* UserTelemetry.swift */; };
 		ED26BFD72DE5260700FB2B3F /* glean_index.yaml in Resources */ = {isa = PBXBuildFile; fileRef = ED26BFD62DE5260700FB2B3F /* glean_index.yaml */; };
 		ED287B752E4D4C0500527204 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = ED287B722E4D4C0500527204 /* AppIcon.icon */; };
@@ -12740,6 +12742,8 @@
 		ED07C0F32CCB0200006C0627 /* SearchEngineSelectionMiddlewareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchEngineSelectionMiddlewareTests.swift; sourceTree = "<group>"; };
 		ED08F2FB30B7951300E4A100 /* HomepageLensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomepageLensTests.swift; sourceTree = "<group>"; };
 		ED204D5530B8E3AA00607B0B /* CenterSearchEmbedBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilder.swift; sourceTree = "<group>"; };
+		ED22C6AA30C0C451002D2403 /* LensTestUtility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensTestUtility.swift; sourceTree = "<group>"; };
+		ED22C6AC30C0C8B7002D2403 /* CenterSearchEmbedBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilderTests.swift; sourceTree = "<group>"; };
 		ED232E9F2DFA3BF00046DA47 /* UserTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserTelemetry.swift; sourceTree = "<group>"; };
 		ED264785844AD63AD616A882 /* cy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cy; path = cy.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		ED26BFD62DE5260700FB2B3F /* glean_index.yaml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = glean_index.yaml; sourceTree = "<group>"; };
@@ -15096,6 +15100,7 @@
 				C888A06C303F8325009A09E3 /* MainActorDebouncerTests.swift */,
 				8AA8389C2CA2FEFC003FA256 /* StoreTestUtility.swift */,
 				EDFC356F304B77540036079E /* FeatureFlagTestUtility.swift */,
+				ED22C6AA30C0C451002D2403 /* LensTestUtility.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -15328,6 +15333,7 @@
 				8A87B42E2CC1A3AA003A9239 /* MerinoMiddlewareTests.swift */,
 				8A09A9E22D77552C0069B005 /* HomepageMiddlewareTests.swift */,
 				8AE9381A2CD91FDB0020E6CF /* TopSitesSectionStateTests.swift */,
+				ED22C6AC30C0C8B7002D2403 /* CenterSearchEmbedBuilderTests.swift */,
 			);
 			path = Redux;
 			sourceTree = "<group>";
@@ -22174,6 +22180,7 @@
 				C2D1A1112A67E73D00205DCC /* BookmarksCoordinatorTests.swift in Sources */,
 				EC405C143007DEE10003DE07 /* WaybackCodesTests.swift in Sources */,
 				C2200A6A2B7D148C00DC062A /* ContentBlockerTests.swift in Sources */,
+				ED22C6AD30C0C8B7002D2403 /* CenterSearchEmbedBuilderTests.swift in Sources */,
 				ADB10C112D900000001AB004 /* ASAdBlockerListFetcherTests.swift in Sources */,
 				C869916328918C36007ACC5C /* WallpaperNetworkingModuleTests.swift in Sources */,
 				8A9D31662D13586500171502 /* MockFolderHierarchyFetcher.swift in Sources */,
@@ -22358,6 +22365,7 @@
 				630FE1352C7FB42500D9D6B2 /* NativeErrorPageViewControllerTests.swift in Sources */,
 				8AAEB9FE2BF50718000C02B5 /* MicrosurveyViewControllerTests.swift in Sources */,
 				A5EC81053054179F005A540F /* CustomSearchViewControllerTests.swift in Sources */,
+				ED22C6AB30C0C451002D2403 /* LensTestUtility.swift in Sources */,
 				C8E531CC29E72A2F00E03FEF /* ShortcutRouteTests.swift in Sources */,
 				C83B7DD629BBB49D005565C2 /* SurveySurfaceManagerTests.swift in Sources */,
 				AA11BB22CC33DD44EE550002 /* SurveySurfaceViewModelTests.swift in Sources */,

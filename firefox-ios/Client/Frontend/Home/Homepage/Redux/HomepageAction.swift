@@ -82,7 +82,6 @@ enum HomepageMiddlewareActionType: ActionType {
     case didBecomeActive
     case didEnterBackground
     case configuredPrivacyNotice
-    case configuredSearchBar
     case configuredNotificationCard
 }
 

@@ -20,7 +20,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private let windowManager: WindowManager
     private let userPreferences: UserFeaturePreferring
 
-    var isCenterSearchEnabled: Bool {
+    private var isCenterSearchEnabled: Bool {
         let isFeatureFlagEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
         return isFeatureFlagEnabled
     }
@@ -168,21 +168,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             notificationManager.enableNotifications(userDefaults: userDefaults, notificationCenter: notificationCenter)
         }
         profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationCardDismissed)
-    }
-
-    private func shouldShowSearchBar(
-        isEditing: Bool,
-        for device: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom,
-        and isLandscape: Bool = UIWindow.isLandscape
-    ) -> Bool {
-        let isHomepageSearchEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
-        let isCompact = device == .phone && !isLandscape
-        let isTopAddressBar = userPreferences.searchBarPosition == .top
-
-        guard isHomepageSearchEnabled, isCompact, isTopAddressBar, !isEditing else {
-            return false
-        }
-        return true
     }
 
     private func initializeCenterSearch(action: Action) {

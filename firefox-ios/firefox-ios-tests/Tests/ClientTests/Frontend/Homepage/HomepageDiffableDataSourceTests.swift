@@ -766,23 +766,20 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
 
     @MainActor
     func test_updateSnapshot_withCenterSearchBarShowing_returnsCenterSearchBarSection() throws {
+        let isCenterSearchEnabled = true
         let shouldEmbedCenterSearch = true
         let dataSource = try XCTUnwrap(diffableDataSource)
 
+        let searchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isCenterSearchEnabled)
+        let homepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: searchBarState)
+
         let visibleState = HomepageState.reducer.legacyReducer(
-            HomepageState(windowUUID: .XCTestDefaultUUID),
+            homepageState,
             HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
-        )
-        let state = HomepageState.reducer.legacyReducer(
-            visibleState,
-            HomepageAction(
-                windowUUID: .XCTestDefaultUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
         )
 
         let lens = HomepageLens(
-            homepageState: state,
+            homepageState: visibleState,
             shouldEmbedCenterSearch: shouldEmbedCenterSearch
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
@@ -797,6 +794,36 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
         XCTAssertEqual(snapshot.itemIdentifiers(inSection: .centerSearchBar(config)), [.searchBar])
+    }
+
+    @MainActor
+    func test_updateSnapshot_withCenterSearchBarNotShowing_returnsNoCenterSearchBarSection() throws {
+        let isCenterSearchEnabled = false
+        let shouldEmbedCenterSearch = false
+        let dataSource = try XCTUnwrap(diffableDataSource)
+
+        let searchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isCenterSearchEnabled)
+        let homepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: searchBarState)
+
+        let visibleState = HomepageState.reducer.legacyReducer(
+            homepageState,
+            HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
+        )
+
+        let lens = HomepageLens(
+            homepageState: visibleState,
+            shouldEmbedCenterSearch: shouldEmbedCenterSearch
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+
+        let snapshot = dataSource.snapshot()
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: isCenterSearchEnabled)
+        let expectedSections: [HomepageSection] = [
+            .header(config),
+            placeholderTopSitesSection,
+            .spacer(config)
+        ]
+        XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
 
     // MARK: - telemetryItemType
