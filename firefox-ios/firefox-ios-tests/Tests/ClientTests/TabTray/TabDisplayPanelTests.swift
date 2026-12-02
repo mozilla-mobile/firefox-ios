@@ -4,6 +4,7 @@
 
 import Common
 import XCTest
+import TabDataStore
 
 @testable import Client
 final class TabDisplayPanelTests: XCTestCase {
@@ -31,6 +32,40 @@ final class TabDisplayPanelTests: XCTestCase {
                                     emptyTabs: false)
 
         XCTAssertFalse(subject.tabsState.isPrivateTabsEmpty)
+    }
+
+    @MainActor
+    func testNormalPanelShowsOnlySelectedGroupTabs() {
+        let subject = createSubject(isPrivateMode: false, emptyTabs: true)
+        let ids = (0..<2).map { _ in UUID().uuidString }
+
+        subject.newState(state: groupedState(tabIDs: ids, groupTabIDs: [ids[0]]))
+
+        XCTAssertEqual(subject.tabDisplayView.tabsState.tabs.map(\.tabUUID), [ids[0]])
+    }
+
+    @MainActor
+    func testGroupScrollTargetUsesVisibleIndex() {
+        let subject = createSubject(isPrivateMode: false, emptyTabs: true)
+        let ids = (0..<4).map { _ in UUID().uuidString }
+        subject.newState(state: groupedState(tabIDs: ids, groupTabIDs: [ids[1], ids[3]]))
+
+        XCTAssertEqual(subject.tabDisplayView.translatedScrollState(.init(toIndex: 3, withAnimation: false)),
+                       .init(toIndex: 1, withAnimation: false))
+        XCTAssertNil(subject.tabDisplayView.translatedScrollState(.init(toIndex: 0, withAnimation: false)))
+    }
+
+    private func groupedState(tabIDs: [TabUUID], groupTabIDs: [TabUUID]) -> TabsPanelState {
+        let group = TabGroup(title: "Work")
+        let tabs = tabIDs.map { id in
+            var tab = TabModel.emptyState(tabUUID: id, title: id)
+            tab.groupID = groupTabIDs.contains(id) ? group.id : nil
+            return tab
+        }
+        return TabsPanelState(windowUUID: .XCTestDefaultUUID, isPrivateMode: false)
+            .copy(tabs: tabs)
+            .copy(tabGroups: [group])
+            .copy(selectedTabGroupID: group.id)
     }
 
     // MARK: - Private

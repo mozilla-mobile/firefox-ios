@@ -36,6 +36,11 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
     var isSelectedTab: Bool { return tabModel?.isSelected ?? false }
     var animator: SwipeAnimator?
     weak var delegate: TabCellDelegate?
+    private lazy var closeAccessibilityAction = UIAccessibilityCustomAction(
+        name: .TabsTray.TabTrayCloseAccessibilityCustomAction,
+        target: animator,
+        selector: #selector(SwipeAnimator.closeWithoutGesture)
+    )
 
     private lazy var smallFaviconView: FaviconImageView = .build { view in
         view.isHidden = true
@@ -77,9 +82,14 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
     }
 
     private var borderLayer = CAShapeLayer()
+    private var selectedGroupColor: UIColor?
+    private var selectedGroupGradient: Gradient?
+    private var borderGradientColors: [CGColor]?
+    private var hidesSelectedBorder = false
     /// Created the first time the tray selects tabs, which only happens with Tab Groups.
     private var selectionIndicator: TabSelectionIndicatorView?
     private var selectionRingColor: UIColor?
+    private var externalBorderFrame: CGRect { externalBorderFrame(in: backgroundHolder.bounds) }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -95,7 +105,7 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         closeButtonBlurView.layer.cornerRadius = closeButtonBlurView.frame.height / 2
 
         // Handles initial draw and non-rotation layout changes (e.g. multitasking resize).
-        guard isSelectedTab, backgroundHolder.bounds != borderLayer.frame else { return }
+        guard isSelectedTab, !hidesSelectedBorder, externalBorderFrame != borderLayer.frame else { return }
         redrawExternalBorder()
     }
 
@@ -103,7 +113,7 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         super.traitCollectionDidChange(previousTraitCollection)
 
         // Defers redraw via Task so the border updates after the rotation animation completes.
-        guard isSelectedTab,
+        guard isSelectedTab, !hidesSelectedBorder,
               previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
               || previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass
         else { return }
@@ -132,11 +142,7 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
                                      closeButtonBlurView,
                                      closeButtonImageOverlay)
 
-        accessibilityCustomActions = [
-            UIAccessibilityCustomAction(name: .TabsTray.TabTrayCloseAccessibilityCustomAction,
-                                        target: animator,
-                                        selector: #selector(SwipeAnimator.closeWithoutGesture))
-        ]
+        accessibilityCustomActions = [closeAccessibilityAction]
 
         setupConstraints()
     }
@@ -270,18 +276,17 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
 
     private func addExternalBorder(to view: UIView, color: UIColor, width: CGFloat) {
         borderLayer = CAShapeLayer()
-
-        let borderRect = view.bounds.insetBy(dx: -width / 3, dy: -width / 3)
+        borderLayer.lineWidth = width
+        let frame = externalBorderFrame(in: view.bounds)
 
         borderLayer.path = UIBezierPath(
-            roundedRect: borderRect,
+            roundedRect: externalBorderRect(in: view.bounds, layerFrame: frame),
             cornerRadius: UX.cornerRadius
         ).cgPath
 
         borderLayer.fillColor = UIColor.clear.cgColor
         borderLayer.strokeColor = color.cgColor
-        borderLayer.lineWidth = width
-        borderLayer.frame = view.bounds
+        borderLayer.frame = frame
         borderLayer.name = UX.borderLayerName
         borderLayer.needsDisplayOnBoundsChange = true
 
@@ -292,29 +297,32 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         view.layer.addSublayer(borderLayer)
     }
 
-    private func gradientBorderImage(size: CGSize, colors: [CGColor]) -> UIImage {
-        let renderer = UIGraphicsImageRenderer(size: size)
-        return renderer.image { context in
-            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                                            colors: colors as CFArray,
-                                            locations: nil) else { return }
-            context.cgContext.drawLinearGradient(gradient,
-                                                 start: .zero,
-                                                 end: CGPoint(x: size.width, y: size.height),
-                                                 options: [])
-        }
-    }
-
     private func redrawExternalBorder() {
-        let width = borderLayer.lineWidth
-        let borderRect = backgroundHolder.bounds.insetBy(dx: -width / 3, dy: -width / 3)
+        let frame = externalBorderFrame
 
         borderLayer.path = UIBezierPath(
-            roundedRect: borderRect,
+            roundedRect: externalBorderRect(in: backgroundHolder.bounds, layerFrame: frame),
             cornerRadius: UX.cornerRadius
         ).cgPath
 
-        borderLayer.frame = backgroundHolder.bounds
+        borderLayer.frame = frame
+        if let borderGradientColors, backgroundHolder.bounds.width > 0, backgroundHolder.bounds.height > 0 {
+            let image = TabGroupColorPalette.borderGradientImage(size: frame.size, colors: borderGradientColors)
+            borderLayer.strokeColor = UIColor(patternImage: image).cgColor
+        }
+    }
+
+    /// The border layer covers the whole stroke, which sits partly outside the tab, so a gradient
+    /// pattern drawn at the layer's size never tiles into the border.
+    private func externalBorderFrame(in bounds: CGRect) -> CGRect {
+        let width = borderLayer.lineWidth
+        let outset = width / 3 + width / 2
+        return bounds.insetBy(dx: -outset, dy: -outset)
+    }
+
+    private func externalBorderRect(in bounds: CGRect, layerFrame: CGRect) -> CGRect {
+        let width = borderLayer.lineWidth
+        return bounds.insetBy(dx: -width / 3, dy: -width / 3).offsetBy(dx: -layerFrame.minX, dy: -layerFrame.minY)
     }
 
     private func removeExternalBorder(from view: UIView) {
@@ -323,22 +331,31 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
 
     func setSelectedState(isPrivate: Bool, theme: Theme) {
         defer { applySelectionRing() }
+        borderGradientColors = nil
+        guard !hidesSelectedBorder else {
+            setUnselectedState(theme: theme)
+            return
+        }
         // We are using a non-CALayer borderWidth for unselected cells for reduced graphics processing
         // we zero that value here when we are in the selected state to assign the CAShapeLayer
         backgroundHolder.layer.borderWidth = UX.zeroBorderWidth
 
-        if theme.isNova {
-            let gradientColor = UIColor(patternImage: gradientBorderImage(size: backgroundHolder.bounds.size,
-                                                                          colors: theme.colors.gradientAccent.cgColors))
-            addExternalBorder(to: backgroundHolder, color: gradientColor, width: UX.selectedBorderWidth)
+        if let selectedGroupGradient {
+            borderGradientColors = selectedGroupGradient.cgColors
+        } else if let selectedGroupColor {
+            addExternalBorder(to: backgroundHolder, color: selectedGroupColor, width: UX.selectedBorderWidth)
             return
+        } else if theme.isNova {
+            borderGradientColors = theme.colors.gradientAccent.cgColors
         }
-
-        let borderColor = isPrivate ? theme.colors.borderAccentPrivate : theme.colors.borderAccent
+        let borderColor = borderGradientColors == nil
+            ? (isPrivate ? theme.colors.borderAccentPrivate : theme.colors.borderAccent) : UIColor.clear
         addExternalBorder(to: backgroundHolder, color: borderColor, width: UX.selectedBorderWidth)
+        redrawExternalBorder()
     }
 
     func setUnselectedState(theme: Theme) {
+        borderGradientColors = nil
         removeExternalBorder(from: backgroundHolder)
         backgroundHolder.layer.borderColor = theme.colors.borderPrimary.cgColor
         backgroundHolder.layer.borderWidth = UX.unselectedBorderWidth
@@ -349,6 +366,13 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         guard let selectionRingColor else { return }
         backgroundHolder.layer.borderColor = selectionRingColor.cgColor
         backgroundHolder.layer.borderWidth = UX.selectedBorderWidth
+    }
+
+    func setSelectedGroupColor(_ color: UIColor?, gradient: Gradient? = nil, theme: Theme?) {
+        selectedGroupColor = color
+        selectedGroupGradient = gradient
+        guard isSelectedTab, let theme else { return }
+        setSelectedState(isPrivate: tabModel?.isPrivate ?? false, theme: theme)
     }
 
     func setTabSelectionMode(_ isSelectingTabs: Bool,
@@ -372,6 +396,12 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
                 accessibilityTraits.remove(.selected)
             }
         }
+        hidesSelectedBorder = isSelectingTabs
+        accessibilityHint = isSelectingTabs ? nil : .TabsTray.TabTraySwipeToCloseAccessibilityHint
+        accessibilityCustomActions = isSelectingTabs ? nil : [closeAccessibilityAction]
+        closeButton.isHidden = isSelectingTabs
+        closeButtonBlurView.isHidden = isSelectingTabs
+        closeButtonImageOverlay.isHidden = isSelectingTabs
         guard let theme else { return }
         updateUIForSelectedState(isSelectedTab, isPrivate: tabModel?.isPrivate ?? false, theme: theme)
     }
@@ -382,6 +412,10 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         // Reset any close animations.
         super.prepareForReuse()
         tabModel = nil
+        selectedGroupColor = nil
+        selectedGroupGradient = nil
+        borderGradientColors = nil
+        hidesSelectedBorder = false
         accessibilityLabel = nil
         screenshotView.image = nil
         smallFaviconView.isHidden = true

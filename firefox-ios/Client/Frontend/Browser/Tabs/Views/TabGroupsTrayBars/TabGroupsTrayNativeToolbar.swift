@@ -36,11 +36,12 @@ final class TabGroupsTrayNativeToolbar: NSObject {
     let panelSelector = PanelSelector(items: ["", "", ""])
     private(set) var items: [UIBarButtonItem] = []
     private let onAction: (TabGroupsTrayBarAction) -> Void
+    private var leadingAction: TabGroupsTrayBarAction = .addTab
 
-    private lazy var addButton = UIBarButtonItem(image: nil,
-                                                 style: .plain,
-                                                 target: self,
-                                                 action: #selector(addTab))
+    private lazy var leadingButton = UIBarButtonItem(image: nil,
+                                                     style: .plain,
+                                                     target: self,
+                                                     action: #selector(leadingButtonTapped))
     private lazy var doneButton = UIBarButtonItem(image: nil,
                                                   style: .plain,
                                                   target: self,
@@ -62,17 +63,16 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         panelSelector.apportionsSegmentWidthsByContent = true
         panelSelector.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.panelSelector
         panelSelector.addTarget(self, action: #selector(selectPanel), for: .valueChanged)
-        addButton.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.addTab
         doneButton.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.done
         reviewButton.accessibilityIdentifier = AccessibilityIdentifiers.TabGroups.Tray.showSelections
     }
 
-    func update(viewModel: TabGroupsTrayBarViewModel) {
+    func update(viewModel: TabGroupsTrayBarViewModel, syncTabsTitle: String? = nil) {
         configurePanels(viewModel: viewModel)
-        configureButtons(viewModel: viewModel)
+        configureButtons(viewModel: viewModel, syncTabsTitle: syncTabsTitle)
 
         guard viewModel.selectedTabCount != nil else {
-            items = [addButton, leadingSpace, panelItem, trailingSpace, doneButton]
+            items = [leadingButton, leadingSpace, panelItem, trailingSpace, doneButton]
             return
         }
         reviewButton.title = viewModel.selectionReviewTitle
@@ -110,10 +110,18 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         }
     }
 
-    private func configureButtons(viewModel: TabGroupsTrayBarViewModel) {
-        addButton.accessibilityLabel = viewModel.addTabAccessibilityLabel
-        addButton.image = UIImage(named: StandardImageIdentifiers.Large.plus)?.withRenderingMode(.alwaysTemplate)
-        addButton.tintColor = UIColor(viewModel.colors.primaryText)
+    private func configureButtons(viewModel: TabGroupsTrayBarViewModel, syncTabsTitle: String?) {
+        let showsSync = syncTabsTitle != nil
+        leadingAction = showsSync ? .syncTabs : .addTab
+        leadingButton.accessibilityLabel = syncTabsTitle ?? viewModel.addTabAccessibilityLabel
+        leadingButton.accessibilityIdentifier = showsSync
+            ? AccessibilityIdentifiers.TabTray.syncTabsButton
+            : AccessibilityIdentifiers.TabGroups.Tray.addTab
+        let leadingImageName = showsSync
+            ? StandardImageIdentifiers.Large.arrowClockwise
+            : StandardImageIdentifiers.Large.plus
+        leadingButton.image = UIImage(named: leadingImageName)?.withRenderingMode(.alwaysTemplate)
+        leadingButton.tintColor = UIColor(viewModel.colors.primaryText)
         doneButton.accessibilityLabel = viewModel.doneAccessibilityLabel
         if #available(iOS 26.0, *) {
             doneButton.style = .prominent
@@ -126,7 +134,7 @@ final class TabGroupsTrayNativeToolbar: NSObject {
         }
     }
 
-    @objc private func addTab() { onAction(.addTab) }
+    @objc private func leadingButtonTapped() { onAction(leadingAction) }
     @objc private func done() { onAction(.done) }
     @objc private func showSelections() { onAction(.showSelections) }
 

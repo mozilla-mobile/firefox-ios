@@ -168,4 +168,51 @@ final class TabGroupColorPaletteTests: XCTestCase {
         let gradient = TabGroupColorPalette.borderGradient(for: stored, theme: theme)
         XCTAssertEqual(gradient.colors.map { CodableColor(uiColor: $0) }, [expected, expected], file: file, line: line)
     }
+
+    func testBorderGradientImage_withTabGroups_holdsEachColorNearItsSide() throws {
+        DependencyHelperMock().bootstrapDependencies()
+        defer { DependencyHelperMock().reset() }
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        defer { FxNimbus.shared.features.tabGroupsFeature.with { variables in TabGroupsFeature(variables) } }
+
+        let image = TabGroupColorPalette.borderGradientImage(size: CGSize(width: 100, height: 120),
+                                                             colors: [UIColor.red.cgColor, UIColor.blue.cgColor])
+
+        let left = try pixel(in: image, x: 5, y: 60)
+        let right = try pixel(in: image, x: 95, y: 60)
+        XCTAssertEqual(left.red, 255, accuracy: 2)
+        XCTAssertEqual(left.blue, 0, accuracy: 2)
+        XCTAssertEqual(right.red, 0, accuracy: 2)
+        XCTAssertEqual(right.blue, 255, accuracy: 2)
+    }
+
+    func testBorderGradientImage_withoutTabGroups_runsCornerToCorner() throws {
+        DependencyHelperMock().bootstrapDependencies()
+        defer { DependencyHelperMock().reset() }
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+        defer { FxNimbus.shared.features.tabGroupsFeature.with { variables in TabGroupsFeature(variables) } }
+
+        let image = TabGroupColorPalette.borderGradientImage(size: CGSize(width: 100, height: 120),
+                                                             colors: [UIColor.red.cgColor, UIColor.blue.cgColor])
+
+        let leftMiddle = try pixel(in: image, x: 5, y: 60)
+        XCTAssertGreaterThan(leftMiddle.blue, 50)
+        XCTAssertGreaterThan(leftMiddle.red, 50)
+    }
+
+    private func pixel(in image: UIImage, x: Int, y: Int) throws -> (red: Double, blue: Double) {
+        let cgImage = try XCTUnwrap(image.cgImage)
+        var data = [UInt8](repeating: 0, count: 4)
+        let context = try XCTUnwrap(CGContext(data: &data,
+                                              width: 1,
+                                              height: 1,
+                                              bitsPerComponent: 8,
+                                              bytesPerRow: 4,
+                                              space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let scale = image.scale
+        context.translateBy(x: -CGFloat(x) * scale, y: -CGFloat(cgImage.height) + CGFloat(y + 1) * scale)
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
+        return (Double(data[0]), Double(data[2]))
+    }
 }
