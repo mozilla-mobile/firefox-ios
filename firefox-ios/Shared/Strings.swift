@@ -7381,18 +7381,18 @@ extension String {
         public static let AddPhotoA11yLabel = MZLocalizedString(
             key: "Wallpapers.AddPhoto.A11yLabel.v162",
             tableName: "Wallpapers",
-            value: "Add Photo",
-            comment: "Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick a photo from their library to use as a custom wallpaper.")
+            value: "Add an image",
+            comment: "Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick an image from their library to use as a custom wallpaper.")
         public static let PhotoLoadErrorTitle = MZLocalizedString(
             key: "Wallpapers.PhotoLoadError.Title.v162",
             tableName: "Wallpapers",
-            value: "Couldn’t Load Photo",
-            comment: "Custom wallpaper: Title of the alert shown when the photo picked from the library can't be loaded.")
+            value: "Couldn’t Load Image",
+            comment: "Custom wallpaper: Title of the alert shown when the image picked from the library can't be loaded.")
         public static let PhotoLoadErrorMessage = MZLocalizedString(
             key: "Wallpapers.PhotoLoadError.Message.v162",
             tableName: "Wallpapers",
-            value: "Try choosing a different photo.",
-            comment: "Custom wallpaper: Message of the alert shown when the photo picked from the library can't be loaded.")
+            value: "Try choosing a different image.",
+            comment: "Custom wallpaper: Message of the alert shown when the image picked from the library can't be loaded.")
         public static let DeleteCustomWallpaper = MZLocalizedString(
             key: "Wallpapers.DeleteCustomWallpaper.v162",
             tableName: "Wallpapers",
