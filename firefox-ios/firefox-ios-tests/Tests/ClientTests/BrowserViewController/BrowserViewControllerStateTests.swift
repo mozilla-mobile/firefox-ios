@@ -109,6 +109,19 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(newState.displayView, .vpnConnectionFailedAlert)
     }
 
+    func testShowVPNLaunchReconnectFailedAlertAction() {
+        let initialState = createSubject()
+        let reducer = browserViewControllerReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            VPNAlertModernAction.showLaunchReconnectFailedAlert,
+            .XCTestDefaultUUID
+        )
+
+        XCTAssertEqual(newState.displayView, .vpnLaunchReconnectFailedAlert)
+    }
+
     func testShowVPNFailureAlertAction_forAnotherWindow_doesNotSetDisplayView() {
         let initialState = createSubject()
         let reducer = browserViewControllerReducer()

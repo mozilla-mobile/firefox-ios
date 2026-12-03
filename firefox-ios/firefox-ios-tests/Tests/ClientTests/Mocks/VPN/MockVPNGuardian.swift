@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Foundation
 import VPNKit
 @testable import Client
 
@@ -17,11 +18,19 @@ final class MockVPNGuardian: VPNGuardianProviding, @unchecked Sendable {
     var usageResult: Result<VPNProxyUsage, Error> = .success(
         VPNProxyUsage(max: 0, remaining: 0, reset: Date(), unlimited: false)
     )
+    /// Delays `getPass` without honouring cancellation, like a slow App Attest request.
+    var passDelay: TimeInterval = 0
     var passRotationInitialPasses: [VPNProxyPass] = []
     var onPassRotation: (() -> Void)?
     let rotation = AsyncThrowingStream<VPNProxyPass, Error>.makeStream()
 
     func getPass() async throws -> VPNProxyPass {
+        let delay = passDelay
+        if delay > 0 {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global().asyncAfter(deadline: .now() + delay) { continuation.resume() }
+            }
+        }
         return try passResult.get()
     }
 

@@ -284,6 +284,88 @@ final class TabManagerRestoreTabsTests: TabManagerTestsBase {
         XCTAssertGreaterThan(mockTabStore.saveWindowDataCalledCount, 0)
     }
 
+    // MARK: - Skip tab restore
+
+    @MainActor
+    func testSkipTabRestore_startsWithOneSelectedTabAndSavesItWithoutRestoring() async throws {
+        let subject = createSubject(windowUUID: UUID())
+
+        subject.skipTabRestore()
+        try await Task.sleep(nanoseconds: sleepTime)
+
+        XCTAssertTrue(subject.tabRestoreHasFinished)
+        XCTAssertEqual(subject.tabs.count, 1)
+        XCTAssertNotNil(subject.selectedTab)
+        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
+        XCTAssertGreaterThan(mockTabStore.saveWindowDataCalledCount, 0)
+    }
+
+    @MainActor
+    func testSkipTabRestore_completesTabRestorationEvent() {
+        let testUUID = UUID()
+        let subject = createSubject(windowUUID: testUUID)
+        let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
+
+        subject.skipTabRestore()
+
+        AppEventQueue.wait(for: .tabRestoration(testUUID)) {
+            expectation.fulfill()
+        }
+        wait(for: [expectation], timeout: skippedRestoreTimeout)
+    }
+
+    @MainActor
+    func testSkipTabRestore_thenRestoreTabs_doesNotRestore() async throws {
+        mockTabStore.fetchTabWindowData = WindowData(id: UUID(),
+                                                     activeTabId: UUID(),
+                                                     tabData: getMockTabData(count: 4))
+        let subject = createSubject(windowUUID: UUID())
+
+        subject.skipTabRestore()
+        subject.restoreTabs()
+        try await Task.sleep(nanoseconds: sleepTime)
+
+        XCTAssertEqual(subject.tabs.count, 1)
+        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
+    }
+
+    @MainActor
+    func testSkipTabRestore_withDeeplinkFlagEnabled_thenRestoreTabs_doesNotRestore() async throws {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        mockTabStore.fetchTabWindowData = WindowData(id: UUID(),
+                                                     activeTabId: UUID(),
+                                                     tabData: getMockTabData(count: 4))
+        let subject = createSubject(windowUUID: UUID())
+
+        subject.skipTabRestore()
+        subject.restoreTabs()
+        try await Task.sleep(nanoseconds: sleepTime)
+
+        XCTAssertEqual(subject.tabs.count, 1)
+        XCTAssertEqual(mockTabStore.fetchWindowDataCalledCount, 0)
+    }
+
+    @MainActor
+    func testSkipTabRestore_afterRestoreFinished_keepsRestoredTabs() {
+        let testUUID = UUID()
+        let subject = createSubject(windowUUID: testUUID)
+        let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
+        mockTabStore.fetchTabWindowData = WindowData(id: UUID(),
+                                                     activeTabId: UUID(),
+                                                     tabData: getMockTabData(count: 4))
+
+        subject.restoreTabs()
+
+        AppEventQueue.wait(for: .tabRestoration(testUUID)) {
+            ensureMainThread {
+                subject.skipTabRestore()
+                XCTAssertEqual(subject.tabs.count, 4)
+                expectation.fulfill()
+            }
+        }
+        wait(for: [expectation])
+    }
+
     // MARK: - Stale skip session restore setting
 
     func testClearStaleSkipSessionRestoreSetting_whenEnabled_clearsValueAndRecordsEvent() throws {

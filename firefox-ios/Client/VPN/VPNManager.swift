@@ -242,6 +242,7 @@ final class VPNManager: VPNRunnable {
                 continuation.yield(.failure(error))
             }
         }
+        let logger = self.logger
         let timeoutTask = Task {
             try await Task.sleep(nanoseconds: UInt64(timeout * Double(NSEC_PER_SEC)))
             logger.log("Guardian pass request timed out after \(timeout)s", level: .warning, category: .vpn)

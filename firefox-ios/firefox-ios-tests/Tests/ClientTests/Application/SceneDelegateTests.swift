@@ -136,6 +136,49 @@ final class SceneDelegateTests: XCTestCase, FeatureFlaggable {
                         "Route should dispatch once tabRestoration is signalled")
     }
 
+    // MARK: - handle(route:) timing - VPN reconnect at launch
+
+    func testHandleRoute_refactorEnabled_whileVPNReconnecting_waitsForReconnect() throws {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        AppEventQueue.signal(event: .startupFlowComplete)
+        AppEventQueue.started(.vpnReconnect)
+        let setup = try createSubjectWithCoordinator()
+
+        setup.delegate.scene(setup.scene, continue: makeSearchActivity())
+        XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the VPN reconnect")
+
+        AppEventQueue.completed(.vpnReconnect)
+
+        XCTAssertNotNil(setup.coordinator.savedRoute, "Route should dispatch once the VPN reconnect completes")
+    }
+
+    func testHandleRoute_refactorDisabled_whileVPNReconnecting_waitsForReconnect() throws {
+        setIsDeeplinkOptimizationRefactorEnabled(false)
+        AppEventQueue.signal(event: .startupFlowComplete)
+        AppEventQueue.started(.vpnReconnect)
+        let setup = try createSubjectWithCoordinator()
+        AppEventQueue.signal(event: .tabRestoration(setup.coordinator.windowUUID))
+
+        setup.delegate.scene(setup.scene, continue: makeSearchActivity())
+        XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the VPN reconnect")
+
+        AppEventQueue.completed(.vpnReconnect)
+
+        XCTAssertNotNil(setup.coordinator.savedRoute, "Route should dispatch once the VPN reconnect completes")
+    }
+
+    func testHandleRoute_afterVPNReconnectCompleted_doesNotWait() throws {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        AppEventQueue.signal(event: .startupFlowComplete)
+        AppEventQueue.started(.vpnReconnect)
+        AppEventQueue.completed(.vpnReconnect)
+        let setup = try createSubjectWithCoordinator()
+
+        setup.delegate.scene(setup.scene, continue: makeSearchActivity())
+
+        XCTAssertNotNil(setup.coordinator.savedRoute)
+    }
+
     // MARK: - Telemetry
 
     func testHandleRoute_refactorEnabled_recordsDeeplinkTimeOnSuccess() throws {
