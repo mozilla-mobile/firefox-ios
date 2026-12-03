@@ -13,6 +13,7 @@ include:
 - path: bitrise/firefox-ios-unit-tests.yml
 - path: bitrise/accessibility-tests.yml
 - path: bitrise/new-xcode-versions.yml
+- path: bitrise/telemetry-tests.yml
 
 app:
   envs:

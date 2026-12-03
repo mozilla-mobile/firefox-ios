@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List the XCUITests tagged with `// Regression`.
+"""List the XCUITests tagged with a sub-suite label, `// Regression` by default.
 
 The tag is looked up in the contiguous comment block right above the
 `func testXxx` declaration, which is where this repo's convention puts it:
@@ -21,7 +21,8 @@ import sys
 
 CLASS_RE = re.compile(r"^\s*(?:public\s+|final\s+)*class\s+(\w+)\s*:\s*(\w+)")
 FUNC_RE = re.compile(r"^\s*func\s+(test\w*)\s*\(")
-LABEL_RE = re.compile(r"^//\s*(Regression|Smoketest)\b", re.IGNORECASE)
+LABELS = ["Regression", "Smoketest", "Telemetry"]
+LABEL_RE = re.compile(r"^//\s*({})\b".format("|".join(LABELS)), re.IGNORECASE)
 
 TARGET = "XCUITests"
 
@@ -91,6 +92,8 @@ def main():
                         help="XCUITests directory (defaults to the one in this repo)")
     parser.add_argument("--plan", default=os.path.join(TESTS_DIR, "FullFunctionalTestPlan.xctestplan"),
                         help="Test plan whose skippedTests are cross-checked")
+    parser.add_argument("--label", choices=LABELS, default="Regression",
+                        help="Sub-suite label to select (default: Regression)")
     parser.add_argument("--format", choices=["plain", "only-testing", "json"], default="plain")
     parser.add_argument("--shard", metavar="I/N",
                         help="Split the list into N chunks and emit chunk I (1-based)")
@@ -110,7 +113,7 @@ def main():
         print("Excluded files: {}".format(", ".join(sorted(excluded_files))), file=sys.stderr)
 
     tests = parse_tests(args.root, excluded_files)
-    regression = [t for t in tests if t["label"] == "Regression"]
+    regression = [t for t in tests if t["label"] == args.label]
     skipped_classes, skipped_methods = plan_skips(args.plan)
 
     runnable, blocked = [], []
@@ -129,12 +132,12 @@ def main():
         index, total = (int(part) for part in args.shard.split("/"))
         runnable = runnable[index - 1::total]
 
-    print("{} tests tagged // Regression, {} runnable under this plan".format(
-        len(regression), len(runnable)), file=sys.stderr)
+    print("{} tests tagged // {}, {} runnable under this plan".format(
+        len(regression), args.label, len(runnable)), file=sys.stderr)
     if blocked:
-        print("WARNING: {} test(s) tagged // Regression are in the skippedTests of {} and will "
+        print("WARNING: {} test(s) tagged // {} are in the skippedTests of {} and will "
               "NOT run (-only-testing does not override a plan skip):".format(
-                  len(blocked), os.path.basename(args.plan)), file=sys.stderr)
+                  len(blocked), args.label, os.path.basename(args.plan)), file=sys.stderr)
         for test in sorted(blocked, key=lambda t: (t["class"], t["func"])):
             print("  - {}/{}  ({}:{})".format(test["class"], test["func"],
                                               test["file"], test["line"]), file=sys.stderr)
