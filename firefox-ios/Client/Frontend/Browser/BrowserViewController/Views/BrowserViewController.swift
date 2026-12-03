@@ -3375,18 +3375,16 @@ class BrowserViewController: UIViewController,
 
         finishEditingAndSubmit(searchURL, visitType: VisitType.typed, forTab: tab)
 
-        dispatchSubmitSearchTermAction(with: searchURL, searchTerm: text)
+        dispatchSubmitSearchTermAction(with: searchURL, searchTerm: text, isPrivateMode: tab.isPrivate)
     }
 
-    private func dispatchSubmitSearchTermAction(with searchURL: URL, searchTerm: String) {
+    private func dispatchSubmitSearchTermAction(with searchURL: URL, searchTerm: String, isPrivateMode: Bool) {
         guard isRecentSearchEnabled else { return }
-        let action = ToolbarAction(
-            url: searchURL,
-            searchTerm: searchTerm,
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
-        )
-        store.dispatch(action)
+
+        let action = RecentSearchModernAction.didSubmitSearchTerm(searchURL: searchURL,
+                                                                  searchTerm: searchTerm,
+                                                                  isPrivateMode: isPrivateMode)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 
     // Extract frame information from navigation action

@@ -155,8 +155,6 @@ enum ToolbarActionType: ActionType {
     case didLoadToolbars
     case urlDidChange
     case didStartEditingUrl
-    // User submitted a search term to load the search request
-    case didSubmitSearchTerm
     case didStartTyping
     case navigationMiddleButtonDidChange
 }
