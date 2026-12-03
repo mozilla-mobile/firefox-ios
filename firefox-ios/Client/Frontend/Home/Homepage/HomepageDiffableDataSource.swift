@@ -36,7 +36,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
     enum HomeSection: Hashable {
         case privacyNotice
         case header(CenterSearchBarLayoutConfiguration)
-        case messageCard
+        case messageCard(CenterSearchBarLayoutConfiguration)
         case topSites(TextColor?, NumberOfTilesPerRow, ShouldShowSectionHeader)
         case notificationCard
         case centerSearchBar(CenterSearchBarLayoutConfiguration)
@@ -155,8 +155,9 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         }
 
         if let configuration = state.messageState.messageCardConfiguration {
-            snapshot.appendSections([.messageCard])
-            snapshot.appendItems([.messageCard(configuration)], toSection: .messageCard)
+            let messageCardSection = HomepageSection.messageCard(centerSearchBarLayoutConfiguration)
+            snapshot.appendSections([messageCardSection])
+            snapshot.appendItems([.messageCard(configuration)], toSection: messageCardSection)
         }
 
         if state.searchBarState.isShowingCenterSearchBar {

@@ -489,12 +489,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
-        XCTAssertEqual(snapshot.numberOfItems(inSection: .messageCard), 1)
-        XCTAssertEqual(snapshot.itemIdentifiers(inSection: .messageCard).first, HomepageItem.messageCard(configuration))
         let config = centerSearchBarLayoutConfiguration(isShowingMessageCard: true)
+        XCTAssertEqual(snapshot.numberOfItems(inSection: .messageCard(config)), 1)
+        XCTAssertEqual(
+            snapshot.itemIdentifiers(inSection: .messageCard(config)).first,
+            HomepageItem.messageCard(configuration)
+        )
         let expectedSections: [HomepageSection] = [
             .header(config),
-            .messageCard,
+            .messageCard(config),
             placeholderTopSitesSection,
             .spacer(config)
         ]

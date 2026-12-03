@@ -1624,7 +1624,10 @@ final class HomepageViewController: UIViewController,
 
     private func prepareJumpBackInContextualHint(onView headerView: LabelButtonHeaderCell) {
         guard jumpBackInContextualHintViewController.shouldPresentHint(),
-              dataSource?.snapshot().sectionIdentifiers.contains(.messageCard) == nil
+              dataSource?.snapshot().sectionIdentifiers.contains(where: {
+                  if case .messageCard = $0 { return true }
+                  return false
+              }) == nil
         else { return }
 
         jumpBackInContextualHintViewController.configure(
