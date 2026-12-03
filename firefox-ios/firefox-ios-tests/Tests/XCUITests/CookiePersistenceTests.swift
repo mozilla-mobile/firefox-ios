@@ -27,7 +27,6 @@ final class CookiePersistenceTests: BaseTestCase {
         // Open URL for Cookie login
         openCookieSite()
         let webview = app.webViews.firstMatch
-        print(webview.debugDescription)
         mozWaitForElementToExist(statusText("LOGGED_OUT"))
 
         // Tap on Log in
