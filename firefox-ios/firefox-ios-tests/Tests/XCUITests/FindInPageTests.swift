@@ -244,7 +244,6 @@ class FindInPageTests: BaseTestCase {
         }
 
         // Long press on the word to be found
-        print(app.webViews.staticTexts.debugDescription)
         mozWaitForElementToExist(app.webViews.staticTexts[textToFind])
         let stringToFind = app.webViews.staticTexts.matching(identifier: textToFind)
         let firstStringToFind = stringToFind.element(boundBy: 0)
