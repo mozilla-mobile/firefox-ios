@@ -1154,8 +1154,7 @@ homepage.context_menu:
   option_selected:
     type: event
     description: |
-      Records when the user selects an option of the menu shown when long
-      pressing an empty area of the homepage.
+      Records when the user selects an option of a homepage context menu.
     extra_keys:
       option:
         type: string

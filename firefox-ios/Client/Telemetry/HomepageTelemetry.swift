@@ -81,7 +81,7 @@ struct HomepageTelemetry {
     }
 
     // MARK: - Top Sites
-    enum ContextMenuTelemetryActionType: String {
+    enum TopSitesContextMenuTelemetryActionType: String {
         case remove, unpin, pin, settings, sponsoredSupport
     }
 
@@ -89,7 +89,7 @@ struct HomepageTelemetry {
         gleanWrapper.recordEvent(for: GleanMetrics.TopSites.openInPrivateTab)
     }
 
-    func sendContextMenuOpenedEventForTopSites(for type: ContextMenuTelemetryActionType) {
+    func sendContextMenuOpenedEventForTopSites(for type: TopSitesContextMenuTelemetryActionType) {
         gleanWrapper.recordEvent(
             for: GleanMetrics.TopSites.contextualMenu,
             extras: GleanMetrics.TopSites.ContextualMenuExtra(type: type.rawValue)
