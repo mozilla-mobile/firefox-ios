@@ -5,8 +5,11 @@
 import Common
 import XCTest
 
-/// Tests telemetry sent during a first launch of a fresh install of the app.
+/// Tests the installation telemetry sent once the Terms of Service are accepted on a fresh install, a reinstall,
+/// or a launch of an installation that was already processed.
 class InstallationTelemetryTests: TelemetryTestCase {
+    private let installCounterMetric = "installation.install_counter"
+    private let lastSeenDateMetric = "installation.last_seen_date"
     private var onboardingScreen: OnboardingScreen!
 
     override func setUp() async throws {
@@ -19,19 +22,71 @@ class InstallationTelemetryTests: TelemetryTestCase {
         onboardingScreen = OnboardingScreen(app: app, flowType: .modernKit)
     }
 
+    /// Sets the launch arguments without launching, so each test picks its installation flow with `launchApp`.
+    override func setUpApp() {
+        setUpLaunchArguments()
+    }
+
     override func tearDown() async throws {
         app.terminate()
         try await super.tearDown()
     }
 
-    func testInstallationPingRecordsInstallCounterAfterTermsOfUseAccepted() throws {
+    func testInstallationPing_recordsInstallCounterFirstInstall_recordsInstallCounterAndDateOnReinstall() throws {
+        let firstInstallStart = Date()
+
+        // Simulate first-ever install this device
+        launchApp(installationFlow: LaunchArguments.ResetInstallationHistory)
         onboardingScreen.handleTermsOfService()
 
-        let installationPing = try XCTUnwrap(telemetry.assertPingSent(GleanPingName.installation))
-        let installCounter = try XCTUnwrap(
-            installationPing.quantity("installation.install_counter"),
-            "installation.install_counter missing from the installation ping. Metrics: \(installationPing.metrics)"
+        let firstPing = try XCTUnwrap(telemetry.assertPingSent(GleanPingName.installation))
+        XCTAssertEqual(firstPing.quantity(installCounterMetric), 1, "Metrics: \(firstPing.metrics)")
+        XCTAssertNil(firstPing.datetime(lastSeenDateMetric), "Metrics: \(firstPing.metrics)")
+
+        // Simulate a second install (i.e. reinstall) on this device
+        let reinstallMark = telemetry.mark()
+        launchApp(installationFlow: LaunchArguments.SimulateReinstall)
+        onboardingScreen.handleTermsOfService()
+
+        let secondPing = try XCTUnwrap(telemetry.assertPingSent(GleanPingName.installation, since: reinstallMark))
+        XCTAssertEqual(secondPing.quantity(installCounterMetric), 2, "Metrics: \(secondPing.metrics)")
+        let lastSeenDate = try XCTUnwrap(
+            secondPing.datetime(lastSeenDateMetric),
+            "\(lastSeenDateMetric) missing from the reinstall's installation ping. Metrics: \(secondPing.metrics)"
         )
-        XCTAssertGreaterThanOrEqual(installCounter, 1)
+
+        // Check that the install date is somewhere between [first install, now] as the app should have recorded it at
+        // the first-time install launch.
+        XCTAssertGreaterThanOrEqual(lastSeenDate, firstInstallStart, "Last seen date predates the fresh install")
+        XCTAssertLessThanOrEqual(lastSeenDate, Date(), "Last seen date is in the future")
+    }
+
+    func testInstallationPingNotSent_ForPreviouslyProcessedInstallations() {
+        launchApp(installationFlow: LaunchArguments.ResetInstallationHistory)
+        onboardingScreen.handleTermsOfService()
+        telemetry.assertPingSent(GleanPingName.installation)
+
+        // The cleared profile shows the Terms of Service again, but the installation stays processed
+        let relaunchMark = telemetry.mark()
+        launchApp(installationFlow: nil)
+        onboardingScreen.handleTermsOfService()
+
+        telemetry.assertPingNotSent(GleanPingName.installation, since: relaunchMark, within: 5)
+    }
+
+    /// Launches the app, or relaunches it if it's already running.
+    private func launchApp(installationFlow: String?) {
+        if app.state != .notRunning {
+            app.terminate()
+            _ = app.wait(for: .notRunning, timeout: TIMEOUT)
+        }
+        // Make sure we launch the app with the given installation flow only
+        app.launchArguments = app.launchArguments.filter {
+            $0 != LaunchArguments.ResetInstallationHistory && $0 != LaunchArguments.SimulateReinstall
+        } + [installationFlow]
+            .compactMap { $0 }
+
+        app.launch()
+        mozWaitForElementToExist(app.windows.otherElements.firstMatch)
     }
 }

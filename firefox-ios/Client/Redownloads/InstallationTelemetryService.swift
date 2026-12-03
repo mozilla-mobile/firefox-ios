@@ -61,7 +61,7 @@ final class InstallationTelemetryService {
     }
 
     func update() {
-        guard !AppConstants.isRunningUnitTest, !AppConstants.isRunningUITests else { return }
+        guard !AppConstants.isRunningUnitTest else { return }
         do {
             try updateInstallationHistory()
         } catch {
