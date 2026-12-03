@@ -81,8 +81,11 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
                 self?.router.dismiss(animated: true) { self?.finish() }
             },
             onConfirm: { [weak self] result in
-                guard case .success = result else {
-                    self?.logger.log("Custom wallpaper failed to save", level: .fatal, category: .wallpaper)
+                if case .failure(let error) = result {
+                    self?.logger.log("Custom wallpaper failed to save",
+                                     level: .fatal,
+                                     category: .wallpaper,
+                                     extra: ["error": error.telemetryDescription])
                     return
                 }
                 self?.router.dismiss(animated: true) {
