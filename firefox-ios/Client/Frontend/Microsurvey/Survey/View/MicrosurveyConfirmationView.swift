@@ -23,7 +23,7 @@ final class MicrosurveyConfirmationView: UIView, ThemeApplicable {
     }
 
     private var confirmationImage: UIImageView = .build { imageView in
-        imageView.image = UIImage(imageLiteralResourceName: ImageIdentifiers.foxConfirmation)
+        imageView.image = UIImage(imageLiteralResourceName: StandardIllustrationIdentifiers.Kit.kitCheckmark)
         imageView.contentMode = .scaleAspectFit
     }
 

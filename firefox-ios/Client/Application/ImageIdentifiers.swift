@@ -11,8 +11,6 @@ import Foundation
 enum ImageIdentifiers {
     public static let badgeMask = "badge-mask"
     public static let firefoxFavicon = "faviconFox"
-    public static let foxConfirmation = "foxConfirmation"
-    public static let foxDefaultBrowser = "foxDefaultBrowser"
     public static let foxWithStars = "foxWithStars"
     public static let homeHeaderLogoBall = "fxHomeHeaderLogoBall"
     public static let homeHeaderLogoText = "fxHomeHeaderLogoText"
@@ -26,11 +24,8 @@ enum ImageIdentifiers {
     public static let logoUnionpay = "logo_unionpay"
     public static let logoVisa = "logo_visa"
     public static let menuWarningMask = "warning-mask"
-    public static let noBookmarksInFolder = "noBookmarksInFolder"
-    public static let noBookmarksInRoot = "noBookmarksInRoot"
     public static let qrCodeScanBorder = "qrcode-scanBorder"
     public static let qrCodeScanLine = "qrcode-scanLine"
-    public static let signinSync = "signin-sync"
     public static let syncOpenTab = "sync_open_tab"
     public static let radioButtonNotSelected = "radioButtonNotSelected"
     public static let radioButtonSelected = "radioButtonSelected"
@@ -90,15 +85,8 @@ enum ImageIdentifiers {
 
     public enum NativeErrorPage {
         public static let noInternetConnection = "noInternetConnection"
-        public static let securityError = "securityError"
         public static let vpnConnectionError = "vpnConnectionError"
         public static let kitErrorExclamationMark = "kitErrorExclamationMark"
-    }
-
-    public enum TrackingProtection {
-        public static let protectionAlert = "protectionPanelAlert"
-        public static let protectionOff = "protectionPanelOff"
-        public static let protectionOn = "protectionPanelOn"
     }
 
     public enum Translations {
