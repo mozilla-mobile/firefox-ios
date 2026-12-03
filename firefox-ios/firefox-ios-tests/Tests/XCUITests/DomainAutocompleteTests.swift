@@ -72,6 +72,23 @@ class DomainAutocompleteTests: BaseTestCase {
         XCTAssertEqual(value2 as? String, website["value"]!, "Wrong autocompletion")
     }
 
+    func testSecondNDiscardsHistoryCompletionForFirstN() {
+        let host = "news.localtest.me"
+        navigator.openURL("http://\(host):\(serverPort)/test-fixture/test-example.html")
+        waitUntilPageLoad()
+        navigator.nowAt(BrowserTab)
+        navigator.goto(URLBarOpen)
+
+        urlBarAddress.typeText("n")
+        mozWaitForValueContains(urlBarAddress, value: host)
+        urlBarAddress.typeText("n")
+        XCTAssertEqual(urlBarAddress.value as? String, "nn")
+
+        app.buttons["Clear text"].waitAndTap()
+        urlBarAddress.typeText("nn")
+        XCTAssertEqual(urlBarAddress.value as? String, "nn")
+    }
+
     // Test that deleting characters works correctly with autocomplete
     // https://mozilla.testrail.io/index.php?/cases/view/2334647
     // Regression
