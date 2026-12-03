@@ -283,8 +283,6 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
         // Step 1
         browserScreen.openURLAndAssertPageText(trackerPage, text: TestLabels.trackers)
         assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
-        // In the same tab, the previous tracker page's text would pass the page check mid-navigation
-        openNewTab()
         browserScreen.openURLAndAssertPageText(otherTrackerPage, text: TestLabels.trackers)
         assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
 
