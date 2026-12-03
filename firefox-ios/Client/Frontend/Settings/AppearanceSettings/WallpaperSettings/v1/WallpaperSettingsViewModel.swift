@@ -175,10 +175,6 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         wallpaperManager.removeUnusedAssets()
     }
 
-    func reloadWallpapers() {
-        setupWallpapers()
-    }
-
     @MainActor
     func selectHomepageTab() {
         let homepageTab = getHomepageTab(isPrivate: tabManager.selectedTab?.isPrivate ?? false)

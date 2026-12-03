@@ -227,7 +227,7 @@ private extension WallpaperSettingsViewController {
             self?.showAddPhotoLoading(false)
         }, onWallpaperSet: { [weak self] in
             guard let self else { return }
-            viewModel.reloadWallpapers()
+            viewModel.setupWallpapers()
             collectionView.reloadData()
             collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
             showToast()
