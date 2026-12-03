@@ -5,7 +5,7 @@
 "Bookmarks.EmptyState.Nested.Title.v135" = "මෙම බහාලුම හිස්ය";
 
 /* The button title for the sign in button on the placeholder screen shown when there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. This button triggers the sign in flow, allowing users to sign in to their Mozilla Account to sync data. In this string, "Sync" is used as a verb, and is capitalized as per convention to title case text for buttons in iOS */
-"Bookmarks.EmptyState.Root.ButtonTitle.v136" = "සමමුහූර්තයට පිවිසෙන්න";
+"Bookmarks.EmptyState.Root.ButtonTitle.v136" = "සමමුහුර්තයට පිවිසෙන්න";
 
 /* The title for the placeholder screen shown when there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. */
 "Bookmarks.EmptyState.Root.Title.v135" = "මෙහි පොත්යොමු නැත";

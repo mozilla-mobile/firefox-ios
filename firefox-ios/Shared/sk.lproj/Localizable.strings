@@ -1484,7 +1484,7 @@
 "Settings.Siri.SectionDescription" = "Použite skratku na otvorenie Firefoxu pomocou Siri";
 
 /* The option that takes you to the siri shortcuts settings page */
-"Settings.Siri.SectionName" = "Siri - skratky";
+"Settings.Siri.SectionName" = "Skratky Siri";
 
 /* Title for a link that explains what Mozilla means by Studies */
 "Settings.Studies.Toggle.Link" = "Ďalšie informácie";
@@ -1745,7 +1745,7 @@
 "Toolbar.Menu.CloseAllTabs" = "Zavrieť všetky karty";
 
 /* Button shown in editing mode to remove this site from the top sites panel. %@ is the title of the site. */
-"TopSites.RemovePage.Button" = "Odstrániť stránku - %@";
+"TopSites.RemovePage.Button" = "Odstrániť stránku – %@";
 
 /* Button to disallow the page to be translated to the user locale language */
 "TranslationToastHandler.PromptTranslate.Cancel" = "Nie";

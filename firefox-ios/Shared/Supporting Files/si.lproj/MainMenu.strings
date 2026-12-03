@@ -17,7 +17,7 @@
 "MainMenu.Account.SyncError.Description.v131" = "සමමුහූර්ත විරාමයකි";
 
 /* On the main menu, at the top, when the user is signed in but there was an error syncing. The title for this state. */
-"MainMenu.Account.SyncError.Title.v131" = "සමමුහූර්තයට පිවිසෙන්න";
+"MainMenu.Account.SyncError.Title.v131" = "සමමුහුර්තයට පිවිසෙන්න";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Bookmarks panel. */
 "MainMenu.PanelLinkSection.AccessibilityLabels.Bookmarks.v132" = "පොත්යොමු";

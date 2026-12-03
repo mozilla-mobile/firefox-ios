@@ -410,7 +410,7 @@
 "FxAPush_DeviceConnected_title" = "Nowe synchronizowane urządzenie";
 
 /* Body of a notification displayed when named device has been disconnected from FxA. %@ refers to the name of the disconnected device. */
-"FxAPush_DeviceDisconnected_body" = "Urządzenie „%@” zostało odłączone do synchronizacji";
+"FxAPush_DeviceDisconnected_body" = "Urządzenie „%@” zostało odłączone od synchronizacji";
 
 /* Body of a notification displayed when this device has been disconnected from FxA by another device. */
 "FxAPush_DeviceDisconnected_ThisDevice_body" = "To urządzenie zostało odłączone od synchronizacji.";
@@ -674,7 +674,7 @@
 "LoginsHelper.DontUpdate.Button" = "Nie uaktualniaj";
 
 /* Button to save the user's password */
-"LoginsHelper.SaveLogin.Button" = "Zachowaj hasło";
+"LoginsHelper.SaveLogin.Button" = "Zachowaj dane logowania";
 
 /* Button to update the user's password */
 "LoginsHelper.Update.Button" = "Uaktualnij";
@@ -983,7 +983,7 @@
 "Sans-serif" = "Bezszeryfowa";
 
 /* See http://mzl.la/1LXbDOL */
-"Save pages to your Reading List by tapping the book plus icon in the Reader View controls." = "Zachowuj strony w czytelni, stukając ikonę książki w widoku poprawionej czytelności.";
+"Save pages to your Reading List by tapping the book plus icon in the Reader View controls." = "Zachowuj strony w czytelni, stukając ikonę książki z plusem w widoku poprawionej czytelności.";
 
 /* OK button to dismiss the error prompt. */
 "ScanQRCode.Error.OK.Button" = "OK";
@@ -1097,7 +1097,7 @@
 "SentTab_TabArrivingNotification_WithDevice_body" = "Przychodząca karta w programie %@";
 
 /* Title of notification shown when the device is sent one or more tabs from the named device. %@ is the placeholder for the device name. This device name will be localized by that device. */
-"SentTab_TabArrivingNotification_WithDevice_title" = "Przychodząca karta z programu %@";
+"SentTab_TabArrivingNotification_WithDevice_title" = "Przychodząca karta z urządzenia %@";
 
 /* Body of notification received after a spurious message from FxA has been received. */
 "SentTab.NoTabArrivingNotification.body" = "Stuknij, by rozpocząć";
@@ -1205,7 +1205,7 @@
 "Settings.Disconnect.DestructiveButton" = "Rozłącz";
 
 /* Title of the alert when prompting the user asking to disconnect. */
-"Settings.Disconnect.Title" = "Rozłączyć synchronizację?";
+"Settings.Disconnect.Title" = "Czy rozłączyć synchronizację?";
 
 /* Section header for brightness slider. */
 "Settings.DisplayTheme.BrightnessThreshold.SectionHeader" = "Próg";
@@ -1436,7 +1436,7 @@
 "Settings.OpenWith.SectionName" = "Aplikacja e-mail";
 
 /* Touch ID prompt subtitle when accessing logins and passwords */
-"Settings.Passwords.FingerPrintReason.v103" = "Użyj Touch ID, by uzyskać dostęp do haseł.";
+"Settings.Passwords.FingerPrintReason.v103" = "Użyj odcisku palca, by uzyskać dostęp do haseł.";
 
 /* Message shown when you enter Passwords screen for the first time. It explains how password are protected in the Firefox for iOS application. */
 "Settings.Passwords.OnboardingMessage.v103" = "Hasła są teraz chronione przez Face ID, Touch ID lub kod urządzenia.";
@@ -1472,7 +1472,7 @@
 "Settings.ShowLinkPreviews.StatusV2" = "po przytrzymaniu odnośnika";
 
 /* Title of setting to enable link previews when long-pressing links. */
-"Settings.ShowLinkPreviews.Title" = "Wyświetlanie podglądu strony";
+"Settings.ShowLinkPreviews.Title" = "Wyświetlanie podglądu odnośników";
 
 /* Setting to show Logins & Passwords quick access in the application menu */
 "Settings.ShowLoginsInAppMenu.Title" = "Wyświetlanie w menu aplikacji";
@@ -1511,7 +1511,7 @@
 "Settings.Tabs.CustomizeTabsSection.InactiveTabs" = "Nieaktywne karty";
 
 /* This is the description for the setting that toggles the Inactive Tabs feature in the settings menu under the Tabs customization section. Inactive tabs are a separate section of tabs that appears in the Tab Tray, which can be enabled or not */
-"Settings.Tabs.CustomizeTabsSection.InactiveTabsDescription.v101" = "Karty, których nie odwiedzono od dwóch tygodni są przenoszone do sekcji nieaktywnych.";
+"Settings.Tabs.CustomizeTabsSection.InactiveTabsDescription.v101" = "Karty, których nie odwiedzono od dwóch tygodni, są przenoszone do sekcji nieaktywnych.";
 
 /* In the settings menu, in the Tabs customization section, this is the title for the setting that toggles the Tab Groups feature - where tabs from related searches are grouped - on or off */
 "Settings.Tabs.CustomizeTabsSection.TabGroups" = "Grupy kart";

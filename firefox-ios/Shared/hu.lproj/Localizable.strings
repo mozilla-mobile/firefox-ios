@@ -1457,7 +1457,7 @@
 "Settings.Search.Edit.Button" = "Szerkesztés";
 
 /* title for a link that explains how mozilla collects telemetry */
-"Settings.SendUsage.Link" = "További tudnivalók";
+"Settings.SendUsage.Link" = "További tudnivalók.";
 
 /* A short description that explains why mozilla collects usage data. */
 "Settings.SendUsage.Message" = "A Mozilla arra törekszik, hogy csak azt gyűjtse, ami a Firefox fejlesztéséhez és támogatásához szükséges.";

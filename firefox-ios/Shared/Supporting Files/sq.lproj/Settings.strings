@@ -64,6 +64,9 @@
 /* Label of the toggle that enables or disables the Quick Answers feature on the Quick Answers settings screen. */
 "QuickAnswers.Settings.EnableQuickAnswers.v158" = "Aktivizoni Përgjigje të Shpejta";
 
+/* Footer text on the Quick Answers settings screen explaining the feature and its privacy policy. */
+"QuickAnswers.Settings.Footer.v158" = "Pyetni me zë dhe merrni përgjigje të shkurtra. S’depozitojmë zërin tuaj, pyetjet apo përgjigjet për ju.";
+
 /* Link button on the Quick Answers settings screen that opens more information about the feature. */
 "QuickAnswers.Settings.LearnMore.v158" = "Mësoni më tepër";
 
@@ -82,11 +85,23 @@
 /* In the AI Controls settings, in the AI powered features section, this is the text that indicates the feature is turned on. */
 "Settings.AIControls.AIPoweredFeaturesSection.AvailableStatus.v151" = "E passhme";
 
+/* In the AI Controls settings, in the AI powered features section, this is the text that what the available status means. The content between the ** ** is bolded. Please do not remove these in translation. */
+"Settings.AIControls.AIPoweredFeaturesSection.AvailableStatusDescription.v151" = "**E gatshme**: Do ta shihni veçorinë dhe mund ta përdorni.";
+
 /* In the AI Controls settings, in the AI powered features section, this is the text that indicates the feature is turned off. */
 "Settings.AIControls.AIPoweredFeaturesSection.BlockedStatus.v151" = "E bllokuar";
 
+/* In the AI Controls settings, in the AI powered features section, this is the text that what the blocked status means. The content between the ** ** is bolded. Please do not remove these in translation. */
+"Settings.AIControls.AIPoweredFeaturesSection.BlockedStatusDescriptionV2.v151" = "**E bllokuar**: S’do ta shihni dhe s’mund ta përdorni veçorinë. Për IA brenda pajisjes, çfarëdo modelesh të shkarkuar hiqen.";
+
+/* In the AI Controls settings, in the AI powered features section, this is the message that describes the pages summaries feature */
+"Settings.AIControls.AIPoweredFeaturesSection.PageSummariesSection.Message.v151" = "Faqet dhe përmbledhjet s’depozitohen kund kurrë.";
+
 /* In the AI Controls settings, in the AI powered features section, this is the title that describes the page summaries feature */
 "Settings.AIControls.AIPoweredFeaturesSection.PageSummariesSection.Title.v151" = "Përmbledhje Faqesh";
+
+/* In the AI Controls settings, in the AI powered features section, this is the message that describes the Quick Answers feature */
+"Settings.AIControls.AIPoweredFeaturesSection.QuickAnswersSection.Message.v154" = "Zëri juaj, pyetjet dhe përgjigjet për ju s’depozitohen kurrë.";
 
 /* In the AI Controls settings, in the AI powered features section, this is the title that describes the Quick Answers feature */
 "Settings.AIControls.AIPoweredFeaturesSection.QuickAnswersSection.Title.v154" = "Përgjigje të Shpejta";
@@ -100,14 +115,23 @@
 /* In the AI Controls settings, in the AI powered features section, this is the title that describes the translation feature */
 "Settings.AIControls.AIPoweredFeaturesSection.TranslationSection.Title.v151" = "Përkthim";
 
+/* This is the description for the setting that toggles whether to block AI enhancements under the AI Controls settings section. %@ is the app name (e.g. Firefox). */
+"Settings.AIControls.BlockAIEnhancementsDescription.v151" = "Bllokim do të thotë se s’do të shihni përmirësime të reja apo të tanishme IA-je në %@, ose dritare flluska rreth tyre.";
+
 /* In the AI Controls settings, this is the text for the link that takes the user more information on AI features. */
 "Settings.AIControls.BlockAIEnhancementsLink.v151" = "Shihni ç’përfshihet dhe s’përfshihet";
 
 /* This is the title for the setting that toggles whether to block AI enhancements under the AI Controls settings section. */
 "Settings.AIControls.BlockAIEnhancementsTitle.v151" = "Blloko Zgjerime IA";
 
+/* In the AI Controls settings, this is the text that appears when you have turned on the Block AI Enhancements toggle */
+"Settings.AIControls.BlockedInformation.v151" = "Si parazgjedhje, përmirësime të reja dhe të tanishme IA bllokohen. Zhbllokoni veçori specifike më poshtë.";
+
 /* This is the text for the link in the Header Card under the AI Controls settings section that links to more information. */
 "Settings.AIControls.HeaderCard.Link.v151" = "Mësoni më tepër";
+
+/* This is the message for the Header Card under the AI Controls settings section. */
+"Settings.AIControls.HeaderCard.Message.v151" = "Kjo përfshin nëse të përdoren a jo veçori të zgjeruara me IA-në.";
 
 /* This is the title for the Header Card under the AI Controls settings section. %@ is the app name (e.g. Firefox). */
 "Settings.AIControls.HeaderCard.Title.v151" = "Keni përherë një zgjedhje në %@";
@@ -166,6 +190,9 @@
 /* VoiceOver custom action name for a settings row's Learn More link. */
 "Settings.BoolSetting.LearnMoreAction.v157" = "Mësoni Më Tepër";
 
+/* Description text for the Ad Blocker toggle in the Browsing settings page, explaining its purpose and a tip for troubleshooting broken sites. */
+"Settings.Browsing.AdBlocker.Description.v155" = "Ul numrin e reklamave dhe gjurmuesve të lidhur me to. Nëse një sajt duket i dëmtuar, provoni ta çaktivizoni këtë.";
+
 /* Link text below the Ad Blocker toggle description that opens a support page with more information. */
 "Settings.Browsing.AdBlocker.LearnMore.v155" = "Mësoni më tepër";
 
@@ -211,8 +238,20 @@
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
 "Settings.DailyUsagePing.Title.v135" = "Ping Përdorimi Ditor";
 
+/* Body of the disconnect confirmation dialog. Explains that syncing stops but local browsing data is preserved on the device. %@ is the app name (e.g. Firefox). */
+"Settings.Disconnect.Alert.Body.v162" = "%@-i do të reshtë së njëkohësuari këtë pajisje me llogarinë tuaj. Të dhënat e shfletimit tuaj mbeten në këtë pajisje.";
+
+/* Title of the confirmation dialog to disconnect the device from the user's account. */
+"Settings.Disconnect.Alert.Title.v162" = "Të shkëputet?";
+
+/* Button in account settings that opens a confirmation dialog to disconnect the device and no longer sync it with the user's account. */
+"Settings.Disconnect.Button.Title.v162" = "Të shkëputet?";
+
 /* Title displayed in header of the FxA settings panel. */
 "Settings.FxA.Title.v119" = "Llogari";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the brand title for the section containing the Wrexham AFC wallpapers. */
+"Settings.Home.Option.Wallpaper.WrexhamBrandTitle.v155" = "Wrexham A.F.C.";
 
 /* This is the description for the setting that toggles Sync related notifications in the settings menu under the Notifications section. */
 "Settings.Notifications.SyncNotificationsStatus.v112" = "Që të merren skeda dhe njoftime, kur bëni hyrjen në një pajisje tjetër, kjo duhet të aktivizohet.";
@@ -267,6 +306,15 @@
 
 /* Title for the `Suggestions from Search Engines` settings section in the Search page in the Settings menu. */
 "Settings.Search.EnginesSuggestions.Title.v124" = "Sugjerime prej Motorësh Kërkimi";
+
+/* In the Search settings, this is the description that describes the Google Lens feature */
+"Settings.Search.GoogleLens.Description.v153" = "Dërgoni figura te Google për kërkim.";
+
+/* In the Search settings, this is the disclaimer underneath the Google Lens settings toggle that explains the conditions required for Google Lens to be available. */
+"Settings.Search.GoogleLens.Footnote.v153" = "E përdorshme vetëm kur Google është i aktivizuar më sipër dhe është motori juaj aktiv i kërkimeve teksa shfletoni.";
+
+/* In the Search settings, this is the title that describes the Google Lens feature */
+"Settings.Search.GoogleLens.Title.v153" = "Google Lens";
 
 /* Navigation title for search page in the Settings menu. */
 "Settings.Search.PageTitle.v121" = "Kërko";
@@ -352,6 +400,15 @@
 /* In the settings menu, in the General section, this is the title for the Summarize settings section. */
 "Settings.Summarize.Title.v142" = "Përmbledhje Faqesh";
 
+/* Body of the sync update banner in account settings. Explains that the user's sync preferences affect only the current device. */
+"Settings.Sync.UpdateBanner.Body.v162" = "Zgjedhjet tuaja për njëkohësim tani zbatohen vetëm mbi këtë pajisje.";
+
+/* Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device. */
+"Settings.Sync.UpdateBanner.LearnMore.v162" = "Mësoni më tepër…";
+
+/* Title of the dismissible banner above Manage Account & Devices in account settings, announcing that sync choices now apply only to this device. */
+"Settings.Sync.UpdateBanner.Title.v162" = "Përditësim Njëkohësimi";
+
 /* Title for a link that explains how Mozilla send technical and interaction data. */
 "Settings.TechnicalData.Link.v136" = "Mësoni Më Tepër";
 
@@ -370,6 +427,9 @@
 /* In the Appearance settings menu, in the Toolbar Button section, this label indicates that selecting this will make the New Tab button appear in the middle of the navigation toolbar. */
 "Settings.Toolbar.Navigation.MiddleButton.NewTab.v145" = "Skedë e Re";
 
+/* Footer text below the auto-translate toggle in the Translation settings screen. */
+"Settings.Translation.AutoTranslate.Footer.v151" = "Bën përkthimin e automatizuar të faqeve në gjuhët tuaja kryesuese të parapëlqyera.";
+
 /* Title for the auto-translate toggle in the Translation settings screen. */
 "Settings.Translation.AutoTranslate.Title.v151" = "Përktheje Automatikisht";
 
@@ -384,6 +444,9 @@
 
 /* Subtitle on the device language row in the preferred languages list in the Translation settings screen. */
 "Settings.Translation.PreferredLanguages.DeviceLanguage.v151" = "Gjuhë Pajisjeje";
+
+/* Footer text below the preferred languages list in the Translation settings screen. */
+"Settings.Translation.PreferredLanguages.Footer.v151" = "Zgjidh prej këtyre gjuhëve, kur përkthehet.";
 
 /* VoiceOver custom action label on a preferred language row in the Translation settings screen, used to remove that language from the list. */
 "Settings.Translation.PreferredLanguages.RemoveLanguageA11yAction.v151" = "Fshije";
@@ -403,17 +466,50 @@
 /* In the settings menu, in the General section, this is the title for the Translation settings section. */
 "Settings.Translation.Title.v145" = "Përkthim";
 
+/* Footer text below the enable toggle in the Translation settings screen. */
+"Settings.Translation.ToggleFooter.v151" = "Çaktivizojeni këtë, që të hiqet përkthimi nga paneli dhe menuja.";
+
 /* This is the title for the setting that toggles the Translation feature that allows users to translate web pages under the Translation settings section. */
 "Settings.Translation.ToggleTitle.v145" = "Aktivizo Përkthime";
+
+/* Text displayed on the locations screen when the app loads a list of locations for the user to pick from. “Locations” here means the locations of VPN servers the user can connect to. */
+"VPN.LocationPicker.FindingLocationsText.v160" = "Po Gjenden Vendndodhje…";
+
+/* Subtitle text shown on the VPN location picker screen when the app fails to load a list of locations. Suggests the user try loading the list of locations again soon. “Locations” here means the locations of VPN servers the user can connect to. */
+"VPN.LocationPicker.NoLocationsSubtitle.v162" = "Riprovoni pas pak minutash.";
+
+/* Title shown on the VPN location picker screen when the app fails to load a list of locations. “Locations” here means the locations of VPN servers the user can connect to. */
+"VPN.LocationPicker.NoLocationsTitle.v162" = "S’u Ngarkuan Dot Vendndodhje";
 
 /* Option in the VPN server location list. Choosing it lets the app pick the server with the fastest connection. */
 "VPN.LocationPicker.RecommendedMainText.v160" = "E rekomanduar";
 
+/* Description below the Recommended option in the VPN server location list. %1$@ is the app name (for example, Firefox). */
+"VPN.LocationPicker.RecommendedSubText.v160" = "%1$@ gjen vendndodhjen më të shpejtë.";
+
+/* Announced by VoiceOver on the VPN settings screen when the VPN finishes connecting after the user turns on the VPN switch. */
+"VPN.Settings.Connected.v161" = "VPN-ja u lidh";
+
 /* Shown next to the VPN switch on the VPN settings screen while the VPN is connecting, right after the user turns it on. */
 "VPN.Settings.Connecting.v160" = "Po lidhet…";
 
+/* Read aloud by VoiceOver for the Data Limit section on the VPN settings screen. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit, both in gigabytes (for example, “1.0 of 5.0 gigabytes used”). The second sentence explains that the user’s free monthly VPN data resets on the first day of each month. */
+"VPN.Settings.DataLimit.AccessibilityValue.v161" = "%1$@ të përdorur, nga %2$@ gigabajte gjithsej. Rifillon nga e para ditën e parë të çdo muaji.";
+
+/* Footer below the Data Limit section on the VPN settings screen. Explains when the user's free VPN data resets. %1$@ is the monthly limit in gigabytes (for example, 5.0). “GB” stands for gigabytes. */
+"VPN.Settings.DataLimitResetFooter.v160" = "Rikthehet te %1$@ GB ditën e parë të çdo muaji";
+
 /* Title of the section on the VPN settings screen that shows how much of the user's free monthly VPN data they have used. */
 "VPN.Settings.DataLimitTitle.v160" = "Kufi të Dhënash";
+
+/* Read aloud by VoiceOver for the data usage on the VPN settings screen. Same as the visible text, but with “gigabytes” written out instead of “GB”. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit (for example, “1.0 of 5.0 gigabytes used”). */
+"VPN.Settings.DataUsage.AccessibilityLabel.v160" = "%1$@ të përdorur, nga %2$@ gjithsej";
+
+/* Shown next to the Data Limit title on the VPN settings screen. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit, both in gigabytes (for example, “1.0 of 5.0 GB used”). “GB” stands for gigabytes. */
+"VPN.Settings.DataUsage.v160" = "%1$@ të përdorur, nga %2$@ GB";
+
+/* Short description below the title at the top of the VPN settings screen. Explains what the VPN does. */
+"VPN.Settings.Description.v160" = "Shfletoni me mbrojtje shtesë, duke fshehur vendndodhjen tuaj, madje edhe në Wi-Fi publik.";
 
 /* Link below the description at the top of the VPN settings screen. Tapping it opens a support article about the VPN. */
 "VPN.Settings.LearnMore.v160" = "Mësoni më tepër…";

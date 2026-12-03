@@ -395,7 +395,7 @@
 "fxa.signin.qr-link-instruction" = "Opne Firefox på datamaskina di og gå til firefox.com/pair";
 
 /* FxA sign in view qr code scan button */
-"fxa.signin.ready-to-scan" = "Klar til å skanne";
+"fxa.signin.ready-to-scan" = "Klar for å skanne";
 
 /* FxA sign in view email login button */
 "fxa.signin.use-email-instead" = "Bruk e-post i staden";

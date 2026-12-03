@@ -10,11 +10,17 @@
 /* Loading label shown in the Quick Answers view while an answer is being fetched. */
 "QuickAnswers.ContentView.Answering.v158" = "Po përgjigjet…";
 
+/* Button shown below a Quick Answers result that the user taps to ask a follow-up question about the answer. */
+"QuickAnswers.ContentView.FollowUpButton.v160" = "Bëni një Pyetje Vazhdim";
+
 /* Footer text displayed below the Quick Answers result. %@ is the name of the AI model providing the answer, for example Liner or Exa. */
 "QuickAnswers.ContentView.Footer.v158" = "Bazuar në %@ · Përgjigjet mund të përmbajnë gabime.";
 
 /* Placeholder text shown in the Quick Answers view while the microphone is active and waiting for the user to speak. */
 "QuickAnswers.ContentView.Listening.v158" = "Po dëgjohet, pyetni ç’të doni…";
+
+/* Placeholder text shown in the Quick Answers view while the microphone is active and waiting for the user to ask a follow-up question about the previous answer. */
+"QuickAnswers.ContentView.ListeningFollowUp.v160" = "Po dëgjohet, bëni një pyetje vazhdim…";
 
 /* Button shown below a Quick Answers result that the user taps to ask a new, unrelated question. */
 "QuickAnswers.ContentView.NewQuestionButton.v161" = "Bëni një Pyetje të Re";
@@ -58,17 +64,29 @@
 /* Button label on the permission alert that opens the iOS Settings app so the user can grant permissions. */
 "QuickAnswers.Errors.OpenSettings.v158" = "Hap Rregullimet";
 
+/* Title of the alert shown when the user has denied microphone or speech recognition permissions needed for Quick Answers. */
+"QuickAnswers.Errors.PermissionAlertTitle.v158" = "Ndryshoni Rregullimet, që të Përdorni Përgjigje të Shpejta";
+
+/* Message shown in the permission alert when speech recognition access has been denied for the Quick Answers feature. %@ is the name of the app (e.g. Firefox). */
+"QuickAnswers.Errors.SpeechRecognitionPermissionMessage.v158" = "Lejojeni %@-in të përdorë Njohje të Foluri.";
+
 /* Link text that opens more information about how Quick Answers works and how it uses your data. */
 "QuickAnswers.LearnMore.v158" = "Mësoni më tepër…";
 
 /* Button on the Quick Answers opt-in screen that the user taps to accept and start using the feature. */
 "QuickAnswers.OptIn.ContinueButton.v158" = "Vazhdo";
 
+/* Description displayed on the Quick Answers opt-in screen explaining how the feature works and its privacy policy. */
+"QuickAnswers.OptIn.Description.v158" = "Bëni një pyetje me zë dhe merrni një përgjigje të shkurtër. S’i depozitojmë zërin apo pyetjet tuaja.";
+
 /* Link text on the Quick Answers opt-in screen that opens more information about the feature. */
 "QuickAnswers.OptIn.LearnMore.v158" = "Mësoni më tepër";
 
 /* Title displayed on the Quick Answers opt-in screen that introduces the voice feature. */
 "QuickAnswers.OptIn.Title.v158" = "Pyetni Me Zërin Tuaj";
+
+/* Description displayed on the Quick Answers opt-in screen explaining how the feature works. */
+"QuickAnswers.OptInRedesign.Description.v158" = "Bëni një pyetje me zërin tuaj. Merrni një përgjigje të shkurtër me burime, brenda pak sekondash.";
 
 /* Description of the first privacy row on the Quick Answers opt-in screen, explaining that nothing the user says is stored. */
 "QuickAnswers.OptInRedesign.NothingGetsSavedDescription.v158" = "S’e depozitojmë zërin tuaj, pyetjet, apo përgjigjet.";
@@ -91,6 +109,9 @@
 /* Title displayed on the Quick Answers opt-in screen that introduces the voice feature. */
 "QuickAnswers.OptInRedesign.Title.v158" = "Provoni Përgjigje të Shpejta";
 
+/* Body text of the privacy banner shown on the Quick Answers screen, explaining how the feature handles user data. %@ is the name of the app (e.g. Firefox). */
+"QuickAnswers.PrivacyBanner.Description.v158" = "%@-i s’depoziton audion apo pyetjet tuaja, s’përdor të dhënat tuaja për të stërvitur modele IA, apo të përdorë zërin tuaj për t’ju identifikuar.";
+
 /* Title of the privacy banner shown on the Quick Answers screen. */
 "QuickAnswers.PrivacyBanner.Title.v158" = "I konceptuar Privat";
 
@@ -100,6 +121,12 @@
 /* Accessibility label for the pill shown over web pages opened from within a Quick Answer result — tapping on the pill takes the user back to the answer. */
 "QuickAnswers.ReturnPill.ReturnToQuickAnswerAccessibilityLabel.v158" = "Kthehuni te Përgjigje e Shpejtë";
 
+/* Helper text for the pill shown over web pages opened from within a Quick Answer result — tapping on the pill takes the user back to the answer. */
+"QuickAnswers.ReturnPill.Subtitle.v158" = "Prekeni që të ktheheni";
+
 /* Message of the tooltip that introduces the Quick Answers feature on the homepage. */
 "QuickAnswers.Tip.Message.v158" = "Prekni këtu që t’ia fillohet.";
+
+/* Title of the tooltip that introduces the Quick Answers feature on the homepage. */
+"QuickAnswers.Tip.Title.v158" = "Pyetni Me Zë për Përgjigje të Shpejta";
 

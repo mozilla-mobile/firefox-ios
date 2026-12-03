@@ -4,6 +4,12 @@
 /* The confirmation button that clears history even when Sync is connected. */
 "OK" = "W porjadku";
 
+/* Primary button in the Data Management confirmation dialog. Tapping it deletes the selected browsing data. */
+"Settings.DataManagement.SyncedHistoryDeletion.Button.Title.v162" = "Zhašeć";
+
+/* Message of confirmation dialogue in Data Management. Displayed when browsing history is selected for deletion and the user has a sync account. Explains that selected data is deleted only from the current device and does not impact any other devices connected to the same account. */
+"Settings.DataManagement.SyncedHistoryDeletion.Message.v162" = "To wubrane daty z tutoho grata zhaša, mjez nimi historiju přehladowanja, kotraž je so z druhimi gratami synchronizowała. Daty so na tych gratach njezhašeja.";
+
 /* Description of the confirmation dialog shown when a user tries to clear history that's synced to another device. */
 "This action will clear all of your private data, including history from your synced devices." = "Tuta akcija wšě z wašich priwatnych datow zhaša, inkluziwnje historiju z wašich synchronizowanych gratow.";
 

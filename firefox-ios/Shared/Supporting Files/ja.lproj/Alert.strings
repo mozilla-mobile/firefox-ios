@@ -1,3 +1,12 @@
+/* Primary button in the card deletion confirmation dialog. Tapping it deletes the saved credit card. */
+"CreditCard.Alert.DeleteCard.Button.Title.v162" = "削除";
+
+/* Message in the card deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the card also deletes it from the user's synced devices. */
+"CreditCard.Alert.DeleteCard.Message.v162" = "同期しているすべての端末の %@ からカード情報を削除します。";
+
+/* Title of the confirmation dialog shown when the user deletes a saved credit card. */
+"CreditCard.Alert.DeleteCard.Title.v162" = "カード情報を削除しますか？";
+
 /* Button text to dismiss the dialog box that gets presented as a confirmation to remove card and cancel the operation. */
 "CreditCard.SnackBar.CancelRemoveCardButton.v112" = "キャンセル";
 

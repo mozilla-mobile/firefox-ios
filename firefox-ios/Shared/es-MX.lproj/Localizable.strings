@@ -1580,7 +1580,7 @@
 "Settings.TrackingProtectionOption.BlockListStrict" = "Estricto";
 
 /* Settings option to specify that Tracking Protection is on */
-"Settings.TrackingProtectionOption.NormalBrowsingLabelOn" = "Protección de rastreo mejorada";
+"Settings.TrackingProtectionOption.NormalBrowsingLabelOn" = "Protección mejorada contra el rastreo";
 
 /* Title of link to help page to find out how to solve Sync issues */
 "Settings.TroubleShootSync.Title" = "Solucionar problemas";

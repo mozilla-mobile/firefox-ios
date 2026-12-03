@@ -11,10 +11,10 @@
 "InactiveTabs.TabTray.CloseSwipeActionTitle.v115" = "වසන්න";
 
 /* Users can disable syncing tabs from other devices. In the Sync Tabs panel of the Tab Tray, we inform the user tab syncing can be switched back on to view those tabs. */
-"TabsTray.Sync.SyncTabsDisabled.v116" = "වෙනත් උපාංගයකින් පටිති බැලීමට පටිති සමමුහූර්තය සබල කරන්න.";
+"TabsTray.Sync.SyncTabsDisabled.v116" = "වෙනත් උපාංගයකින් පටිති බැලීමට පටිති සමමුහුර්තය සක්‍රිය කරන්න.";
 
 /* Button label to sync tabs in your account */
-"TabsTray.SyncTabs.SyncTabsButton.Title.v119" = "පටිති සමමුහූර්තය";
+"TabsTray.SyncTabs.SyncTabsButton.Title.v119" = "පටිති සමමුහුර්තය";
 
 /* The title on the button to look at regular tabs. */
 "TabTray.TabsSelectorNormalTabsTitle.v140" = "පටිත්ත";

@@ -364,8 +364,14 @@
 /* Voiceover text for the close button on the home screen popup requesting notification permissions. Tapping this button dismisses the popup. */
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableCloseButtonText.v159" = "Mbylle";
 
+/* Title of the home screen popup requesting permission to send notifications. It emphasizes how notifications keep you updated on privacy features. */
+"Onboarding.MultiDay.HomeScreenNotificationsPopup.Title.v159" = "Merrni veçori të freskëta privatësie";
+
 /* Primary button on the onboarding card requesting permission to send notifications. Tapping this button accepts the permission request. */
 "Onboarding.MultiDay.NotificationCard.AcceptButtonText.v159" = "Aktivizoni Njoftime";
+
+/* Body of the onboarding card requesting permissions to send notifications, with examples of notifications the user will receive. %@ is the name of the app (e.g., Firefox). */
+"Onboarding.MultiDay.NotificationCard.BodyText.v159" = "Merrni përditësime mbrojtjeje %@, ndihmëza dhe raportin për privatësinë tuaj.";
 
 /* Secondary button on the onboarding card requesting permission to send notifications. Tapping this button declines the permission request.
 Secondary button on the onboarding card that prompts users to enable syncing for their account data. Tapping this button dismisses the prompt and closes the card. */
@@ -512,8 +518,14 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 /* Subheading on the VPN onboarding card. Explains that the user can choose which country their browsing appears to come from. */
 "VPN.Onboarding.LocationsSubheading.v160" = "Shfletoni Nga Vendndodhje të Shumta";
 
+/* Subtitle text on the VPN onboarding card. Explains that the VPN helps hide where the user is from the websites they visit. */
+"VPN.Onboarding.Subheading.v162" = "Ndihmoni të fshihet vendndodhja juaj nga sajte, teksa shfletoni.";
+
 /* Title of an onboarding card that introduces the built-in VPN. %1$@ is the app name (for example, Firefox). */
 "VPN.Onboarding.Title.v160" = "Provoni VPN-në e Brendshme të %1$@-it";
+
+/* Text on a button on the VPN onboarding card. Tapping it turns on the VPN. */
+"VPN.Onboarding.TurnOnVPNButton.v162" = "Aktivizoje VPN-në";
 
 /* Body text below the “More Privacy On Public Wi-Fi” (VPN.Onboarding.WifiSubheading.v160) subheading on the VPN onboarding card. %1$@ is the app name (for example, Firefox). */
 "VPN.Onboarding.WifiBody.v160" = "Shtoni në %1$@ mbrojtje shtesë, kur shfletoni në lëvizje e sipër.";

@@ -212,7 +212,7 @@
 "Could not add page to Reading list" = "Не удалось добавить страницу в список для чтения";
 
 /* Accessibility message e.g. spoken by VoiceOver after the user wanted to add current page to the Reading List and this was not done, likely because it already was in the Reading List, but perhaps also because of real failures. */
-"Could not add page to Reading List. Maybe it’s already there?" = "Не удалось добавить страницу в список для чтения. Может быть она уже там?";
+"Could not add page to Reading List. Maybe it’s already there?" = "Не удалось добавить страницу в список для чтения. Может быть, она уже там?";
 
 /* Error message that is shown in settings when there was a problem loading */
 "Could not load page." = "Не удалось загрузить страницу.";
@@ -1745,7 +1745,7 @@
 "Toolbar.Menu.CloseAllTabs" = "Закрыть все вкладки";
 
 /* Button shown in editing mode to remove this site from the top sites panel. %@ is the title of the site. */
-"TopSites.RemovePage.Button" = "Удалить страницу – %@";
+"TopSites.RemovePage.Button" = "Удалить страницу — %@";
 
 /* Button to disallow the page to be translated to the user locale language */
 "TranslationToastHandler.PromptTranslate.Cancel" = "Нет";
