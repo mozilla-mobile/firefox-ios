@@ -81,6 +81,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .customReaderModeScheme:
             return checkCustomReaderModeSchemeFeature()
 
+        case .customWallpapers:
+            return checkCustomWallpapersFeature()
+
         case .deeplinkOptimizationRefactor:
             return checkDeeplinkOptimizationRefactorFeature()
 
@@ -614,6 +617,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkWallpaperEngagementSheetFeature() -> Bool {
         return nimbus.features.wallpaperEngagementSheetFeature.value().enabled
+    }
+
+    private func checkCustomWallpapersFeature() -> Bool {
+        return nimbus.features.wallpapersImprovementsFeature.value().customWallpapersEnabled
     }
 
     private func checkPrivacyDashboardFeature() -> Bool {

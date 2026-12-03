@@ -24,6 +24,7 @@ enum FeatureFlagID: String, CaseIterable {
     case checkForReinstalls
     case configurationProfile
     case customReaderModeScheme
+    case customWallpapers
     case deeplinkOptimizationRefactor
     case downloadLiveActivities
     case firefoxJpGuideDefaultSite
@@ -133,6 +134,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .checkForReinstalls,
                 .configurationProfile,
                 .customReaderModeScheme,
+                .customWallpapers,
                 .deeplinkOptimizationRefactor,
                 .downloadLiveActivities,
                 .foxDash,
