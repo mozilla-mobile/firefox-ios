@@ -478,7 +478,8 @@ class SearchTelemetry: @unchecked Sendable {
         hasSeenTrendingSearches = false
     }
 
-    /// Resets address bar session state when a new search session starts.
+    /// Resets address bar session state when a new search session starts. SAP-related state for page
+    /// load (`code`, `provider`, `shouldSet*`) is not reset, since it is consumed after the session ends.
     func resetSearchSessionState() {
         stopImpressionTimer()
         interactionType = .typed
