@@ -19,8 +19,11 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         static let maximumWidth: CGFloat = 217.0
         static let circleSize: CGFloat = 30.0
         static let iconSize = CGSize(width: 20.0, height: 20.0)
+        static let globeSize = CGSize(width: 24.0, height: 24.0)
+        static let globeDiscInset: CGFloat = 3.0
         static let gradientStartPoint = CGPoint(x: 0, y: 0.5)
         static let gradientEndPoint = CGPoint(x: 1, y: 0.5)
+        static let gradientLocations: [NSNumber] = [0.2068, 0.7934]
         static let blurBorderWidth: CGFloat = 0.5
         static let removeDistance: CGFloat = 30.0
         static let maxShimmy: CGFloat = 12.0
@@ -60,13 +63,20 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
     private let iconBackgroundView: GradientView = .build {
         $0.layer.cornerRadius = UX.circleSize / 2
     }
-    /// Filled by its gradient or background colour, and masked to the globe's shape.
+
+    /// a disc with the outline globe cut out of it.
+    /// The disc's edge sits inside the outline's outer ring, so no rim is left.
     private let iconView: GradientView = .build {
-        let globeMask = UIImageView(image: UIImage(named: StandardImageIdentifiers.Large.globe))
-        globeMask.contentMode = .scaleAspectFit
-        globeMask.frame = CGRect(origin: .zero, size: UX.iconSize)
+        let bounds = CGRect(origin: .zero, size: UX.globeSize)
+        let filledGlobe = UIGraphicsImageRenderer(size: UX.globeSize).image { _ in
+            UIBezierPath(ovalIn: bounds.insetBy(dx: UX.globeDiscInset, dy: UX.globeDiscInset)).fill()
+            UIImage(named: StandardImageIdentifiers.Large.globe)?.draw(in: bounds, blendMode: .destinationOut, alpha: 1)
+        }
+        let globeMask = UIImageView(image: filledGlobe)
+        globeMask.frame = bounds
         $0.mask = globeMask
     }
+
     private let titleLabel: UILabel = .build {
         $0.font = FXFontStyles.Bold.footnote.scaledFont()
         $0.adjustsFontForContentSizeCategory = true
@@ -161,8 +171,8 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
 
             iconBackgroundView.widthAnchor.constraint(equalToConstant: UX.circleSize),
             iconBackgroundView.heightAnchor.constraint(equalToConstant: UX.circleSize),
-            iconView.widthAnchor.constraint(equalToConstant: UX.iconSize.width),
-            iconView.heightAnchor.constraint(equalToConstant: UX.iconSize.height),
+            iconView.widthAnchor.constraint(equalToConstant: UX.globeSize.width),
+            iconView.heightAnchor.constraint(equalToConstant: UX.globeSize.height),
             iconView.centerXAnchor.constraint(equalTo: iconBackgroundView.centerXAnchor),
             iconView.centerYAnchor.constraint(equalTo: iconBackgroundView.centerYAnchor),
 
@@ -252,14 +262,16 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         iconBackgroundView.configure(
             gradient: showsGradient ? colors.gradientAccentSubtle : nil,
             startPoint: UX.gradientStartPoint,
-            endPoint: UX.gradientEndPoint
+            endPoint: UX.gradientEndPoint,
+            locations: UX.gradientLocations
         )
         let solidIconColor = isVPNOn ? colors.iconAccent : colors.iconSecondary
         iconView.backgroundColor = showsGradient ? .clear : solidIconColor
         iconView.configure(
             gradient: showsGradient ? colors.gradientAccent : nil,
             startPoint: UX.gradientStartPoint,
-            endPoint: UX.gradientEndPoint
+            endPoint: UX.gradientEndPoint,
+            locations: UX.gradientLocations
         )
         titleLabel.textColor = colors.textPrimary
         statusLabel.textColor = colors.textSecondary
