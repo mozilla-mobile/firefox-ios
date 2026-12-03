@@ -172,7 +172,7 @@ final class HomePageScreen {
                 return number(in: row, after: prefix, timeout: TIMEOUT)
             },
             barFills: rows.map { row in
-                app.windows.firstMatch.frame.contains(row.frame) ? row.saturatedPixelRatio() : nil
+                isFullyOnScreen(row) ? row.saturatedPixelRatio() : nil
             }
         )
     }
@@ -243,6 +243,11 @@ final class HomePageScreen {
     private enum CategoryRowIcon {
         static let inset: CGFloat = 12
         static let size: CGFloat = 24
+    }
+
+    /// A row partly below the sheet's edge would read as having no bar or icon.
+    private func isFullyOnScreen(_ row: XCUIElement) -> Bool {
+        app.windows.firstMatch.frame.contains(row.frame)
     }
 
     private var categoryRows: [XCUIElement] {
@@ -322,7 +327,7 @@ final class HomePageScreen {
         for (row, title) in zip(rows, trackerBlockerCategoryTitles) {
             // A row with a count is read as "<title>: <count>", so the title alone means no count is shown
             XCTAssertEqual(row.label, title, "The \(title) row should show its title with no count")
-            guard app.windows.firstMatch.frame.contains(row.frame) else {
+            guard isFullyOnScreen(row) else {
                 XCTFail("The \(title) row isn't fully on screen, so its icon and bar can't be checked")
                 continue
             }
@@ -337,6 +342,7 @@ final class HomePageScreen {
         }
         // The empty footer stays in the layout with no text or background, so it can be found but shows nothing
         let footer = sel.TRACKER_BLOCKER_SHEET_TOTAL.element(in: app)
-        XCTAssertTrue(!footer.exists || footer.label.isEmpty, "No lifetime chip should be shown, found '\(footer.label)'")
+        BaseTestCase().mozWaitForElementToExist(footer)
+        XCTAssertEqual(footer.label, "", "No lifetime chip should be shown")
     }
 }
