@@ -76,7 +76,7 @@ final class BrowserDataImportHandler {
     @discardableResult
     func receiveImport(from userActivity: NSUserActivity) -> Task<Void, Never>? {
         guard let token = BrowserDataImporter.token(from: userActivity.userInfo) else {
-            logger.log("Browser data import activity has no valid token", level: .warning, category: .lifecycle)
+            logger.log("Browser data import activity has no valid token", level: .fatal, category: .lifecycle)
             present(BrowserDataImportAlert.makeFailure())
             return nil
         }
@@ -94,8 +94,18 @@ final class BrowserDataImportHandler {
             backgroundActivity.end()
             NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
             guard let result else { return }
-            logger.log("Browser data import finished: \(result.outcome)", level: .info, category: .lifecycle)
+            logOutcome(of: result)
             present(BrowserDataImportAlert.make(for: result))
+        }
+    }
+
+    /// Failures are logged at `.fatal` so they are sent to Sentry on Beta and Release builds.
+    private func logOutcome(of result: BrowserTransferResult) {
+        switch result.outcome {
+        case .success:
+            logger.log("Browser data import finished: success", level: .info, category: .lifecycle)
+        case .failure(let reason):
+            logger.log("Browser data import failed: \(reason)", level: .fatal, category: .lifecycle)
         }
     }
 

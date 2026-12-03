@@ -30,7 +30,7 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testReceiveImport_activityWithoutToken_logsWarning() throws {
+    func testReceiveImport_activityWithoutToken_logsFatal() throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
         let importer = MockBrowserDataImporter(result: nil)
         let subject = makeSubject(importer: importer)
@@ -40,7 +40,7 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         XCTAssertNil(task)
         XCTAssertTrue(importer.receivedTokens.isEmpty)
         XCTAssertEqual(logger.savedMessage, "Browser data import activity has no valid token")
-        XCTAssertEqual(logger.savedLevel, .warning)
+        XCTAssertEqual(logger.savedLevel, .fatal)
     }
 
     func testReceiveImport_activityWithToken_importsWithThatTokenAndLogsOutcome() async throws {
@@ -56,6 +56,19 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         XCTAssertEqual(importer.receivedTokens, [token])
         XCTAssertEqual(logger.savedMessage, "Browser data import finished: success")
         XCTAssertEqual(logger.savedLevel, .info)
+    }
+
+    func testReceiveImport_failedImport_logsFatalWithReason() async throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let importer = MockBrowserDataImporter(
+            result: BrowserTransferResult(apiCompleted: true, outcome: .failure(.savingFailed), recordCount: 0)
+        )
+        let subject = makeSubject(importer: importer)
+
+        await subject.receiveImport(from: importActivity(token: UUID()))?.value
+
+        XCTAssertEqual(logger.savedMessage, "Browser data import failed: savingFailed")
+        XCTAssertEqual(logger.savedLevel, .fatal)
     }
 
     func testReceiveImport_apiCompletion_recordsImportSuccessful() async throws {
