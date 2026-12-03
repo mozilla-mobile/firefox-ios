@@ -64,7 +64,9 @@ func registerMiscellanousNavigation(in map: MMScreenGraph<FxUserState>, app: XCU
     }
 
     map.addScreenState(PrintPage) { screenState in
-        if #available(iOS 26, *) {
+        if #available(iOS 27, *) {
+            screenState.tap(app.navigationBars.buttons["Cancel"], to: BrowserTab)
+        } else if #available(iOS 26, *) {
             screenState.tap(app.navigationBars.buttons["Close"], to: BrowserTab)
         } else {
             screenState.tap(app.navigationBars.buttons["Cancel"], to: BrowserTab)
