@@ -7,7 +7,7 @@ import XCTest
 
 /// Tests the installation telemetry sent once the Terms of Service are accepted on a fresh install, a reinstall,
 /// or a launch of an installation that was already processed.
-class InstallationTelemetryTests: TelemetryTestCase {
+class InstallationTelemetryUITests: TelemetryTestCase {
     private let installCounterMetric = "installation.install_counter"
     private let lastSeenDateMetric = "installation.last_seen_date"
     private var onboardingScreen: OnboardingScreen!
