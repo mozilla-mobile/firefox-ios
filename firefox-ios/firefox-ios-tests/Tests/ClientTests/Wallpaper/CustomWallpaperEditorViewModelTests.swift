@@ -13,6 +13,7 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
 
     private var storageUtility: MockWallpaperStorageUtility!
     private var wallpaperManager: WallpaperManagerMock!
+    private var storedImagesCountWhenCommitted: Int?
     private let calculator = WallpaperCropCalculator()
     private let portraitScreenPixelSize = CGSize(width: 200, height: 400)
     private lazy var image = makeImage(color: .red)
@@ -26,6 +27,7 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
     override func tearDown() async throws {
         storageUtility = nil
         wallpaperManager = nil
+        storedImagesCountWhenCommitted = nil
         try await super.tearDown()
     }
 
@@ -41,6 +43,21 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
         XCTAssertEqual(storageUtility.storedImages["custom_iPad_portrait"]?.size, portraitScreenPixelSize)
         XCTAssertEqual(storageUtility.storedImages["custom_iPhone_landscape"]?.size, CGSize(width: 400, height: 200))
         XCTAssertEqual(storageUtility.storedImages["custom_iPad_landscape"]?.size, CGSize(width: 400, height: 200))
+    }
+
+    func test_confirm_callsOnCommittedBeforeSavingImages() async {
+        let subject = createSubject()
+
+        _ = await withCheckedContinuation { continuation in
+            subject.confirm(currentCrop: CGRect(x: 0, y: 0, width: 1, height: 1),
+                            isLandscape: false,
+                            onCommitted: { [weak self] in
+                                self?.storedImagesCountWhenCommitted = self?.storageUtility.storedImages.count
+                            },
+                            completion: { continuation.resume(returning: $0) })
+        }
+
+        XCTAssertEqual(storedImagesCountWhenCommitted, 0)
     }
 
     func test_confirm_savesThumbnail() async {
@@ -110,9 +127,10 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
         let completionExpectation = expectation(description: "completion not called")
         completionExpectation.isInverted = true
 
-        subject.confirm(currentCrop: CGRect(x: 0, y: 0, width: 1, height: 1), isLandscape: false) { _ in
-            completionExpectation.fulfill()
-        }
+        subject.confirm(currentCrop: CGRect(x: 0, y: 0, width: 1, height: 1),
+                        isLandscape: false,
+                        onCommitted: {},
+                        completion: { _ in completionExpectation.fulfill() })
         subject.cancelConfirm()
 
         await fulfillment(of: [completionExpectation], timeout: 1)
@@ -173,9 +191,10 @@ final class CustomWallpaperEditorViewModelTests: XCTestCase {
                          crop: CGRect,
                          isLandscape: Bool) async -> Result<Void, Error> {
         await withCheckedContinuation { continuation in
-            subject.confirm(currentCrop: crop, isLandscape: isLandscape) { result in
-                continuation.resume(returning: result)
-            }
+            subject.confirm(currentCrop: crop,
+                            isLandscape: isLandscape,
+                            onCommitted: {},
+                            completion: { continuation.resume(returning: $0) })
         }
     }
 }

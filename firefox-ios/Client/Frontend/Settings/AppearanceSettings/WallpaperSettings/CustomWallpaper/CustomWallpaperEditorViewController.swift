@@ -178,13 +178,18 @@ final class CustomWallpaperEditorViewController: UIViewController,
     private func confirm() {
         setLoading(true)
         viewModel.confirm(currentCrop: currentCrop(),
-                          isLandscape: isLandscape(scrollView.bounds.size)) { [weak self] result in
-            if case .failure = result {
-                self?.setLoading(false)
-                self?.presentSaveError()
-            }
-            self?.onConfirm(result)
-        }
+                          isLandscape: isLandscape(scrollView.bounds.size),
+                          onCommitted: { [weak self] in
+                              self?.cancelButton.isEnabled = false
+                          },
+                          completion: { [weak self] result in
+                              if case .failure = result {
+                                  self?.cancelButton.isEnabled = true
+                                  self?.setLoading(false)
+                                  self?.presentSaveError()
+                              }
+                              self?.onConfirm(result)
+                          })
     }
 
     private func presentSaveError() {

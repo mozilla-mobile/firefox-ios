@@ -73,8 +73,13 @@ final class CustomWallpaperEditorViewModel {
                                    viewportSize: viewportSize)
     }
 
+    /// Renders and saves the custom wallpaper, then sets it as the current wallpaper.
+    /// - Parameters:
+    ///   - onCommitted: Called on the main actor right before the images are saved, after which the save can't be cancelled.
+    ///   - completion: Called with the result, unless the save was cancelled.
     func confirm(currentCrop: CGRect,
                  isLandscape: Bool,
+                 onCommitted: @escaping @MainActor @Sendable () -> Void,
                  completion: @escaping @MainActor (Result<Void, Error>) -> Void) {
         save(currentCrop: currentCrop, isLandscape: isLandscape)
         let portraitCrop = savedOrDerivedCrop(isLandscape: false)
@@ -93,6 +98,8 @@ final class CustomWallpaperEditorViewModel {
                                                   crop: landscapeCrop,
                                                   pixelSize: landscapeScreenPixelSize,
                                                   overlayColor: overlayColor)
+            try Task.checkCancellation()
+            await MainActor.run { onCommitted() }
             try Task.checkCancellation()
             try Self.saveImages(portrait: portrait, landscape: landscape, using: storageUtility)
             return luminanceCalculator.averageLuminance(of: portrait)
@@ -131,6 +138,7 @@ final class CustomWallpaperEditorViewModel {
                                           targetAspectRatio: screenWidth / screenHeight)
     }
 
+    // TODO: FXIOS-17517 - Save the images all or nothing, so a failed write can't leave a mix of old and new images.
     nonisolated private static func saveImages(portrait: UIImage,
                                                landscape: UIImage,
                                                using storageUtility: WallpaperStorageProtocol) throws {
