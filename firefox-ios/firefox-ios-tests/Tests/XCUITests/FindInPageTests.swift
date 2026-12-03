@@ -236,18 +236,17 @@ class FindInPageTests: BaseTestCase {
     func testFindFromLongTap() {
         userState.url = path(forTestPage: TestPages.mozillaBook)
         openFindInPageFromMenu(openSite: userState.url!)
-        var textToFind = "from"
-        var textHighlighted = textToFind
+        let textToFind = "from"
+        var elementLabel = textToFind
         if #available(iOS 27, *) {
-            textToFind = "from The Book of Mozilla, 12:10"
-            textHighlighted = "of"
+            elementLabel = "from The Book of Mozilla, 12:10"
         }
 
-        // Long press on the word to be found
-        mozWaitForElementToExist(app.webViews.staticTexts[textToFind])
-        let stringToFind = app.webViews.staticTexts.matching(identifier: textToFind)
+        // Long press at the start of the element, where the word to be found is
+        mozWaitForElementToExist(app.webViews.staticTexts[elementLabel])
+        let stringToFind = app.webViews.staticTexts.matching(identifier: elementLabel)
         let firstStringToFind = stringToFind.element(boundBy: 0)
-        firstStringToFind.press(forDuration: 3)
+        firstStringToFind.pressAtPoint(CGPoint(x: 10, y: 5), forDuration: 3)
         mozWaitForElementToExist(app.menuItems["Copy"])
         // Find in page is correctly launched, bar with text pre-filled and
         // the buttons to find next and previous
@@ -278,13 +277,13 @@ class FindInPageTests: BaseTestCase {
             app.menuItems["Find in Page"].waitAndTap()
         }
         if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.searchFields[textHighlighted])
+            mozWaitForElementToExist(app.searchFields[textToFind])
         } else {
             mozWaitForElementToExist(app.textFields[textToFind])
         }
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.FindInPage.findPreviousButton])
         if #available(iOS 16, *) {
-            XCTAssertTrue(app.searchFields[textHighlighted].exists,
+            XCTAssertTrue(app.searchFields[textToFind].exists,
                           "The bar does not appear with the text selected to be found")
         } else {
             XCTAssertTrue(app.textFields[textToFind].exists, "The bar does not appear with the text selected to be found")

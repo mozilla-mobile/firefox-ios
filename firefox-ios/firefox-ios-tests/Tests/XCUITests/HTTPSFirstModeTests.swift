@@ -57,7 +57,7 @@ final class HTTPSFirstModeTests: FeatureFlaggedTestBase {
         loadTimeoutSite(from: server, expectingHTTPSAttempt: true) {
             browserScreen.openURL(server.timeoutSiteURL(includesScheme: false))
         }
-        // TODO: Investigate why newAttempts is 1 in loadTimeoutSite (iOS 27)
+        // https://github.com/mozilla-mobile/firefox-ios/issues/36948
         if #unavailable(iOS 27) {
             loadTimeoutSite(from: server, expectingHTTPSAttempt: false) {
                 browserScreen.openURL(server.timeoutSiteURL())

@@ -27,30 +27,30 @@ final class CookiePersistenceTests: BaseTestCase {
         // Open URL for Cookie login
         openCookieSite()
         let webview = app.webViews.firstMatch
-        mozWaitForElementToExist(statusText("LOGGED_OUT"))
+        browserScreen.assertCookiePageLoggedOut()
 
         // Tap on Log in
         webview.buttons["Login"].waitAndTap()
 
-        mozWaitForElementToExist(statusText("LOGGED_IN"))
+        browserScreen.assertCookiePageLoggedIn()
 
         // Relaunch app
         relaunchApp()
 
         openCookieSite()
-        mozWaitForElementToExist(statusText("LOGGED_IN"))
+        browserScreen.assertCookiePageLoggedIn()
     }
 
     func testCookiePersistenceOpenNewTab() {
         // Open URL for Cookie login
         openCookieSite()
         let webview = app.webViews.firstMatch
-        mozWaitForElementToExist(statusText("LOGGED_OUT"))
+        browserScreen.assertCookiePageLoggedOut()
 
         // Tap on Log in
         webview.buttons["Login"].waitAndTap()
 
-        mozWaitForElementToExist(statusText("LOGGED_IN"))
+        browserScreen.assertCookiePageLoggedIn()
 
         // Open a few tabs
         topSitesTitle.forEach { title in
@@ -64,7 +64,7 @@ final class CookiePersistenceTests: BaseTestCase {
 
         // Open a new tab for cookie website and check login status
         openCookieSite()
-        mozWaitForElementToExist(statusText("LOGGED_IN"))
+        browserScreen.assertCookiePageLoggedIn()
     }
 
     func testCookiePersistenceOpenRegularTabAfterPrivateTab() {
@@ -76,12 +76,12 @@ final class CookiePersistenceTests: BaseTestCase {
         // Open URL for Cookie login
         openCookieSite()
         let webview = app.webViews.firstMatch
-        mozWaitForElementToExist(statusText("LOGGED_OUT"))
+        browserScreen.assertCookiePageLoggedOut()
 
         // Tap on Log in
         webview.buttons["Login"].waitAndTap()
 
-        mozWaitForElementToExist(statusText("LOGGED_IN"))
+        browserScreen.assertCookiePageLoggedIn()
 
         // Open regular tabs
         // navigate to website and expect not to be login
@@ -95,12 +95,7 @@ final class CookiePersistenceTests: BaseTestCase {
         tabTrayScreen.tapOnNewTabButton()
 
         openCookieSite()
-        mozWaitForElementToExist(statusText("LOGGED_OUT"))
-    }
-
-    private func statusText(_ status: String) -> XCUIElement {
-        app.webViews.firstMatch.staticTexts
-            .containing(NSPredicate(format: "label CONTAINS %@", status)).firstMatch
+        browserScreen.assertCookiePageLoggedOut()
     }
 
     private func relaunchApp() {
