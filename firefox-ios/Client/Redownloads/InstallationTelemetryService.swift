@@ -10,6 +10,8 @@ import Shared
 /// Keychain history survives reinstalls
 @MainActor
 final class InstallationTelemetryService {
+    static let installationTelemetryServiceUserDefaultsPrefix = "installationTelemetry"
+
     private let history: InstallationHistoryStoring
     private let telemetry: InstallationTelemetry
     private let profilePrefs: Prefs
@@ -28,7 +30,10 @@ final class InstallationTelemetryService {
 
     init(
         profilePrefs: Prefs,
-        installationPrefs: Prefs = NSUserDefaultsPrefs(prefix: "installationTelemetry", userDefaults: .standard),
+        installationPrefs: Prefs = NSUserDefaultsPrefs(
+            prefix: installationTelemetryServiceUserDefaultsPrefix,
+            userDefaults: .standard
+        ),
         history: InstallationHistoryStoring = InstallationHistoryStore(),
         telemetry: InstallationTelemetry = InstallationTelemetry(),
         featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
