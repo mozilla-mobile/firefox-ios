@@ -115,7 +115,7 @@ final class SearchViewController: SiteTableViewController,
          logger: Logger = DefaultLogger.shared) {
         self.viewModel = viewModel
         self.tabManager = tabManager
-        self.searchTelemetry = SearchTelemetry(tabManager: tabManager)
+        self.searchTelemetry = viewModel.searchTelemetry
         self.logger = logger
         super.init(profile: profile, windowUUID: tabManager.windowUUID)
         viewModel.delegate = self

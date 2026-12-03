@@ -50,6 +50,28 @@ class SearchViewControllerTest: XCTestCase {
         try await super.tearDown()
     }
 
+    func testSearchTelemetry_isSharedWithViewModel() {
+        XCTAssertTrue(searchViewController.searchTelemetry === searchViewController.viewModel.searchTelemetry)
+    }
+
+    func testSearchTelemetry_usesInjectedInstance() {
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager())
+        let viewModel = SearchViewModel(
+            isPrivate: false,
+            isBottomSearchBar: false,
+            profile: profile,
+            model: searchEnginesManager,
+            tabManager: MockTabManager(),
+            trendingSearchClient: MockTrendingSearchClient(),
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
+        )
+        let subject = SearchViewController(profile: profile, viewModel: viewModel, tabManager: MockTabManager())
+
+        XCTAssertTrue(viewModel.searchTelemetry === searchTelemetry)
+        XCTAssertTrue(subject.searchTelemetry === searchTelemetry)
+    }
+
     func testHistoryAndBookmarksAreFilteredWhenShowSponsoredSuggestionsIsTrue() {
         searchEnginesManager.shouldShowSponsoredSuggestions = true
         let data = ArrayCursor<Site>(data: [ Site.createBasicSite(url: "https://example.com?mfadid=adm", title: "Test1"),

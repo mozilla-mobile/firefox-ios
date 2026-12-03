@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Glean
+import Storage
 import UIKit
 import XCTest
 @testable import Client
@@ -90,6 +91,38 @@ final class SearchTelemetryTests: XCTestCase {
 
         XCTAssertEqual(mockGleanWrapper.recordEventNoExtraCalled, 1)
         XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
+    }
+
+    func test_resetSearchSessionState_resetsSessionValues_keepsSAPState() {
+        let subject = createSubject()
+        subject.interactionType = .pasted
+        subject.selectedResult = .bookmark
+        subject.engagementType = .dismiss
+        subject.searchQuery = "mozilla"
+        subject.savedQuery = "mozill"
+        subject.visibleSuggestions = ["mozilla"]
+        subject.visibleData = [Site.createBasicSite(url: "https://mozilla.org", title: "Mozilla")]
+        subject.hasSeenRecentSearches = true
+        subject.hasSeenTrendingSearches = true
+        subject.code = "ios-firefox-o-re"
+        subject.provider = .google
+        subject.shouldSetUrlTypeSearch = true
+        subject.shouldSetGoogleTopSiteSearch = true
+
+        subject.resetSearchSessionState()
+
+        XCTAssertEqual(subject.interactionType, .typed)
+        XCTAssertEqual(subject.selectedResult, .unknown)
+        XCTAssertEqual(subject.engagementType, .tap)
+        XCTAssertEqual(subject.searchQuery, "")
+        XCTAssertEqual(subject.savedQuery, "")
+        XCTAssertEqual(subject.numberOfSearchResults(), 0)
+        XCTAssertFalse(subject.hasSeenRecentSearches)
+        XCTAssertFalse(subject.hasSeenTrendingSearches)
+        XCTAssertEqual(subject.code, "ios-firefox-o-re")
+        XCTAssertEqual(subject.provider, .google)
+        XCTAssertTrue(subject.shouldSetUrlTypeSearch)
+        XCTAssertTrue(subject.shouldSetGoogleTopSiteSearch)
     }
 
     private func createSubject() -> SearchTelemetry {
