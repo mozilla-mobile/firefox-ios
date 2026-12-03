@@ -1008,7 +1008,11 @@ final class BrowserScreen {
     }
 
     func assertCookiePageLoggedIn() {
-        BaseTestCase().mozWaitForElementToExist(app.webViews.firstMatch.staticTexts["LOGGED_IN"])
+        BaseTestCase().mozWaitForElementToExist(sel.COOKIE_STATUS_LOGGED_IN.element(in: app))
+    }
+
+    func assertCookiePageLoggedOut() {
+        BaseTestCase().mozWaitForElementToExist(sel.COOKIE_STATUS_LOGGED_OUT.element(in: app))
     }
 
     func assertCookiePageLoaded() {

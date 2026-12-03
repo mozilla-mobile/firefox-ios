@@ -20,6 +20,8 @@ protocol BrowserSelectorsSet {
     var LINK_RESERVED_TLD_NAMES: Selector { get }
     var BOOK_OF_MOZILLA_TEXT: Selector { get }
     var BOOK_OF_MOZILLA_VERSE_TEXT: Selector { get }
+    var COOKIE_STATUS_LOGGED_IN: Selector { get }
+    var COOKIE_STATUS_LOGGED_OUT: Selector { get }
     var ADDRESSTOOLBAR_LOCKICON: Selector { get }
     var ADDRESSTOOLBAR_LOCKICON_OFF: Selector { get }
     var TOPTABS_COLLECTIONVIEW: Selector { get }
@@ -86,6 +88,8 @@ struct BrowserSelectors: BrowserSelectorsSet {
             + "history, and site data when you close all your private tabs."
         static let bookOfMozilla = "The Book of Mozilla"
         static let bookOfMozillaVerseText = "And the beast shall come forth"
+        static let cookieStatusLoggedIn = "LOGGED_IN"
+        static let cookieStatusLoggedOut = "LOGGED_OUT"
         static let searchSettingsButton = "Search Settings"
         static let sponsoredLabel = "Sponsored"
         static let firefoxSuggestHeader = "Firefox Suggest"
@@ -179,6 +183,18 @@ struct BrowserSelectors: BrowserSelectorsSet {
     let BOOK_OF_MOZILLA_VERSE_TEXT = Selector.staticTextLabelContains(
         IDs.bookOfMozillaVerseText,
         description: "Opening verse of the Mozilla book test page",
+        groups: ["browser", "webview"]
+    )
+
+    let COOKIE_STATUS_LOGGED_IN = Selector.staticTextLabelContains(
+        IDs.cookieStatusLoggedIn,
+        description: "Logged in status on the cookie test page",
+        groups: ["browser", "webview"]
+    )
+
+    let COOKIE_STATUS_LOGGED_OUT = Selector.staticTextLabelContains(
+        IDs.cookieStatusLoggedOut,
+        description: "Logged out status on the cookie test page",
         groups: ["browser", "webview"]
     )
 
@@ -408,6 +424,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
                            TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
-                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW]
+                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW,
+                           COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }
 }
