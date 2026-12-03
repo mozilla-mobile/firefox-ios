@@ -2574,6 +2574,9 @@
 		CF7CE5752611A8CF7FC93026 /* CustomWallpaperEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D9D5CFF025435072D86ED0 /* CustomWallpaperEditorViewController.swift */; };
 		B63D4FA4BF634F2F6BB319CC /* CustomWallpaperEditorViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC81A725ABDDA41A35863A0E /* CustomWallpaperEditorViewModelTests.swift */; };
 		A1F50DB9DA59532C05258755 /* ImageLuminanceCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F23A55BD62CD5D644B1D9BAD /* ImageLuminanceCalculatorTests.swift */; };
+		C7A1D0A10000000000000A02 /* PickedImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1D0A10000000000000A01 /* PickedImageLoader.swift */; };
+		C7A1D0A10000000000000B02 /* CustomWallpaperCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1D0A10000000000000B01 /* CustomWallpaperCoordinator.swift */; };
+		C7A1D0A10000000000000C02 /* CustomWallpaperCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1D0A10000000000000C01 /* CustomWallpaperCoordinatorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -13042,6 +13045,9 @@
 		27D9D5CFF025435072D86ED0 /* CustomWallpaperEditorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWallpaperEditorViewController.swift; sourceTree = "<group>"; };
 		CC81A725ABDDA41A35863A0E /* CustomWallpaperEditorViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWallpaperEditorViewModelTests.swift; sourceTree = "<group>"; };
 		F23A55BD62CD5D644B1D9BAD /* ImageLuminanceCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLuminanceCalculatorTests.swift; sourceTree = "<group>"; };
+		C7A1D0A10000000000000A01 /* PickedImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickedImageLoader.swift; sourceTree = "<group>"; };
+		C7A1D0A10000000000000B01 /* CustomWallpaperCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWallpaperCoordinator.swift; sourceTree = "<group>"; };
+		C7A1D0A10000000000000C01 /* CustomWallpaperCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomWallpaperCoordinatorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -15656,6 +15662,8 @@
 				0B6153DF2E24E316000D2FBD /* SummarizeCoordinator.swift */,
 				C209316D2F3CA52E00F0B05C /* QuickAnswersCoordinator.swift */,
 				FB16062100000000000000A1 /* PhotoPickerCoordinator.swift */,
+				C7A1D0A10000000000000B01 /* CustomWallpaperCoordinator.swift */,
+				C7A1D0A10000000000000A01 /* PickedImageLoader.swift */,
 				77823FABCFCD4969A5E64CFF /* GoogleLensInterstitialCoordinator.swift */,
 				FB16062200000000000000A1 /* CameraCoordinator.swift */,
 				8C76F012302344B700D4BC87 /* WebCompatReportCoordinator.swift */,
@@ -15696,6 +15704,7 @@
 				8C76F014302344B700D4BC87 /* WebCompatReportCoordinatorTests.swift */,
 				8CE71B443025C459006C7828 /* WebCompatReportPreviewCoordinatorTests.swift */,
 				FB16062100000000000000B1 /* PhotoPickerCoordinatorTests.swift */,
+				C7A1D0A10000000000000C01 /* CustomWallpaperCoordinatorTests.swift */,
 				FF9A19747A3C44D08B9F88B3 /* GoogleLensInterstitialCoordinatorTests.swift */,
 				FB16062200000000000000B1 /* CameraCoordinatorTests.swift */,
 			);
@@ -21068,6 +21077,8 @@
 				C8A4137428BE58C900D8EFEA /* WallpaperMetadataCodableProtocol.swift in Sources */,
 				C209316E2F3CA52E00F0B05C /* QuickAnswersCoordinator.swift in Sources */,
 				FB16062100000000000000A2 /* PhotoPickerCoordinator.swift in Sources */,
+				C7A1D0A10000000000000B02 /* CustomWallpaperCoordinator.swift in Sources */,
+				C7A1D0A10000000000000A02 /* PickedImageLoader.swift in Sources */,
 				91DBB43FE62D40F0863999EE /* GoogleLensInterstitialCoordinator.swift in Sources */,
 				FB16062200000000000000A2 /* CameraCoordinator.swift in Sources */,
 				FB16062100000000000000E2 /* GoogleLensImageProcessor.swift in Sources */,
@@ -22563,6 +22574,7 @@
 				8C76F015302344B700D4BC87 /* WebCompatReportCoordinatorTests.swift in Sources */,
 				8CE71B453025C459006C7828 /* WebCompatReportPreviewCoordinatorTests.swift in Sources */,
 				FB16062100000000000000B2 /* PhotoPickerCoordinatorTests.swift in Sources */,
+				C7A1D0A10000000000000C02 /* CustomWallpaperCoordinatorTests.swift in Sources */,
 				57D4037614464999A528A262 /* GoogleLensInterstitialCoordinatorTests.swift in Sources */,
 				FB16062200000000000000B2 /* CameraCoordinatorTests.swift in Sources */,
 				BA57EB5DC114441E95B5B167 /* GoogleLensInterstitialViewControllerTests.swift in Sources */,

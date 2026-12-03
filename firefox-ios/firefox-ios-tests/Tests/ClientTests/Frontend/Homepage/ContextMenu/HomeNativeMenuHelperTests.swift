@@ -86,6 +86,14 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertNil(subject.menu(for: .addShortcutTile(nil), sourceView: nil))
     }
 
+    func test_emptySpaceMenu_returnsChangeWallpaperAction() {
+        let subject = createSubject()
+
+        let menu = subject.emptySpaceMenu()
+
+        XCTAssertEqual(titles(of: menu), [.FirefoxHomepage.ContextualMenu.ChangeWallpaper])
+    }
+
     private func createSubject() -> HomeNativeMenuHelper {
         let subject = HomeNativeMenuHelper(windowUUID: .XCTestDefaultUUID, toastContainer: UIView())
         trackForMemoryLeaks(subject)

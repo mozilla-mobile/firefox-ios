@@ -681,6 +681,20 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         }))
     }
 
+    @available(iOS 16.0, *)
+    private func emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: Bool) throws -> UIContextMenuConfiguration? {
+        let featureFlags = MockNimbusFeatureFlags()
+        if isCustomWallpapersEnabled {
+            featureFlags.enabledFlags = [.customWallpapers]
+        }
+        DependencyHelperMock().bootstrapDependencies(injectedFeatureFlagProvider: featureFlags)
+
+        let sut = createSubject()
+        sut.loadViewIfNeeded()
+        let collectionView = try getCollectionView(from: sut)
+        return sut.collectionView(collectionView, contextMenuConfigurationForItemsAt: [], point: .zero)
+    }
+
     private func getPopulatedCollectionViewState(from currentState: HomepageState) async -> HomepageState {
         let merinoManager = MockMerinoManager()
         let merinoStories = await merinoManager.getMerinoItems(source: .homepage)
@@ -692,6 +706,21 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: MerinoMiddlewareActionType.retrievedUpdatedHomepageStories
             )
         )
+    }
+
+    // MARK: - Empty space context menu
+    @available(iOS 16.0, *)
+    func test_contextMenuForEmptySpace_withCustomWallpapersEnabled_returnsMenu() throws {
+        let configuration = try emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: true)
+
+        XCTAssertNotNil(configuration)
+    }
+
+    @available(iOS 16.0, *)
+    func test_contextMenuForEmptySpace_withCustomWallpapersDisabled_returnsNil() throws {
+        let configuration = try emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: false)
+
+        XCTAssertNil(configuration)
     }
 
     // MARK: - Embedded address bar

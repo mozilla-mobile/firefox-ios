@@ -516,7 +516,10 @@ final class HomepageViewController: UIViewController,
         // Shift up by the homepage view's window offset so wallpaper stays anchored to window top.
         let viewTopOffset = view.convert(CGPoint.zero, to: window).y
         // Height is authoritative from state and already includes the window-relative content offset.
-        wallpaperHeightConstraint?.constant = availableWallpaperHeight
+        // With custom wallpapers enabled, the wallpaper expands to the full window height for a better UX.
+        wallpaperHeightConstraint?.constant = featureFlagsProvider.isEnabled(.customWallpapers)
+            ? window.bounds.height
+            : availableWallpaperHeight
         wallpaperTopConstraint?.constant = -viewTopOffset
     }
 
@@ -1490,6 +1493,19 @@ final class HomepageViewController: UIViewController,
         else { return nil }
 
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
+    }
+
+    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` means empty space was long pressed.
+    @available(iOS 16.0, *)
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first else {
+            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
+            let menu = nativeMenuHelper.emptySpaceMenu()
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+        }
+        return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
     }
 
     private func presentAddShortcutAlert() {

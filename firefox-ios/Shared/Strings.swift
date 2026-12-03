@@ -1346,6 +1346,11 @@ extension String {
                 tableName: nil,
                 value: "Our Sponsors & Your Privacy",
                 comment: "The title for the Sponsored Content context menu action for sponsored tiles in the Firefox home page shortcuts section. Clicking this brings the users to a support page where users can learn more about Sponsored content and how it works.")
+            public static let ChangeWallpaper = MZLocalizedString(
+                key: "FirefoxHomepage.ContextualMenu.ChangeWallpaper.v162",
+                tableName: "FirefoxHomepage",
+                value: "Change Wallpaper…",
+                comment: "The title of the context menu action shown when long pressing an empty area of the Firefox homepage. Tapping it opens the wallpaper settings screen.")
         }
 
         public enum FeltPrivacyUI {
@@ -7373,6 +7378,26 @@ extension String {
             tableName: "Wallpapers",
             value: "Set Wallpaper",
             comment: "Custom wallpaper editor: Accessibility label of the checkmark button that confirms the positioned photo as the wallpaper.")
+        public static let AddPhotoA11yLabel = MZLocalizedString(
+            key: "Wallpapers.AddPhoto.A11yLabel.v162",
+            tableName: "Wallpapers",
+            value: "Add an image",
+            comment: "Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick an image from their library to use as a custom wallpaper.")
+        public static let PhotoLoadErrorTitle = MZLocalizedString(
+            key: "Wallpapers.PhotoLoadError.Title.v162",
+            tableName: "Wallpapers",
+            value: "Couldn’t Load Image",
+            comment: "Custom wallpaper: Title of the alert shown when the image picked from the library can't be loaded.")
+        public static let PhotoLoadErrorMessage = MZLocalizedString(
+            key: "Wallpapers.PhotoLoadError.Message.v162",
+            tableName: "Wallpapers",
+            value: "Try using a different image.",
+            comment: "Custom wallpaper: Message of the alert shown when the image picked from the library can't be loaded.")
+        public static let DeleteCustomWallpaper = MZLocalizedString(
+            key: "Wallpapers.DeleteCustomWallpaper.v162",
+            tableName: "Wallpapers",
+            value: "Delete",
+            comment: "Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none.")
     }
 }
 

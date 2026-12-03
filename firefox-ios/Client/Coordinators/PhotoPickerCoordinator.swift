@@ -7,6 +7,7 @@ import PhotosUI
 /// Identifies the app flow that prompted showing the system photo picker interface
 enum PhotoPickerReason: String {
     case googleLens
+    case wallpaper
 }
 
 /// Presents the system photo library picker and owns its delegate conformance.
