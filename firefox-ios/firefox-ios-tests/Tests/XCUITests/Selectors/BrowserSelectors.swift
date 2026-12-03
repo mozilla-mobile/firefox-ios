@@ -55,6 +55,7 @@ protocol BrowserSelectorsSet {
     func linkElement(named name: String) -> Selector
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
+    func webPageTextContaining(_ text: String) -> Selector
     func suggestionRow(titled title: String) -> Selector
     func suggestResultTitle(beginningWith prefix: String) -> Selector
     func suggestResultRow(titleBeginningWith prefix: String) -> Selector
@@ -344,10 +345,10 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "textSelectionMenu"]
     )
 
-    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button.
+    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button, named "Next Page" on iOS 27.
     // The toolbar's Forward button shares that label, so it is excluded by identifier.
     let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabelOrMenuItemId(
-        "Forward",
+        ["Forward", "Next Page"],
         excludingButtonId: AccessibilityIdentifiers.Toolbar.forwardButton,
         menuItemId: "show.next.items.menu.button",
         description: "Arrow showing the next page of the web page text selection menu",
@@ -391,6 +392,15 @@ struct BrowserSelectors: BrowserSelectorsSet {
         Selector.staticTextByExactLabel(
             text,
             description: "Web page text",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    /// Matches by substring, as iOS 27 merges inline text such as "from" or "cloud" into the label of its paragraph.
+    func webPageTextContaining(_ text: String) -> Selector {
+        Selector.staticTextLabelContains(
+            text,
+            description: "Web page text containing '\(text)'",
             groups: ["browser", "webview"]
         )
     }
