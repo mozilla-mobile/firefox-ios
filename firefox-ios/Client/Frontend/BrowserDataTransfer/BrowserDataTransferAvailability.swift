@@ -34,7 +34,7 @@ enum BrowserDataTransferDirection: CaseIterable, Sendable {
 /// Decides whether a browser data transfer direction may run.
 struct BrowserDataTransferAvailability {
     /// Directions whose live handling exists. A direction stays hidden and ignored until it is listed here.
-    static let implementedDirections: Set<BrowserDataTransferDirection> = []
+    static let implementedDirections: Set<BrowserDataTransferDirection> = [.import]
 
     /// Standard developer and Beta builds, matched by bundle identifier because enterprise shares the developer channel.
     /// FirefoxStaging shares the FirefoxBeta bundle identifier; its configuration never adds the activities, so

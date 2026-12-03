@@ -8,7 +8,6 @@ import Shared
 import Storage
 import WebDataTransfer
 
-/// Writes skip the per-item `BookmarksUpdated` notification; the import posts one when it ends.
 struct PlacesBookmarkImportStorage: BrowserDataBookmarkImportStorage {
     private let places: RustPlaces
     private let importDate: Date
@@ -24,6 +23,7 @@ struct PlacesBookmarkImportStorage: BrowserDataBookmarkImportStorage {
     }
 
     func createFolder(title: String, parentID: String) async throws -> String {
+        _ = places.reopenIfClosed()
         return try await withCheckedThrowingContinuation { continuation in
             places.withWriter({ connection in
                 try connection.createFolder(parentGUID: parentID, title: title, position: nil)
@@ -34,6 +34,7 @@ struct PlacesBookmarkImportStorage: BrowserDataBookmarkImportStorage {
     }
 
     func createBookmark(url: URL, title: String, parentID: String) async throws {
+        _ = places.reopenIfClosed()
         _ = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<GUID, Error>) in
             places.withWriter({ connection in
                 try connection.createBookmark(parentGUID: parentID, url: url.absoluteString, title: title, position: nil)

@@ -764,13 +764,6 @@ class BrowserViewController: UIViewController,
         bottomBlurView.isHidden = isScrollAlphaZero
         bottomContainer.isHidden = isScrollAlphaZero
 
-        // Below iOS 26 the bottom toolbar collapses by translating off-screen, so the blur stays.
-        // The auto-translate prompt extends the blur over its area; after the prompt fades on
-        // collapse the blur lingers as a ghost layer, so hide it explicitly here. (FXIOS-15971)
-        if #unavailable(iOS 26.0), autoTranslatePrompt != nil, isToolbarCollapsed {
-            bottomBlurView.isHidden = true
-        }
-
         let views: [UIView] = [header, overKeyboardContainer, bottomContainer, statusBarOverlay]
         views.forEach {
             ($0 as? ThemeApplicable)?.applyTheme(theme: theme)
@@ -2176,6 +2169,7 @@ class BrowserViewController: UIViewController,
         } else {
             bottomContainer.addArrangedViewToTop(prompt, animated: false, completion: nil)
         }
+        overKeyboardContainer.scrollCollapsibleView = isBottomSearchBar ? prompt : nil
 
         prompt.applyTheme(theme: themeManager.getCurrentTheme(for: windowUUID))
     }
@@ -2195,6 +2189,7 @@ class BrowserViewController: UIViewController,
         } else {
             bottomContainer.addArrangedViewToTop(prompt, animated: false, completion: nil)
         }
+        overKeyboardContainer.scrollCollapsibleView = isBottomSearchBar ? prompt : nil
 
         prompt.applyTheme(theme: themeManager.getCurrentTheme(for: windowUUID))
     }

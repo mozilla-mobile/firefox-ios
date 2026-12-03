@@ -49,7 +49,7 @@ final class BrowserDataTransferActivityHandler {
     }
 
     @available(iOS 26.4, *)
-    private func importHandler(for windowScene: UIWindowScene) -> BrowserDataImportHandler {
+    func importHandler(for windowScene: UIWindowScene) -> BrowserDataImportHandler {
         if let handler = importHandler as? BrowserDataImportHandler {
             return handler
         }
