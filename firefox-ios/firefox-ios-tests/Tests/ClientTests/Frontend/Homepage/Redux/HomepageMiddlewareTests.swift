@@ -392,6 +392,78 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
     }
 
+    func test_initializeAction_withIpad_doesNotConfigureSearchBar() throws {
+        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
+        let subject = createSubject(deviceIdiom: .pad)
+        let action = HomepageAction(
+            windowUUID: .XCTestDefaultUUID,
+            actionType: HomepageActionType.initialize
+        )
+
+        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
+
+        mockStore.dispatchCalled = {
+            dispatchExpectation.fulfill()
+        }
+
+        subject.homepageProvider.legacyMiddleware(AppState(), action)
+
+        wait(for: [dispatchExpectation], timeout: 1)
+
+        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
+
+        XCTAssertEqual(configuredSearchBarActionCount, 1)
+        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
+    }
+
+    func test_initializeAction_withIphoneLandscape_doesNotConfigureSearchBar() throws {
+        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
+        let subject = createSubject(deviceIdiom: .phone, isLandscape: true)
+        let action = HomepageAction(
+            windowUUID: .XCTestDefaultUUID,
+            actionType: HomepageActionType.initialize
+        )
+
+        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
+
+        mockStore.dispatchCalled = {
+            dispatchExpectation.fulfill()
+        }
+
+        subject.homepageProvider.legacyMiddleware(AppState(), action)
+
+        wait(for: [dispatchExpectation], timeout: 1)
+
+        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
+
+        XCTAssertEqual(configuredSearchBarActionCount, 1)
+        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
+    }
+
+    func test_viewWillTransitionAction_withIphoneLandscape_doesNotConfigureSearchBar() throws {
+        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
+        let subject = createSubject(deviceIdiom: .phone, isLandscape: true)
+        let action = HomepageAction(
+            windowUUID: .XCTestDefaultUUID,
+            actionType: HomepageActionType.viewWillTransition
+        )
+
+        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
+
+        mockStore.dispatchCalled = {
+            dispatchExpectation.fulfill()
+        }
+
+        subject.homepageProvider.legacyMiddleware(AppState(), action)
+
+        wait(for: [dispatchExpectation], timeout: 1)
+
+        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
+
+        XCTAssertEqual(configuredSearchBarActionCount, 1)
+        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
+    }
+
     func test_toolbarCancelEditAction_configuresSearchBar() throws {
         setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
         let subject = createSubject()
@@ -665,7 +737,9 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
     private func createSubject(
         privacyNoticeHelper: PrivacyNoticeHelperProtocol? = nil,
         windowManager: WindowManager = AppContainer.shared.resolve(),
-        searchBarPosition: SearchBarPosition = .top
+        searchBarPosition: SearchBarPosition = .top,
+        deviceIdiom: UIUserInterfaceIdiom = .phone,
+        isLandscape: Bool = false
     ) -> HomepageMiddleware {
         let userPreferences = MockUserFeaturePreferences()
         userPreferences.searchBarPosition = searchBarPosition
@@ -676,7 +750,9 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
             privacyNoticeHelper: privacyNoticeHelper,
             notificationCenter: mockNotificationCenter,
             windowManager: windowManager,
-            userPreferences: userPreferences
+            userPreferences: userPreferences,
+            deviceIdiom: { deviceIdiom },
+            isLandscape: { isLandscape }
         )
     }
 

@@ -19,6 +19,8 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private let userDefaults: UserDefaultsInterface
     private let windowManager: WindowManager
     private let userPreferences: UserFeaturePreferring
+    private let deviceIdiom: @MainActor () -> UIUserInterfaceIdiom
+    private let isLandscape: @MainActor () -> Bool
 
     init(profile: Profile = AppContainer.shared.resolve(),
          homepageTelemetry: HomepageTelemetry = HomepageTelemetry(),
@@ -27,7 +29,9 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
          notificationCenter: NotificationProtocol,
          userDefaults: UserDefaultsInterface = UserDefaults.standard,
          windowManager: WindowManager = AppContainer.shared.resolve(),
-         userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()) {
+         userPreferences: UserFeaturePreferring = AppContainer.shared.resolve(),
+         deviceIdiom: @escaping @MainActor () -> UIUserInterfaceIdiom = { UIDevice.current.userInterfaceIdiom },
+         isLandscape: @escaping @MainActor () -> Bool = { UIWindow.isLandscape }) {
         self.profile = profile
         self.homepageTelemetry = homepageTelemetry
         self.privacyNoticeHelper = privacyNoticeHelper ?? PrivacyNoticeHelper(prefs: profile.prefs)
@@ -36,6 +40,8 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         self.userDefaults = userDefaults
         self.windowManager = windowManager
         self.userPreferences = userPreferences
+        self.deviceIdiom = deviceIdiom
+        self.isLandscape = isLandscape
         observeNotifications()
     }
 
@@ -183,13 +189,9 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         )
     }
 
-    private func shouldShowSearchBar(
-        isEditing: Bool,
-        for device: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom,
-        and isLandscape: Bool = UIWindow.isLandscape
-    ) -> Bool {
+    private func shouldShowSearchBar(isEditing: Bool) -> Bool {
         let isHomepageSearchEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
-        let isCompact = device == .phone && !isLandscape
+        let isCompact = deviceIdiom() == .phone && !isLandscape()
         let isTopAddressBar = userPreferences.searchBarPosition == .top
 
         guard isHomepageSearchEnabled, isCompact, isTopAddressBar, !isEditing else {
