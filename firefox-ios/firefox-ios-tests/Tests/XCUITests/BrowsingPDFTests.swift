@@ -94,7 +94,8 @@ class BrowsingPDFTests: BaseTestCase {
                     app.staticTexts[PDF_website["longUrlValue"]!],
                     app.buttons["Open"],
                     app.buttons["Add to Reading List"]
-                ])
+                ]
+            )
         }
         if #available(iOS 26, *) {
             mozWaitForElementToExist(app.menuItems["Copy"])
