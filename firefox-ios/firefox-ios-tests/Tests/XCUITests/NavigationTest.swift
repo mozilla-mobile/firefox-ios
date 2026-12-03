@@ -190,7 +190,7 @@ class NavigationTest: FeatureFlaggedTestSuite {
         launchOpening(path(forTestPage: TestPages.mozillaBook))
 
         // Long tap a word, copy it and paste it into the URL bar of a new tab
-        browserScreen.longPressWebPageWord("from")
+        browserScreen.longPressWebPageText(containing: "from", at: CGPoint(x: 10, y: 5))
         browserScreen.assertTextSelectionMenuShown()
         browserScreen.tapTextSelectionMenuCopy()
         navigator.performAction(Action.OpenNewTabFromTabTray)
@@ -202,7 +202,8 @@ class NavigationTest: FeatureFlaggedTestSuite {
         navigator.goto(TabTray)
         tabTrayScreen.tapOnCell(named: TestLabels.mozillaBook)
         navigator.nowAt(BrowserTab)
-        browserScreen.longPressWebPageWord("cloud")
+        browserScreen.tapToClearTextSelection()
+        browserScreen.longPressWebPageText(containing: "And the beast shall come forth", at: CGPoint(x: 10, y: 5))
         browserScreen.assertTextSelectionMenuShown()
         browserScreen.tapTextSelectionMenuShare()
         photonActionSheetScreen.assertShareSheetExists()
