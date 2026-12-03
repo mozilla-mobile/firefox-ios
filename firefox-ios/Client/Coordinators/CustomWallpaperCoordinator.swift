@@ -12,7 +12,6 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     private let wallpaperManager: WallpaperManagerInterface
     private let imageLoader: PickedImageLoading
     private let telemetry: CustomWallpaperTelemetryProtocol
-    private let logger: Logger
     private let onLoadingFinished: @MainActor () -> Void
     private let onWallpaperSet: @MainActor () -> Void
 
@@ -29,11 +28,10 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         self.wallpaperManager = wallpaperManager
         self.imageLoader = imageLoader
         self.telemetry = telemetry
-        self.logger = logger
         self.parentCoordinatorDelegate = parentCoordinatorDelegate
         self.onLoadingFinished = onLoadingFinished
         self.onWallpaperSet = onWallpaperSet
-        super.init(router: router)
+        super.init(router: router, logger: logger)
     }
 
     func start() {
