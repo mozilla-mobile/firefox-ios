@@ -401,15 +401,15 @@ class AppDelegate: UIResponder,
     }
 
     /// Reconnects the VPN if it was on when the app was closed, otherwise makes sure it doesn't connect.
-    /// Tab restore and deeplinks wait on `.vpnReconnect`, so it's signalled right away when not reconnecting.
+    /// `.vpnReconnect` is only started when the flag is on, so tab restore and deeplinks wait on it only then.
     private func startVPNAtLaunch() {
         guard #available(iOS 17.0, *),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnReconnectAtLaunch) else {
-            AppEventQueue.signal(event: .vpnReconnect)
             dispatchVPNAction(.resetVPNAtLaunch)
             return
         }
+        AppEventQueue.started(.vpnReconnect)
         dispatchVPNAction(.reconnectAtLaunch)
     }
 

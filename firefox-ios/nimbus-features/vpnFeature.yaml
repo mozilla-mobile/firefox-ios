@@ -31,7 +31,7 @@ features:
           enabled: true
           onboarding-sheet: true
           leak-guard-toast: true
-          reconnect-at-launch: true
+          reconnect-at-launch: false
       - channel: developer
         value:
           enabled: true

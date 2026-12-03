@@ -1199,13 +1199,17 @@ class BrowserViewController: UIViewController,
         }
     }
 
-    /// Tabs wait for the VPN to reconnect at launch so they load through the proxy.
+    /// While the VPN reconnects at launch, tabs wait so they load through the proxy.
     /// An overlay blocks browsing until then.
     private func restoreTabsAfterVPNReconnect() {
-        let overlay = AppEventQueue.hasSignalled(.vpnReconnect) ? nil : showVPNReconnectOverlay()
+        guard AppEventQueue.activityIsInProgress(.vpnReconnect) else {
+            tabManager.restoreTabs()
+            return
+        }
+        let overlay = showVPNReconnectOverlay()
         AppEventQueue.wait(for: .vpnReconnect) { [weak self] in
             ensureMainThread {
-                overlay?.removeFromSuperview()
+                overlay.removeFromSuperview()
                 self?.tabManager.restoreTabs()
             }
         }

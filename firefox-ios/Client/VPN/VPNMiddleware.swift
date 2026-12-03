@@ -160,9 +160,9 @@ final class VPNMiddleware {
         userPreferences.setPreferenceFor(.vpnFeature, to: false)
     }
 
-    /// On failure, browsing stays blocked until the user picks an option on the launch failure alert.
+    /// `AppDelegate` starts `.vpnReconnect` before dispatching this. On failure, browsing stays blocked
+    /// until the user picks an option on the launch failure alert.
     private func reconnectAtLaunch() async {
-        AppEventQueue.started(.vpnReconnect)
         guard let vpnManager, userPreferences.getPreferenceFor(.vpnFeature) else {
             AppEventQueue.completed(.vpnReconnect)
             return
