@@ -92,7 +92,6 @@ vpn:
         description: |
           The blocked API that triggered the toast. One of `webrtc` or
           `webauthn` (see `VPNLeakGuardBlockedAPI`).
-    # TODO: Add the ticket and data review PR.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17515
     data_reviews:
