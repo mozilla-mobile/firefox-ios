@@ -218,7 +218,7 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         return copysign(damped, distance)
     }
 
-    /// Slides the pill a further `UX.flyOutDistance` up while fading it out, then removes it.
+    /// Slides the pill `UX.flyOutDistance` up while fading it out, then removes it.
     private func flyAway(from offset: CGPoint) {
         let isReduceMotionEnabled = UIAccessibility.isReduceMotionEnabled
         UIView.animate(withDuration: UX.removeDuration, delay: 0, options: .curveEaseOut) {

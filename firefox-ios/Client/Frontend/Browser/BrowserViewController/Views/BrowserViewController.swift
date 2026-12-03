@@ -155,8 +155,8 @@ class BrowserViewController: UIViewController,
             overlayState: overlayManager
         )
     }()
-    /// Set on entering the background, so the VPN status pill isn't shown again when the app only
-    /// resigned active, e.g. for Control Center.
+
+    /// Set on background
     private var shouldShowVPNStatusPill = false
     private lazy var vpnStatusPillPresenter: VPNStatusPillPresenter? = {
         guard let vpnManager = VPNMiddleware.makeVPNManager() else { return nil }
@@ -164,6 +164,7 @@ class BrowserViewController: UIViewController,
             self?.navigationHandler?.presentVPNSettings()
         }
     }()
+
     private var quickAnswersReturnPillLayoutContext: QuickAnswersReturnPillPresenter.LayoutContext {
         let isMinimized = store.state.componentState(
             ToolbarState.self,
