@@ -21,8 +21,8 @@ final class TabGroupsFeatureFlagTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testDefaultIsDisabled() {
-        XCTAssertFalse(TabGroupsFeature().enabled)
+    func testDefaultIsEnabled() {
+        XCTAssertTrue(TabGroupsFeature().enabled)
     }
 
     func testNimbusValueControlsTabGroups() {
