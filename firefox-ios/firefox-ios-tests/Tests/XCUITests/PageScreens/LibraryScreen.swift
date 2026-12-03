@@ -125,8 +125,7 @@ final class LibraryScreen {
 
     func longPressBookmarkInList(name: String) {
         let cell = app.tables.cells.staticTexts[name]
-        BaseTestCase().mozWaitForElementToExist(cell)
-        cell.press(forDuration: 1)
+        cell.pressWithRetry(duration: 1.5, element: sel.OPEN_IN_NEW_TAB_OPTION.element(in: app))
     }
 
     func tapOpenInNewTabOption() {
