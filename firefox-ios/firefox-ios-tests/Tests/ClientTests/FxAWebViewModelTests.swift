@@ -369,6 +369,34 @@ class FxAWebViewModelTests: XCTestCase {
         XCTAssertTrue(controller.userScripts.first?.isForMainFrameOnly == true)
     }
 
+    func testAuthenticationStatusIncludesSignedInUserWhenProvided() throws {
+        let response = try authenticationStatusResponse(
+            signedInUserJSON: "{\"email\":\"a@example.com\",\"uid\":\"abc\",\"verified\":true}"
+        )
+
+        let signedInUser = try XCTUnwrap(response["signedInUser"] as? [String: Any])
+        XCTAssertEqual(signedInUser["email"] as? String, "a@example.com")
+        XCTAssertEqual(signedInUser["uid"] as? String, "abc")
+        XCTAssertNotNil(response["capabilities"])
+    }
+
+    func testAuthenticationStatusOmitsSignedInUserWhenSignedOut() throws {
+        XCTAssertNil(try authenticationStatusResponse(signedInUserJSON: nil)["signedInUser"])
+    }
+
+    func testAuthenticationStatusOmitsUnparseableSignedInUser() throws {
+        XCTAssertNil(try authenticationStatusResponse(signedInUserJSON: "not json")["signedInUser"])
+    }
+
+    private func authenticationStatusResponse(signedInUserJSON: String?) throws -> [String: Any] {
+        let json = try XCTUnwrap(FxAAuthenticationStatusResponse.json(
+            localeProvider: MockLocaleProvider(regionCode: "US"),
+            signedInUserJSON: signedInUserJSON
+        ))
+        let data = try XCTUnwrap(json.data(using: .utf8))
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
     private func authenticationStatusCapabilities(
         regionCode: String = "US",
         file: StaticString = #filePath,
