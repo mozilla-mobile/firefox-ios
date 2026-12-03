@@ -5,6 +5,7 @@
 import XCTest
 import Common
 import PhotosUI
+import TestKit
 
 @testable import Client
 
@@ -15,6 +16,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
     private var parentCoordinator: MockParentCoordinator!
     private var wallpaperManager: WallpaperManagerMock!
     private var telemetry: MockCustomWallpaperTelemetry!
+    private var logger: MockLogger!
     private var loadingFinishedCount = 0
 
     override func setUp() async throws {
@@ -25,6 +27,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         parentCoordinator = MockParentCoordinator()
         wallpaperManager = WallpaperManagerMock()
         telemetry = MockCustomWallpaperTelemetry()
+        logger = MockLogger()
         loadingFinishedCount = 0
     }
 
@@ -34,6 +37,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         parentCoordinator = nil
         wallpaperManager = nil
         telemetry = nil
+        logger = nil
         DependencyHelperMock().reset()
         try await super.tearDown()
     }
@@ -108,12 +112,13 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         XCTAssertEqual(loadingFinishedCount, 1)
     }
 
-    func test_didLoad_withNilImage_recordsPhotoLoadFailed() {
+    func test_didLoad_withNilImage_logsFatalError() {
         let subject = createSubject()
 
         subject.didLoad(nil)
 
-        XCTAssertEqual(telemetry.photoLoadFailedCalled, 1)
+        XCTAssertEqual(logger.savedLevel, .fatal)
+        XCTAssertEqual(logger.savedCategory, .wallpaper)
         XCTAssertEqual(telemetry.editorShownCalled, 0)
     }
 
@@ -123,7 +128,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         subject.didLoad(UIImage())
 
         XCTAssertEqual(telemetry.editorShownCalled, 1)
-        XCTAssertEqual(telemetry.photoLoadFailedCalled, 0)
+        XCTAssertNil(logger.savedLevel)
     }
 
     // MARK: - Helpers
@@ -134,6 +139,7 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
                                                  wallpaperManager: wallpaperManager,
                                                  imageLoader: MockPickedImageLoader(),
                                                  telemetry: telemetry,
+                                                 logger: logger,
                                                  parentCoordinatorDelegate: parentCoordinator,
                                                  onLoadingFinished: { [weak self] in
                                                      self?.loadingFinishedCount += 1

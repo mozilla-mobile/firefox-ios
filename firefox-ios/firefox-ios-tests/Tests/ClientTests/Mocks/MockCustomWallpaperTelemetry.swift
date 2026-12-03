@@ -7,8 +7,6 @@
 final class MockCustomWallpaperTelemetry: CustomWallpaperTelemetryProtocol {
     private(set) var addPhotoButtonTappedCalled = 0
     private(set) var editorShownCalled = 0
-    private(set) var photoLoadFailedCalled = 0
-    private(set) var saveFailedCalled = 0
 
     func addPhotoButtonTapped() {
         addPhotoButtonTappedCalled += 1
@@ -16,13 +14,5 @@ final class MockCustomWallpaperTelemetry: CustomWallpaperTelemetryProtocol {
 
     func editorShown() {
         editorShownCalled += 1
-    }
-
-    func photoLoadFailed() {
-        photoLoadFailedCalled += 1
-    }
-
-    func saveFailed() {
-        saveFailedCalled += 1
     }
 }

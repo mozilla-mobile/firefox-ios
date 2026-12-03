@@ -47,7 +47,7 @@ final class HomeNativeMenuHelper {
             title: .FirefoxHomepage.ContextualMenu.ChangeWallpaper,
             image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image)
         ) { [windowUUID, homepageTelemetry] _ in
-            homepageTelemetry.sendChangeWallpaperMenuTappedEvent()
+            homepageTelemetry.sendContextMenuOptionSelectedEvent(option: .changeWallpaper)
             store.dispatch(NavigationBrowserAction(
                 navigationDestination: NavigationDestination(.settings(.wallpaper)),
                 windowUUID: windowUUID,

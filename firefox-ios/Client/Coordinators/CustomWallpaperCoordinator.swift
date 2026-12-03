@@ -12,6 +12,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     private let wallpaperManager: WallpaperManagerInterface
     private let imageLoader: PickedImageLoading
     private let telemetry: CustomWallpaperTelemetryProtocol
+    private let logger: Logger
     private let onLoadingFinished: @MainActor () -> Void
     private let onWallpaperSet: @MainActor () -> Void
 
@@ -20,6 +21,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          imageLoader: PickedImageLoading = PickedImageLoader(),
          telemetry: CustomWallpaperTelemetryProtocol = CustomWallpaperTelemetry(),
+         logger: Logger = DefaultLogger.shared,
          parentCoordinatorDelegate: ParentCoordinatorDelegate?,
          onLoadingFinished: @escaping @MainActor () -> Void,
          onWallpaperSet: @escaping @MainActor () -> Void) {
@@ -27,6 +29,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
         self.wallpaperManager = wallpaperManager
         self.imageLoader = imageLoader
         self.telemetry = telemetry
+        self.logger = logger
         self.parentCoordinatorDelegate = parentCoordinatorDelegate
         self.onLoadingFinished = onLoadingFinished
         self.onWallpaperSet = onWallpaperSet
@@ -63,7 +66,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
     func didLoad(_ image: UIImage?) {
         onLoadingFinished()
         guard let image else {
-            telemetry.photoLoadFailed()
+            logger.log("Custom wallpaper photo failed to load", level: .fatal, category: .wallpaper)
             presentPhotoLoadError()
             return
         }
@@ -79,7 +82,7 @@ final class CustomWallpaperCoordinator: BaseCoordinator, ParentCoordinatorDelega
             },
             onConfirm: { [weak self] result in
                 guard case .success = result else {
-                    self?.telemetry.saveFailed()
+                    self?.logger.log("Custom wallpaper failed to save", level: .fatal, category: .wallpaper)
                     return
                 }
                 self?.router.dismiss(animated: true) {

@@ -7,8 +7,6 @@ import Glean
 protocol CustomWallpaperTelemetryProtocol {
     func addPhotoButtonTapped()
     func editorShown()
-    func photoLoadFailed()
-    func saveFailed()
 }
 
 struct CustomWallpaperTelemetry: CustomWallpaperTelemetryProtocol {
@@ -19,18 +17,10 @@ struct CustomWallpaperTelemetry: CustomWallpaperTelemetryProtocol {
     }
 
     func addPhotoButtonTapped() {
-        gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.addPhotoButtonTapped)
+        gleanWrapper.recordEvent(for: GleanMetrics.SettingsWallpapers.addPhotoButtonTapped)
     }
 
     func editorShown() {
-        gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.editorShown)
-    }
-
-    func photoLoadFailed() {
-        gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.photoLoadFailed)
-    }
-
-    func saveFailed() {
-        gleanWrapper.recordEvent(for: GleanMetrics.CustomWallpaper.saveFailed)
+        gleanWrapper.recordEvent(for: GleanMetrics.SettingsWallpapers.customWallpaperEditorShown)
     }
 }

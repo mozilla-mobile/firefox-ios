@@ -69,8 +69,15 @@ struct HomepageTelemetry {
         gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Homepage.sectionViewed, label: itemType.sectionName)
     }
 
-    func sendChangeWallpaperMenuTappedEvent() {
-        gleanWrapper.recordEvent(for: GleanMetrics.Homepage.changeWallpaperMenuTapped)
+    enum ContextMenuOption: String {
+        case changeWallpaper = "change_wallpaper"
+    }
+
+    func sendContextMenuOptionSelectedEvent(option: ContextMenuOption) {
+        gleanWrapper.recordEvent(
+            for: GleanMetrics.HomepageContextMenu.optionSelected,
+            extras: GleanMetrics.HomepageContextMenu.OptionSelectedExtra(option: option.rawValue)
+        )
     }
 
     // MARK: - Top Sites

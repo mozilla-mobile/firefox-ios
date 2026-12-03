@@ -287,6 +287,33 @@ settings.vpn.location_list:
       - fx-ios-data-stewards@mozilla.com
     expires: never
 
+# Wallpaper Settings
+settings.wallpapers:
+  add_photo_button_tapped:
+    type: event
+    description: |
+      Recorded when the user taps the add photo button in the wallpaper
+      settings toolbar to set a custom wallpaper from the photo library.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  custom_wallpaper_editor_shown:
+    type: event
+    description: |
+      Recorded when the custom wallpaper editor is shown after the user
+      picks a photo from the photo library.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
 # Default Zoom Settings
 settings.zoom_bar:
   domain_list_item_swiped_to_delete:

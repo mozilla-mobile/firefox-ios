@@ -1150,10 +1150,17 @@ homepage:
       tags:
         - Homepage
 
-  change_wallpaper_menu_tapped:
+homepage.context_menu:
+  option_selected:
     type: event
     description: |
-      Records when the user taps the "Change Wallpaper" action of the menu shown when long pressing an empty area of the homepage.
+      Records when the user selects an option of the menu shown when long
+      pressing an empty area of the homepage.
+    extra_keys:
+      option:
+        type: string
+        description: |
+          The option the user selected. Currently only `change_wallpaper`.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
     data_reviews:

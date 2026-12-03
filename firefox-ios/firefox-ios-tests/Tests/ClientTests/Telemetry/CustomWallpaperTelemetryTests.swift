@@ -23,25 +23,13 @@ final class CustomWallpaperTelemetryTests: XCTestCase {
     func test_addPhotoButtonTapped_recordsEvent() throws {
         createSubject().addPhotoButtonTapped()
 
-        try assertRecorded(GleanMetrics.CustomWallpaper.addPhotoButtonTapped)
+        try assertRecorded(GleanMetrics.SettingsWallpapers.addPhotoButtonTapped)
     }
 
     func test_editorShown_recordsEvent() throws {
         createSubject().editorShown()
 
-        try assertRecorded(GleanMetrics.CustomWallpaper.editorShown)
-    }
-
-    func test_photoLoadFailed_recordsEvent() throws {
-        createSubject().photoLoadFailed()
-
-        try assertRecorded(GleanMetrics.CustomWallpaper.photoLoadFailed)
-    }
-
-    func test_saveFailed_recordsEvent() throws {
-        createSubject().saveFailed()
-
-        try assertRecorded(GleanMetrics.CustomWallpaper.saveFailed)
+        try assertRecorded(GleanMetrics.SettingsWallpapers.customWallpaperEditorShown)
     }
 
     // MARK: - Helpers
