@@ -11,6 +11,8 @@ protocol HomePageSelectorsSet {
     var TRACKER_BLOCKER_SHEET_WEEKLY_COUNT: Selector { get }
     var TRACKER_BLOCKER_SHEET_TOTAL: Selector { get }
     var TRACKER_BLOCKER_SHEET_CLOSE_BUTTON: Selector { get }
+    var TRACKER_BLOCKER_SHEET_SHIELD: Selector { get }
+    var TRACKER_BLOCKER_SHEET_HEADER: Selector { get }
     var QUICK_ANSWERS_BUTTON: Selector { get }
     var QUICK_ANSWERS_TIP_TITLE: Selector { get }
     func trackerBlockerSheetCategoryRow(_ index: Int) -> Selector
@@ -28,6 +30,8 @@ struct HomePageSelectors: HomePageSelectorsSet {
             AccessibilityIdentifiers.FirefoxHomepage.TrackerBlockerModule.Sheet.weeklyCountLabel
         static let trackerBlockerTotal = AccessibilityIdentifiers.FirefoxHomepage.TrackerBlockerModule.Sheet.totalPill
         static let trackerBlockerClose = AccessibilityIdentifiers.FirefoxHomepage.TrackerBlockerModule.Sheet.closeButton
+        static let trackerBlockerShield = AccessibilityIdentifiers.FirefoxHomepage.TrackerBlockerModule.Sheet.shieldIcon
+        static let trackerBlockerHeader = AccessibilityIdentifiers.FirefoxHomepage.TrackerBlockerModule.Sheet.headerLabel
         static let quickAnswersButton = AccessibilityIdentifiers.FirefoxHomepage.OtherButtons.quickAnswersButton
         static let quickAnswersTipTitle = String.QuickAnswers.Tip.Title
     }
@@ -80,6 +84,18 @@ struct HomePageSelectors: HomePageSelectorsSet {
         groups: ["homepage", "tracker_blocker"]
     )
 
+    let TRACKER_BLOCKER_SHEET_SHIELD = Selector.anyElementById(
+        IDs.trackerBlockerShield,
+        description: "Shield illustration at the top of the Tracker Blocker sheet",
+        groups: ["homepage", "tracker_blocker"]
+    )
+
+    let TRACKER_BLOCKER_SHEET_HEADER = Selector.anyElementById(
+        IDs.trackerBlockerHeader,
+        description: "Header copy under the weekly count, or in its place when nothing was blocked yet",
+        groups: ["homepage", "tracker_blocker"]
+    )
+
     let QUICK_ANSWERS_BUTTON = Selector.buttonId(
         IDs.quickAnswersButton,
         description: "Quick Answers voice wave button in the Firefox Home header",
@@ -109,6 +125,8 @@ struct HomePageSelectors: HomePageSelectorsSet {
             TRACKER_BLOCKER_SHEET_WEEKLY_COUNT,
             TRACKER_BLOCKER_SHEET_TOTAL,
             TRACKER_BLOCKER_SHEET_CLOSE_BUTTON,
+            TRACKER_BLOCKER_SHEET_SHIELD,
+            TRACKER_BLOCKER_SHEET_HEADER,
             QUICK_ANSWERS_BUTTON,
             QUICK_ANSWERS_TIP_TITLE
         ]
