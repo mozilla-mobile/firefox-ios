@@ -175,6 +175,17 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         wallpaperManager.removeUnusedAssets()
     }
 
+    func setupWallpapers() {
+        let currentWallpaper = wallpaperManager.currentWallpaper
+        if isCustomWallpaperEnabled, currentWallpaper.id == CustomWallpaperEditorViewModel.wallpaperID {
+            wallpaperCollections = collections(wallpaperManager.availableCollections,
+                                               insertingInClassic: currentWallpaper)
+        } else {
+            wallpaperCollections = wallpaperManager.availableCollections
+        }
+        selectedIndexPath = initialSelectedIndexPath
+    }
+
     @MainActor
     func selectHomepageTab() {
         let homepageTab = getHomepageTab(isPrivate: tabManager.selectedTab?.isPrivate ?? false)
@@ -209,17 +220,6 @@ private extension WallpaperSettingsViewModel {
             }
         }
         return nil
-    }
-
-    func setupWallpapers() {
-        let currentWallpaper = wallpaperManager.currentWallpaper
-        if isCustomWallpaperEnabled, currentWallpaper.id == CustomWallpaperEditorViewModel.wallpaperID {
-            wallpaperCollections = collections(wallpaperManager.availableCollections,
-                                               insertingInClassic: currentWallpaper)
-        } else {
-            wallpaperCollections = wallpaperManager.availableCollections
-        }
-        selectedIndexPath = initialSelectedIndexPath
     }
 
     func collections(_ collections: [WallpaperCollection],
