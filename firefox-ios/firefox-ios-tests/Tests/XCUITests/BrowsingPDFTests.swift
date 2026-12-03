@@ -94,8 +94,7 @@ class BrowsingPDFTests: BaseTestCase {
                     app.staticTexts[PDF_website["longUrlValue"]!],
                     app.buttons["Open"],
                     app.buttons["Add to Reading List"]
-                ]
-            )
+                ])
         }
         if #available(iOS 26, *) {
             mozWaitForElementToExist(app.menuItems["Copy"])
@@ -104,7 +103,9 @@ class BrowsingPDFTests: BaseTestCase {
         } else {
             mozWaitForElementToExist(app.buttons["Copy"])
         }
-        if #available(iOS 26, *) {
+        if #available(iOS 27, *) {
+            mozWaitForElementToExist(app.menuItems["Open Link"])
+        } else if #available(iOS 26, *) {
             mozWaitForElementToExist(app.menuItems["Share…"])
         } else {
             mozWaitForElementToExist(app.buttons["Share…"])
