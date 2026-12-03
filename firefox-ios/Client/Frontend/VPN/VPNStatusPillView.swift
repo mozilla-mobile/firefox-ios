@@ -35,9 +35,7 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
 
     private let onSwipeAway: () -> Void
     private let onSettingsTap: () -> Void
-    private var isVPNOn = false
-    /// The sideways offset the pill had when the current drag started going up, held until it goes back down.
-    private var sidewaysOffsetWhileGoingUp: CGFloat?
+    private let isVPNOn: Bool
 
     private let glassView: UIVisualEffectView = .build {
         if #available(iOS 26, *) {
@@ -46,6 +44,7 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         } else {
             $0.effect = UIBlurEffect(style: .systemUltraThinMaterial)
             $0.clipsToBounds = true
+            $0.layer.borderWidth = UX.blurBorderWidth
         }
     }
     private let contentStackView: UIStackView = .build {
@@ -53,15 +52,10 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         $0.alignment = .center
         $0.spacing = UX.spacing
     }
-    /// Groups the icon and labels so VoiceOver reads the status as one element, separate from the settings button.
-    private let statusStackView: UIStackView = .build {
-        $0.axis = .horizontal
-        $0.alignment = .center
-        $0.spacing = UX.spacing
-        $0.isAccessibilityElement = true
-    }
+    /// Read by VoiceOver as one element, separate from the settings button.
     private let labelsStackView: UIStackView = .build {
         $0.axis = .vertical
+        $0.isAccessibilityElement = true
     }
     private let iconBackgroundView: GradientView = .build {
         $0.layer.cornerRadius = UX.circleSize / 2
@@ -97,35 +91,32 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         $0.accessibilityIdentifier = AccessibilityIdentifiers.Browser.VPN.statusPillSettingsButton
     }
 
-    init(onSwipeAway: @escaping () -> Void, onSettingsTap: @escaping () -> Void) {
-        self.onSwipeAway = onSwipeAway
-        self.onSettingsTap = onSettingsTap
-        super.init(frame: .zero)
-        setupViews()
-        addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(handlePan)))
-        settingsButton.addAction(
-            UIAction { [weak self] _ in self?.onSettingsTap() },
-            for: .primaryActionTriggered
-        )
-        accessibilityElements = [statusStackView, settingsButton]
-        accessibilityIdentifier = AccessibilityIdentifiers.Browser.VPN.statusPill
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    func configure(vpnManager: VPNRunnable) {
+    init(vpnManager: VPNRunnable, onSwipeAway: @escaping () -> Void, onSettingsTap: @escaping () -> Void) {
         let statusText: String
         if vpnManager.isLimitReached {
             isVPNOn = false
             statusText = .VPN.Settings.StatusPaused
         } else {
             isVPNOn = vpnManager.isRunning
-            statusText = isVPNOn ? .VPN.Settings.StatusOn : .VPN.Settings.StatusOff
+            statusText = vpnManager.isRunning ? .VPN.Settings.StatusOn : .VPN.Settings.StatusOff
         }
+        self.onSwipeAway = onSwipeAway
+        self.onSettingsTap = onSettingsTap
+        super.init(frame: .zero)
+        setupViews()
         statusLabel.text = statusText
-        statusStackView.accessibilityLabel = "\(String.VPN.Settings.ToggleTitle), \(statusText)"
+        labelsStackView.accessibilityLabel = "\(String.VPN.Settings.ToggleTitle), \(statusText)"
+        addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(handlePan)))
+        settingsButton.addAction(
+            UIAction { [weak self] _ in self?.onSettingsTap() },
+            for: .primaryActionTriggered
+        )
+        accessibilityElements = [labelsStackView, settingsButton]
+        accessibilityIdentifier = AccessibilityIdentifiers.Browser.VPN.statusPill
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 
     override func layoutSubviews() {
@@ -146,9 +137,8 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         iconBackgroundView.addSubview(iconView)
         labelsStackView.addArrangedSubview(titleLabel)
         labelsStackView.addArrangedSubview(statusLabel)
-        statusStackView.addArrangedSubview(iconBackgroundView)
-        statusStackView.addArrangedSubview(labelsStackView)
-        contentStackView.addArrangedSubview(statusStackView)
+        contentStackView.addArrangedSubview(iconBackgroundView)
+        contentStackView.addArrangedSubview(labelsStackView)
         contentStackView.addArrangedSubview(settingsButton)
         glassView.contentView.addSubview(contentStackView)
         addSubview(glassView)
@@ -188,9 +178,6 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
     /// where it started, so both a short flick and a slow drag up dismiss it.
     @objc
     private func handlePan(_ gesture: UIPanGestureRecognizer) {
-        if gesture.state == .began {
-            sidewaysOffsetWhileGoingUp = nil
-        }
         let translation = gesture.translation(in: superview)
         let offset = dragOffset(for: translation)
         switch gesture.state {
@@ -211,19 +198,15 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         }
     }
 
-    /// Upward drags are followed 1:1 and keep whatever sideways offset the pill had when they started going up.
-    /// Downward and sideways drags are rubber banded.
+    /// Upward drags are followed 1:1. Downward and sideways drags are rubber banded.
     private func dragOffset(for translation: CGPoint) -> CGPoint {
-        guard translation.y < 0 else {
-            sidewaysOffsetWhileGoingUp = nil
-            return CGPoint(x: rubberBanded(translation.x), y: rubberBanded(translation.y))
-        }
-        let sidewaysOffset = sidewaysOffsetWhileGoingUp ?? rubberBanded(translation.x)
-        sidewaysOffsetWhileGoingUp = sidewaysOffset
-        return CGPoint(x: sidewaysOffset, y: translation.y)
+        return CGPoint(
+            x: rubberBanded(translation.x),
+            y: translation.y < 0 ? translation.y : rubberBanded(translation.y)
+        )
     }
 
-    /// How much further a release at `velocity` (points per second) would carry, decelerating like a scroll view.
+    /// How much further a release would go, decelerating like a scroll view.
     private func momentumDistance(velocity: CGFloat) -> CGFloat {
         let decelerationRate = UIScrollView.DecelerationRate.normal.rawValue
         return velocity / 1000 * decelerationRate / (1 - decelerationRate)
@@ -264,7 +247,6 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
 
     func applyTheme(theme: Theme) {
         let colors = theme.colors
-        // The gradient tokens are Nova only, so classic themes fall back to solid colours.
         let showsGradient = isVPNOn && theme.isNova
         iconBackgroundView.backgroundColor = showsGradient ? .clear : .tertiarySystemFill
         iconBackgroundView.configure(
@@ -282,9 +264,6 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         titleLabel.textColor = colors.textPrimary
         statusLabel.textColor = colors.textSecondary
         settingsButton.tintColor = colors.iconSecondary
-        if glassView.effect is UIBlurEffect {
-            glassView.layer.borderWidth = UX.blurBorderWidth
-            glassView.layer.borderColor = colors.borderPrimary.cgColor
-        }
+        glassView.layer.borderColor = colors.borderPrimary.cgColor
     }
 }

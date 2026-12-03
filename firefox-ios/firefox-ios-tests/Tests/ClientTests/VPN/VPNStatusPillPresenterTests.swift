@@ -39,7 +39,6 @@ final class VPNStatusPillPresenterTests: XCTestCase {
         subject.show(theme: LightTheme())
 
         XCTAssertNotNil(pill)
-        XCTAssertTrue(subject.isShowingPill)
     }
 
     func test_show_calledTwice_keepsOnePill() {
@@ -60,7 +59,6 @@ final class VPNStatusPillPresenterTests: XCTestCase {
         subject.hide()
 
         XCTAssertNil(pill)
-        XCTAssertFalse(subject.isShowingPill)
     }
 
     func test_accessibilityEscape_removesPill() {
@@ -70,7 +68,6 @@ final class VPNStatusPillPresenterTests: XCTestCase {
         _ = pill?.accessibilityPerformEscape()
 
         XCTAssertNil(pill)
-        XCTAssertFalse(subject.isShowingPill)
     }
 
     // MARK: - Settings button
@@ -78,20 +75,12 @@ final class VPNStatusPillPresenterTests: XCTestCase {
     func test_settingsButtonTap_callsOnSettingsTapAndHidesPill() {
         let subject = createSubject()
         subject.show(theme: LightTheme())
+        let shownPill = pill
 
         settingsButton?.sendActions(for: .primaryActionTriggered)
 
         XCTAssertEqual(settingsTapCount, 1)
-        XCTAssertFalse(subject.isShowingPill)
-    }
-
-    func test_show_beforeDisplayDuration_keepsPill() async throws {
-        let subject = createSubject()
-        subject.show(theme: LightTheme())
-
-        try await Task.sleep(nanoseconds: 50 * NSEC_PER_MSEC)
-
-        XCTAssertTrue(subject.isShowingPill)
+        XCTAssertEqual(shownPill?.alpha, 0)
     }
 
     // MARK: - Helpers

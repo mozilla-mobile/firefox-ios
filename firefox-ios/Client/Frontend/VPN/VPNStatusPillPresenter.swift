@@ -20,11 +20,7 @@ final class VPNStatusPillPresenter {
     private let vpnManager: VPNRunnable
     private let onSettingsTap: () -> Void
     private var pill: VPNStatusPillView?
-    private var dismissTask: Task<Void, Never>?
-
-    var isShowingPill: Bool {
-        return pill != nil
-    }
+    private var dismissTask: Task<Void, Error>?
 
     init(topAnchorView: UIView, vpnManager: VPNRunnable, onSettingsTap: @escaping () -> Void) {
         self.topAnchorView = topAnchorView
@@ -32,23 +28,21 @@ final class VPNStatusPillPresenter {
         self.onSettingsTap = onSettingsTap
     }
 
-    /// Shows the current VPN status. An already shown pill is updated and its dismiss timer restarted.
+    /// Shows the current VPN status, replacing any pill already shown.
     func show(theme: Theme) {
-        if let pill {
-            configure(pill, theme: theme)
-            scheduleDismiss()
-            return
-        }
+        hide()
         guard let topAnchorView, let hostView = topAnchorView.superview else { return }
         let pill = VPNStatusPillView(
+            vpnManager: vpnManager,
             onSwipeAway: { [weak self] in
                 self?.hide()
             },
             onSettingsTap: { [weak self] in
-                self?.handleSettingsTap()
+                self?.hide(animated: true)
+                self?.onSettingsTap()
             }
         )
-        configure(pill, theme: theme)
+        pill.applyTheme(theme: theme)
         self.pill = pill
         hostView.addSubview(pill)
         let safeArea = hostView.safeAreaLayoutGuide
@@ -62,7 +56,10 @@ final class VPNStatusPillPresenter {
         UIView.animate(withDuration: UX.fadeDuration) {
             pill.alpha = 1
         }
-        scheduleDismiss()
+        dismissTask = Task { [weak self] in
+            try await Task.sleep(nanoseconds: UInt64(UX.displayDuration * Double(NSEC_PER_SEC)))
+            self?.hide(animated: true)
+        }
     }
 
     func hide(animated: Bool = false) {
@@ -88,24 +85,5 @@ final class VPNStatusPillPresenter {
 
     func applyTheme(_ theme: Theme) {
         pill?.applyTheme(theme: theme)
-    }
-
-    private func handleSettingsTap() {
-        hide(animated: true)
-        onSettingsTap()
-    }
-
-    private func configure(_ pill: VPNStatusPillView, theme: Theme) {
-        pill.configure(vpnManager: vpnManager)
-        pill.applyTheme(theme: theme)
-    }
-
-    private func scheduleDismiss() {
-        dismissTask?.cancel()
-        dismissTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(UX.displayDuration * Double(NSEC_PER_SEC)))
-            guard !Task.isCancelled else { return }
-            self?.hide(animated: true)
-        }
     }
 }
