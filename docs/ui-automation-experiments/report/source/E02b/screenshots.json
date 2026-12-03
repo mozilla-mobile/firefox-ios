@@ -1,0 +1,18 @@
+[
+  {
+    "file": "E02b-missing-disabled.png",
+    "test": "FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline()"
+  },
+  {
+    "file": "E02b-baseline-no-override.png",
+    "test": "FeatureConfigurationExperimentTests/testMissingDisabledResourceAfterEnabledBaseline()"
+  },
+  {
+    "file": "E02b-valid-disabled.png",
+    "test": "FeatureConfigurationExperimentTests/testValidDisabledResource()"
+  },
+  {
+    "file": "E02b-valid-enabled.png",
+    "test": "FeatureConfigurationExperimentTests/testValidEnabledResource()"
+  }
+]

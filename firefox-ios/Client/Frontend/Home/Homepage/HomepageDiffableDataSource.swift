@@ -4,6 +4,7 @@
 
 import Common
 import UIKit
+import Redux
 
 typealias HomepageSection = HomepageDiffableDataSource.HomeSection
 typealias HomepageItem = HomepageDiffableDataSource.HomeItem
@@ -207,7 +208,20 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             snapshot.appendItems(stories, toSection: pocketSection)
         }
 
-        apply(snapshot, animatingDifferences: animatingDifferences, completion: completion)
+        let e05Apply: Int
+        if E05Trace.enabled {
+            let previous = self.snapshot()
+            e05Apply = E05Trace.beginApply([
+                "sameSections": previous.sectionIdentifiers == snapshot.sectionIdentifiers,
+                "sameItems": previous.itemIdentifiers == snapshot.itemIdentifiers,
+                "sectionCount": snapshot.numberOfSections, "itemCount": snapshot.numberOfItems,
+                "animatingDifferences": animatingDifferences
+            ])
+        } else { e05Apply = 0 }
+        apply(snapshot, animatingDifferences: animatingDifferences) {
+            E05Trace.endApply(e05Apply)
+            completion?()
+        }
     }
 
     /// Gets the proper amount of top sites based on layout configuration

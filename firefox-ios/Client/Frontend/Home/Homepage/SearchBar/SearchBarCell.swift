@@ -4,6 +4,7 @@
 
 import Common
 import UIKit
+import Redux
 
 class SearchBarCell: UICollectionViewCell, ReusableCell, ThemeApplicable {
     private let sizingView: EmbeddedAddressBarView = .build { view in
@@ -36,6 +37,16 @@ class SearchBarCell: UICollectionViewCell, ReusableCell, ThemeApplicable {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        E05Trace.recordView("search-cell-window", self)
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        E05Trace.recordView("search-cell-reuse", self)
     }
 
     // MARK: - ThemeApplicable

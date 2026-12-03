@@ -1,0 +1,13 @@
+{
+  "experiment": "E05",
+  "buildAttempts": 1,
+  "runtimeRuns": 1,
+  "passed": 4,
+  "failed": 0,
+  "skipped": 0,
+  "expectedFailures": 0,
+  "independentLaunches": 4,
+  "tracedLaunches": 3,
+  "cyclesPerLaunch": 3,
+  "noRetries": true
+}

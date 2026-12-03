@@ -1,0 +1,37 @@
+{
+  "experiment": "E04",
+  "recordedAt": "2026-12-01T00:40:01.812436+00:00",
+  "iosCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "files": {
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": {
+      "baseSHA256": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523",
+      "executedFileSHA256": "078a05ff24c89506674736bee060c2945e10569a6aaa8650c74c208aefa766db"
+    },
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": {
+      "baseSHA256": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9",
+      "executedFileSHA256": "6082cf014b3091d9dbfcf37e180bcc69d029db146da07e6d32a42fd8bea34db8"
+    }
+  },
+  "patchSHA256": "03b3b03c88a99c5656afe2b470971c978c1533bf602615d9c3ed0c0aac035dd0",
+  "scope": "Fresh real XCTest instances A(on, body failure), B(off), A(on), followed by separate within-instance helper-replay challenge. The runner must verify actual order and teardown receipts. continueAfterFailure=true, so fail-fast exception cleanup is not tested.",
+  "patchScope": "Standalone E04 patch includes the reused opt-in E02b read-only feature probe. Actual checkout contains earlier dormant experiments; full working-tree patch retains them. User scheme change excluded from standalone patch.",
+  "notCovered": [
+    "WebKit data cleanup",
+    "arbitrary UserDefaults, keychain or profile domains",
+    "process crash or interrupted runner cleanup",
+    "MappaMundi package configuration injection (not its responsibility)",
+    "natural incidence of conflicting configuration in existing tests"
+  ],
+  "combinedExecutedSwiftSHA256": {
+    "BrowserKit/Sources/MenuKit/MenuSquareCell.swift": "a6de31883193b136a0d18ed59f79df61ce7aa161da1dde0f09507cdcc41c4024",
+    "BrowserKit/Sources/MenuKit/MenuSquaresViewContentCell.swift": "f0cdeb760cf11643aca9e75d8fd3a6bc2083f2234db69ad8d85a85a26c32f848",
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": "6082cf014b3091d9dbfcf37e180bcc69d029db146da07e6d32a42fd8bea34db8",
+    "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift": "6d55d1bf598cf8feee5cde4697b1543511e6ded8e354971eb9f53ca1f219baa5",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift": "6e01cfaa09ae0802552c06d9e90c33329d8eef532d4e1950b9f413c398c5fd75",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift": "e273bd385e8326c6fd4bc50ae1c372e196c4b8b4af9aa995805a3e71ce63ce1c",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": "078a05ff24c89506674736bee060c2945e10569a6aaa8650c74c208aefa766db",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerToolbarNavigation.swift": "5043ceea73669bdd208c94c6d881fafa66502a1feb679161248e358e01de6bdc",
+    "BrowserKit/Sources/MenuKit/E03MenuProbe.swift": "0a869c7b5bec2047f9c0a782d41d08e94da655bfa22dbbde60758d8dbc07149e"
+  },
+  "mappaMundiCommit": "f56a6e483163a761adc8cd25c337db0ed1eac524"
+}

@@ -1,0 +1,31 @@
+{
+  "experiment": "E02b",
+  "attempts": [
+    {
+      "version": 1,
+      "status": "interrupted_incomplete",
+      "exit": 75,
+      "controlsRun": false,
+      "directory": "feature-configuration-experiment-incomplete"
+    },
+    {
+      "version": 2,
+      "status": "oracle_calibration",
+      "passed": 1,
+      "failed": 2,
+      "directory": "feature-configuration-experiment-calibration",
+      "reason": "Disabled effective values and screenshot correct; segmented-control query failed to recognize the UI."
+    },
+    {
+      "version": 3,
+      "status": "completed",
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "expectedFailures": 0,
+      "directory": "feature-configuration-experiment",
+      "meaning": "Both valid controls pass. Missing disabled resource is ignored; enabled values and UI remain. Added contract assertion is sole failure."
+    }
+  ],
+  "notStatisticalRepeats": true
+}

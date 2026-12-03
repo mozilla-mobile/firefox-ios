@@ -109,6 +109,21 @@ public final class Store<State: StateType & Sendable>: DefaultDispatchStore {
     }
 
     private func executeAction(_ action: Either<Action, ModernAction>, forWindowUUID windowUUID: WindowUUID) {
+        let previousAction = E05Trace.currentAction
+        if E05Trace.enabled {
+            switch action {
+            case .legacy(let value):
+                E05Trace.currentAction = "\(type(of: value)).\(value.actionType)"
+            case .modern(let value):
+                let caseName = Mirror(reflecting: value).children.first?.label ?? "no-associated-value"
+                E05Trace.currentAction = "\(type(of: value)).\(caseName)"
+            }
+            E05Trace.record("redux-execute-begin")
+        }
+        defer {
+            E05Trace.record("redux-execute-end")
+            E05Trace.currentAction = previousAction
+        }
         // Each active screen state is given an opportunity to be reduced using the dispatched action
         // (Note: this is true even if the action's UUID differs from the screen's window's UUID).
         // Typically, reducers should compare the action's UUID to the incoming state UUID and skip

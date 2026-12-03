@@ -1,0 +1,12 @@
+{
+  "experiment": "E04",
+  "buildAttempts": 1,
+  "runtimeRuns": 1,
+  "passed": 2,
+  "failed": 2,
+  "intentionalBodyFailures": 1,
+  "configurationContractFailures": 1,
+  "skipped": 0,
+  "expectedFailures": 0,
+  "noRetries": true
+}

@@ -1,0 +1,32 @@
+{
+  "afterWait" : {
+    "graphState" : "TabTray",
+    "modelIsPrivate" : false,
+    "privateEmptyLearnMoreExists" : false,
+    "privateExists" : true,
+    "privateSelected" : false,
+    "regularExists" : true,
+    "regularSelected" : false,
+    "tabCount" : 1,
+    "trayExists" : true
+  },
+  "appMatchesRequest" : false,
+  "atReturn" : {
+    "graphState" : "TabTray",
+    "modelIsPrivate" : false,
+    "privateEmptyLearnMoreExists" : false,
+    "privateExists" : true,
+    "privateSelected" : false,
+    "regularExists" : true,
+    "regularSelected" : false,
+    "tabCount" : 1,
+    "trayExists" : true
+  },
+  "contractHolds" : false,
+  "expectedTabs" : 1,
+  "modelMatchesRequest" : true,
+  "observationElapsedMs" : 5124.0769166615792,
+  "requestedPrivate" : false,
+  "step" : "baseline-regular",
+  "waitCompleted" : false
+}

@@ -1,0 +1,906 @@
+{
+  "scope": "Literal filename/feature pairs in pinned HEAD source, cross-filtered against the earlier comment/string-excluding lexical inventory. Bundle-root checks plus recursive absence checks for missing candidates. No test-plan eligibility or runtime outcome is inferred.",
+  "literalCalls": 79,
+  "uniqueResources": [
+    "defaultEnabledOff",
+    "defaultEnabledOn",
+    "homepageRedesignOff",
+    "homepageStoryCategoriesOn",
+    "searchTermInAddressBarOff",
+    "searchTermInAddressBarOn",
+    "storiesRedesignOff"
+  ],
+  "missingCalls": [
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/HomePageSettingsUITest.swift",
+      "line": 217,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ActivityStreamTest.swift",
+      "line": 208,
+      "resource": "storiesRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"storiesRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/JumpBackInTests.swift",
+      "line": 30,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 565,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 594,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    }
+  ],
+  "calls": [
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 234,
+      "resource": "searchTermInAddressBarOff",
+      "feature": "toolbar-refactor-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"searchTermInAddressBarOff\", featureName: \"toolbar-refactor-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 250,
+      "resource": "searchTermInAddressBarOff",
+      "feature": "toolbar-refactor-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"searchTermInAddressBarOff\", featureName: \"toolbar-refactor-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 308,
+      "resource": "searchTermInAddressBarOn",
+      "feature": "toolbar-refactor-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"searchTermInAddressBarOn\", featureName: \"toolbar-refactor-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 385,
+      "resource": "defaultEnabledOff",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 386,
+      "resource": "defaultEnabledOff",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 510,
+      "resource": "searchTermInAddressBarOff",
+      "feature": "toolbar-refactor-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"searchTermInAddressBarOff\", featureName: \"toolbar-refactor-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/HTTPSFirstModeTests.swift",
+      "line": 178,
+      "resource": "defaultEnabledOn",
+      "feature": "https-upgrade-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"https-upgrade-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareLongPressTests.swift",
+      "line": 145,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareLongPressTests.swift",
+      "line": 146,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareLongPressTests.swift",
+      "line": 163,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareLongPressTests.swift",
+      "line": 164,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareLongPressTests.swift",
+      "line": 179,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareLongPressTests.swift",
+      "line": 180,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 36,
+      "resource": "defaultEnabledOn",
+      "feature": "ai-kill-switch-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"ai-kill-switch-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 37,
+      "resource": "defaultEnabledOn",
+      "feature": "translations-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"translations-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 38,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 80,
+      "resource": "defaultEnabledOn",
+      "feature": "ai-kill-switch-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"ai-kill-switch-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 81,
+      "resource": "defaultEnabledOn",
+      "feature": "translations-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"translations-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 82,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 97,
+      "resource": "defaultEnabledOn",
+      "feature": "ai-kill-switch-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"ai-kill-switch-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 98,
+      "resource": "defaultEnabledOn",
+      "feature": "translations-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"translations-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 99,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 158,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 291,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/AIControlsTests.swift",
+      "line": 293,
+      "resource": "defaultEnabledOff",
+      "feature": "summarizer-language-expansion-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"summarizer-language-expansion-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/HomePageSettingsUITest.swift",
+      "line": 217,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/HomePageSettingsUITest.swift",
+      "line": 362,
+      "resource": "defaultEnabledOn",
+      "feature": "homepage-tracker-blocker-module-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"homepage-tracker-blocker-module-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/HomePageSettingsUITest.swift",
+      "line": 363,
+      "resource": "defaultEnabledOn",
+      "feature": "privacy-dashboard-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"privacy-dashboard-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/QuickAnswersTests.swift",
+      "line": 65,
+      "resource": "defaultEnabledOn",
+      "feature": "quick-answers-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"quick-answers-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 26,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 27,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 44,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 45,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 63,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 64,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 99,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 100,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 116,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 117,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 135,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 136,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 161,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 162,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 182,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 183,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 209,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 210,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 229,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 230,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 280,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 281,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 292,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ReadingListTests.swift",
+      "line": 293,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/TranslationTests.swift",
+      "line": 124,
+      "resource": "defaultEnabledOff",
+      "feature": "translations-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"translations-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/TranslationTests.swift",
+      "line": 268,
+      "resource": "defaultEnabledOn",
+      "feature": "translations-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"translations-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 94,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 95,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 113,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 114,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 124,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 125,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 135,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 136,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 151,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareToolbarTests.swift",
+      "line": 152,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+      "line": 182,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+      "line": 200,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+      "line": 211,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SettingsTests.swift",
+      "line": 249,
+      "resource": "defaultEnabledOn",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/StoryTests.swift",
+      "line": 135,
+      "resource": "homepageStoryCategoriesOn",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageStoryCategoriesOn\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ActivityStreamTest.swift",
+      "line": 208,
+      "resource": "storiesRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"storiesRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/JumpBackInTests.swift",
+      "line": 30,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 210,
+      "resource": "defaultEnabledOn",
+      "feature": "bookmarks-search-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"bookmarks-search-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 305,
+      "resource": "defaultEnabledOn",
+      "feature": "bookmarks-search-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"bookmarks-search-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 349,
+      "resource": "defaultEnabledOn",
+      "feature": "bookmarks-search-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"bookmarks-search-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 565,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 594,
+      "resource": "homepageRedesignOff",
+      "feature": "homepage-redesign-feature",
+      "bundleRootFileExists": false,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 672,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+      "line": 673,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    }
+  ],
+  "missingResourceRecursiveCheck": {
+    "homepageRedesignOff": [],
+    "storiesRedesignOff": []
+  },
+  "comparisonWithEarlierInventory": "79 literal filename/feature pairs plus one variable-valued call in FeatureFlaggedTestSuite match the earlier 80 recorded addLaunchArgument calls. The raw regex found 105 pairs, including 26 inside commented-out test bodies; these are excluded.",
+  "rawRegexMatches": 105,
+  "commentedOutMatchesExcluded": 26,
+  "excludedCommentedOutMatches": [
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 451,
+      "resource": "defaultEnabledOn",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 452,
+      "resource": "defaultEnabledOn",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 891,
+      "resource": "defaultEnabledOn",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 921,
+      "resource": "defaultEnabledOn",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 922,
+      "resource": "defaultEnabledOff",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 952,
+      "resource": "defaultEnabledOn",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 953,
+      "resource": "defaultEnabledOff",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 983,
+      "resource": "defaultEnabledOn",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1015,
+      "resource": "defaultEnabledOn",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1044,
+      "resource": "defaultEnabledOn",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1065,
+      "resource": "defaultEnabledOn",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1066,
+      "resource": "defaultEnabledOff",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1098,
+      "resource": "defaultEnabledOn",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1099,
+      "resource": "defaultEnabledOff",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1130,
+      "resource": "defaultEnabledOn",
+      "feature": "trending-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"trending-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift",
+      "line": 1131,
+      "resource": "defaultEnabledOn",
+      "feature": "recent-searches-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOn\", featureName: \"recent-searches-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 77,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 78,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 99,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 100,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 112,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 113,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 125,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 126,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 145,
+      "resource": "defaultEnabledOff",
+      "feature": "apple-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"apple-summarizer-feature\")"
+    },
+    {
+      "file": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ShareMenuTests.swift",
+      "line": 146,
+      "resource": "defaultEnabledOff",
+      "feature": "hosted-summarizer-feature",
+      "bundleRootFileExists": true,
+      "sourceLine": "        addLaunchArgument(jsonFileName: \"defaultEnabledOff\", featureName: \"hosted-summarizer-feature\")"
+    }
+  ]
+}

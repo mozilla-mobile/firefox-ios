@@ -1,0 +1,5 @@
+{
+  "status": "interrupted_incomplete",
+  "reason": "Runner stopped progressing after missing-resource assertion at Tear Down. Sample collected; xcodebuild sent SIGINT. Xcodebuild exited 75 with internal interruption error. Controls had not run; no final-result classification from this attempt.",
+  "changeForNextAttempt": "Use continueAfterFailure=true for evidence-producing assertions, and explicitly guard the baseline. App probe and loader instrumentation unchanged."
+}

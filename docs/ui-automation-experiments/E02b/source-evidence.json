@@ -1,0 +1,114 @@
+[
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/FeatureFlaggedTestBase.swift",
+    "start": 10,
+    "end": 30,
+    "code": "/// https://github.com/mozilla-mobile/firefox-ios/wiki/Automated-UI-Tests#experiments--feature-flags\nclass FeatureFlaggedTestBase: BaseTestCase {\n    override func setUpApp() {\n        // Important: `app.launch()` must be called explicitly in each test case.\n        setUpLaunchArguments()\n    }\n\n    /// Adds experiment data and feature flag information to the app's launch arguments.\n    ///\n    /// - Parameters:\n    ///   - jsonFileName: The name of the JSON file containing experiment configurations.\n    ///   - featureName: The feature name as defined in the Nimbus feature YAML file,\n    ///                  written in kebab-case under the `features:` section.\n    func addLaunchArgument(jsonFileName: String, featureName: String) {\n        var launchArgs = app.launchArguments\n        launchArgs.append(\"\\(LaunchArguments.LoadExperiment)\\(jsonFileName)\")\n        launchArgs.append(\"\\(LaunchArguments.ExperimentFeatureName)\\(featureName)\")\n        app.launchArguments = launchArgs\n        launchArguments = launchArgs + launchArguments\n    }\n}",
+    "fileSHA256": "e967445e9050c5830a8a0c3092c9155fe650b2d4769920627b3d9f6cc9e767bc"
+  },
+  {
+    "path": "firefox-ios/Client/Application/UITestAppDelegate.swift",
+    "start": 320,
+    "end": 353,
+    "code": "    private func loadExperiment() {\n        let argumentExperimentFile = ProcessInfo.processInfo.arguments.filter { string in\n            string.starts(with: LaunchArguments.LoadExperiment)\n        }\n\n        let argumentFeatureName = ProcessInfo.processInfo.arguments.filter { string in\n            string.starts(with: LaunchArguments.ExperimentFeatureName)\n        }\n\n        guard !argumentExperimentFile.isEmpty, !argumentFeatureName.isEmpty else { return }\n\n        let experimentsName = argumentFeatureName.map { string in\n            string.replacingOccurrences(of: LaunchArguments.ExperimentFeatureName, with: \"\")\n        }\n        let experimentFileName = argumentExperimentFile.map { string in\n            string.replacingOccurrences(of: LaunchArguments.LoadExperiment, with: \"\")\n        }\n\n        var injectingFeature = [String: String]()\n\n        for index in 0..<experimentsName.count {\n            let fileURL = Bundle.main.url(forResource: experimentFileName[index], withExtension: \"json\")\n            if let fileURL {\n                do {\n                    let fileContent = try String(contentsOf: fileURL)\n                    injectingFeature[experimentsName[index]] = fileContent\n                } catch {\n                }\n            }\n        }\n        let features = HardcodedNimbusFeatures(with: injectingFeature)\n        features.connect(with: FxNimbus.shared)\n    }\n}",
+    "fileSHA256": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/Tabs/TabTrayUtils.swift",
+    "start": 35,
+    "end": 63,
+    "code": "    var isTabTrayUIExperimentsEnabled: Bool {\n        return featureFlagsProvider.isEnabled(.tabTrayUIExperiments)\n    }\n\n    var isTabTrayIpadUIExperimentsEnabled: Bool {\n        return featureFlagsProvider.isEnabled(.tabTrayiPadUIExperiments)\n    }\n\n    var isTabTrayTranslucencyEnabled: Bool {\n        return featureFlagsProvider.isEnabled(.tabTrayTranslucency)\n    }\n\n    var isReduceTransparencyEnabled: Bool {\n        UIAccessibility.isReduceTransparencyEnabled\n    }\n\n    var segmentedControlHeight: CGFloat {\n        if #available(iOS 26.0, *) {\n            return shouldDisplayExperimentUI() ? UX.segmentedControlHeightIOS26 : 0\n        } else {\n            return shouldDisplayExperimentUI() ? UX.segmentedControlHeight : 0\n        }\n    }\n\n    func shouldDisplayExperimentUI() -> Bool {\n        return isTabTrayUIExperimentsEnabled && UIDevice.current.userInterfaceIdiom != .pad ||\n            isTabTrayIpadUIExperimentsEnabled && UIDevice.current.userInterfaceIdiom == .pad\n    }\n",
+    "fileSHA256": "d80c4c40d1a6d9cb5257480921928f7dc038885c269504e512825777400dcf84"
+  },
+  {
+    "path": "firefox-ios/Client/Nimbus/NimbusFeatureFlagLayer.swift",
+    "start": 20,
+    "end": 30,
+    "code": "    // MARK: - Public methods\n    // swiftlint:disable:next function_body_length\n    public func checkNimbusConfigFor(_ featureID: FeatureFlagID, with prefs: Prefs) -> Bool {\n        // Always override Nimbus defaults if we're toggling things in the debug menu\n        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer\n        if let debugKey = featureID.debugKey,\n           let override = prefs.boolForKey(debugKey) {\n            return override\n        }\n        #endif\n",
+    "fileSHA256": "afd08cd5a96c543305c942a7381529e4df0f23c3b25fa12cad50261555e50b79"
+  },
+  {
+    "path": "firefox-ios/Client/Nimbus/NimbusFeatureFlagLayer.swift",
+    "start": 344,
+    "end": 348,
+    "code": "    private func checkTabTrayUIExperiments() -> Bool {\n        let config = nimbus.features.tabTrayUiExperiments.value()\n        return config.enabled\n    }\n",
+    "fileSHA256": "afd08cd5a96c543305c942a7381529e4df0f23c3b25fa12cad50261555e50b79"
+  },
+  {
+    "path": "firefox-ios/nimbus-features/tabTrayUIExperiments.yaml",
+    "start": 1,
+    "end": 34,
+    "code": "# The configuration for the tabTrayUIExperiments feature\nfeatures:\n  tab-tray-ui-experiments:\n    no-lint: [MISSING_CONTACTS]\n    description: >\n      The tab tray will undergo some UI experimentation to test potential improvements.\n    variables:\n      enabled:\n        description: >\n          If true, enables the tab tray UI experiments.\n        type: Boolean\n        default: true\n      translucency:\n        description: >\n          If true, enables translucency for tab tray actions at the bottom.\n        type: Boolean\n        default: false\n      iPad_update_enabled:\n        description: >\n          If true, enables the tab tray UI experiments on iPad.\n        type: Boolean\n        default: false\n    defaults:\n      - channel: beta\n        value:\n          enabled: true\n          translucency: false\n          iPad_update_enabled: false\n      - channel: developer\n        value:\n          enabled: true\n          translucency: true\n          iPad_update_enabled: false\n",
+    "fileSHA256": "9b4af5f6976303a4de8a941986aa86b672af7af471279b2bee0f40a550f658ae"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/HomePageSettingsUITest.swift",
+    "start": 215,
+    "end": 247,
+    "code": "    // https://mozilla.testrail.io/index.php?/cases/view/2307033\n    func testJumpBackIn() {\n        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")\n        app.launch()\n        enableJumpBackInInSettings()\n        navigator.openURL(path(forTestPage: exampleUrl))\n        waitUntilPageLoad()\n        waitForTabsButton()\n        navigator.goto(TabTray)\n        navigator.performAction(Action.OpenNewTabFromTabTray)\n        navigator.nowAt(NewTabScreen)\n        if iPad() {\n            app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()\n        }\n        waitForElementsToExist(\n            [\n                app.buttons[AccessibilityIdentifiers.FirefoxHomepage.MoreButtons.jumpBackIn],\n                app.otherElements\n                    .cells[AccessibilityIdentifiers.FirefoxHomepage.JumpBackIn.itemCell]\n                    .staticTexts[urlExampleLabel]]\n        )\n        app.buttons[AccessibilityIdentifiers.FirefoxHomepage.MoreButtons.jumpBackIn].waitAndTap()\n        // Tab tray is open with recently open tab\n        mozWaitForElementToExist(app.otherElements.cells[urlExampleLabel])\n        app.buttons[\"Done\"].waitAndTap()\n        // Validation for when Jump In section is not displayed\n        navigator.nowAt(NewTabScreen)\n        navigator.goto(HomeSettings)\n        app.tables.cells.switches[\"Jump Back In\"].waitAndTap()\n        app.buttons[\"Done\"].waitAndTap()\n        navigator.nowAt(NewTabScreen)\n        mozWaitForElementToNotExist(app.buttons[AccessibilityIdentifiers.FirefoxHomepage.MoreButtons.jumpBackIn])\n    }",
+    "fileSHA256": "39c982c96369367d07132759cb7ab131efb37c4e9032095a3cf2d4c1141a2fa2"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/ActivityStreamTest.swift",
+    "start": 207,
+    "end": 233,
+    "code": "    func testTopSitesOpenInNewPrivateTab_HomepageOff() throws {\n        addLaunchArgument(jsonFileName: \"storiesRedesignOff\", featureName: \"homepage-redesign-feature\")\n        app.launch()\n\n        // Assert that the Top Sites are visible upon launch\n        topSites.assertVisible()\n\n        // Wait for the toolbar to exist, which includes the settings menu button\n        toolbar.assertSettingsButtonExists()\n        // Long press on the Wikipedia top site using the screen object\n        topSites.longPressOnSite(named: \"Wikipedia\")\n        // Open the private tab using the context menu screen object\n        topSites.tapOpenInPrivateTab()\n        // Assert the homepage is visible again after the context menu action\n        topSites.assertVisible()\n        // Toggle private mode and navigate to the Tab Tray\n        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)\n        navigator.goto(TabTray)\n        // Assert that the first cell in the Tab Tray is visible and that the navigator is now at the Tab Tray\n        tabTray.assertFirstCellVisible()\n        navigator.nowAt(TabTray)\n        // Use the new method from the TopSitesScreen object to check the hittable status\n        topSites.assertNotHittable()\n        // Tap on the Wikipedia cell in the Tab Tray and ensure the website is open\n        tabTray.tapOnCell(named: \"Wikipedia\")\n        // Use the new BrowserScreen to validate the URL in the address bar\n        browser.assertAddressBarContains(value: \"wikipedia.org\")",
+    "fileSHA256": "effe5beb8c46f2ad62abb4f7158aadd158db0c03b358b60650ce41323071234c"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/JumpBackInTests.swift",
+    "start": 28,
+    "end": 33,
+    "code": "    func prepareTest() {\n        // \"Jump Back In\" is off by default, so it has to be turned on. See Settings -> Homepage\n        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")\n        app.launch()\n        enableJumpBackInInSettings()\n    }",
+    "fileSHA256": "e7015eae328a8dd6e198443f9179ff99feed07c2e884d4300ea3cba2489f7774"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/JumpBackInTests.swift",
+    "start": 68,
+    "end": 84,
+    "code": "    func testLongTapOnJumpBackInLink() {\n        prepareTest()\n        // On homepage, go to the \"Jump back in\" section and long tap on one of the links\n        browserScreen.navigateToURL(path(forTestPage: TestPages.exampleHTML))\n        browserScreen.longPressLink(named: website_2[\"link\"]!, duration: 2)\n        mozWaitForElementToExist(app.otherElements.collectionViews.element(boundBy: 0))\n        contextMenuScreen.tapOpenInNewTab()\n        waitUntilPageLoad()\n        openNewTabFromTabTray()\n        waitForTabsButton()\n        browserScreen.tapCancelButtonIfExist()\n\n        jumpBackInScreen.assertSectionExists()\n        jumpBackInScreen.longPressFirstItem()\n        // The context menu opens, having the correct options\n        jumpBackInScreen.assertContextMenuExists()\n    }",
+    "fileSHA256": "e7015eae328a8dd6e198443f9179ff99feed07c2e884d4300ea3cba2489f7774"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+    "start": 564,
+    "end": 578,
+    "code": "    func testLongTapRecentlySavedLink() {\n        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")\n        app.launch()\n        enableBookmarksInSettings()\n        validateLongTapOptionsFromBookmarkLink()\n        forceRestartApp()\n        app.launch()\n        navigator.nowAt(NewTabScreen)\n        enableBookmarksInSettings()\n        if #available(iOS 18, *) {\n            XCUIDevice.shared.orientation = .landscapeLeft\n            navigator.nowAt(NewTabScreen)\n            validateLongTapOptionsFromBookmarkLink()\n        }\n    }",
+    "fileSHA256": "cc1d4d80103eaaa7249585cab89e6efaf08f310b2d5eb6bb9c93a4627e449639"
+  },
+  {
+    "path": "firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+    "start": 593,
+    "end": 628,
+    "code": "    func testBookmarksToggleIsAvailable() throws {\n        addLaunchArgument(jsonFileName: \"homepageRedesignOff\", featureName: \"homepage-redesign-feature\")\n        app.launch()\n        navigator.openURL(url_3)\n        toolbarScreen.assertTabsButtonExists()\n        navigator.nowAt(BrowserTab)\n        bookmark()\n        navigator.nowAt(NewTabScreen)\n        // issue 28625: iOS 15 may not open the menu fully.\n        if #unavailable(iOS 16) {\n            navigator.goto(BrowserTabMenu)\n            app.swipeUp()\n        }\n        navigator.goto(HomeSettings)\n        homepageSettingsScreen.assertBookmarkToggleExists()\n        homepageSettingsScreen.disableBookmarkToggle()\n        homepageSettingsScreen.assertBookmarkToggleIsDisabled()\n        navigator.nowAt(HomeSettings)\n        if !iPad() {\n            waitForTabsButton()\n        }\n        navigator.goto(TabTray)\n        navigator.performAction(Action.OpenNewTabFromTabTray)\n        browserScreen.tapCancelButtonIfExist()\n        firefoxHomeScreen.assertBookmarksItemCellToNotExist()\n        // issue 28625: iOS 15 may not open the menu fully.\n        if #unavailable(iOS 16) {\n            app.swipeUp()\n        }\n        navigator.goto(HomeSettings)\n        homepageSettingsScreen.assertBookmarkToggleExists()\n        homepageSettingsScreen.enableBookmarkToggle()\n        homepageSettingsScreen.assertBookmarkToggleIsEnabled()\n        navigator.nowAt(HomeSettings)\n        navigator.goto(HomePanelsScreen)\n        firefoxHomeScreen.assertBookmarksItemCellExist()",
+    "fileSHA256": "cc1d4d80103eaaa7249585cab89e6efaf08f310b2d5eb6bb9c93a4627e449639"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/Tabs/Views/TabTrayViewController.swift",
+    "start": 774,
+    "end": 778,
+    "code": "    private func updateTitle() {\n        if !tabTrayUtils.shouldDisplayExperimentUI(), !self.isRegularLayout {\n            navigationItem.title = tabTrayState.navigationTitle\n        }\n    }",
+    "fileSHA256": "43407620928169a6c507761e2f1b45b6410cac7d7a3561628af18cf7134e1abd"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/Tabs/Views/TabTrayViewController.swift",
+    "start": 660,
+    "end": 714,
+    "code": "    }\n\n    private func setupForiPhone() {\n        navigationItem.titleView = nil\n        updateTitle()\n        view.addSubviews(containerView)\n\n        if tabTrayUtils.shouldDisplayExperimentUI() {\n            containerView.addSubview(panelContainer)\n            containerView.addSubview(segmentedControl)\n            segmentedControl.translatesAutoresizingMaskIntoConstraints = false\n            // Out of simplicity for the experiment, turn off a11y for the old segmented control\n            segmentedControl.isAccessibilityElement = false\n            segmentedControl.isHidden = true\n\n            containerView.addSubview(experimentSegmentControl)\n            experimentSegmentControl.translatesAutoresizingMaskIntoConstraints = false\n\n            let segmentControlHeight = tabTrayUtils.segmentedControlHeight\n\n            NSLayoutConstraint.activate([\n                panelContainer.topAnchor.constraint(equalTo: containerView.topAnchor),\n                panelContainer.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),\n                panelContainer.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),\n                panelContainer.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),\n\n                containerView.topAnchor.constraint(equalTo: view.topAnchor),\n                containerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),\n                containerView.bottomAnchor.constraint(equalTo: view.bottomAnchor),\n                containerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),\n\n                segmentedControl.leadingAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.leadingAnchor,\n                                                          constant: UX.segmentedControlHorizontalSpacing),\n                segmentedControl.bottomAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.bottomAnchor),\n                segmentedControl.trailingAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.trailingAnchor,\n                                                           constant: -UX.segmentedControlHorizontalSpacing),\n\n                experimentSegmentControl.leadingAnchor.constraint(equalTo: containerView.safeAreaLayoutGuide.leadingAnchor),\n                experimentSegmentControl.trailingAnchor.constraint(\n                    equalTo: containerView.safeAreaLayoutGuide.trailingAnchor),\n                experimentSegmentControl.heightAnchor.constraint(equalToConstant: segmentControlHeight)\n            ])\n            updateExperimentSegmentControlBottomConstraint()\n\n            setupBlurView()\n        } else {\n            view.addSubview(navigationToolbar)\n            navigationToolbar.setItems([UIBarButtonItem(customView: segmentedControl)], animated: false)\n\n            NSLayoutConstraint.activate([\n                navigationToolbar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),\n                navigationToolbar.leadingAnchor.constraint(equalTo: view.leadingAnchor),\n                navigationToolbar.trailingAnchor.constraint(equalTo: view.trailingAnchor),\n                navigationToolbar.bottomAnchor.constraint(equalTo: containerView.topAnchor).priority(.defaultLow),\n",
+    "fileSHA256": "43407620928169a6c507761e2f1b45b6410cac7d7a3561628af18cf7134e1abd"
+  },
+  {
+    "path": "firefox-ios/Client/Frontend/Browser/Tabs/State/TabTrayState.swift",
+    "start": 22,
+    "end": 41,
+    "code": "    var hasSyncableAccount: Bool\n    var shouldDismiss: Bool\n    var toastType: ToastType?\n    var showCloseConfirmation: Bool\n    var enableDeleteTabsButton: Bool?\n\n    var navigationTitle: String {\n        return selectedPanel.navTitle\n    }\n\n    var isSyncTabsPanel: Bool {\n        return selectedPanel == .syncedTabs\n    }\n\n    var isNormalTabsPanel: Bool {\n        return selectedPanel == .tabs\n    }\n\n    init(appState: AppState, uuid: WindowUUID) {\n        guard let panelState = appState.componentState(",
+    "fileSHA256": "7413c3a369731260eff3f1e339d750867f4be11d1bc5bebbb5f0bc9ed6085cdd"
+  },
+  {
+    "path": "firefox-ios/nimbus-features/homepageRedesignFeature.yaml",
+    "start": 1,
+    "end": 58,
+    "code": "# The configuration for the homepageRedesignFeature feature\nfeatures:\n  homepage-redesign-feature:\n    description: >\n      This feature is for managing the roll out of the Homepage New Tab Redesign feature.\n    contacts:\n      - fkio@mozilla.com\n      - gbuciu@mozilla.com\n      - jhall@mozilla.com\n    variables:\n      animated-center-search-bar:\n        description: >\n          If true, enables the animated center search bar feature on homepage for users.\n        type: Boolean\n        default: false\n      bookmarks-section-default:\n        description: >\n          If true, enables the bookmarks homepage section by default\n        type: Boolean\n        default: false\n      jbi-section-default:\n        description: >\n          If true, enables the jump back in homepage section by default\n        type: Boolean\n        default: false\n      categories-enabled:\n        description: >\n          If true, enables the categories flow in the stories\n        type: Boolean\n        default: false\n      pinned-header-enabled:\n        description: >\n          If true, enables the pinned newsfeed header on homepage.\n        type: Boolean\n        default: false\n      add-shortcut-tile:\n        description: >\n          If true, enables the add shortcut tile on homepage.\n        type: Boolean\n        default: false\n    defaults:\n      - channel: beta\n        value:\n          animated-center-search-bar: false\n          bookmarks-section-default: false\n          jbi-section-default: false\n          categories-enabled: false\n          pinned-header-enabled: false\n          add-shortcut-tile: false\n\n      - channel: developer\n        value:\n          animated-center-search-bar: false\n          bookmarks-section-default: false\n          jbi-section-default: false\n          categories-enabled: true\n          pinned-header-enabled: true\n          add-shortcut-tile: false",
+    "fileSHA256": "eb122fe33a393f8394e5a1608a1d7d534aac21dfc8050f661b9cfbef07d993e5"
+  }
+]

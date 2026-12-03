@@ -252,6 +252,8 @@ analyzer_rules: # Rules run by `swiftlint analyze`
   - unused_import
 
 excluded: # paths to ignore during linting. Takes precedence over `included`.
+  # Frozen experiment evidence includes historical Swift excerpts, not build inputs.
+  - docs/ui-automation-experiments
   - .git/
   # Firefox specific
   - build/

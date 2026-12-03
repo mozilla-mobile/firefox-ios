@@ -1,0 +1,6 @@
+# Generated caches and separately distributed raw evidence archives.
+__pycache__/
+*.pyc
+*.zip
+*.xcresult/
+DerivedData/

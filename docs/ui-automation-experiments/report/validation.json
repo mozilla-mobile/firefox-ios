@@ -1,0 +1,157 @@
+{
+  "sourceExcerptsMatchInspectedFiles": true,
+  "reviewedExamples": 14,
+  "internalLinksChecked": true,
+  "duplicateHTMLIDs": 0,
+  "originalEvidenceArchiveCRC": "passed",
+  "originalEvidenceArchiveSHA256": "matches metadata",
+  "browserChecks": [
+    "desktop visual inspection",
+    "example search returns one bookmark example",
+    "source disclosure renders exact helper code",
+    "evidence filter returns seven source-confirmed gaps"
+  ],
+  "newIOSRuntimeRuns": 0,
+  "sourceArchiveRebuild": "byte-identical HTML from extracted source package",
+  "externalRuntimeAssets": 0,
+  "companionLinksExist": true,
+  "E02aUpdate": {
+    "pages": {
+      "index.html": {
+        "bytes": 3787120,
+        "ids": 385,
+        "embeddedImages": 3,
+        "sha256": "aa3368116a6845102cd9c37c83b614fb13aecde9ee3da15d8e380f34d5befe39"
+      },
+      "experiment-e01.html": {
+        "bytes": 1574186,
+        "ids": 9,
+        "embeddedImages": 3,
+        "sha256": "44a74933ac2d38ee96612bd6759217938048956ef6e5d5e56557fb354613f9ab"
+      },
+      "experiment-e02a.html": {
+        "bytes": 1224101,
+        "ids": 11,
+        "embeddedImages": 3,
+        "sha256": "652ba78c6eaff895ad347681188cd7d080d11a3cee7fbca8dcfe0f74991d056f"
+      }
+    },
+    "brokenLinks": [],
+    "archiveCRCChecks": "passed",
+    "visualInspection": "E02a overview, C03 updated evidence label, three E02a selected screenshots, calibration baseline screenshot",
+    "patchAppliesToPinnedOriginalSource": true,
+    "notes": "No new iOS run performed for document-only edits."
+  },
+  "E02bUpdate": {
+    "pages": {
+      "experiment-e02b.html": {
+        "bytes": 1291144,
+        "ids": 11,
+        "embeddedImages": 3,
+        "sha256": "827cd8ff02d0da052d04c4700d197770eabe36f6e0df6e24525cdabff0ea1a32"
+      },
+      "index.html": {
+        "bytes": 3791527,
+        "ids": 386,
+        "embeddedImages": 3,
+        "sha256": "1d3a0208618d33e368c2790e73319a09bb43d0b1e5192ffdb5f43403c0f0fe8e"
+      },
+      "experiment-e01.html": {
+        "bytes": 1574229,
+        "ids": 9,
+        "embeddedImages": 3,
+        "sha256": "19a65f48f6195e364187737e433aea6b3d95350d2319f353638adfc705466953"
+      },
+      "experiment-e02a.html": {
+        "bytes": 1224144,
+        "ids": 11,
+        "embeddedImages": 3,
+        "sha256": "e4a48ab4d51c809f7bf243a0322f0ae088f72bf1d49e390f79c3afc975ddf236"
+      }
+    },
+    "brokenLinks": [],
+    "archiveCRCChecks": "passed",
+    "sourceExcerpts": "Pinned HEAD full-file SHA256 and selected ranges verified, ignoring trailing blank lines",
+    "allThreePatchHashes": "verified against per-attempt provenance",
+    "patchAppliesToPinnedOriginalSource": true,
+    "portableCollectorReconstructsSameMeasurements": true,
+    "visualInspection": "E02b overview and three final-run screenshots",
+    "runtime": "3 cases; 2 pass, 1 added missing-disabled assertion failure; v1 incomplete and v2 calibration preserved",
+    "sourceArchiveRebuild": "All four HTML pages byte-identical from extracted standalone source archive"
+  },
+  "E03Update": {
+    "pages": {
+      "experiment-e02b.html": {
+        "bytes": 1291245,
+        "sha256": "356ad1070a9211b562532dff5561731b372500fc15c6e31bb9c853cc8863d7f0",
+        "ids": 11
+      },
+      "index.html": {
+        "bytes": 3794746,
+        "sha256": "994b02e86f7297ec8d3ddbd244322ddbc0f838dd773bcc7c3f9004692a493ee7",
+        "ids": 387
+      },
+      "experiment-e01.html": {
+        "bytes": 1574652,
+        "sha256": "41a0a78e4b0a66d3408563056de946afef8bbf6c708585b8725c70756b212a79",
+        "ids": 9
+      },
+      "experiment-e03.html": {
+        "bytes": 1216571,
+        "sha256": "6bebff3cf84a31e31a8c437f8bae87ed44f00089ea13855813ae60ef50722d56",
+        "ids": 11
+      },
+      "experiment-e02a.html": {
+        "bytes": 1224268,
+        "sha256": "e5f14238f291f5f0c00194b373254f7dba394c7389674d6c9db771751cbfccf0",
+        "ids": 11
+      }
+    },
+    "brokenLinks": [],
+    "duplicateIDs": 0,
+    "archiveCRC": "passed",
+    "standalonePatchApplyCheck": "passed",
+    "frozenSourceHashesAndRanges": "verified",
+    "fourAttemptPatchHashes": "verified",
+    "portableCollectorReconstructsMeasurements": true,
+    "injectedConditionsEstablishedFromAppJournal": true,
+    "runtimeResult": "5 cases; 4 pass, sole added captured-coordinate failure; no expected failures/skips",
+    "visualInspection": "E03 overview and controlled-vs-natural causal interpretation",
+    "sourceArchiveRebuild": "All five HTML pages byte-identical from extracted standalone source archive"
+  },
+  "E04Update": {
+    "htmlPages": 6,
+    "localLinksAndAnchors": "passed",
+    "sourceAndArtifactHashes": "passed",
+    "standalonePatchApplyCheck": "passed against pinned original checkout",
+    "runnerShellSyntax": "passed",
+    "lifecycleAndPhaseChecks": "passed",
+    "browserPreview": "E04 overview/results checked visually; screenshots checked separately",
+    "runtimeAttempts": 1,
+    "buildAttempts": 1,
+    "sourceArchiveRebuild": "All six HTML pages byte-identical from extracted standalone source archive"
+  },
+  "E05Update": {
+    "htmlPages": 7,
+    "localLinksAndAnchors": "passed",
+    "sourceAndArtifactHashes": "passed",
+    "standalonePatchApplyCheck": "passed against pinned original checkout",
+    "runnerShellSyntax": "passed",
+    "recordedTraceAndOutcomeChecks": "passed; exact counts describe original evidence, not mandatory counts for future runs",
+    "browserPreview": "E05 overview and results previewed; final traced homepage screenshot inspected",
+    "runtimeAttempts": 1,
+    "buildAttempts": 1,
+    "sourceArchiveRebuild": "All seven HTML pages byte-identical from extracted standalone source archive"
+  },
+  "decisionBriefRestructure": {
+    "date": "2026-11-30",
+    "htmlPages": 8,
+    "localLinksChecked": 503,
+    "brokenLocalLinks": 0,
+    "duplicateIDs": 0,
+    "indexBytes": 10971,
+    "evidenceChanged": false,
+    "browserPreview": "Landing page and experiment table visually checked; navigation to the preserved technical review verified.",
+    "sourceArchiveRebuild": "All eight HTML pages byte-identical from extracted standalone source archive"
+  }
+}

@@ -1,0 +1,13 @@
+Test Suite 'ContractProbe' started at 2026-11-30 14:35:53.061.
+Test Case '-[main.ContractProbe testInvertedPredicateCanMissTransientViolation]' started.
+Test Case '-[main.ContractProbe testInvertedPredicateCanMissTransientViolation]' passed (3.011 seconds).
+Test Case '-[main.ContractProbe testSeparateExpectationsCanCompleteWithoutConjunction]' started.
+Test Case '-[main.ContractProbe testSeparateExpectationsCanCompleteWithoutConjunction]' passed (2.035 seconds).
+Test Case '-[main.ContractProbe testUnassertedWaiterTimeoutDoesNotFailTest]' started.
+Test Case '-[main.ContractProbe testUnassertedWaiterTimeoutDoesNotFailTest]' passed (0.108 seconds).
+Test Suite 'ContractProbe' passed at 2026-11-30 14:35:58.217.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 5.154 (5.156) seconds
+PROBE inverted result=1 evaluations=3 pulse_window_elapsed=true violation_detected=false
+PROBE conjunction result=1 A_now=false B_now=true both_now=false A_evaluations=1 B_evaluations=2
+PROBE unasserted waiter result=2 (2 means timedOut)
+PROBE suite executed=3 failures=0 passed=true

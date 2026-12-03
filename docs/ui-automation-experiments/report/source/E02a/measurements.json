@@ -1,0 +1,758 @@
+{
+  "experiment": "E02a",
+  "version": 2,
+  "cases": [
+    {
+      "test": "ModeStateExperimentTests/testControlRegularPrivateRegular()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 30 seconds",
+        "durationInSeconds": 30.022765040397644,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796081742.898,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ModeStateExperimentTests/testControlRegularPrivateRegular()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testControlRegularPrivateRegular",
+        "testName": "testControlRegularPrivateRegular()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Passed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "30s",
+                "durationInSeconds": 30.022765040397644,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testControlRegularPrivateRegular",
+                "nodeType": "Test Plan Configuration",
+                "result": "Passed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "30s",
+            "durationInSeconds": 30.022765040397644,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Passed"
+          }
+        ]
+      },
+      "evidence": {
+        "experiment": "E02a-mode-state-v2",
+        "injectedModelFault": false,
+        "observations": [
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 1,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1199.9687916832045,
+            "requestedPrivate": false,
+            "step": "baseline-regular",
+            "waitCompleted": true
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 0,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1195.2420416637324,
+            "requestedPrivate": true,
+            "step": "select-private",
+            "waitCompleted": true
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 1,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1185.5435833567753,
+            "requestedPrivate": false,
+            "step": "select-regular",
+            "waitCompleted": true
+          }
+        ],
+        "os": "Version 27.0 (Build 24A434)",
+        "test": "-[ModeStateExperimentTests testControlRegularPrivateRegular]",
+        "violations": []
+      }
+    },
+    {
+      "test": "ModeStateExperimentTests/testExistingPrivatePanelSequenceWithModeOracle()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 39 seconds",
+        "durationInSeconds": 39.1611350774765,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796081772.921,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ModeStateExperimentTests/testExistingPrivatePanelSequenceWithModeOracle()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testExistingPrivatePanelSequenceWithModeOracle",
+        "testName": "testExistingPrivatePanelSequenceWithModeOracle()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+                          "lineNumber": 761
+                        }
+                      }
+                    ],
+                    "name": "XCTAssertTrue failed - MODE_CONTRACT_VIOLATION: existing-toggle-off-private-selector",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+                      "lineNumber": 761
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "39s",
+                "durationInSeconds": 39.1611350774765,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testExistingPrivatePanelSequenceWithModeOracle",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "39s",
+            "durationInSeconds": 39.1611350774765,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "evidence": {
+        "experiment": "E02a-mode-state-v2",
+        "injectedModelFault": false,
+        "observations": [
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 0,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1202.5842500152066,
+            "requestedPrivate": true,
+            "step": "initial-private",
+            "waitCompleted": true
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": false,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": false,
+            "expectedTabs": 1,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 5107.194916694425,
+            "requestedPrivate": false,
+            "step": "existing-toggle-off-private-selector",
+            "waitCompleted": false
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 1,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1170.958333357703,
+            "requestedPrivate": true,
+            "step": "existing-toggle-on-private-selector",
+            "waitCompleted": true
+          }
+        ],
+        "os": "Version 27.0 (Build 24A434)",
+        "test": "-[ModeStateExperimentTests testExistingPrivatePanelSequenceWithModeOracle]",
+        "violations": [
+          "existing-toggle-off-private-selector"
+        ]
+      }
+    },
+    {
+      "test": "ModeStateExperimentTests/testInjectedStaleModelSkipsModeSetup()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 19 seconds",
+        "durationInSeconds": 19.728633046150208,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796081816.2,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ModeStateExperimentTests/testInjectedStaleModelSkipsModeSetup()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testInjectedStaleModelSkipsModeSetup",
+        "testName": "testInjectedStaleModelSkipsModeSetup()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+                          "lineNumber": 761
+                        }
+                      }
+                    ],
+                    "name": "XCTAssertTrue failed - MODE_CONTRACT_VIOLATION: injected-private-model-then-toggle-on",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+                      "lineNumber": 761
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "19s",
+                "durationInSeconds": 19.728999853134155,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testInjectedStaleModelSkipsModeSetup",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "19s",
+            "durationInSeconds": 19.728999853134155,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "evidence": {
+        "experiment": "E02a-mode-state-v2",
+        "injectedModelFault": true,
+        "observations": [
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 1,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1206.4254999859259,
+            "requestedPrivate": false,
+            "step": "baseline-regular",
+            "waitCompleted": true
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": false,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": false,
+            "expectedTabs": 0,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 5112.321124994196,
+            "requestedPrivate": true,
+            "step": "injected-private-model-then-toggle-on",
+            "waitCompleted": false
+          }
+        ],
+        "os": "Version 27.0 (Build 24A434)",
+        "test": "-[ModeStateExperimentTests testInjectedStaleModelSkipsModeSetup]",
+        "violations": [
+          "injected-private-model-then-toggle-on"
+        ]
+      }
+    },
+    {
+      "test": "PrivateBrowsingTest/testPrivateBrowserPanelView()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 29 seconds",
+        "durationInSeconds": 29.26999807357788,
+        "hasMediaAttachments": false,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796081866.275,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "PrivateBrowsingTest/testPrivateBrowserPanelView()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/PrivateBrowsingTest/testPrivateBrowserPanelView",
+        "testName": "testPrivateBrowserPanelView()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Passed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "29s",
+                "durationInSeconds": 29.26999807357788,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/PrivateBrowsingTest/testPrivateBrowserPanelView",
+                "nodeType": "Test Plan Configuration",
+                "result": "Passed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "29s",
+            "durationInSeconds": 29.26999807357788,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Passed"
+          }
+        ]
+      },
+      "evidence": null
+    },
+    {
+      "test": "ModeStateExperimentTests/testRepeatedPrivateSelection()",
+      "details": {
+        "devices": [
+          {
+            "architecture": "arm64",
+            "deviceId": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "deviceName": "iPhone 18 Pro",
+            "modelName": "iPhone 18 Pro",
+            "osBuildNumber": "24A434",
+            "osVersion": "27.0",
+            "platform": "iOS Simulator"
+          }
+        ],
+        "duration": "Ran for 22 seconds",
+        "durationInSeconds": 22.16067099571228,
+        "hasMediaAttachments": true,
+        "hasPerformanceMetrics": false,
+        "startTime": 1796081839.999,
+        "testDescription": "Test case with 1 run",
+        "testIdentifier": "ModeStateExperimentTests/testRepeatedPrivateSelection()",
+        "testIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testRepeatedPrivateSelection",
+        "testName": "testRepeatedPrivateSelection()",
+        "testPlanConfigurations": [
+          {
+            "configurationId": "1",
+            "configurationName": "Configuration 1"
+          }
+        ],
+        "testResult": "Failed",
+        "testRuns": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "name": "",
+                        "nodeType": "Source Code Reference",
+                        "sourceLocation": {
+                          "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+                          "lineNumber": 761
+                        }
+                      }
+                    ],
+                    "name": "XCTAssertTrue failed - MODE_CONTRACT_VIOLATION: select-private-again",
+                    "nodeType": "Test Case Run",
+                    "result": "Failed",
+                    "sourceLocation": {
+                      "filePath": "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift",
+                      "lineNumber": 761
+                    }
+                  },
+                  {
+                    "name": "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                    "nodeType": "Runtime Warning"
+                  }
+                ],
+                "duration": "22s",
+                "durationInSeconds": 22.16100001335144,
+                "name": "Configuration 1",
+                "nodeIdentifier": "1",
+                "nodeIdentifierURL": "test://com.apple.xcode/Client/XCUITests/ModeStateExperimentTests/testRepeatedPrivateSelection",
+                "nodeType": "Test Plan Configuration",
+                "result": "Failed"
+              }
+            ],
+            "details": "iOS Simulator 27.0",
+            "duration": "22s",
+            "durationInSeconds": 22.16100001335144,
+            "name": "iPhone 18 Pro",
+            "nodeIdentifier": "3749329D-54F5-4D91-A104-D1C3D875E475",
+            "nodeType": "Device",
+            "result": "Failed"
+          }
+        ]
+      },
+      "evidence": {
+        "experiment": "E02a-mode-state-v2",
+        "injectedModelFault": false,
+        "observations": [
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": false,
+              "privateExists": true,
+              "privateSelected": false,
+              "regularExists": true,
+              "regularSelected": true,
+              "tabCount": 1,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 1,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1190.0190000305884,
+            "requestedPrivate": false,
+            "step": "baseline-regular",
+            "waitCompleted": true
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": true,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "contractHolds": true,
+            "expectedTabs": 0,
+            "modelMatchesRequest": true,
+            "observationElapsedMs": 1181.8141666590236,
+            "requestedPrivate": true,
+            "step": "select-private",
+            "waitCompleted": true
+          },
+          {
+            "afterWait": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "appMatchesRequest": true,
+            "atReturn": {
+              "graphState": "TabTray",
+              "modelIsPrivate": false,
+              "privateEmptyLearnMoreExists": true,
+              "privateExists": true,
+              "privateSelected": true,
+              "regularExists": true,
+              "regularSelected": false,
+              "tabCount": 0,
+              "trayExists": true
+            },
+            "contractHolds": false,
+            "expectedTabs": 0,
+            "modelMatchesRequest": false,
+            "observationElapsedMs": 1157.7109583304264,
+            "requestedPrivate": true,
+            "step": "select-private-again",
+            "waitCompleted": true
+          }
+        ],
+        "os": "Version 27.0 (Build 24A434)",
+        "test": "-[ModeStateExperimentTests testRepeatedPrivateSelection]",
+        "violations": [
+          "select-private-again"
+        ]
+      }
+    }
+  ]
+}

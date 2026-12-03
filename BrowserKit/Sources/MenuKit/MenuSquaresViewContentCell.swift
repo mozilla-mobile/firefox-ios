@@ -73,6 +73,7 @@ final class MenuSquaresViewContentCell: UITableViewCell, ReusableCell, ThemeAppl
     }
 
     private func setupHorizontalTabs() {
+        E03MenuProbe.record("replace-squares-begin")
         contentStackView.removeAllArrangedViews()
         guard let horizontalTabsSection else { return }
         for (index, option) in horizontalTabsSection.options.enumerated() {
@@ -87,6 +88,7 @@ final class MenuSquaresViewContentCell: UITableViewCell, ReusableCell, ThemeAppl
             }
             contentStackView.addArrangedSubview(squareView)
         }
+        E03MenuProbe.record("replace-squares-end")
     }
 
     // MARK: - Theme Applicable

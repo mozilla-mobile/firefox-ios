@@ -1,0 +1,105 @@
+{
+  "devices" : [
+    {
+      "architecture" : "arm64",
+      "deviceId" : "3749329D-54F5-4D91-A104-D1C3D875E475",
+      "deviceName" : "iPhone 18 Pro",
+      "modelName" : "iPhone 18 Pro",
+      "osBuildNumber" : "24A434",
+      "osVersion" : "27.0",
+      "platform" : "iOS Simulator"
+    }
+  ],
+  "testNodes" : [
+    {
+      "children" : [
+        {
+          "children" : [
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "name" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "24s",
+                  "durationInSeconds" : 24.080478072166443,
+                  "name" : "testControlMenuArrival()",
+                  "nodeIdentifier" : "NavigationArrivalExperimentTests/testControlMenuArrival()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/NavigationArrivalExperimentTests/testControlMenuArrival",
+                  "nodeType" : "Test Case",
+                  "result" : "Passed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "XCTAssertTrue failed - ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent",
+                      "nodeType" : "Failure Message",
+                      "sourceLocation" : {
+                        "filePath" : "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+                        "lineNumber" : 1054
+                      }
+                    },
+                    {
+                      "name" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "16s",
+                  "durationInSeconds" : 16.51826500892639,
+                  "name" : "testSuppressedMenuTapFirstAttempt()",
+                  "nodeIdentifier" : "NavigationArrivalExperimentTests/testSuppressedMenuTapFirstAttempt()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/NavigationArrivalExperimentTests/testSuppressedMenuTapFirstAttempt",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                },
+                {
+                  "children" : [
+                    {
+                      "name" : "XCTAssertTrue failed - ARRIVAL_CONTRACT_VIOLATION: goto returned and model claims menu, but independent menu markers are absent",
+                      "nodeType" : "Failure Message",
+                      "sourceLocation" : {
+                        "filePath" : "/Users/jackiejohnson/Documents/Codex/2026-11-30/i-x20/work/firefox-ios-nav-experiment/firefox-ios/firefox-ios-tests/Tests/XCUITests/BookmarksTests.swift",
+                        "lineNumber" : 1054
+                      }
+                    },
+                    {
+                      "name" : "The request of a upload task should not contain a body or a body stream, use `upload(for:fromFile:)`, `upload(for:from:)`, or supply the body stream through the `urlSession(_:needNewBodyStreamForTask:)` delegate method.",
+                      "nodeType" : "Runtime Warning"
+                    }
+                  ],
+                  "duration" : "15s",
+                  "durationInSeconds" : 15.962223052978516,
+                  "name" : "testSuppressedMenuTapSecondAttempt()",
+                  "nodeIdentifier" : "NavigationArrivalExperimentTests/testSuppressedMenuTapSecondAttempt()",
+                  "nodeIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/NavigationArrivalExperimentTests/testSuppressedMenuTapSecondAttempt",
+                  "nodeType" : "Test Case",
+                  "result" : "Failed"
+                }
+              ],
+              "name" : "NavigationArrivalExperimentTests",
+              "nodeIdentifierURL" : "test://com.apple.xcode/Client/XCUITests/NavigationArrivalExperimentTests",
+              "nodeType" : "Test Suite",
+              "result" : "Failed"
+            }
+          ],
+          "name" : "XCUITests",
+          "nodeIdentifierURL" : "test://com.apple.xcode/Client/XCUITests",
+          "nodeType" : "UI test bundle",
+          "result" : "Failed"
+        }
+      ],
+      "name" : "FullFunctionalTestPlan",
+      "nodeType" : "Test Plan",
+      "result" : "Failed"
+    }
+  ],
+  "testPlanConfigurations" : [
+    {
+      "configurationId" : "1",
+      "configurationName" : "Configuration 1"
+    }
+  ]
+}

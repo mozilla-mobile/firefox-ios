@@ -1,0 +1,31 @@
+{
+  "experiment": "E02a",
+  "iosCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "mappaMundiCommit": "f56a6e483163a761adc8cd25c337db0ed1eac524",
+  "patchSHA256": "045a61fcce8d831f4f245335d81ff0a698fa7f042abdc1198e46289e199e8296",
+  "originalPrivateBrowsingSourceUnchangedPrefix": true,
+  "appAndModeRegistrationsUnchanged": true,
+  "E01CodePresentButFaultDisabled": true,
+  "originalCheckoutBefore": {
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift": "4d50add97d2f9b6f78df5f4878760fed3d9c4804b15977072b63f8aec9c30f65",
+    "firefox-ios/Client.xcodeproj/xcshareddata/xcschemes/Fennec.xcscheme": "5375b206a7ab454540aaee4e5f58b5dd5be829fcc96bef1dbfed1a8c55f00272",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerTabTrayNavigation.swift": "a45012b00dae75e51c573237580e42f0381c5fe47a83e68a8fa77b8700051eec"
+  },
+  "scope": "iPhone custom selector; default harness launch arguments including DisableAnimations; no app instrumentation; local HTML test page, no database fixture or performance test",
+  "testCases": [
+    "ModeStateExperimentTests/testControlRegularPrivateRegular",
+    "ModeStateExperimentTests/testExistingPrivatePanelSequenceWithModeOracle",
+    "ModeStateExperimentTests/testInjectedStaleModelSkipsModeSetup",
+    "ModeStateExperimentTests/testRepeatedPrivateSelection",
+    "PrivateBrowsingTest/testPrivateBrowserPanelView"
+  ],
+  "revision": "E02a-mode-state-v2",
+  "calibrationRun": "../mode-state-experiment-calibration",
+  "oracleCalibration": "Initial tray exposed neither selector as selected; v2 explicitly taps regular selector before baseline verification, without graph recorder/model mutation. No production code change.",
+  "originalCheckoutAfter": {
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/PrivateBrowsingTest.swift": "4d50add97d2f9b6f78df5f4878760fed3d9c4804b15977072b63f8aec9c30f65",
+    "firefox-ios/Client.xcodeproj/xcshareddata/xcschemes/Fennec.xcscheme": "5375b206a7ab454540aaee4e5f58b5dd5be829fcc96bef1dbfed1a8c55f00272",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/registerTabTrayNavigation.swift": "a45012b00dae75e51c573237580e42f0381c5fe47a83e68a8fa77b8700051eec"
+  },
+  "originalCheckoutUnchanged": true
+}

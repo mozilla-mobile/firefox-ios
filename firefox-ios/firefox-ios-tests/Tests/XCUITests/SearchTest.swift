@@ -1162,3 +1162,524 @@ class SearchTests: FeatureFlaggedTestBase {
         waitUntilPageLoad()
     }
 }
+
+// E02b uses the real launch-argument helper and loader, with an opt-in read-only
+// app probe. A missing filename is the only injected fault; no flag is forced by the probe.
+@MainActor
+final class FeatureConfigurationExperimentTests: FeatureFlaggedTestBase {
+    private let feature = "tab-tray-ui-experiments"
+    private let missingFile = "E02b_missing_defaultEnabledOff"
+    private var baselineArguments: [String] = []
+
+    override func setUp() async throws {
+        try await super.setUp()
+        // A fail-fast assertion in this async experiment stalled the initial runner at teardown.
+        // Record failures normally; explicit guards stop invalid preconditions from continuing.
+        continueAfterFailure = true
+        XCTAssertFalse(iPad(), "E02b controls target the iPhone tab-tray layouts")
+        baselineArguments = app.launchArguments
+        app.launchEnvironment["E02B_FEATURE_PROBE"] = "1"
+    }
+
+    func testValidEnabledResource() async throws {
+        _ = try await runPhase("valid-enabled", resource: "defaultEnabledOn", expectedEnabled: true)
+    }
+
+    func testValidDisabledResource() async throws {
+        _ = try await runPhase("valid-disabled", resource: "defaultEnabledOff", expectedEnabled: false)
+    }
+
+    func testMissingDisabledResourceAfterEnabledBaseline() async throws {
+        // Check the opposite baseline in this same case; never infer it from another test's order.
+        guard try await runPhase("baseline-no-override", resource: nil, expectedEnabled: true) else { return }
+        app.terminate()
+        _ = try await runPhase("missing-disabled", resource: missingFile, expectedEnabled: false)
+    }
+
+    private func uiSample() -> [String: Bool] {
+        [
+            "trayExists": app.otherElements[AccessibilityIdentifiers.TabTray.tabsTray].exists,
+            "customRegularExists": app.buttons["\(AccessibilityIdentifiers.TabTray.selectorCell)1"].exists,
+            "customPrivateExists": app.buttons["\(AccessibilityIdentifiers.TabTray.selectorCell)0"].exists,
+            "legacySelectorExists": app.segmentedControls[AccessibilityIdentifiers.TabTray.navBarSegmentedControl].exists,
+            "legacyTitleExists": app.staticTexts["Open Tabs"].exists
+        ]
+    }
+
+    // The disabled layout has a visible Open Tabs title. The segmented-control query
+    // failed in calibration despite the correct UI and effective flag; keep it diagnostic only.
+    // This experiment targets the recorded English iPhone configuration.
+    private func matches(_ sample: [String: Bool], enabled: Bool) -> Bool {
+        sample["trayExists"] == true && sample["customRegularExists"] == enabled &&
+        sample["customPrivateExists"] == enabled && sample["legacyTitleExists"] == !enabled
+    }
+
+    private func waitForRequestedUI(enabled: Bool) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in
+            matches(uiSample(), enabled: enabled)
+        }, object: nil)
+        return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
+    }
+
+    private func runPhase(_ phase: String, resource: String?, expectedEnabled: Bool) async throws -> Bool {
+        // Give every launch one request. This avoids confounding the missing-file experiment
+        // with the helper's separate repeated-argument accumulation behavior.
+        app.launchArguments = baselineArguments
+        launchArguments = baselineArguments
+        if let resource { addLaunchArgument(jsonFileName: resource, featureName: feature) }
+        let requestedArguments = app.launchArguments
+        app.launch()
+        guard app.collectionViews[AccessibilityIdentifiers.FirefoxHomepage.collectionView]
+            .waitForExistence(timeout: 15) else {
+            XCTFail("Precondition: require an independently identified home screen")
+            return false
+        }
+        app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].tap()
+        let beforeWait = uiSample()
+        let waited = waitForRequestedUI(enabled: expectedEnabled)
+        let beforeProbe = uiSample()
+
+        // Read the getters only after the app has built its tray. This probe does not repair
+        // configuration, change flags, alter the UI, or reject missing input for the loader.
+        let url = try XCTUnwrap(URL(string: "http://localhost:\(serverPort)/e02b/feature-state"))
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let (data, response) = try await URLSession.shared.data(for: request)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200, "Probe must be reachable")
+        let receipt = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let afterProbe = uiSample()
+        let injected = receipt["injectedFeatureNames"] as? [String] ?? []
+        let effectiveMatches = receipt["nimbusEnabled"] as? Bool == expectedEnabled &&
+            receipt["providerEnabled"] as? Bool == expectedEnabled &&
+            receipt["displayExperimentUI"] as? Bool == expectedEnabled
+        let uiMatches = waited && matches(beforeProbe, enabled: expectedEnabled) &&
+            matches(afterProbe, enabled: expectedEnabled)
+        let resourceAccepted = resource == nil || injected.contains(feature)
+        let evidence: [String: Any] = [
+            "experiment": "E02b-feature-configuration-v3", "test": name, "phase": phase,
+            "requestedResource": resource ?? "none", "requestedFeature": feature,
+            "expectedEnabled": expectedEnabled, "requestedLaunchArguments": requestedArguments,
+            "uiBeforeWait": beforeWait, "uiBeforeProbe": beforeProbe, "uiAfterProbe": afterProbe,
+            "waitCompleted": waited, "receipt": receipt,
+            "effectiveMatchesRequest": effectiveMatches, "uiMatchesRequest": uiMatches,
+            "resourceAccepted": resourceAccepted,
+            "contractHolds": effectiveMatches && uiMatches && resourceAccepted
+        ]
+        let evidenceData = try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys])
+        let attachment = XCTAttachment(data: evidenceData, uniformTypeIdentifier: "public.json")
+        attachment.name = "E02b-\(phase)-evidence.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("E02B_EVIDENCE " + String(decoding: evidenceData, as: UTF8.self))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "E02b-\(phase)"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        // Capture after all measurements; diagnostic hierarchy is never reused for interaction.
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "E02b-\(phase)-hierarchy.txt"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
+
+        XCTAssertEqual(receipt["loaderReturned"] as? Bool, true, "Loader must have returned")
+        XCTAssertTrue(effectiveMatches && uiMatches && resourceAccepted,
+                      "FEATURE_CONFIGURATION_CONTRACT_VIOLATION: \(phase); requested setting must be loaded and effective")
+        return effectiveMatches && uiMatches && resourceAccepted
+    }
+}
+
+// E03 distinguishes a retained query handle from a captured observation and fixed coordinates.
+// All injected changes use the real menu reload path. They are not natural-flake measurements.
+@MainActor
+final class UIReplacementExperimentTests: FeatureFlaggedTestBase {
+    private var boundaries: [[String: Any]] = []
+
+    override func setUp() async throws {
+        try await super.setUp()
+        continueAfterFailure = true
+        app.launchEnvironment["E03_MENU_PROBE"] = name.contains("Uninstrumented") ? "0" : "1"
+    }
+
+    func testUninstrumentedNamedControl() async throws { try await exercise("uninstrumented", instrumented: false) }
+    func testNaturalNamedControl() async throws { try await exercise("natural") }
+    func testMappaNamedLocatorAfterReplacement() async throws { try await exercise("named-replacement") }
+    func testCapturedCoordinateAfterReplacement() async throws { try await exercise("captured-coordinate") }
+    func testWaitAndTapDuringReloadBurst() async throws { try await exercise("burst") }
+
+    private func mark(_ name: String) {
+        boundaries.append(["name": name, "testUptime": ProcessInfo.processInfo.systemUptime])
+    }
+
+    private func request(_ resource: String, command: Bool = false) async throws -> [String: Any] {
+        let url = try XCTUnwrap(URL(string: "http://localhost:\(serverPort)/e03/\(resource)"))
+        var request = URLRequest(url: url)
+        request.httpMethod = command ? "POST" : "GET"
+        request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let start = ProcessInfo.processInfo.systemUptime
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let end = ProcessInfo.processInfo.systemUptime
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        let receipt = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        boundaries.append(["name": "request:\(resource)", "testSend": start, "testReceive": end,
+                           "appUptime": receipt["appUptime"] ?? -1])
+        if command { XCTAssertEqual(receipt["accepted"] as? Bool, true, "Injection/marker must be accepted") }
+        return receipt
+    }
+
+    private func waitForEither(_ bookmarks: XCUIElement, _ history: XCUIElement) -> Bool {
+        XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            bookmarks.exists || history.exists
+        }, object: nil)], timeout: 5) == .completed
+    }
+
+    private func exercise(_ mode: String, instrumented: Bool = true) async throws {
+        app.launch()
+        guard app.collectionViews[AccessibilityIdentifiers.FirefoxHomepage.collectionView]
+            .waitForExistence(timeout: 15) else { XCTFail("Require home before menu experiment"); return }
+        // The graph creates its named element handles before this menu is presented.
+        navigator.nowAt(NewTabScreen)
+        navigator.goto(BrowserTabMenu)
+        let named = app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.bookmarks]
+        guard named.waitForExistence(timeout: 10), named.isHittable else {
+            XCTFail("Require an actionable Bookmarks control before the challenge"); return
+        }
+        if instrumented { _ = try await request("before-observation", command: true) }
+        mark("snapshot.begin")
+        let captured = try named.snapshot()
+        let initialValue = captured.value as? String ?? ""
+        let initialIdentifier = captured.identifier
+        let frame = captured.frame
+        mark("snapshot.returned")
+        if instrumented { _ = try await request("after-observation", command: true) }
+        XCTAssertEqual(initialIdentifier, AccessibilityIdentifiers.MainMenu.bookmarks)
+        if instrumented {
+            guard initialValue.hasPrefix("E03:") else { XCTFail("Require generation tag in snapshot"); return }
+        }
+        if mode == "named-replacement" || mode == "captured-coordinate" {
+            _ = try await request("swap", command: true)
+        }
+        if instrumented { _ = try await request("before-action", command: true) }
+        if mode == "burst" { _ = try await request("burst", command: true) }
+        mark("action.begin")
+        if mode == "named-replacement" {
+            navigator.goto(LibraryPanel_Bookmarks)
+        } else if mode == "captured-coordinate" {
+            // This deliberately freezes screen coordinates from the old snapshot. It is not
+            // equivalent to an element-relative XCUICoordinate that can re-resolve its reference.
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+        } else {
+            named.waitAndTap()
+        }
+        mark("action.returned")
+        if instrumented { _ = try await request("after-action", command: true) }
+        let bookmarks = app.tables["Bookmarks List"]
+        let history = app.tables[AccessibilityIdentifiers.LibraryPanels.HistoryPanel.tableView]
+        let arrived = waitForEither(bookmarks, history)
+        let observedBookmarks = bookmarks.exists
+        let observedHistory = history.exists
+        let receipt = instrumented ? try await request("state") : [:]
+        let events = receipt["events"] as? [[String: Any]] ?? []
+        let taps = events.filter { $0["kind"] as? String == "tap-handler" }
+        let correctRecipient = !instrumented || (taps.count == 1 &&
+            taps.first?["identifier"] as? String == AccessibilityIdentifiers.MainMenu.bookmarks)
+        let evidence: [String: Any] = [
+            "experiment": "E03-v1", "test": name, "mode": mode, "instrumented": instrumented,
+            "capturedIdentifier": initialIdentifier, "capturedValue": initialValue,
+            "capturedValueAfterAction": captured.value as? String ?? "",
+            "capturedFrame": [frame.origin.x, frame.origin.y, frame.width, frame.height],
+            "boundaries": boundaries, "receipt": receipt,
+            "navigatorScreen": navigator.screenState,
+            "arrivalWaitCompleted": arrived, "bookmarksVisible": observedBookmarks,
+            "historyVisible": observedHistory, "correctRecipient": correctRecipient,
+            "contractHolds": arrived && observedBookmarks && !observedHistory && correctRecipient
+        ]
+        let data = try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = "E03-\(mode)-evidence.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "E03-\(mode)"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        print("E03_RESULT \(mode) bookmarks=\(observedBookmarks) history=\(observedHistory) correctRecipient=\(correctRecipient)")
+        if instrumented { XCTAssertEqual(receipt["dropped"] as? Int, 0, "Journal must not truncate") }
+        XCTAssertTrue(arrived && observedBookmarks && !observedHistory && correctRecipient,
+                      "OBSERVATION_ACTION_CONTRACT_VIOLATION: \(mode); require Bookmarks recipient and destination")
+    }
+}
+
+// E04 runs ordinary XCTest lifecycles, including one deliberate body failure.
+// Fresh instances test isolation; the final case separately exercises helper reuse.
+@MainActor
+final class ConfigurationLifecycleExperimentTests: FeatureFlaggedTestBase {
+    private let feature = "tab-tray-ui-experiments"
+    private let instanceID = UUID().uuidString
+    private var initialArguments: [String] = []
+    private static var lifecycle: [[String: Any]] = []
+
+    override func setUp() async throws {
+        try await super.setUp()
+        // Keep the intentional failure reportable without the earlier async fail-fast stall.
+        continueAfterFailure = true
+        initialArguments = app.launchArguments
+        app.launchEnvironment["E02B_FEATURE_PROBE"] = "1"
+        XCTAssertFalse(iPad(), "E04 is calibrated for the English iPhone tab tray")
+        XCTAssertFalse(initialArguments.contains { $0.starts(with: LaunchArguments.LoadExperiment) },
+                       "A fresh XCTest instance must not inherit a prior test's feature arguments")
+    }
+
+    override func tearDown() async throws {
+        let before = app.state.rawValue
+        // XCTest calls this override; this is not a manual simulation of cleanup.
+        try await super.tearDown()
+        let stopped = app.wait(for: .notRunning, timeout: 5)
+        let entry: [String: Any] = [
+            "test": name, "instanceID": instanceID, "runnerPID": ProcessInfo.processInfo.processIdentifier,
+            "stateBeforeSuper": before, "stateAfterSuper": app.state.rawValue,
+            "notRunningAfterSuper": stopped, "initialArguments": initialArguments,
+            "finalArguments": app.launchArguments, "storedArguments": launchArguments,
+            "testSucceeded": testRun?.hasSucceeded ?? false
+        ]
+        Self.lifecycle.append(entry)
+        let data = try JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys, .prettyPrinted])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = "E04-lifecycle.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertTrue(stopped, "BaseTestCase teardown must terminate the application")
+    }
+
+    func test01EnabledThenBodyFailure() async throws {
+        addLaunchArgument(jsonFileName: "defaultEnabledOn", featureName: feature)
+        guard try await runPhase("A-before-body-failure", resource: "defaultEnabledOn", expectedEnabled: true) else {
+            return
+        }
+        // This is an intentional XCTest failure, never an expected-failure suppression.
+        XCTFail("E04_INTENTIONAL_BODY_FAILURE: verify actual teardown and the next test's setup")
+    }
+
+    func test02DisabledFreshInstance() async throws {
+        addLaunchArgument(jsonFileName: "defaultEnabledOff", featureName: feature)
+        _ = try await runPhase("B-fresh-after-failure", resource: "defaultEnabledOff", expectedEnabled: false)
+    }
+
+    func test03EnabledFreshInstance() async throws {
+        addLaunchArgument(jsonFileName: "defaultEnabledOn", featureName: feature)
+        _ = try await runPhase("A-fresh-after-B", resource: "defaultEnabledOn", expectedEnabled: true)
+    }
+
+    func test04RepeatedConfigurationThenSetupReplay() async throws {
+        addLaunchArgument(jsonFileName: "defaultEnabledOn", featureName: feature)
+        guard try await runPhase("reuse-A", resource: "defaultEnabledOn", expectedEnabled: true) else { return }
+        app.terminate()
+        addLaunchArgument(jsonFileName: "defaultEnabledOff", featureName: feature)
+        guard try await runPhase("reuse-B-before-replay", resource: "defaultEnabledOff", expectedEnabled: false) else {
+            return
+        }
+        app.terminate()
+        // No new feature request: replay the existing setup helper. It should preserve B.
+        // This deliberately composes public harness helpers, not an existing full test.
+        setUpLaunchArguments()
+        _ = try await runPhase("reuse-B-after-replay", resource: "defaultEnabledOff", expectedEnabled: false)
+    }
+
+    private func uiSample() -> [String: Bool] {
+        [
+            "trayExists": app.otherElements[AccessibilityIdentifiers.TabTray.tabsTray].exists,
+            "customRegularExists": app.buttons["\(AccessibilityIdentifiers.TabTray.selectorCell)1"].exists,
+            "customPrivateExists": app.buttons["\(AccessibilityIdentifiers.TabTray.selectorCell)0"].exists,
+            "legacySelectorExists": app.segmentedControls[AccessibilityIdentifiers.TabTray.navBarSegmentedControl].exists,
+            "legacyTitleExists": app.staticTexts["Open Tabs"].exists
+        ]
+    }
+
+    // The disabled layout has a visible Open Tabs title. The segmented-control query
+    // failed in calibration despite the correct UI and effective flag; keep it diagnostic only.
+    // This experiment targets the recorded English iPhone configuration.
+    private func matches(_ sample: [String: Bool], enabled: Bool) -> Bool {
+        sample["trayExists"] == true && sample["customRegularExists"] == enabled &&
+        sample["customPrivateExists"] == enabled && sample["legacyTitleExists"] == !enabled
+    }
+
+    private func waitForRequestedUI(enabled: Bool) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in
+            matches(uiSample(), enabled: enabled)
+        }, object: nil)
+        return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
+    }
+
+    private func runPhase(_ phase: String, resource: String?, expectedEnabled: Bool) async throws -> Bool {
+        let requestedArguments = app.launchArguments
+        app.launch()
+        guard app.collectionViews[AccessibilityIdentifiers.FirefoxHomepage.collectionView]
+            .waitForExistence(timeout: 15) else {
+            XCTFail("Precondition: require an independently identified home screen")
+            return false
+        }
+        app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].tap()
+        let beforeWait = uiSample()
+        let waited = waitForRequestedUI(enabled: expectedEnabled)
+        let beforeProbe = uiSample()
+
+        // Read the getters only after the app has built its tray. This probe does not repair
+        // configuration, change flags, alter the UI, or reject missing input for the loader.
+        let url = try XCTUnwrap(URL(string: "http://localhost:\(serverPort)/e02b/feature-state"))
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let (data, response) = try await URLSession.shared.data(for: request)
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200, "Probe must be reachable")
+        let receipt = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let afterProbe = uiSample()
+        let injected = receipt["injectedFeatureNames"] as? [String] ?? []
+        let effectiveMatches = receipt["nimbusEnabled"] as? Bool == expectedEnabled &&
+            receipt["providerEnabled"] as? Bool == expectedEnabled &&
+            receipt["displayExperimentUI"] as? Bool == expectedEnabled
+        let uiMatches = waited && matches(beforeProbe, enabled: expectedEnabled) &&
+            matches(afterProbe, enabled: expectedEnabled)
+        let resourceAccepted = resource == nil || injected.contains(feature)
+        let evidence: [String: Any] = [
+            "experiment": "E04-configuration-lifecycle-v1", "test": name, "phase": phase,
+            "requestedResource": resource ?? "none", "requestedFeature": feature,
+            "expectedEnabled": expectedEnabled, "requestedLaunchArguments": requestedArguments,
+            "storedLaunchArguments": launchArguments, "instanceID": instanceID,
+            "runnerPID": ProcessInfo.processInfo.processIdentifier,
+            "priorLifecycle": Self.lifecycle, "initialArguments": initialArguments,
+            "uiBeforeWait": beforeWait, "uiBeforeProbe": beforeProbe, "uiAfterProbe": afterProbe,
+            "waitCompleted": waited, "receipt": receipt,
+            "effectiveMatchesRequest": effectiveMatches, "uiMatchesRequest": uiMatches,
+            "resourceAccepted": resourceAccepted,
+            "contractHolds": effectiveMatches && uiMatches && resourceAccepted
+        ]
+        let evidenceData = try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys])
+        let attachment = XCTAttachment(data: evidenceData, uniformTypeIdentifier: "public.json")
+        attachment.name = "E04-\(phase)-evidence.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        print("E04_EVIDENCE " + String(decoding: evidenceData, as: UTF8.self))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "E04-\(phase)"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        // Capture after all measurements; diagnostic hierarchy is never reused for interaction.
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "E04-\(phase)-hierarchy.txt"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
+
+        XCTAssertEqual(receipt["loaderReturned"] as? Bool, true, "Loader must have returned")
+        XCTAssertTrue(effectiveMatches && uiMatches && resourceAccepted,
+                      "CONFIGURATION_REPLAY_CONTRACT_VIOLATION: \(phase); requested setting must be loaded and effective")
+        return effectiveMatches && uiMatches && resourceAccepted
+    }
+}
+
+// E05 records natural state/UI activity. No reload injection, action retry or settling sleep.
+@MainActor
+final class NaturalHomepageUpdateExperimentTests: FeatureFlaggedTestBase {
+    private var boundaries: [[String: Any]] = []
+    private var cycles: [[String: Any]] = []
+    private var instrumented: Bool { !name.contains("ProbeDisabled") }
+
+    override func setUp() async throws {
+        try await super.setUp()
+        continueAfterFailure = true
+        app.launchEnvironment["E05_HOME_PROBE"] = instrumented ? "1" : "0"
+    }
+
+    func test01ProbeDisabledControl() async throws { try await exercise() }
+    func test02NaturalHomepageA() async throws { try await exercise() }
+    func test03NaturalHomepageB() async throws { try await exercise() }
+    func test04NaturalHomepageC() async throws { try await exercise() }
+
+    private func mark(_ name: String, cycle: Int) {
+        boundaries.append(["name": name, "cycle": cycle, "testUptime": ProcessInfo.processInfo.systemUptime])
+    }
+
+    private func request(_ resource: String, cycle: Int) async throws -> [String: Any] {
+        let url = try XCTUnwrap(URL(string: "http://localhost:\(serverPort)/e05/\(resource)"))
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 10
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let send = ProcessInfo.processInfo.systemUptime
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let receive = ProcessInfo.processInfo.systemUptime
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        let receipt = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        boundaries.append(["name": resource, "cycle": cycle, "testSend": send, "testReceive": receive,
+                           "appUptime": receipt["appUptime"] ?? -1])
+        return receipt
+    }
+
+    private func save(_ receipt: [String: Any]) throws {
+        let evidence: [String: Any] = [
+            "experiment": "E05-v1", "test": name, "instrumented": instrumented,
+            "cycles": cycles, "boundaries": boundaries, "receipt": receipt,
+            "launchArguments": app.launchArguments,
+            "contractHolds": cycles.count == 3 && cycles.allSatisfy { $0["contractHolds"] as? Bool == true }
+        ]
+        let data = try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = "E05-evidence.json"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "E05-final-home"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+    }
+
+    private func exercise() async throws {
+        // This is the same semantic address-field selector used by BrowserScreen.addressBar.
+        let address = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
+        let cancel = app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton]
+        let home = app.collectionViews[AccessibilityIdentifiers.FirefoxHomepage.collectionView]
+        app.launch()
+        guard home.waitForExistence(timeout: 15), address.waitForExistence(timeout: 10) else {
+            if instrumented { try save(try await request("state", cycle: 0)) }
+            XCTFail("E05_PRECONDITION: require homepage and address field")
+            return
+        }
+        for cycle in 1...3 {
+            if instrumented { _ = try await request("before-observation", cycle: cycle) }
+            mark("observation.begin", cycle: cycle)
+            let exists = address.exists
+            let hittable = address.isHittable
+            let frame = address.frame
+            mark("observation.returned", cycle: cycle)
+            if instrumented { _ = try await request("after-observation", cycle: cycle) }
+            guard exists && hittable else {
+                if instrumented { try save(try await request("state", cycle: cycle)) }
+                XCTFail("E05_PRECONDITION: address field must be actionable")
+                return
+            }
+            mark("action.begin", cycle: cycle)
+            address.waitAndTap()
+            mark("action.returned", cycle: cycle)
+            if instrumented { _ = try await request("after-action", cycle: cycle) }
+            let editArrived = cancel.waitForExistence(timeout: 5) && app.keyboards.firstMatch.exists
+            let fieldPresent = address.exists
+            if editArrived { cancel.waitAndTap() }
+            let cancelGone = cancel.waitForNonExistence(timeout: 5)
+            let homeReturned = home.waitForExistence(timeout: 5) && address.exists
+            if instrumented { _ = try await request("after-cancel", cycle: cycle) }
+            let valid = editArrived && fieldPresent && cancelGone && homeReturned
+            cycles.append(["cycle": cycle, "existsBefore": exists, "hittableBefore": hittable,
+                           "frameBefore": [frame.origin.x, frame.origin.y, frame.width, frame.height],
+                           "editArrived": editArrived, "fieldPresent": fieldPresent,
+                           "cancelGone": cancelGone, "homeReturned": homeReturned, "contractHolds": valid])
+            if !valid { break }
+        }
+        let receipt = instrumented ? try await request("state", cycle: 4) : [:]
+        try save(receipt)
+        if instrumented { XCTAssertEqual(receipt["dropped"] as? Int, 0, "E05 journal must not truncate") }
+        XCTAssertTrue(cycles.count == 3 && cycles.allSatisfy { $0["contractHolds"] as? Bool == true },
+                      "E05_ACTION_OUTCOME_VIOLATION: require edit mode then return home on each first attempt")
+    }
+}

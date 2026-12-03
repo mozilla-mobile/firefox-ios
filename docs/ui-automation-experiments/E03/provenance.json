@@ -1,0 +1,53 @@
+{
+  "experiment": "E03",
+  "version": 1,
+  "recordedAt": "2026-12-01T00:05:53.213868+00:00",
+  "iosCommit": "a74221b132a95111c85322ae63a420a57303beda",
+  "patchSHA256": "2ce85b5fd628efe7d94064be2b60d64b44b0df4d574af890f89dccde3e9f5faa",
+  "files": {
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": {
+      "baseSHA256": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9",
+      "executedFileSHA256": "6082cf014b3091d9dbfcf37e180bcc69d029db146da07e6d32a42fd8bea34db8"
+    },
+    "BrowserKit/Sources/MenuKit/MenuSquareCell.swift": {
+      "baseSHA256": "eeff87ff5b73fc79998594c82fc9640702ff36725e945c474c32ce86913d1935",
+      "executedFileSHA256": "a6de31883193b136a0d18ed59f79df61ce7aa161da1dde0f09507cdcc41c4024"
+    },
+    "BrowserKit/Sources/MenuKit/MenuSquaresViewContentCell.swift": {
+      "baseSHA256": "5db7de4ab59b36c633242622fdd5899aed7f9a812c1f35a74d6aa0d2fe72681b",
+      "executedFileSHA256": "f0cdeb760cf11643aca9e75d8fd3a6bc2083f2234db69ad8d85a85a26c32f848"
+    },
+    "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift": {
+      "baseSHA256": "6f5367323a9ddab8bda07e85db6670dba1d1d61eba98695350d3182a7fda7a56",
+      "executedFileSHA256": "6d55d1bf598cf8feee5cde4697b1543511e6ded8e354971eb9f53ca1f219baa5"
+    },
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": {
+      "baseSHA256": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523",
+      "executedFileSHA256": "c2355a3b040dff4f8969898f783a5cd0f1c17cf245b195d356f7f31ff2702bc6"
+    },
+    "BrowserKit/Sources/MenuKit/E03MenuProbe.swift": {
+      "baseSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "executedFileSHA256": "0a869c7b5bec2047f9c0a782d41d08e94da655bfa22dbbde60758d8dbc07149e"
+    }
+  },
+  "patchScope": "Standalone E03-only patch against pinned base. Executed checkout also includes dormant E01/E02 changes; working-tree.patch and executed-source preserve actual build inputs. E01 fault false, E02b feature probe off.",
+  "instrumentation": "Opt-in E03_MENU_PROBE=1 plus FIREFOX_TEST. Main-actor bounded journal; per-object generation in accessibilityValue; actual action handler records semantic id/generation/frame. No private XCTest snapshot timestamp observed.",
+  "controls": "Probe-disabled baseline in same instrumented binary; probe-enabled natural named tap; stored MappaMundi named handle after forced menu replacement/reordering.",
+  "challenges": "Fixed screen coordinates captured before Bookmarks/History swap; 9 real menu reloads requested at 4ms spacing around waitAndTap. Forced layout after each injected reload.",
+  "timing": "App monotonic journal plus test-side request send/receive and action intervals. Use request brackets to bound clock alignment; no IPC-cost or frame-frequency inference.",
+  "originalCheckoutBefore": {
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9",
+    "BrowserKit/Sources/MenuKit/MenuSquareCell.swift": "eeff87ff5b73fc79998594c82fc9640702ff36725e945c474c32ce86913d1935",
+    "BrowserKit/Sources/MenuKit/MenuSquaresViewContentCell.swift": "5db7de4ab59b36c633242622fdd5899aed7f9a812c1f35a74d6aa0d2fe72681b",
+    "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift": "6f5367323a9ddab8bda07e85db6670dba1d1d61eba98695350d3182a7fda7a56",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523"
+  },
+  "originalCheckoutAfter": {
+    "firefox-ios/Client/Application/UITestAppDelegate.swift": "af412099428858632c1e5e436b91f1bd1d821e8c3a8a6564d14cf3e505ebcba9",
+    "BrowserKit/Sources/MenuKit/MenuSquareCell.swift": "eeff87ff5b73fc79998594c82fc9640702ff36725e945c474c32ce86913d1935",
+    "BrowserKit/Sources/MenuKit/MenuSquaresViewContentCell.swift": "5db7de4ab59b36c633242622fdd5899aed7f9a812c1f35a74d6aa0d2fe72681b",
+    "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift": "6f5367323a9ddab8bda07e85db6670dba1d1d61eba98695350d3182a7fda7a56",
+    "firefox-ios/firefox-ios-tests/Tests/XCUITests/SearchTest.swift": "46e36634246431cd4f6230e31289ca5a6401d4c6d98bb9eb4e040a9f3322e523"
+  },
+  "originalCheckoutUnchanged": true
+}
