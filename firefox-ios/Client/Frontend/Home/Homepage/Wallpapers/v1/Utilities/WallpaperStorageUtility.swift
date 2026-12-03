@@ -14,11 +14,12 @@ enum WallpaperStorageError: Error {
     case cannotFindWallpaperDirectory
     case cannotFindThumbnailDirectory
 }
-protocol WallpaperStorageProtocol {
+protocol WallpaperStorageProtocol: Sendable {
     func fetchMetadata() throws -> WallpaperMetadata?
+    func store(_ image: UIImage, withName name: String) throws
 }
 /// Responsible for writing or deleting wallpaper data to/from memory.
-struct WallpaperStorageUtility: WallpaperMetadataCodableProtocol, WallpaperStorageProtocol {
+struct WallpaperStorageUtility: WallpaperMetadataCodableProtocol, WallpaperStorageProtocol, FeatureFlaggable {
     private var userDefaults: UserDefaultsInterface
     private var fileManager: FileManagerProtocol
     private var logger: Logger
@@ -151,7 +152,15 @@ struct WallpaperStorageUtility: WallpaperMetadataCodableProtocol, WallpaperStora
             .flatMap { $0.wallpapers }
             .map { $0.thumbnailID }
 
-        try removefiles(from: thumbnailsDirectory, excluding: availableThumbnailIDs)
+        try removefiles(from: thumbnailsDirectory, excluding: availableThumbnailIDs + customThumbnailIDToKeep())
+    }
+
+    private func customThumbnailIDToKeep() -> [String] {
+        let currentWallpaper = fetchCurrentWallpaper()
+        guard featureFlagsProvider.isEnabled(.customWallpapers),
+              currentWallpaper.id == CustomWallpaperEditorViewModel.wallpaperID
+        else { return [] }
+        return [currentWallpaper.thumbnailID]
     }
 
     private func removefiles(from directory: URL, excluding filesToKeep: [String]) throws {
