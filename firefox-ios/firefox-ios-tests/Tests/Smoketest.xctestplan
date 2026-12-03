@@ -305,6 +305,7 @@
         "HomePageSettingsUITests\/testTopSitesCustomNumberOfRows()",
         "HomePageSettingsUITests\/testTrackerBlockerPillMatchesLifetimeTotalInWeeklyPanel()",
         "HomePageSettingsUITests\/testValidateCustomURLAsCurrentHomepage()",
+        "HomePageSettingsUITests\/testWeeklyPanelEmptyStateWithNoBrowsingData()",
         "HomePageSettingsUITests\/testWeeklyPanelRefreshesAfterNewTrackersAreBlocked()",
         "IntegrationTests",
         "IpadOnlyTestCase",

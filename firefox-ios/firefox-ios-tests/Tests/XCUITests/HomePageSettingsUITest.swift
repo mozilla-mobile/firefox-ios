@@ -352,6 +352,24 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
         )
     }
 
+    // https://mozilla.testrail.io/index.php?/cases/view/4367229
+    // Regression
+    func testWeeklyPanelEmptyStateWithNoBrowsingData() throws {
+        // ClearProfile leaves no browsing history and no blocked trackers
+        try launchWithTrackerBlockerModuleEnabled()
+        homePageScreen.assertTrackerBlockerPillShowsNoTrackersBlocked()
+
+        // Step 1
+        homePageScreen.tapTrackerBlockerPill()
+
+        // Steps 2-4
+        homePageScreen.assertTrackerBlockerEmptySheet()
+
+        // Step 5
+        homePageScreen.closeTrackerBlockerSheet()
+        homePageScreen.assertTrackerBlockerPillShowsNoTrackersBlocked()
+    }
+
     private func launchWithTrackerBlockerModuleEnabled() throws {
         try XCTSkipIf(
             isFirefox || isFirefoxBeta,
