@@ -63,6 +63,7 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
     var showVPNDataLimitAlertCalled = 0
     var showVPNLocationUnavailableAlertCalled = 0
     var showVPNConnectionFailedAlertCalled = 0
+    var showVPNLaunchReconnectFailedAlertCalled = 0
     var searchGoogleLensCalled = 0
     var searchGoogleLensSource: GoogleLensTelemetry.Source?
     var searchGoogleLensTimerId: GleanTimerId?
@@ -223,6 +224,10 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
 
     func showVPNConnectionFailedAlert() {
         showVPNConnectionFailedAlertCalled += 1
+    }
+
+    func showVPNLaunchReconnectFailedAlert() {
+        showVPNLaunchReconnectFailedAlertCalled += 1
     }
 
     func searchGoogleLens(with image: UIImage,

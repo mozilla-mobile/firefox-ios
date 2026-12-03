@@ -34,6 +34,7 @@ class MockTabManager: TabManager {
     var privateTabs = [Tab]()
 
     var addTabsForURLsCalled = 0
+    var skipTabRestoreCalled = 0
     var addTabsURLs: [URL] = []
 
     var removeTabsByURLCalled = 0
@@ -116,6 +117,10 @@ class MockTabManager: TabManager {
     func preserveTabs(immediate: Bool) {}
 
     func restoreTabs() {}
+
+    func skipTabRestore() {
+        skipTabRestoreCalled += 1
+    }
 
     func getTabForUUID(uuid: String) -> Tab? {
         if let match = tabsByUUID[uuid] { return match }

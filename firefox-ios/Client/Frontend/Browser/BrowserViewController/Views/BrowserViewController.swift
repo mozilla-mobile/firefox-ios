@@ -1185,7 +1185,7 @@ class BrowserViewController: UIViewController,
 
         setupEssentialUI()
         subscribeToRedux()
-        tabManager.restoreTabs()
+        restoreTabsAfterVPNReconnect()
         updateAddressToolbarContainerPosition(for: traitCollection)
         if isTabScrollRefactoringEnabled {
             setupToolbarAnimator()
@@ -1197,6 +1197,26 @@ class BrowserViewController: UIViewController,
             // App startup telemetry accesses RustLogins to queryLogins, shouldn't be on the app startup critical path
             await self?.trackStartupTelemetry()
         }
+    }
+
+    /// Tabs wait for the VPN to reconnect at launch so they load through the proxy.
+    /// An overlay blocks browsing until then.
+    private func restoreTabsAfterVPNReconnect() {
+        let overlay = AppEventQueue.hasSignalled(.vpnReconnect) ? nil : showVPNReconnectOverlay()
+        AppEventQueue.wait(for: .vpnReconnect) { [weak self] in
+            ensureMainThread {
+                overlay?.removeFromSuperview()
+                self?.tabManager.restoreTabs()
+            }
+        }
+    }
+
+    private func showVPNReconnectOverlay() -> VPNReconnectOverlayView {
+        let overlay: VPNReconnectOverlayView = .build()
+        overlay.applyTheme(theme: currentTheme())
+        view.addSubview(overlay)
+        overlay.pinToSuperview()
+        return overlay
     }
 
     private func setupEssentialUI() {
@@ -2998,6 +3018,8 @@ class BrowserViewController: UIViewController,
             navigationHandler?.showVPNLocationUnavailableAlert()
         case .vpnConnectionFailedAlert:
             navigationHandler?.showVPNConnectionFailedAlert()
+        case .vpnLaunchReconnectFailedAlert:
+            navigationHandler?.showVPNLaunchReconnectFailedAlert()
         }
     }
 

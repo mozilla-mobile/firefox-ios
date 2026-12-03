@@ -529,6 +529,15 @@ final class TabManagerImplementation: NSObject,
         signalTabRestorationSkipped()
     }
 
+    func skipTabRestore() {
+        assert(Thread.isMainThread)
+        guard !isRestoringTabs, !tabRestoreHasFinished else { return }
+
+        logger.log("Skipping tab restore and clearing saved tabs", level: .info, category: .tabs)
+        finishSkippedRestore()
+        preserveTabs(forced: true)
+    }
+
     /// Releases `AppEventQueue` waiters when no restore will run, otherwise deeplink routes are stranded.
     private func signalTabRestorationSkipped() {
         let event = AppEvent.tabRestoration(windowUUID)

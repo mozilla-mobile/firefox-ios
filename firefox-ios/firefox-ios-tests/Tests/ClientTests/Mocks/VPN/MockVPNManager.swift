@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Foundation
 @testable import Client
 
 @MainActor
@@ -21,6 +22,7 @@ final class MockVPNManager: VPNRunnable {
     var onStart: (() -> Void)?
     var startError: Error?
     var startCountryCodes: [String?] = []
+    var startPassTimeouts: [TimeInterval?] = []
     var refreshUsageCalled = 0
     var refreshUsageError: Error?
     var onRefreshUsage: (() -> Void)?
@@ -33,9 +35,10 @@ final class MockVPNManager: VPNRunnable {
         eventsStream.stream
     }
 
-    func start(countryCode: String?) async throws {
+    func start(countryCode: String?, passTimeout: TimeInterval?) async throws {
         startCalled += 1
         startCountryCodes.append(countryCode)
+        startPassTimeouts.append(passTimeout)
         onStart?()
         if let startError { throw startError }
         isRunning = true
