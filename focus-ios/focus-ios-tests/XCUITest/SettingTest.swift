@@ -299,7 +299,6 @@ class SettingTest: BaseTestCase {
         let settingsButton = app.settingsButton
         let settingsViewControllerAutoCompleteCell = app.tables.cells["SettingsViewController.autocompleteCell"]
         let autoCompleteSwitch = app.switches["toggleAutocompleteSwitch"]
-        let settingsBackButton = app.settingsBackButton
         let settingsDoneButton = app.settingsDoneButton
 
         // Navigate to autocomplete settings
@@ -314,7 +313,7 @@ class SettingTest: BaseTestCase {
         }
 
         // Navigate back to home page
-        mozTap(settingsBackButton)
+        tapBackButton()
         mozTap(settingsDoneButton)
     }
 
@@ -402,9 +401,8 @@ class SettingTest: BaseTestCase {
         urlInput.tap()
         urlInput.typeText("getfirefox.com")
         app.navigationBars.buttons["saveButton"].tap()
-        let manageSitesBackButton = app.navigationBars.buttons["URL Autocomplete"]
-        manageSitesBackButton.tap()
-        app.navigationBars.buttons["Settings"].tap()
+        tapBackButton()
+        tapBackButton()
         app.buttons["SettingsViewController.doneButton"].tap()
 
         // Test auto completing the domain
@@ -434,8 +432,8 @@ class SettingTest: BaseTestCase {
 
         // Finish Editing
         app.navigationBars.buttons["editButton"].tap()
-        manageSitesBackButton.tap()
-        app.navigationBars.buttons["Settings"].tap()
+        tapBackButton()
+        tapBackButton()
         app.buttons["SettingsViewController.doneButton"].tap()
 
         // Verify the URL bar only display what you type
