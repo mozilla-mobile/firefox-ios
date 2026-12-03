@@ -1,6 +1,15 @@
 /* Title for the cancel button in the remove address alert. */
 "Addresses.EditAddress.Alert.CancelButton.v129" = "Cancelar";
 
+/* Primary button in the address deletion confirmation dialog. Tapping it deletes the saved address. */
+"Addresses.EditAddress.Alert.DeleteButton.v162" = "Excluir";
+
+/* Message in the address deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the address also deletes it from the user's synced devices. */
+"Addresses.EditAddress.Alert.DeleteMessage.v162" = "O endereço é excluído do %@ em todos os seus dispositivos sincronizados.";
+
+/* Title of the confirmation dialog shown when the user deletes a saved address. */
+"Addresses.EditAddress.Alert.DeleteTitle.v162" = "Excluir endereço?";
+
 /* Message explaining the consequences of removing an address from all synced devices. */
 "Addresses.EditAddress.Alert.Message.v129" = "O endereço será removido de todos os seus dispositivos sincronizados.";
 

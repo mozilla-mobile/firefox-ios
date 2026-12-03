@@ -1,3 +1,12 @@
+/* Primary button in the address deletion confirmation dialog. Tapping it deletes the saved address. */
+"Addresses.EditAddress.Alert.DeleteButton.v162" = "Izdzēst";
+
+/* Message in the address deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the address also deletes it from the user's synced devices. */
+"Addresses.EditAddress.Alert.DeleteMessage.v162" = "Tas izdzēsīs adresi no %@ visās vienādotajās ierīcēs.";
+
+/* Title of the confirmation dialog shown when the user deletes a saved address. */
+"Addresses.EditAddress.Alert.DeleteTitle.v162" = "Izdzēst adresi?";
+
 /* Title for the interface option where users can add a new address for autofill purposes. This facilitates quicker form completion by automatically filling in the user's address information. */
 "Addresses.EditAddress.AutofillAddAddressTitle.v129" = "Pievienot adresi";
 

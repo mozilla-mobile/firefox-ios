@@ -110,7 +110,7 @@
 "Bookmarks.NewBookmark.Label" = "Novo marcador";
 
 /* The button to create a new folder */
-"Bookmarks.NewFolder.Label" = "Nova Pasta";
+"Bookmarks.NewFolder.Label" = "Nova pasta";
 
 /* The button to create a new separator */
 "Bookmarks.NewSeparator.Label" = "Novo separador";
@@ -548,7 +548,7 @@
 "Keyboard.Shortcuts.FindAgain" = "Localizar novamente";
 
 /* A label indicating the keyboard shortcut to reload a tab without it's cache. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. */
-"Keyboard.Shortcuts.RefreshWithoutCache.v108" = "Recarregar Ignorando a Cache";
+"Keyboard.Shortcuts.RefreshWithoutCache.v108" = "Recarregar ignorando a cache";
 
 /* A label indicating a grouping of related keyboard shortcuts describing actions a user can do with Bookmarks. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Keyboard.Shortcuts.Section.Bookmark" = "Marcadores";
@@ -1625,7 +1625,7 @@
 "ShareSheet.Copy.Title.v108" = "Copiar";
 
 /* Button in the share sheet to send the current link to another device. */
-"ShareSheet.SendToDevice.Title.v108" = "Enviar Ligação para o Dispositivo";
+"ShareSheet.SendToDevice.Title.v108" = "Enviar ligação para o dispositivo";
 
 /* Label for show search suggestions setting. */
 "Show Search Suggestions" = "Mostrar sugestões de pesquisa";
@@ -1745,7 +1745,7 @@
 "Toolbar.Menu.CloseAllTabs" = "Fechar todos os separadores";
 
 /* Button shown in editing mode to remove this site from the top sites panel. %@ is the title of the site. */
-"TopSites.RemovePage.Button" = "Remover página - %@";
+"TopSites.RemovePage.Button" = "Remover página — %@";
 
 /* Button to disallow the page to be translated to the user locale language */
 "TranslationToastHandler.PromptTranslate.Cancel" = "Não";

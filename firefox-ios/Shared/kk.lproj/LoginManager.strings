@@ -31,6 +31,9 @@
 /* Prompt message warning the user that deleted logins will remove logins from all connected devices */
 "DeleteLoginAlert.Message.Synced.v122" = "Бұл әрекет парольді барлық синхрондалған құрылғыларыңыздан өшіреді.";
 
+/* Message in the password deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the password also deletes it from the user's synced devices. */
+"DeleteLoginAlert.Message.Synced.v162" = "Бұл парольді барлық синхрондалған құрылғыларыңызда %@ ішінен өшіреді.";
+
 /* Title of the confirmation dialog shown when the user deletes a saved password. */
 "DeleteLoginAlert.Title.v162" = "Парольді өшіру керек пе?";
 

@@ -182,7 +182,7 @@
 "Onboarding.Modern.BrandRefresh.Welcome.Skip.v148" = "Nie teraz";
 
 /* Title for the welcome card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Welcome.Title.v148" = "Pożegnaj się z koszmarnymi elementami śledzącymi";
+"Onboarding.Modern.BrandRefresh.Welcome.Title.v148" = "Pożegnaj się z niepokojącymi elementami śledzącymi";
 
 /* Title for the welcome card in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Welcome.Title.v148.v2" = "Otwieraj odnośniki z wbudowaną ochroną prywatności";
@@ -302,7 +302,7 @@
 "Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v140" = "Automatycznie wysyłaj zgłoszenia awarii";
 
 /* Description for the technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %1$@ is the app name (e.g. Firefox), %2$@ is for the Learn more button link, to open a link where user can find more information about this send technical and interaction data option. */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v140" = "Informacje o Twoim urządzeniu, konfiguracji sprzętowej i sposobu korzystania z przeglądarki %1$@ pomagają ulepszać jej funkcje oraz zwiększać wydajność i stabilność dla wszystkich. %2$@";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v140" = "Informacje o Twoim urządzeniu, konfiguracji sprzętowej i sposobie korzystania z przeglądarki %1$@ pomagają ulepszać jej funkcje oraz zwiększać wydajność i stabilność dla wszystkich. %2$@";
 
 /* Title for the send technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is the company name (e.g. Mozilla). */
 "Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataTitle.v140" = "Wysyłaj dane techniczne i o interakcjach do organizacji %@";
@@ -350,10 +350,10 @@
 "Onboarding.Modern.Welcome.Skip.v145" = "Nie teraz";
 
 /* String used to describes the title of what Firefox is on the welcome onboarding page for current version in our Onboarding screens. */
-"Onboarding.Modern.Welcome.Title.v140" = "Pożegnaj się z koszmarnymi reklamami";
+"Onboarding.Modern.Welcome.Title.v140" = "Pożegnaj się z podejrzanymi reklamami";
 
 /* Title for the welcome card in the v2 onboarding flow. */
-"Onboarding.Modern.Welcome.Title.v145" = "Pożegnaj się z koszmarnymi elementami śledzącymi";
+"Onboarding.Modern.Welcome.Title.v145" = "Pożegnaj się z niepokojącymi elementami śledzącymi";
 
 /* Body of the home screen popup requesting permission to send notifications. It emphasizes how notifications keep you updated on news. %@ is a placeholder for the app name (e.g., Firefox). */
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.BodyText.v159" = "Bądź na bieżąco z aktualnościami od przeglądarki %@.";
@@ -441,7 +441,7 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v135" = "Automatycznie wysyłaj zgłoszenia awarii";
 
 /* Description for the technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %1$@ is the app name (e.g. Firefox), %2$@ is for the Learn more button link, to open a link where user can find more information about this send technical and interaction data option. */
-"Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v135" = "Informacje o Twoim urządzeniu, konfiguracji sprzętowej i sposobu korzystania z przeglądarki %1$@ pomagają ulepszać jej funkcje oraz zwiększać wydajność i stabilność dla wszystkich. %2$@";
+"Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v135" = "Informacje o Twoim urządzeniu, konfiguracji sprzętowej i sposobie korzystania z przeglądarki %1$@ pomagają ulepszać jej funkcje oraz zwiększać wydajność i stabilność dla wszystkich. %2$@";
 
 /* Title for the send technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is the company name (e.g. Mozilla). */
 "Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataTitle.v135" = "Wysyłaj dane techniczne i o interakcjach do organizacji %@";
@@ -474,7 +474,7 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Wallpaper.Description.v114" = "Wybierz tapetę, która do Ciebie pasuje.";
 
 /* Title for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that they can choose different wallpapers. */
-"Onboarding.Wallpaper.SelectorTitle.v114" = "Wypróbuj odrobiny koloru";
+"Onboarding.Wallpaper.SelectorTitle.v114" = "Wypróbuj odrobinę koloru";
 
 /* Title for the wallpaper onboarding page in our Onboarding screens. This describes to the user that they can choose different wallpapers. %@ is the app name (e.g. Firefox). */
 "Onboarding.Wallpaper.Title.v114" = "Wybierz tapetę przeglądarki %@";

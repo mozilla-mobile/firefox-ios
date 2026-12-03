@@ -59,7 +59,7 @@
 "QuickAnswers.Errors.MicrophonePermissionMessage.v158" = "Allow %@ to access the Microphone.";
 
 /* Button label to dismiss the Quick Answers error alert. */
-"QuickAnswers.Errors.OK.v158" = "Ok";
+"QuickAnswers.Errors.OK.v158" = "OK";
 
 /* Button label on the permission alert that opens the iOS Settings app so the user can grant permissions. */
 "QuickAnswers.Errors.OpenSettings.v158" = "Open Settings";
