@@ -3381,6 +3381,15 @@ extension String {
             )
         }
 
+        public enum LaunchReconnect {
+            public static let ConnectingLabel = MZLocalizedString(
+                key: "VPN.LaunchReconnect.ConnectingLabel.v162",
+                tableName: "VPN",
+                value: "Connecting to VPN…",
+                comment: "Shown with a loading spinner over the whole browser when the app opens and the VPN, which was on when the app was last closed, is reconnecting. Browsing is blocked until it finishes."
+            )
+        }
+
         public enum Settings {
             public static let Title = MZLocalizedString(
                 key: "VPN.Settings.Title.v160",
