@@ -251,10 +251,35 @@ class UITestAppDelegate: AppDelegate {
             ) {}
         }
 
+        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
+        prepareInstallationFlow(arguments: ProcessInfo.processInfo.arguments)
+        #endif
+
         Tab.ChangeUserAgent.clear()
 
         return super.application(application, willFinishLaunchingWithOptions: launchOptions)
     }
+
+    #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
+    /// App installation history lives in the keychain, which `ClearProfile` doesn't clear, so tests can opt in to starting
+    /// from a known installation state. If both arguments are passed, preference is given to `ResetInstallationHistory`.
+    private func prepareInstallationFlow(arguments: [String]) {
+        let flow: InstallationFlowPreparer.Flow
+        if arguments.contains(LaunchArguments.ResetInstallationHistory) {
+            flow = .newInstallation
+        } else if arguments.contains(LaunchArguments.SimulateReinstall) {
+            flow = .reinstall
+        } else {
+            return
+        }
+
+        do {
+            try InstallationFlowPreparer().prepare(flow)
+        } catch {
+            fatalError("Could not prepare the \(flow) installation flow: \(error)")
+        }
+    }
+    #endif
 
     /// Use this to reset the application between tests.
     func resetApplication() {
