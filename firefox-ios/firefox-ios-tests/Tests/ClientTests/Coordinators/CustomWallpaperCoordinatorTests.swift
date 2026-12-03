@@ -5,6 +5,7 @@
 import XCTest
 import Common
 import PhotosUI
+import TestKit
 
 @testable import Client
 
@@ -14,6 +15,8 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
     private var router: MockRouter!
     private var parentCoordinator: MockParentCoordinator!
     private var wallpaperManager: WallpaperManagerMock!
+    private var telemetry: MockCustomWallpaperTelemetry!
+    private var logger: MockLogger!
     private var loadingFinishedCount = 0
 
     override func setUp() async throws {
@@ -23,6 +26,8 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         router = MockRouter(navigationController: navigationController)
         parentCoordinator = MockParentCoordinator()
         wallpaperManager = WallpaperManagerMock()
+        telemetry = MockCustomWallpaperTelemetry()
+        logger = MockLogger()
         loadingFinishedCount = 0
     }
 
@@ -31,6 +36,8 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         router = nil
         parentCoordinator = nil
         wallpaperManager = nil
+        telemetry = nil
+        logger = nil
         DependencyHelperMock().reset()
         try await super.tearDown()
     }
@@ -105,6 +112,25 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
         XCTAssertEqual(loadingFinishedCount, 1)
     }
 
+    func test_didLoad_withNilImage_logsFatalError() {
+        let subject = createSubject()
+
+        subject.didLoad(nil)
+
+        XCTAssertEqual(logger.savedLevel, .fatal)
+        XCTAssertEqual(logger.savedCategory, .wallpaper)
+        XCTAssertEqual(telemetry.editorShownCalled, 0)
+    }
+
+    func test_didLoad_withImage_recordsEditorShown() {
+        let subject = createSubject()
+
+        subject.didLoad(UIImage())
+
+        XCTAssertEqual(telemetry.editorShownCalled, 1)
+        XCTAssertNil(logger.savedLevel)
+    }
+
     // MARK: - Helpers
     private func createSubject(file: StaticString = #filePath,
                                line: UInt = #line) -> CustomWallpaperCoordinator {
@@ -112,6 +138,8 @@ final class CustomWallpaperCoordinatorTests: XCTestCase {
                                                  windowUUID: .XCTestDefaultUUID,
                                                  wallpaperManager: wallpaperManager,
                                                  imageLoader: MockPickedImageLoader(),
+                                                 telemetry: telemetry,
+                                                 logger: logger,
                                                  parentCoordinatorDelegate: parentCoordinator,
                                                  onLoadingFinished: { [weak self] in
                                                      self?.loadingFinishedCount += 1

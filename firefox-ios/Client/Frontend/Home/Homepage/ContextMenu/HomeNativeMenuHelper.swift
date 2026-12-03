@@ -12,10 +12,14 @@ final class HomeNativeMenuHelper {
 
     private let windowUUID: WindowUUID
     private let toastContainer: UIView
+    private let homepageTelemetry: HomepageTelemetry
 
-    init(windowUUID: WindowUUID, toastContainer: UIView) {
+    init(windowUUID: WindowUUID,
+         toastContainer: UIView,
+         homepageTelemetry: HomepageTelemetry = HomepageTelemetry()) {
         self.windowUUID = windowUUID
         self.toastContainer = toastContainer
+        self.homepageTelemetry = homepageTelemetry
     }
 
     func menu(for item: HomepageItem, sourceView: UIView?) -> UIMenu? {
@@ -42,7 +46,8 @@ final class HomeNativeMenuHelper {
         let action = UIAction(
             title: .FirefoxHomepage.ContextualMenu.ChangeWallpaper,
             image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image)
-        ) { [windowUUID] _ in
+        ) { [windowUUID, homepageTelemetry] _ in
+            homepageTelemetry.sendContextMenuOptionSelectedEvent(option: .changeWallpaper)
             store.dispatch(NavigationBrowserAction(
                 navigationDestination: NavigationDestination(.settings(.wallpaper)),
                 windowUUID: windowUUID,
