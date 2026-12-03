@@ -134,7 +134,7 @@ final class BrowserViewControllerLensTests: XCTestCase {
     }
 
     // MARK: - Private
- 
+
     private func setupAppState(
         bvcState: LensTestUtility.StateArgument<BrowserViewControllerState>,
         homepageState: LensTestUtility.StateArgument<HomepageState>,

@@ -919,14 +919,6 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(subject.addressToolbarContainer.isHidden, isShowingCenterSearchBar)
     }
 
-    func testAddressBarHidden_whenIsShowingCenterSearchBarTrue_whenLandscape() {
-        // TODO: IHC
-    }
-
-    func testAddressBarHidden_whenIsShowingCenterSearchBarTrue_wheniPad() {
-        // TODO: IHC
-    }
-
     // MARK: - Private
 
     private func createSubject(gleanWrapper: GleanWrapper = DefaultGleanWrapper(),

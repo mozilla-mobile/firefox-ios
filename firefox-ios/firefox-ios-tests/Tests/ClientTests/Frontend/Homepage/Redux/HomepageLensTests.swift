@@ -46,10 +46,6 @@ final class HomepageLensTests: XCTestCase {
         XCTAssertEqual(subject.homepageState, HomepageState(windowUUID: .XCTestDefaultUUID))
     }
 
-    func test() {
-        // TODO: Test toolbar state influence
-    }
-
     // MARK: - Private
 
     private func setupAppState(
