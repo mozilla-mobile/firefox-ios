@@ -474,6 +474,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .vpnReconnectAtLaunch,
+                titleText: format(string: "VPN Reconnect At Launch"),
+                statusText: format(string: "Toggle to reconnect the VPN at launch if it was on when the app closed")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .waybackMachine,
                 titleText: format(string: "Wayback Machine"),
                 statusText: format(string: "Toggle to show Wayback Machine fallback on native error pages")

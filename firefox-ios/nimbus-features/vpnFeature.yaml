@@ -20,14 +20,21 @@ features:
           Shows a toast when the proxy leak guard blocks content that would bypass the VPN.
         type: Boolean
         default: false
+      reconnect-at-launch:
+        description: >
+          Reconnects the VPN at launch if it was on when the app was closed, blocking browsing until it connects.
+        type: Boolean
+        default: false
     defaults:
       - channel: beta
         value:
           enabled: true
           onboarding-sheet: true
           leak-guard-toast: true
+          reconnect-at-launch: true
       - channel: developer
         value:
           enabled: true
           onboarding-sheet: true
           leak-guard-toast: true
+          reconnect-at-launch: true
