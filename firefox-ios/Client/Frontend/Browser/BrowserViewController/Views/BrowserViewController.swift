@@ -2142,7 +2142,10 @@ class BrowserViewController: UIViewController,
 
     /// Does nothing when the VPN is unavailable, or when the app didn't come back from the background.
     private func showVPNStatusPillIfNeeded() {
-        guard shouldShowVPNStatusPill, featureFlagsProvider.isEnabled(.vpnFeature) else { return }
+        guard shouldShowVPNStatusPill,
+              featureFlagsProvider.isEnabled(.vpnFeature),
+              featureFlagsProvider.isEnabled(.vpnStatusPill)
+        else { return }
         shouldShowVPNStatusPill = false
         vpnStatusPillPresenter?.show(theme: currentTheme())
     }
