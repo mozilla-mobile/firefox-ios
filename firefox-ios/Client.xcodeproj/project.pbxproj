@@ -2567,6 +2567,8 @@
 		FEEDFACE000000000000FC01 /* VPNKit in Frameworks */ = {isa = PBXBuildFile; productRef = FEEDFACE000000000000FC02 /* VPNKit */; };
 		FF0002AA2F000002000BBBBB /* ClearablesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0002AA2F000001000BBBBB /* ClearablesTests.swift */; };
 		FF0005AD2F000004000BBBBB /* MockQuickAnswersStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0005AC2F000003000BBBBB /* MockQuickAnswersStore.swift */; };
+		A931403E198AF9B7F29F4229 /* WallpaperCropCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B74E9CCBB2E176AE5F3A24E6 /* WallpaperCropCalculator.swift */; };
+		060C54F226CE684885D71FA3 /* WallpaperCropCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE11D6116D66E7711999989 /* WallpaperCropCalculatorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -13028,6 +13030,8 @@
 		FFAD000CC3D68F506946CC2F /* DefaultVPNTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultVPNTelemetry.swift; sourceTree = "<group>"; };
 		FFC049AA898EF4096E22F595 /* es-CL */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-CL"; path = "es-CL.lproj/ClearHistoryConfirm.strings"; sourceTree = "<group>"; };
 		FFEB4308B5A82E56F1EEEC56 /* oc */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = oc; path = oc.lproj/AuthenticationManager.strings; sourceTree = "<group>"; };
+		B74E9CCBB2E176AE5F3A24E6 /* WallpaperCropCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperCropCalculator.swift; sourceTree = "<group>"; };
+		5DE11D6116D66E7711999989 /* WallpaperCropCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperCropCalculatorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -13914,6 +13918,14 @@
 			path = LibraryViewController;
 			sourceTree = "<group>";
 		};
+		19083F4663148B7820EFD792 /* CustomWallpaper */ = {
+			isa = PBXGroup;
+			children = (
+				B74E9CCBB2E176AE5F3A24E6 /* WallpaperCropCalculator.swift */,
+			);
+			path = CustomWallpaper;
+			sourceTree = "<group>";
+		};
 		27BD010A30645F330015306B /* v1 */ = {
 			isa = PBXGroup;
 			children = (
@@ -13928,6 +13940,7 @@
 		27BD010B30645F330015306B /* WallpaperSettings */ = {
 			isa = PBXGroup;
 			children = (
+				19083F4663148B7820EFD792 /* CustomWallpaper */,
 				27BD010A30645F330015306B /* v1 */,
 			);
 			path = WallpaperSettings;
@@ -16920,6 +16933,7 @@
 				C8501F5028510DA1003B09AB /* WallpaperMigrationUtilityTests.swift */,
 				C869916228918C36007ACC5C /* WallpaperNetworkingModuleTests.swift */,
 				C869914F289177A6007ACC5C /* WallpaperNetworkingTests.swift */,
+				5DE11D6116D66E7711999989 /* WallpaperCropCalculatorTests.swift */,
 				E16E1C9528BFB2E600EE2EF5 /* WallpaperSettingsViewModelTests.swift */,
 				C838FD5F2899A9390068F60B /* WallpaperURLProviderTests.swift */,
 			);
@@ -21450,6 +21464,7 @@
 				27BD010C30645F330015306B /* WallpaperSettingsViewController.swift in Sources */,
 				27BD010D30645F330015306B /* WallpaperBaseViewController.swift in Sources */,
 				27BD010E30645F330015306B /* WallpaperSettingsHeaderView.swift in Sources */,
+				A931403E198AF9B7F29F4229 /* WallpaperCropCalculator.swift in Sources */,
 				27BD010F30645F330015306B /* WallpaperSettingsViewModel.swift in Sources */,
 				C7F051522D95EACF00EC52C0 /* HistoryDeletionUtilityTelemetry.swift in Sources */,
 				CCD1BBF1E14F436885CBF4F3 /* InstallationTelemetry.swift in Sources */,
@@ -22577,6 +22592,7 @@
 				B1A9E0062FA0000000C0FFEE /* VPNServerManagerTests.swift in Sources */,
 				21A44806304B48400054DF7C /* TrailingPageActionsBuilderTests.swift in Sources */,
 				0B5CAF0D2E40DA89008B5D5A /* MockSummarizationChecker.swift in Sources */,
+				060C54F226CE684885D71FA3 /* WallpaperCropCalculatorTests.swift in Sources */,
 				E16E1C9628BFB2E600EE2EF5 /* WallpaperSettingsViewModelTests.swift in Sources */,
 				8A9D31602D13506400171502 /* MockParentFolderSelector.swift in Sources */,
 				2199A1D22DB80B6C00DC84BD /* ZoomPageManagerTests.swift in Sources */,
