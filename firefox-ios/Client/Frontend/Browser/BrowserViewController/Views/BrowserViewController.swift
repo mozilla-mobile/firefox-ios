@@ -124,6 +124,7 @@ class BrowserViewController: UIViewController,
     var downloadProgressManager: DownloadProgressManager?
     let tabsPanelTelemetry: TabsPanelTelemetry
     let toolbarTelemetry: ToolbarTelemetry
+    let vpnTelemetry: VPNClientTelemetry
     let recordVisitManager: RecordVisitObserving
     let relayController: RelayControllerProtocol
 
@@ -552,6 +553,7 @@ class BrowserViewController: UIViewController,
         self.zoomManager = ZoomPageManager(windowUUID: tabManager.windowUUID)
         self.tabsPanelTelemetry = TabsPanelTelemetry(gleanWrapper: gleanWrapper, logger: logger)
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
+        self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
@@ -4526,14 +4528,14 @@ extension BrowserViewController: LegacyTabDelegate {
 
         if DefaultWKEngineConfigurationProvider.isProxyEnabled {
             let proxyLeakGuardHelper = ProxyLeakGuardHelper()
-            proxyLeakGuardHelper.onBlockedRequest = { [weak self, weak tab] _, _ in
+            proxyLeakGuardHelper.onBlockedRequest = { [weak self, weak tab] api, _ in
                 guard let self,
                       let tab,
                       tab === self.tabManager.selectedTab,
                       self.featureFlagsProvider.isEnabled(.vpnLeakGuardToast),
                       ProxyLeakGuardNoticeTracker.shared.shouldShowNotice()
                 else { return }
-                self.showProxyLeakGuardToast(isPrivate: tab.isPrivate)
+                self.showProxyLeakGuardToast(isPrivate: tab.isPrivate, blockedAPI: api)
             }
             tab.addContentScriptToPage(proxyLeakGuardHelper, name: ProxyLeakGuardHelper.name())
         }
@@ -5020,7 +5022,7 @@ extension BrowserViewController: TabManagerDelegate {
         updateTabCountUsingTabManager(tabManager)
     }
 
-    private func showProxyLeakGuardToast(isPrivate: Bool) {
+    private func showProxyLeakGuardToast(isPrivate: Bool, blockedAPI: ProxyLeakGuardHelper.BlockedAPI) {
         let viewModel = ButtonToastViewModel(labelText: .VPN.ProxyLeakGuard.BlockedContentToast,
                                              buttonText: .VPN.ProxyLeakGuard.LearnMoreButton)
         let toast = ButtonToast(viewModel: viewModel,
@@ -5030,6 +5032,7 @@ extension BrowserViewController: TabManagerDelegate {
             self?.openURLInNewTab(ProxyLeakGuardHelper.learnMoreURL, isPrivate: isPrivate)
         })
         show(toast: toast)
+        vpnTelemetry.recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI(blockedAPI))
     }
 
     func showPlainToast(message: String) {
