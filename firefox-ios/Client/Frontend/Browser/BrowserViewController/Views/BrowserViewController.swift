@@ -155,6 +155,15 @@ class BrowserViewController: UIViewController,
             overlayState: overlayManager
         )
     }()
+    /// Set on entering the background, so the VPN status pill isn't shown again when the app only
+    /// resigned active, e.g. for Control Center.
+    private var shouldShowVPNStatusPill = false
+    private lazy var vpnStatusPillPresenter: VPNStatusPillPresenter? = {
+        guard let vpnManager = VPNMiddleware.makeVPNManager() else { return nil }
+        return VPNStatusPillPresenter(topAnchorView: header, vpnManager: vpnManager) { [weak self] in
+            self?.navigationHandler?.presentVPNSettings()
+        }
+    }()
     private var quickAnswersReturnPillLayoutContext: QuickAnswersReturnPillPresenter.LayoutContext {
         let isMinimized = store.state.componentState(
             ToolbarState.self,
@@ -718,6 +727,7 @@ class BrowserViewController: UIViewController,
         }
 
         quickAnswersReturnPillPresenter?.bringPillToFront()
+        vpnStatusPillPresenter?.bringPillToFront()
 
         if shouldUpdateBlurViews {
             updateBlurViews(scrollOffset: scrollOffset)
@@ -908,6 +918,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
+        shouldShowVPNStatusPill = true
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -1026,6 +1037,7 @@ class BrowserViewController: UIViewController,
 
         NightModeHelper.cleanNightModeDefaults()
         dispatchStartAtHomeAction(windowUUID: uuid)
+        showVPNStatusPillIfNeeded()
     }
 
     // MARK: - Summarize
@@ -1866,6 +1878,7 @@ class BrowserViewController: UIViewController,
                    bottomContentStackView, bottomContainer, overKeyboardContainer]
             frontViews.filter { $0.superview === view }.forEach(view.bringSubviewToFront)
             quickAnswersReturnPillPresenter?.bringPillToFront()
+            vpnStatusPillPresenter?.bringPillToFront()
             if let searchView = searchController?.view, searchView.superview === view {
                 view.bringSubviewToFront(searchView)
             }
@@ -2074,6 +2087,7 @@ class BrowserViewController: UIViewController,
         view.bringSubviewToFront(header)
         view.bringSubviewToFront(overKeyboardContainer)
         quickAnswersReturnPillPresenter?.bringPillToFront()
+        vpnStatusPillPresenter?.bringPillToFront()
         documentLoadingView.animateLoadingAppearanceIfNeeded()
         documentLoadingView.applyTheme(theme: currentTheme())
         self.documentLoadingView = documentLoadingView
@@ -2121,6 +2135,18 @@ class BrowserViewController: UIViewController,
             addressToolbarContainer.layoutIfNeeded()
         }
         quickAnswersReturnPillPresenter.updateLayout(quickAnswersReturnPillLayoutContext, animated: animated)
+    }
+
+    // MARK: - VPN status pill
+
+    /// Does nothing when the VPN is unavailable, or when the app didn't launch or come back from the background.
+    private func showVPNStatusPillIfNeeded() {
+        guard shouldShowVPNStatusPill,
+              featureFlagsProvider.isEnabled(.vpnFeature),
+              let vpnStatusPillPresenter
+        else { return }
+        shouldShowVPNStatusPill = false
+        vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
     // MARK: - Microsurvey
@@ -4069,6 +4095,7 @@ class BrowserViewController: UIViewController,
         addressToolbarContainer.applyUIMode(isPrivate: isPrivate, theme: currentTheme)
         documentLoadingView?.applyTheme(theme: currentTheme)
         quickAnswersReturnPillPresenter?.applyTheme(currentTheme)
+        vpnStatusPillPresenter?.applyTheme(currentTheme)
 
         guard let contentScript = tabManager.selectedTab?.getContentScript(name: ReaderMode.name()) else { return }
         applyThemeForPreferences(profile.prefs, contentScript: contentScript)
@@ -4253,6 +4280,7 @@ class BrowserViewController: UIViewController,
 
     func addressToolbarDidEnterOverlayMode(_ view: UIView) {
         quickAnswersReturnPillPresenter?.updateVisibility()
+        vpnStatusPillPresenter?.hide(animated: true)
         guard let profile = profile as? BrowserProfile else { return }
 
         if isSwipingTabsEnabled {

@@ -153,6 +153,9 @@ protocol BrowserNavigationHandler: AnyObject, QRCodeNavigationHandler {
     func showVPNLaunchReconnectFailedAlert()
 
     @MainActor
+    func presentVPNSettings()
+
+    @MainActor
     func searchGoogleLens(with image: UIImage,
                           source: GoogleLensTelemetry.Source,
                           searchTimerId: GleanTimerId?)

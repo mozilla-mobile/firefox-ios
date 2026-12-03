@@ -48,6 +48,11 @@ enum AccessibilityIdentifiers {
             static let returnPill = "Browser.QuickAnswers.ReturnPill"
         }
 
+        enum VPN {
+            static let statusPill = "Browser.VPN.StatusPill"
+            static let statusPillSettingsButton = "Browser.VPN.StatusPill.SettingsButton"
+        }
+
         enum TopTabs {
             static let collectionView = "Top Tabs View"
             static let privateModeButton = "TopTabsViewController.privateModeButton"
