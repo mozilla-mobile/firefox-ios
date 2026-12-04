@@ -2640,7 +2640,7 @@ extension String {
         public static let HeaderLabelForNoTrackersBlocked = MZLocalizedString(
             key: "PrivacyDashboard.HeaderLabelForNoTrackersBlocked.v155",
             tableName: "PrivacyDashboard",
-            value: "%@ blocks trackers as you browse, you’ll see them here.",
+            value: "%@ blocks trackers as you browse. You’ll see them here.",
             comment: "On the Privacy Dashboard popup, the text for the header of the popup, in the case where we have not yet blocked any trackers yet. The placeholder %@ will be the app name, Firefox."
         )
         public static let HeaderLabel = MZLocalizedString(
