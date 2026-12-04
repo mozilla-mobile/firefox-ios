@@ -1950,7 +1950,7 @@ extension String {
                     value: "%1$@ can’t create a secure connection to the server at %2$@.",
                     comment: "On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com).")
                 public static let HSTSNotice = MZLocalizedString(
-                    key: "NativeErrorPage.Security.NoCipherOverlap.HSTSNotice.v162",
+                    key: "NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162",
                     tableName: "NativeErrorPage",
                     value: "This site requires a secure connection, and won’t allow an exception.",
                     comment: "On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create.")
