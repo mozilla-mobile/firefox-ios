@@ -32,6 +32,14 @@ final class LocationTextFieldTests: XCTestCase {
         textField.becomeFirstResponder()
     }
 
+    private func showSuggestionAfterFirstN(_ suggestion: String) throws -> UITextRange {
+        makeTextFieldEditing()
+        textField.text = "n"
+        let insertion = try XCTUnwrap(textField.textRange(from: textField.endOfDocument, to: textField.endOfDocument))
+        textField.setAutocompleteSuggestion(suggestion)
+        return insertion
+    }
+
     func testHandleInputModeDidChange_withNoLastMarkedText_doesNothing() {
         textField.text = "www.wikipedia.com"
         textField.setMarkedText("", selectedRange: NSRange())
@@ -147,6 +155,236 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(textField.text, "youtube.com")
     }
 
+    func testAutocompleteSuggestion_whenNextKeyUsesEarlierInsertionPoint_completesUpdatedPrefix() throws {
+        makeTextFieldEditing()
+        textField.text = "n"
+        let insertion = try XCTUnwrap(textField.textRange(from: textField.endOfDocument, to: textField.endOfDocument))
+        let queried = expectation(description: "Autocomplete receives the updated prefix")
+        let delegate = QueryDelegate { query in
+            XCTAssertEqual(query, "ny")
+            queried.fulfill()
+        }
+        textField.autocompleteDelegate = delegate
+
+        textField.setAutocompleteSuggestion("nytimes.com")
+        XCTAssertEqual(textField.text, "nytimes.com")
+        textField.replace(insertion, withText: "y")
+        XCTAssertEqual(textField.text, "ny")
+
+        withExtendedLifetime(delegate) { wait(for: [queried], timeout: 2) }
+        textField.setAutocompleteSuggestion("nytimes.com")
+        let suffix = try XCTUnwrap(textField.markedTextRange)
+        XCTAssertEqual(textField.text(in: suffix), "times.com")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nytimes.com")
+    }
+
+    func testAutocompleteSuggestion_whenQueuedEditChangesTypedPrefix_dropsUnmatchedSuffix() throws {
+        makeTextFieldEditing()
+        textField.text = "no"
+        let start = textField.beginningOfDocument
+        let afterN = try XCTUnwrap(textField.position(from: start, offset: 1))
+        let firstLetter = try XCTUnwrap(textField.textRange(from: start, to: afterN))
+
+        textField.setAutocompleteSuggestion("notion.so")
+        textField.replace(firstLetter, withText: "g")
+        _ = textField.textFieldShouldReturn(textField)
+
+        XCTAssertEqual(textField.text, "go")
+    }
+
+    func testGoDiscardsUnmarkedSuffixAfterUIKitEditsInsidePrefix() throws {
+        makeTextFieldEditing()
+        let delegate = QueryDelegate { _ in }
+        textField.autocompleteDelegate = delegate
+        textField.text = "no"
+        textField.setAutocompleteSuggestion("notion.so")
+        XCTAssertEqual(textField.text, "notion.so")
+        textField.unmarkText()
+
+        // Simulate the state UIKit delivers after replacing the first letter.
+        textField.text = "gotion.so"
+        let caret = try XCTUnwrap(textField.position(from: textField.beginningOfDocument, offset: 1))
+        textField.selectedTextRange = textField.textRange(from: caret, to: caret)
+        _ = textField.textFieldShouldReturn(textField)
+
+        XCTAssertEqual(delegate.submittedText, "go")
+    }
+
+    func testGoPreservesFullReplacementEndingInFormerSuggestionSuffix() throws {
+        makeTextFieldEditing()
+        let delegate = QueryDelegate { _ in }
+        textField.autocompleteDelegate = delegate
+        textField.text = "no"
+        textField.setAutocompleteSuggestion("notion.so")
+        XCTAssertEqual(textField.text, "notion.so")
+        textField.unmarkText()
+
+        let fullRange = try XCTUnwrap(textField.textRange(from: textField.beginningOfDocument,
+                                                          to: textField.endOfDocument))
+        textField.replace(fullRange, withText: "motion.so")
+        _ = textField.textFieldShouldReturn(textField)
+
+        XCTAssertEqual(delegate.submittedText, "motion.so")
+    }
+
+    func testTypingOverSelectedPrefixPreservesUnselectedLetters() throws {
+        makeTextFieldEditing()
+        textField.text = "no"
+        textField.setAutocompleteSuggestion("notion.so")
+        textField.unmarkText()
+        let start = textField.beginningOfDocument
+        let afterN = try XCTUnwrap(textField.position(from: start, offset: 1))
+        textField.selectedTextRange = textField.textRange(from: start, to: afterN)
+
+        textField.insertText("g")
+
+        XCTAssertEqual(textField.text, "go")
+    }
+
+    func testTypingTwoNsWithAttributedInputIgnoresStaleHistorySuggestion() throws {
+        let delegate = QueryDelegate { _ in }
+        textField.autocompleteDelegate = delegate
+        let insertion = try showSuggestionAfterFirstN("nytimes.com")
+
+        textField.replace(insertion, withAttributedText: NSAttributedString(string: "n"))
+        XCTAssertEqual(textField.text, "nn")
+
+        textField.setAutocompleteSuggestion("nytimes.com")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(delegate.submittedText, "nn")
+    }
+
+    func testQueuedEditAfterKeyboardUnmarksCompletion() throws {
+        let insertion = try showSuggestionAfterFirstN("notion.so")
+        textField.unmarkText()
+
+        textField.replace(insertion, withText: "b")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nb")
+    }
+
+    func testQueuedEditAfterKeyboardSwitchReplacesSelectedCompletion() throws {
+        let insertion = try showSuggestionAfterFirstN("nytimes.com")
+        textField.handleInputModeDidChange()
+
+        textField.replace(insertion, withText: "y")
+        XCTAssertEqual(textField.text, "ny")
+
+        textField.setAutocompleteSuggestion("nytimes.com")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nytimes.com")
+    }
+
+    func testTypingAfterKeyboardUnmarksCompletionSubmitsOnlyTheTypedLetters() {
+        makeTextFieldEditing()
+        textField.text = "n"
+        textField.setAutocompleteSuggestion("nytimes.com")
+        textField.unmarkText()
+
+        textField.insertText("n")
+        XCTAssertEqual(textField.text, "nn")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nn")
+    }
+
+    func testKeyboardAlternativesUpdateDisplayedAddressBeforeGo() throws {
+        let updatedQuery = expectation(description: "Search suggestions receive the updated query")
+        let delegate = QueryDelegate { query in
+            XCTAssertEqual(query, "nn")
+            updatedQuery.fulfill()
+        }
+        textField.autocompleteDelegate = delegate
+        _ = try showSuggestionAfterFirstN("nytimes.com")
+        textField.unmarkText()
+
+        textField.insertText("n", alternatives: ["n"], style: .lowConfidence)
+        textField.setNeedsLayout()
+        textField.layoutIfNeeded()
+        XCTAssertEqual(textField.text, "nn")
+        wait(for: [updatedQuery], timeout: 2)
+
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(delegate.submittedText, "nn")
+    }
+
+    func testAttributedKeyboardCompositionReplacesUnmarkedBrowserSuggestion() throws {
+        _ = try showSuggestionAfterFirstN("nytimes.com")
+        textField.unmarkText()
+
+        let marked = NSAttributedString(string: "n")
+        textField.setAttributedMarkedText(marked, selectedRange: NSRange(location: 1, length: 0))
+        let composition = try XCTUnwrap(textField.markedTextRange)
+        XCTAssertEqual(textField.text(in: composition), "n")
+        XCTAssertEqual(textField.text, "nn")
+
+        textField.unmarkText()
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nn")
+    }
+
+    func testLayoutDropsStaleSuffixBeforeEditingChangedIsDelivered() throws {
+        _ = try showSuggestionAfterFirstN("nytimes.com")
+        textField.unmarkText()
+
+        // UIKit has inserted the next key and moved the caret ahead of the old suffix.
+        textField.text = "nnytimes.com"
+        let caret = try XCTUnwrap(textField.position(from: textField.beginningOfDocument, offset: 2))
+        textField.selectedTextRange = textField.textRange(from: caret, to: caret)
+        textField.setNeedsLayout()
+        textField.layoutIfNeeded()
+
+        XCTAssertEqual(textField.text, "nn")
+    }
+
+    func testKeyboardCanUpdateItsOwnMarkedTextInTheMiddleOfAQuery() throws {
+        makeTextFieldEditing()
+        textField.text = "ab"
+        let caret = try XCTUnwrap(textField.position(from: textField.beginningOfDocument, offset: 1))
+        textField.selectedTextRange = textField.textRange(from: caret, to: caret)
+        textField.setMarkedText("か", selectedRange: NSRange(location: 1, length: 0))
+        let marked = NSAttributedString(string: "かな")
+        textField.setAttributedMarkedText(marked, selectedRange: NSRange(location: 2, length: 0))
+        textField.setNeedsLayout()
+        textField.layoutIfNeeded()
+
+        let composition = try XCTUnwrap(textField.markedTextRange)
+        XCTAssertEqual(textField.text(in: composition), "かな")
+        XCTAssertEqual(textField.text, "aかなb")
+    }
+
+    func testRepeatedLettersCanCompleteAMatchingHistoryEntry() throws {
+        let insertion = try showSuggestionAfterFirstN("nytimes.com")
+        textField.replace(insertion, withAttributedText: NSAttributedString(string: "n"))
+
+        textField.setAutocompleteSuggestion("nntp.example")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nntp.example")
+    }
+
+    func testAutocompleteSuggestion_whenKeyboardProposesInsertionBeforeSuffix_discardsSuffix() {
+        makeTextFieldEditing()
+        textField.text = "n"
+        textField.setAutocompleteSuggestion("notion.so")
+
+        let insertion = NSRange(location: 1, length: 0)
+        XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "b"))
+        XCTAssertEqual(textField.text, "n")
+        XCTAssertNil(textField.markedTextRange)
+    }
+
+    func testKeyboardComposition_whenKeyboardProposesInsertionBeforeMarkedText_preservesComposition() throws {
+        makeTextFieldEditing()
+        textField.text = "n"
+        textField.setAutocompleteSuggestion("nytimes.com")
+        textField.setMarkedText("かな", selectedRange: NSRange())
+
+        let insertion = NSRange(location: 1, length: 0)
+        XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "か"))
+        let composition = try XCTUnwrap(textField.markedTextRange)
+        XCTAssertEqual(textField.text(in: composition), "かな")
+    }
+
     func testApplyTheme_refreshesMarkedText() {
         textField.text = "github"
         // Move cursor to end of text before setting marked text
@@ -164,4 +402,25 @@ final class LocationTextFieldTests: XCTestCase {
 
         XCTAssertEqual(textField.text, "github.com")
     }
+}
+
+private final class QueryDelegate: LocationTextFieldDelegate {
+    private let didEnterText: (String) -> Void
+    private(set) var submittedText: String?
+
+    init(didEnterText: @escaping (String) -> Void) {
+        self.didEnterText = didEnterText
+    }
+
+    func locationTextFieldDidEnterText(_ text: String) { didEnterText(text) }
+    func locationTextFieldShouldReturn(_ textField: LocationTextField) -> Bool {
+        submittedText = textField.text
+        return true
+    }
+    func locationTextFieldShouldClear() -> Bool { true }
+    func locationTextFieldDidBeginEditing(_ textField: UITextField) {}
+    func locationTextFieldDidEndEditing() {}
+    func locationTextFieldNeedsSearchReset() {}
+    func locationTextFieldDidDisplayEditingAccessoryButton(_ button: UIButton, contextualHintType: String) {}
+    func locationTextFieldDidHideEditingAccessoryButton() {}
 }
