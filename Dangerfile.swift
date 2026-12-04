@@ -544,7 +544,7 @@ private func saferFileDiff(for file: String) -> Result<FileDiff, Error> {
 // MARK: - Localized string key version
 
 // Ensures newly added localized string keys in Strings.swift end with the current version from version.txt.
-// Additions inside the `OldStrings` enum are ignored.
+// Additions inside the body of the `OldStrings` enum are ignored.
 final class StringKeyVersionChecker {
     private typealias AddedLine = (number: Int, text: String)
 
@@ -606,10 +606,29 @@ final class StringKeyVersionChecker {
     }
 
     private func removingOldStrings(from lines: [AddedLine], in contents: String) -> [AddedLine] {
+        guard let bodyRange = oldStringsRange(in: contents) else { return lines }
+        return lines.filter { !bodyRange.contains($0.number) }
+    }
+
+    /// 1-based line range of the `OldStrings` enum, from its declaration to its matching closing brace.
+    private func oldStringsRange(in contents: String) -> ClosedRange<Int>? {
         let fileLines = contents.components(separatedBy: "\n")
-        guard let index = fileLines.firstIndex(where: { $0.contains("enum OldStrings") }) else { return lines }
-        let oldStringsStartLine = index + 1
-        return lines.filter { $0.number < oldStringsStartLine }
+        guard let startIndex = fileLines.firstIndex(where: { $0.contains("enum OldStrings") }) else { return nil }
+
+        var depth = 0
+        var hasOpened = false
+        for index in startIndex..<fileLines.count {
+            for character in fileLines[index] {
+                if character == "{" {
+                    depth += 1
+                    hasOpened = true
+                } else if character == "}" {
+                    depth -= 1
+                }
+            }
+            if hasOpened && depth == 0 { return (startIndex + 1)...(index + 1) }
+        }
+        return (startIndex + 1)...fileLines.count
     }
 
     private func invalidKeys(in lines: [AddedLine], expectedVersion: String) throws -> [String] {
