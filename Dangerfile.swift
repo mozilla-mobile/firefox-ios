@@ -542,12 +542,10 @@ private func saferFileDiff(for file: String) -> Result<FileDiff, Error> {
 }
 
 // MARK: - Localized string key version
-
-// Ensures newly added localized string keys in Strings.swift end with the current version from version.txt.
-// Additions inside the body of the `OldStrings` enum are ignored.
+// Ensures newly introduced localized string keys in Strings.swift end with the current version from version.txt.
+// Keys are compared by value between the merge base and the PR head, so moved or reformatted keys are not
+// treated as new. Keys inside the body of the `OldStrings` enum are ignored.
 final class StringKeyVersionChecker {
-    private typealias AddedLine = (number: Int, text: String)
-
     private let stringsPath: String
     private let versionPath: String
 
@@ -557,95 +555,81 @@ final class StringKeyVersionChecker {
     }
 
     func run() {
-        guard danger.git.modifiedFiles.contains(stringsPath) || danger.git.createdFiles.contains(stringsPath),
-              case .success(let diff) = saferFileDiff(for: stringsPath),
-              let addedLines = addedLines(from: diff)
-        else { return }
+        let isCreated = danger.git.createdFiles.contains(stringsPath)
+        guard isCreated || danger.git.modifiedFiles.contains(stringsPath) else { return }
 
         do {
-            let contents = try String(contentsOfFile: stringsPath, encoding: .utf8)
             guard let expectedVersion = try currentMajorVersion() else { return }
+            let headContents = try String(contentsOfFile: stringsPath, encoding: .utf8)
+            let baseContents = isCreated ? "" : try mergeBaseContents()
 
-            let newStrings = removingOldStrings(from: addedLines, in: contents)
-            let invalidKeys = try invalidKeys(in: newStrings, expectedVersion: expectedVersion)
+            let baseKeys = Set(try keys(in: baseContents, excludingOldStrings: false))
+            let newKeys = try keys(in: headContents, excludingOldStrings: true).filter { !baseKeys.contains($0) }
+            let invalidKeys = try newKeys.filter { try !hasVersion(expectedVersion, key: $0) }
             reportInvalidKeys(invalidKeys, expectedVersion: expectedVersion)
         } catch {
             warn("Failed to check string key versions: \(error)")
         }
     }
 
-    /// Added lines with their line number in the new file, or nil if the diff holds no additions to inspect.
-    private func addedLines(from diff: FileDiff) -> [AddedLine]? {
-        switch diff.changes {
-        case .created(let newLines):
-            return newLines.enumerated().map { (number: $0.offset + 1, text: $0.element) }
-        case .modified(let hunks):
-            var result: [AddedLine] = []
-            for hunk in hunks {
-                var currentLine = hunk.newLineStart
-                for line in hunk.lines {
-                    let description = String(describing: line)
-                    if description.hasPrefix("-") { continue }
-                    if description.hasPrefix("+") {
-                        result.append((number: currentLine, text: String(description.dropFirst())))
-                    }
-                    currentLine += 1
-                }
-            }
-            return result
-        default:
-            return nil
-        }
-    }
-
     private func currentMajorVersion() throws -> String? {
         let rawVersion = try String(contentsOfFile: versionPath, encoding: .utf8)
         let trimmedVersion = rawVersion.trimmingCharacters(in: .whitespacesAndNewlines)
-        let versionComponents = trimmedVersion.split(separator: ".")
-        return versionComponents.first.map(String.init)
+        return trimmedVersion.split(separator: ".").first.map(String.init)
     }
 
-    private func removingOldStrings(from lines: [AddedLine], in contents: String) -> [AddedLine] {
-        guard let bodyRange = oldStringsRange(in: contents) else { return lines }
-        return lines.filter { !bodyRange.contains($0.number) }
+    /// Contents of the strings file at the point where the PR branched off the base branch.
+    private func mergeBaseContents() throws -> String {
+        let baseSHA = danger.github.pullRequest.base.sha
+        let headSHA = danger.github.pullRequest.head.sha
+        let mergeBase = (try? danger.utils.spawn("git", arguments: ["merge-base", baseSHA, headSHA]))?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? baseSHA
+        return try danger.utils.spawn("git", arguments: ["show", "\(mergeBase):\(stringsPath)"])
     }
 
-    /// 1-based line range of the `OldStrings` enum, from its declaration to its matching closing brace.
-    private func oldStringsRange(in contents: String) -> ClosedRange<Int>? {
-        let fileLines = contents.components(separatedBy: "\n")
-        guard let startIndex = fileLines.firstIndex(where: { $0.contains("enum OldStrings") }) else { return nil }
+    /// Every `key: "..."` value in the contents, including keys whose literal is on the following line.
+    private func keys(in contents: String, excludingOldStrings: Bool) throws -> [String] {
+        let keyRegex = try NSRegularExpression(pattern: #"key:\s*"([^"]+)""#)
+        let excludedRange = excludingOldStrings ? oldStringsRange(in: contents) : nil
+        let fullRange = NSRange(contents.startIndex..., in: contents)
+
+        return keyRegex.matches(in: contents, range: fullRange).compactMap { match in
+            guard let matchRange = Range(match.range, in: contents),
+                  let keyRange = Range(match.range(at: 1), in: contents) else { return nil }
+            if let excludedRange, excludedRange.contains(matchRange.lowerBound) { return nil }
+            return String(contents[keyRange])
+        }
+    }
+
+    /// Range of the `OldStrings` enum, from its declaration to its matching closing brace.
+    private func oldStringsRange(in contents: String) -> Range<String.Index>? {
+        guard let declaration = contents.range(of: "enum OldStrings") else { return nil }
 
         var depth = 0
         var hasOpened = false
-        for index in startIndex..<fileLines.count {
-            for character in fileLines[index] {
-                if character == "{" {
-                    depth += 1
-                    hasOpened = true
-                } else if character == "}" {
-                    depth -= 1
-                }
+        var index = declaration.lowerBound
+        while index < contents.endIndex {
+            switch contents[index] {
+            case "{":
+                depth += 1
+                hasOpened = true
+            case "}":
+                depth -= 1
+            default:
+                break
             }
-            if hasOpened && depth == 0 { return (startIndex + 1)...(index + 1) }
+            index = contents.index(after: index)
+            if hasOpened && depth == 0 { break }
         }
-        return (startIndex + 1)...fileLines.count
+        return declaration.lowerBound..<index
     }
 
-    private func invalidKeys(in lines: [AddedLine], expectedVersion: String) throws -> [String] {
-        let keyRegex = try NSRegularExpression(pattern: #"key:\s*"([^"]+)""#)
+    private func hasVersion(_ expectedVersion: String, key: String) throws -> Bool {
         let versionRegex = try NSRegularExpression(pattern: #"\.v(\d+)(?:\.v\d+)?$"#)
-
-        return lines.compactMap { line -> String? in
-            guard let key = firstMatch(keyRegex, in: line.text) else { return nil }
-            return firstMatch(versionRegex, in: key) == expectedVersion ? nil : key
-        }
-    }
-
-    private func firstMatch(_ regex: NSRegularExpression, in text: String) -> String? {
-        let range = NSRange(text.startIndex..., in: text)
-        guard let match = regex.firstMatch(in: text, range: range),
-              let captured = Range(match.range(at: 1), in: text) else { return nil }
-        return String(text[captured])
+        let range = NSRange(key.startIndex..., in: key)
+        guard let match = versionRegex.firstMatch(in: key, range: range),
+              let versionRange = Range(match.range(at: 1), in: key) else { return false }
+        return String(key[versionRange]) == expectedVersion
     }
 
     private func reportInvalidKeys(_ keys: [String], expectedVersion: String) {
