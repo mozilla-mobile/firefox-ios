@@ -27,7 +27,7 @@ final class VPNMiddleware {
          logger: Logger = DefaultLogger.shared,
          userPreferences: UserFeaturePreferring = AppContainer.shared.resolve(),
          telemetry: VPNClientTelemetry = DefaultVPNTelemetry(),
-         vpnManager: VPNRunnable? = VPNMiddleware.makeVPNManager()) {
+         vpnManager: VPNRunnable? = VPNMiddleware.getVPNManager()) {
         self.windowManager = windowManager
         self.prefs = profile.prefs
         self.logger = logger
@@ -44,7 +44,7 @@ final class VPNMiddleware {
 
     /// Only returns a manager where `ProxyConfiguration` is available and the feature is enabled.
     /// Resolved from the container so the middleware and VPN settings share the same connection.
-    static func makeVPNManager() -> VPNRunnable? {
+    static func getVPNManager() -> VPNRunnable? {
         guard #available(iOS 17.0, *) else { return nil }
         return AppContainer.shared.resolve() as VPNRunnable
     }
