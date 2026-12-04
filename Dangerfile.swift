@@ -627,7 +627,7 @@ final class StringKeyVersionChecker {
         The following newly added string keys in `Strings.swift` do not end with the current version `v\(expectedVersion)`:
         \(bullets)
 
-        New strings must end their key with the version found in `version.txt`, \
+        New strings must end their key with the major version found in `version.txt`, \
         e.g. `Section.Name.v\(expectedVersion)`. Please update the key(s) listed above.
         """)
     }
