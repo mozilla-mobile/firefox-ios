@@ -19,6 +19,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private let userDefaults: UserDefaultsInterface
     private let windowManager: WindowManager
     private let userPreferences: UserFeaturePreferring
+    private let applicationHelper: ApplicationHelper
 
     init(profile: Profile = AppContainer.shared.resolve(),
          homepageTelemetry: HomepageTelemetry = HomepageTelemetry(),
@@ -27,7 +28,8 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
          notificationCenter: NotificationProtocol,
          userDefaults: UserDefaultsInterface = UserDefaults.standard,
          windowManager: WindowManager = AppContainer.shared.resolve(),
-         userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()) {
+         userPreferences: UserFeaturePreferring = AppContainer.shared.resolve(),
+         applicationHelper: ApplicationHelper = DefaultApplicationHelper()) {
         self.profile = profile
         self.homepageTelemetry = homepageTelemetry
         self.privacyNoticeHelper = privacyNoticeHelper ?? PrivacyNoticeHelper(prefs: profile.prefs)
@@ -36,6 +38,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         self.userDefaults = userDefaults
         self.windowManager = windowManager
         self.userPreferences = userPreferences
+        self.applicationHelper = applicationHelper
         observeNotifications()
     }
 
@@ -126,7 +129,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
 
     private func dispatchNotificationCardConfigurationAction(action: Action) {
         guard shouldShowNotificationCard() else { return }
-
         let windowUUID = action.windowUUID
         // The card prompts the user to enable notifications, so it should only
         // appear when they aren't already on. hasPermission() is async, so we
@@ -146,23 +148,28 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         }
     }
 
-    // The homepage "enable notifications" card shows on day 3, after
-    // the user declined notifications on the day 2 onboarding card.
+    // The homepage "enable notifications" card shows on day 3, and is shown if notifications are disabled.
     // System notification settings are checked separately in dispatchNotificationCardConfigurationAction.
     private func shouldShowNotificationCard() -> Bool {
         let usesHardcodedOnboarding = featureFlagsProvider.isEnabled(.multiDayOnboarding)
-        let declinedNotifs = profile.prefs.boolForKey(PrefsKeys.onboardingNotificationsDeclined) ?? false
         let dismissedNotifsCard = profile.prefs.boolForKey(PrefsKeys.onboardingNotificationCardDismissed) ?? false
         let dayCount = profile.prefs.intForKey(PrefsKeys.onboardingActiveDayCount) ?? 0
         let atLeastThreeDays = dayCount >= 3
-        return usesHardcodedOnboarding && declinedNotifs && !dismissedNotifsCard && atLeastThreeDays
+        return usesHardcodedOnboarding && !dismissedNotifsCard && atLeastThreeDays
     }
 
     // Handles dismissal of the homepage notification card
     private func handleNotificationCardDismissed(action: Action) {
         if let actionType = action.actionType as? HomepageActionType,
            actionType == .notificationCardEnableButtonTapped {
-            notificationManager.enableNotifications(userDefaults: userDefaults, notificationCenter: notificationCenter)
+            Task { [weak self] in
+                guard let self else { return }
+                await self.notificationManager.enableNotificationsOrOpenSettings(
+                    applicationHelper: self.applicationHelper,
+                    userDefaults: self.userDefaults,
+                    notificationCenter: self.notificationCenter
+                )
+            }
         }
         profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationCardDismissed)
     }
