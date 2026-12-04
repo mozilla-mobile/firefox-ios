@@ -18,6 +18,7 @@ enum TabsDeletionPeriod: String {
 // MARK: - TabManager protocol
 @MainActor
 protocol TabManager: AnyObject {
+    var tabGroupManager: (any TabGroupManaging)? { get }
     nonisolated var windowUUID: WindowUUID { get }
     var isRestoringTabs: Bool { get }
     var tabRestoreHasFinished: Bool { get }
@@ -30,6 +31,9 @@ protocol TabManager: AnyObject {
     var privateTabs: [Tab] { get }
 
     subscript(webView: WKWebView) -> Tab? { get }
+
+    // MARK: - Tab Groups
+    func restoreTabGroupMembership() async throws
 
     // MARK: - Add/Remove Delegate
     func addDelegate(_ delegate: TabManagerDelegate)
