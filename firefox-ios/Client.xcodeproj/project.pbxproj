@@ -2442,6 +2442,9 @@
 		EDADF77C2D70C58200C39295 /* SettingsTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF77B2D70C58200C39295 /* SettingsTelemetry.swift */; };
 		EDADF77F2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF77E2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift */; };
 		EDADF7842D70DAF800C39295 /* SettingsTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */; };
+		EDB948BE30C3521200CA894E /* CenterSearchEmbedBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */; };
+		EDB948C030C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
+		EDB948C130C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
 		EDB9BAC32F5F5BBD002168F0 /* AppComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9BAC22F5F5BBD002168F0 /* AppComponent.swift */; };
 		EDBC10DC30B4F464004B366E /* BrowserViewControllerLensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBC10DB30B4F464004B366E /* BrowserViewControllerLensTests.swift */; };
 		EDBD5C1C2DFA248E0050A59A /* HistoryTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBD5C1B2DFA248B0050A59A /* HistoryTelemetry.swift */; };
@@ -12825,6 +12828,8 @@
 		EDADF77B2D70C58200C39295 /* SettingsTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTelemetry.swift; sourceTree = "<group>"; };
 		EDADF77E2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconSelectionTelemetryTests.swift; sourceTree = "<group>"; };
 		EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTelemetryTests.swift; sourceTree = "<group>"; };
+		EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilder.swift; sourceTree = "<group>"; };
+		EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilderTests.swift; sourceTree = "<group>"; };
 		EDB94DDC89DE1F2C624C9841 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		EDB9BAC22F5F5BBD002168F0 /* AppComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppComponent.swift; sourceTree = "<group>"; };
 		EDBC10DB30B4F464004B366E /* BrowserViewControllerLensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserViewControllerLensTests.swift; sourceTree = "<group>"; };
@@ -15399,6 +15404,7 @@
 				8A87B42E2CC1A3AA003A9239 /* MerinoMiddlewareTests.swift */,
 				8A09A9E22D77552C0069B005 /* HomepageMiddlewareTests.swift */,
 				8AE9381A2CD91FDB0020E6CF /* TopSitesSectionStateTests.swift */,
+				EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */,
 			);
 			path = Redux;
 			sourceTree = "<group>";
@@ -16147,6 +16153,7 @@
 			isa = PBXGroup;
 			children = (
 				EDE3E57430AE213E004EB277 /* HomepageLens.swift */,
+				EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */,
 				8AF347DD2CADD1B200624036 /* HomepageState.swift */,
 				8AF347DF2CADD1B200624036 /* HomepageTelemetryState.swift */,
 				8AF347DF2CADD1C300624036 /* HomepageAction.swift */,
@@ -20935,6 +20942,7 @@
 				8A0A1BA02B2200FD00E8706F /* PrivateHomepageViewController.swift in Sources */,
 				C84655E62887398700861B4A /* WallpaperCollection.swift in Sources */,
 				EBF47E701F7979DF00899189 /* TelemetryWrapper.swift in Sources */,
+				EDB948C130C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */,
 				31ADB5DA1E58CEC300E87909 /* ClipboardBarDisplayHandler.swift in Sources */,
 				8AD1980F27BEB3F100D64B0E /* PhotonActionSheetViewModel.swift in Sources */,
 				8A855C032D1EE9EF00C1A2F3 /* ContextMenuCoordinator.swift in Sources */,
@@ -21471,6 +21479,7 @@
 				1DC372022B23C80F000F96C8 /* WindowManager.swift in Sources */,
 				4D5041490000000000000002 /* FxAPairingURLParser.swift in Sources */,
 				C8E531C829E5EB6100E03FEF /* RouteBuilder.swift in Sources */,
+				EDB948BE30C3521200CA894E /* CenterSearchEmbedBuilder.swift in Sources */,
 				D3972BF41C22412B00035B87 /* TitleActivityItemProvider.swift in Sources */,
 				D38A1BEE1A9FA2CA00F6A386 /* SiteTableViewController.swift in Sources */,
 				8A3FF9CD2FB408A1001F5DE9 /* TabRestorationResult.swift in Sources */,
@@ -22205,6 +22214,7 @@
 				B63BC8CE34524B98B781AE4C /* TranslationSettingsStateTests.swift in Sources */,
 				8AFC09572FA54A240070CA11 /* TabManagerPreserveTabsTests.swift in Sources */,
 				8AFC09582FA54A240070CA11 /* TabManagerRemoveTabTests.swift in Sources */,
+				EDB948C030C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */,
 				1D8956212FFD58E40041B982 /* TabErrorTelemetryHelperTests.swift in Sources */,
 				EC82F42F3017B03B00194A83 /* MockGroupedFolderHierarchyFetcher.swift in Sources */,
 				8AFC09592FA54A240070CA11 /* TabManagerTestsBase.swift in Sources */,
