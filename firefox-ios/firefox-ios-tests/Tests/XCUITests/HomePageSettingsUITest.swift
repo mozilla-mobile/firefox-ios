@@ -283,6 +283,8 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
         // Step 1
         browserScreen.openURLAndAssertPageText(trackerPage, text: TestLabels.trackers)
         assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
+        // Same-tab localhost → localtest.me goes through a slow HTTPS fallback on CI, and the panel then reads 1
+        openNewTab()
         browserScreen.openURLAndAssertPageText(otherTrackerPage, text: TestLabels.trackers)
         assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
 
