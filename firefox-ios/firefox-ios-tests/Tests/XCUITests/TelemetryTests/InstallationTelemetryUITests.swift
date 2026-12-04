@@ -7,6 +7,11 @@ import XCTest
 
 /// Tests the installation telemetry sent once the Terms of Service are accepted on a fresh install, a reinstall,
 /// or a launch of an installation that was already processed.
+///
+/// The installation telemetry logic is as follows:
+/// - Fresh install on a device, first launch, sends the installation ping with the counter at 1
+/// - Reinstall on a device, first launch, sends the installation ping with the counter at 2 and a last seen date
+/// - Subsequent launches of the app on the device should send no installation ping (but increment the last seen date)
 class InstallationTelemetryUITests: TelemetryTestCase {
     private let installCounterMetric = "installation.install_counter"
     private let lastSeenDateMetric = "installation.last_seen_date"
@@ -62,11 +67,12 @@ class InstallationTelemetryUITests: TelemetryTestCase {
     }
 
     func testInstallationPingNotSent_ForPreviouslyProcessedInstallations() {
+        // Simulate first-ever install this device
         launchApp(installationFlow: LaunchArguments.ResetInstallationHistory)
         onboardingScreen.handleTermsOfService()
         telemetry.assertPingSent(GleanPingName.installation)
 
-        // The cleared profile shows the Terms of Service again, but the installation stays processed
+        // Relaunch the app (second launch on same install)
         let relaunchMark = telemetry.mark()
         launchApp(installationFlow: nil)
         onboardingScreen.handleTermsOfService()
