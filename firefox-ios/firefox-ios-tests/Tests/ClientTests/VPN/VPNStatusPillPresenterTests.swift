@@ -50,6 +50,28 @@ final class VPNStatusPillPresenterTests: XCTestCase {
         XCTAssertEqual(pills.count, 1)
     }
 
+    func test_show_withoutVPNManager_doesNotAddPill() {
+        let subject = VPNStatusPillPresenter(topAnchorView: topAnchorView, vpnManager: nil) {}
+
+        subject.show(theme: LightTheme())
+
+        XCTAssertNil(pill)
+    }
+
+    // MARK: - isVPNRunning
+
+    func test_isVPNRunning_whenVPNIsRunning_returnsTrue() {
+        vpnManager.isRunning = true
+
+        XCTAssertTrue(createSubject().isVPNRunning)
+    }
+
+    func test_isVPNRunning_whenVPNIsStopped_returnsFalse() {
+        vpnManager.isRunning = false
+
+        XCTAssertFalse(createSubject().isVPNRunning)
+    }
+
     // MARK: - hide
 
     func test_hide_removesPill() {

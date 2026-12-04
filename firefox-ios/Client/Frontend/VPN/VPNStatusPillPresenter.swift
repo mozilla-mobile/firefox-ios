@@ -17,12 +17,18 @@ final class VPNStatusPillPresenter {
     }
 
     private weak var topAnchorView: UIView?
-    private let vpnManager: VPNRunnable
+    private let vpnManager: VPNRunnable?
     private let onSettingsTap: () -> Void
     private var pill: VPNStatusPillView?
     private var dismissTask: Task<Void, Error>?
 
-    init(topAnchorView: UIView, vpnManager: VPNRunnable, onSettingsTap: @escaping () -> Void) {
+    var isVPNRunning: Bool {
+        return vpnManager?.isRunning == true
+    }
+
+    init(topAnchorView: UIView,
+         vpnManager: VPNRunnable? = VPNMiddleware.getVPNManager(),
+         onSettingsTap: @escaping () -> Void) {
         self.topAnchorView = topAnchorView
         self.vpnManager = vpnManager
         self.onSettingsTap = onSettingsTap
@@ -31,7 +37,7 @@ final class VPNStatusPillPresenter {
     /// Shows the current VPN status, replacing any pill already shown.
     func show(theme: Theme) {
         hide()
-        guard let topAnchorView, let hostView = topAnchorView.superview else { return }
+        guard let vpnManager, let topAnchorView, let hostView = topAnchorView.superview else { return }
         let pill = VPNStatusPillView(
             vpnManager: vpnManager,
             onSwipeAway: { [weak self] in
