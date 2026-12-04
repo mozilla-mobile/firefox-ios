@@ -210,7 +210,7 @@ class SearchViewModel: FeatureFlaggable,
         tabManager: TabManager,
         trendingSearchClient: TrendingSearchClientProvider,
         recentSearchProvider: RecentSearchProvider,
-        searchTelemetry: SearchTelemetry? = nil,
+        searchTelemetry: SearchTelemetry,
         logger: Logger = DefaultLogger.shared,
         featureConfig: FeatureHolder<Search> = FxNimbus.shared.features.search
     ) {
@@ -223,7 +223,7 @@ class SearchViewModel: FeatureFlaggable,
         self.recentSearchProvider = recentSearchProvider
         self.logger = logger
         self.searchFeature = featureConfig
-        self.searchTelemetry = searchTelemetry ?? SearchTelemetry(tabManager: tabManager)
+        self.searchTelemetry = searchTelemetry
     }
 
     func updateBottomSearchBarState(isBottomSearchBar: Bool) {
