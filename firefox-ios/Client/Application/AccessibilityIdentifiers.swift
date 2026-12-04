@@ -490,6 +490,18 @@ enum AccessibilityIdentifiers {
             static let bookmarksFolder = "BookmarksDetail.ParentFolderSelector.FolderCell_0"
             static let folderSectionHeader = "BookmarksDetail.ParentFolderSelector.SectionHeader"
             static let changeLocationCell = "BookmarksDetail.ParentFolderSelector.ChangeLocationCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "BookmarksPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "BookmarksPanel.ContextMenu.OpenInPrivateTab"
+                static let editBookmark = "BookmarksPanel.ContextMenu.EditBookmark"
+                static let addToShortcuts = "BookmarksPanel.ContextMenu.AddToShortcuts"
+                static let removeFromShortcuts = "BookmarksPanel.ContextMenu.RemoveFromShortcuts"
+                static let removeBookmark = "BookmarksPanel.ContextMenu.RemoveBookmark"
+                static let share = "BookmarksPanel.ContextMenu.Share"
+                static let editFolder = "BookmarksPanel.ContextMenu.EditFolder"
+                static let deleteFolder = "BookmarksPanel.ContextMenu.DeleteFolder"
+            }
         }
 
         enum HistoryPanel {

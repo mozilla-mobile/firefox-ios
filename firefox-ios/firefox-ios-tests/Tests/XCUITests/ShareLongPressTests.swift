@@ -10,6 +10,7 @@ class ShareLongPressTests: FeatureFlaggedTestBase {
     private var readingListScreen: ReadingListScreen!
     private var historyScreen: HistoryScreen!
     private var browserScreen: BrowserScreen!
+    private var libraryScreen: LibraryScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -17,6 +18,7 @@ class ShareLongPressTests: FeatureFlaggedTestBase {
         readingListScreen = ReadingListScreen(app: app)
         historyScreen = HistoryScreen(app: app)
         browserScreen = BrowserScreen(app: app)
+        libraryScreen = LibraryScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864317
@@ -281,10 +283,9 @@ class ShareLongPressTests: FeatureFlaggedTestBase {
         waitForTabsButton()
         navigator.goto(LibraryPanel_Bookmarks)
         // Long-press on a bookmarked website
-        let contextMenu = app.tables["Context Menu"]
-        app.tables.cells.staticTexts[TestLabels.exampleDomain].pressWithRetry(duration: 1.5, element: contextMenu)
+        libraryScreen.longPressBookmarkInList(name: TestLabels.exampleDomain)
         // Tap the Share button in the context menu
-        contextMenu.buttons["shareAppleLarge"].waitAndTap()
+        libraryScreen.tapShareOption()
         // Tap the Reminders button in the menu
         if #available(iOS 16, *) {
             let optionCell = app.collectionViews.cells[option]
