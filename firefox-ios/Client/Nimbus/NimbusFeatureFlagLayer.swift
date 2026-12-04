@@ -274,6 +274,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .vpnReconnectAtLaunch:
             return checkVPNReconnectAtLaunchFeature()
 
+        case .vpnStatusPill:
+            return checkVPNStatusPillFeature()
+
         case .wallpaperEngagementSheet:
             return checkWallpaperEngagementSheetFeature()
 
@@ -620,6 +623,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkVPNReconnectAtLaunchFeature() -> Bool {
         return nimbus.features.vpnFeature.value().reconnectAtLaunch
+    }
+
+    private func checkVPNStatusPillFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().statusPill
     }
 
     private func checkWallpaperEngagementSheetFeature() -> Bool {

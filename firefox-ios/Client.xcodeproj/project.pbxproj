@@ -2467,6 +2467,9 @@
 		EDFEE3F42DE670B8005ADE03 /* gleanProbes.xcfilelist in Resources */ = {isa = PBXBuildFile; fileRef = EDFEE3F32DE670B8005ADE03 /* gleanProbes.xcfilelist */; };
 		EE046A75300A75D7004E3D80 /* SwipeUpTabWebViewPreviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE046A74300A75D7004E3D80 /* SwipeUpTabWebViewPreviewTests.swift */; };
 		EE046A77300A75F4004E3D80 /* SwipeUpTabPreviewGestureHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE046A76300A75F4004E3D80 /* SwipeUpTabPreviewGestureHandlerTests.swift */; };
+		EE2BBF6B30B739DF00B31E3D /* VPNStatusPillPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2BBF6930B739DF00B31E3D /* VPNStatusPillPresenter.swift */; };
+		EE2BBF6C30B739DF00B31E3D /* VPNStatusPillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2BBF6A30B739DF00B31E3D /* VPNStatusPillView.swift */; };
+		EE2BBF6E30B73A0E00B31E3D /* VPNStatusPillPresenterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2BBF6D30B73A0E00B31E3D /* VPNStatusPillPresenterTests.swift */; };
 		EE39C19F30990B1B00EB3C7C /* VPNHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE39C19930990B1B00EB3C7C /* VPNHelpers.swift */; };
 		EE39C1A030990B1B00EB3C7C /* VPNSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE39C19C30990B1B00EB3C7C /* VPNSettingsViewModel.swift */; };
 		EE39C1A230990B1B00EB3C7C /* VPNGlobeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE39C19830990B1B00EB3C7C /* VPNGlobeView.swift */; };
@@ -12847,6 +12850,9 @@
 		EE046A74300A75D7004E3D80 /* SwipeUpTabWebViewPreviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeUpTabWebViewPreviewTests.swift; sourceTree = "<group>"; };
 		EE046A76300A75F4004E3D80 /* SwipeUpTabPreviewGestureHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeUpTabPreviewGestureHandlerTests.swift; sourceTree = "<group>"; };
 		EE294A97B40C4FDBD67AE536 /* hr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/ErrorPages.strings; sourceTree = "<group>"; };
+		EE2BBF6930B739DF00B31E3D /* VPNStatusPillPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNStatusPillPresenter.swift; sourceTree = "<group>"; };
+		EE2BBF6A30B739DF00B31E3D /* VPNStatusPillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNStatusPillView.swift; sourceTree = "<group>"; };
+		EE2BBF6D30B73A0E00B31E3D /* VPNStatusPillPresenterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNStatusPillPresenterTests.swift; sourceTree = "<group>"; };
 		EE39C19830990B1B00EB3C7C /* VPNGlobeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNGlobeView.swift; sourceTree = "<group>"; };
 		EE39C19930990B1B00EB3C7C /* VPNHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNHelpers.swift; sourceTree = "<group>"; };
 		EE39C19A30990B1B00EB3C7C /* VPNLocationsRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNLocationsRow.swift; sourceTree = "<group>"; };
@@ -16364,6 +16370,8 @@
 		A874ED2427431BDF172B74F3 /* VPN */ = {
 			isa = PBXGroup;
 			children = (
+				EE2BBF6930B739DF00B31E3D /* VPNStatusPillPresenter.swift */,
+				EE2BBF6A30B739DF00B31E3D /* VPNStatusPillView.swift */,
 				92671F521592B0B85309D68A /* Onboarding */,
 				5C3A9E1F7B2D4A6E8F01B2C3 /* VPNReconnectOverlayView.swift */,
 			);
@@ -16594,6 +16602,7 @@
 		B1A9E0072FA0000000C0FFEE /* VPN */ = {
 			isa = PBXGroup;
 			children = (
+				EE2BBF6D30B73A0E00B31E3D /* VPNStatusPillPresenterTests.swift */,
 				B1A9E0032FA0000000C0FFEE /* VPNGuardianTests.swift */,
 				B1A9E0052FA0000000C0FFEE /* VPNServerManagerTests.swift */,
 				6167273C307809540013FD50 /* VPNManagerTests.swift */,
@@ -21073,6 +21082,8 @@
 				D3BE7B461B054F8600641031 /* UITestAppDelegate.swift in Sources */,
 				C8DC90C72A06759E0008832B /* MarkupAttributionUtility.swift in Sources */,
 				8A1CBB992BE01839008BE4D4 /* MicrosurveyPromptState.swift in Sources */,
+				EE2BBF6B30B739DF00B31E3D /* VPNStatusPillPresenter.swift in Sources */,
+				EE2BBF6C30B739DF00B31E3D /* VPNStatusPillView.swift in Sources */,
 				C28094312ECF877D0083BC16 /* TranslationsServiceError.swift in Sources */,
 				23D57E6E25ED6F2700883FAD /* SearchViewController.swift in Sources */,
 				C7CDBEFD2CE6926900826A92 /* BookmarksFolderEmptyStateView.swift in Sources */,
@@ -22045,6 +22056,7 @@
 				8A13FA892AD82BC8007527AB /* AppSendTabDelegateTests.swift in Sources */,
 				C2A853E42F9BA3EA005D4C7E /* ClearablesTests.swift in Sources */,
 				0ABCD45D2D356015005D704A /* TermsOfServiceTelemetryTests.swift in Sources */,
+				EE2BBF6E30B73A0E00B31E3D /* VPNStatusPillPresenterTests.swift in Sources */,
 				8AE65C052FE219A500CBBE66 /* TabManagerRestoreScreenshotTests.swift in Sources */,
 				C8CD80D42A1E268C0097C3AE /* MockGleanPlumbEvaluationUtility.swift in Sources */,
 				C705FA782EF30C4F00AC5EE7 /* PrivacyNoticeHelperTests.swift in Sources */,
