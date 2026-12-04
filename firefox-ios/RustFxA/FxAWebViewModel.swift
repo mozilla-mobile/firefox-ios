@@ -53,6 +53,14 @@ enum PairOAuthReply: Equatable {
     }
 }
 
+private enum FxAWebChannel {
+    static let typeId = "account_updates"
+    static let capabilitiesKey = "capabilities"
+    static let signedInUserKey = "signedInUser"
+    static let embedQueryItemName = "embed"
+    static let customTabEmbedValue = "customtab"
+}
+
 enum FxAAuthenticationStatusResponse {
     private static let pairingVersion = 2
 
@@ -61,11 +69,11 @@ enum FxAAuthenticationStatusResponse {
     static func json(localeProvider: LocaleProvider = SystemLocaleProvider(),
                      signedInUserJSON: String? = nil) -> String? {
         var response: [String: Any] = [
-            "capabilities": authenticationStatusCapabilities(localeProvider: localeProvider)
+            FxAWebChannel.capabilitiesKey: authenticationStatusCapabilities(localeProvider: localeProvider)
         ]
         if let data = signedInUserJSON?.data(using: .utf8),
            let signedInUser = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            response["signedInUser"] = signedInUser
+            response[FxAWebChannel.signedInUserKey] = signedInUser
         }
         return FxAWebViewModel.webChannelJSONString(from: response)
     }
@@ -245,8 +253,9 @@ class FxAWebViewModel {
         var comp = URLComponents(url: url, resolvingAgainstBaseURL: false)
         var queryItems = comp?.queryItems ?? []
         if case .pairingV2 = pageType {
-            queryItems.removeAll { $0.name == "embed" }
-            queryItems.append(URLQueryItem(name: "embed", value: "customtab"))
+            queryItems.removeAll { $0.name == FxAWebChannel.embedQueryItemName }
+            queryItems.append(URLQueryItem(name: FxAWebChannel.embedQueryItemName,
+                                           value: FxAWebChannel.customTabEmbedValue))
         }
         queryItems.append(contentsOf: args)
         if !queryItems.isEmpty {
@@ -457,16 +466,16 @@ extension FxAWebViewModel {
     /// signing up for an account). This latter case is also used for the sign-in state.
     private func onSessionStatus(id: Int, webView: WKWebView, localeProvider: LocaleProvider = SystemLocaleProvider()) {
         guard let fxa = profile.rustFxA.accountManager else { return }
-        let cmd = "fxaccounts:fxa_status"
-        let typeId = "account_updates"
+        let cmd = RemoteCommand.status.rawValue
+        let typeId = FxAWebChannel.typeId
         let data: String
         switch pageType {
         case .settingsPage:
             let signedInUserJson = fxa.getSignedInUserForWebChannel() ?? "null"
             data = """
                 {
-                    capabilities: {},
-                    signedInUser: \(signedInUserJson),
+                    \(FxAWebChannel.capabilitiesKey): {},
+                    \(FxAWebChannel.signedInUserKey): \(signedInUserJson),
                 }
                 """
         case .emailLoginFlow, .qrCode, .pairingV2:
@@ -512,7 +521,7 @@ extension FxAWebViewModel {
             return
         }
         runJS(webView: webView,
-              typeId: "account_updates",
+              typeId: FxAWebChannel.typeId,
               messageId: id,
               command: RemoteCommand.pairOAuthStart.rawValue,
               data: dataJSON)
@@ -578,7 +587,7 @@ extension FxAWebViewModel {
 
     private func onCanLinkAccount(msgId: Int, webView: WKWebView) {
         let cmd = RemoteCommand.canLinkAccount.rawValue
-        let typeId = "account_updates"
+        let typeId = FxAWebChannel.typeId
         // Respond with an 'ok' message immediately today so FxA does not need to support conditional logic on the
         // server-side just for iOS.
         // For proper account merging support, see: https://github.com/mozilla-mobile/firefox-ios/issues/21873
@@ -590,7 +599,7 @@ extension FxAWebViewModel {
     }
 
     private func onUnknownMessage(msgId: Int, webView: WKWebView, rawValue: String) {
-        let typeId = "account_updates"
+        let typeId = FxAWebChannel.typeId
         let data = """
             { "error": "Unrecognized FxAccountsWebChannel command: \(rawValue)" }
         """
