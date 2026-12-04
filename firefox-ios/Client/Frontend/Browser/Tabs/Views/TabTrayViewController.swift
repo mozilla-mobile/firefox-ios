@@ -200,7 +200,7 @@ final class TabTrayViewController: UIViewController,
     }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     private var usesNovaGlassToolbarButtons: Bool {

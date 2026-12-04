@@ -41,7 +41,7 @@ class CreditCardInputViewModelTests: XCTestCase {
     @MainActor
     func testRemoveCardAlert_WithUpdatedStringsEnabled() {
         let featureFlags = MockNimbusFeatureFlags()
-        featureFlags.enabledFlags = [.syncStringUpdates]
+        featureFlags.enabledFlags = [.perDeviceSync]
         DependencyHelperMock().bootstrapDependencies(injectedFeatureFlagProvider: featureFlags)
         defer { DependencyHelperMock().reset() }
 
@@ -66,7 +66,7 @@ class CreditCardInputViewModelTests: XCTestCase {
     @MainActor
     func testRemoveCardAlert_WithoutSyncAccountHasNoBody() {
         let featureFlags = MockNimbusFeatureFlags()
-        featureFlags.enabledFlags = [.syncStringUpdates]
+        featureFlags.enabledFlags = [.perDeviceSync]
         DependencyHelperMock().bootstrapDependencies(injectedFeatureFlagProvider: featureFlags)
         defer { DependencyHelperMock().reset() }
 

@@ -33,7 +33,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
     }
 
     func test_disconnectSetting_withUpdatedStringsEnabled_usesNewButtonTitle() throws {
-        featureFlags.enabledFlags = [.syncStringUpdates]
+        featureFlags.enabledFlags = [.perDeviceSync]
         let settings = try XCTUnwrap(syncContentSettingsVC)
         let subject = DisconnectSetting(settings: settings)
 
@@ -48,7 +48,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
     }
 
     func test_disconnectSetting_withUpdatedStringsEnabled_presentsNewModalCopy() throws {
-        featureFlags.enabledFlags = [.syncStringUpdates]
+        featureFlags.enabledFlags = [.perDeviceSync]
         let settings = try XCTUnwrap(syncContentSettingsVC)
         let subject = DisconnectSetting(settings: settings)
         let navigationController = DisconnectNavigationControllerSpy()
