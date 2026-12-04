@@ -624,7 +624,7 @@ final class StringKeyVersionChecker {
         let bullets = keys.map { "• `\($0)`" }.joined(separator: "\n")
         failOrWarn("""
         ### 🔤 String key has the wrong version!!
-        The following newly added string key(s) in `Strings.swift` do not end with the current version `v\(expectedVersion)`:
+        The following newly added string keys in `Strings.swift` do not end with the current version `v\(expectedVersion)`:
         \(bullets)
 
         New strings must end their key with the version found in `version.txt`, \
