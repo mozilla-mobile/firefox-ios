@@ -49,6 +49,8 @@ protocol BrowserSelectorsSet {
     var TEXT_SELECTION_MENU_COPY: Selector { get }
     var TEXT_SELECTION_MENU_SHARE: Selector { get }
     var TEXT_SELECTION_MENU_MORE: Selector { get }
+    var TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX: Selector { get }
+    var TEXT_SELECTION_MENU_FIND_IN_PAGE: Selector { get }
     var ADDRESS_BAR_LEADING_SKELETON: Selector { get }
     var ADDRESS_BAR_TRAILING_SKELETON: Selector { get }
     var WEB_VIEW: Selector { get }
@@ -353,6 +355,18 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "textSelectionMenu"]
     )
 
+    let TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX = Selector.menuItemOrButtonByLabel(
+        "Search with Firefox",
+        description: "'Search with Firefox' option in the web page text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
+    let TEXT_SELECTION_MENU_FIND_IN_PAGE = Selector.menuItemOrButtonByLabel(
+        "Find in Page",
+        description: "'Find in Page' option in the web page text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
     let ADDRESS_BAR_LEADING_SKELETON = Selector.anyElementById(
         AccessibilityIdentifiers.Browser.AddressToolbar.leadingSkeleton,
         description: "Previous tab's address bar peeking beside the bottom address bar",
@@ -433,7 +447,8 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
-                           TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
+                           TEXT_SELECTION_MENU_MORE, TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX,
+                           TEXT_SELECTION_MENU_FIND_IN_PAGE, ADDRESS_BAR_LEADING_SKELETON,
                            ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW,
                            COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }

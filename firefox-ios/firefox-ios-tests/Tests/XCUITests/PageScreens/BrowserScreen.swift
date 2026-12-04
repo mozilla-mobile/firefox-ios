@@ -713,6 +713,14 @@ final class BrowserScreen {
         tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_SHARE)
     }
 
+    func tapTextSelectionMenuSearchWithFirefox() {
+        tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX)
+    }
+
+    func tapTextSelectionMenuFindInPage() {
+        tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_FIND_IN_PAGE)
+    }
+
     /// The edit menu only fits a few items, so page forward until the item is shown.
     private func tapTextSelectionMenuItem(_ selector: Selector, maxPages: Int = 4) {
         let item = selector.element(in: app)
