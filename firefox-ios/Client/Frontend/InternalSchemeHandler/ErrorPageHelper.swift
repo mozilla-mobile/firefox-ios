@@ -296,7 +296,7 @@ final class ErrorPageHandler: InternalSchemeResponse, FeatureFlaggable {
             variables["warning_advanced1"] = .ErrorPagesAdvancedWarning1
             variables["warning_advanced2"] = .ErrorPagesAdvancedWarning2
             htmlVariables["warning_actions"] =
-                "<p><a id='\(UserScriptManager.appIdToken)__firefox__visitOnce' href='#'>\(String.ErrorPagesVisitOnceButton)</button></p>"
+                "<p><a id='\(UserScriptManager.appIdToken)__firefox__visitOnce' href='#'>\(String.ErrorPagesVisitOnceButton)</a></p>"
         }
 
         htmlVariables["actions"] = actions
