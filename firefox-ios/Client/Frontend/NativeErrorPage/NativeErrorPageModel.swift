@@ -2,106 +2,113 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
-import Foundation
 import Shared
 
-enum ErrorPageModel: Equatable {
-    case internetConnection
-    case badCertDomain(BadCertDomainModel)
-    case generic(GenericErrorModel)
-    case wayback(WaybackErrorModel)
-    case vpnConnection(VPNConnectionErrorModel)
-
-    var title: String {
-        switch self {
-        case .internetConnection: return .NativeErrorPage.Legacy.NoInternetConnection.TitleLabel
-        case .badCertDomain: return String.NativeErrorPage.Legacy.BadCertDomain.TitleLabel
-        case .generic: return .NativeErrorPage.Legacy.GenericError.TitleLabel
-        case .wayback: return .NativeErrorPage.Legacy.Wayback.TitleLabel
-        case .vpnConnection: return .VPN.ErrorPage.Title
-        }
+struct NativeErrorPageModel {
+    enum Button {
+        case tryAgain
+        case goBack
     }
 
-    var description: String {
-        switch self {
-        case .internetConnection: return .NativeErrorPage.Legacy.NoInternetConnection.Description
-        case .badCertDomain: return String.NativeErrorPage.Legacy.BadCertDomain.Description
-        case .generic(let model):
-            if let host = model.url?.host {
-                return String(format: .NativeErrorPage.Legacy.GenericError.DescriptionPrefixWithURL,
-                              AppName.shortName.description,
-                              host) + " " +
-                String.NativeErrorPage.Legacy.GenericError.DescriptionSuffix
-            } else {
-                return String(format: .NativeErrorPage.Legacy.GenericError.DescriptionPrefixWithoutURL,
-                              AppName.shortName.description) + " " +
-                String.NativeErrorPage.Legacy.GenericError.DescriptionSuffix
-            }
-        case .wayback: return String(format: .NativeErrorPage.Legacy.Wayback.Description, AppName.shortName.description)
-        case .vpnConnection: return .VPN.ErrorPage.Body
-        }
+    struct Advanced {
+        let summary: String
+        let details: [String]
+        let proceedTitle: String?
     }
 
-    var foxImageName: String {
-        switch self {
-        case .internetConnection, .generic, .wayback:
-            return ImageIdentifiers.NativeErrorPage.noInternetConnection
-        case .badCertDomain: return ImageIdentifiers.NativeErrorPage.securityError
-        case .vpnConnection: return ImageIdentifiers.NativeErrorPage.vpnConnectionError
-        }
-    }
-
-    var url: URL? {
-        switch self {
-        case .internetConnection: return nil
-        case .badCertDomain(let model): return model.url
-        case .generic(let model): return model.url
-        case .wayback(let model): return model.url
-        case .vpnConnection(let model): return model.url
-        }
-    }
-
-    var advancedSection: AdvancedSectionConfig? {
-        switch self {
-        case .badCertDomain(let model): return model.advancedSection
-        default: return nil
-        }
-    }
-
-    var isRegularUI: Bool {
-        switch self {
-        case .internetConnection, .generic, .wayback, .vpnConnection: return true
-        case .badCertDomain: return false
-        }
-    }
-
-    var isWayback: Bool {
-        if case .wayback = self { return true }
-        return false
-    }
-
-    struct AdvancedSectionConfig: Equatable {
-        let buttonText: String
-        let infoText: String
-        let warningText: String
-        let certificateErrorCode: String?
-        let showProceedButton: Bool
-    }
+    let imageName: String
+    let title: String
+    let description: String
+    let errorCode: Int
+    let primaryButton: Button
+    let advanced: Advanced?
 }
 
-struct BadCertDomainModel: Equatable {
-    let url: URL
-    let advancedSection: ErrorPageModel.AdvancedSectionConfig
-}
+extension NativeErrorPageModel {
+    init(errorPage: NativeErrorPageURL) {
+        let appName = AppName.shortName.description
+        let host = errorPage.originalURL.host ?? errorPage.originalURL.absoluteString
 
-struct GenericErrorModel: Equatable {
-    let url: URL?
-}
+        switch errorPage.type {
+        case .noInternet:
+            self.init(
+                imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
+                title: .NativeErrorPage.NoInternet.TitleLabel,
+                description: .NativeErrorPage.NoInternet.Description,
+                errorCode: errorPage.errorCode,
+                primaryButton: .tryAgain,
+                advanced: nil
+            )
 
-struct WaybackErrorModel: Equatable {
-    let url: URL
-}
+        case .noResponse:
+            self.init(
+                imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
+                title: .NativeErrorPage.NoResponse.TitleLabel,
+                description: String(format: .NativeErrorPage.NoResponse.Description, host),
+                errorCode: errorPage.errorCode,
+                primaryButton: .tryAgain,
+                advanced: nil
+            )
 
-struct VPNConnectionErrorModel: Equatable {
-    let url: URL
+        case .vpn:
+            self.init(
+                imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
+                title: .VPN.ErrorPage.Title,
+                description: .VPN.ErrorPage.Body,
+                errorCode: errorPage.errorCode,
+                primaryButton: .tryAgain,
+                advanced: nil
+            )
+
+        case .badCert:
+            self = Self.badCert(errorPage: errorPage, appName: appName, host: host)
+
+        // TODO: Wayback will get its own page once it's redesigned
+        case .generic, .wayback:
+            self.init(
+                imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
+                title: .NativeErrorPage.Generic.TitleLabel,
+                description: String(format: .NativeErrorPage.Generic.Description, appName, host),
+                errorCode: errorPage.errorCode,
+                primaryButton: .tryAgain,
+                advanced: nil
+            )
+        }
+    }
+
+    private static func badCert(
+        errorPage: NativeErrorPageURL,
+        appName: String,
+        host: String
+    ) -> NativeErrorPageModel {
+        let description: String
+        let summary: String
+        let details: [String]
+
+        // TODO: Add cases for the other cert errors
+        switch errorPage.errorCode {
+        default:
+            description = .NativeErrorPage.Security.BadCert.Description
+            summary = .NativeErrorPage.Security.Advanced.Summary
+            details = [
+                String(format: .NativeErrorPage.Security.BadCert.NotValidForSite, appName, host),
+                .NativeErrorPage.Security.BadCert.NetworkTip
+            ]
+        }
+
+        return NativeErrorPageModel(
+            imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
+            title: .NativeErrorPage.Security.TitleLabel,
+            description: description,
+            errorCode: errorPage.errorCode,
+            primaryButton: .goBack,
+            advanced: Advanced(
+                summary: summary,
+                details: details,
+                proceedTitle: errorPage.certificateData == nil
+                    ? nil
+                    : .NativeErrorPage.Security.Advanced.ProceedButton
+            )
+        )
+    }
 }
