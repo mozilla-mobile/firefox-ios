@@ -54,9 +54,11 @@ class SettingTest: BaseTestCase {
             throw XCTSkip("Not supported in iOS 15 and 16")
         }
 
-        // Check the initial state of the switch values
+        // Check the initial state of the switch values. On iPad, Settings comes back from About scrolled
+        // to the middle, with the Safari row (just above About) off-screen
+        app.tables.firstMatch.swipeUp()
         let safariSwitch = app.tables.switches["Safari"]
-        waitForExistence(app.tables.switches["Safari"])
+        waitForHittable(safariSwitch)
 
         XCTAssertEqual(safariSwitch.value as! String, "0")
         safariSwitch.tap()
