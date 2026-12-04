@@ -27,11 +27,17 @@ final class VPNStatusPillPresenter {
     }
 
     init(topAnchorView: UIView,
-         vpnManager: VPNRunnable? = VPNMiddleware.getVPNManager(),
+         vpnManager: VPNRunnable? = VPNStatusPillPresenter.resolveVPNManager(),
          onSettingsTap: @escaping () -> Void) {
         self.topAnchorView = topAnchorView
         self.vpnManager = vpnManager
         self.onSettingsTap = onSettingsTap
+    }
+
+    // The VPN manager is only registered on iOS 17 and later
+    static func resolveVPNManager() -> VPNRunnable? {
+        guard #available(iOS 17.0, *) else { return nil }
+        return AppContainer.shared.resolve() as VPNRunnable
     }
 
     /// Shows the current VPN status, replacing any pill already shown.
