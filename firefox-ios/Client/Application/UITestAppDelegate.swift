@@ -252,7 +252,7 @@ class UITestAppDelegate: AppDelegate {
         }
 
         #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
-        prepareInstallationFlow(arguments: ProcessInfo.processInfo.arguments)
+        prepareInstallationFlowIfNeeded(arguments: ProcessInfo.processInfo.arguments)
         #endif
 
         Tab.ChangeUserAgent.clear()
@@ -263,7 +263,7 @@ class UITestAppDelegate: AppDelegate {
     #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
     /// App installation history lives in the keychain, which `ClearProfile` doesn't clear, so tests can opt in to starting
     /// from a known installation state. If both arguments are passed, preference is given to `ResetInstallationHistory`.
-    private func prepareInstallationFlow(arguments: [String]) {
+    private func prepareInstallationFlowIfNeeded(arguments: [String]) {
         let flow: InstallationFlowPreparer.Flow
         if arguments.contains(LaunchArguments.ResetInstallationHistory) {
             flow = .newInstallation
