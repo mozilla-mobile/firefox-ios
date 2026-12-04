@@ -146,21 +146,25 @@ struct BrowserViewControllerState: ScreenState {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? VPNAlertModernAction,
-              actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID
-        else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
 
-        switch action {
-        case .showFailureAlert:
-            return state.resetTransientState().copy(displayView: .vpnFailureAlert)
-        case .showDataLimitAlert(let dataLimitBytes):
-            return state.resetTransientState().copy(displayView: .vpnDataLimitAlert(dataLimitBytes: dataLimitBytes))
-        case .showLocationUnavailableAlert:
-            return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
-        case .showConnectionFailedAlert:
-            return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
-        case .showLaunchReconnectFailedAlert:
-            return state.resetTransientState().copy(displayView: .vpnLaunchReconnectFailedAlert)
+        if let action = action as? VPNAlertModernAction {
+            switch action {
+            case .showFailureAlert:
+                return state.resetTransientState().copy(displayView: .vpnFailureAlert)
+            case .showDataLimitAlert(let dataLimitBytes):
+                return state.resetTransientState().copy(displayView: .vpnDataLimitAlert(dataLimitBytes: dataLimitBytes))
+            case .showLocationUnavailableAlert:
+                return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
+            case .showConnectionFailedAlert:
+                return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
+            case .showLaunchReconnectFailedAlert:
+                return state.resetTransientState().copy(displayView: .vpnLaunchReconnectFailedAlert)
+            }
+        } else {
+            return defaultState(from: state)
         }
     }
 
