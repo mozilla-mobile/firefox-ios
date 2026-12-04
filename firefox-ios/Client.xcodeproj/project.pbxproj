@@ -13987,7 +13987,9 @@
 				273B180B30BF39C100E07127 /* RecentlyClosedTabsNativeMenuHelper.swift */,
 				745DAB2F1CDAAFAA00D44181 /* RecentlyClosedTabsPanel.swift */,
 			);
-			path = RecentlyClosedTabsPanel;
+            path = RecentlyClosedTabsPanel;
+            sourceTree = "<group>";
+        };
 		2703151030B64D5400831691 /* NativeErrorPageRefactor */ = {
 			isa = PBXGroup;
 			children = (
