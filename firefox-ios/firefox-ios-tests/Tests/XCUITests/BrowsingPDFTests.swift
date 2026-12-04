@@ -104,7 +104,10 @@ class BrowsingPDFTests: BaseTestCase {
         } else {
             mozWaitForElementToExist(app.buttons["Copy"])
         }
-        if #available(iOS 26, *) {
+        if #available(iOS 27, *) {
+            // For iOS 27, only "Copy" and "Open Link" are available.
+            mozWaitForElementToExist(app.menuItems["Open Link"])
+        } else if #available(iOS 26, *) {
             mozWaitForElementToExist(app.menuItems["Share…"])
         } else {
             mozWaitForElementToExist(app.buttons["Share…"])

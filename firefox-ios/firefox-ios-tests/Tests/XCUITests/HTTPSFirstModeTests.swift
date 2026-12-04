@@ -57,8 +57,11 @@ final class HTTPSFirstModeTests: FeatureFlaggedTestBase {
         loadTimeoutSite(from: server, expectingHTTPSAttempt: true) {
             browserScreen.openURL(server.timeoutSiteURL(includesScheme: false))
         }
-        loadTimeoutSite(from: server, expectingHTTPSAttempt: false) {
-            browserScreen.openURL(server.timeoutSiteURL())
+        // https://github.com/mozilla-mobile/firefox-ios/issues/36948
+        if #unavailable(iOS 27) {
+            loadTimeoutSite(from: server, expectingHTTPSAttempt: false) {
+                browserScreen.openURL(server.timeoutSiteURL())
+            }
         }
         openURLAndAssertConnection(otherHTTPOnlySite, isSecure: false)
         openURLAndAssertConnection("mozilla.org", isSecure: true)
