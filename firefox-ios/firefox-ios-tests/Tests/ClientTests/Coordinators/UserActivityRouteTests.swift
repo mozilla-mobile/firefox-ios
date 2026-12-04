@@ -83,7 +83,7 @@ final class UserActivityRouteTests: XCTestCase {
 final class UserActivityHandlerTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
-        await DependencyHelperMock().bootstrapDependencies()
+        DependencyHelperMock().bootstrapDependencies()
     }
 
     override func tearDown() async throws {
