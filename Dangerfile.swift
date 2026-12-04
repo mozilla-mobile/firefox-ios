@@ -565,7 +565,11 @@ final class StringKeyVersionChecker {
 
             let baseKeys = Set(try keys(in: baseContents, excludingOldStrings: false))
             let newKeys = try keys(in: headContents, excludingOldStrings: true).filter { !baseKeys.contains($0) }
-            let invalidKeys = try newKeys.filter { try !hasVersion(expectedVersion, key: $0) }
+            let versionMarker = ".v\(expectedVersion)"
+            let invalidKeys = newKeys.filter { key in
+                let versionRange = key.range(of: versionMarker)
+                return versionRange?.upperBound != key.endIndex
+            }
             reportInvalidKeys(invalidKeys, expectedVersion: expectedVersion)
         } catch {
             warn("Failed to check string key versions: \(error)")
@@ -612,14 +616,6 @@ final class StringKeyVersionChecker {
         let range = NSRange(contents.startIndex..., in: contents)
         guard let match = regex.firstMatch(in: contents, range: range) else { return nil }
         return Range(match.range, in: contents)
-    }
-
-    private func hasVersion(_ expectedVersion: String, key: String) throws -> Bool {
-        let versionRegex = try NSRegularExpression(pattern: #"\.v(\d+)(?:\.v\d+)?$"#)
-        let range = NSRange(key.startIndex..., in: key)
-        guard let match = versionRegex.firstMatch(in: key, range: range),
-              let versionRange = Range(match.range(at: 1), in: key) else { return false }
-        return String(key[versionRange]) == expectedVersion
     }
 
     private func reportInvalidKeys(_ keys: [String], expectedVersion: String) {
