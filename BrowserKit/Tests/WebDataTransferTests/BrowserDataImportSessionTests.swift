@@ -172,24 +172,44 @@ final class BrowserDataImportSessionTests: XCTestCase {
         XCTAssertEqual(completions.count, 1)
     }
 
-    func testRun_invalidRecord_failsButSavesValidRecords() async throws {
+    func testRun_invalidRecord_skipsItAndSucceedsWithValidRecords() async throws {
         let result = try await run(stream([
             item(nil, .invalid),
             item(nil, .bookmark(link("a", parent: nil)))
         ]))
 
         XCTAssertTrue(result.apiCompleted)
-        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(result.recordCount, 1)
     }
 
-    func testRun_bookmarksBeyondLimit_failHonestlyAndKeepEarlierOnes() async throws {
+    func testRun_onlyInvalidRecords_fails() async throws {
+        let result = try await run(stream([item(nil, .invalid)]))
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.recordCount, 0)
+    }
+
+    func testRun_partialWriteFailure_succeedsWithSavedRecords() async throws {
+        let session = makeSession(storage: RecordingBookmarkStorage(failingTitles: ["a"]))
+
+        let result = try await run(stream([
+            item(nil, .bookmark(link("a", parent: nil))),
+            item(nil, .bookmark(link("b", parent: nil)))
+        ]), session: session)
+
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 1)
+    }
+
+    func testRun_bookmarksBeyondLimit_keepsEarlierOnesAndSucceeds() async throws {
         let session = makeSession(maximumBookmarkCount: 2)
 
         let result = try await run(stream((0..<3).map { item(nil, .bookmark(link("\($0)", parent: nil))) }), session: session)
 
         XCTAssertTrue(result.apiCompleted)
-        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(result.recordCount, 2)
     }
 
