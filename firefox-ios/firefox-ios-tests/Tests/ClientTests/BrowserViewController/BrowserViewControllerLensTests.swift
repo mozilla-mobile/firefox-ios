@@ -23,12 +23,13 @@ final class BrowserViewControllerLensTests: XCTestCase {
     // MARK: Test direct initialization
 
     func testBrowserViewControllerLens_usesProvidedStates() {
-        let browserViewControllerState = createPopulatedBrowserViewControllerState()
-        let homepageState = createPopulatedHomepageState()
+        let browserViewControllerState = LensTestUtility.populatedBrowserViewControllerStateFactory()
+        let homepageState = LensTestUtility.populatedHomepageStateFactory()
 
         let initialAppState = setupAppState(
             bvcState: .hasState(browserViewControllerState),
-            homepageState: .hasState(homepageState)
+            homepageState: .hasState(homepageState),
+            toolbarState: .noState // This is not stored in the lens
         )
 
         let subject = BrowserViewControllerLens(appState: initialAppState, uuid: .XCTestDefaultUUID)
@@ -38,14 +39,15 @@ final class BrowserViewControllerLensTests: XCTestCase {
     }
 
     func testBrowserViewControllerLens_withMissingHomepageState_usesProvidedBrowserViewControllerState() {
-        let browserViewControllerState = createPopulatedBrowserViewControllerState()
+        let browserViewControllerState = LensTestUtility.populatedBrowserViewControllerStateFactory()
 
         // It is possible that the BrowserViewController is initialized before the HomepageViewController adds its
         // HomepageState to the Redux store. When that happens, we need to ensure that we do not wipe the preexisting
         // BrowserViewControllerState.
         let initialAppState = setupAppState(
             bvcState: .hasState(browserViewControllerState),
-            homepageState: .noState
+            homepageState: .noState,
+            toolbarState: .noState // This is not stored in the lens
         )
 
         let subject = BrowserViewControllerLens(appState: initialAppState, uuid: .XCTestDefaultUUID)
@@ -54,13 +56,14 @@ final class BrowserViewControllerLensTests: XCTestCase {
     }
 
     func testBrowserViewControllerLens_withMissingBrowserViewControllerState_usesProvidedHomepageState() {
-        let homepageState = createPopulatedHomepageState()
+        let homepageState = LensTestUtility.populatedHomepageStateFactory()
 
         // If the store is not fully initialized, it is possible that one of the two states the Lens needs is not yet
         // initialized.
         let initialAppState = setupAppState(
             bvcState: .noState,
-            homepageState: .hasState(homepageState)
+            homepageState: .hasState(homepageState),
+            toolbarState: .noState // This is not stored in the lens
         )
 
         let subject = BrowserViewControllerLens(appState: initialAppState, uuid: .XCTestDefaultUUID)
@@ -68,10 +71,12 @@ final class BrowserViewControllerLensTests: XCTestCase {
         XCTAssertEqual(subject.homepageSearchBarState, homepageState.searchBarState)
     }
 
-    func testBrowserViewControllerLens_withMinimizedToolbarState_isAddressBarMinimized() {
+    // MARK: isAddressBarMinimized
+
+    func testBrowserViewControllerLens_withMinimizedToolbarState_isAddressBarMinimizedTrue() {
         let toolbarState = ToolbarState(windowUUID: .XCTestDefaultUUID).copy(isAddressBarMinimized: true)
         let initialAppState = setupAppState(
-            bvcState: .hasState(createPopulatedBrowserViewControllerState()),
+            bvcState: .hasState(LensTestUtility.populatedBrowserViewControllerStateFactory()),
             homepageState: .noState,
             toolbarState: .hasState(toolbarState)
         )
@@ -81,10 +86,12 @@ final class BrowserViewControllerLensTests: XCTestCase {
         XCTAssertTrue(subject.isAddressBarMinimized)
     }
 
-    func testBrowserViewControllerLens_withMissingToolbarState_isNotAddressBarMinimized() {
+    func testBrowserViewControllerLens_withNonMinimizedToolbarState_isAddressBarMinimizedFalse() {
+        let toolbarState = ToolbarState(windowUUID: .XCTestDefaultUUID).copy(isAddressBarMinimized: false)
         let initialAppState = setupAppState(
-            bvcState: .hasState(createPopulatedBrowserViewControllerState()),
-            homepageState: .noState
+            bvcState: .hasState(LensTestUtility.populatedBrowserViewControllerStateFactory()),
+            homepageState: .noState,
+            toolbarState: .hasState(toolbarState)
         )
 
         let subject = BrowserViewControllerLens(appState: initialAppState, uuid: .XCTestDefaultUUID)
@@ -93,65 +100,11 @@ final class BrowserViewControllerLensTests: XCTestCase {
     }
 
     // MARK: - Private
-    private func createPopulatedBrowserViewControllerState() -> BrowserViewControllerState {
-        return BrowserViewControllerState(
-            windowUUID: .XCTestDefaultUUID,
-            searchScreenState: SearchScreenState(inPrivateMode: true),
-            toast: .addBookmark(urlString: "testurl"),
-            showOverlay: true,
-            reloadWebView: true,
-            shouldStartAtHome: false,
-            shouldShowReaderModeBarSummarizerButton: false,
-            browserViewType: .normalHomepage,
-            navigateTo: .home,
-            displayView: .backForwardList,
-            buttonTapped: nil,
-            frameContext: nil,
-            microsurveyState: MicrosurveyPromptState(windowUUID: .XCTestDefaultUUID),
-            autoTranslatePromptState: AutoTranslatePromptState(windowUUID: .XCTestDefaultUUID),
-            navigationDestination: NavigationDestination(.bookmarksPanel)
-        )
-    }
-
-    private func createPopulatedHomepageState() -> HomepageState {
-        return HomepageState(
-            windowUUID: .XCTestDefaultUUID,
-            headerState: HeaderState(
-                windowUUID: .XCTestDefaultUUID,
-                isPrivate: true,
-                quickAnswersStore: MockQuickAnswersStore()
-            ),
-            privacyNoticeState: PrivacyNoticeState(windowUUID: .XCTestDefaultUUID),
-            notificationCardState: NotificationCardState(windowUUID: .XCTestDefaultUUID),
-            messageState: MessageCardState(windowUUID: .XCTestDefaultUUID),
-            topSitesState: TopSitesSectionState(windowUUID: .XCTestDefaultUUID),
-            searchBarState: SearchBarState(
-                windowUUID: .XCTestDefaultUUID,
-                isShowingCenterSearchBar: true,
-                isHomepageVisible: true
-            ),
-            jumpBackInState: JumpBackInSectionState(windowUUID: .XCTestDefaultUUID),
-            trackerBlockerModuleState: TrackerBlockerModuleState(windowUUID: .XCTestDefaultUUID),
-            bookmarkState: BookmarksSectionState(windowUUID: .XCTestDefaultUUID),
-            merinoState: MerinoState(windowUUID: .XCTestDefaultUUID),
-            wallpaperState: WallpaperState(windowUUID: .XCTestDefaultUUID),
-            telemetryState: HomepageTelemetryState(
-                windowUUID: .XCTestDefaultUUID,
-                isZeroSearch: true,
-                shouldTriggerImpression: true
-            )
-        )
-    }
-
-    private enum StateArgument<T> {
-        case hasState(T)
-        case noState
-    }
 
     private func setupAppState(
-        bvcState: StateArgument<BrowserViewControllerState>,
-        homepageState: StateArgument<HomepageState>,
-        toolbarState: StateArgument<ToolbarState> = .noState
+        bvcState: LensTestUtility.StateArgument<BrowserViewControllerState>,
+        homepageState: LensTestUtility.StateArgument<HomepageState>,
+        toolbarState: LensTestUtility.StateArgument<ToolbarState>
     ) -> AppState {
         var componentState: [ComponentState] = []
 
