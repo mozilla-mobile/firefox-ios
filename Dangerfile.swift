@@ -9,6 +9,8 @@ import Foundation
 /// Reference at https://danger.systems/swift/reference.html
 let danger = Danger()
 let standardImageIdentifiersPath = "./BrowserKit/Sources/Common/Constants/StandardImageIdentifiers.swift"
+let stringsPath = "firefox-ios/Shared/Strings.swift"
+let versionPath = "version.txt"
 
 let releaseCheck = ReleaseBranchCheck()
 if releaseCheck.isReleaseBranch {
@@ -20,6 +22,7 @@ if releaseCheck.isReleaseBranch {
     checkForSpecificFileChange()
     checkForGleanFileChange()
     checkForNimbusFeatureChange()
+    checkForStringKeyVersion(stringsPath: stringsPath, versionPath: versionPath)
     CodeUsageDetector().checkForCodeUsage()
     CodeCoverageGate().run()
     BrowserViewControllerChecker().failsOnAddedExtension()
@@ -508,6 +511,86 @@ func checkForNimbusFeatureChange() {
     If a feature was added or removed, please update the \
     [Nimbus features tracking spreadsheet](\(spreadsheetURL)) to reflect the change.
     """)
+}
+
+// MARK: - Localized string key version
+
+// Ensures newly added localized string keys in Strings.swift carry the current version from version.txt.
+// Additions inside the `OldStrings` enum are ignored.
+func checkForStringKeyVersion(stringsPath: String, versionPath: String) {
+    guard danger.git.modifiedFiles.contains(stringsPath) || danger.git.createdFiles.contains(stringsPath),
+          case .success(let diff) = saferFileDiff(for: stringsPath)
+    else { return }
+
+    // 1. Collect the added lines along with their line number in the new file.
+    var addedLines: [(number: Int, text: String)] = []
+    switch diff.changes {
+    case .created(let newLines):
+        addedLines = newLines.enumerated().map { (number: $0.offset + 1, text: $0.element) }
+    case .modified(let hunks):
+        for hunk in hunks {
+            var currentLine = hunk.newLineStart
+            for line in hunk.lines {
+                switch line.changeType {
+                case .removed:
+                    continue
+                case .added:
+                    addedLines.append((number: currentLine, text: line.text))
+                case .unchanged:
+                    break
+                }
+                currentLine += 1
+            }
+        }
+    default:
+        return
+    }
+
+    do {
+        let contents = try String(contentsOfFile: stringsPath, encoding: .utf8)
+
+        let rawVersion = try String(contentsOfFile: versionPath, encoding: .utf8)
+        let trimmedVersion = rawVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+        let versionComponents = trimmedVersion.split(separator: ".")
+
+        let keyRegex = try NSRegularExpression(pattern: #"key:\s*"([^"]+)""#)
+        let versionRegex = try NSRegularExpression(pattern: #"\.v(\d+)(?:\.v\d+)?$"#)
+
+        guard let expectedVersion = versionComponents.first.map(String.init) else { return }
+
+        // 2. Drop additions made inside the `OldStrings` enum.
+        let lines = contents.components(separatedBy: "\n")
+        let oldStringsStartLine = lines.firstIndex { $0.contains("enum OldStrings") }.map { $0 + 1 }
+        let newStrings = if let start = oldStringsStartLine {
+            addedLines.filter { $0.number < start }
+        } else {
+            addedLines
+        }
+
+        // 3. Flag keys whose version doesn't match version.txt.
+        func firstMatch(_ regex: NSRegularExpression, in text: String) -> String? {
+            let range = NSRange(text.startIndex..., in: text)
+            guard let match = regex.firstMatch(in: text, range: range),
+                  let captured = Range(match.range(at: 1), in: text) else { return nil }
+            return String(text[captured])
+        }
+
+        let invalidKeys = newStrings.compactMap { line -> String? in
+            guard let key = firstMatch(keyRegex, in: line.text) else { return nil }
+            return firstMatch(versionRegex, in: key) == expectedVersion ? nil : key
+        }
+
+        guard !invalidKeys.isEmpty else { return }
+        let bullets = invalidKeys.map { "• `\($0)`" }.joined(separator: "\n")
+        fail("""
+        ### ❌ **Localized string key version mismatch**
+        New strings in `Strings.swift` must end their key with the current version `v\(expectedVersion)` \
+        (from `version.txt`), e.g. `Section.Name.v\(expectedVersion)`. Missing or wrong version:
+        \(bullets)
+        """)
+    } catch {
+        warn("Failed to check string key versions: \(error)")
+    }
 }
 
 private func saferFileDiff(for file: String) -> Result<FileDiff, Error> {
