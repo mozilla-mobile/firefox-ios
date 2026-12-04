@@ -9,6 +9,7 @@ import XCTest
 
 final class MockTabDataStore: TabDataStore, @unchecked Sendable {
     var fetchWindowDataCalledCount = 0
+    var fetchSavedTabIDsCalledCount = 0
     var suspendFetch = false
     var onFetch: (@Sendable () -> Void)?
     private var fetchContinuation: CheckedContinuation<WindowData?, Never>?
@@ -64,6 +65,7 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
 
     @MainActor
     func fetchSavedTabIDs() async throws -> Set<UUID> {
+        fetchSavedTabIDsCalledCount += 1
         let windowIDs = fetchWindowDataUUIDs()
         guard unreadableWindowUUIDs.isDisjoint(with: windowIDs) else { throw MockMoveError.unreadable }
         var tabIDs = Set<UUID>()
