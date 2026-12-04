@@ -675,7 +675,8 @@ private extension LegacyTabScrollController {
             self.headerTopOffset = headerOffset
             self.bottomContainerOffset = bottomContainerOffset
 
-            if tab?.isFindInPageMode == false && tab?.url?.isReaderModeURL == false {
+            // A tab without a URL yet (new tab still loading) must also sync the minimized state.
+            if tab?.isFindInPageMode == false && tab?.url?.isReaderModeURL != true {
                 let isMinimized = alpha.isZero
                 store.dispatch(ToolbarModernAction.userDidScroll(minimizeAddressBar: isMinimized), forWindowUUID: windowUUID)
             }
