@@ -301,7 +301,7 @@ final class TabManagerRestoreTabsTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testSkipTabRestore_completesTabRestorationEvent() {
+    func testSkipTabRestore_completesTabRestorationEvent() async throws {
         let testUUID = UUID()
         let subject = createSubject(windowUUID: testUUID)
         let expectation = XCTestExpectation(description: "Tab restoration event should have been called")
@@ -311,7 +311,9 @@ final class TabManagerRestoreTabsTests: TabManagerTestsBase {
         AppEventQueue.wait(for: .tabRestoration(testUUID)) {
             expectation.fulfill()
         }
-        wait(for: [expectation], timeout: skippedRestoreTimeout)
+        await fulfillment(of: [expectation], timeout: skippedRestoreTimeout)
+        // Lets the forced save finish, since its task retains the tab manager
+        try await Task.sleep(nanoseconds: sleepTime)
     }
 
     @MainActor
