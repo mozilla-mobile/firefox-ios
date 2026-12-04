@@ -552,6 +552,9 @@ final class SearchViewModelTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> SearchViewModel {
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager(),
+                                              gleanWrapper: MockGleanWrapper(),
+                                              searchEnginesManager: MockSearchEnginesManager())
         let subject = SearchViewModel(
             isPrivate: isPrivate,
             isBottomSearchBar: isBottomSearchBar,
@@ -559,7 +562,8 @@ final class SearchViewModelTests: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: mockTrendingClient,
-            recentSearchProvider: mockRecentSearchProvider
+            recentSearchProvider: mockRecentSearchProvider,
+            searchTelemetry: searchTelemetry
         )
         subject.delegate = mockDelegate
         return subject

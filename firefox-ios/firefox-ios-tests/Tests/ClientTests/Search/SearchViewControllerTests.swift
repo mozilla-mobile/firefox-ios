@@ -25,6 +25,9 @@ class SearchViewControllerTest: XCTestCase {
             files: profile.files,
             engineProvider: mockSearchEngineProvider
         )
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager(),
+                                              gleanWrapper: MockGleanWrapper(),
+                                              searchEnginesManager: MockSearchEnginesManager())
         let viewModel = SearchViewModel(
             isPrivate: false,
             isBottomSearchBar: false,
@@ -32,7 +35,8 @@ class SearchViewControllerTest: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: MockTrendingSearchClient(),
-            recentSearchProvider: MockRecentSearchProvider()
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
         )
 
         searchViewController = SearchViewController(
