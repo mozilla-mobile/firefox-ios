@@ -587,16 +587,20 @@ final class StringKeyVersionChecker {
         return try danger.utils.spawn("git", arguments: ["show", "\(mergeBase):\(stringsPath)"])
     }
 
-    /// Every `key: "..."` value in the contents, including keys whose literal is on the following line.
     private func keys(in contents: String, excludingOldStrings: Bool) throws -> [String] {
-        let keyRegex = try NSRegularExpression(pattern: #"key:\s*"([^"]+)""#)
+        let pattern = #"""
+            (?mx) ^ \h* (?:\w+\h+)* let \h+ \w+
+            (?: \h* : \h* String )? \s* = \s* MZLocalizedString \s* \(
+            (?: \s | // [^\r\n]* )* key \s* : \s* "((?:\\.|[^"\\\r\n])*)"
+            """#
+        let keyRegex = try NSRegularExpression(pattern: pattern)
         let excludedRange = excludingOldStrings ? try oldStringsRange(in: contents) : nil
         let fullRange = NSRange(contents.startIndex..., in: contents)
 
         return keyRegex.matches(in: contents, range: fullRange).compactMap { match in
-            guard let matchRange = Range(match.range, in: contents),
-                  let keyRange = Range(match.range(at: 1), in: contents) else { return nil }
-            if let excludedRange, excludedRange.contains(matchRange.lowerBound) { return nil }
+            guard let keyRange = Range(match.range(at: 1), in: contents),
+                  excludedRange?.contains(keyRange.lowerBound) != true
+            else { return nil }
             return String(contents[keyRange])
         }
     }
