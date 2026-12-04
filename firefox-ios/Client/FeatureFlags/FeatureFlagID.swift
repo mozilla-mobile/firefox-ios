@@ -90,6 +90,7 @@ enum FeatureFlagID: String, CaseIterable {
     case vpnLeakGuardToast
     case vpnOnboardingSheet
     case vpnReconnectAtLaunch
+    case vpnStatusPill
     case wallpaperEngagementSheet
     case waybackMachine
     case webViewDocumentFetchRefactor
@@ -183,6 +184,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .vpnLeakGuardToast,
                 .vpnOnboardingSheet,
                 .vpnReconnectAtLaunch,
+                .vpnStatusPill,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:
             return rawValue + PrefsKeys.FeatureFlags.DebugSuffixKey
