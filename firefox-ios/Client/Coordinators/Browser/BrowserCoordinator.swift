@@ -961,7 +961,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     // MARK: - BrowserNavigationHandler
-    func showNewTabGroupEditor(movingTabID: TabUUID? = nil) {
+    func showNewTabGroupEditor(url: URL? = nil, movingTabID: TabUUID? = nil) {
         guard TabGroupsFeatureFlag.isEnabled,
               tabManager.selectedTab?.isPrivate != true,
               browserViewController.presentedViewController == nil,
@@ -983,7 +983,7 @@ final class BrowserCoordinator: BaseCoordinator,
                                                        tabIDs: tabIDs,
                                                        normalTabIDs: normalIDs) else { return }
             let tab = movingTabID.flatMap { self.tabManager.getTabForUUID(uuid: $0) }
-                ?? self.tabManager.addTab(nil, isPrivate: false, groupID: groupID)
+                ?? self.tabManager.addTab(url.map { URLRequest(url: $0) }, isPrivate: false, groupID: groupID)
             self.tabManager.selectTab(tab)
             controller.recordSelectedTab(tab.tabUUID, normalTabIDs: self.tabManager.normalTabs.map(\.tabUUID))
             self.router.dismiss(animated: true)
