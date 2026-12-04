@@ -78,3 +78,66 @@ final class UserActivityRouteTests: XCTestCase {
         return subject
     }
 }
+
+@MainActor
+final class UserActivityHandlerTests: XCTestCase {
+    override func setUp() async throws {
+        try await super.setUp()
+        DependencyHelperMock().bootstrapDependencies()
+    }
+
+    override func tearDown() async throws {
+        DependencyHelperMock().reset()
+        try await super.tearDown()
+    }
+
+    func testDidChangeURL_advertisesWebBrowsingHandoff() {
+        let handler = UserActivityHandler()
+        trackForMemoryLeaks(handler)
+        let tab = makeTab()
+        let url = URL(string: "https://www.example.com/page")!
+
+        TabEvent.post(.didChangeURL(url), for: tab)
+
+        XCTAssertEqual(tab.userActivity?.activityType, NSUserActivityTypeBrowsingWeb)
+        XCTAssertEqual(tab.userActivity?.webpageURL, url)
+        XCTAssertTrue(tab.userActivity?.isEligibleForHandoff == true)
+    }
+
+    func testDidChangeURL_privateTabClearsActivity() {
+        let handler = UserActivityHandler()
+        trackForMemoryLeaks(handler)
+        let tab = makeTab(isPrivate: true)
+        tab.userActivity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+
+        TabEvent.post(.didChangeURL(URL(string: "https://www.example.com")!), for: tab)
+
+        XCTAssertNil(tab.userActivity)
+    }
+
+    func testDidChangeURL_internalURLClearsActivity() {
+        let handler = UserActivityHandler()
+        trackForMemoryLeaks(handler)
+        let tab = makeTab()
+        TabEvent.post(.didChangeURL(URL(string: "https://www.example.com")!), for: tab)
+
+        TabEvent.post(.didChangeURL(URL(string: "internal://local")!), for: tab)
+
+        XCTAssertNil(tab.userActivity)
+    }
+
+    func testDidClose_clearsActivity() {
+        let handler = UserActivityHandler()
+        trackForMemoryLeaks(handler)
+        let tab = makeTab()
+        TabEvent.post(.didChangeURL(URL(string: "https://www.example.com")!), for: tab)
+
+        TabEvent.post(.didClose, for: tab)
+
+        XCTAssertNil(tab.userActivity)
+    }
+
+    private func makeTab(isPrivate: Bool = false) -> Tab {
+        return Tab(profile: makeProfile(), isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
+    }
+}
