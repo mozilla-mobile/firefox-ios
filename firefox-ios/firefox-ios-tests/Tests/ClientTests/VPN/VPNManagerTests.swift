@@ -164,6 +164,49 @@ final class VPNManagerTests: XCTestCase {
         XCTAssertEqual(mockServerManager.selectServerCountryCodes, ["DE"])
     }
 
+    // MARK: - start with pass timeout
+
+    func testStart_withPassTimeout_whenPassArrivesInTime_connects() async throws {
+        let subject = createSubject()
+
+        try await subject.start(countryCode: nil, passTimeout: 5)
+
+        XCTAssertTrue(subject.isRunning)
+    }
+
+    func testStart_withPassTimeout_whenPassIsSlow_throwsTimedOutWithoutWaitingForPass() async {
+        mockGuardian.passDelay = 3
+        let subject = createSubject()
+        let startDate = Date()
+
+        do {
+            try await subject.start(countryCode: nil, passTimeout: 0.1)
+            XCTFail("Expected start to time out")
+        } catch let error as URLError {
+            XCTAssertEqual(error.code, .timedOut)
+        } catch {
+            XCTFail("Expected URLError.timedOut, got \(error)")
+        }
+
+        XCTAssertLessThan(Date().timeIntervalSince(startDate), 1.5)
+        XCTAssertFalse(subject.isRunning)
+    }
+
+    func testStart_withPassTimeout_whenQuotaExceeded_throwsQuotaExceeded() async {
+        let usage = VPNProxyUsage(max: 1_000, remaining: 0, reset: .distantFuture, unlimited: false)
+        mockGuardian.passResult = .failure(VPNAuthError.quotaExceeded(usage))
+        let subject = createSubject()
+
+        do {
+            try await subject.start(countryCode: nil, passTimeout: 5)
+            XCTFail("Expected start to throw quotaExceeded")
+        } catch VPNAuthError.quotaExceeded(let thrownUsage) {
+            XCTAssertEqual(thrownUsage, usage)
+        } catch {
+            XCTFail("Expected quotaExceeded, got \(error)")
+        }
+    }
+
     // MARK: - start while running
 
     func testStart_whenRunning_appliesServerForNewCountryCode() async throws {

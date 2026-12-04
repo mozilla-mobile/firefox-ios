@@ -26,6 +26,7 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
 
     override func setUp() async throws {
         try await super.setUp()
+        AppEventQueue.reset()
         DependencyHelperMock().bootstrapDependencies()
         mockProfile = makeProfile()
         mockVPNManager = MockVPNManager()
@@ -48,6 +49,7 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
         firstTabManager = nil
         secondTabManager = nil
         DependencyHelperMock().reset()
+        AppEventQueue.reset()
         resetStore()
         try await super.tearDown()
     }
@@ -213,6 +215,99 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
 
         XCTAssertEqual(mockUserPreferences.boolPreferences[.vpnFeature], false)
         XCTAssertEqual(mockVPNManager.startCalled, 0)
+    }
+
+    // MARK: - Reconnect at launch
+
+    func testReconnectAtLaunch_whenPreferenceOff_completesWithoutStarting() async {
+        let subject = createSubject()
+
+        await dispatchReconnectAtLaunchAndWaitForCompletion(to: subject)
+
+        XCTAssertEqual(mockVPNManager.startCalled, 0)
+    }
+
+    func testReconnectAtLaunch_whenPreferenceOn_startsWithLaunchTimeoutAndCompletes() async {
+        mockUserPreferences.boolPreferences[.vpnFeature] = true
+        let subject = createSubject()
+
+        await dispatchReconnectAtLaunchAndWaitForCompletion(to: subject)
+
+        XCTAssertEqual(mockVPNManager.startCalled, 1)
+        XCTAssertEqual(mockVPNManager.startPassTimeouts, [VPNMiddleware.launchPassTimeout])
+        XCTAssertEqual(mockTelemetry.successes.map(\.source), [.launchDefault])
+        XCTAssertEqual(mockUserPreferences.boolPreferences[.vpnFeature], true)
+    }
+
+    func testReconnectAtLaunch_whenStartFails_keepsReconnectInProgressAndClearsPreference() async {
+        let subject = createSubject()
+
+        await dispatchFailedLaunchReconnect(to: subject)
+
+        XCTAssertTrue(AppEventQueue.activityIsInProgress(.vpnReconnect))
+        XCTAssertEqual(mockUserPreferences.boolPreferences[.vpnFeature], false)
+        XCTAssertEqual(mockTelemetry.failures.map(\.source), [.launchDefault])
+    }
+
+    func testReconnectAtLaunch_whenStartFails_dispatchesLaunchAlertOnceBrowserIsReady() async throws {
+        let subject = createSubject()
+        await dispatchFailedLaunchReconnect(to: subject)
+        XCTAssertTrue(mockStore.dispatchedModernActions.isEmpty)
+        let dispatched = expectation(description: "Alert dispatched")
+        mockStore.dispatchCalled = { dispatched.fulfill() }
+
+        AppEventQueue.signal(event: .browserIsReady)
+        await fulfillment(of: [dispatched], timeout: 1)
+
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        let action = try XCTUnwrap(mockStore.dispatchedModernActions.first as? VPNAlertModernAction)
+        guard case .showLaunchReconnectFailedAlert = action else {
+            return XCTFail("Expected showLaunchReconnectFailedAlert, got \(action)")
+        }
+    }
+
+    func testConnectionFailedEvent_duringLaunchReconnect_doesNotDispatchAlert() async {
+        let subject = createSubject()
+        await dispatchFailedLaunchReconnect(to: subject)
+
+        await yieldAndWaitForNoDispatch(.connectionFailed, subject: subject)
+    }
+
+    func testQuotaExceededEvent_duringLaunchReconnect_doesNotDispatchAlert() async {
+        let subject = createSubject()
+        await dispatchFailedLaunchReconnect(to: subject)
+        let usage = VPNProxyUsage(max: 1_000, remaining: 0, reset: .distantFuture, unlimited: false)
+
+        await yieldAndWaitForNoDispatch(.quotaExceeded(usage), subject: subject)
+    }
+
+    func testLaunchReconnectContinueWithoutVPN_completesReconnectWithoutSkippingTabRestore() async {
+        let subject = createSubject()
+        await dispatchFailedLaunchReconnect(to: subject)
+
+        await dispatchAndWaitForReconnectCompletion(.launchReconnectContinueWithoutVPN, to: subject)
+
+        XCTAssertEqual(mockTelemetry.alertOptionSelections, [
+            MockVPNClientTelemetry.AlertOptionSelection(option: .continueWithoutVPN, alertType: .launchError)
+        ])
+        XCTAssertEqual(firstTabManager.skipTabRestoreCalled, 0)
+        XCTAssertEqual(secondTabManager.skipTabRestoreCalled, 0)
+        XCTAssertEqual(mockVPNManager.stopCalled, 0)
+    }
+
+    func testLaunchReconnectCloseAllTabs_skipsTabRestoreInAllWindowsAndCompletesReconnect() async {
+        let subject = createSubject()
+        await dispatchFailedLaunchReconnect(to: subject)
+
+        await dispatchAndWaitForReconnectCompletion(.launchReconnectCloseAllTabs, to: subject)
+
+        XCTAssertEqual(mockTelemetry.alertOptionSelections, [
+            MockVPNClientTelemetry.AlertOptionSelection(option: .closeAllTabs, alertType: .launchError)
+        ])
+        XCTAssertEqual(firstTabManager.skipTabRestoreCalled, 1)
+        XCTAssertEqual(secondTabManager.skipTabRestoreCalled, 1)
+        XCTAssertTrue(firstTabManager.removeAllTabsCalledWith.isEmpty)
+        XCTAssertTrue(secondTabManager.removeAllTabsCalledWith.isEmpty)
     }
 
     // MARK: - Alert choices
@@ -515,6 +610,33 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
         mockVPNManager.onRefreshUsage = { refreshed.fulfill() }
         subject.vpnProvider.modernMiddleware(AppState(), action, firstWindowUUID)
         await fulfillment(of: [refreshed], timeout: expectRefresh ? 1 : 0.2)
+    }
+
+    /// Mirrors `AppDelegate`, which starts `.vpnReconnect` before dispatching `.reconnectAtLaunch`.
+    private func dispatchReconnectAtLaunchAndWaitForCompletion(to subject: VPNMiddleware) async {
+        AppEventQueue.started(.vpnReconnect)
+        await dispatchAndWaitForReconnectCompletion(.reconnectAtLaunch, to: subject)
+    }
+
+    private func dispatchAndWaitForReconnectCompletion(_ action: VPNModernAction, to subject: VPNMiddleware) async {
+        let completed = expectation(description: "VPN reconnect completed")
+        AppEventQueue.wait(for: .vpnReconnect) { completed.fulfill() }
+        subject.vpnProvider.modernMiddleware(AppState(), action, firstWindowUUID)
+        await fulfillment(of: [completed], timeout: 1)
+    }
+
+    /// Leaves `.vpnReconnect` in progress, as after a failed reconnect at launch.
+    /// Waits for the preference write, the last step before the alert waits on `.browserIsReady`.
+    private func dispatchFailedLaunchReconnect(to subject: VPNMiddleware) async {
+        mockUserPreferences.boolPreferences[.vpnFeature] = true
+        mockVPNManager.startError = URLError(.notConnectedToInternet)
+        AppEventQueue.started(.vpnReconnect)
+        let preferenceSet = expectation(description: "Preference set")
+        mockUserPreferences.onSetPreference = { preferenceSet.fulfill() }
+
+        subject.vpnProvider.modernMiddleware(AppState(), VPNModernAction.reconnectAtLaunch, firstWindowUUID)
+        await fulfillment(of: [preferenceSet], timeout: 1)
+        mockUserPreferences.onSetPreference = nil
     }
 
     /// Waits for the preference write, the last step of starting or stopping.

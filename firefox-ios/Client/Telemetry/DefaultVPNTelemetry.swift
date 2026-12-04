@@ -65,6 +65,7 @@ enum VPNConnectionFailureReason: String {
 
 enum VPNConnectionStartSource: String {
     case settings
+    case launchDefault = "launch_default"
 }
 
 enum VPNConnectionStopSource: String {
@@ -77,6 +78,7 @@ enum VPNConnectionStopSource: String {
 enum VPNAlertType: String {
     case monthlyLimit = "monthly_limit"
     case sessionError = "session_error"
+    case launchError = "launch_error"
 }
 
 enum VPNAlertOption: String {

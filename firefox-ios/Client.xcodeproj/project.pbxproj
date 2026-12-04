@@ -714,6 +714,7 @@
 		4FB4AF7526E7E789005FDF91 /* HomeButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FB4AF7426E7E789005FDF91 /* HomeButtonTests.swift */; };
 		4FCDEF5F026340238201E234 /* TabGroupsFeatureFlagTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD8322BA101049DBB4826444 /* TabGroupsFeatureFlagTests.swift */; };
 		501A4D18ADFC188B244724BC /* VPNOnboardingCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72E257DDD87408B4CF54A5D /* VPNOnboardingCoordinator.swift */; };
+		5C3A9E1F7B2D4A6E8F01B2C4 /* VPNReconnectOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3A9E1F7B2D4A6E8F01B2C3 /* VPNReconnectOverlayView.swift */; };
 		5038B98D19E84E1E86F96658 /* InstallationDetailsSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C164549CE2B4F4C8CDC5532 /* InstallationDetailsSetting.swift */; };
 		51FA861543B01C235F89D81E /* PairingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D2F882B9141B1043C350462 /* PairingTests.swift */; };
 		52453878D87E4AD194BD843F /* CodableColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 387FD04C3CCA46869361F54A /* CodableColor.swift */; };
@@ -12677,6 +12678,7 @@
 		E72647A89C09E1906488842B /* uk */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/ClearPrivateData.strings; sourceTree = "<group>"; };
 		E7264A16AAA57899A6CD2055 /* cy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = cy; path = cy.lproj/HistoryPanel.strings; sourceTree = "<group>"; };
 		E72E257DDD87408B4CF54A5D /* VPNOnboardingCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNOnboardingCoordinator.swift; sourceTree = "<group>"; };
+		5C3A9E1F7B2D4A6E8F01B2C3 /* VPNReconnectOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNReconnectOverlayView.swift; sourceTree = "<group>"; };
 		E7414557ACDE328F7F867620 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/Search.strings; sourceTree = "<group>"; };
 		E78542978B52DF2034E5BBB8 /* bs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bs; path = bs.lproj/Intro.strings; sourceTree = "<group>"; };
 		E7874070881184C7149B0EDC /* uz */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uz; path = uz.lproj/Intro.strings; sourceTree = "<group>"; };
@@ -16363,6 +16365,7 @@
 			isa = PBXGroup;
 			children = (
 				92671F521592B0B85309D68A /* Onboarding */,
+				5C3A9E1F7B2D4A6E8F01B2C3 /* VPNReconnectOverlayView.swift */,
 			);
 			path = VPN;
 			sourceTree = "<group>";
@@ -21950,6 +21953,7 @@
 				612194E32CE507CF001664BB /* WallpaperBackgroundView.swift in Sources */,
 				C2E100A22FC0000100AABB01 /* WallpaperEngagementCoordinator.swift in Sources */,
 				501A4D18ADFC188B244724BC /* VPNOnboardingCoordinator.swift in Sources */,
+				5C3A9E1F7B2D4A6E8F01B2C4 /* VPNReconnectOverlayView.swift in Sources */,
 				D8FDEB57220CFE970069A582 /* UIImage+ImageEffects.m in Sources */,
 				0BDDB3462CA6E43A00D501DF /* BookmarksSaver.swift in Sources */,
 				EBB89506219398E500EB91A0 /* TabContentBlocker.swift in Sources */,

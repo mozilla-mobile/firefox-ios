@@ -138,6 +138,9 @@ protocol TabManager: AnyObject {
 
     func restoreTabs()
 
+    /// Starts with a fresh tab instead of restoring, and overwrites the saved tabs so they aren't restored later.
+    func skipTabRestore()
+
     func expireLoginAlerts()
 
     func addPopupForParentTab(profile: Profile, parentTab: Tab, configuration: WKWebViewConfiguration) -> Tab
