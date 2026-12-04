@@ -2444,7 +2444,6 @@
 		EDADF7842D70DAF800C39295 /* SettingsTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */; };
 		EDB948BE30C3521200CA894E /* CenterSearchEmbedBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */; };
 		EDB948C030C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
-		EDB948C130C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
 		EDB9BAC32F5F5BBD002168F0 /* AppComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9BAC22F5F5BBD002168F0 /* AppComponent.swift */; };
 		EDBC10DC30B4F464004B366E /* BrowserViewControllerLensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBC10DB30B4F464004B366E /* BrowserViewControllerLensTests.swift */; };
 		EDBD5C1C2DFA248E0050A59A /* HistoryTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBD5C1B2DFA248B0050A59A /* HistoryTelemetry.swift */; };
@@ -20942,7 +20941,6 @@
 				8A0A1BA02B2200FD00E8706F /* PrivateHomepageViewController.swift in Sources */,
 				C84655E62887398700861B4A /* WallpaperCollection.swift in Sources */,
 				EBF47E701F7979DF00899189 /* TelemetryWrapper.swift in Sources */,
-				EDB948C130C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */,
 				31ADB5DA1E58CEC300E87909 /* ClipboardBarDisplayHandler.swift in Sources */,
 				8AD1980F27BEB3F100D64B0E /* PhotonActionSheetViewModel.swift in Sources */,
 				8A855C032D1EE9EF00C1A2F3 /* ContextMenuCoordinator.swift in Sources */,
