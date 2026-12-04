@@ -33,6 +33,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         enum CenterSearchBarConstants {
             static let spacingBelowHeader: CGFloat = 24
+            static let spacingBelowMessageCard: CGFloat = 32
             static let spacingAboveShortcuts: CGFloat = 32
         }
 
@@ -141,11 +142,11 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
                 topInsets: centerSearchBarTopInset(config: config),
                 bottomInsets: UX.CenterSearchBarConstants.spacingAboveShortcuts
             )
-        case .messageCard:
+        case .messageCard(let config):
             return createSingleItemSectionLayout(
                 for: traitCollection,
                 itemHeight: UX.MessageCardConstants.height,
-                bottomInsets: UX.spacingBetweenSections
+                bottomInsets: config.isShowingCenterSearchBar ? 0 : UX.spacingBetweenSections
             )
         case .notificationCard:
             return createSingleItemSectionLayout(
@@ -606,7 +607,13 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
     private func centerSearchBarTopInset(
         config: HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration
     ) -> CGFloat {
-        return config.isCenterSearchBarDirectlyBelowHeader ? 0 : UX.standardInset
+        if config.isCenterSearchBarDirectlyBelowHeader {
+            return 0
+        } else if config.isShowingMessageCard {
+            return UX.CenterSearchBarConstants.spacingBelowMessageCard
+        } else {
+            return UX.standardInset
+        }
     }
 
     private func getPrivacyNoticeSectionHeight(environment: NSCollectionLayoutEnvironment) -> CGFloat {

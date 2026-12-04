@@ -19,11 +19,24 @@ final class HomepageSectionLayoutProviderTests: XCTestCase {
             isShowingMessageCard: true
         )
 
-        let messageCardSection = subject.createLayoutSection(for: .messageCard, with: environment)
+        let messageCardSection = subject.createLayoutSection(for: .messageCard(config), with: environment)
         let centerSearchBarSection = subject.createLayoutSection(for: .centerSearchBar(config), with: environment)
         let margin = messageCardSection.contentInsets.bottom + centerSearchBarSection.contentInsets.top
 
-        XCTAssertEqual(margin, UX.spacingBetweenSections + UX.standardInset)
+        XCTAssertEqual(margin, UX.CenterSearchBarConstants.spacingBelowMessageCard)
+    }
+
+    func test_createLayoutSection_withMessageCardAndNoCenterSearchBar_hasStandardBottomInset() {
+        let subject = createSubject()
+        let config = HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: false,
+            isShowingPrivacyNotice: false,
+            isShowingMessageCard: true
+        )
+
+        let section = subject.createLayoutSection(for: .messageCard(config), with: createEnvironment())
+
+        XCTAssertEqual(section.contentInsets.bottom, UX.spacingBetweenSections)
     }
 
     // MARK: - Helpers
