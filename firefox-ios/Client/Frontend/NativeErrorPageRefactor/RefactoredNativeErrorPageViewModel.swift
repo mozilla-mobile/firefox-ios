@@ -107,7 +107,7 @@ extension RefactoredNativeErrorPageModel {
                 details: details,
                 proceedTitle: errorPage.certificateData == nil
                     ? nil
-                    : String(format: .NativeErrorPage.Security.Advanced.ProceedButton)
+                    : .NativeErrorPage.Security.Advanced.ProceedButton
             )
         )
     }
