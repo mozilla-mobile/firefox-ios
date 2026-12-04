@@ -8,7 +8,7 @@ import Foundation
 import Redux
 import Shared
 
-/// State for the search bar section that is used in the homepage
+/// State for the Center Search bar that is embedded in the homepage when the Center Search feature is enabled.
 @Copyable
 struct SearchBarState: StateType, Equatable {
     var windowUUID: WindowUUID
