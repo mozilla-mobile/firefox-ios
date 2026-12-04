@@ -34,7 +34,7 @@ final class VPNStatusPillPresenter {
         self.onSettingsTap = onSettingsTap
     }
 
-    // The VPN manager is only registered on iOS 17 and later
+    // VPNManager is only registered on iOS 17 and later
     static func resolveVPNManager() -> VPNRunnable? {
         guard #available(iOS 17.0, *) else { return nil }
         return AppContainer.shared.resolve() as VPNRunnable
