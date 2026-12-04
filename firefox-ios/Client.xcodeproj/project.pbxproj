@@ -420,7 +420,7 @@
 		2703151F30B668F000831691 /* NativeErrorPageURLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703151E30B668EA00831691 /* NativeErrorPageURLTests.swift */; };
 		2703152D30B7C2D500831691 /* NativeErrorPageAdvancedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703152C30B7C2CE00831691 /* NativeErrorPageAdvancedView.swift */; };
 		2703152F30B7C2F300831691 /* NativeErrorPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703152E30B7C2EB00831691 /* NativeErrorPageViewController.swift */; };
-		2703153130B7C31900831691 /* NativeErrorPageViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703153030B7C30F00831691 /* NativeErrorPageViewModel.swift */; };
+		2703153130B7C31900831691 /* NativeErrorPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703153030B7C30F00831691 /* NativeErrorPageModel.swift */; };
 		2703CEDB30ADFBB700831691 /* ReaderNativeMenuHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703CEDA30ADFBA900831691 /* ReaderNativeMenuHelper.swift */; };
 		2703CEDD30AE1F5100831691 /* ReaderNativeMenuHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703CEDC30AE1F4700831691 /* ReaderNativeMenuHelperTests.swift */; };
 		2703E69630B09A9F00831691 /* HistoryNativeMenuHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2703E69530B09A9800831691 /* HistoryNativeMenuHelper.swift */; };
@@ -3524,7 +3524,7 @@
 		2703151E30B668EA00831691 /* NativeErrorPageURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeErrorPageURLTests.swift; sourceTree = "<group>"; };
 		2703152C30B7C2CE00831691 /* NativeErrorPageAdvancedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeErrorPageAdvancedView.swift; sourceTree = "<group>"; };
 		2703152E30B7C2EB00831691 /* NativeErrorPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeErrorPageViewController.swift; sourceTree = "<group>"; };
-		2703153030B7C30F00831691 /* NativeErrorPageViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeErrorPageViewModel.swift; sourceTree = "<group>"; };
+		2703153030B7C30F00831691 /* NativeErrorPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeErrorPageModel.swift; sourceTree = "<group>"; };
 		2703CEDA30ADFBA900831691 /* ReaderNativeMenuHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderNativeMenuHelper.swift; sourceTree = "<group>"; };
 		2703CEDC30AE1F4700831691 /* ReaderNativeMenuHelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderNativeMenuHelperTests.swift; sourceTree = "<group>"; };
 		2703E69530B09A9800831691 /* HistoryNativeMenuHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryNativeMenuHelper.swift; sourceTree = "<group>"; };
@@ -13967,7 +13967,7 @@
 		2703151030B64D5400831691 /* NativeErrorPage */ = {
 			isa = PBXGroup;
 			children = (
-				2703153030B7C30F00831691 /* NativeErrorPageViewModel.swift */,
+				2703153030B7C30F00831691 /* NativeErrorPageModel.swift */,
 				2703152E30B7C2EB00831691 /* NativeErrorPageViewController.swift */,
 				2703152C30B7C2CE00831691 /* NativeErrorPageAdvancedView.swift */,
 				2703151630B658E900831691 /* NativeErrorPageURL.swift */,
@@ -20880,7 +20880,7 @@
 				8A93F86D29D3A131004159D9 /* DefaultRouter.swift in Sources */,
 				B236204B2B851FE1000B1DE7 /* AddressAutoFillBottomSheetView.swift in Sources */,
 				219AEE4A2E5E38BD00BF5F6F /* TabProviderAdapter.swift in Sources */,
-				2703153130B7C31900831691 /* NativeErrorPageViewModel.swift in Sources */,
+				2703153130B7C31900831691 /* NativeErrorPageModel.swift in Sources */,
 				8ADAE4262A33A13B007BF926 /* OpenSupportPageSetting.swift in Sources */,
 				8A590C6128C123100032F1AA /* OpenPassBookHelper.swift in Sources */,
 				BA4BB9A42D7FF754006BD137 /* DarkModeToggleView.swift in Sources */,
