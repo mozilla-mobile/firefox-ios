@@ -590,7 +590,7 @@ final class StringKeyVersionChecker {
     /// Every `key: "..."` value in the contents, including keys whose literal is on the following line.
     private func keys(in contents: String, excludingOldStrings: Bool) throws -> [String] {
         let keyRegex = try NSRegularExpression(pattern: #"key:\s*"([^"]+)""#)
-        let excludedRange = excludingOldStrings ? oldStringsRange(in: contents) : nil
+        let excludedRange = excludingOldStrings ? try oldStringsRange(in: contents) : nil
         let fullRange = NSRange(contents.startIndex..., in: contents)
 
         return keyRegex.matches(in: contents, range: fullRange).compactMap { match in
@@ -601,27 +601,13 @@ final class StringKeyVersionChecker {
         }
     }
 
-    /// Range of the `OldStrings` enum, from its declaration to its matching closing brace.
-    private func oldStringsRange(in contents: String) -> Range<String.Index>? {
-        guard let declaration = contents.range(of: "enum OldStrings") else { return nil }
-
-        var depth = 0
-        var hasOpened = false
-        var index = declaration.lowerBound
-        while index < contents.endIndex {
-            switch contents[index] {
-            case "{":
-                depth += 1
-                hasOpened = true
-            case "}":
-                depth -= 1
-            default:
-                break
-            }
-            index = contents.index(after: index)
-            if hasOpened && depth == 0 { break }
-        }
-        return declaration.lowerBound..<index
+    // Strings.swift aligns the enum's closing brace with its declaration.
+    private func oldStringsRange(in contents: String) throws -> Range<String.Index>? {
+        let pattern = #"(?ms)^([ \t]*)enum[ \t]+OldStrings[ \t]*\{[ \t]*(?:\}|\r?\n.*?^\1\})[ \t]*$"#
+        let regex = try NSRegularExpression(pattern: pattern)
+        let range = NSRange(contents.startIndex..., in: contents)
+        guard let match = regex.firstMatch(in: contents, range: range) else { return nil }
+        return Range(match.range, in: contents)
     }
 
     private func hasVersion(_ expectedVersion: String, key: String) throws -> Bool {
