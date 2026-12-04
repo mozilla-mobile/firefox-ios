@@ -10482,6 +10482,18 @@ private extension String {
             value: "Current version with revision",
             comment: "Temporary Danger test for a key with a revision.")
 
+        static let currentVersionWithMinorVersion = MZLocalizedString(
+            key: "DangerVersionTest.CurrentVersionWithRevision.v162_2",
+            tableName: nil,
+            value: "Current version with revision",
+            comment: "Temporary Danger test for a key with a revision.")
+
+        static let currentVersionWithMinorVersion2 = MZLocalizedString(
+            key: "DangerVersionTest.CurrentVersionWithRevision.v162.2",
+            tableName: nil,
+            value: "Current version with revision",
+            comment: "Temporary Danger test for a key with a revision.")
+
         // key: "DangerVersionTest.CommentOnly.v999"
     }
 }
