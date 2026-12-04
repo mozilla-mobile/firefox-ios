@@ -30,8 +30,8 @@ AppIconSelection:
 AppMenu:
   description: Corresponds to the app's main menu.
 
-BrowserDataImport:
-  description: Corresponds to importing bookmarks and history from another browser through Settings > Data Management or another browser's request.
+BrowserDataTransfer:
+  description: Corresponds to importing data from, and exporting data to, another browser through Settings > Data Management or another browser's request.
 
 EmailMask:
   description: Corresponds to the the email mask autofill feature for website forms.

@@ -13,7 +13,7 @@
 $schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
 
 $tags:
-  - BrowserDataImport
+  - BrowserDataTransfer
 
 ###############################################################################
 # Documentation
@@ -23,19 +23,6 @@ $tags:
 # Browser data import
 
 browser_data_transfer:
-  import_button_tapped:
-    type: event
-    description: |
-      Recorded once each time the user taps "Import from another Browser" in
-      Settings > Data Management while the import action is shown. Not recorded
-      for imports started from another browser.
-    bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-17040
-    data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/36931
-    notification_emails:
-      - fx-ios-data-stewards@mozilla.com
-    expires: never
   import_successful:
     type: event
     description: |

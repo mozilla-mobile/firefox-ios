@@ -116,7 +116,7 @@ final class SettingsCoordinatorTests: XCTestCase {
         viewController.browserDataTransferActions[.import]?()
 
         let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<NoExtras>)
-        XCTAssert(savedMetric === GleanMetrics.BrowserDataTransfer.importButtonTapped)
+        XCTAssert(savedMetric === GleanMetrics.SettingsBrowserDataTransfer.importButtonTapped)
         XCTAssertEqual(gleanWrapper.recordEventNoExtraCalled, 1)
         XCTAssertEqual(gleanWrapper.recordEventCalled, 0)
     }
