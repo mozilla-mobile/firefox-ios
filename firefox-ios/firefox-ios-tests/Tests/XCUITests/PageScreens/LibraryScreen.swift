@@ -291,8 +291,18 @@ final class LibraryScreen {
         }
     }
 
-    func longPressFirstItemInList() {
-        app.tables.staticTexts.element(boundBy: 0).press(forDuration: 1)
+    func longPressFirstItemInList(expecting option: Selector) {
+        app.tables.staticTexts.element(boundBy: 0).pressWithRetry(duration: 1.5, element: option.element(in: app))
+    }
+
+    func longPressFirstItemAndTapRemoveBookmark() {
+        longPressFirstItemInList(expecting: sel.REMOVE_BOOKMARK_OPTION)
+        tapRemoveBookmarkOption()
+    }
+
+    func longPressFirstItemAndTapDeleteFolder() {
+        longPressFirstItemInList(expecting: sel.DELETE_FOLDER_OPTION)
+        tapDeleteFolderOption()
     }
 
     private func selectContextMenuOption(_ selector: Selector) {

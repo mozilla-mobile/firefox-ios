@@ -390,7 +390,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         mainMenu.tapBookmarks()
         libraryScreen.addFreshNewFolder(text: "Test Folder")
         libraryScreen.tapDoneButton()
-        libraryScreen.tapDeleteFolderOption()
+        libraryScreen.longPressFirstItemAndTapDeleteFolder()
         libraryScreen.assertBookmarkListLabel(label: "Empty list")
     }
 
@@ -445,7 +445,7 @@ class BookmarksTests: FeatureFlaggedTestBase {
         mainMenu.tapBookmarks()
         libraryScreen.assertBookmarkList()
         // Remove by long press and select option from context menu
-        libraryScreen.tapRemoveBookmarkOption()
+        libraryScreen.longPressFirstItemAndTapRemoveBookmark()
         // Check that the bookmark was deleted by ensuring an element of the empty state is visible
         libraryScreen.assertBookmarkList()
         libraryScreen.assertEmptyStateSignInButtonExists()
