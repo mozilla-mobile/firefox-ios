@@ -24,9 +24,11 @@ if releaseCheck.isReleaseBranch {
     checkForNimbusFeatureChange()
     StringKeyVersionChecker(stringsPath: stringsPath, versionPath: versionPath).run()
     CodeUsageDetector().checkForCodeUsage()
-    CodeCoverageGate().run()
+    let codeCoverageGate = CodeCoverageGate()
+    codeCoverageGate.run()
     BrowserViewControllerChecker().failsOnAddedExtension()
     checkCodeCoverage()
+    codeCoverageGate.reportFilesWithoutCoverage()
 }
 
 // Add some fun comments in Danger to have positive feedback on PRs
@@ -104,6 +106,8 @@ func checkCodeCoverage() {
 class CodeCoverageGate {
     private let coverageBypassLabel = "ignore-code-coverage"
     private let jsonPath = "coverage.json"
+    /// Gated files missing from coverage.json or with no executable lines, e.g. protocols or enums with only cases
+    private var filesWithoutCoverage: [String] = []
 
     enum CoverageType {
         case newFiles
@@ -164,11 +168,13 @@ class CodeCoverageGate {
 
         var rows: [String] = []
         for file in gated {
-            let entry = coverageMatch(repoPath: file, coverageFiles: coverageFiles)
+            guard let entry = coverageMatch(repoPath: file, coverageFiles: coverageFiles) else {
+                filesWithoutCoverage.append(file)
+                continue
+            }
 
             // Extract percentage (supports 0..1 or 0..100 in lineCoverage)
             let percent: Double = {
-                guard let entry else { return 0 }
                 let raw = lineCoverage(of: entry)
                 return raw <= 1.000001 ? raw * 100.0 : raw
             }()
@@ -282,6 +288,22 @@ class CodeCoverageGate {
         }
     }
 
+    /// Posts a table matching the DangerSwiftCoverage report format, so call it after `checkCodeCoverage()`
+    func reportFilesWithoutCoverage() {
+        guard !filesWithoutCoverage.isEmpty else { return }
+        let rows = filesWithoutCoverage.map {
+            "| \(URL(fileURLWithPath: $0).lastPathComponent) |\n"
+        }.joined()
+        markdown("""
+        ## No coverage
+        No coverage generated for these files, confirm if this is expected
+
+        | File |
+        | --- |
+        \(rows)
+        """)
+    }
+
     /// Maps an input value to a percentage using logarithmic scaling within the given range.
     /// - Parameter x: Input value (must be > 0)
     /// - Parameter range: The output min/max bounds for the scaling
@@ -319,15 +341,21 @@ class CodeCoverageGate {
 
     // Match repo file to coverage entries by absolute path. A file compiled into several targets
     // (e.g. a BrowserKit file in both Client.app and its package test bundle) appears once per
-    // target, so the best-covered entry is used.
+    // target, so the best-covered entry is used. Entries without executable lines are ignored.
     private func coverageMatch(repoPath: String, coverageFiles: [[String: Any]]) -> [String: Any]? {
         coverageFiles
             .filter { ($0["path"] as? String)?.hasSuffix("/\(repoPath)") ?? false }
+            .filter { hasExecutableLines($0) }
             .max { lineCoverage(of: $0) < lineCoverage(of: $1) }
     }
 
     private func lineCoverage(of entry: [String: Any]) -> Double {
         entry["lineCoverage"] as? Double ?? 0
+    }
+
+    private func hasExecutableLines(_ entry: [String: Any]) -> Bool {
+        guard let executableLines = entry["executableLines"] as? Int else { return true }
+        return executableLines > 0
     }
 }
 
