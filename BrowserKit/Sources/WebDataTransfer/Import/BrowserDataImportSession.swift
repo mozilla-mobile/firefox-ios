@@ -26,17 +26,13 @@ struct BrowserDataImportSession {
     private let bookmarkStorage: BrowserDataBookmarkImportStorage
     /// Bookmarks are kept in memory until the stream ends so their hierarchy can be resolved.
     private let maximumBookmarkCount: Int
-    /// Called as soon as the incoming stream ends normally, before any remaining writes finish.
-    private let onAPICompletion: @Sendable () -> Void
 
     init(
         bookmarkStorage: BrowserDataBookmarkImportStorage,
-        maximumBookmarkCount: Int = 100_000,
-        onAPICompletion: @escaping @Sendable () -> Void = {}
+        maximumBookmarkCount: Int = 100_000
     ) {
         self.bookmarkStorage = bookmarkStorage
         self.maximumBookmarkCount = maximumBookmarkCount
-        self.onAPICompletion = onAPICompletion
     }
 
     /// Returns `nil` when the import was cancelled, which ends the flow without a result. Data received
@@ -78,7 +74,6 @@ struct BrowserDataImportSession {
                 cancelled = true
             } else {
                 apiCompleted = true
-                onAPICompletion()
             }
         } catch {
             if let reason = BrowserDataTransferErrors.failureReason(for: error) {

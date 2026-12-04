@@ -100,8 +100,7 @@ final class BrowserDataImporterMappingTests: XCTestCase {
 
         let imported = await BrowserDataImporter.importData(
             from: records,
-            bookmarkStorage: RecordingBookmarkStorage(),
-            onAPICompletion: {}
+            bookmarkStorage: RecordingBookmarkStorage()
         )
         let result = try XCTUnwrap(imported)
 

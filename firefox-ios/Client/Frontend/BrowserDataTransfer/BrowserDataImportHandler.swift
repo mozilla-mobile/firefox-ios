@@ -10,11 +10,7 @@ import WebDataTransfer
 @MainActor
 protocol BrowserDataImporting {
     func requestImport() async
-    func importData(
-        token: UUID,
-        bookmarkStorage: BrowserDataBookmarkImportStorage,
-        onAPICompletion: @escaping @Sendable () -> Void
-    ) async -> BrowserTransferResult?
+    func importData(token: UUID, bookmarkStorage: BrowserDataBookmarkImportStorage) async -> BrowserTransferResult?
 }
 
 @available(iOS 26.4, *)
@@ -82,27 +78,24 @@ final class BrowserDataImportHandler {
         }
 
         let bookmarkStorage = PlacesBookmarkImportStorage(places: profile.places)
-        let telemetry = telemetry
         let backgroundActivity = BrowserDataTransferBackgroundActivity(places: profile.places)
         backgroundActivity.begin()
         return Task {
-            let result = await importer.importData(
-                token: token,
-                bookmarkStorage: bookmarkStorage,
-                onAPICompletion: { telemetry.importSucceeded() }
-            )
+            let result = await importer.importData(token: token, bookmarkStorage: bookmarkStorage)
             backgroundActivity.end()
             NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
             guard let result else { return }
-            logOutcome(of: result)
+            record(result)
             present(BrowserDataImportAlert.make(for: result))
         }
     }
 
-    /// Failures are logged at `.fatal` so they are sent to Sentry on Beta and Release builds.
-    private func logOutcome(of result: BrowserTransferResult) {
+    /// Records telemetry for imports Firefox saved. Failures are logged at `.fatal` so they are sent to Sentry
+    /// on Beta and Release builds.
+    private func record(_ result: BrowserTransferResult) {
         switch result.outcome {
         case .success:
+            telemetry.importSucceeded()
             logger.log("Browser data import finished: success", level: .info, category: .lifecycle)
         case .failure(let reason):
             logger.log("Browser data import failed: \(reason)", level: .fatal, category: .lifecycle)

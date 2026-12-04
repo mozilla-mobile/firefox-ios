@@ -39,12 +39,13 @@ browser_data_transfer:
   import_successful:
     type: event
     description: |
-      Recorded once when the BrowserKit import data stream for an import ends
-      normally, whether Firefox or another browser started the import. This
-      measures API completion only: it does not mean Firefox saved every
-      record, and it is still recorded if saving later fails or nothing was
-      added. Not recorded for API errors, cancellation, or when only the
-      system import sheet completes.
+      Recorded once when Firefox finishes saving an import successfully,
+      whether Firefox or another browser started the import. Partial imports
+      count as successful: records Firefox cannot save are skipped, and the
+      import only fails when none could be saved. Also recorded when the
+      import contained nothing Firefox imports. Not recorded for failed
+      imports, API errors, cancellation, or when only the system import sheet
+      completes.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17040
     data_reviews:

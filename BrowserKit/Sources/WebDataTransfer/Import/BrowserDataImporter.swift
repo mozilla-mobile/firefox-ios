@@ -23,25 +23,21 @@ public final class BrowserDataImporter {
     }
 
     /// Receives and saves the data for one import activity. Returns `nil` when the import was cancelled.
-    /// - Parameter onAPICompletion: Called once the incoming data ends normally, independently of saving.
     public func importData(
         token: UUID,
-        bookmarkStorage: BrowserDataBookmarkImportStorage,
-        onAPICompletion: @escaping @Sendable () -> Void = {}
+        bookmarkStorage: BrowserDataBookmarkImportStorage
     ) async -> BrowserTransferResult? {
         return await Self.importData(
             from: manager.importBrowserData(token: token),
-            bookmarkStorage: bookmarkStorage,
-            onAPICompletion: onAPICompletion
+            bookmarkStorage: bookmarkStorage
         )
     }
 
     static func importData(
         from records: AsyncThrowingStream<BEBrowserData, Error>,
-        bookmarkStorage: BrowserDataBookmarkImportStorage,
-        onAPICompletion: @escaping @Sendable () -> Void
+        bookmarkStorage: BrowserDataBookmarkImportStorage
     ) async -> BrowserTransferResult? {
-        let session = BrowserDataImportSession(bookmarkStorage: bookmarkStorage, onAPICompletion: onAPICompletion)
+        let session = BrowserDataImportSession(bookmarkStorage: bookmarkStorage)
         return await session.run(records.map(Self.item(for:)))
     }
 

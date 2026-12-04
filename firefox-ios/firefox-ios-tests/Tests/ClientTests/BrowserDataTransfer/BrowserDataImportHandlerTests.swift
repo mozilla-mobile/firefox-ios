@@ -71,10 +71,10 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         XCTAssertEqual(logger.savedLevel, .fatal)
     }
 
-    func testReceiveImport_apiCompletion_recordsImportSuccessful() async throws {
+    func testReceiveImport_successfulImport_recordsImportSuccessful() async throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
         let importer = MockBrowserDataImporter(
-            result: BrowserTransferResult(apiCompleted: true, outcome: .failure(.savingFailed), recordCount: 0)
+            result: BrowserTransferResult(apiCompleted: true, outcome: .success, recordCount: 1)
         )
         let subject = makeSubject(importer: importer)
 
@@ -83,6 +83,18 @@ final class BrowserDataImportHandlerTests: XCTestCase {
         let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<NoExtras>)
         XCTAssert(savedMetric === GleanMetrics.BrowserDataTransfer.importSuccessful)
         XCTAssertEqual(gleanWrapper.recordEventNoExtraCalled, 1)
+    }
+
+    func testReceiveImport_failedImportAfterAPICompletion_recordsNothing() async throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let importer = MockBrowserDataImporter(
+            result: BrowserTransferResult(apiCompleted: true, outcome: .failure(.savingFailed), recordCount: 0)
+        )
+        let subject = makeSubject(importer: importer)
+
+        await subject.receiveImport(from: importActivity(token: UUID()))?.value
+
+        XCTAssertTrue(gleanWrapper.savedEvents.isEmpty)
     }
 
     func testReceiveImport_cancelledImport_recordsNothing() async throws {
@@ -204,15 +216,8 @@ private final class MockBrowserDataImporter: BrowserDataImporting {
         onRequestImport?()
     }
 
-    func importData(
-        token: UUID,
-        bookmarkStorage: BrowserDataBookmarkImportStorage,
-        onAPICompletion: @escaping @Sendable () -> Void
-    ) async -> BrowserTransferResult? {
+    func importData(token: UUID, bookmarkStorage: BrowserDataBookmarkImportStorage) async -> BrowserTransferResult? {
         receivedTokens.append(token)
-        if result?.apiCompleted == true {
-            onAPICompletion()
-        }
         return result
     }
 }

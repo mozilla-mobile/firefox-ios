@@ -18,7 +18,7 @@ struct BrowserDataImportTelemetry: Sendable {
         gleanWrapper.recordEvent(for: GleanMetrics.BrowserDataTransfer.importButtonTapped)
     }
 
-    /// Recorded once when an import's BrowserKit data stream ends normally, independently of Firefox saving it.
+    /// Recorded once when Firefox finishes saving an import successfully, including partial imports.
     func importSucceeded() {
         gleanWrapper.recordEvent(for: GleanMetrics.BrowserDataTransfer.importSuccessful)
     }
