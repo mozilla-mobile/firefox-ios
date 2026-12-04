@@ -12,6 +12,8 @@ enum VPNModernAction: ModernAction, Equatable {
     /// Dispatched on app foreground; only refetches once the stored reset date has passed.
     case refreshUsageIfResetDue
     case resetVPNAtLaunch
+    /// Restarts the VPN if it was on when the app was closed. Tab restore and deeplinks wait on `.vpnReconnect`.
+    case reconnectAtLaunch
     // App lifecycle events that pause and resume pass rotation.
     case appDidEnterBackground
     case appDidBecomeActive
@@ -19,6 +21,9 @@ enum VPNModernAction: ModernAction, Equatable {
     case continueWithoutVPN(alertType: VPNAlertType)
     case closeThisTab(alertType: VPNAlertType)
     case closeAllTabs(alertType: VPNAlertType)
+    // User choices from the launch reconnect failure alert. Each one unblocks browsing without the VPN.
+    case launchReconnectContinueWithoutVPN
+    case launchReconnectCloseAllTabs
 }
 
 /// Shows a VPN alert in the window the action is dispatched for.
@@ -27,4 +32,5 @@ enum VPNAlertModernAction: ModernAction {
     case showDataLimitAlert(dataLimitBytes: Int64)
     case showLocationUnavailableAlert
     case showConnectionFailedAlert
+    case showLaunchReconnectFailedAlert
 }

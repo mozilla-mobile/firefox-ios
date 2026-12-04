@@ -414,7 +414,7 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Sync.Skip.Action.v114" = "Überspringen";
 
 /* String used to describes the title of what Firefox is on the Sync onboarding page for current version in our Onboarding screens. */
-"Onboarding.Sync.Title.v120" = "Verschlüsseln Sie Ihre Daten, wenn Sie geräteübergreifend arbeiten";
+"Onboarding.Sync.Title.v120" = "Ihre Daten bleiben verschlüsselt, wenn Sie geräteübergreifend arbeiten";
 
 /* Title for the confirmation button for Terms of Service agreement, in the Terms of Service screen. */
 "Onboarding.TermsOfService.AgreementButtonTitle.v140" = "Weiter";

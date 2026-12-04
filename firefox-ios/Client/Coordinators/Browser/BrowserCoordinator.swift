@@ -1534,6 +1534,28 @@ final class BrowserCoordinator: BaseCoordinator,
         presentVPNAlert(alert)
     }
 
+    /// Reuses the session error strings for now.
+    func showVPNLaunchReconnectFailedAlert() {
+        guard vpnAlert == nil else { return }
+        let alert = UIAlertController(
+            title: .VPN.ErrorBrowsingPopup.Title,
+            message: .VPN.ErrorBrowsingPopup.Body,
+            preferredStyle: .alert
+        )
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ErrorBrowsingPopup.Continue,
+            style: .destructive,
+            action: .launchReconnectContinueWithoutVPN
+        )
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ErrorBrowsingPopup.CloseAllTabs,
+            action: .launchReconnectCloseAllTabs
+        )
+        presentVPNAlert(alert)
+    }
+
     private func addVPNAlertAction(
         to alert: UIAlertController,
         title: String,

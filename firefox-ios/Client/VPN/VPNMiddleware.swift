@@ -16,13 +16,18 @@ final class VPNMiddleware {
     private let telemetry: VPNClientTelemetry
     /// Owned here so the proxy session and its pass rotation live as long as the store.
     private let vpnManager: VPNRunnable?
+    /// Caps the Guardian pass request when reconnecting at launch, since browsing is blocked until it finishes.
+    static let launchPassTimeout: TimeInterval = 15
+    /// True from the launch reconnect attempt until the user picks an option on its failure alert,
+    /// so the regular connection alerts are replaced by the launch one.
+    private var isReconnectingAtLaunch = false
 
     init(windowManager: WindowManager = AppContainer.shared.resolve(),
          profile: Profile = AppContainer.shared.resolve(),
          logger: Logger = DefaultLogger.shared,
          userPreferences: UserFeaturePreferring = AppContainer.shared.resolve(),
          telemetry: VPNClientTelemetry = DefaultVPNTelemetry(),
-         vpnManager: VPNRunnable? = VPNMiddleware.makeVPNManager()) {
+         vpnManager: VPNRunnable? = VPNMiddleware.getVPNManager()) {
         self.windowManager = windowManager
         self.prefs = profile.prefs
         self.logger = logger
@@ -39,7 +44,7 @@ final class VPNMiddleware {
 
     /// Only returns a manager where `ProxyConfiguration` is available and the feature is enabled.
     /// Resolved from the container so the middleware and VPN settings share the same connection.
-    static func makeVPNManager() -> VPNRunnable? {
+    static func getVPNManager() -> VPNRunnable? {
         guard #available(iOS 17.0, *) else { return nil }
         return AppContainer.shared.resolve() as VPNRunnable
     }
@@ -68,9 +73,11 @@ final class VPNMiddleware {
         case .rotationFailed:
             dispatchAlert(.showFailureAlert)
         case .quotaExceeded(let usage):
+            guard !isReconnectingAtLaunch else { return }
             dispatchAlert(.showDataLimitAlert(dataLimitBytes: usage.max))
         case .connectionFailed:
             userPreferences.setPreferenceFor(.vpnFeature, to: vpnManager?.isRunning ?? false)
+            guard !isReconnectingAtLaunch else { return }
             dispatchAlert(.showConnectionFailedAlert)
         case .selectedLocationUnavailable:
             dispatchAlert(.showLocationUnavailableAlert)
@@ -106,6 +113,15 @@ final class VPNMiddleware {
             await changeVPNLocation(countryCode)
         case .resetVPNAtLaunch:
             resetVPNAtLaunch()
+        case .reconnectAtLaunch:
+            await reconnectAtLaunch()
+        case .launchReconnectContinueWithoutVPN:
+            telemetry.recordAlertOptionSelected(.continueWithoutVPN, alertType: .launchError)
+            finishLaunchReconnect()
+        case .launchReconnectCloseAllTabs:
+            telemetry.recordAlertOptionSelected(.closeAllTabs, alertType: .launchError)
+            windowManager.allWindowTabManagers().forEach { $0.skipTabRestore() }
+            finishLaunchReconnect()
         case .refreshUsage:
             await refreshVPNUsage()
         case .refreshUsageIfResetDue:
@@ -144,7 +160,35 @@ final class VPNMiddleware {
         userPreferences.setPreferenceFor(.vpnFeature, to: false)
     }
 
-    private func startVPN(source: VPNConnectionStartSource) async {
+    /// `AppDelegate` starts `.vpnReconnect` before dispatching this. On failure, browsing stays blocked
+    /// until the user picks an option on the launch failure alert.
+    private func reconnectAtLaunch() async {
+        guard let vpnManager, userPreferences.getPreferenceFor(.vpnFeature) else {
+            AppEventQueue.completed(.vpnReconnect)
+            return
+        }
+        isReconnectingAtLaunch = true
+        await startVPN(source: .launchDefault, passTimeout: Self.launchPassTimeout)
+        userPreferences.setPreferenceFor(.vpnFeature, to: vpnManager.isRunning)
+        guard !vpnManager.isRunning else {
+            finishLaunchReconnect()
+            return
+        }
+        // The alert needs a browser window to present in.
+        AppEventQueue.wait(for: .browserIsReady) { [weak self] in
+            ensureMainThread {
+                self?.dispatchAlert(.showLaunchReconnectFailedAlert)
+            }
+        }
+    }
+
+    private func finishLaunchReconnect() {
+        guard isReconnectingAtLaunch else { return }
+        isReconnectingAtLaunch = false
+        AppEventQueue.completed(.vpnReconnect)
+    }
+
+    private func startVPN(source: VPNConnectionStartSource, passTimeout: TimeInterval? = nil) async {
         guard let vpnManager else {
             logger.log("VPN start with no VPNManager registered", level: .warning, category: .vpn)
             return
@@ -152,7 +196,7 @@ final class VPNMiddleware {
         let telemetryCountryCode = selectedCountryCode ?? VPNServerManager.recommendedCountryCode
         let wasRunning = vpnManager.isRunning
         do {
-            try await vpnManager.start(countryCode: selectedCountryCode)
+            try await vpnManager.start(countryCode: selectedCountryCode, passTimeout: passTimeout)
             telemetry.recordConnectionSucceeded(
                 source: source,
                 countryCode: telemetryCountryCode,

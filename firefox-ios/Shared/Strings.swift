@@ -1346,6 +1346,11 @@ extension String {
                 tableName: nil,
                 value: "Our Sponsors & Your Privacy",
                 comment: "The title for the Sponsored Content context menu action for sponsored tiles in the Firefox home page shortcuts section. Clicking this brings the users to a support page where users can learn more about Sponsored content and how it works.")
+            public static let ChangeWallpaper = MZLocalizedString(
+                key: "FirefoxHomepage.ContextualMenu.ChangeWallpaper.v162",
+                tableName: "FirefoxHomepage",
+                value: "Change Wallpaper…",
+                comment: "The title of the context menu action shown when long pressing an empty area of the Firefox homepage. Tapping it opens the wallpaper settings screen.")
         }
 
         public enum FeltPrivacyUI {
@@ -2635,7 +2640,7 @@ extension String {
         public static let HeaderLabelForNoTrackersBlocked = MZLocalizedString(
             key: "PrivacyDashboard.HeaderLabelForNoTrackersBlocked.v155",
             tableName: "PrivacyDashboard",
-            value: "%@ blocks trackers as you browse, you’ll see them here.",
+            value: "%@ blocks trackers as you browse. You’ll see them here.",
             comment: "On the Privacy Dashboard popup, the text for the header of the popup, in the case where we have not yet blocked any trackers yet. The placeholder %@ will be the app name, Firefox."
         )
         public static let HeaderLabel = MZLocalizedString(
@@ -3373,6 +3378,15 @@ extension String {
                 tableName: "VPN",
                 value: "Learn More",
                 comment: "Button on the short notification (toast) displayed when the VPN is on and Firefox blocks a website feature that would bypass the VPN and could reveal the user’s real location. Tapping it opens a support article explaining why the feature was blocked."
+            )
+        }
+
+        public enum LaunchReconnect {
+            public static let ConnectingLabel = MZLocalizedString(
+                key: "VPN.LaunchReconnect.ConnectingLabel.v162",
+                tableName: "VPN",
+                value: "Connecting to VPN…",
+                comment: "Shown with a loading spinner over the whole browser when the app opens and the VPN, which was on when the app was last closed, is reconnecting. Browsing is blocked until it finishes."
             )
         }
 
@@ -7368,6 +7382,31 @@ extension String {
             tableName: "Wallpapers",
             value: "Explore Wallpapers",
             comment: "New wallpapers bottom banner: Primary button - tapping it opens the wallpaper settings screen.")
+        public static let EditorConfirmA11yLabel = MZLocalizedString(
+            key: "Wallpapers.Editor.Confirm.A11yLabel.v162",
+            tableName: "Wallpapers",
+            value: "Set Wallpaper",
+            comment: "Custom wallpaper editor: Accessibility label of the checkmark button that confirms the positioned photo as the wallpaper.")
+        public static let AddPhotoA11yLabel = MZLocalizedString(
+            key: "Wallpapers.AddPhoto.A11yLabel.v162",
+            tableName: "Wallpapers",
+            value: "Add an image",
+            comment: "Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick an image from their library to use as a custom wallpaper.")
+        public static let PhotoLoadErrorTitle = MZLocalizedString(
+            key: "Wallpapers.PhotoLoadError.Title.v162",
+            tableName: "Wallpapers",
+            value: "Couldn’t Load Image",
+            comment: "Custom wallpaper: Title of the alert shown when the image picked from the library can't be loaded.")
+        public static let PhotoLoadErrorMessage = MZLocalizedString(
+            key: "Wallpapers.PhotoLoadError.Message.v162",
+            tableName: "Wallpapers",
+            value: "Try using a different image.",
+            comment: "Custom wallpaper: Message of the alert shown when the image picked from the library can't be loaded.")
+        public static let DeleteCustomWallpaper = MZLocalizedString(
+            key: "Wallpapers.DeleteCustomWallpaper.v162",
+            tableName: "Wallpapers",
+            value: "Delete",
+            comment: "Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none.")
     }
 }
 

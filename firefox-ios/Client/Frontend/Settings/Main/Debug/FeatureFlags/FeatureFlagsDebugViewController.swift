@@ -143,6 +143,13 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .customWallpapers,
+                titleText: format(string: "Custom Wallpapers"),
+                statusText: format(string: "Toggle to enable setting a custom wallpaper from the photo library")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .deeplinkOptimizationRefactor,
                 titleText: format(string: "Deeplink Optimization Refactor"),
                 statusText: format(string: "Toggle to enable deeplink optimization refactor")
@@ -463,6 +470,20 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 with: .vpnOnboardingSheet,
                 titleText: format(string: "VPN Onboarding Sheet"),
                 statusText: format(string: "Toggle to show the VPN onboarding sheet on websites")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnReconnectAtLaunch,
+                titleText: format(string: "VPN Reconnect At Launch"),
+                statusText: format(string: "Toggle to reconnect the VPN at launch if it was on when the app closed")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnStatusPill,
+                titleText: format(string: "VPN Status Pill"),
+                statusText: format(string: "Toggle to show the VPN status when returning to the app")
             ) { [weak self] _ in
                 self?.reloadView()
             },

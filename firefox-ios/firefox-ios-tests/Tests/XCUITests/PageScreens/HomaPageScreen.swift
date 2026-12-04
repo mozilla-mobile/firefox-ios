@@ -172,7 +172,7 @@ final class HomePageScreen {
                 return number(in: row, after: prefix, timeout: TIMEOUT)
             },
             barFills: rows.map { row in
-                app.windows.firstMatch.frame.contains(row.frame) ? row.saturatedPixelRatio() : nil
+                isFullyOnScreen(row) ? row.saturatedPixelRatio() : nil
             }
         )
     }
@@ -238,6 +238,18 @@ final class HomePageScreen {
         }
     }
 
+    /// The row icon is hidden from accessibility. It matches `TrackerCategoryRowView.UX`: a square inset from the
+    /// leading edge, centred on the title, which is centred in the row while it has a single line.
+    private enum CategoryRowIcon {
+        static let inset: CGFloat = 12
+        static let size: CGFloat = 24
+    }
+
+    /// A row partly below the sheet's edge would read as having no bar or icon.
+    private func isFullyOnScreen(_ row: XCUIElement) -> Bool {
+        app.windows.firstMatch.frame.contains(row.frame)
+    }
+
     private var categoryRows: [XCUIElement] {
         trackerBlockerCategoryTitles.indices.map { sel.trackerBlockerSheetCategoryRow($0).element(in: app) }
     }
@@ -282,7 +294,55 @@ final class HomePageScreen {
     /// Asserts the weekly total and exactly the four category rows are shown.
     func assertTrackerBlockerWeeklySheet() {
         BaseTestCase().waitForElementsToExist([sel.TRACKER_BLOCKER_SHEET_WEEKLY_COUNT.element(in: app)] + categoryRows)
+        assertNoCategoryRowAfterLast()
+    }
+
+    private func assertNoCategoryRowAfterLast() {
         let rowAfterLast = sel.trackerBlockerSheetCategoryRow(trackerBlockerCategoryTitles.count).element(in: app)
         BaseTestCase().mozWaitForElementToNotExist(rowAfterLast)
+    }
+
+    func assertTrackerBlockerPillShowsNoTrackersBlocked(timeout: TimeInterval = TIMEOUT) {
+        let expected = String.FirefoxHomepage.TrackerBlocker.NoTrackersBlocked
+        BaseTestCase().mozWaitForElementToExist(trackerBlockerPill, timeout: timeout)
+        XCTAssertTrue(
+            trackerBlockerPill.waitFor(NSPredicate(format: "label == %@", expected), timeout: timeout),
+            "The pill should read '\(expected)', not '\(trackerBlockerPill.label)'"
+        )
+    }
+
+    /// Asserts the first-time state of the weekly panel: the shield, the empty copy in place of the weekly count,
+    /// exactly the four category rows with their icons but no bar or count, and no lifetime chip.
+    func assertTrackerBlockerEmptySheet() {
+        let shield = sel.TRACKER_BLOCKER_SHEET_SHIELD.element(in: app)
+        let header = sel.TRACKER_BLOCKER_SHEET_HEADER.element(in: app)
+        let rows = categoryRows
+        BaseTestCase().waitForElementsToExist([shield, header] + rows)
+        app.assertImageRendered(in: shield.frame, name: "Shield illustration")
+        let emptyMessage = String(format: .PrivacyDashboard.HeaderLabelForNoTrackersBlocked, AppName.shortName.rawValue)
+        XCTAssertEqual(header.label, emptyMessage, "The header should show the empty state copy")
+        BaseTestCase().mozWaitForElementToNotExist(sel.TRACKER_BLOCKER_SHEET_WEEKLY_COUNT.element(in: app))
+
+        assertNoCategoryRowAfterLast()
+        for (row, title) in zip(rows, trackerBlockerCategoryTitles) {
+            // A row with a count is read as "<title>: <count>", so the title alone means no count is shown
+            XCTAssertEqual(row.label, title, "The \(title) row should show its title with no count")
+            guard isFullyOnScreen(row) else {
+                XCTFail("The \(title) row isn't fully on screen, so its icon and bar can't be checked")
+                continue
+            }
+            XCTAssertLessThan(row.saturatedPixelRatio(), 0.01, "The \(title) row should have no bar")
+            let iconArea = CGRect(
+                x: row.frame.minX + CategoryRowIcon.inset,
+                y: row.frame.midY - CategoryRowIcon.size / 2,
+                width: CategoryRowIcon.size,
+                height: CategoryRowIcon.size
+            )
+            app.assertImageRendered(in: iconArea, name: "\(title) icon")
+        }
+        // The empty footer stays in the layout with no text or background, so it can be found but shows nothing
+        let footer = sel.TRACKER_BLOCKER_SHEET_TOTAL.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(footer)
+        XCTAssertEqual(footer.label, "", "No lifetime chip should be shown")
     }
 }

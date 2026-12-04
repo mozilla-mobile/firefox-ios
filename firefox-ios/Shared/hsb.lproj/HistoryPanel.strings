@@ -4,6 +4,9 @@
 /* Destructive action button on the “Clear browsing history“ action sheet used to clear all browsing history */
 "LibraryPanel.History.AllTimeOption.v138" = "Cyły čas";
 
+/* Message of the confirmation dialogue to clear browsing data. Explains what data will be deleted, including history synced with other devices. %@ is the app name (e.g. Firefox). */
+"LibraryPanel.History.ClearHistorySheet.Title.v162" = "Historiju, placki a druhe daty přehladowanja z %@ zhašeć, mjez nimi historiju, kotraž je so z druhimi gratami synchronizowała.";
+
 /* Destructive action button on the “Clear browsing history“ action sheet used to clear browsing history for the last 4 weeks */
 "LibraryPanel.History.LastFourWeeksOption.v138" = "Zańdźene 4 njedźele";
 

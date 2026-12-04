@@ -607,6 +607,22 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertIdentical(alert.preferredAction, alert.actions.first)
     }
 
+    func testShowVPNLaunchReconnectFailedAlert_presentsAlertWithContinueAndCloseAllTabs() throws {
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+
+        subject.showVPNLaunchReconnectFailedAlert()
+
+        let alert = try XCTUnwrap(browserViewController.viewControllerToPresent as? UIAlertController)
+        XCTAssertEqual(alert.title, .VPN.ErrorBrowsingPopup.Title)
+        XCTAssertEqual(alert.message, .VPN.ErrorBrowsingPopup.Body)
+        XCTAssertEqual(alert.actions.map(\.title), [
+            .VPN.ErrorBrowsingPopup.Continue,
+            .VPN.ErrorBrowsingPopup.CloseAllTabs
+        ])
+        XCTAssertEqual(alert.actions.first?.style, .destructive)
+    }
+
     func testShowVPNAlert_whileVPNAlertStillAlive_doesNotPresentAnother() throws {
         let subject = createSubject()
         subject.browserViewController = browserViewController

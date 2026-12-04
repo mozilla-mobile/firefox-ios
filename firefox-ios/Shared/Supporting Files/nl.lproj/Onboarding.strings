@@ -239,7 +239,7 @@
 "Onboarding.Modern.Sync.Description.v140" = "Neem uw bladwijzers, geschiedenis en wachtwoorden mee op elk apparaat.";
 
 /* Description for the Sync card in the v2 onboarding flow. */
-"Onboarding.Modern.Sync.Description.v145" = "Uw bladwijzers, wachtwoorden, en meer worden op elk apparaat gesynchroniseerd. Alles wordt beschermd met encryptie, zodat alleen u toegang hebt.";
+"Onboarding.Modern.Sync.Description.v145" = "Uw bladwijzers, wachtwoorden en meer worden op elk apparaat gesynchroniseerd. Alles wordt beschermd met encryptie, zodat alleen u toegang hebt.";
 
 /* String used to describes the option to skip the Sync sign in during onboarding for the current version in Firefox Onboarding screens. */
 "Onboarding.Modern.Sync.SignIn.Action.v140" = "Begin met synchroniseren";

@@ -31,6 +31,7 @@ final class SettingsCoordinator: BaseCoordinator,
                                  QRCodeNavigationHandler,
                                  BrowsingSettingsDelegate,
                                  AppearanceSettingsDelegate,
+                                 WallpaperSettingsDelegate,
                                  TranslationPickerSettingsDelegate,
                                  FeatureFlaggable {
     var settingsViewController: AppSettingsScreen?
@@ -43,6 +44,7 @@ final class SettingsCoordinator: BaseCoordinator,
     weak var parentCoordinator: SettingsCoordinatorDelegate?
     private var windowUUID: WindowUUID { return tabManager.windowUUID }
     private let settingsTelemetry: SettingsTelemetry
+    private let browserDataImportTelemetry: BrowserDataImportTelemetry
 
     init(
         router: Router,
@@ -60,6 +62,7 @@ final class SettingsCoordinator: BaseCoordinator,
         self.themeManager = themeManager
         self.gleanUsageReportingMetricsService = gleanUsageReportingMetricsService
         self.settingsTelemetry = SettingsTelemetry(gleanWrapper: gleanWrapper)
+        self.browserDataImportTelemetry = BrowserDataImportTelemetry(gleanWrapper: gleanWrapper)
         self.relayController = relayController
         super.init(router: router)
 
@@ -200,6 +203,7 @@ final class SettingsCoordinator: BaseCoordinator,
                 )
                 let wallpaperVC = WallpaperSettingsViewController(viewModel: viewModel, windowUUID: windowUUID)
                 wallpaperVC.settingsDelegate = self
+                wallpaperVC.wallpaperSettingsDelegate = self
                 return wallpaperVC
             } else {
                 return nil
@@ -376,7 +380,8 @@ final class SettingsCoordinator: BaseCoordinator,
 
     private func makeClearPrivateDataViewController() -> ClearPrivateDataTableViewController {
         let viewController = ClearPrivateDataTableViewController(profile: profile, tabManager: tabManager)
-        viewController.browserDataTransferActions[.import] = { [weak viewController] in
+        viewController.browserDataTransferActions[.import] = { [weak self, weak viewController] in
+            self?.browserDataImportTelemetry.importButtonTapped()
             guard #available(iOS 26.4, *),
                   let windowScene = viewController?.view.window?.windowScene,
                   let sceneDelegate = windowScene.delegate as? SceneDelegate else { return }
@@ -625,7 +630,24 @@ final class SettingsCoordinator: BaseCoordinator,
         )
         let viewController = WallpaperSettingsViewController(viewModel: viewModel, windowUUID: windowUUID)
         viewController.settingsDelegate = self
+        viewController.wallpaperSettingsDelegate = self
         router.push(viewController)
+    }
+
+    // MARK: - WallpaperSettingsDelegate
+
+    func pressedAddCustomWallpaper(onLoadingFinished: @escaping @MainActor () -> Void,
+                                   onWallpaperSet: @escaping @MainActor () -> Void) {
+        guard featureFlagsProvider.isEnabled(.customWallpapers),
+              !childCoordinators.contains(where: { $0 is CustomWallpaperCoordinator }) else { return }
+        let coordinator = CustomWallpaperCoordinator(router: router,
+                                                     windowUUID: windowUUID,
+                                                     wallpaperManager: wallpaperManager,
+                                                     parentCoordinatorDelegate: self,
+                                                     onLoadingFinished: onLoadingFinished,
+                                                     onWallpaperSet: onWallpaperSet)
+        add(child: coordinator)
+        coordinator.start()
     }
 
     // MARK: - AboutSettingsDelegate

@@ -3,7 +3,14 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import Shared
 import UIKit
+
+protocol WallpaperSettingsDelegate: AnyObject {
+    @MainActor
+    func pressedAddCustomWallpaper(onLoadingFinished: @escaping @MainActor () -> Void,
+                                   onWallpaperSet: @escaping @MainActor () -> Void)
+}
 
 class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     @MainActor
@@ -21,6 +28,7 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     var themeListenerCancellable: Any?
     private var logger: Logger
     weak var settingsDelegate: SettingsDelegate?
+    weak var wallpaperSettingsDelegate: WallpaperSettingsDelegate?
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
 
@@ -54,6 +62,8 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
         return collectionView
     }()
 
+    private var addPhotoButton: UIBarButtonItem?
+
     // MARK: - Initializers
     init(viewModel: WallpaperSettingsViewModel,
          windowUUID: WindowUUID,
@@ -76,6 +86,7 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupView()
+        setupAddPhotoButton()
         startObservingNotifications(
             withNotificationCenter: notificationCenter,
             forObserver: self,
@@ -159,6 +170,21 @@ extension WallpaperSettingsViewController: UICollectionViewDelegate, UICollectio
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         downloadAndSetWallpaper(at: indexPath)
     }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard viewModel.canDeleteWallpaper(at: indexPath) else { return nil }
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            let deleteAction = UIAction(title: .Wallpapers.DeleteCustomWallpaper,
+                                        image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.delete),
+                                        attributes: .destructive) { _ in
+                self?.deleteCustomWallpaper()
+            }
+            return UIMenu(children: [deleteAction])
+        }
+    }
 }
 
 // MARK: - Private
@@ -180,6 +206,60 @@ private extension WallpaperSettingsViewController {
             collectionView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             collectionView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
         ])
+    }
+
+    func setupAddPhotoButton() {
+        guard viewModel.isCustomWallpaperEnabled else { return }
+        let button = UIBarButtonItem(image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image),
+                                     style: .plain,
+                                     target: self,
+                                     action: #selector(addPhotoTapped))
+        button.accessibilityLabel = String.Wallpapers.AddPhotoA11yLabel
+        button.accessibilityIdentifier = AccessibilityIdentifiers.Settings.Appearance.Wallpaper.addPhotoButton
+        addPhotoButton = button
+        navigationItem.rightBarButtonItem = button
+    }
+
+    @objc
+    func addPhotoTapped() {
+        viewModel.addPhotoButtonTapped()
+        showAddPhotoLoading(true)
+        wallpaperSettingsDelegate?.pressedAddCustomWallpaper(onLoadingFinished: { [weak self] in
+            self?.showAddPhotoLoading(false)
+        }, onWallpaperSet: { [weak self] in
+            guard let self else { return }
+            viewModel.setupWallpapers()
+            collectionView.reloadData()
+            collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
+            showToast()
+        })
+    }
+
+    func showAddPhotoLoading(_ isLoading: Bool) {
+        guard isLoading else {
+            navigationItem.rightBarButtonItem = addPhotoButton
+            return
+        }
+        let spinner = UIActivityIndicatorView(style: .medium)
+        spinner.startAnimating()
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: spinner)
+    }
+
+    func deleteCustomWallpaper() {
+        viewModel.deleteCustomWallpaper { [weak self] result in
+            ensureMainThread {
+                guard let self else { return }
+                switch result {
+                case .success:
+                    self.collectionView.reloadData()
+                    self.collectionView.selectItem(at: self.viewModel.selectedIndexPath, animated: true, scrollPosition: [])
+                case .failure(let error):
+                    self.logger.log("Could not delete custom wallpaper: \(error.localizedDescription)",
+                                    level: .warning,
+                                    category: .wallpaper)
+                }
+            }
+        }
     }
 
     func configureCollectionView() {

@@ -595,6 +595,13 @@ public protocol LoginStoreProtocol: AnyObject, Sendable {
      */
     func bridgedEngine() throws  -> LoginsBridgedEngine
     
+    /**
+     * Count the logins that do not decrypt with the current key, without returning or deleting
+     * anything. Fails with the key manager's error (e.g. `AuthenticationCanceled`, `MissingKey`)
+     * as soon as the key itself is unavailable, rather than asking for it once per login.
+     */
+    func checkDecryptability() throws  -> DecryptabilityReport
+    
     func count() throws  -> Int64
     
     func countByFormActionOrigin(formActionOrigin: String) throws  -> Int64
@@ -624,7 +631,7 @@ public protocol LoginStoreProtocol: AnyObject, Sendable {
      * NB: This function was created to unblock iOS logins users who are unable to sync logins and should not be used
      * outside of this use case.
      */
-    func deleteUndecryptableRecordsForRemoteReplacement() throws  -> LoginsDeletionMetrics
+    func deleteUndecryptableRecordsForRemoteReplacement() throws 
     
     func findLoginToUpdate(look: LoginEntry) throws  -> Login?
     
@@ -875,6 +882,20 @@ open func bridgedEngine()throws  -> LoginsBridgedEngine  {
 })
 }
     
+    /**
+     * Count the logins that do not decrypt with the current key, without returning or deleting
+     * anything. Fails with the key manager's error (e.g. `AuthenticationCanceled`, `MissingKey`)
+     * as soon as the key itself is unavailable, rather than asking for it once per login.
+     */
+open func checkDecryptability()throws  -> DecryptabilityReport  {
+    return try  FfiConverterTypeDecryptabilityReport_lift(try rustCallWithError(FfiConverterTypeLoginsApiError_lift) {
+        uniffiCallStatus in
+    uniffi_logins_fn_method_loginstore_check_decryptability(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
 open func count()throws  -> Int64  {
     return try  FfiConverterInt64.lift(try rustCallWithError(FfiConverterTypeLoginsApiError_lift) {
         uniffiCallStatus in
@@ -957,13 +978,12 @@ open func deleteMany(ids: [String])throws  -> [Bool]  {
      * NB: This function was created to unblock iOS logins users who are unable to sync logins and should not be used
      * outside of this use case.
      */
-open func deleteUndecryptableRecordsForRemoteReplacement()throws  -> LoginsDeletionMetrics  {
-    return try  FfiConverterTypeLoginsDeletionMetrics_lift(try rustCallWithError(FfiConverterTypeLoginsApiError_lift) {
+open func deleteUndecryptableRecordsForRemoteReplacement()throws   {try rustCallWithError(FfiConverterTypeLoginsApiError_lift) {
         uniffiCallStatus in
     uniffi_logins_fn_method_loginstore_delete_undecryptable_records_for_remote_replacement(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
-})
+}
 }
     
 open func findLoginToUpdate(look: LoginEntry)throws  -> Login?  {
@@ -1528,6 +1548,63 @@ public func FfiConverterTypeLoginsBridgedEngine_lower(_ value: LoginsBridgedEngi
 
 
 /**
+ * What `check_decryptability()` found, see there.
+ */
+public struct DecryptabilityReport: Equatable, Hashable {
+    public var total: UInt64
+    public var undecryptable: UInt64
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(total: UInt64, undecryptable: UInt64) {
+        self.total = total
+        self.undecryptable = undecryptable
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension DecryptabilityReport: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeDecryptabilityReport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> DecryptabilityReport {
+        return
+            try DecryptabilityReport(
+                total: FfiConverterUInt64.read(from: &buf), 
+                undecryptable: FfiConverterUInt64.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: DecryptabilityReport, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.total, into: &buf)
+        FfiConverterUInt64.write(value.undecryptable, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDecryptabilityReport_lift(_ buf: RustBuffer) throws -> DecryptabilityReport {
+    return try FfiConverterTypeDecryptabilityReport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeDecryptabilityReport_lower(_ value: DecryptabilityReport) -> RustBuffer {
+    return FfiConverterTypeDecryptabilityReport.lower(value)
+}
+
+
+/**
  * A login stored in the database
  */
 public struct Login: Equatable, Hashable {
@@ -1935,64 +2012,6 @@ public func FfiConverterTypeLoginMeta_lower(_ value: LoginMeta) -> RustBuffer {
 }
 
 
-/**
- * Metrics tracking deletion of logins that cannot be decrypted, see `delete_undecryptable_records_for_remote_replacement`
- * for more details
- */
-public struct LoginsDeletionMetrics: Equatable, Hashable {
-    public var localDeleted: UInt64
-    public var mirrorDeleted: UInt64
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(localDeleted: UInt64, mirrorDeleted: UInt64) {
-        self.localDeleted = localDeleted
-        self.mirrorDeleted = mirrorDeleted
-    }
-
-    
-
-    
-}
-
-#if compiler(>=6)
-extension LoginsDeletionMetrics: Sendable {}
-#endif
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeLoginsDeletionMetrics: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LoginsDeletionMetrics {
-        return
-            try LoginsDeletionMetrics(
-                localDeleted: FfiConverterUInt64.read(from: &buf), 
-                mirrorDeleted: FfiConverterUInt64.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: LoginsDeletionMetrics, into buf: inout [UInt8]) {
-        FfiConverterUInt64.write(value.localDeleted, into: &buf)
-        FfiConverterUInt64.write(value.mirrorDeleted, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeLoginsDeletionMetrics_lift(_ buf: RustBuffer) throws -> LoginsDeletionMetrics {
-    return try FfiConverterTypeLoginsDeletionMetrics.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeLoginsDeletionMetrics_lower(_ value: LoginsDeletionMetrics) -> RustBuffer {
-    return FfiConverterTypeLoginsDeletionMetrics.lower(value)
-}
-
-
 public struct RunMaintenanceOptions: Equatable, Hashable {
     public var deleteUndecryptableRecordsForRemoteReplacement: Bool
 
@@ -2114,6 +2133,79 @@ public func FfiConverterTypeBulkResultEntry_lift(_ buf: RustBuffer) throws -> Bu
 #endif
 public func FfiConverterTypeBulkResultEntry_lower(_ value: BulkResultEntry) -> RustBuffer {
     return FfiConverterTypeBulkResultEntry.lower(value)
+}
+
+
+
+
+public enum KeyRegenerationEventReason: Equatable, Hashable {
+    
+    case lost
+    case corrupt
+    case other
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension KeyRegenerationEventReason: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeKeyRegenerationEventReason: FfiConverterRustBuffer {
+    typealias SwiftType = KeyRegenerationEventReason
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> KeyRegenerationEventReason {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .lost
+        
+        case 2: return .corrupt
+        
+        case 3: return .other
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: KeyRegenerationEventReason, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .lost:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .corrupt:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .other:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKeyRegenerationEventReason_lift(_ buf: RustBuffer) throws -> KeyRegenerationEventReason {
+    return try FfiConverterTypeKeyRegenerationEventReason.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKeyRegenerationEventReason_lower(_ value: KeyRegenerationEventReason) -> RustBuffer {
+    return FfiConverterTypeKeyRegenerationEventReason.lower(value)
 }
 
 
@@ -2677,6 +2769,16 @@ public func createLoginStoreWithStaticKeyManager(path: String, key: String) -> L
     )
 })
 }
+/**
+ * Record key regeneration metrics
+ */
+public func recordKeyRegenerationEvent(reason: KeyRegenerationEventReason)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_logins_fn_func_record_key_regeneration_event(
+        FfiConverterTypeKeyRegenerationEventReason_lower(reason),uniffiCallStatus
+    )
+}
+}
 
 private enum InitializationResult {
     case ok
@@ -2694,6 +2796,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.contractVersionMismatch
     }
     if (uniffi_logins_checksum_func_create_login_store_with_static_key_manager() != 36971) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_logins_checksum_func_record_key_regeneration_event() != 4843) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_logins_checksum_method_loginstore_add() != 53186) {
@@ -2717,6 +2822,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_logins_checksum_method_loginstore_bridged_engine() != 17864) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_logins_checksum_method_loginstore_check_decryptability() != 21825) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_logins_checksum_method_loginstore_count() != 14902) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2738,7 +2846,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_logins_checksum_method_loginstore_delete_many() != 35553) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_logins_checksum_method_loginstore_delete_undecryptable_records_for_remote_replacement() != 3722) {
+    if (uniffi_logins_checksum_method_loginstore_delete_undecryptable_records_for_remote_replacement() != 18756) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_logins_checksum_method_loginstore_find_login_to_update() != 3878) {

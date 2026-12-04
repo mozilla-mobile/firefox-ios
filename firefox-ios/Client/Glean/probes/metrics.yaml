@@ -1150,6 +1150,27 @@ homepage:
       tags:
         - Homepage
 
+homepage.context_menu:
+  option_selected:
+    type: event
+    description: |
+      Records when the user selects an option of a homepage context menu.
+    extra_keys:
+      option:
+        type: string
+        description: |
+          The option the user selected. Currently only `change_wallpaper`.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17485
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36903
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - Homepage
+
 # Legacy IDs for continuity and for deletion-request
 legacy.ids:
   client_id:

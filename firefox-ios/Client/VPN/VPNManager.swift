@@ -39,7 +39,8 @@ protocol VPNRunnable {
     /// Single-consumer stream of `VPNEvent`s, observed by `VPNMiddleware`.
     var events: AsyncStream<VPNEvent> { get }
     /// Also switches a running VPN to a new server and pass without stopping it first.
-    func start(countryCode: String?) async throws
+    /// A non-nil `passTimeout` fails the connection with `URLError(.timedOut)` if Guardian doesn't return a pass in time.
+    func start(countryCode: String?, passTimeout: TimeInterval?) async throws
     func stop() async
     func listCountries() async -> [VPNServerManager.Country]
     /// Fetches the current bandwidth usage, whether or not the VPN is running.
@@ -50,6 +51,12 @@ protocol VPNRunnable {
     func pauseRotation()
     /// Restarts pass rotation if the VPN is running, rotating right away if the pass is due.
     func resumeRotation()
+}
+
+extension VPNRunnable {
+    func start(countryCode: String?) async throws {
+        try await start(countryCode: countryCode, passTimeout: nil)
+    }
 }
 
 enum VPNError: Error {
@@ -163,11 +170,11 @@ final class VPNManager: VPNRunnable {
 
     /// When already running, the proxy stays on the old server until the new one is applied,
     /// so a failure leaves it running as-is.
-    func start(countryCode: String?) async throws {
+    func start(countryCode: String?, passTimeout: TimeInterval?) async throws {
         isConnecting = true
         defer { isConnecting = false }
         do {
-            try await connect(countryCode: countryCode)
+            try await connect(countryCode: countryCode, passTimeout: passTimeout)
         } catch VPNAuthError.quotaExceeded(let usage) {
             throw VPNAuthError.quotaExceeded(usage)
         } catch {
@@ -176,7 +183,7 @@ final class VPNManager: VPNRunnable {
         }
     }
 
-    private func connect(countryCode: String?) async throws {
+    private func connect(countryCode: String?, passTimeout: TimeInterval?) async throws {
         // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
         try throwIfSimulatingFailure()
 
@@ -186,21 +193,25 @@ final class VPNManager: VPNRunnable {
 
         let pass: VPNProxyPass
         do {
-            pass = try await guardian.getPass()
+            if let passTimeout {
+                pass = try await fetchPass(from: guardian, timeout: passTimeout)
+            } else {
+                pass = try await guardian.getPass()
+            }
         } catch VPNAuthError.quotaExceeded(let usage) {
             currentUsage = usage
             eventsContinuation.yield(.quotaExceeded(usage))
             throw VPNAuthError.quotaExceeded(usage)
         }
 
-        guard var selection = await serverManager.selectServer(countryCode: countryCode, environment: environment) else {
+        guard let requestedSelection = await serverManager.selectServer(
+            countryCode: countryCode,
+            environment: environment
+        ) else {
             throw VPNError.noServerFound
         }
         // TODO: FXIOS-17399 Remove simulated VPN failure hooks after testing
-        if consumeSimulatedLocationFallback(),
-           let fallback = await serverManager.selectServer(countryCode: nil, environment: environment) {
-            selection = VPNServerSelection(server: fallback.server, didFallBack: true)
-        }
+        let selection = await simulatedLocationFallback() ?? requestedSelection
         let server = selection.server
 
         self.logger.log(
@@ -219,6 +230,33 @@ final class VPNManager: VPNRunnable {
             selectedCountryCodeDidChange(countryCode: server.countryCode)
             self.eventsContinuation.yield(.selectedLocationUnavailable)
         }
+    }
+
+    /// Returns whichever finishes first, so a fetch that ignores cancellation (e.g. App Attest) can't outlast `timeout`.
+    private func fetchPass(from guardian: VPNGuardianProviding, timeout: TimeInterval) async throws -> VPNProxyPass {
+        let (results, continuation) = AsyncStream<Result<VPNProxyPass, Error>>.makeStream()
+        let fetchTask = Task {
+            do {
+                continuation.yield(.success(try await guardian.getPass()))
+            } catch {
+                continuation.yield(.failure(error))
+            }
+        }
+        let logger = self.logger
+        let timeoutTask = Task {
+            try await Task.sleep(nanoseconds: UInt64(timeout * Double(NSEC_PER_SEC)))
+            logger.log("Guardian pass request timed out after \(timeout)s", level: .warning, category: .vpn)
+            continuation.yield(.failure(URLError(.timedOut)))
+        }
+        defer {
+            fetchTask.cancel()
+            timeoutTask.cancel()
+            continuation.finish()
+        }
+        for await result in results {
+            return try result.get()
+        }
+        throw CancellationError()
     }
 
     func stop() async {
@@ -265,21 +303,31 @@ final class VPNManager: VPNRunnable {
     }
 
     // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
-    /// One-shot debug hook: fails the next connection or location switch.
+    /// One-shot debug hook: fails the next connection or location switch. No-op outside beta and developer builds.
     private func throwIfSimulatingFailure() throws {
+        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
         let key = PrefsKeys.VPNSettings.simulateConnectionFailure
         guard prefs.boolForKey(key) == true else { return }
         prefs.removeObjectForKey(key)
         throw VPNError.noServerFound
+        #endif
     }
 
     // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
-    /// One-shot debug hook: returns true once if the next location switch should fall back.
-    private func consumeSimulatedLocationFallback() -> Bool {
+    /// One-shot debug hook: returns the recommended server as a fallback once, for the next location switch.
+    /// Always nil outside beta and developer builds.
+    private func simulatedLocationFallback() async -> VPNServerSelection? {
+        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
         let key = PrefsKeys.VPNSettings.simulateLocationFallback
-        guard isRunning, prefs.boolForKey(key) == true else { return false }
+        guard isRunning, prefs.boolForKey(key) == true else { return nil }
         prefs.removeObjectForKey(key)
-        return true
+        guard let fallback = await serverManager.selectServer(countryCode: nil, environment: environment) else {
+            return nil
+        }
+        return VPNServerSelection(server: fallback.server, didFallBack: true)
+        #else
+        return nil
+        #endif
     }
 
     /// Consumes `VPNGuardian.passRotation` and reapplies the proxy configuration with the new

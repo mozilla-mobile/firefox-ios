@@ -46,6 +46,30 @@
 /* Header of the section where the user picks the type of website problem they are reporting, in the Report a Website Issue form. */
 "WebCompatReporter.IssueSection.Title.v154" = "Problem Sajti";
 
+/* Bullet on the Report Preview screen, for the amount of memory the device has. */
+"WebCompatReporter.Preview.Data.AvailableMemory.v155" = "Kujtesë e lirë e pajisjes tuaj";
+
+/* Bullet on the Report Preview screen, for trackers blocked on the reported page. */
+"WebCompatReporter.Preview.Data.BlockedTrackers.v155" = "Strehëemra gjurmuesish të bllokuar në këtë faqe";
+
+/* Bullet on the Report Preview screen, for the device's own language and region settings. */
+"WebCompatReporter.Preview.Data.DeviceLocale.v155" = "Gjuhë parësore dhe vend i pajisjes tuaj";
+
+/* Bullet on the Report Preview screen, for whether the device has a touchscreen. */
+"WebCompatReporter.Preview.Data.HasTouchscreen.v155" = "Nëse pajisja juaj ka ekran me prekje";
+
+/* Bullet on the Report Preview screen, for the problem picked and the details typed. */
+"WebCompatReporter.Preview.Data.IssueAndDescription.v155" = "Lloji i çështjes që përzgjodhët dhe çfarëdo përshkrimi që shtuat";
+
+/* Bullet on the Report Preview screen. Only tablet or not is sent, no device make or model. */
+"WebCompatReporter.Preview.Data.IsTablet.v155" = "Nëse është a jo pajisja juaj një tablet";
+
+/* Bullet on the Report Preview screen, for web frameworks known to break mobile pages. */
+"WebCompatReporter.Preview.Data.PageElements.v155" = "Informacion rreth elementësh faqeje që dihet se krijojnë probleme sajtesh";
+
+/* Bullet on the Report Preview screen, for a list of the user's preferred languages for websites as they were communicated by the browser to the page */
+"WebCompatReporter.Preview.Data.PageLanguages.v155" = "Parapëlqim gjuhe dërguar te kjo faqe";
+
 /* Bullet on the Report Preview screen. The reported page's address is shown underneath it. */
 "WebCompatReporter.Preview.Data.PageURL.v155" = "URL Faqeje";
 

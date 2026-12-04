@@ -238,6 +238,15 @@
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
 "Settings.DailyUsagePing.Title.v135" = "Ping voor dagelijks gebruik";
 
+/* Body of the disconnect confirmation dialog. Explains that syncing stops but local browsing data is preserved on the device. %@ is the app name (e.g. Firefox). */
+"Settings.Disconnect.Alert.Body.v162" = "%@ stopt de synchronisatie van dit apparaat met uw account. Uw navigatiegegevens blijven op dit apparaat bestaan.";
+
+/* Title of the confirmation dialog to disconnect the device from the user's account. */
+"Settings.Disconnect.Alert.Title.v162" = "Verbinding verbreken?";
+
+/* Button in account settings that opens a confirmation dialog to disconnect the device and no longer sync it with the user's account. */
+"Settings.Disconnect.Button.Title.v162" = "Verbinding verbreken?";
+
 /* Title displayed in header of the FxA settings panel. */
 "Settings.FxA.Title.v119" = "Account";
 
@@ -390,6 +399,15 @@
 
 /* In the settings menu, in the General section, this is the title for the Summarize settings section. */
 "Settings.Summarize.Title.v142" = "Paginasamenvattingen";
+
+/* Body of the sync update banner in account settings. Explains that the user's sync preferences affect only the current device. */
+"Settings.Sync.UpdateBanner.Body.v162" = "Uw synchronisatiekeuzes zijn nu alleen op dit apparaat van toepassing.";
+
+/* Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device. */
+"Settings.Sync.UpdateBanner.LearnMore.v162" = "Meer info…";
+
+/* Title of the dismissible banner above Manage Account & Devices in account settings, announcing that sync choices now apply only to this device. */
+"Settings.Sync.UpdateBanner.Title.v162" = "Synchronisatie-update";
 
 /* Title for a link that explains how Mozilla send technical and interaction data. */
 "Settings.TechnicalData.Link.v136" = "Meer info";

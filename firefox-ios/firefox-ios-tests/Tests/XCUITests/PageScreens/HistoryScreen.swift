@@ -39,6 +39,21 @@ final class HistoryScreen {
         selectContextMenuOption(sel.SHARE_OPTION)
     }
 
+    func tapRecentlyClosedOpenInNewTabOption() {
+        selectContextMenuOption(sel.RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION)
+    }
+
+    func tapRecentlyClosedOpenInPrivateTabOption() {
+        selectContextMenuOption(sel.RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION)
+    }
+
+    func assertRecentlyClosedContextMenuOptionsExist() {
+        BaseTestCase().waitForElementsToExist([
+            sel.RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION.element(in: app),
+            sel.RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION.element(in: app)
+        ])
+    }
+
     func assertExampleEntryRemoved() {
         BaseTestCase().mozWaitForElementToNotExist(historyEntryExample)
     }

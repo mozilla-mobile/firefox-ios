@@ -24,8 +24,9 @@ vpn:
   connection_started:
     type: event
     description: |
-      Recorded when the VPN tries to connect after the user turns it on. If
-      `error` is set, the connection failed. Changing location while the VPN is already connected
+      Recorded when the VPN tries to connect, either because the user turned it
+      on or because the app reconnected it at launch. If `error` is set, the
+      connection failed. Changing location while the VPN is already connected
       is not recorded.
     extra_keys:
       country_code:
@@ -50,8 +51,10 @@ vpn:
       source:
         type: string
         description: |
-          What started the connection. Currently always `settings`, when the
-          user turns the VPN on in settings (see `VPNConnectionStartSource`).
+          What started the connection. One of `settings`, when the user turns
+          the VPN on in settings, or `launch_default`, when the app reconnects
+          at launch because the VPN was on before
+          (see `VPNConnectionStartSource`).
     bugs:
       - https://mozilla-hub.atlassian.net/browse/VPN-7852
     data_reviews:
@@ -77,6 +80,25 @@ vpn:
       - https://mozilla-hub.atlassian.net/browse/VPN-7852
     data_reviews:
       - https://github.com/mozilla-mobile/firefox-ios/pull/36630
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  leak_guard_toast_shown:
+    type: event
+    description: |
+      Recorded when the toast saying a site's request was blocked to keep the
+      VPN from leaking the user's IP address is shown. Shown at most once per
+      VPN session.
+    extra_keys:
+      blocked_api:
+        type: string
+        description: |
+          The blocked API that triggered the toast. One of `webrtc` or
+          `webauthn` (see `VPNLeakGuardBlockedAPI`).
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17515
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36929
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
@@ -133,13 +155,14 @@ vpn.session_error_alert:
     description: |
       Recorded when the user picks an option on a VPN alert shown mid-session,
       either because the monthly data limit was reached or because of a
-      session error.
+      session error, or on the alert shown when reconnecting the VPN at
+      launch fails.
     extra_keys:
       error_type:
         type: string
         description: |
-          Why the alert was shown. One of `monthly_limit` or `session_error`
-          (see `VPNAlertType`).
+          Why the alert was shown. One of `monthly_limit`, `session_error` or
+          `launch_error` (see `VPNAlertType`).
       option:
         type: string
         description: |

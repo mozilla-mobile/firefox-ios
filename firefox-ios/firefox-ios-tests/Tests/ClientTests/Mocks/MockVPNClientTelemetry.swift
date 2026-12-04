@@ -17,9 +17,15 @@ final class MockVPNClientTelemetry: VPNClientTelemetry {
         let error: VPNConnectionFailureReason
     }
 
+    struct AlertOptionSelection: Equatable {
+        let option: VPNAlertOption
+        let alertType: VPNAlertType
+    }
+
     var successes: [Success] = []
     var failures: [Failure] = []
     var stops: [VPNConnectionStopSource] = []
+    var alertOptionSelections: [AlertOptionSelection] = []
     var onboardingShownCount = 0
     var onboardingCancelledCount = 0
     var onboardingPrimaryButtonTappedCount = 0
@@ -45,7 +51,9 @@ final class MockVPNClientTelemetry: VPNClientTelemetry {
 
     func recordLocationSelected(countryCode: String, isVPNConnected: Bool, isUsingFallback: Bool?) {}
 
-    func recordAlertOptionSelected(_ option: VPNAlertOption, alertType: VPNAlertType) {}
+    func recordAlertOptionSelected(_ option: VPNAlertOption, alertType: VPNAlertType) {
+        alertOptionSelections.append(AlertOptionSelection(option: option, alertType: alertType))
+    }
 
     func recordOnboardingShown() {
         onboardingShownCount += 1
@@ -62,4 +70,6 @@ final class MockVPNClientTelemetry: VPNClientTelemetry {
     func recordOnboardingLearnMoreLinkTapped() {
         onboardingLearnMoreLinkTappedCount += 1
     }
+
+    func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI) {}
 }

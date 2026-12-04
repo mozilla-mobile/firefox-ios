@@ -245,8 +245,11 @@ class SceneDelegate: UIResponder,
         logger.log("Scene coordinator will handle a route", level: .info, category: .coordinator)
         sessionManager.launchSessionProvider.openedFromExternalSource = true
 
+        // Deeplinks also wait while the VPN reconnects at launch, so they load through the proxy
+        let vpnReconnectEvents: [AppEvent] = AppEventQueue.activityIsInProgress(.vpnReconnect) ? [.vpnReconnect] : []
+
         if isDeeplinkOptimizationRefactorEnabled {
-            AppEventQueue.wait(for: [.startupFlowComplete]) { [weak self] in
+            AppEventQueue.wait(for: [.startupFlowComplete] + vpnReconnectEvents) { [weak self] in
                 ensureMainThread {
                     self?.logger.log("Start up flow done, will handle route",
                                      level: .info,
@@ -258,7 +261,7 @@ class SceneDelegate: UIResponder,
         } else {
             AppEventQueue.wait(for: [.startupFlowComplete,
                                      .tabRestoration(sceneCoordinator.windowUUID)
-                                    ]) { [weak self] in
+                                    ] + vpnReconnectEvents) { [weak self] in
                 ensureMainThread {
                     self?.logger.log("Start up flow and restoration done, will handle route",
                                      level: .info,

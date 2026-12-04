@@ -167,15 +167,18 @@ final class BrowserScreen {
         assertBookOfMozillaPageDisplayed(timeout: timeout)
     }
 
-    /// Loads `url` and asserts `text` is in the web view, retrying once for the same reason as
-    /// `navigateToURLAndAssertMobileUserAgent` (https://github.com/mozilla-mobile/firefox-ios/issues/35933).
+    /// Loads `url` and, once loading finished (so a same-text page already in the tab can't pass), asserts `text`.
+    /// Retries once like `navigateToURLAndAssertMobileUserAgent` (https://github.com/mozilla-mobile/firefox-ios/issues/35933).
     func openURLAndAssertPageText(_ url: String, text: String, timeout: TimeInterval = TIMEOUT) {
         let pageText = sel.webViewText(text).element(in: app)
+        let reloadButton = ToolbarSelectors().RELOAD_BUTTON.element(in: app)
         openURL(url)
-        if BaseTestCase().mozWaitForElementToExist(pageText, timeout: timeout, failOnTimeout: false) {
+        if BaseTestCase().mozWaitForElementToExist(reloadButton, timeout: timeout, failOnTimeout: false),
+           BaseTestCase().mozWaitForElementToExist(pageText, timeout: timeout, failOnTimeout: false) {
             return
         }
         openURL(url)
+        BaseTestCase().mozWaitForElementToExist(reloadButton, timeout: timeout)
         BaseTestCase().mozWaitForElementToExist(pageText, timeout: timeout)
     }
 

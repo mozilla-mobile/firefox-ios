@@ -124,6 +124,7 @@ class BrowserViewController: UIViewController,
     var downloadProgressManager: DownloadProgressManager?
     let tabsPanelTelemetry: TabsPanelTelemetry
     let toolbarTelemetry: ToolbarTelemetry
+    let vpnTelemetry: VPNClientTelemetry
     let recordVisitManager: RecordVisitObserving
     let relayController: RelayControllerProtocol
 
@@ -154,6 +155,13 @@ class BrowserViewController: UIViewController,
             overlayState: overlayManager
         )
     }()
+
+    /// Set on background if the VPN is running
+    private var shouldShowVPNStatusPill = false
+    private lazy var vpnStatusPillPresenter = VPNStatusPillPresenter(topAnchorView: header) { [weak self] in
+        self?.navigationHandler?.presentVPNSettings()
+    }
+
     private var quickAnswersReturnPillLayoutContext: QuickAnswersReturnPillPresenter.LayoutContext {
         let isMinimized = store.state.componentState(
             ToolbarState.self,
@@ -552,6 +560,7 @@ class BrowserViewController: UIViewController,
         self.zoomManager = ZoomPageManager(windowUUID: tabManager.windowUUID)
         self.tabsPanelTelemetry = TabsPanelTelemetry(gleanWrapper: gleanWrapper, logger: logger)
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
+        self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
@@ -716,6 +725,7 @@ class BrowserViewController: UIViewController,
         }
 
         quickAnswersReturnPillPresenter?.bringPillToFront()
+        vpnStatusPillPresenter.bringPillToFront()
 
         if shouldUpdateBlurViews {
             updateBlurViews(scrollOffset: scrollOffset)
@@ -906,6 +916,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
+        shouldShowVPNStatusPill = vpnStatusPillPresenter.isVPNRunning
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -1024,6 +1035,7 @@ class BrowserViewController: UIViewController,
 
         NightModeHelper.cleanNightModeDefaults()
         dispatchStartAtHomeAction(windowUUID: uuid)
+        showVPNStatusPillIfNeeded()
     }
 
     // MARK: - Summarize
@@ -1185,7 +1197,7 @@ class BrowserViewController: UIViewController,
 
         setupEssentialUI()
         subscribeToRedux()
-        tabManager.restoreTabs()
+        restoreTabsAfterVPNReconnect()
         updateAddressToolbarContainerPosition(for: traitCollection)
         if isTabScrollRefactoringEnabled {
             setupToolbarAnimator()
@@ -1197,6 +1209,30 @@ class BrowserViewController: UIViewController,
             // App startup telemetry accesses RustLogins to queryLogins, shouldn't be on the app startup critical path
             await self?.trackStartupTelemetry()
         }
+    }
+
+    /// While the VPN reconnects at launch, tabs wait so they load through the proxy.
+    /// An overlay blocks browsing until then.
+    private func restoreTabsAfterVPNReconnect() {
+        guard AppEventQueue.activityIsInProgress(.vpnReconnect) else {
+            tabManager.restoreTabs()
+            return
+        }
+        let overlay = showVPNReconnectOverlay()
+        AppEventQueue.wait(for: .vpnReconnect) { [weak self] in
+            ensureMainThread {
+                overlay.removeFromSuperview()
+                self?.tabManager.restoreTabs()
+            }
+        }
+    }
+
+    private func showVPNReconnectOverlay() -> VPNReconnectOverlayView {
+        let overlay: VPNReconnectOverlayView = .build()
+        overlay.applyTheme(theme: currentTheme())
+        view.addSubview(overlay)
+        overlay.pinToSuperview()
+        return overlay
     }
 
     private func setupEssentialUI() {
@@ -1840,6 +1876,7 @@ class BrowserViewController: UIViewController,
                    bottomContentStackView, bottomContainer, overKeyboardContainer]
             frontViews.filter { $0.superview === view }.forEach(view.bringSubviewToFront)
             quickAnswersReturnPillPresenter?.bringPillToFront()
+            vpnStatusPillPresenter.bringPillToFront()
             if let searchView = searchController?.view, searchView.superview === view {
                 view.bringSubviewToFront(searchView)
             }
@@ -2048,6 +2085,7 @@ class BrowserViewController: UIViewController,
         view.bringSubviewToFront(header)
         view.bringSubviewToFront(overKeyboardContainer)
         quickAnswersReturnPillPresenter?.bringPillToFront()
+        vpnStatusPillPresenter.bringPillToFront()
         documentLoadingView.animateLoadingAppearanceIfNeeded()
         documentLoadingView.applyTheme(theme: currentTheme())
         self.documentLoadingView = documentLoadingView
@@ -2095,6 +2133,18 @@ class BrowserViewController: UIViewController,
             addressToolbarContainer.layoutIfNeeded()
         }
         quickAnswersReturnPillPresenter.updateLayout(quickAnswersReturnPillLayoutContext, animated: animated)
+    }
+
+    // MARK: - VPN status pill
+
+    /// Only shows the pill when the app returns from the background, if the VPN was on when it left.
+    private func showVPNStatusPillIfNeeded() {
+        guard shouldShowVPNStatusPill,
+              featureFlagsProvider.isEnabled(.vpnFeature),
+              featureFlagsProvider.isEnabled(.vpnStatusPill)
+        else { return }
+        shouldShowVPNStatusPill = false
+        vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
     // MARK: - Microsurvey
@@ -2998,6 +3048,8 @@ class BrowserViewController: UIViewController,
             navigationHandler?.showVPNLocationUnavailableAlert()
         case .vpnConnectionFailedAlert:
             navigationHandler?.showVPNConnectionFailedAlert()
+        case .vpnLaunchReconnectFailedAlert:
+            navigationHandler?.showVPNLaunchReconnectFailedAlert()
         }
     }
 
@@ -4041,6 +4093,7 @@ class BrowserViewController: UIViewController,
         addressToolbarContainer.applyUIMode(isPrivate: isPrivate, theme: currentTheme)
         documentLoadingView?.applyTheme(theme: currentTheme)
         quickAnswersReturnPillPresenter?.applyTheme(currentTheme)
+        vpnStatusPillPresenter.applyTheme(currentTheme)
 
         guard let contentScript = tabManager.selectedTab?.getContentScript(name: ReaderMode.name()) else { return }
         applyThemeForPreferences(profile.prefs, contentScript: contentScript)
@@ -4225,6 +4278,7 @@ class BrowserViewController: UIViewController,
 
     func addressToolbarDidEnterOverlayMode(_ view: UIView) {
         quickAnswersReturnPillPresenter?.updateVisibility()
+        vpnStatusPillPresenter.hide(animated: true)
         guard let profile = profile as? BrowserProfile else { return }
 
         if isSwipingTabsEnabled {
@@ -4526,14 +4580,14 @@ extension BrowserViewController: LegacyTabDelegate {
 
         if DefaultWKEngineConfigurationProvider.isProxyEnabled {
             let proxyLeakGuardHelper = ProxyLeakGuardHelper()
-            proxyLeakGuardHelper.onBlockedRequest = { [weak self, weak tab] _, _ in
+            proxyLeakGuardHelper.onBlockedRequest = { [weak self, weak tab] api, _ in
                 guard let self,
                       let tab,
                       tab === self.tabManager.selectedTab,
                       self.featureFlagsProvider.isEnabled(.vpnLeakGuardToast),
                       ProxyLeakGuardNoticeTracker.shared.shouldShowNotice()
                 else { return }
-                self.showProxyLeakGuardToast(isPrivate: tab.isPrivate)
+                self.showProxyLeakGuardToast(isPrivate: tab.isPrivate, blockedAPI: api)
             }
             tab.addContentScriptToPage(proxyLeakGuardHelper, name: ProxyLeakGuardHelper.name())
         }
@@ -5020,7 +5074,7 @@ extension BrowserViewController: TabManagerDelegate {
         updateTabCountUsingTabManager(tabManager)
     }
 
-    private func showProxyLeakGuardToast(isPrivate: Bool) {
+    private func showProxyLeakGuardToast(isPrivate: Bool, blockedAPI: ProxyLeakGuardHelper.BlockedAPI) {
         let viewModel = ButtonToastViewModel(labelText: .VPN.ProxyLeakGuard.BlockedContentToast,
                                              buttonText: .VPN.ProxyLeakGuard.LearnMoreButton)
         let toast = ButtonToast(viewModel: viewModel,
@@ -5030,6 +5084,7 @@ extension BrowserViewController: TabManagerDelegate {
             self?.openURLInNewTab(ProxyLeakGuardHelper.learnMoreURL, isPrivate: isPrivate)
         })
         show(toast: toast)
+        vpnTelemetry.recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI(blockedAPI))
     }
 
     func showPlainToast(message: String) {

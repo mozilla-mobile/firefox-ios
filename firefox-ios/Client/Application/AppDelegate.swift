@@ -165,7 +165,7 @@ class AppDelegate: UIResponder,
             }
         }
 
-        resetVPNAtLaunch()
+        startVPNAtLaunch()
 
         if #available(iOS 17.0, *) {
             ResetTipsSetting.resetDatastoreIfNeeded(prefs: profile.prefs)
@@ -400,9 +400,20 @@ class AppDelegate: UIResponder,
         }
     }
 
-    // makes sure VPN doesn't connect at launch
-    private func resetVPNAtLaunch() {
-        dispatchVPNAction(.resetVPNAtLaunch)
+    /// Reconnects the VPN if it was on when the app was closed, otherwise makes sure it doesn't connect.
+    /// `.vpnReconnect` is only started when reconnecting, so tab restore and deeplinks wait on it only then.
+    private func startVPNAtLaunch() {
+        let userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()
+
+        guard #available(iOS 17.0, *),
+              featureFlagsProvider.isEnabled(.vpnFeature),
+              featureFlagsProvider.isEnabled(.vpnReconnectAtLaunch),
+              userPreferences.getPreferenceFor(.vpnFeature) else {
+            dispatchVPNAction(.resetVPNAtLaunch)
+            return
+        }
+        AppEventQueue.started(.vpnReconnect)
+        dispatchVPNAction(.reconnectAtLaunch)
     }
 
     private func dispatchVPNAction(_ action: VPNModernAction) {

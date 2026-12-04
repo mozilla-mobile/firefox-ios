@@ -12,15 +12,23 @@ final class HomeNativeMenuHelper {
 
     private let windowUUID: WindowUUID
     private let toastContainer: UIView
+    private let homepageTelemetry: HomepageTelemetry
 
-    init(windowUUID: WindowUUID, toastContainer: UIView) {
+    init(windowUUID: WindowUUID,
+         toastContainer: UIView,
+         homepageTelemetry: HomepageTelemetry = HomepageTelemetry()) {
         self.windowUUID = windowUUID
         self.toastContainer = toastContainer
+        self.homepageTelemetry = homepageTelemetry
     }
 
     func menu(for item: HomepageItem, sourceView: UIView?) -> UIMenu? {
         let items = menuItems(for: item, sourceView: sourceView)
         return items.isEmpty ? nil : UIMenu(children: items)
+    }
+
+    func emptySpaceMenu() -> UIMenu {
+        return UIMenu(children: [getChangeWallpaperAction()])
     }
 
     private func menuItems(for item: HomepageItem, sourceView: UIView?) -> [UIMenuElement] {
@@ -30,6 +38,23 @@ final class HomeNativeMenuHelper {
         default:
             return []
         }
+    }
+
+    // MARK: - Empty space
+
+    private func getChangeWallpaperAction() -> UIAction {
+        let action = UIAction(
+            title: .FirefoxHomepage.ContextualMenu.ChangeWallpaper,
+            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.image)
+        ) { [windowUUID, homepageTelemetry] _ in
+            homepageTelemetry.sendContextMenuOptionSelectedEvent(option: .changeWallpaper)
+            store.dispatch(NavigationBrowserAction(
+                navigationDestination: NavigationDestination(.settings(.wallpaper)),
+                windowUUID: windowUUID,
+                actionType: NavigationBrowserActionType.tapOnSettingsSection))
+        }
+        action.accessibilityIdentifier = AccessibilityIdentifiers.FirefoxHomepage.ContextMenu.changeWallpaper
+        return action
     }
 
     // MARK: - Top sites

@@ -65,7 +65,7 @@
 "MainMenu.DesktopSiteOn.Title.v142" = "Włączone";
 
 /* On the main menu, at the top, subtitle for the banner which suggest user can set Firefox as default browser. */
-"MainMenu.HeaderBanner.Subtitle.v142" = "Zajmie to kilka sekund. Możesz cofnąć w każdej chwili.";
+"MainMenu.HeaderBanner.Subtitle.v142" = "Zajmie to kilka sekund. Możesz zmienić w każdej chwili.";
 
 /* On the main menu, at the top, title for the banner which suggest user can set Firefox as default browser. %@ is the app name */
 "MainMenu.HeaderBanner.Title.v142" = "Ustaw przeglądarkę %@ jako domyślną";
@@ -368,7 +368,7 @@
 "MainMenu.ToolsSection.AccessibilityLabels.Save.v132" = "Zapisz";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Save submenu in the menu. In the main menu, there is an option called Save that is taking the user to the Save submenu where user can share, bookmark the page and so on. */
-"MainMenu.ToolsSection.AccessibilityLabels.Save.v133" = "Podmenu Zachowaj";
+"MainMenu.ToolsSection.AccessibilityLabels.Save.v133" = "Podmenu Zapisz";
 
 /* On the main menu, the accessibility label for the action that will summarize the content of the webpage. */
 "MainMenu.ToolsSection.AccessibilityLabels.SummarizePage.v142" = "Streść stronę";

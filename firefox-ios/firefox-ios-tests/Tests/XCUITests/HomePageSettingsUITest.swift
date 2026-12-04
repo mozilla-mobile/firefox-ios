@@ -283,7 +283,7 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
         // Step 1
         browserScreen.openURLAndAssertPageText(trackerPage, text: TestLabels.trackers)
         assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
-        // In the same tab, the previous tracker page's text would pass the page check mid-navigation
+        // Same-tab localhost → localtest.me goes through a slow HTTPS fallback on CI, and the panel then reads 1
         openNewTab()
         browserScreen.openURLAndAssertPageText(otherTrackerPage, text: TestLabels.trackers)
         assertBlockedTrackersInPanel(equals: trackersOnTrackerPage)
@@ -352,6 +352,24 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
             blocked: trackersOnAdvertisingPage,
             blockedByCategory: blockedByCategory
         )
+    }
+
+    // https://mozilla.testrail.io/index.php?/cases/view/4367229
+    // Regression
+    func testWeeklyPanelEmptyStateWithNoBrowsingData() throws {
+        // ClearProfile leaves no browsing history and no blocked trackers
+        try launchWithTrackerBlockerModuleEnabled()
+        homePageScreen.assertTrackerBlockerPillShowsNoTrackersBlocked()
+
+        // Step 1
+        homePageScreen.tapTrackerBlockerPill()
+
+        // Steps 2-4
+        homePageScreen.assertTrackerBlockerEmptySheet()
+
+        // Step 5
+        homePageScreen.closeTrackerBlockerSheet()
+        homePageScreen.assertTrackerBlockerPillShowsNoTrackersBlocked()
     }
 
     private func launchWithTrackerBlockerModuleEnabled() throws {

@@ -81,6 +81,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .customReaderModeScheme:
             return checkCustomReaderModeSchemeFeature()
 
+        case .customWallpapers:
+            return checkCustomWallpapersFeature()
+
         case .deeplinkOptimizationRefactor:
             return checkDeeplinkOptimizationRefactorFeature()
 
@@ -267,6 +270,12 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .vpnOnboardingSheet:
             return checkVPNOnboardingSheetFeature()
+
+        case .vpnReconnectAtLaunch:
+            return checkVPNReconnectAtLaunchFeature()
+
+        case .vpnStatusPill:
+            return checkVPNStatusPillFeature()
 
         case .wallpaperEngagementSheet:
             return checkWallpaperEngagementSheetFeature()
@@ -612,8 +621,20 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         return nimbus.features.vpnFeature.value().onboardingSheet
     }
 
+    private func checkVPNReconnectAtLaunchFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().reconnectAtLaunch
+    }
+
+    private func checkVPNStatusPillFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().statusPill
+    }
+
     private func checkWallpaperEngagementSheetFeature() -> Bool {
         return nimbus.features.wallpaperEngagementSheetFeature.value().enabled
+    }
+
+    private func checkCustomWallpapersFeature() -> Bool {
+        return nimbus.features.wallpapersImprovementsFeature.value().customWallpapersEnabled
     }
 
     private func checkPrivacyDashboardFeature() -> Bool {
