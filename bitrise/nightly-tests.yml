@@ -92,6 +92,7 @@ workflows:
     envs:
     - SLACK_TITLE: Nightly Smoketest iPhone (Fennec Scheme)
     - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DEVICE_NAME: iPhone
     - SCHEME: Fennec
     after_run:
     - _firefox_smoketest
@@ -100,6 +101,7 @@ workflows:
     envs:
     - SLACK_TITLE: Smoketest iPhone
     - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DEVICE_NAME: iPhone
     - SCHEME: Firefox
     after_run:
     - _firefox_smoketest
@@ -108,6 +110,7 @@ workflows:
     envs:
     - SLACK_TITLE: Smoketest iPad
     - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    - DEVICE_NAME: iPad
     - SCHEME: Firefox
     after_run:
     - _firefox_smoketest
@@ -116,6 +119,7 @@ workflows:
     envs:
     - SLACK_TITLE: Smoketest iPhone Duo
     - DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+    - DEVICE_NAME: Duo
     - SCHEME: Firefox
     after_run:
     - _firefox_smoketest
@@ -147,11 +151,17 @@ workflows:
         is_always_run: true
         inputs:
         - content: bitrise/scripts/set-destination-label.sh "$DESTINATION"
+    - script@1:
+        title: Copy xctestrun per device
+        is_always_run: true
+        inputs:
+        - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
     - xcode-test-without-building@1:
         title: Run all smoke tests
         timeout: 3000
         inputs:
         - destination: $DESTINATION
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Firefox-SmokeTest-${DEVICE_NAME}.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - deploy-to-bitrise-io@2:
         is_always_run: true
@@ -224,13 +234,20 @@ workflows:
         is_always_run: true
         inputs:
         - content: bitrise/scripts/set-destination-label.sh "$IPHONE_DESTINATION" "$IPAD_DESTINATION" "$DUO_DESTINATION"
+    - script@1:
+        title: Copy xctestrun per device
+        is_always_run: true
+        inputs:
+        - content: |-
+            bitrise/scripts/copy-xctestruns.sh Focus_SmokeTest Focus-SmokeTest iPhone iPad ${DUO_DESTINATION:+Duo}
+            bitrise/scripts/copy-xctestruns.sh Focus_FullFunctionalTests Focus-FullFunctionalTest iPhone iPad ${DUO_DESTINATION:+Duo}
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone
         is_always_run: true
         run_if: '{{getenv "BITRISE_TEST_BUNDLE_PATH" | ne ""}}'
         inputs:
         - destination: $IPHONE_DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus_SmokeTest_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-SmokeTest-iPhone.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - xcode-test-without-building@1:
         title: Focus Full Functional Tests - iPhone
@@ -238,7 +255,7 @@ workflows:
         run_if: '{{getenv "BITRISE_TEST_BUNDLE_PATH" | ne ""}}'
         inputs:
         - destination: $IPHONE_DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus_FullFunctionalTests_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPhone.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPad
@@ -246,7 +263,7 @@ workflows:
         run_if: '{{getenv "BITRISE_TEST_BUNDLE_PATH" | ne ""}}'
         inputs:
         - destination: $IPAD_DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus_SmokeTest_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-SmokeTest-iPad.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - xcode-test-without-building@1:
         title: Focus Full Functional Tests - iPad
@@ -254,7 +271,7 @@ workflows:
         run_if: '{{getenv "BITRISE_TEST_BUNDLE_PATH" | ne ""}}'
         inputs:
         - destination: $IPAD_DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus_FullFunctionalTests_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPad.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone Duo
@@ -262,7 +279,7 @@ workflows:
         run_if: '{{and (getenv "DUO_DESTINATION" | ne "") (getenv "BITRISE_TEST_BUNDLE_PATH" | ne "")}}'
         inputs:
         - destination: $DUO_DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus_SmokeTest_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-SmokeTest-Duo.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - xcode-test-without-building@1:
         title: Focus Full Functional Tests - iPhone Duo
@@ -270,7 +287,7 @@ workflows:
         run_if: '{{and (getenv "DUO_DESTINATION" | ne "") (getenv "BITRISE_TEST_BUNDLE_PATH" | ne "")}}'
         inputs:
         - destination: $DUO_DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus_FullFunctionalTests_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-Duo.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - deploy-to-bitrise-io@2:
         is_always_run: true
@@ -301,6 +318,7 @@ workflows:
     envs:
     - SLACK_TITLE: Nightly Full Functional Tests iPhone (Fennec Scheme)
     - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DEVICE_NAME: iPhone
     - SCHEME: Fennec
     after_run:
     - _firefox_fullfunctional_build
@@ -309,6 +327,7 @@ workflows:
     envs:
     - SLACK_TITLE: Full Functional Tests iPhone
     - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DEVICE_NAME: iPhone
     - SCHEME: Firefox
     after_run:
     - _firefox_fullfunctional_build
@@ -317,6 +336,7 @@ workflows:
     envs:
     - SLACK_TITLE: Full Functional Tests iPad
     - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    - DEVICE_NAME: iPad
     - SCHEME: Firefox
     after_run:
     - _firefox_fullfunctional_build
@@ -325,6 +345,7 @@ workflows:
     envs:
     - SLACK_TITLE: Full Functional Tests iPhone Duo
     - DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+    - DEVICE_NAME: Duo
     - SCHEME: Firefox
     after_run:
     - _firefox_fullfunctional_build
@@ -333,6 +354,7 @@ workflows:
     envs:
     - SLACK_TITLE: Smoketest and Full Functional Tests iPhone (iOS 18.6)
     - DESTINATION: platform=iOS Simulator,name=iPhone 16,OS=18.6
+    - DEVICE_NAME: iPhone
     - SCHEME: Firefox
     after_run:
     - _firefox_fullfunctional_build
@@ -341,6 +363,7 @@ workflows:
     envs:
     - SLACK_TITLE: Smoketest and Full Functional Tests iPhone (iOS 26.5)
     - DESTINATION: platform=iOS Simulator,name=iPhone 17,OS=26.5
+    - DEVICE_NAME: iPhone
     - SCHEME: Firefox
     after_run:
     - _firefox_fullfunctional_build
@@ -386,6 +409,7 @@ workflows:
             DESTINATION
             SLACK_TITLE
             DESTINATION_LABEL
+            DEVICE_NAME
 
   firefox_smoketest_run:
     description: Run the Firefox smoke tests
@@ -393,11 +417,15 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - script@1:
+        title: Copy xctestrun per device
+        inputs:
+        - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
     - xcode-test-without-building@1:
         title: Run smoke tests
         inputs:
         - destination: $DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/${SCHEME}_Smoketest_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Firefox-SmokeTest-${DEVICE_NAME}.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - deploy-to-bitrise-io@2:
         is_always_run: true
@@ -408,13 +436,17 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - script@1:
+        title: Copy xctestrun per shard
+        inputs:
+        - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_FullFunctionalTestPlan Firefox-FullFunctionalTest ${DEVICE_NAME}-Shard${BITRISE_IO_PARALLEL_INDEX}
     - xcode-test-without-building@1:
         title: Run full functional tests shard
         timeout: 7200
         inputs:
         - only_testing: $BITRISE_TEST_SHARDS_PATH/$BITRISE_IO_PARALLEL_INDEX
         - destination: $DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/${SCHEME}_FullFunctionalTestPlan_iphonesimulator27.1-arm64.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Firefox-FullFunctionalTest-${DEVICE_NAME}-Shard${BITRISE_IO_PARALLEL_INDEX}.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - deploy-to-bitrise-io@2:
         is_always_run: true
