@@ -49,12 +49,15 @@ protocol BrowserSelectorsSet {
     var TEXT_SELECTION_MENU_COPY: Selector { get }
     var TEXT_SELECTION_MENU_SHARE: Selector { get }
     var TEXT_SELECTION_MENU_MORE: Selector { get }
+    var TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX: Selector { get }
+    var TEXT_SELECTION_MENU_FIND_IN_PAGE: Selector { get }
     var ADDRESS_BAR_LEADING_SKELETON: Selector { get }
     var ADDRESS_BAR_TRAILING_SKELETON: Selector { get }
     var WEB_VIEW: Selector { get }
     func linkElement(named name: String) -> Selector
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
+    func webPageTextContaining(_ text: String) -> Selector
     func suggestionRow(titled title: String) -> Selector
     func webViewText(_ text: String) -> Selector
     var all: [Selector] { get }
@@ -342,13 +345,25 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "textSelectionMenu"]
     )
 
-    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button.
+    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button, named "Next Page" on iOS 27.
     // The toolbar's Forward button shares that label, so it is excluded by identifier.
     let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabelOrMenuItemId(
-        "Forward",
+        ["Forward", "Next Page"],
         excludingButtonId: AccessibilityIdentifiers.Toolbar.forwardButton,
         menuItemId: "show.next.items.menu.button",
         description: "Arrow showing the next page of the web page text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
+    let TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX = Selector.menuItemOrButtonByLabel(
+        "Search with Firefox",
+        description: "'Search with Firefox' option in the web page text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
+    let TEXT_SELECTION_MENU_FIND_IN_PAGE = Selector.menuItemOrButtonByLabel(
+        "Find in Page",
+        description: "'Find in Page' option in the web page text selection menu",
         groups: ["browser", "textSelectionMenu"]
     )
 
@@ -393,6 +408,15 @@ struct BrowserSelectors: BrowserSelectorsSet {
         )
     }
 
+    /// Matches by substring, as iOS 27 merges inline text such as "from" or "cloud" into the label of its paragraph.
+    func webPageTextContaining(_ text: String) -> Selector {
+        Selector.staticTextLabelContains(
+            text,
+            description: "Web page text containing '\(text)'",
+            groups: ["browser", "webview"]
+        )
+    }
+
     /// Unlike `webPageElement(with:)`, only matches inside the web view, as iPad tab titles can repeat page text.
     func webViewText(_ text: String) -> Selector {
         Selector.staticTextByExactLabel(
@@ -423,7 +447,8 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
-                           TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
+                           TEXT_SELECTION_MENU_MORE, TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX,
+                           TEXT_SELECTION_MENU_FIND_IN_PAGE, ADDRESS_BAR_LEADING_SKELETON,
                            ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW,
                            COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }
