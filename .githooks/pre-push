@@ -1,9 +1,14 @@
 #!/bin/sh
 
+REPO_ROOT=$(git rev-parse --show-toplevel)
+echo "Checking Xcode project order..."
+
+if ! python3 "$REPO_ROOT/scripts/lint_pbxproj_order.py"; then
+    exit 1
+fi
 echo "Starting Swiftlint Check..."
 
 # The version is pinned in .swiftlint-version
-REPO_ROOT=$(git rev-parse --show-toplevel)
 SWIFTLINT=$("$REPO_ROOT/scripts/install-swiftlint.sh")
 if [ -z "$SWIFTLINT" ]; then
     echo "Could not install the pinned SwiftLint version. Run ./bootstrap.sh from the repo root."
