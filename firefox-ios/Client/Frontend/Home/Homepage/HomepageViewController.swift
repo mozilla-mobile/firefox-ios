@@ -1289,7 +1289,7 @@ final class HomepageViewController: UIViewController,
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
         dataSource?.updateSnapshot(
-            state: homepageLens.homepageState,
+            lens: homepageLens,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
