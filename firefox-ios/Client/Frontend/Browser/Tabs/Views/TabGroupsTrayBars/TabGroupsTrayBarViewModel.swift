@@ -70,6 +70,7 @@ struct TabGroupsTrayBarViewModel: Equatable {
 
 enum TabGroupsTrayBarAction: Equatable {
     case addTab
+    case syncTabs
     case finishSelection
     case toggleSelectAll
     case showSelections

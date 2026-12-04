@@ -41,6 +41,12 @@ final class TabDisplayView: UIView,
         static let selectionIndicatorShadowRadius: CGFloat = 2
     }
 
+    struct TabGroupDragContext: Equatable {
+        let windowUUID: WindowUUID
+        let groupID: TabGroupID?
+        let tabIDs: [TabUUID]
+    }
+
     private final class SelectionRingView: UIView {
         init(color: UIColor) {
             super.init(frame: .zero)
@@ -111,15 +117,19 @@ final class TabDisplayView: UIView,
                     collectionView.deselectItem(at: indexPath, animated: false)
                 }
             }
-            collectionView.dragInteractionEnabled = !isSelectingTabs && tabsState.tabs.count == sourceState.tabs.count
+            collectionView.dragInteractionEnabled = canDragTabs
             updateSelectionAppearance()
         }
     }
     private(set) var selectedTabIDs = Set<TabUUID>()
     var selectionProvider: (() -> Set<TabUUID>)?
     var onToggleSelection: ((TabUUID) -> Void)?
-    var showsOnlySelectedTabs = false
+    var showsOnlySelectedTabs = false {
+        didSet { collectionView.dragInteractionEnabled = canDragTabs }
+    }
     var onSelectionChange: (() -> Void)?
+    var onCreateGroupForTab: ((TabUUID) -> Void)?
+    var onMoveTabToGroup: ((TabUUID, UUID?) -> Void)?
     private var performingChainedOperations = false
     private var tabsSectionManager: TabsSectionManager
     private let windowUUID: WindowUUID
@@ -156,7 +166,9 @@ final class TabDisplayView: UIView,
                            theme: theme,
                            delegate: self,
                            a11yId: a11yId,
-                           newTabTitle: newTabTitle)
+                           newTabTitle: newTabTitle,
+                           selectedGroupColor: selectedGroupColor,
+                           selectedGroupGradient: selectedGroupGradient)
             configureSelectionAppearance(cell, for: tab.tabUUID)
             if tab.tabUUID == minimizingTabUUID {
                 cell.isHidden = true
@@ -173,7 +185,9 @@ final class TabDisplayView: UIView,
                        theme: theme,
                        delegate: self,
                        a11yId: a11yId,
-                       newTabTitle: newTabTitle)
+                       newTabTitle: newTabTitle,
+                       selectedGroupColor: selectedGroupColor,
+                       selectedGroupGradient: selectedGroupGradient)
         configureSelectionAppearance(cell, for: tab.tabUUID)
         return cell
     }
@@ -285,15 +299,51 @@ final class TabDisplayView: UIView,
             let selection = selectionProvider?() ?? selectedTabIDs
             displayedState.tabs = displayedState.tabs.filter { selection.contains($0.tabUUID) }
         }
-        let isFiltered = displayedState.tabs.count != sourceState.tabs.count
-        collectionView.dragInteractionEnabled = !isSelectingTabs && !isFiltered
         tabsState = displayedState
+        collectionView.dragInteractionEnabled = canDragTabs
         selectedTabIDs = selectedTabIDs.intersection(Set(displayedState.tabs.map(\.tabUUID)))
         // Off screen (e.g. preloaded before the tab tray is presented) there is nothing to animate,
         // so let UIKit reload instead of diffing.
         dataSource.updateSnapshot(state: displayedState, animatingDifferences: window != nil)
         updateSelectionAppearance()
         onSelectionChange?()
+    }
+
+    private var usesTabGroupDragHandling: Bool {
+        TabGroupsFeatureFlag.isEnabled && panelType == .tabs && tabGroupsController != nil
+    }
+
+    private var canDragTabs: Bool {
+        guard !isSelectingTabs, !showsOnlySelectedTabs else { return false }
+        if usesTabGroupDragHandling { return tabGroupDragContext != nil }
+        return tabsState.tabs.count == sourceState.tabs.count
+    }
+
+    var tabGroupDragContext: TabGroupDragContext? {
+        guard usesTabGroupDragHandling, !isSelectingTabs, !showsOnlySelectedTabs,
+              let controller = tabGroupsController, controller.groupManager.isLoaded,
+              controller.tabManager?.isRestoringTabs != true else { return nil }
+        return TabGroupDragContext(windowUUID: windowUUID,
+                                   groupID: controller.state.selectedGroupID,
+                                   tabIDs: tabsState.tabs.map(\.tabUUID))
+    }
+
+    func tabGroupMoveData(for tabID: TabUUID,
+                          to destination: IndexPath,
+                          context: TabGroupDragContext) -> MoveTabData? {
+        let sections = dataSource.snapshot().sectionIdentifiers
+        guard context == tabGroupDragContext, sections.indices.contains(destination.section),
+              sections[destination.section] == .tabs,
+              (0...context.tabIDs.count).contains(destination.item),
+              let sourceIndex = context.tabIDs.firstIndex(of: tabID) else { return nil }
+        var orderedIDs = context.tabIDs
+        orderedIDs.remove(at: sourceIndex)
+        let destinationIndex = min(destination.item, orderedIDs.count)
+        orderedIDs.insert(tabID, at: destinationIndex)
+        return MoveTabData(originIndex: sourceIndex,
+                           destinationIndex: destinationIndex,
+                           isPrivate: false,
+                           orderedTabIDs: orderedIDs)
     }
 
     func updateSelectedTabsPreview(from state: TabsPanelState) {
@@ -322,7 +372,21 @@ final class TabDisplayView: UIView,
         return TabGroupColorPalette.color(for: group.color, theme: theme)
     }
 
+    private var selectedGroupGradient: Gradient? {
+        guard let group = selectedGroup, let theme else { return nil }
+        return TabGroupColorPalette.borderGradient(for: group.color, theme: theme)
+    }
+
     private func configureSelectionAppearance(_ cell: UICollectionViewCell, for tabID: TabUUID) {
+        let color = selectedGroupColor
+        let gradient = selectedGroupGradient
+        if let cell = cell as? TabCell {
+            cell.setSelectedGroupColor(color, gradient: gradient, theme: theme)
+            cell.setTabSelectionMode(isSelectingTabs, theme: theme)
+        } else if let cell = cell as? ExperimentTabCell {
+            cell.setSelectedGroupColor(color, gradient: gradient, theme: theme)
+            cell.setTabSelectionMode(isSelectingTabs, theme: theme)
+        }
         let isSelected = (selectionProvider?() ?? selectedTabIDs).contains(tabID)
         let selectionColor = selectedGroupColor ?? theme?.colors.actionPrimary ?? .systemBlue
         let isDefaultGroup = selectedGroup.map { TabGroupColorPalette.isDefault($0.color) } == true
@@ -499,6 +563,7 @@ final class TabDisplayView: UIView,
                     toggleTabSelection(tabUUID)
                     return
                 }
+                tabGroupsController?.recordSelectedTab(tabUUID, normalTabIDs: sourceState.tabs.map(\.tabUUID))
                 let action = TabPanelViewAction(panelType: panelType,
                                                 tabUUID: tabUUID,
                                                 selectedTabIndex: indexPath.item,
@@ -540,13 +605,87 @@ final class TabDisplayView: UIView,
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemAt indexPath: IndexPath,
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard !isSelectingTabs, getSection(for: indexPath.section) == .tabs else { return nil }
+        guard !isSelectingTabs, getSection(for: indexPath.section) == .tabs
+        else { return nil }
+
         guard let item = dataSource.itemIdentifier(for: indexPath),
               case .tab(let tab) = item else { return nil }
         let tabVC = TabPeekViewController(tab: tab, windowUUID: windowUUID)
         return UIContextMenuConfiguration(identifier: nil,
                                           previewProvider: { return tabVC },
-                                          actionProvider: tabVC.contextActions)
+                                          actionProvider: { [weak self] defaultActions in
+                                            let menu = tabVC.contextActions(defaultActions: defaultActions)
+                                            return self?.tabContextMenu(menu, for: tab.tabUUID) ?? menu
+                                          })
+    }
+
+    func tabContextMenu(_ menu: UIMenu, for tabID: TabUUID) -> UIMenu {
+        guard let groupAction = tabGroupMoveAction(for: tabID) else { return menu }
+        var children = menu.children
+        let bookmarkIndex = children.firstIndex {
+            guard let title = ($0 as? UIAction)?.title else { return false }
+            return title == String.TabPeekAddToBookmarks || title == String.TabPeekRemoveBookmark
+        }
+        let insertionIndex = bookmarkIndex.map { children.index(after: $0) } ?? children.startIndex
+        children.insert(groupAction, at: insertionIndex)
+        return menu.replacingChildren(children)
+    }
+
+    func tabGroupMoveAction(for tabID: TabUUID) -> UIMenuElement? {
+        guard canPresentTabGroupActions(for: tabID), let controller = tabGroupsController else { return nil }
+        guard !controller.state.groups.isEmpty else {
+            return newTabGroupAction(for: tabID, title: String.TabGroups.MoveTabToNewGroup)
+        }
+        let currentGroupID = controller.groupManager.groupID(for: tabID)
+        let ungroupedCount = sourceState.tabs.filter {
+            !$0.isPrivate && controller.groupManager.groupID(for: $0.tabUUID) == nil
+        }.count
+        let ungroupedTitle = String(format: String.TabGroups.UngroupedTabsTitle, ungroupedCount.formatted())
+        let ungrouped = UIAction(title: ungroupedTitle,
+                                 image: UIImage(named: StandardImageIdentifiers.Large.deviceMobileGradient)?
+                                    .withRenderingMode(.alwaysOriginal),
+                                 state: currentGroupID == nil ? .on : .off) { [weak self] _ in
+            self?.moveTabFromCard(tabID, to: nil)
+        }
+        let groups = controller.state.groups.map { group in
+            UIAction(title: group.title,
+                     image: group.icon.badgeImage(color: group.color.uiColor),
+                     attributes: controller.canMoveTabs(to: group.id) ? [] : .disabled,
+                     state: currentGroupID == group.id ? .on : .off) { [weak self] _ in
+                self?.moveTabFromCard(tabID, to: group.id)
+            }
+        }
+        return UIMenu(title: String.TabGroups.MoveTab,
+                      image: UIImage(systemName: "arrow.right"),
+                      children: [
+                        UIMenu(options: .displayInline, children: [ungrouped]),
+                        UIMenu(options: .displayInline, children: groups),
+                        UIMenu(options: .displayInline,
+                               children: [newTabGroupAction(for: tabID, title: String.TabGroups.NewTabGroupMenu)])
+                      ])
+    }
+
+    private func canPresentTabGroupActions(for tabID: TabUUID) -> Bool {
+        TabGroupsFeatureFlag.isEnabled && panelType == .tabs && !isSelectingTabs
+            && tabGroupsController != nil
+            && sourceState.tabs.contains { $0.tabUUID == tabID && !$0.isPrivate }
+    }
+
+    private func newTabGroupAction(for tabID: TabUUID, title: String) -> UIAction {
+        let hasGroups = tabGroupsController?.state.groups.isEmpty == false
+        let image = hasGroups
+            ? UIImage.templateImageNamed(StandardImageIdentifiers.Large.newTabGroup)
+            : UIImage(systemName: "arrow.right")
+        return UIAction(title: title, image: image) { [weak self] _ in
+            guard let self, self.canPresentTabGroupActions(for: tabID) else { return }
+            self.onCreateGroupForTab?(tabID)
+        }
+    }
+
+    private func moveTabFromCard(_ tabID: TabUUID, to groupID: TabGroupID?) {
+        guard canPresentTabGroupActions(for: tabID), let controller = tabGroupsController,
+              controller.canMoveTabs(to: groupID), controller.groupManager.groupID(for: tabID) != groupID else { return }
+        onMoveTabToGroup?(tabID, groupID)
     }
 
     // MARK: - TabCellDelegate
@@ -610,38 +749,53 @@ extension TabDisplayView: UICollectionViewDragDelegate, UICollectionViewDropDele
     func collectionView(_ collectionView: UICollectionView,
                         itemsForBeginning session: UIDragSession,
                         at indexPath: IndexPath) -> [UIDragItem] {
-        guard !isSelectingTabs, getSection(for: indexPath.section) == .tabs else { return [] }
+        guard canDragTabs, dataSource.snapshot().sectionIdentifiers[safe: indexPath.section] == .tabs,
+              let tab = tabsState.tabs[safe: indexPath.row] else { return [] }
+        if usesTabGroupDragHandling { session.localContext = tabGroupDragContext }
 
         let itemProvider = NSItemProvider()
         let dragItem = UIDragItem(itemProvider: itemProvider)
-        dragItem.localObject = tabsState.tabs[indexPath.row]
+        dragItem.localObject = tab
         return [dragItem]
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         dropSessionDidUpdate session: UIDropSession,
                         withDestinationIndexPath destinationIndexPath: IndexPath?) -> UICollectionViewDropProposal {
+        guard !isSelectingTabs, !showsOnlySelectedTabs else {
+            return UICollectionViewDropProposal(operation: .cancel)
+        }
+        if let context = session.localDragSession?.localContext as? TabGroupDragContext {
+            guard collectionView.hasActiveDrag, let destinationIndexPath,
+                  let tab = session.items.first?.localObject as? TabModel,
+                  tabGroupMoveData(for: tab.tabUUID, to: destinationIndexPath, context: context) != nil else {
+                return UICollectionViewDropProposal(operation: .cancel)
+            }
+        } else if usesTabGroupDragHandling {
+            return UICollectionViewDropProposal(operation: .forbidden)
+        }
         return UICollectionViewDropProposal(operation: .move, intent: .insertAtDestinationIndexPath)
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         performDropWith coordinator: UICollectionViewDropCoordinator) {
-        guard collectionView.hasActiveDrag,
+        guard !isSelectingTabs, !showsOnlySelectedTabs, collectionView.hasActiveDrag,
               let destinationIndexPath = coordinator.destinationIndexPath,
               let dragItem = coordinator.items.first?.dragItem,
-              let tab = dragItem.localObject as? TabModel,
-              let sourceIndex = tabsState.tabs.firstIndex(where: { $0.tabUUID == tab.tabUUID })
-        else { return }
-
-        let section = destinationIndexPath.section
-        let start = IndexPath(row: sourceIndex, section: section)
-        let end = IndexPath(row: destinationIndexPath.item, section: section)
-
+              let tab = dragItem.localObject as? TabModel else { return }
+        let moveTabData: MoveTabData
+        if let context = coordinator.session.localDragSession?.localContext as? TabGroupDragContext {
+            guard let data = tabGroupMoveData(for: tab.tabUUID, to: destinationIndexPath, context: context) else { return }
+            moveTabData = data
+        } else {
+            guard !usesTabGroupDragHandling,
+                  let sourceIndex = tabsState.tabs.firstIndex(where: { $0.tabUUID == tab.tabUUID }) else { return }
+            moveTabData = MoveTabData(originIndex: sourceIndex,
+                                      destinationIndex: destinationIndexPath.item,
+                                      isPrivate: tabsState.isPrivateMode)
+        }
         coordinator.drop(dragItem, toItemAt: destinationIndexPath)
 
-        let moveTabData = MoveTabData(originIndex: start.row,
-                                      destinationIndex: end.row,
-                                      isPrivate: tabsState.isPrivateMode)
         let action = TabPanelViewAction(
             panelType: panelType,
             moveTabData: moveTabData,
@@ -657,6 +811,7 @@ extension TabDisplayView: UICollectionViewDragDelegate, UICollectionViewDropDele
     }
 
     func collectionView(_ collectionView: UICollectionView, dragSessionDidEnd session: UIDragSession) {
+        if session.localContext is TabGroupDragContext { session.localContext = nil }
         dragAndDropDelegate?.dragAndDropEnded()
     }
 }
