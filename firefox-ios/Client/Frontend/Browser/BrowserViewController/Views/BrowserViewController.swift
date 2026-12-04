@@ -2313,6 +2313,7 @@ class BrowserViewController: UIViewController,
 
         let recentSearchProvider = DefaultRecentSearchProvider(historyStorage: profile.places)
 
+        searchTelemetry.resetSearchSessionState()
         let searchViewModel = SearchViewModel(
             isPrivate: isPrivate,
             isBottomSearchBar: isBottomSearchBar,
@@ -2320,7 +2321,8 @@ class BrowserViewController: UIViewController,
             model: searchEnginesManager,
             tabManager: tabManager,
             trendingSearchClient: trendingClient,
-            recentSearchProvider: recentSearchProvider
+            recentSearchProvider: recentSearchProvider,
+            searchTelemetry: searchTelemetry
         )
         let searchController = SearchViewController(profile: profile,
                                                     viewModel: searchViewModel,

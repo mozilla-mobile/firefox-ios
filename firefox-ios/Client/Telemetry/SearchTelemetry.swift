@@ -154,7 +154,7 @@ class SearchTelemetry: @unchecked Sendable {
     var shouldSetUrlTypeSearch = false
     private var tabManager: TabManager
     private let gleanWrapper: GleanWrapper
-    /// Used to read search-config-v3 partner codes. Only needed by the instance that tracks SAP page loads.
+    /// Used to read search-config-v3 partner codes when tracking SAP page loads.
     private let searchEnginesManager: SearchEnginesManagerProvider?
 
     var interactionType: SearchTelemetryValues.Interaction = .typed
@@ -476,6 +476,20 @@ class SearchTelemetry: @unchecked Sendable {
     func clearZeroSearchSectionSeen() {
         hasSeenRecentSearches = false
         hasSeenTrendingSearches = false
+    }
+
+    /// Resets address bar session state when a new search session starts. SAP-related state for page
+    /// load (`code`, `provider`, `shouldSet*`) is not reset, since it is consumed after the session ends.
+    func resetSearchSessionState() {
+        stopImpressionTimer()
+        interactionType = .typed
+        selectedResult = .unknown
+        engagementType = .tap
+        searchQuery = ""
+        savedQuery = ""
+        visibleRemoteClientTabs.removeAll()
+        clearVisibleResults()
+        clearZeroSearchSectionSeen()
     }
 
     // Comma separated list of result types in order.

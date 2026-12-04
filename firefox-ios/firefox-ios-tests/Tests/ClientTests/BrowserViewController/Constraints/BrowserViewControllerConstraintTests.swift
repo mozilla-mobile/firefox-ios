@@ -556,6 +556,9 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
             files: profile.files,
             engineProvider: MockSearchEngineProvider()
         )
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager(),
+                                              gleanWrapper: MockGleanWrapper(),
+                                              searchEnginesManager: MockSearchEnginesManager())
         let searchViewModel = SearchViewModel(
             isPrivate: false,
             isBottomSearchBar: false,
@@ -563,7 +566,8 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
             model: searchEnginesManager,
             tabManager: tabManager,
             trendingSearchClient: MockTrendingSearchClient(),
-            recentSearchProvider: MockRecentSearchProvider()
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
         )
         return SearchViewController(
             profile: profile,
