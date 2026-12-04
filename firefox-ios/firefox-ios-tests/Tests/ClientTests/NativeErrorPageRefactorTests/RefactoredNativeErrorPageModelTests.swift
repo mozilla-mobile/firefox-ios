@@ -67,7 +67,7 @@ final class RefactoredNativeErrorPageModelTests: XCTestCase {
     func testBadCert_withCertificate_hasProceedButton() throws {
         let subject = try createSubject(type: .badCert, certificateData: Data("certificate".utf8))
 
-        let proceedTitle = try XCTUnwrap(subject.advanced?.proceedTitle)
+        try XCTUnwrap(subject.advanced?.proceedTitle)
     }
 
     func testErrorCode_isPassedThrough() throws {
