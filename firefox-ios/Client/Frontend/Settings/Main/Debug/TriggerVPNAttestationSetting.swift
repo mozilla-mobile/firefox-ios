@@ -11,12 +11,14 @@ import VPNKit
 class VPNDebugSetting: HiddenSetting {
     fileprivate let prefs: Prefs = { return (AppContainer.shared.resolve() as Profile).prefs }()
     fileprivate let creator: VPNAuthCreating
+    private weak var presenter: SettingsTableViewController?
 
     init(
         settings: SettingsTableViewController,
         creator: VPNAuthCreating = VPNAuthCreator(telemetry: DefaultVPNTelemetry())
     ) {
         self.creator = creator
+        self.presenter = settings
         super.init(settings: settings)
     }
 
@@ -111,9 +113,10 @@ class VPNDebugSetting: HiddenSetting {
 
     @MainActor
     fileprivate func present(title: String, message: String) {
+        guard let presenter, presenter.viewIfLoaded?.window != nil else { return }
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
-        settings.present(alert, animated: true)
+        presenter.present(alert, animated: true)
     }
 }
 

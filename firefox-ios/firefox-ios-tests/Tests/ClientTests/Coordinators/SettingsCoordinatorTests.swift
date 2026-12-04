@@ -391,6 +391,15 @@ final class SettingsCoordinatorTests: XCTestCase {
         XCTAssertTrue(mockRouter.pushedViewController is CreditCardSettingsViewController)
     }
 
+    func testShowDebugSettings_showsDebugSettingsVC() {
+        let subject = createSubject()
+
+        subject.showDebugSettings()
+
+        XCTAssertEqual(mockRouter.pushCalled, 1)
+        XCTAssertTrue(mockRouter.pushedViewController is DebugSettingsTableViewController)
+    }
+
     func testShowExperimentSettings_showsExperimentVC() {
         let subject = createSubject()
 

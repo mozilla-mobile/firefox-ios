@@ -17,6 +17,7 @@ class MockSettingsFlowDelegate: SettingsFlowDelegate,
     var showCreditCardSettingsCalled = 0
     var didFinishShowingSettingsCalled = 0
     var showExperimentsCalled = 0
+    var showDebugSettingsCalled = 0
     var showPasswordManagerCalled = 0
     var savedShouldShowOnboarding = false
     var showQRCodeCalled = 0
@@ -32,6 +33,10 @@ class MockSettingsFlowDelegate: SettingsFlowDelegate,
 
     func didFinishShowingSettings() {
         didFinishShowingSettingsCalled += 1
+    }
+
+    func showDebugSettings() {
+        showDebugSettingsCalled += 1
     }
 
     func showExperiments() {

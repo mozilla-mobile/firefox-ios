@@ -7,7 +7,7 @@ import Foundation
 import Shared
 
 /// A view controller that manages the hidden Firefox Suggest debug settings.
-final class FeatureFlagsDebugViewController: SettingsTableViewController, FeatureFlaggable {
+final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewController, FeatureFlaggable {
     init(profile: Profile, windowUUID: WindowUUID) {
         super.init(style: .grouped, windowUUID: windowUUID)
         self.profile = profile
@@ -19,11 +19,11 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
     }
 
     override func generateSettings() -> [SettingSection] {
-        return [
+        return filterAndSort([
             generateFeatureFlagToggleSettings(),
             generateDefaultBrowserStatusDisplay(),
             generateFeatureFlagList()
-        ]
+        ])
     }
 
     // swiftlint:disable:next function_body_length
@@ -527,11 +527,6 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
             title: NSAttributedString(string: "Build only status"),
             children: settingsList
         )
-    }
-
-    private func reloadView() {
-        self.settings = self.generateSettings()
-        self.tableView.reloadData()
     }
 
     private func format(string: String) -> NSAttributedString {
