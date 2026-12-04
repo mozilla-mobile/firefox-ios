@@ -351,3 +351,22 @@ settings.zoom_bar:
         - ZoomBar
     no_lint:
       - COMMON_PREFIX
+
+# Browser data transfer
+settings.browser_data_transfer:
+  import_button_tapped:
+    type: event
+    description: |
+      Recorded once each time the user taps "Import from Another Browser" in
+      Settings > Data Management while the import action is shown. Not recorded
+      for imports started from another browser.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17040
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36931
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - BrowserDataTransfer

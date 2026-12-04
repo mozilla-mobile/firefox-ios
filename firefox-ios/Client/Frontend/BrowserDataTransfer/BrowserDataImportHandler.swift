@@ -10,11 +10,7 @@ import WebDataTransfer
 @MainActor
 protocol BrowserDataImporting {
     func requestImport() async
-    func importData(
-        token: UUID,
-        bookmarkStorage: BrowserDataBookmarkImportStorage,
-        onAPICompletion: @escaping @Sendable () -> Void
-    ) async -> BrowserTransferResult?
+    func importData(token: UUID, bookmarkStorage: BrowserDataBookmarkImportStorage) async -> BrowserTransferResult?
 }
 
 @available(iOS 26.4, *)
@@ -28,12 +24,14 @@ final class BrowserDataImportHandler {
     private weak var windowScene: UIWindowScene?
     private let profile: Profile
     private let availability: BrowserDataTransferAvailability
+    private let telemetry: BrowserDataImportTelemetry
     private let logger: Logger
 
     convenience init(
         windowScene: UIWindowScene,
         profile: Profile = AppContainer.shared.resolve(),
         availability: BrowserDataTransferAvailability = BrowserDataTransferAvailability(),
+        telemetry: BrowserDataImportTelemetry = BrowserDataImportTelemetry(),
         logger: Logger = DefaultLogger.shared
     ) {
         self.init(
@@ -41,6 +39,7 @@ final class BrowserDataImportHandler {
             windowScene: windowScene,
             profile: profile,
             availability: availability,
+            telemetry: telemetry,
             logger: logger
         )
     }
@@ -50,12 +49,14 @@ final class BrowserDataImportHandler {
         windowScene: UIWindowScene?,
         profile: Profile,
         availability: BrowserDataTransferAvailability,
+        telemetry: BrowserDataImportTelemetry,
         logger: Logger = DefaultLogger.shared
     ) {
         self.importer = importer
         self.windowScene = windowScene
         self.profile = profile
         self.availability = availability
+        self.telemetry = telemetry
         self.logger = logger
     }
 
@@ -71,7 +72,7 @@ final class BrowserDataImportHandler {
     @discardableResult
     func receiveImport(from userActivity: NSUserActivity) -> Task<Void, Never>? {
         guard let token = BrowserDataImporter.token(from: userActivity.userInfo) else {
-            logger.log("Browser data import activity has no valid token", level: .warning, category: .lifecycle)
+            logger.log("Browser data import activity has no valid token", level: .fatal, category: .lifecycle)
             present(BrowserDataImportAlert.makeFailure())
             return nil
         }
@@ -80,12 +81,24 @@ final class BrowserDataImportHandler {
         let backgroundActivity = BrowserDataTransferBackgroundActivity(places: profile.places)
         backgroundActivity.begin()
         return Task {
-            let result = await importer.importData(token: token, bookmarkStorage: bookmarkStorage, onAPICompletion: {})
+            let result = await importer.importData(token: token, bookmarkStorage: bookmarkStorage)
             backgroundActivity.end()
             NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
             guard let result else { return }
-            logger.log("Browser data import finished: \(result.outcome)", level: .info, category: .lifecycle)
+            record(result)
             present(BrowserDataImportAlert.make(for: result))
+        }
+    }
+
+    /// Records telemetry for imports Firefox saved. Failures are logged at `.fatal` so they are sent to Sentry
+    /// on Beta and Release builds.
+    private func record(_ result: BrowserTransferResult) {
+        switch result.outcome {
+        case .success:
+            telemetry.importSucceeded()
+            logger.log("Browser data import finished: success", level: .info, category: .lifecycle)
+        case .failure(let reason):
+            logger.log("Browser data import failed: \(reason)", level: .fatal, category: .lifecycle)
         }
     }
 

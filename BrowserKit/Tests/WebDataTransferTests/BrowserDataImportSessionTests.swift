@@ -8,21 +8,17 @@ import XCTest
 final class BrowserDataImportSessionTests: XCTestCase {
     private struct StreamError: Error {}
 
-    func testRun_mixedRecords_succeedsAndReportsAPICompletionOnce() async throws {
-        let completions = APICompletionCounter()
-        let session = makeSession(onAPICompletion: completions.record)
-
+    func testRun_mixedRecords_succeeds() async throws {
         let result = try await run(stream([
             item("Safari", .unsupported),
             item("Safari", .unsupported),
             item(nil, .unsupported)
-        ]), session: session)
+        ]))
 
         XCTAssertTrue(result.apiCompleted)
         XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(result.recordCount, 0)
         XCTAssertEqual(result.sourceBrowserName, "Safari")
-        XCTAssertEqual(completions.count, 1)
     }
 
     func testRun_emptyStream_succeeds() async throws {
@@ -73,16 +69,10 @@ final class BrowserDataImportSessionTests: XCTestCase {
     }
 
     func testRun_errorBeforeAnyRecord_failsWithoutAPICompletion() async throws {
-        let completions = APICompletionCounter()
-
-        let result = try await run(
-            stream([], error: StreamError()),
-            session: makeSession(onAPICompletion: completions.record)
-        )
+        let result = try await run(stream([], error: StreamError()))
 
         XCTAssertFalse(result.apiCompleted)
         XCTAssertEqual(result.outcome, .failure(.unknown))
-        XCTAssertEqual(completions.count, 0)
     }
 
     func testRun_errorAfterRecords_usesGenericReason() async throws {
@@ -110,10 +100,9 @@ final class BrowserDataImportSessionTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testRun_cancelledTask_hasNoResultOrAPICompletion() async {
-        let completions = APICompletionCounter()
+    func testRun_cancelledTask_hasNoResult() async {
         let (records, continuation) = AsyncThrowingStream<BrowserDataImportItem, Error>.makeStream()
-        let session = makeSession(onAPICompletion: completions.record)
+        let session = makeSession()
         let task = Task {
             await session.run(records)
         }
@@ -123,7 +112,6 @@ final class BrowserDataImportSessionTests: XCTestCase {
         let result = await task.value
 
         XCTAssertNil(result)
-        XCTAssertEqual(completions.count, 0)
     }
 
     func testRun_bookmarks_areSavedAfterAPICompletion() async throws {
@@ -159,37 +147,52 @@ final class BrowserDataImportSessionTests: XCTestCase {
     }
 
     func testRun_storageFailure_keepsAPICompletion() async throws {
-        let completions = APICompletionCounter()
-        let session = makeSession(
-            storage: RecordingBookmarkStorage(failsContainer: true),
-            onAPICompletion: completions.record
-        )
+        let session = makeSession(storage: RecordingBookmarkStorage(failsContainer: true))
 
         let result = try await run(stream([item(nil, .bookmark(link("a", parent: nil)))]), session: session)
 
         XCTAssertTrue(result.apiCompleted)
         XCTAssertEqual(result.outcome, .failure(.savingFailed))
-        XCTAssertEqual(completions.count, 1)
     }
 
-    func testRun_invalidRecord_failsButSavesValidRecords() async throws {
+    func testRun_invalidRecord_skipsItAndSucceedsWithValidRecords() async throws {
         let result = try await run(stream([
             item(nil, .invalid),
             item(nil, .bookmark(link("a", parent: nil)))
         ]))
 
         XCTAssertTrue(result.apiCompleted)
-        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(result.recordCount, 1)
     }
 
-    func testRun_bookmarksBeyondLimit_failHonestlyAndKeepEarlierOnes() async throws {
+    func testRun_onlyInvalidRecords_fails() async throws {
+        let result = try await run(stream([item(nil, .invalid)]))
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.recordCount, 0)
+    }
+
+    func testRun_partialWriteFailure_succeedsWithSavedRecords() async throws {
+        let session = makeSession(storage: RecordingBookmarkStorage(failingTitles: ["a"]))
+
+        let result = try await run(stream([
+            item(nil, .bookmark(link("a", parent: nil))),
+            item(nil, .bookmark(link("b", parent: nil)))
+        ]), session: session)
+
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 1)
+    }
+
+    func testRun_bookmarksBeyondLimit_keepsEarlierOnesAndSucceeds() async throws {
         let session = makeSession(maximumBookmarkCount: 2)
 
         let result = try await run(stream((0..<3).map { item(nil, .bookmark(link("\($0)", parent: nil))) }), session: session)
 
         XCTAssertTrue(result.apiCompleted)
-        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(result.recordCount, 2)
     }
 
@@ -206,14 +209,9 @@ final class BrowserDataImportSessionTests: XCTestCase {
 
     private func makeSession(
         storage: RecordingBookmarkStorage = RecordingBookmarkStorage(),
-        maximumBookmarkCount: Int = 100_000,
-        onAPICompletion: @escaping @Sendable () -> Void = {}
+        maximumBookmarkCount: Int = 100_000
     ) -> BrowserDataImportSession {
-        return BrowserDataImportSession(
-            bookmarkStorage: storage,
-            maximumBookmarkCount: maximumBookmarkCount,
-            onAPICompletion: onAPICompletion
-        )
+        return BrowserDataImportSession(bookmarkStorage: storage, maximumBookmarkCount: maximumBookmarkCount)
     }
 
     private func link(_ id: String, parent: String?) -> BrowserTransferBookmark {
@@ -241,18 +239,5 @@ final class BrowserDataImportSessionTests: XCTestCase {
     ) async throws -> BrowserTransferResult {
         let result = await (session ?? makeSession()).run(records)
         return try XCTUnwrap(result)
-    }
-}
-
-final class APICompletionCounter: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value = 0
-
-    var count: Int {
-        lock.withLock { value }
-    }
-
-    var record: @Sendable () -> Void {
-        return { [self] in lock.withLock { value += 1 } }
     }
 }

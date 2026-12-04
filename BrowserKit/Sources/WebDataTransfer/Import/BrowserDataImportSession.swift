@@ -19,21 +19,20 @@ struct BrowserDataImportItem: Sendable {
 }
 
 /// Processes one import stream and reports the API outcome separately from Firefox's own processing.
+///
+/// Records Firefox cannot save, such as invalid records, records over the limit, or failed writes, are skipped.
+/// The import still succeeds when at least one record was saved, and fails with `savingFailed` only when none was.
 struct BrowserDataImportSession {
     private let bookmarkStorage: BrowserDataBookmarkImportStorage
     /// Bookmarks are kept in memory until the stream ends so their hierarchy can be resolved.
     private let maximumBookmarkCount: Int
-    /// Called as soon as the incoming stream ends normally, before any remaining writes finish.
-    private let onAPICompletion: @Sendable () -> Void
 
     init(
         bookmarkStorage: BrowserDataBookmarkImportStorage,
-        maximumBookmarkCount: Int = 100_000,
-        onAPICompletion: @escaping @Sendable () -> Void = {}
+        maximumBookmarkCount: Int = 100_000
     ) {
         self.bookmarkStorage = bookmarkStorage
         self.maximumBookmarkCount = maximumBookmarkCount
-        self.onAPICompletion = onAPICompletion
     }
 
     /// Returns `nil` when the import was cancelled, which ends the flow without a result. Data received
@@ -43,6 +42,7 @@ struct BrowserDataImportSession {
         var sourceName: String?
         var hasConflictingSourceNames = false
         var failure: BrowserTransferResult.FailureReason?
+        var hasSkippedRecords = false
         var apiCompleted = false
         var cancelled = false
         var bookmarks: [BrowserTransferBookmark] = []
@@ -61,10 +61,10 @@ struct BrowserDataImportSession {
                 case .unsupported:
                     continue
                 case .invalid:
-                    failure = failure ?? .savingFailed
+                    hasSkippedRecords = true
                 case .bookmark(let bookmark):
                     guard bookmarks.count < maximumBookmarkCount else {
-                        failure = failure ?? .savingFailed
+                        hasSkippedRecords = true
                         continue
                     }
                     bookmarks.append(bookmark)
@@ -74,7 +74,6 @@ struct BrowserDataImportSession {
                 cancelled = true
             } else {
                 apiCompleted = true
-                onAPICompletion()
             }
         } catch {
             if let reason = BrowserDataTransferErrors.failureReason(for: error) {
@@ -86,7 +85,7 @@ struct BrowserDataImportSession {
 
         let bookmarkOutcome = await BrowserDataBookmarkImporter(storage: bookmarkStorage)
             .save(bookmarks)
-        if bookmarkOutcome.failed {
+        if (hasSkippedRecords || bookmarkOutcome.failed) && bookmarkOutcome.savedCount == 0 {
             failure = failure ?? .savingFailed
         }
         guard !cancelled else { return nil }
