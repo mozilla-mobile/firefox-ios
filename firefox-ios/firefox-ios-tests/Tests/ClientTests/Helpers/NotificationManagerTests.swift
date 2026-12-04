@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
+import Shared
 import XCTest
 @testable import Client
 
@@ -89,5 +91,34 @@ class NotificationManagerTests: XCTestCase {
 
         XCTAssertFalse(subject.requestAuthorizationCalled)
         XCTAssertEqual(applicationHelper.openNotificationSettingsCalled, 1)
+    }
+
+    @MainActor
+    func testEnableNotificationPrefsIfAuthorized_whenAuthorizedAndPrefsUnset_enablesPrefs() async {
+        let subject = MockNotificationManager()
+        subject.hasPermission = true
+        let userDefaults = MockUserDefaults()
+        let notificationCenter = MockNotificationCenter()
+
+        await subject.enableNotificationPrefsIfAuthorized(userDefaults: userDefaults,
+                                                          notificationCenter: notificationCenter)
+
+        XCTAssertTrue(userDefaults.bool(forKey: PrefsKeys.Notifications.SyncNotifications))
+        XCTAssertTrue(userDefaults.bool(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications))
+        XCTAssertEqual(notificationCenter.savePostName, .RegisterForPushNotifications)
+    }
+
+    @MainActor
+    func testEnableNotificationPrefsIfAuthorized_whenNotAuthorized_doesNothing() async {
+        let subject = MockNotificationManager()
+        subject.hasPermission = false
+        let userDefaults = MockUserDefaults()
+        let notificationCenter = MockNotificationCenter()
+
+        await subject.enableNotificationPrefsIfAuthorized(userDefaults: userDefaults,
+                                                          notificationCenter: notificationCenter)
+
+        XCTAssertEqual(userDefaults.setCalledCount, 0)
+        XCTAssertEqual(notificationCenter.postCallCount, 0)
     }
 }

@@ -33,14 +33,36 @@ extension NotificationManagerProtocol {
         requestAuthorization { granted, error in
             guard error == nil, granted else { return }
 
-            if userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil {
-                userDefaults.set(true, forKey: PrefsKeys.Notifications.SyncNotifications)
-            }
-            if userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil {
-                userDefaults.set(true, forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
-            }
-            notificationCenter.post(name: .RegisterForPushNotifications)
+            enableNotificationPrefs(userDefaults: userDefaults, notificationCenter: notificationCenter)
         }
+    }
+
+    /// Turns on the notification prefs the user hasn't set yet and registers for push notifications.
+    func enableNotificationPrefs(
+        userDefaults: UserDefaultsInterface = UserDefaults.standard,
+        notificationCenter: NotificationProtocol = NotificationCenter.default
+    ) {
+        if userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil {
+            userDefaults.set(true, forKey: PrefsKeys.Notifications.SyncNotifications)
+        }
+        if userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil {
+            userDefaults.set(true, forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
+        }
+        notificationCenter.post(name: .RegisterForPushNotifications)
+    }
+
+    /// Enables the unset notification prefs when the user has granted notification permission
+    /// outside of our prompts, e.g. from the system settings.
+    @MainActor
+    func enableNotificationPrefsIfAuthorized(
+        userDefaults: UserDefaultsInterface = UserDefaults.standard,
+        notificationCenter: NotificationProtocol = NotificationCenter.default
+    ) async {
+        let hasUnsetPrefs = userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil
+            || userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil
+        guard hasUnsetPrefs, await hasPermission() else { return }
+
+        enableNotificationPrefs(userDefaults: userDefaults, notificationCenter: notificationCenter)
     }
 
     /// Requests notification authorization if the user hasn't been asked yet. Otherwise opens the app's
