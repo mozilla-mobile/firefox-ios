@@ -31,6 +31,7 @@ protocol TabGroupManaging: AnyObject {
 
     func closeWindow(_ windowUUID: WindowUUID)
     func deleteGroup(_ groupID: TabGroupID) throws
+    func deleteGroup(_ groupID: TabGroupID, removingTabs: ([TabUUID]) async throws -> Void) async throws
     func moveTab(_ tab: Tab, to groupID: TabGroupID?) throws
     func registerTab(_ tab: Tab)
     func canRestoreTab(_ tabID: TabUUID, in windowUUID: WindowUUID) -> Bool
@@ -56,6 +57,7 @@ final class TabGroupManager: TabGroupManaging {
         case invalidTab
         case tabsNotLoaded
         case groupOpenInAnotherWindow
+        case groupDeletionInProgress
     }
 
     private(set) var groups: [TabGroup] = []
@@ -71,6 +73,7 @@ final class TabGroupManager: TabGroupManaging {
     private var membership: [TabUUID: TabGroupID] = [:]
     private let registeredTabs = NSHashTable<Tab>(options: [.weakMemory, .objectPointerPersonality])
     private var pendingRemovedTabIDs = Set<TabUUID>()
+    private var deletingGroupIDs = Set<TabGroupID>()
     private var activeWindows: [TabGroupID: WindowUUID] = [:]
     private var loadTask: Task<TabGroupSnapshot, Error>?
     private var saveTask: Task<Void, Error>?
@@ -189,6 +192,20 @@ final class TabGroupManager: TabGroupManaging {
 
     func deleteGroup(_ groupID: TabGroupID) throws {
         try requireGroup(groupID)
+        removeGroupMetadata(groupID)
+    }
+
+    func deleteGroup(_ groupID: TabGroupID,
+                     removingTabs: ([TabUUID]) async throws -> Void) async throws {
+        try requireGroup(groupID)
+        deletingGroupIDs.insert(groupID)
+        defer { deletingGroupIDs.remove(groupID) }
+        try await removingTabs(tabIDs(in: groupID))
+        removeGroupMetadata(groupID)
+        try await savePendingChanges()
+    }
+
+    private func removeGroupMetadata(_ groupID: TabGroupID) {
         groups.removeAll { $0.id == groupID }
         activeWindows[groupID] = nil
         rebuildMembership()
@@ -199,6 +216,9 @@ final class TabGroupManager: TabGroupManaging {
         guard isLoaded else { throw GroupError.notLoaded }
         guard !tab.isPrivate, isTabRegistered(tab), UUID(uuidString: tab.tabUUID) != nil else {
             throw GroupError.invalidTab
+        }
+        if let currentGroup = membership[tab.tabUUID], deletingGroupIDs.contains(currentGroup) {
+            throw GroupError.groupDeletionInProgress
         }
         if let currentGroup = membership[tab.tabUUID],
            activeWindows[currentGroup] != tab.windowUUID {
@@ -295,7 +315,7 @@ final class TabGroupManager: TabGroupManaging {
     func reconcileMembership(with existingTabIDs: Set<TabUUID>) {
         guard isLoaded else { return }
         var changed = false
-        for index in groups.indices {
+        for index in groups.indices where !deletingGroupIDs.contains(groups[index].id) {
             let retainedIDs = groups[index].tabIDs.filter { existingTabIDs.contains($0) }
             guard retainedIDs != groups[index].tabIDs else {
                 continue
@@ -316,6 +336,7 @@ final class TabGroupManager: TabGroupManaging {
     private func requireGroup(_ groupID: TabGroupID) throws {
         guard isLoaded else { throw GroupError.notLoaded }
         guard groups.contains(where: { $0.id == groupID }) else { throw GroupError.unknownGroup }
+        guard !deletingGroupIDs.contains(groupID) else { throw GroupError.groupDeletionInProgress }
     }
 
     private func rebuildMembership() {

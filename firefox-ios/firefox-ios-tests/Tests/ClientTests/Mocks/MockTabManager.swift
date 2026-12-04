@@ -18,6 +18,14 @@ class MockTabManager: TabManager {
         tabs.forEach { tabGroupManager?.registerTab($0) }
     }
 
+    func openTabGroup(_ groupID: TabGroupID) async throws -> WindowUUID { windowUUID }
+    func deleteTabGroup(_ groupID: TabGroupID) async throws {}
+    var removedDeletedGroupTabIDs = Set<TabUUID>()
+    func removeTabsFromDeletedGroup(withIDs memberIDs: Set<TabUUID>) {
+        removedDeletedGroupTabIDs.formUnion(memberIDs)
+    }
+    func prepareForWindowClose() {}
+
     let windowUUID: WindowUUID
     var isRestoringTabs = false
     var tabRestoreHasFinished = false
