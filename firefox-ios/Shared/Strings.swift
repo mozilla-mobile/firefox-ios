@@ -10455,12 +10455,67 @@ extension String {
         comment: "Title for the inactive tabs section. This section groups all tabs that haven't been used in a while.")
 }
 
+// Temporary fixtures for the Danger PR check.
+private extension String {
+    enum DangerVersionTest {
+        static let wrongVersion = MZLocalizedString(
+            key: "DangerVersionTest.WrongVersion.v999",
+            tableName: nil,
+            value: "Wrong version",
+            comment: "Temporary Danger test for an incorrect version.")
+
+        static let missingVersion = MZLocalizedString(
+            key: "DangerVersionTest.MissingVersion",
+            tableName: nil,
+            value: "Missing version",
+            comment: "Temporary Danger test for a missing version.")
+
+        static let currentVersion = MZLocalizedString(
+            key: "DangerVersionTest.CurrentVersion.v162",
+            tableName: nil,
+            value: "Current version",
+            comment: "Temporary Danger test for the current version.")
+
+        static let currentVersionWithRevision = MZLocalizedString(
+            key: "DangerVersionTest.CurrentVersionWithRevision.v162.v2",
+            tableName: nil,
+            value: "Current version with revision",
+            comment: "Temporary Danger test for a key with a revision.")
+
+        // key: "DangerVersionTest.CommentOnly.v999"
+    }
+}
+
 // MARK: - Strings to be removed
 extension String {
     /// For more detailed information on how to use this struct, please see
     /// https://github.com/mozilla-mobile/firefox-ios/wiki/How-to-add-and-modify-Strings#oldstrings-struct
     /// periphery:ignore - These strings are getting removed every couple of months
     enum OldStrings {
+        enum v150 {
+            static let dangerVersionTestArchivedV150 = MZLocalizedString(
+                key: "DangerVersionTest.Archived.v150",
+                tableName: nil,
+                value: "Archived string",
+                comment: "Temporary Danger test for the OldStrings exemption.")
+        }
+
+        static let dangerVersionTestArchived = MZLocalizedString(
+            key: "DangerVersionTest.Archived.v999",
+            tableName: nil,
+            value: "Archived string",
+            comment: "Temporary Danger test for the OldStrings exemption.")
+    }
+}
+
+// Temporary fixtures for the Danger PR check.
+private extension String {
+    enum DangerVersionTestBeyondOldStrings {
+        static let wrongVersion = MZLocalizedString(
+            key: "DangerVersionTest.BeyondOldStrings.WrongVersion.v999",
+            tableName: nil,
+            value: "Wrong version",
+            comment: "Temporary Danger test for an incorrect version.")
     }
 }
 
