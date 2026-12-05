@@ -7,8 +7,8 @@ import Foundation
 import MozillaAppServices
 import Shared
 
-// FIXME: FXIOS-14160 Make EditFolderViewModel actually Sendable
-class EditFolderViewModel: @unchecked Sendable {
+@MainActor
+class EditFolderViewModel {
     private let profile: Profile
     private let logger: Logger
     private let parentFolder: FxBookmarkNode
@@ -55,7 +55,6 @@ class EditFolderViewModel: @unchecked Sendable {
         return isFolderSelected && !isFolderCollapsed
     }
 
-    @MainActor
     func selectFolder(_ folder: Folder) {
         isFolderCollapsed.toggle()
         if isFolderCollapsed {
