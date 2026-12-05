@@ -507,6 +507,61 @@ fileprivate struct FfiConverterString: FfiConverter {
         writeBytes(&buf, value.utf8)
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
+    typealias SwiftType = String?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterString.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+/**
+ * Change the proxy used by the Rust backend, e.g. when the user toggles a VPN/proxy on or off.
+ *
+ * Pass `Some(url)` to send all new requests through that proxy, or `None` to connect directly.
+ *
+ * `proxy_url` is the URL of the proxy server, for example `http://proxy.example.com:8080`.
+ * `http://` and `https://` proxy schemes are supported. Credentials can be passed in the URL
+ * (`http://user:password@proxy.example.com:8080`) and will be sent using basic auth.
+ * When a proxy is set, system proxy settings and the `HTTP_PROXY`/`HTTPS_PROXY`
+ * environment variables are ignored.
+ *
+ * The swap is synchronous: once this returns `Ok`, every request that starts afterwards uses
+ * the new setting. It does not connect to the proxy, so an unreachable proxy only shows up as a
+ * network error on later requests.
+ *
+ * Requests already in flight are *not* moved: they finish, including any redirects, with the
+ * setting they started with. So a request started just before a VPN is turned on can still
+ * complete over a direct connection. Pooled connections are dropped, so every new request opens
+ * a fresh connection with the new setting. This is covered by
+ * `tests::test_in_flight_request_keeps_old_proxy`.
+ *
+ * Returns an error if the backend wasn't initialized with `viaduct_init_backend_rust*`, or if
+ * `proxy_url` can't be parsed. On error the previous proxy setting stays in place.
+ */
+public func viaductBackendRustSetProxy(proxyUrl: String?)throws   {try rustCallWithError(FfiConverterTypeViaductError_lift) {
+        uniffiCallStatus in
+    uniffi_viaduct_backend_rust_fn_func_viaduct_backend_rust_set_proxy(
+        FfiConverterOptionString.lower(proxyUrl),uniffiCallStatus
+    )
+}
+}
 /**
  * Set the viaduct backend to the `reqwest`-based one with HTTPS support.
  *
@@ -516,6 +571,24 @@ fileprivate struct FfiConverterString: FfiConverter {
 public func viaductInitBackendRust()  {try! rustCall() {
         uniffiCallStatus in
     uniffi_viaduct_backend_rust_fn_func_viaduct_init_backend_rust(uniffiCallStatus
+    )
+}
+}
+/**
+ * Set the viaduct backend to the `reqwest`-based one, routing all requests through a proxy.
+ *
+ * We will use this instead of `viaduct_init_backend_rust` when the proxy is already enabled at startup,
+ * so that no request is ever sent without it. The proxy can later be changed or removed with
+ * `viaduct_backend_rust_set_proxy`.
+ *
+ * See `viaduct_backend_rust_set_proxy` for the supported `proxy_url` formats.
+ *
+ * Returns an error if `proxy_url` can't be parsed.
+ */
+public func viaductInitBackendRustWithProxy(proxyUrl: String)throws   {try rustCallWithError(FfiConverterTypeViaductError_lift) {
+        uniffiCallStatus in
+    uniffi_viaduct_backend_rust_fn_func_viaduct_init_backend_rust_with_proxy(
+        FfiConverterString.lower(proxyUrl),uniffiCallStatus
     )
 }
 }
@@ -535,10 +608,17 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_viaduct_backend_rust_checksum_func_viaduct_backend_rust_set_proxy() != 19397) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_viaduct_backend_rust_checksum_func_viaduct_init_backend_rust() != 1949) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_viaduct_backend_rust_checksum_func_viaduct_init_backend_rust_with_proxy() != 2178) {
+        return InitializationResult.apiChecksumMismatch
+    }
 
+    uniffiEnsureViaductInitialized()
     return InitializationResult.ok
 }()
 
