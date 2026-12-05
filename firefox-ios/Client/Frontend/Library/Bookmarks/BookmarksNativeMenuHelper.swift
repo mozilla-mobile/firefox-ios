@@ -82,7 +82,7 @@ final class BookmarksNativeMenuHelper {
             title: isPinned ? .Bookmarks.Menu.RemoveFromShortcutsTitle : .AddToShortcutsActionTitle,
             image: UIImage.templateImageNamed(
                 isPinned ? StandardImageIdentifiers.Large.pinSlash : StandardImageIdentifiers.Large.pin
-            )
+            )?.imageFlippedForRightToLeftLayoutDirection()
         ) { _ in
             onPin()
         }

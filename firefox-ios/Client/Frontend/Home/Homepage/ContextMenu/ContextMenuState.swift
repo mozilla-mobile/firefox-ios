@@ -141,6 +141,7 @@ struct ContextMenuState {
             title: .PinTopsiteActionTitle2,
             iconString: StandardImageIdentifiers.Large.pin,
             allowIconScaling: true,
+            isIconFlippedForRTL: true,
             tapHandler: { _ in
                 ContextMenuState.dispatchContextMenuAction(
                     windowUUID: windowUUID,
@@ -161,6 +162,7 @@ struct ContextMenuState {
             title: .UnpinTopsiteActionTitle2,
             iconString: StandardImageIdentifiers.Large.pinSlash,
             allowIconScaling: true,
+            isIconFlippedForRTL: true,
             tapHandler: { _ in
                 ContextMenuState.dispatchContextMenuAction(
                     windowUUID: windowUUID,
