@@ -23,6 +23,35 @@ final class AddressToolbarContainerLensTests: XCTestCase {
         try await super.tearDown()
     }
 
+    // MARK: Test direct initialization
+
+    func testAddressToolbarContainerLens_usesProvidedStates() {
+        let browserViewControllerState = BrowserViewControllerState(windowUUID: .XCTestDefaultUUID)
+        let toolbarState = LensTestUtility.populatedToolbarStateFactory()
+
+        let initialAppState = setupAppState(
+            bvcState: .hasState(browserViewControllerState), // Not stored directly in the lens
+            toolbarState: .hasState(toolbarState)
+        )
+
+        let subject = AddressToolbarContainerLens(appState: initialAppState, uuid: .XCTestDefaultUUID)
+
+        XCTAssertEqual(subject.toolbarState, toolbarState)
+    }
+
+    func testAddressToolbarContainer_withMissingBVCState_usesProvidedToolbarState() {
+        let toolbarState = LensTestUtility.populatedToolbarStateFactory()
+
+        let initialAppState = setupAppState(
+            bvcState: .noState,
+            toolbarState: .hasState(toolbarState)
+        )
+
+        let subject = AddressToolbarContainerLens(appState: initialAppState, uuid: .XCTestDefaultUUID)
+
+        XCTAssertEqual(subject.toolbarState, toolbarState)
+    }
+
     func testInit_withoutToolbarState_returnsEmptyLeadingPageActions() {
         let appState = AppState(presentedComponents: PresentedComponentsState(components: []))
         let subject = AddressToolbarContainerLens(appState: appState, uuid: windowUUID)
@@ -358,6 +387,33 @@ final class AddressToolbarContainerLensTests: XCTestCase {
             .browserViewController(browserViewControllerState)
         ]))
         return AddressToolbarContainerLens(appState: appState, uuid: windowUUID)
+    }
+
+    private func setupAppState(
+        bvcState: LensTestUtility.StateArgument<BrowserViewControllerState>,
+        toolbarState: LensTestUtility.StateArgument<ToolbarState>
+    ) -> AppState {
+        var componentState: [ComponentState] = []
+
+        switch bvcState {
+        case .hasState(let state):
+            componentState.append(.browserViewController(state))
+        case .noState:
+            break
+        }
+
+        switch toolbarState {
+        case .hasState(let state):
+            componentState.append(.toolbar(state))
+        case .noState:
+            break
+        }
+
+        return AppState(
+            presentedComponents: PresentedComponentsState(
+                components: componentState
+            )
+        )
     }
 }
 
