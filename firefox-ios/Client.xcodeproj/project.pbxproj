@@ -2617,6 +2617,7 @@
 		7C9A1EA8F1BF4ECE2AE232A5 /* TabGroupsDestinationMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AF2D69EEB18F80D4F4993F8 /* TabGroupsDestinationMenuView.swift */; };
 		03105DCB1DB884167FDC263C /* TabGroupsSelectedTabsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D16AB229F3161EBC151DB3D2 /* TabGroupsSelectedTabsSheet.swift */; };
 		D9EE8644F1EB1E952F8B4584 /* TabGroupsTrayNativeToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 324B65977A82E98077294ED4 /* TabGroupsTrayNativeToolbar.swift */; };
+		4D20B0EE46C3F0701414B13B /* WebContextMenuTabGroupActionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17813B9399D26F4CEB4E004 /* WebContextMenuTabGroupActionsTests.swift */; };
 		F891DE8A307711D8C141383D /* TabGroupEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AC0C871A5511CA2BD071B69 /* TabGroupEditorTests.swift */; };
 		C010A110B200C300D4000003 /* TabGroupColorPaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C010A110B200C300D4000004 /* TabGroupColorPaletteTests.swift */; };
 		8B3AB4911297D7DB371F3239 /* TabGroupsContextMenuViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B5DA90DD511CFBC2ECAAA6 /* TabGroupsContextMenuViewModelTests.swift */; };
@@ -13143,6 +13144,7 @@
 		4AF2D69EEB18F80D4F4993F8 /* TabGroupsDestinationMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsDestinationMenuView.swift; sourceTree = "<group>"; };
 		D16AB229F3161EBC151DB3D2 /* TabGroupsSelectedTabsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsSelectedTabsSheet.swift; sourceTree = "<group>"; };
 		324B65977A82E98077294ED4 /* TabGroupsTrayNativeToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsTrayNativeToolbar.swift; sourceTree = "<group>"; };
+		F17813B9399D26F4CEB4E004 /* WebContextMenuTabGroupActionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebContextMenuTabGroupActionsTests.swift; sourceTree = "<group>"; };
 		6AC0C871A5511CA2BD071B69 /* TabGroupEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupEditorTests.swift; sourceTree = "<group>"; };
 		C010A110B200C300D4000004 /* TabGroupColorPaletteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupColorPaletteTests.swift; sourceTree = "<group>"; };
 		16B5DA90DD511CFBC2ECAAA6 /* TabGroupsContextMenuViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsContextMenuViewModelTests.swift; sourceTree = "<group>"; };
@@ -13783,6 +13785,7 @@
 				E16941B32C4E4A2E00FF5F4E /* BrowserViewControllerStateTests.swift */,
 				EDBC10DB30B4F464004B366E /* BrowserViewControllerLensTests.swift */,
 				BC003F5D2B59F44500929ECB /* BrowserViewControllerTests.swift */,
+				F17813B9399D26F4CEB4E004 /* WebContextMenuTabGroupActionsTests.swift */,
 				1D59BFAB2FE3534300A5EFA1 /* BrowserViewControllerJSAlertTests.swift */,
 				21050F322F7D66C00006B76C /* BrowserTabScrollHandlerDelegateTest.swift */,
 			);
@@ -22888,6 +22891,7 @@
 				C869915528917803007ACC5C /* WallpaperMetadataTestProvider.swift in Sources */,
 				8A83C58E2DDF887300FF60EF /* ProfilePrefsReaderTests.swift in Sources */,
 				BC003F5E2B59F44600929ECB /* BrowserViewControllerTests.swift in Sources */,
+				4D20B0EE46C3F0701414B13B /* WebContextMenuTabGroupActionsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -442,7 +442,39 @@ extension BrowserViewController {
                         image: image,
                         identifier: UIAction.Identifier("tabGroupsToolbar.newGroup")) { [weak self] _ in
             guard TabGroupsFeatureFlag.isEnabled else { return }
-            self?.navigationHandler?.showNewTabGroupEditor(movingTabID: tabID)
+            self?.navigationHandler?.showNewTabGroupEditor(url: nil, movingTabID: tabID)
+        }
+    }
+
+    func openLinkInTabGroup(url: URL, groupID: TabGroupID?) {
+        guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true else { return }
+        Task { [weak self] in
+            guard let self, TabGroupsFeatureFlag.isEnabled else { return }
+            do {
+                let host: WindowUUID
+                if let groupID {
+                    host = try await self.tabManager.openTabGroup(groupID)
+                } else {
+                    host = self.windowUUID
+                }
+                guard TabGroupsFeatureFlag.isEnabled else { return }
+                let windows: WindowManager = AppContainer.shared.resolve()
+                guard let manager = host == self.windowUUID ? self.tabManager : windows.windows[host]?.tabManager else {
+                    return
+                }
+                guard let hostController = TabGroupsSessionStore.controller(for: host, tabManager: manager) else { return }
+                hostController.selectGroup(id: groupID)
+                let tab = manager.addTab(URLRequest(url: url), isPrivate: false, groupID: groupID)
+                manager.selectTab(tab)
+                hostController.recordSelectedTab(tab.tabUUID, normalTabIDs: manager.normalTabs.map(\.tabUUID))
+                if host == self.windowUUID {
+                    self.updateTabCountUsingTabManager(manager)
+                } else {
+                    try await activateTabGroupWindow(host, groupID: groupID)
+                }
+            } catch {
+                DefaultLogger.shared.log("Could not open link in tab group: \(error)", level: .warning, category: .tabs)
+            }
         }
     }
 

@@ -954,6 +954,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             newGroup.performWithSender(nil, target: nil)
 
             XCTAssertEqual(browserCoordinator.showNewTabGroupEditorCalled, index + 1)
+            XCTAssertNil(browserCoordinator.showNewTabGroupEditorURL)
             XCTAssertEqual(browserCoordinator.showNewTabGroupEditorMovingTabID, index == 0 ? nil : tab.tabUUID)
         }
     }
