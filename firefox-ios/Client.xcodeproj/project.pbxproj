@@ -2498,6 +2498,7 @@
 		EEB965162FBCCE7B00D6C232 /* ReaderModeSchemeHandlerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB965132FBCCE7B00D6C232 /* ReaderModeSchemeHandlerTests.swift */; };
 		EEB965192FBCFD2B00D6C232 /* MockReaderModeCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB965172FBCFD2B00D6C232 /* MockReaderModeCache.swift */; };
 		EEB9651A2FBCFD2B00D6C232 /* PageRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB965182FBCFD2B00D6C232 /* PageRouteTests.swift */; };
+		C1A7E5D22FD1000000000001 /* ReaderViewLoadingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A7E5D22FD1000000000002 /* ReaderViewLoadingTests.swift */; };
 		EEB96A222FBF4B8300D6C232 /* ReaderFileRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = EEB96A212FBF4B8300D6C232 /* ReaderFileRoute.swift */; };
 		EEB971C32FC48C4800D6C232 /* Reader.css in Resources */ = {isa = PBXBuildFile; fileRef = E4CD9F5A1A71506C00318571 /* Reader.css */; };
 		EECF6B61300682B5006FD44E /* SwipeGestureFeatureFlagProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EECF6B60300682B5006FD44E /* SwipeGestureFeatureFlagProvider.swift */; };
@@ -12882,6 +12883,7 @@
 		EEB965132FBCCE7B00D6C232 /* ReaderModeSchemeHandlerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderModeSchemeHandlerTests.swift; sourceTree = "<group>"; };
 		EEB965172FBCFD2B00D6C232 /* MockReaderModeCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockReaderModeCache.swift; sourceTree = "<group>"; };
 		EEB965182FBCFD2B00D6C232 /* PageRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageRouteTests.swift; sourceTree = "<group>"; };
+		C1A7E5D22FD1000000000002 /* ReaderViewLoadingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderViewLoadingTests.swift; sourceTree = "<group>"; };
 		EEB96A212FBF4B8300D6C232 /* ReaderFileRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderFileRoute.swift; sourceTree = "<group>"; };
 		EECF6B60300682B5006FD44E /* SwipeGestureFeatureFlagProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeGestureFeatureFlagProvider.swift; sourceTree = "<group>"; };
 		EECF6B623006864D006FD44E /* SwipeGestureFeatureFlagProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipeGestureFeatureFlagProviderTests.swift; sourceTree = "<group>"; };
@@ -18429,6 +18431,7 @@
 		EEB965152FBCCE7B00D6C232 /* ReaderTests */ = {
 			isa = PBXGroup;
 			children = (
+				C1A7E5D22FD1000000000002 /* ReaderViewLoadingTests.swift */,
 				EEB965142FBCCE7B00D6C232 /* SchemeHandler */,
 			);
 			path = ReaderTests;
@@ -22299,6 +22302,7 @@
 				EEB965192FBCFD2B00D6C232 /* MockReaderModeCache.swift in Sources */,
 				3846234E30231F50003B1711 /* WaybackTelemetryTests.swift in Sources */,
 				EEB9651A2FBCFD2B00D6C232 /* PageRouteTests.swift in Sources */,
+				C1A7E5D22FD1000000000001 /* ReaderViewLoadingTests.swift in Sources */,
 				C2886BB22EC4AB58007AE6C3 /* TinyRouterTests.swift in Sources */,
 				8A4190D22A6B0848001E8401 /* StatusBarOverlayTests.swift in Sources */,
 				394615602FEC37E3003321D8 /* WebServerUtilTests.swift in Sources */,
