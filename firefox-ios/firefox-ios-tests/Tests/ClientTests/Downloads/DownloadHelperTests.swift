@@ -76,6 +76,34 @@ class DownloadHelperTests: XCTestCase {
     }
 
     @MainActor
+    func test_shouldDownloadFile_whenContentDispositionAttachmentHeaderHasDifferentCase_isTrue() {
+        let response = httpURLResponse(mimeType: MIMEType.HTML,
+                                       contentDisposition: " Attachment; filename=\"a.html\"")
+        if let subject = createSubject(request: anyRequest(),
+                                       response: response,
+                                       cookieStore: cookieStore()) {
+            let shouldDownload = subject.shouldDownloadFile(canShowInWebView: true,
+                                                            forceDownload: false,
+                                                            isForMainFrame: true)
+            XCTAssertTrue(shouldDownload)
+        }
+    }
+
+    @MainActor
+    func test_shouldDownloadFile_whenContentDispositionInlineHeader_isFalse() {
+        let response = httpURLResponse(mimeType: MIMEType.HTML,
+                                       contentDisposition: "inline; filename=\"attachment.html\"")
+        if let subject = createSubject(request: anyRequest(),
+                                       response: response,
+                                       cookieStore: cookieStore()) {
+            let shouldDownload = subject.shouldDownloadFile(canShowInWebView: true,
+                                                            forceDownload: false,
+                                                            isForMainFrame: true)
+            XCTAssertFalse(shouldDownload)
+        }
+    }
+
+    @MainActor
     func test_shouldDownloadFile_whenCanShowInWebview_isFalse() {
         let response = anyResponse(mimeType: MIMEType.GIF)
 
@@ -191,11 +219,16 @@ class DownloadHelperTests: XCTestCase {
 
     private func httpURLResponse(mimeType: String,
                                  contentDispositionHeader: Bool) -> MockHTTPURLResponse {
+        return httpURLResponse(mimeType: mimeType, contentDisposition: contentDispositionHeader ? "attachment" : nil)
+    }
+
+    private func httpURLResponse(mimeType: String,
+                                 contentDisposition: String?) -> MockHTTPURLResponse {
         return MockHTTPURLResponse(forcedMimeType: mimeType,
                                    url: URL(string: "http://any-url.com")!,
                                    statusCode: 200,
                                    httpVersion: "HTTP/1.1",
-                                   headerFields: contentDispositionHeader ? ["Content-Disposition": "attachment"] : nil)!
+                                   headerFields: contentDisposition.map { ["Content-Disposition": $0] })!
     }
 
     private func anyResponse(urlString: String) -> URLResponse {

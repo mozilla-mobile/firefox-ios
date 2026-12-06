@@ -54,10 +54,8 @@ class DownloadHelper: NSObject {
     }
 
     private func shouldDownloadAttachment() -> Bool {
-        let contentDisposition = (preflightResponse as? HTTPURLResponse)?.allHeaderFields["Content-Disposition"] as? String
-        let isAttachment = contentDisposition?.starts(with: "attachment") ?? false
         // Bugzilla #1976304; always respect content-disposition: attachment
-        return isAttachment
+        return ContentDisposition.isAttachment(preflightResponse)
     }
 
     @MainActor
