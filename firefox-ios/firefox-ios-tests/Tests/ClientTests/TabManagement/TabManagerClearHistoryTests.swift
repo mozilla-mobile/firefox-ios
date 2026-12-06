@@ -49,6 +49,33 @@ final class TabManagerClearHistoryTests: TabManagerTestsBase {
     }
 
     @MainActor
+    func testClearAllTabsHistory_preservesGroupMembership_forReplacementTab() async throws {
+        let urls = [URL(string: "https://example.com")!, URL(string: "internal://local/about/home")!]
+        for url in urls {
+            let groups = TabGroupManager(storage: MockTabGroupStorage())
+            let subject = createSubject(groupManager: groups)
+            try await groups.restore()
+            let group = try groups.createGroup(title: "Work")
+            let originalTab = subject.addTab(URLRequest(url: url), zombie: true, groupID: group)
+            subject.selectTab(originalTab)
+            let cleaned = expectation(description: "History sessions cleared")
+            mockSessionStore.onCleanup = { _ in cleaned.fulfill() }
+
+            subject.clearAllTabsHistory()
+            await fulfillment(of: [cleaned], timeout: 10)
+
+            let replacement = try XCTUnwrap(subject.selectedTab)
+            XCTAssertNotEqual(replacement.tabUUID, originalTab.tabUUID)
+            XCTAssertEqual(replacement.url, url)
+            XCTAssertEqual(replacement.groupID, group)
+            XCTAssertEqual(groups.tabIDs(in: group), [replacement.tabUUID])
+            XCTAssertNil(groups.groupID(for: originalTab.tabUUID))
+            try await groups.savePendingChanges()
+            for tab in subject.tabs { await tab.close() }
+        }
+    }
+
+    @MainActor
     func testClearAllTabsHistory_doesNothing_whenNoSelectedTab() {
         let subject = createSubject(tabs: [])
 

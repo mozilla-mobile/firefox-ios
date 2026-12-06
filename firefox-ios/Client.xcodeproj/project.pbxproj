@@ -2591,6 +2591,7 @@
 		FF0005AD2F000004000BBBBB /* MockQuickAnswersStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0005AC2F000003000BBBBB /* MockQuickAnswersStore.swift */; };
 		76FDD76399C741A1AA8CDCE7 /* TabGroupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB3CC8BD0A1343DD88493985 /* TabGroupManager.swift */; };
 		2FA34F5C84984B358A8A913A /* TabGroupManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68570F3854C7482A88C09B22 /* TabGroupManagerTests.swift */; };
+		5D8588936E994558A41B50DA /* TabManagerGroupMembershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */; };
 		6090112291C64C03A9DEEB88 /* MockTabGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82E412E9E394B76B9BC1996 /* MockTabGroupStorage.swift */; };
 		5A101F5B76C24E4293703942 /* MockTabGroupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AD07E20E834A9293CB0F57 /* MockTabGroupManager.swift */; };
 /* End PBXBuildFile section */
@@ -13085,6 +13086,7 @@
 		FFEB4308B5A82E56F1EEEC56 /* oc */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = oc; path = oc.lproj/AuthenticationManager.strings; sourceTree = "<group>"; };
 		FB3CC8BD0A1343DD88493985 /* TabGroupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabGroupManager.swift"; sourceTree = "<group>"; };
 		68570F3854C7482A88C09B22 /* TabGroupManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabGroupManagerTests.swift"; sourceTree = "<group>"; };
+		7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabManagerGroupMembershipTests.swift"; sourceTree = "<group>"; };
 		A82E412E9E394B76B9BC1996 /* MockTabGroupStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTabGroupStorage.swift; sourceTree = "<group>"; };
 		E5AD07E20E834A9293CB0F57 /* MockTabGroupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTabGroupManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -16119,6 +16121,7 @@
 				8AFC09552FA54A240070CA11 /* TabManagerRestoreTabsTests.swift */,
 				5A475E8929DB87F2009C13FD /* TabManagerTests.swift */,
 				B1A9E0012FA0000000C0FFEE /* BlankPageNavigationDelegateTests.swift */,
+				7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */,
 				68570F3854C7482A88C09B22 /* TabGroupManagerTests.swift */,
 				8AFC09562FA54A240070CA11 /* TabManagerTestsBase.swift */,
 				8A3F08AD2FB40BD0001F5DE9 /* TabRestorerTests.swift */,
@@ -22697,6 +22700,7 @@
 				B1A9E0062FA0000000C0FFEE /* VPNServerManagerTests.swift in Sources */,
 				6090112291C64C03A9DEEB88 /* MockTabGroupStorage.swift in Sources */,
 				5A101F5B76C24E4293703942 /* MockTabGroupManager.swift in Sources */,
+				5D8588936E994558A41B50DA /* TabManagerGroupMembershipTests.swift in Sources */,
 				2FA34F5C84984B358A8A913A /* TabGroupManagerTests.swift in Sources */,
 				21A44806304B48400054DF7C /* TrailingPageActionsBuilderTests.swift in Sources */,
 				0B5CAF0D2E40DA89008B5D5A /* MockSummarizationChecker.swift in Sources */,

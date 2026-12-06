@@ -15,9 +15,12 @@ class DependencyHelper {
 
         let profile: Profile = appDelegate.profile
         AppContainer.shared.register(service: profile as Profile)
-
         let featureFlagsProvider = FeatureFlagsProvider(prefs: profile.prefs)
         AppContainer.shared.register(service: featureFlagsProvider as FeatureFlagProviding)
+
+        let directory = URL(fileURLWithPath: profile.files.rootPath).appendingPathComponent("tab-groups")
+        let tabGroupManager: (any TabGroupManaging)? = TabGroupManager(storage: DefaultTabGroupStorage(directory: directory))
+        AppContainer.shared.register(service: tabGroupManager)
 
         AppContainer.shared.register(service: appDelegate.searchEnginesManager)
 
