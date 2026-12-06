@@ -7,7 +7,7 @@ import Foundation
 /// A dictionary with as Key the local file directory for a temporary document and its online source URL as value
 public typealias TemporaryDocumentSession = [URL: URL]
 
-public struct TabData: Codable, Sendable {
+public struct TabData: Codable, Equatable, Sendable {
     public let id: UUID
     public let title: String?
     public let siteUrl: String
@@ -16,6 +16,7 @@ public struct TabData: Codable, Sendable {
     public let lastUsedTime: Date
     public let createdAtTime: Date
     public let temporaryDocumentSession: TemporaryDocumentSession?
+    public private(set) var moveGeneration: UInt64?
 
     public init(id: UUID,
                 title: String?,
@@ -24,7 +25,8 @@ public struct TabData: Codable, Sendable {
                 isPrivate: Bool,
                 lastUsedTime: Date,
                 createdAtTime: Date,
-                temporaryDocumentSession: TemporaryDocumentSession) {
+                temporaryDocumentSession: TemporaryDocumentSession,
+                moveGeneration: UInt64? = nil) {
         self.id = id
         self.title = title
         self.siteUrl = siteUrl
@@ -33,5 +35,12 @@ public struct TabData: Codable, Sendable {
         self.lastUsedTime = lastUsedTime
         self.createdAtTime = createdAtTime
         self.temporaryDocumentSession = temporaryDocumentSession
+        self.moveGeneration = moveGeneration
+    }
+
+    func withMoveGeneration(_ generation: UInt64) -> TabData {
+        var tab = self
+        tab.moveGeneration = generation
+        return tab
     }
 }

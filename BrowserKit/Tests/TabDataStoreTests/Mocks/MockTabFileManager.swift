@@ -17,6 +17,7 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
     var windowDataByPath: [URL: WindowData]?
     var readError: Error?
     var writeError: Error?
+    var failingWriteURLs = Set<URL>()
     var onWriteWindowData: ((WindowData, URL) -> Void)?
     var onReadWindowData: ((URL) -> Void)?
     var onRemoveFileAt: ((URL) -> Void)?
@@ -47,7 +48,7 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
 
     func contentsOfDirectory(at path: URL) -> [URL] {
         contentsOfDirectoryCalledCount += 1
-        return directoryContents?[path] ?? pathContents ?? []
+        return directoryContents?[directoryKey(for: path)] ?? pathContents ?? []
     }
 
     func copyItem(at sourceURL: URL, to destinationURL: URL) throws {
@@ -64,7 +65,8 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
     func removeFileAt(path: URL) {
         removeFileAtPathCalledCount += 1
         windowDataByPath?[path] = nil
-        directoryContents?[path.deletingLastPathComponent()]?.removeAll { $0 == path }
+        let directory = directoryKey(for: path.deletingLastPathComponent())
+        directoryContents?[directory]?.removeAll { $0 == path }
         onRemoveFileAt?(path)
     }
 
@@ -85,11 +87,20 @@ final class MockTabFileManager: TabFileManager, @unchecked Sendable {
         return windowData
     }
 
+    private func directoryKey(for url: URL) -> URL {
+        directoryContents?.keys.first { $0.standardizedFileURL.path == url.standardizedFileURL.path } ?? url
+    }
+
     func writeWindowData(windowData: WindowData, to url: URL) throws {
         writeWindowDataCalledCount += 1
         if let writeError { throw writeError }
+        if failingWriteURLs.contains(url) { throw CocoaError(.fileWriteUnknown) }
         self.windowData = windowData
         if windowDataByPath != nil { windowDataByPath?[url] = windowData }
+        let directory = directoryKey(for: url.deletingLastPathComponent())
+        if directoryContents != nil, directoryContents?[directory]?.contains(url) != true {
+            directoryContents?[directory, default: []].append(url)
+        }
         onWriteWindowData?(windowData, url)
     }
 }
