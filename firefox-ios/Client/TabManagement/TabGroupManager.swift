@@ -17,8 +17,8 @@ protocol TabGroupManaging: AnyObject {
     func activeWindow(for groupID: TabGroupID) -> WindowUUID?
     func tabIDs(in groupID: TabGroupID) -> [TabUUID]
     @discardableResult
-    func createGroup(title: String, color: CodableColor) throws -> TabGroupID
-    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor) throws
+    func createGroup(title: String, color: CodableColor, icon: TabGroupIcon) throws -> TabGroupID
+    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor, icon: TabGroupIcon) throws
 
     /// Claims `windowUUID` for an empty, inactive group without selecting a tab.
     /// - Returns: The group's host window, so callers can focus it if the group is already open elsewhere.
@@ -38,6 +38,7 @@ protocol TabGroupManaging: AnyObject {
     func deleteGroup(_ groupID: TabGroupID) throws
     func deleteGroup(_ groupID: TabGroupID, removingTabs: ([TabUUID]) async throws -> Void) async throws
     func moveTab(_ tab: Tab, to groupID: TabGroupID?) throws
+    func moveTabs(_ tabs: [Tab], to groupID: TabGroupID?) throws
     func registerTab(_ tab: Tab)
     func canRestoreTab(_ tabID: TabUUID, in windowUUID: WindowUUID) -> Bool
     func removeTab(_ tabID: TabUUID)
@@ -48,13 +49,15 @@ protocol TabGroupManaging: AnyObject {
 
 extension TabGroupManaging {
     @discardableResult
-    func createGroup(title: String) throws -> TabGroupID {
-        try createGroup(title: title, color: TabGroup.defaultColor)
+    func createGroup(title: String, color: CodableColor = TabGroup.defaultColor) throws -> TabGroupID {
+        try createGroup(title: title, color: color, icon: TabGroup.defaultIcon)
     }
 }
 
 @MainActor
 final class TabGroupManager: TabGroupManaging {
+    static let didChange = Notification.Name("TabGroupManager.didChange")
+
     enum GroupError: Error {
         case notLoaded
         case closedWindow
@@ -115,6 +118,7 @@ final class TabGroupManager: TabGroupManaging {
                 removeTab(tabID)
             }
             pendingRemovedTabIDs.removeAll()
+            NotificationCenter.default.post(name: Self.didChange, object: self)
         } catch {
             loadTask = nil
             lastPersistenceError = error
@@ -162,20 +166,27 @@ final class TabGroupManager: TabGroupManaging {
     }
 
     @discardableResult
-    func createGroup(title: String,
-                     color: CodableColor) throws -> TabGroupID {
+    func createGroup(
+        title: String,
+        color: CodableColor,
+        icon: TabGroupIcon
+    ) throws -> TabGroupID {
         guard isLoaded else { throw GroupError.notLoaded }
-        let group = TabGroup(title: title, color: color)
+        let group = TabGroup(title: title, color: color, icon: icon)
         groups.append(group)
         saveChanges()
         return group.id
     }
 
-    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor) throws {
+    func updateGroup(_ groupID: TabGroupID,
+                     title: String,
+                     color: CodableColor,
+                     icon: TabGroupIcon) throws {
         try requireGroup(groupID)
         guard let index = groups.firstIndex(where: { $0.id == groupID }) else { return }
         groups[index].title = title
         groups[index].color = color
+        groups[index].icon = icon
         saveChanges()
     }
 
@@ -255,6 +266,36 @@ final class TabGroupManager: TabGroupManaging {
     }
 
     func moveTab(_ tab: Tab, to groupID: TabGroupID?) throws {
+        try moveTabs([tab], to: groupID)
+    }
+
+    func moveTabs(_ tabs: [Tab], to groupID: TabGroupID?) throws {
+        guard Set(tabs.map(\.windowUUID)).count <= 1 else { throw GroupError.invalidTab }
+        for tab in tabs {
+            try validateMove(tab, to: groupID)
+        }
+        var seenIDs = Set<TabUUID>()
+        var moving: [Tab] = []
+        for tab in tabs where !seenIDs.contains(tab.tabUUID) && membership[tab.tabUUID] != groupID {
+            seenIDs.insert(tab.tabUUID)
+            moving.append(tab)
+        }
+        guard !moving.isEmpty else { return }
+        let movingIDs = Set(moving.map(\.tabUUID))
+        for index in groups.indices {
+            groups[index].tabIDs.removeAll { movingIDs.contains($0) }
+        }
+        if let groupID, let index = groups.firstIndex(where: { $0.id == groupID }) {
+            activeWindows[groupID] = moving[0].windowUUID
+            for tab in moving {
+                groups[index].tabIDs.append(tab.tabUUID)
+            }
+        }
+        rebuildMembership()
+        saveChanges()
+    }
+
+    private func validateMove(_ tab: Tab, to groupID: TabGroupID?) throws {
         guard isLoaded else { throw GroupError.notLoaded }
         guard !tab.isPrivate, isTabRegistered(tab), UUID(uuidString: tab.tabUUID) != nil else {
             throw GroupError.invalidTab
@@ -274,16 +315,6 @@ final class TabGroupManager: TabGroupManaging {
                 throw GroupError.tabsNotLoaded
             }
         }
-        guard membership[tab.tabUUID] != groupID else { return }
-        for index in groups.indices {
-            groups[index].tabIDs.removeAll { $0 == tab.tabUUID }
-        }
-        if let groupID, let index = groups.firstIndex(where: { $0.id == groupID }) {
-            activeWindows[groupID] = tab.windowUUID
-            groups[index].tabIDs.append(tab.tabUUID)
-        }
-        rebuildMembership()
-        saveChanges()
     }
 
     func registerTab(_ tab: Tab) {
@@ -301,6 +332,7 @@ final class TabGroupManager: TabGroupManaging {
                openingTasks[existingGroupID].map({ $0.window == tab.windowUUID }) ?? true {
                 activeWindows[existingGroupID] = tab.windowUUID
                 updateRegisteredTabs()
+                NotificationCenter.default.post(name: Self.didChange, object: self)
             }
         } else if let initialGroupID {
             do {
@@ -411,6 +443,7 @@ final class TabGroupManager: TabGroupManaging {
     }
 
     private func saveChanges() {
+        NotificationCenter.default.post(name: Self.didChange, object: self)
         pendingSave = TabGroupSnapshot(groups: groups)
         if saveTask == nil { startSaveTask() }
     }

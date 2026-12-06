@@ -169,7 +169,7 @@ extension BrowserViewController {
                                          extras: ["action": "close-tab"])
             guard let currentTab = self.tabManager.selectedTab else { return }
             self.tabsPanelTelemetry.tabClosed(mode: currentTab.isPrivate ? .private : .normal)
-            self.tabManager.removeTab(currentTab.tabUUID)
+            TabGroupsSessionStore.closeTab(currentTab, in: self.tabManager)
             self.keyboardPressesHandler().reset()
         }
     }
@@ -181,7 +181,8 @@ extension BrowserViewController {
         else { return }
 
         let request = URLRequest(url: lastClosedURL)
-        let closedTab = tabManager.addTab(request, afterTab: selectedTab, isPrivate: false)
+        let groupID = selectedTab.isPrivate ? nil : TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager)
+        let closedTab = tabManager.addTab(request, afterTab: selectedTab, isPrivate: false, groupID: groupID)
         tabManager.selectTab(closedTab)
     }
 
@@ -211,7 +212,7 @@ extension BrowserViewController {
                                      extras: ["action": "next-tab"])
         guard let currentTab = tabManager.selectedTab else { return }
 
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = TabGroupsSessionStore.tabsForSelectedTab(in: tabManager)
         if let index = tabs.firstIndex(of: currentTab), index + 1 < tabs.count {
             tabManager.selectTab(tabs[index + 1])
         } else if let firstTab = tabs.first {
@@ -229,7 +230,7 @@ extension BrowserViewController {
                                      extras: ["action": "previous-tab"])
         guard let currentTab = tabManager.selectedTab else { return }
 
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = TabGroupsSessionStore.tabsForSelectedTab(in: tabManager)
         if let index = tabs.firstIndex(of: currentTab), index - 1 < tabs.count && index != 0 {
             tabManager.selectTab(tabs[index - 1])
         } else if let lastTab = tabs.last {
@@ -281,9 +282,8 @@ extension BrowserViewController {
 
     @objc
     func selectLastTab() {
-        guard let currentTab = tabManager.selectedTab else { return }
-
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = TabGroupsSessionStore.tabsForSelectedTab(in: tabManager)
+        guard !tabs.isEmpty else { return }
         selectTab(number: tabs.count - 1)
     }
 
@@ -292,7 +292,7 @@ extension BrowserViewController {
     private func selectTab(number: Int) {
         guard let currentTab = tabManager.selectedTab else { return }
 
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = TabGroupsSessionStore.tabsForSelectedTab(in: tabManager)
         // Do not continue if the index of the new tab to select is the current one
         guard let currentTabIndex = tabs.firstIndex(of: currentTab), currentTabIndex != number else { return }
 

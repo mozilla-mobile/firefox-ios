@@ -3606,7 +3606,9 @@ class BrowserViewController: UIViewController,
 
         navigationHandler?.popToBVC()
         guard !isShowingJSPromptAlert() else {
-            tabManager.addTab(URLRequest(url: url), isPrivate: isPrivate)
+            tabManager.addTab(URLRequest(url: url),
+                              isPrivate: isPrivate,
+                              groupID: isPrivate ? nil : TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager))
             return
         }
 
@@ -3629,7 +3631,9 @@ class BrowserViewController: UIViewController,
             logger.log("No request for openURLInNewTab", level: .debug, category: .tabs)
         }
 
-        let tab = tabManager.addTab(request, isPrivate: isPrivate)
+        let groupID = !isPrivate
+            ? TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager) : nil
+        let tab = tabManager.addTab(request, isPrivate: isPrivate, groupID: groupID)
         tabManager.selectTab(tab)
         return tab
     }
@@ -4143,7 +4147,8 @@ class BrowserViewController: UIViewController,
         let tab = self.tabManager.addTab(
             URLRequest(url: url),
             afterTab: self.tabManager.selectedTab,
-            isPrivate: isPrivate
+            isPrivate: isPrivate,
+            groupID: isPrivate ? nil : TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager)
         )
         // If we are showing top tabs a user can just use the top tab bar
         // If in overlay mode switching doesn't correctly dismiss the home panels
@@ -4168,7 +4173,8 @@ class BrowserViewController: UIViewController,
     // MARK: - RecentlyClosedPanelDelegate
 
     func openRecentlyClosedSiteInNewTab(_ url: URL, isPrivate: Bool) {
-        tabManager.selectTab(tabManager.addTab(URLRequest(url: url)))
+        let groupID = isPrivate ? nil : TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager)
+        tabManager.selectTab(tabManager.addTab(URLRequest(url: url), groupID: groupID))
     }
 
     // MARK: - BrowserFrameInfoProvider
@@ -4699,7 +4705,10 @@ extension BrowserViewController {
     }
 
     func homePanelDidRequestToOpenInNewTab(_ url: URL, isPrivate: Bool, selectNewTab: Bool = false) {
-        let tab = tabManager.addTab(URLRequest(url: url), afterTab: tabManager.selectedTab, isPrivate: isPrivate)
+        let tab = tabManager.addTab(URLRequest(url: url),
+                                    afterTab: tabManager.selectedTab,
+                                    isPrivate: isPrivate,
+                                    groupID: isPrivate ? nil : TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager))
         // Select new tab automatically if needed
         guard !selectNewTab else {
             cancelEditMode()

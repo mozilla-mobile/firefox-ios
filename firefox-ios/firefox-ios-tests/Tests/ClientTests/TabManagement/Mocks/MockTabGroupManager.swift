@@ -41,11 +41,11 @@ final class MockTabGroupManager: TabGroupManaging {
         groups.first(where: { $0.id == groupID })?.tabIDs ?? []
     }
 
-    func createGroup(title: String, color: CodableColor) throws -> TabGroupID {
+    func createGroup(title: String, color: CodableColor, icon: TabGroupIcon) throws -> TabGroupID {
         createdGroupID
     }
 
-    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor) throws {}
+    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor, icon: TabGroupIcon) throws {}
 
     func openGroup(_ groupID: TabGroupID, in windowUUID: WindowUUID) throws -> WindowUUID {
         activeWindows[groupID] ?? windowUUID
@@ -73,6 +73,8 @@ final class MockTabGroupManager: TabGroupManaging {
     }
 
     func moveTab(_ tab: Tab, to groupID: TabGroupID?) throws {}
+
+    func moveTabs(_ tabs: [Tab], to groupID: TabGroupID?) throws {}
 
     func registerTab(_ tab: Tab) {
         registeredTabIDs.append(tab.tabUUID)
