@@ -25,6 +25,11 @@ protocol TabGroupManaging: AnyObject {
     @discardableResult
     func openGroup(_ groupID: TabGroupID, in windowUUID: WindowUUID) throws -> WindowUUID
 
+    /// Restores a closed group's tabs once, even when multiple windows request it concurrently.
+    func openGroup(_ groupID: TabGroupID,
+                   in windowUUID: WindowUUID,
+                   restoringTabs: @escaping @MainActor () async throws -> Void) async throws -> WindowUUID
+
     /// Transfers host ownership for groups containing `tabIDs` to the destination window.
     /// Membership is unchanged; the caller moves the tab records.
     func moveGroupsForWindowMerge(_ tabIDs: Set<TabUUID>, to windowUUID: WindowUUID)
@@ -58,6 +63,7 @@ final class TabGroupManager: TabGroupManaging {
         case tabsNotLoaded
         case groupOpenInAnotherWindow
         case groupDeletionInProgress
+        case groupOpeningInProgress
     }
 
     private(set) var groups: [TabGroup] = []
@@ -75,6 +81,13 @@ final class TabGroupManager: TabGroupManaging {
     private var pendingRemovedTabIDs = Set<TabUUID>()
     private var deletingGroupIDs = Set<TabGroupID>()
     private var activeWindows: [TabGroupID: WindowUUID] = [:]
+    private struct GroupOpening {
+        let id: UUID
+        let window: WindowUUID
+        let task: Task<WindowUUID, Error>
+    }
+
+    private var openingTasks: [TabGroupID: GroupOpening] = [:]
     private var loadTask: Task<TabGroupSnapshot, Error>?
     private var saveTask: Task<Void, Error>?
     private var pendingSave: TabGroupSnapshot?
@@ -176,6 +189,33 @@ final class TabGroupManager: TabGroupManaging {
         return windowUUID
     }
 
+    func openGroup(_ groupID: TabGroupID,
+                   in windowUUID: WindowUUID,
+                   restoringTabs: @escaping @MainActor () async throws -> Void) async throws -> WindowUUID {
+        try requireGroup(groupID)
+        if let opening = openingTasks[groupID] {
+            do {
+                return try await opening.task.value
+            } catch GroupError.closedWindow {
+                if openingTasks[groupID]?.id == opening.id { openingTasks[groupID] = nil }
+                return try await openGroup(groupID, in: windowUUID, restoringTabs: restoringTabs)
+            }
+        }
+        if let host = activeWindows[groupID] { return host }
+        let opening = Task { @MainActor in
+            try await restoringTabs()
+            try requireGroup(groupID)
+            if let host = activeWindows[groupID] { return host }
+            return try openGroup(groupID, in: windowUUID)
+        }
+        let openingID = UUID()
+        openingTasks[groupID] = GroupOpening(id: openingID, window: windowUUID, task: opening)
+        defer {
+            if openingTasks[groupID]?.id == openingID { openingTasks[groupID] = nil }
+        }
+        return try await opening.value
+    }
+
     func moveGroupsForWindowMerge(_ tabIDs: Set<TabUUID>, to windowUUID: WindowUUID) {
         guard isLoaded else { return }
         let movedGroups = Set(tabIDs.compactMap { membership[$0] })
@@ -191,12 +231,14 @@ final class TabGroupManager: TabGroupManaging {
     }
 
     func deleteGroup(_ groupID: TabGroupID) throws {
+        guard openingTasks[groupID] == nil else { throw GroupError.groupOpeningInProgress }
         try requireGroup(groupID)
         removeGroupMetadata(groupID)
     }
 
     func deleteGroup(_ groupID: TabGroupID,
                      removingTabs: ([TabUUID]) async throws -> Void) async throws {
+        if let opening = openingTasks[groupID] { _ = try? await opening.task.value }
         try requireGroup(groupID)
         deletingGroupIDs.insert(groupID)
         defer { deletingGroupIDs.remove(groupID) }
@@ -255,7 +297,8 @@ final class TabGroupManager: TabGroupManaging {
             return
         }
         if let existingGroupID = membership[tab.tabUUID] {
-            if activeWindows[existingGroupID] == nil {
+            if activeWindows[existingGroupID] == nil,
+               openingTasks[existingGroupID].map({ $0.window == tab.windowUUID }) ?? true {
                 activeWindows[existingGroupID] = tab.windowUUID
                 updateRegisteredTabs()
             }
@@ -276,7 +319,9 @@ final class TabGroupManager: TabGroupManaging {
     }
 
     func canRestoreTab(_ tabID: TabUUID, in windowUUID: WindowUUID) -> Bool {
-        guard let groupID = membership[tabID], let window = activeWindows[groupID] else { return true }
+        guard let groupID = membership[tabID] else { return true }
+        if let opening = openingTasks[groupID] { return opening.window == windowUUID }
+        guard let window = activeWindows[groupID] else { return true }
         return window == windowUUID
     }
 
@@ -315,7 +360,8 @@ final class TabGroupManager: TabGroupManaging {
     func reconcileMembership(with existingTabIDs: Set<TabUUID>) {
         guard isLoaded else { return }
         var changed = false
-        for index in groups.indices where !deletingGroupIDs.contains(groups[index].id) {
+        for index in groups.indices where !deletingGroupIDs.contains(groups[index].id)
+            && openingTasks[groups[index].id] == nil {
             let retainedIDs = groups[index].tabIDs.filter { existingTabIDs.contains($0) }
             guard retainedIDs != groups[index].tabIDs else {
                 continue

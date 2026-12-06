@@ -16,6 +16,10 @@ final class TabManagerImplementation: NSObject,
                                       TabRestorerDelegate {
     let tabGroupManager: (any TabGroupManaging)?
     private var isWindowClosed = false
+    private var isOpeningTabGroup = false
+    private var hasVersionedWindowMerge = false
+    private var orderedTabSaveTask: Task<Void, Never>?
+    private var tabGroupOpenTask: Task<WindowUUID, Error>?
     // Do not reintroduce tabs closed while an asynchronous restore is reading its saved snapshot.
     private var closedTabIDsDuringRestore = Set<TabUUID>()
     let windowUUID: WindowUUID
@@ -234,7 +238,63 @@ final class TabManagerImplementation: NSObject,
     func openTabGroup(_ groupID: TabGroupID) async throws -> WindowUUID {
         guard let tabGroupManager else { return windowUUID }
         try await restoreTabGroupMembership()
-        return try tabGroupManager.openGroup(groupID, in: windowUUID)
+        let previousOpen = tabGroupOpenTask
+        let opening = Task { @MainActor in
+            _ = try? await previousOpen?.value
+            guard !isWindowClosed else { throw TabGroupManager.GroupError.closedWindow }
+            return try await restoreClosedTabGroup(groupID, using: tabGroupManager)
+        }
+        tabGroupOpenTask = opening
+        return try await opening.value
+    }
+
+    private func restoreClosedTabGroup(_ groupID: TabGroupID,
+                                       using tabGroupManager: any TabGroupManaging) async throws -> WindowUUID {
+        try await tabGroupManager.openGroup(groupID, in: windowUUID) { [self] in
+            guard !isRestoringTabs else { throw TabGroupManager.GroupError.tabsNotLoaded }
+            isOpeningTabGroup = true
+            defer {
+                isOpeningTabGroup = false
+                if !isWindowClosed { preserveTabs(immediate: true) }
+            }
+            await orderedTabSaveTask?.value
+            guard !isWindowClosed else {
+                await persistWindowData(windowDataForSaving(), forced: true)
+                throw TabGroupManager.GroupError.closedWindow
+            }
+            let members = tabGroupManager.tabIDs(in: groupID)
+            let memberIDs = members.compactMap(UUID.init(uuidString:))
+            guard memberIDs.count == members.count else { throw TabGroupManager.GroupError.invalidTab }
+            guard !memberIDs.isEmpty else { return }
+            let destination = WindowData(id: windowUUID,
+                                         activeTabId: selectedTabUUID ?? memberIDs[0],
+                                         tabData: generateTabDataForSaving())
+            let result = try await tabDataStore.moveTabs(withIDs: memberIDs, to: destination)
+            if let error = result.cleanupError {
+                logger.log("Could not remove moved tab records from previous windows",
+                           level: .warning,
+                           category: .tabs,
+                           extra: ["error": error.telemetryDescription])
+            }
+            let restored = result.tabs
+            let unadmitted = isWindowClosed ? restored : []
+            if !isWindowClosed { appendRestoredTabs(restored) }
+            await preserveReopenedTabs(unadmitted, fallbackTabID: memberIDs[0])
+            if isWindowClosed {
+                // Closing during the save may have added tabs absent from its snapshot.
+                await preserveReopenedTabs(unadmitted, fallbackTabID: memberIDs[0])
+                throw TabGroupManager.GroupError.closedWindow
+            }
+        }
+    }
+
+    private func preserveReopenedTabs(_ restored: [TabData], fallbackTabID: UUID) async {
+        let current = generateTabDataForSaving()
+        let currentIDs = Set(current.map(\.id))
+        let window = WindowData(id: windowUUID,
+                                activeTabId: selectedTabUUID ?? fallbackTabID,
+                                tabData: current + restored.filter { !currentIDs.contains($0.id) })
+        await tabDataStore.saveWindowData(window: window, forced: true)
     }
 
     func deleteTabGroup(_ groupID: TabGroupID) async throws {
@@ -300,11 +360,8 @@ final class TabManagerImplementation: NSObject,
         }
         guard !allMembersAreKnown else { return }
         let windowIDs = Set(tabDataStore.fetchWindowDataUUIDs())
-        var tabIDs = Set<TabUUID>()
-        for windowID in windowIDs {
-            guard let window = await tabDataStore.fetchWindowData(uuid: windowID), !isWindowClosed else { return }
-            tabIDs.formUnion(window.tabData.map { $0.id.uuidString })
-        }
+        guard let savedTabIDs = try? await tabDataStore.fetchSavedTabIDs() else { return }
+        var tabIDs = Set(savedTabIDs.map(\.uuidString))
         guard !isWindowClosed, windowIDs == Set(tabDataStore.fetchWindowDataUUIDs()),
               snapshot == tabGroupManager.groups else { return }
         tabIDs.formUnion(restoredTabIDs)
@@ -1082,25 +1139,42 @@ final class TabManagerImplementation: NSObject,
     }
 
     private func preserveTabs(forced: Bool) {
-        tabGroupManager?.reorderTabs(normalTabs.map(\.tabUUID), in: windowUUID)
-        Task { @MainActor in
-            // FIXME FXIOS-10059 TabManagerImplementation's preserveTabs is called with a nil selectedTab
-            let windowData = WindowData(id: windowUUID,
-                                        activeTabId: self.selectedTabUUID ?? UUID(),
-                                        tabData: self.generateTabDataForSaving())
-            await tabDataStore.saveWindowData(window: windowData, forced: forced)
-            do {
-                try await tabGroupManager?.savePendingChanges()
-            } catch {
-                logger.log("Could not save tab groups: \(error)", level: .warning, category: .tabs)
+        guard tabGroupManager != nil || hasVersionedWindowMerge else {
+            Task { @MainActor in
+                await persistWindowData(windowDataForSaving(), forced: forced)
             }
-
-            // Save simple tabs, used by widget extension
-            windowManager.performMultiWindowAction(.saveSimpleTabs)
-
-            logger.log("Preserve tabs ended", level: .debug, category: .tabs)
-            TabErrorTelemetryHelper.shared.recordTabCountAfterPreservingTabs(windowUUID)
+            return
         }
+        guard !isOpeningTabGroup else { return }
+        tabGroupManager?.reorderTabs(normalTabs.map(\.tabUUID), in: windowUUID)
+        let snapshot = windowDataForSaving()
+        let previousSave = orderedTabSaveTask
+        orderedTabSaveTask = Task { @MainActor in
+            await previousSave?.value
+            await persistWindowData(snapshot, forced: forced)
+        }
+    }
+
+    private func windowDataForSaving() -> WindowData {
+        // FIXME FXIOS-10059 TabManagerImplementation's preserveTabs is called with a nil selectedTab
+        WindowData(id: windowUUID,
+                   activeTabId: selectedTabUUID ?? UUID(),
+                   tabData: generateTabDataForSaving())
+    }
+
+    private func persistWindowData(_ windowData: WindowData, forced: Bool) async {
+        await tabDataStore.saveWindowData(window: windowData, forced: forced)
+        do {
+            try await tabGroupManager?.savePendingChanges()
+        } catch {
+            logger.log("Could not save tab groups: \(error)", level: .warning, category: .tabs)
+        }
+
+        // Save simple tabs, used by widget extension
+        windowManager.performMultiWindowAction(.saveSimpleTabs)
+
+        logger.log("Preserve tabs ended", level: .debug, category: .tabs)
+        TabErrorTelemetryHelper.shared.recordTabCountAfterPreservingTabs(windowUUID)
     }
 
     private func generateTabDataForSaving() -> [TabData] {
@@ -1184,7 +1258,15 @@ final class TabManagerImplementation: NSObject,
 
     func addTabs(fromWindowMergeData tabDataList: [TabData]) {
         let movedIDs = Set(tabDataList.map { $0.id.uuidString })
+        if !tabDataList.isEmpty {
+            let tracked = tabDataStore.prepareForWindowMerge(tabIDs: Set(tabDataList.map(\.id)), to: windowUUID)
+            hasVersionedWindowMerge = hasVersionedWindowMerge || tracked
+        }
         tabGroupManager?.moveGroupsForWindowMerge(movedIDs, to: windowUUID)
+        appendRestoredTabs(tabDataList)
+    }
+
+    private func appendRestoredTabs(_ tabDataList: [TabData]) {
         var existingUUIDs = Set(tabs.map { $0.tabUUID })
         var didAddTab = false
         for tabData in tabDataList where !existingUUIDs.contains(tabData.id.uuidString) {

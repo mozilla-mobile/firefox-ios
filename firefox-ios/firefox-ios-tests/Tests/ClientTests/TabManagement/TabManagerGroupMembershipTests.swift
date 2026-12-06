@@ -319,6 +319,7 @@ final class TabManagerGroupMembershipTests: TabManagerTestsBase {
             let observer = MembershipObserver()
             let tabStore = try XCTUnwrap(mockTabStore)
             let previousWindowReads = tabStore.fetchWindowDataCalledCount
+            let previousInventoryReads = tabStore.fetchSavedTabIDsCalledCount
             var windowReadsAtRestore: Int?
             observer.onRestore = { windowReadsAtRestore = tabStore.fetchWindowDataCalledCount }
             subject.addDelegate(observer)
@@ -331,6 +332,7 @@ final class TabManagerGroupMembershipTests: TabManagerTestsBase {
             XCTAssertEqual(subject.tabs.map(\.tabUUID), [data[0].id.uuidString])
             XCTAssertEqual(observer.restoreCallCount, 1)
             XCTAssertEqual(windowReadsAtRestore, previousWindowReads + 1)
+            XCTAssertEqual(tabStore.fetchSavedTabIDsCalledCount, previousInventoryReads)
             for tab in subject.tabs { await tab.close() }
         }
     }
@@ -348,6 +350,7 @@ final class TabManagerGroupMembershipTests: TabManagerTestsBase {
             let observer = MembershipObserver()
             let tabStore = try XCTUnwrap(mockTabStore)
             let previousWindowReads = tabStore.fetchWindowDataCalledCount
+            let previousInventoryReads = tabStore.fetchSavedTabIDsCalledCount
             var windowReadsAtRestore: Int?
             observer.onRestore = { windowReadsAtRestore = tabStore.fetchWindowDataCalledCount }
             subject.addDelegate(observer)
@@ -361,6 +364,7 @@ final class TabManagerGroupMembershipTests: TabManagerTestsBase {
             XCTAssertEqual(subject.tabs.compactMap(\.groupID), groupsToRestore.map(\.id))
             XCTAssertEqual(observer.restoreCallCount, 1)
             XCTAssertEqual(windowReadsAtRestore, previousWindowReads + 1)
+            XCTAssertEqual(tabStore.fetchSavedTabIDsCalledCount, previousInventoryReads)
             for tab in subject.tabs { await tab.close() }
         }
     }
@@ -382,11 +386,13 @@ final class TabManagerGroupMembershipTests: TabManagerTestsBase {
             ])
             let completed = expectation(description: "Restore completed")
             AppEventQueue.wait(for: .tabRestoration(subject.windowUUID)) { completed.fulfill() }
+            let previousInventoryReads = mockTabStore.fetchSavedTabIDsCalledCount
 
             subject.restoreTabs()
             await fulfillment(of: [completed], timeout: 10)
             try await groups.savePendingChanges()
 
+            XCTAssertEqual(mockTabStore.fetchSavedTabIDsCalledCount, previousInventoryReads + 1)
             XCTAssertEqual(groups.tabIDs(in: group.id), [data[0].id.uuidString])
             XCTAssertEqual(groups.tabIDs(in: closedGroup.id), [data[1].id.uuidString])
             XCTAssertNil(groups.activeWindow(for: closedGroup.id))

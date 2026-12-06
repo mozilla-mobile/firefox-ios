@@ -75,7 +75,7 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testOpeningUnrestoredGroupDoesNotCreateTabsOrClaimItsWindow() async throws {
+    func testOpeningGroupWithMissingSavedMembersDoesNotCreateTabsOrClaimItsWindow() async throws {
         let group = TabGroup(title: "Stored", tabIDs: [UUID().uuidString])
         await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
         let groups = TabGroupManager(storage: mockGroupStorage)
@@ -83,14 +83,652 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
 
         do {
             _ = try await subject.openTabGroup(group.id)
-            XCTFail("The group's existing window tabs must be restored first")
+            XCTFail("A missing tab record cannot be reconstructed")
         } catch {
-            guard case TabGroupManager.GroupError.tabsNotLoaded = error else { return XCTFail("Unexpected error: \(error)") }
+            XCTAssertFalse(error is TabGroupManager.GroupError)
         }
 
         XCTAssertTrue(subject.tabs.isEmpty)
         XCTAssertNil(groups.activeWindow(for: group.id))
         XCTAssertEqual(groups.tabIDs(in: group.id), group.tabIDs)
+    }
+
+    @MainActor
+    func testOpeningClosedGroupRestoresOrderedTabRecordsWithoutSelectingOrDuplicatingThem() async throws {
+        let data = getMockTabData(count: 3)
+        let originalWindow = UUID()
+        mockTabStore.windowDataByUUID[originalWindow] = WindowData(id: originalWindow,
+                                                                   activeTabId: data[0].id,
+                                                                   tabData: data)
+        let group = TabGroup(title: "Saved", tabIDs: [data[1].id.uuidString, data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let subject = createSubject(groupManager: groups)
+        let unrelated = subject.addTab(zombie: true)
+        subject.selectTab(unrelated)
+        let observer = LifecycleObserver()
+        subject.addDelegate(observer)
+        let screenshots = expectation(description: "Restored tab screenshot keys")
+        screenshots.expectedFulfillmentCount = 2
+        mockDiskImageStore.onGetImageForKey = { screenshots.fulfill() }
+
+        let host = try await subject.openTabGroup(group.id)
+        _ = try await subject.openTabGroup(group.id)
+        await fulfillment(of: [screenshots], timeout: 5)
+
+        XCTAssertEqual(host, subject.windowUUID)
+        XCTAssertEqual(subject.tabs.map(\.tabUUID), [unrelated.tabUUID] + group.tabIDs)
+        XCTAssertEqual(subject.tabs.dropFirst().map(\.groupID), [group.id, group.id])
+        XCTAssertEqual(subject.tabs[1].url?.absoluteString, data[1].siteUrl)
+        XCTAssertEqual(subject.tabs[1].lastTitle, data[1].title)
+        XCTAssertTrue(subject.tabs.dropFirst().allSatisfy { $0.webView == nil })
+        XCTAssertTrue(subject.selectedTab === unrelated)
+        XCTAssertTrue(observer.selections.isEmpty)
+        XCTAssertEqual(Set(mockDiskImageStore.getImageForKeyCalls), Set(group.tabIDs))
+        XCTAssertEqual(mockTabStore.windowDataByUUID[originalWindow]?.tabData.map(\.id), [data[2].id])
+        XCTAssertEqual(groups.activeWindow(for: group.id), subject.windowUUID)
+        XCTAssertEqual(mockTabStore.moveTabsCalledCount, 1)
+        XCTAssertTrue(mockTabStore.removedTabIDs.isEmpty)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testOpeningClosedGroupKeepsTheOriginalSessionStoreKey() async throws {
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let source = createSubject(groupManager: groups)
+        try await groups.restore()
+        let group = try groups.createGroup(title: "History")
+        let original = source.addTab(zombie: true, groupID: group)
+        let webView = MockTabWebView(tab: original)
+        let history = Data([1, 2, 3])
+        webView.mockInteractionState = history
+        original.webView = webView
+        let data = source.tabDataForWindowMerge()
+        mockTabStore.windowDataByUUID[source.windowUUID] = WindowData(id: source.windowUUID,
+                                                                      activeTabId: data[0].id,
+                                                                      tabData: data)
+        source.prepareForWindowClose()
+        let target = createSubject(windowUUID: UUID(), groupManager: groups)
+
+        _ = try await target.openTabGroup(group)
+        let restored = try XCTUnwrap(target.tabs.first)
+        mockSessionStore.fetchedSessionData = nil
+        target.selectTab(restored)
+
+        XCTAssertEqual(restored.tabUUID, original.tabUUID)
+        XCTAssertEqual(mockSessionStore.fetchTabSessionCalls, [data[0].id])
+        XCTAssertEqual(mockSessionStore.tabID, data[0].id)
+        XCTAssertEqual(mockSessionStore.sessionData, history)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testConcurrentOpeningOfClosedGroupProtectsMembershipAndUsesOneWindow() async throws {
+        let data = getMockTabData(count: 1)
+        let storedWindow = UUID()
+        mockTabStore.windowDataByUUID[storedWindow] = WindowData(id: storedWindow,
+                                                                 activeTabId: data[0].id,
+                                                                 tabData: data)
+        let group = TabGroup(title: "Saved", tabIDs: [data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let first = createSubject(groupManager: groups)
+        let second = createSubject(windowUUID: UUID(), groupManager: groups)
+        mockTabStore.suspendMoveTabs = true
+        let started = expectation(description: "Saved group transfer started")
+        mockTabStore.onMoveTabs = { started.fulfill() }
+        let opening = Task { try await first.openTabGroup(group.id) }
+        await fulfillment(of: [started], timeout: 5)
+        let secondOpening = Task { try await second.openTabGroup(group.id) }
+        XCTAssertFalse(groups.canRestoreTab(data[0].id.uuidString, in: second.windowUUID))
+        groups.reconcileMembership(with: [])
+        XCTAssertEqual(groups.tabIDs(in: group.id), group.tabIDs)
+
+        mockTabStore.resumeMoveTabs()
+        let firstHost = try await opening.value
+        let secondHost = try await secondOpening.value
+
+        XCTAssertEqual(firstHost, first.windowUUID)
+        XCTAssertEqual(secondHost, first.windowUUID)
+        XCTAssertEqual(first.tabs.map(\.tabUUID), group.tabIDs)
+        XCTAssertTrue(second.tabs.isEmpty)
+        XCTAssertEqual(mockTabStore.moveTabsCalledCount, 1)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testOpeningClosedGroup_whenRequesterCloses_preservesNewAndTransferredTabsWithoutClaimingHost() async throws {
+        let data = getMockTabData(count: 1)
+        let storedWindow = UUID()
+        mockTabStore.windowDataByUUID[storedWindow] = WindowData(id: storedWindow,
+                                                                 activeTabId: data[0].id,
+                                                                 tabData: data)
+        let group = TabGroup(title: "Saved", tabIDs: [data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let subject = createSubject(groupManager: groups)
+        subject.tabRestoreHasFinished = true
+        mockTabStore.suspendMoveTabs = true
+        let started = expectation(description: "Saved group transfer started")
+        mockTabStore.onMoveTabs = { started.fulfill() }
+        let opening = Task { try await subject.openTabGroup(group.id) }
+        await fulfillment(of: [started], timeout: 5)
+        let newTab = subject.addTab(zombie: true)
+        subject.prepareForWindowClose()
+
+        mockTabStore.resumeMoveTabs()
+        do {
+            _ = try await opening.value
+            XCTFail("A closed requester cannot activate a group")
+        } catch {
+            guard case TabGroupManager.GroupError.closedWindow = error else { return XCTFail("Unexpected error: \(error)") }
+        }
+
+        XCTAssertEqual(subject.tabs, [newTab])
+        XCTAssertNil(groups.activeWindow(for: group.id))
+        XCTAssertEqual(mockTabStore.windowDataByUUID[subject.windowUUID]?.tabData.map(\.id),
+                       [try XCTUnwrap(UUID(uuidString: newTab.tabUUID)), data[0].id])
+        let otherWindow = createSubject(windowUUID: UUID(), groupManager: groups)
+        _ = try await otherWindow.openTabGroup(group.id)
+        XCTAssertEqual(otherWindow.tabs.map(\.tabUUID), group.tabIDs)
+        XCTAssertEqual(groups.activeWindow(for: group.id), otherWindow.windowUUID)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testOpeningClosedGroup_whenRequesterClosesDuringFinalSave_preservesTheLatestTabs() async throws {
+        let data = getMockTabData(count: 1)
+        let storedWindow = UUID()
+        mockTabStore.windowDataByUUID[storedWindow] = WindowData(id: storedWindow,
+                                                                 activeTabId: data[0].id,
+                                                                 tabData: data)
+        let group = TabGroup(title: "Saved", tabIDs: [data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let subject = createSubject(groupManager: groups)
+        subject.tabRestoreHasFinished = true
+        mockTabStore.suspendNextSave = true
+        let saving = expectation(description: "Final destination snapshot is being saved")
+        mockTabStore.onSaving = { saving.fulfill() }
+        let opening = Task { try await subject.openTabGroup(group.id) }
+        await fulfillment(of: [saving], timeout: 5)
+        let newTab = subject.addTab(zombie: true)
+        subject.prepareForWindowClose()
+
+        mockTabStore.resumeSave()
+        do {
+            _ = try await opening.value
+            XCTFail("A closed requester cannot activate a group")
+        } catch {
+            guard case TabGroupManager.GroupError.closedWindow = error else { return XCTFail("Unexpected error: \(error)") }
+        }
+
+        XCTAssertNil(groups.activeWindow(for: group.id))
+        XCTAssertEqual(mockTabStore.windowDataByUUID[subject.windowUUID]?.tabData.map(\.id),
+                       [data[0].id, try XCTUnwrap(UUID(uuidString: newTab.tabUUID))])
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testDeletingAGroupDuringReopeningWaitsThenDeletesTransferredMembers() async throws {
+        let data = getMockTabData(count: 1)
+        let storedWindow = UUID()
+        mockTabStore.windowDataByUUID[storedWindow] = WindowData(id: storedWindow,
+                                                                 activeTabId: data[0].id,
+                                                                 tabData: data)
+        let group = TabGroup(title: "Saved", tabIDs: [data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let subject = createSubject(groupManager: groups)
+        mockTabStore.suspendMoveTabs = true
+        let started = expectation(description: "Saved group transfer started")
+        mockTabStore.onMoveTabs = { started.fulfill() }
+        let opening = Task { try await subject.openTabGroup(group.id) }
+        await fulfillment(of: [started], timeout: 5)
+        XCTAssertThrowsError(try groups.deleteGroup(group.id))
+        let deleting = expectation(description: "Deletion requested during reopening")
+        let deletion = Task {
+            deleting.fulfill()
+            try await subject.deleteTabGroup(group.id)
+        }
+        await fulfillment(of: [deleting], timeout: 5)
+        XCTAssertEqual(mockTabStore.removeTabsCalledCount, 0)
+
+        mockTabStore.resumeMoveTabs()
+        _ = try await opening.value
+        try await deletion.value
+
+        XCTAssertTrue(groups.groups.isEmpty)
+        XCTAssertFalse(subject.tabs.contains { $0.tabUUID == data[0].id.uuidString })
+        XCTAssertTrue(mockTabStore.windowDataByUUID.values.allSatisfy { window in
+            !window.tabData.contains { $0.id == data[0].id }
+        })
+        XCTAssertEqual(mockTabStore.removedTabIDs, [data[0].id])
+    }
+
+    @MainActor
+    func testRestoringDuplicateSavedGroupCopiesAfterRestartAdmitsMembersInOnlyOneWindow() async throws {
+        for flag in [false, true] {
+            setIsDeeplinkOptimizationRefactorEnabled(flag)
+            let data = getMockTabData(count: 1)
+            let group = TabGroup(title: "Saved", tabIDs: [data[0].id.uuidString])
+            await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+            let groups = TabGroupManager(storage: mockGroupStorage)
+            let first = createSubject(windowUUID: UUID(), groupManager: groups)
+            let second = createSubject(windowUUID: UUID(), groupManager: groups)
+            mockTabStore.resetMockTabWindowUUIDs()
+            for subject in [first, second] {
+                mockTabStore.windowDataByUUID[subject.windowUUID] = WindowData(id: subject.windowUUID,
+                                                                               activeTabId: data[0].id,
+                                                                               tabData: data)
+                mockTabStore.injectMockTabWindowUUID(subject.windowUUID)
+            }
+            for subject in [first, second] {
+                let completed = expectation(description: "Window restored")
+                AppEventQueue.wait(for: .tabRestoration(subject.windowUUID)) { completed.fulfill() }
+                subject.restoreTabs()
+                await fulfillment(of: [completed], timeout: 10)
+            }
+
+            let members = (first.tabs + second.tabs).filter { $0.tabUUID == data[0].id.uuidString }
+            XCTAssertEqual(members.count, 1)
+            XCTAssertEqual(groups.activeWindow(for: group.id), first.windowUUID)
+            for subject in [first, second] {
+                subject.prepareForWindowClose()
+                for tab in subject.tabs { await tab.close() }
+            }
+            try await groups.savePendingChanges()
+        }
+    }
+
+    @MainActor
+    func testOpeningDifferentClosedGroupsInOneWindowPreservesBothTransfers() async throws {
+        let data = getMockTabData(count: 2)
+        let storedWindow = UUID()
+        mockTabStore.windowDataByUUID[storedWindow] = WindowData(id: storedWindow,
+                                                                 activeTabId: data[0].id,
+                                                                 tabData: data)
+        let first = TabGroup(title: "First", tabIDs: [data[0].id.uuidString])
+        let second = TabGroup(title: "Second", tabIDs: [data[1].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [first, second]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let subject = createSubject(groupManager: groups)
+        mockTabStore.suspendMoveTabs = true
+        let started = expectation(description: "First group transfer started")
+        mockTabStore.onMoveTabs = { started.fulfill() }
+        let firstOpening = Task { try await subject.openTabGroup(first.id) }
+        await fulfillment(of: [started], timeout: 5)
+        let requested = expectation(description: "Second group requested while the first is transferring")
+        let secondOpening = Task {
+            requested.fulfill()
+            return try await subject.openTabGroup(second.id)
+        }
+        await fulfillment(of: [requested], timeout: 5)
+        XCTAssertEqual(mockTabStore.moveTabsCalledCount, 1)
+
+        mockTabStore.resumeMoveTabs()
+        _ = try await firstOpening.value
+        _ = try await secondOpening.value
+
+        XCTAssertEqual(subject.tabs.map(\.tabUUID), data.map { $0.id.uuidString })
+        XCTAssertEqual(mockTabStore.windowDataByUUID[subject.windowUUID]?.tabData.map(\.id), data.map(\.id))
+        XCTAssertEqual(groups.activeWindow(for: first.id), subject.windowUUID)
+        XCTAssertEqual(groups.activeWindow(for: second.id), subject.windowUUID)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testReconciliationOverlappingAClosedRequesterTransferPreservesDurableMembers() async throws {
+        let data = getMockTabData(count: 1)
+        let storedWindow = UUID()
+        let group = TabGroup(title: "Saved", tabIDs: [data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let requester = createSubject(windowUUID: UUID(), groupManager: groups)
+        let reader = createSubject(windowUUID: UUID(), groupManager: groups)
+        mockTabStore.windowDataByUUID = [
+            storedWindow: WindowData(id: storedWindow, activeTabId: data[0].id, tabData: data),
+            requester.windowUUID: WindowData(id: requester.windowUUID, activeTabId: data[0].id, tabData: []),
+            reader.windowUUID: WindowData(id: reader.windowUUID, activeTabId: data[0].id, tabData: [])
+        ]
+        for windowID in mockTabStore.windowDataByUUID.keys { mockTabStore.injectMockTabWindowUUID(windowID) }
+        mockTabStore.suspendSavedTabIDs = true
+        let captured = expectation(description: "Consistent saved tab inventory captured")
+        mockTabStore.onFetchSavedTabIDs = { captured.fulfill() }
+        let completed = expectation(description: "Reader restored")
+        AppEventQueue.wait(for: .tabRestoration(reader.windowUUID)) { completed.fulfill() }
+        reader.restoreTabs()
+        await fulfillment(of: [captured], timeout: 5)
+        mockTabStore.suspendMoveTabs = true
+        let moving = expectation(description: "Group transfer started")
+        mockTabStore.onMoveTabs = { moving.fulfill() }
+        let opening = Task { try await requester.openTabGroup(group.id) }
+        await fulfillment(of: [moving], timeout: 5)
+        requester.prepareForWindowClose()
+        mockTabStore.resumeMoveTabs()
+        do {
+            _ = try await opening.value
+            XCTFail("A closed requester cannot activate a group")
+        } catch {
+            guard case TabGroupManager.GroupError.closedWindow = error else { return XCTFail("Unexpected error: \(error)") }
+        }
+
+        mockTabStore.resumeSavedTabIDs()
+        await fulfillment(of: [completed], timeout: 10)
+
+        XCTAssertEqual(groups.tabIDs(in: group.id), group.tabIDs)
+        XCTAssertNil(groups.activeWindow(for: group.id))
+        XCTAssertEqual(mockTabStore.windowDataByUUID[requester.windowUUID]?.tabData.map(\.id), data.map(\.id))
+        for tab in reader.tabs { await tab.close() }
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testForeignRestoreDuringOpeningCannotClaimTheRequestingWindowsGroup() async throws {
+        for flag in [false, true] {
+            setIsDeeplinkOptimizationRefactorEnabled(flag)
+            let data = getMockTabData(count: 1)
+            let group = TabGroup(title: "Stored", tabIDs: [data[0].id.uuidString])
+            await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+            let groups = TabGroupManager(storage: mockGroupStorage)
+            let requester = createSubject(windowUUID: UUID(), groupManager: groups)
+            let foreign = createSubject(windowUUID: UUID(), groupManager: groups)
+            mockTabStore.windowDataByUUID[foreign.windowUUID] = WindowData(id: foreign.windowUUID,
+                                                                           activeTabId: data[0].id,
+                                                                           tabData: data)
+            mockTabStore.resetMockTabWindowUUIDs()
+            mockTabStore.injectMockTabWindowUUID(foreign.windowUUID)
+            mockTabStore.suspendMoveTabs = true
+            let moving = expectation(description: "Group transfer started")
+            mockTabStore.onMoveTabs = { moving.fulfill() }
+            let opening = Task { try await requester.openTabGroup(group.id) }
+            await fulfillment(of: [moving], timeout: 5)
+            let restored = expectation(description: "Other window restored")
+            AppEventQueue.wait(for: .tabRestoration(foreign.windowUUID)) { restored.fulfill() }
+
+            foreign.restoreTabs()
+            await fulfillment(of: [restored], timeout: 10)
+            XCTAssertNil(groups.activeWindow(for: group.id))
+            XCTAssertFalse(foreign.tabs.contains { $0.tabUUID == data[0].id.uuidString })
+            mockTabStore.resumeMoveTabs()
+            let host = try await opening.value
+
+            XCTAssertEqual(host, requester.windowUUID)
+            XCTAssertEqual(groups.activeWindow(for: group.id), requester.windowUUID)
+            XCTAssertEqual(requester.tabs.map(\.tabUUID), group.tabIDs)
+            foreign.prepareForWindowClose()
+            for tab in foreign.tabs { await tab.close() }
+            try await groups.savePendingChanges()
+        }
+    }
+
+    @MainActor
+    func testLiveWaiterReopensGroupWhenTheFirstRequestingWindowCloses() async throws {
+        let data = getMockTabData(count: 1)
+        let storedWindow = UUID()
+        mockTabStore.windowDataByUUID[storedWindow] = WindowData(id: storedWindow,
+                                                                 activeTabId: data[0].id,
+                                                                 tabData: data)
+        let group = TabGroup(title: "Stored", tabIDs: [data[0].id.uuidString])
+        await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let first = createSubject(windowUUID: UUID(), groupManager: groups)
+        let waiter = createSubject(windowUUID: UUID(), groupManager: groups)
+        mockTabStore.suspendMoveTabs = true
+        let moving = expectation(description: "First transfer started")
+        mockTabStore.onMoveTabs = { moving.fulfill() }
+        let opening = Task { try await first.openTabGroup(group.id) }
+        await fulfillment(of: [moving], timeout: 5)
+        let requested = expectation(description: "Live waiter requested the same group")
+        let waiting = Task {
+            requested.fulfill()
+            return try await waiter.openTabGroup(group.id)
+        }
+        await fulfillment(of: [requested], timeout: 5)
+        first.prepareForWindowClose()
+
+        mockTabStore.resumeMoveTabs()
+        do {
+            _ = try await opening.value
+            XCTFail("The first requester closed")
+        } catch {
+            guard case TabGroupManager.GroupError.closedWindow = error else { return XCTFail("Unexpected error: \(error)") }
+        }
+        let host = try await waiting.value
+
+        XCTAssertEqual(host, waiter.windowUUID)
+        XCTAssertEqual(waiter.tabs.map(\.tabUUID), group.tabIDs)
+        XCTAssertTrue(first.tabs.isEmpty)
+        XCTAssertEqual(groups.activeWindow(for: group.id), waiter.windowUUID)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testCleanupFailureThenBackgroundUpdateSurvivesColdRestoreAndLaterReopenInBothPaths() async throws {
+        let original = getMockTabData(count: 1)[0]
+        let sourceID = UUID()
+        let destinationID = UUID()
+        let files = ReopeningTabFileManager()
+        addTeardownBlock { files.removeTestDirectory() }
+        let source = WindowData(id: sourceID, activeTabId: original.id, tabData: [original])
+        try files.writeWindowData(windowData: source, to: files.windowURL(sourceID))
+        try files.writeWindowData(windowData: source, to: files.windowURL(sourceID, isBackup: true))
+        files.failingWriteURLs = [files.windowURL(sourceID), files.windowURL(sourceID, isBackup: true)]
+        let originalStore = DefaultTabDataStore(fileManager: files)
+        let moved = try await originalStore.moveTabs(withIDs: [original.id],
+                                                     to: WindowData(id: destinationID, activeTabId: original.id, tabData: []))
+        XCTAssertNotNil(moved.cleanupError)
+        let updated = TabData(id: original.id,
+                              title: "Background update",
+                              siteUrl: "https://example.com/updated",
+                              faviconURL: nil,
+                              isPrivate: false,
+                              lastUsedTime: original.lastUsedTime,
+                              createdAtTime: original.createdAtTime,
+                              temporaryDocumentSession: [:])
+        await originalStore.saveWindowData(window: WindowData(id: destinationID,
+                                                              activeTabId: original.id,
+                                                              tabData: [updated]), forced: true)
+        for (usesTabRestorer, groupsEnabled) in [(false, false), (true, false), (false, true), (true, true)] {
+            AppEventQueue.reset()
+            setIsDeeplinkOptimizationRefactorEnabled(usesTabRestorer)
+            let restartedFiles = try files.copyToFreshProfile()
+            addTeardownBlock { restartedFiles.removeTestDirectory() }
+            let group = TabGroup(title: "Stored", tabIDs: [original.id.uuidString])
+            await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
+            let groups = TabGroupManager(storage: mockGroupStorage)
+            let sourceStore = DefaultTabDataStore(fileManager: restartedFiles)
+            let destinationStore = DefaultTabDataStore(fileManager: restartedFiles)
+            let sourceManager = createSubject(windowUUID: sourceID,
+                                              groupManager: groups,
+                                              tabDataStore: sourceStore,
+                                              isTabGroupsEnabled: groupsEnabled)
+            let destinationManager = createSubject(windowUUID: destinationID,
+                                                   groupManager: groups,
+                                                   tabDataStore: destinationStore,
+                                                   isTabGroupsEnabled: groupsEnabled)
+            for manager in [sourceManager, destinationManager] {
+                let restored = expectation(description: "Cold window restored")
+                AppEventQueue.wait(for: .tabRestoration(manager.windowUUID)) { restored.fulfill() }
+                manager.restoreTabs()
+                await fulfillment(of: [restored], timeout: 10)
+            }
+
+            XCTAssertFalse(sourceManager.tabs.contains { $0.tabUUID == original.id.uuidString })
+            let current = try XCTUnwrap(destinationManager.tabs.first { $0.tabUUID == original.id.uuidString })
+            XCTAssertEqual(current.url?.absoluteString, updated.siteUrl)
+            XCTAssertEqual(current.lastTitle, updated.title)
+            XCTAssertEqual(groups.activeWindow(for: group.id), groupsEnabled ? destinationID : nil)
+            let currentData = destinationManager.tabDataForWindowMerge()
+            await destinationStore.saveWindowData(window: WindowData(id: destinationID,
+                                                                     activeTabId: original.id,
+                                                                     tabData: currentData), forced: true)
+            destinationManager.prepareForWindowClose()
+            if groupsEnabled {
+                let third = createSubject(windowUUID: UUID(),
+                                          groupManager: groups,
+                                          tabDataStore: DefaultTabDataStore(fileManager: restartedFiles))
+                _ = try await third.openTabGroup(group.id)
+                XCTAssertEqual(third.tabs.first?.url?.absoluteString, updated.siteUrl)
+                XCTAssertEqual(third.tabs.first?.tabUUID, original.id.uuidString)
+                third.prepareForWindowClose()
+            }
+            sourceManager.prepareForWindowClose()
+            for tab in sourceManager.tabs + destinationManager.tabs { await tab.close() }
+            try await groups.savePendingChanges()
+        }
+    }
+
+    @MainActor
+    func testWindowMergeWithFeatureDisabledPreservesPreviouslyVersionedTabs() async throws {
+        let data = getMockTabData(count: 1)[0]
+        let original = TabData(id: data.id,
+                               title: data.title,
+                               siteUrl: data.siteUrl,
+                               faviconURL: data.faviconURL,
+                               isPrivate: false,
+                               lastUsedTime: data.lastUsedTime,
+                               createdAtTime: data.createdAtTime,
+                               temporaryDocumentSession: [:],
+                               moveGeneration: 1)
+        let files = ReopeningTabFileManager()
+        addTeardownBlock { files.removeTestDirectory() }
+        let sourceID = UUID()
+        try files.writeWindowData(windowData: WindowData(id: sourceID, activeTabId: original.id, tabData: [original]),
+                                  to: files.windowURL(sourceID))
+        let sourceStore = DefaultTabDataStore(fileManager: files)
+        let source = createSubject(windowUUID: sourceID, tabDataStore: sourceStore, isTabGroupsEnabled: false)
+        let restored = expectation(description: "Versioned tabs restored with the feature disabled")
+        AppEventQueue.wait(for: .tabRestoration(sourceID)) { restored.fulfill() }
+        source.restoreTabs()
+        await fulfillment(of: [restored], timeout: 10)
+        let destinationID = UUID()
+        let destinationStore = DefaultTabDataStore(fileManager: files)
+        let destination = createSubject(windowUUID: destinationID,
+                                        tabDataStore: destinationStore,
+                                        isTabGroupsEnabled: false)
+
+        let sourceSaved = expectation(description: "Source window saved")
+        let sourcePath = files.windowURL(sourceID)
+        files.onWriteWindowData = { _, url in
+            guard url == sourcePath else { return }
+            files.onWriteWindowData = nil
+            sourceSaved.fulfill()
+        }
+        defer { files.onWriteWindowData = nil }
+
+        destination.addTabs(fromWindowMergeData: source.tabDataForWindowMerge())
+        source.discardTabsMovedToAnotherWindow()
+        await destinationStore.saveWindowData(window: WindowData(id: destinationID,
+                                                                 activeTabId: original.id,
+                                                                 tabData: destination.tabDataForWindowMerge()), forced: true)
+        let saved = await destinationStore.fetchWindowData(uuid: destinationID)
+        await fulfillment(of: [sourceSaved], timeout: 5)
+        let savedSource = await sourceStore.fetchWindowData(uuid: sourceID)
+        let restartedFiles = try files.copyToFreshProfile()
+        addTeardownBlock { restartedFiles.removeTestDirectory() }
+        let restartedStore = DefaultTabDataStore(fileManager: restartedFiles)
+        let coldSource = await restartedStore.fetchWindowData(uuid: sourceID)
+        let coldDestination = await restartedStore.fetchWindowData(uuid: destinationID)
+
+        XCTAssertNil(source.tabGroupManager)
+        XCTAssertNil(destination.tabGroupManager)
+        XCTAssertTrue(source.tabs.isEmpty)
+        XCTAssertEqual(destination.tabs.map(\.tabUUID), [original.id.uuidString])
+        XCTAssertEqual(savedSource?.tabData, [])
+        XCTAssertEqual(saved?.tabData.map(\.id), [original.id])
+        XCTAssertEqual(saved?.tabData.first?.moveGeneration, 2)
+        XCTAssertEqual(coldSource?.tabData, [])
+        XCTAssertEqual(coldDestination?.tabData.map(\.id), [original.id])
+        XCTAssertEqual(coldDestination?.tabData.first?.moveGeneration, 2)
+        XCTAssertEqual(coldDestination?.tabData.first?.siteUrl, original.siteUrl)
+        XCTAssertEqual(coldDestination?.tabData.first?.title, original.title)
+        XCTAssertEqual(coldDestination?.tabData, saved?.tabData)
+        for tab in source.tabs + destination.tabs { await tab.close() }
+    }
+
+    @MainActor
+    func testBothRestorePathsKeepReadableTabsWhenAnotherWindowIsUnreadable() async throws {
+        for (usesTabRestorer, enabled) in [(false, false), (true, false), (false, true), (true, true)] {
+            setIsDeeplinkOptimizationRefactorEnabled(usesTabRestorer)
+            let files = ReopeningTabFileManager()
+            addTeardownBlock { files.removeTestDirectory() }
+            let data = getMockTabData(count: 2)
+            let windowID = UUID()
+            try files.writeWindowData(windowData: WindowData(id: windowID, activeTabId: data[0].id, tabData: data),
+                                      to: files.windowURL(windowID))
+            try Data("unreadable".utf8).write(to: files.windowURL(UUID()))
+            let groups = TabGroupManager(storage: mockGroupStorage)
+            let subject = createSubject(windowUUID: windowID,
+                                        groupManager: groups,
+                                        tabDataStore: DefaultTabDataStore(fileManager: files),
+                                        isTabGroupsEnabled: enabled)
+            let restored = expectation(description: "Readable window restored")
+            AppEventQueue.wait(for: .tabRestoration(windowID)) { restored.fulfill() }
+
+            subject.restoreTabs()
+            await fulfillment(of: [restored], timeout: 10)
+
+            XCTAssertEqual(subject.tabs.map(\.tabUUID), data.map { $0.id.uuidString })
+            XCTAssertEqual(subject.selectedTab?.tabUUID, data[0].id.uuidString)
+            for tab in subject.tabs { await tab.close() }
+            try await groups.savePendingChanges()
+        }
+    }
+
+    @MainActor
+    func testVersionedMergeAndCloseInTheSameTurnPersistsInOrderWithTheFeatureDisabled() async throws {
+        let data = getMockTabData(count: 1)[0]
+        let original = TabData(id: data.id,
+                               title: data.title,
+                               siteUrl: data.siteUrl,
+                               faviconURL: nil,
+                               isPrivate: false,
+                               lastUsedTime: data.lastUsedTime,
+                               createdAtTime: data.createdAtTime,
+                               temporaryDocumentSession: [:],
+                               moveGeneration: 1)
+        let files = ReopeningTabFileManager()
+        addTeardownBlock { files.removeTestDirectory() }
+        defer { files.onWriteWindowData = nil }
+        let sourceID = UUID()
+        try files.writeWindowData(windowData: WindowData(id: sourceID, activeTabId: original.id, tabData: [original]),
+                                  to: files.windowURL(sourceID))
+        let sourceStore = DefaultTabDataStore(fileManager: files)
+        let source = createSubject(windowUUID: sourceID, tabDataStore: sourceStore, isTabGroupsEnabled: false)
+        let restored = expectation(description: "Source restored")
+        AppEventQueue.wait(for: .tabRestoration(sourceID)) { restored.fulfill() }
+        source.restoreTabs()
+        await fulfillment(of: [restored], timeout: 10)
+        let destinationID = UUID()
+        let destinationStore = DefaultTabDataStore(fileManager: files)
+        let destination = createSubject(windowUUID: destinationID,
+                                        tabDataStore: destinationStore,
+                                        isTabGroupsEnabled: false)
+        _ = destination.addTab(zombie: true)
+        destination.tabRestoreHasFinished = true
+        let moved = expectation(description: "Transferred snapshot committed first")
+        let closed = expectation(description: "Closed snapshot committed afterwards")
+        files.onWriteWindowData = { window, url in
+            guard url == files.windowURL(destinationID) else { return }
+            if window.tabData.contains(where: { $0.id == original.id }) {
+                moved.fulfill()
+            } else {
+                closed.fulfill()
+            }
+        }
+
+        destination.addTabs(fromWindowMergeData: source.tabDataForWindowMerge())
+        source.discardTabsMovedToAnotherWindow()
+        destination.removeTab(original.id.uuidString)
+        await fulfillment(of: [moved, closed], timeout: 10, enforceOrder: true)
+        files.onWriteWindowData = nil
+        let persisted = await destinationStore.fetchWindowData(uuid: destinationID)
+
+        XCTAssertFalse(persisted?.tabData.contains { $0.id == original.id } == true)
+        XCTAssertEqual(destination.tabs.count, 1)
+        XCTAssertNil(destination.tabGroupManager)
+        for tab in destination.tabs { await tab.close() }
     }
 
     @MainActor
@@ -122,6 +760,8 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
         XCTAssertEqual(moved.url?.absoluteString, "https://example.com/latest")
         XCTAssertEqual(groups.activeWindow(for: group), target.windowUUID)
         XCTAssertEqual(groups.tabIDs(in: group), [tab.tabUUID])
+        XCTAssertEqual(mockTabStore.preparedMergeTabIDs, [try XCTUnwrap(UUID(uuidString: tab.tabUUID))])
+        XCTAssertEqual(mockTabStore.preparedMergeWindowUUID, target.windowUUID)
         await fulfillment(of: [sourceSaved], timeout: 5)
         try await groups.savePendingChanges()
     }
@@ -337,10 +977,10 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testOpeningDuringBothRestorePathsWaitsForExistingWindowTabs() async throws {
+    func testOpeningDuringBothRestorePathsDoesNotOverwriteUnrestoredTabs() async throws {
         for flag in [false, true] {
             setIsDeeplinkOptimizationRefactorEnabled(flag)
-            let data = getMockTabData(count: 1)
+            let data = getMockTabData(count: 2)
             let group = TabGroup(title: "Stored", tabIDs: [data[0].id.uuidString])
             await mockGroupStorage.setSnapshot(TabGroupSnapshot(groups: [group]))
             let groups = TabGroupManager(storage: mockGroupStorage)
@@ -348,29 +988,30 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
             mockTabStore.fetchTabWindowData = WindowData(id: subject.windowUUID, activeTabId: data[0].id, tabData: data)
             mockTabStore.resetMockTabWindowUUIDs()
             mockTabStore.injectMockTabWindowUUID(subject.windowUUID)
-            let fetching = XCTestExpectation(description: "Fetching window data")
-            let completed = XCTestExpectation(description: "Restored")
+            let fetching = expectation(description: "Fetching window data")
+            let completed = expectation(description: "Restored")
             AppEventQueue.wait(for: .tabRestoration(subject.windowUUID)) { completed.fulfill() }
             mockTabStore.suspendFetch = true
             mockTabStore.onFetch = { fetching.fulfill() }
             subject.restoreTabs()
             await fulfillment(of: [fetching], timeout: 10)
+
             do {
                 _ = try await subject.openTabGroup(group.id)
-                XCTFail("Cannot construct a tab from membership alone")
+                XCTFail("The requesting window must finish restoring before transferring records")
             } catch {
                 guard case TabGroupManager.GroupError.tabsNotLoaded = error else {
                     return XCTFail("Unexpected error: \(error)")
                 }
             }
             XCTAssertTrue(subject.tabs.isEmpty)
-
+            XCTAssertEqual(mockTabStore.moveTabsCalledCount, 0)
+            XCTAssertEqual(mockTabStore.fetchTabWindowData?.tabData.map(\.id), data.map(\.id))
             mockTabStore.resumeFetch()
             await fulfillment(of: [completed], timeout: 10)
             _ = try await subject.openTabGroup(group.id)
 
-            XCTAssertEqual(subject.tabs.count, 1)
-            XCTAssertEqual(subject.tabs.first?.groupID, group.id)
+            XCTAssertEqual(subject.tabs.map(\.tabUUID), data.map { $0.id.uuidString })
             XCTAssertEqual(subject.selectedTab?.tabUUID, data[0].id.uuidString)
             for tab in subject.tabs { await tab.close() }
         }
@@ -556,6 +1197,9 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
 
         XCTAssertEqual(host, subject.windowUUID)
         XCTAssertNil(subject.tabGroupManager)
+        subject.addTabs(fromWindowMergeData: [])
+        XCTAssertNil(mockTabStore.preparedMergeWindowUUID)
+        XCTAssertTrue(mockTabStore.preparedMergeTabIDs.isEmpty)
         XCTAssertEqual(subject.tabs, [tab])
         XCTAssertEqual(tab.groupID, group)
         XCTAssertTrue(subject.selectedTab === tab)
@@ -586,6 +1230,30 @@ final class TabGroupLifecycleTests: TabManagerTestsBase {
         XCTAssertEqual(snapshot.groups.first?.tabIDs, [first.tabUUID, last.tabUUID])
         XCTAssertNil(groups.activeWindow(for: group))
     }
+
+    @MainActor
+    func testReopeningAfterParentInsertionPreservesDisplayedOrder() async throws {
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        let source = createSubject(groupManager: groups)
+        try await groups.restore()
+        let group = try groups.createGroup(title: "Work")
+        let first = source.addTab(zombie: true, groupID: group)
+        let last = source.addTab(zombie: true, groupID: group)
+        let inserted = source.addTab(afterTab: first, zombie: true, groupID: group)
+        let expectedOrder = [first.tabUUID, inserted.tabUUID, last.tabUUID]
+        XCTAssertEqual(source.normalTabs.map(\.tabUUID), expectedOrder)
+        let data = source.tabDataForWindowMerge()
+        mockTabStore.windowDataByUUID[source.windowUUID] = WindowData(id: source.windowUUID,
+                                                                      activeTabId: data[0].id,
+                                                                      tabData: data)
+        source.prepareForWindowClose()
+        let target = createSubject(windowUUID: UUID(), groupManager: groups)
+
+        _ = try await target.openTabGroup(group)
+
+        XCTAssertEqual(target.normalTabs.map(\.tabUUID), expectedOrder)
+        try await groups.savePendingChanges()
+    }
 }
 
 @MainActor
@@ -614,5 +1282,66 @@ private final class DeletedGroupObserver: MockTabManager {
     override func removeTabsFromDeletedGroup(withIDs tabIDs: Set<TabUUID>) {
         onRemoveTabs?()
         super.removeTabsFromDeletedGroup(withIDs: tabIDs)
+    }
+}
+
+private final class ReopeningTabFileManager: TabFileManager, @unchecked Sendable {
+    private let directory: URL
+    private let lock = NSLock()
+    private var failures = Set<URL>()
+    private var writeObserver: (@Sendable (WindowData, URL) -> Void)?
+
+    var onWriteWindowData: (@Sendable (WindowData, URL) -> Void)? {
+        get { lock.withLock { writeObserver } }
+        set { lock.withLock { writeObserver = newValue } }
+    }
+
+    var failingWriteURLs: Set<URL> {
+        get { lock.withLock { failures } }
+        set { lock.withLock { failures = newValue } }
+    }
+
+    init(directory: URL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)) {
+        self.directory = directory
+    }
+
+    func windowURL(_ id: UUID, isBackup: Bool = false) -> URL {
+        directory.appendingPathComponent(isBackup ? "backup" : "primary").appendingPathComponent("window-\(id.uuidString)")
+    }
+
+    func copyToFreshProfile() throws -> ReopeningTabFileManager {
+        let copy = ReopeningTabFileManager()
+        try FileManager.default.copyItem(at: directory, to: copy.directory)
+        return copy
+    }
+
+    func removeTestDirectory() { try? FileManager.default.removeItem(at: directory) }
+    func tabSessionDataDirectory() -> URL? { directory.appendingPathComponent("session") }
+    func windowDataDirectory(isBackup: Bool) -> URL? { directory.appendingPathComponent(isBackup ? "backup" : "primary") }
+    func fileExists(atPath pathURL: URL) -> Bool { FileManager.default.fileExists(atPath: pathURL.path) }
+    func createDirectoryAtPath(path: URL) {
+        try? FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
+    }
+    func removeFileAt(path: URL) { try? FileManager.default.removeItem(at: path) }
+    func removeAllFilesAt(directory: URL) { try? FileManager.default.removeItem(at: directory) }
+
+    func contentsOfDirectory(at path: URL) -> [URL] {
+        (try? FileManager.default.contentsOfDirectory(at: path, includingPropertiesForKeys: nil)) ?? []
+    }
+
+    func copyItem(at sourceURL: URL, to destinationURL: URL) throws {
+        try? FileManager.default.removeItem(at: destinationURL)
+        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+    }
+
+    func getWindowDataFromPath(path: URL) throws -> WindowData? {
+        try JSONDecoder().decode(WindowData.self, from: Data(contentsOf: path))
+    }
+
+    func writeWindowData(windowData: WindowData, to url: URL) throws {
+        if failingWriteURLs.contains(url) { throw CocoaError(.fileWriteUnknown) }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try JSONEncoder().encode(windowData).write(to: url, options: .atomic)
+        onWriteWindowData?(windowData, url)
     }
 }

@@ -51,6 +51,14 @@ final class MockTabGroupManager: TabGroupManaging {
         activeWindows[groupID] ?? windowUUID
     }
 
+    func openGroup(_ groupID: TabGroupID,
+                   in windowUUID: WindowUUID,
+                   restoringTabs: @escaping @MainActor () async throws -> Void) async throws -> WindowUUID {
+        if let host = activeWindows[groupID] { return host }
+        try await restoringTabs()
+        return try openGroup(groupID, in: windowUUID)
+    }
+
     func moveGroupsForWindowMerge(_ tabIDs: Set<TabUUID>, to windowUUID: WindowUUID) {}
 
     func closeWindow(_ windowUUID: WindowUUID) {}

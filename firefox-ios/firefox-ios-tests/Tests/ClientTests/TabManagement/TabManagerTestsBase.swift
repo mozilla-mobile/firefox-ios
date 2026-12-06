@@ -61,6 +61,7 @@ class TabManagerTestsBase: XCTestCase {
                        windowUUID: WindowUUID? = nil,
                        shouldSkipSessionRestore: Bool = false,
                        groupManager: (any TabGroupManaging)? = nil,
+                       tabDataStore: (any TabDataStore)? = nil,
                        isTabGroupsEnabled: Bool? = nil,
                        file: StaticString = #filePath,
                        line: UInt = #line) -> TabManagerImplementation {
@@ -68,7 +69,7 @@ class TabManagerTestsBase: XCTestCase {
             profile: mockProfile,
             imageStore: mockDiskImageStore,
             uuid: ReservedWindowUUID(uuid: windowUUID ?? tabWindowUUID, isNew: false),
-            tabDataStore: mockTabStore,
+            tabDataStore: tabDataStore ?? mockTabStore,
             tabGroupManager: groupManager,
             isTabGroupsEnabled: isTabGroupsEnabled ?? (groupManager != nil),
             tabSessionStore: mockSessionStore,
