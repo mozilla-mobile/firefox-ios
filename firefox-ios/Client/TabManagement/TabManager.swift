@@ -129,6 +129,7 @@ protocol TabManager: AnyObject {
     // MARK: Other Tab Actions
     func clearAllTabsHistory()
     func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int)
+    func reorderTabs(_ orderedTabIDs: [TabUUID])
     /// Persists the current tab state to disk.
     ///
     /// Should only be called after tab restore has finished. When `immediate` is `true`,

@@ -11,6 +11,114 @@ final class TabManagerReorderTabsTests: TabManagerTestsBase {
     // MARK: - reorderTabs
 
     @MainActor
+    func testReorderGroupTabs_preservesOtherGroupsPrivateInactiveAndSelectedTabs() async throws {
+        mockProfile.prefs.setBool(false, forKey: PrefsKeys.Settings.closePrivateTabs)
+        let normal = generateTabs(count: 7)
+        let privateTabs = generateTabs(ofType: .privateAny, count: 2)
+        let tabs = [normal[0], privateTabs[0], normal[1], normal[2], normal[3],
+                    normal[4], privateTabs[1], normal[5], normal[6]]
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        try await groups.restore()
+        let subject = createSubject(tabs: tabs, groupManager: groups)
+        let work = try groups.createGroup(title: "Work")
+        let other = try groups.createGroup(title: "Other")
+        try groups.moveTabs([normal[0], normal[3], normal[4], normal[6]], to: work)
+        try groups.moveTabs([normal[1], normal[5]], to: other)
+        normal[3].lastExecutedTime = testDate.toTimestamp()
+        subject.selectTab(normal[0])
+        let lastUsed = normal[0].lastExecutedTime
+
+        subject.reorderTabs([normal[6].tabUUID, normal[0].tabUUID, normal[4].tabUUID])
+
+        XCTAssertEqual(subject.tabs, [normal[6], privateTabs[0], normal[1], normal[2], normal[3],
+                                      normal[0], privateTabs[1], normal[5], normal[4]])
+        XCTAssertTrue(subject.selectedTab === normal[0])
+        XCTAssertEqual(normal[0].lastExecutedTime, lastUsed)
+        XCTAssertEqual(groups.tabIDs(in: work), [normal[6], normal[3], normal[0], normal[4]].map(\.tabUUID))
+        XCTAssertEqual(groups.tabIDs(in: other), [normal[1], normal[5]].map(\.tabUUID))
+        XCTAssertEqual(normal[3].lastExecutedTime, testDate.toTimestamp())
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testReorderUngroupedTabs_preservesGroupedSlotsAndMembership() async throws {
+        let tabs = generateTabs(count: 4)
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        try await groups.restore()
+        let subject = createSubject(tabs: tabs, groupManager: groups)
+        let groupID = try groups.createGroup(title: "Work")
+        try groups.moveTabs([tabs[1], tabs[3]], to: groupID)
+
+        subject.reorderTabs([tabs[2].tabUUID, tabs[0].tabUUID])
+
+        XCTAssertEqual(subject.tabs, [tabs[2], tabs[1], tabs[0], tabs[3]])
+        XCTAssertEqual(groups.tabIDs(in: groupID), [tabs[1].tabUUID, tabs[3].tabUUID])
+        XCTAssertNil(tabs[0].groupID)
+        XCTAssertNil(tabs[2].groupID)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testReorderGroupTabs_rejectsDuplicatesMissingTabsMixedMembershipAndPrivateTabs() async throws {
+        let normal = generateTabs(count: 4)
+        let privateTab = try XCTUnwrap(generateTabs(ofType: .privateAny, count: 1).first)
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        try await groups.restore()
+        let subject = createSubject(tabs: normal + [privateTab], groupManager: groups)
+        let groupID = try groups.createGroup(title: "Work")
+        try groups.moveTabs([normal[0], normal[2]], to: groupID)
+        let invalidOrders = [[], [normal[0].tabUUID, normal[0].tabUUID], [normal[0].tabUUID, UUID().uuidString],
+                             [normal[0].tabUUID, normal[1].tabUUID], [normal[0].tabUUID, privateTab.tabUUID]]
+
+        for order in invalidOrders {
+            subject.reorderTabs(order)
+            XCTAssertEqual(subject.tabs, normal + [privateTab])
+            XCTAssertEqual(groups.tabIDs(in: groupID), [normal[0].tabUUID, normal[2].tabUUID])
+        }
+        subject.isRestoringTabs = true
+        subject.reorderTabs([normal[2].tabUUID, normal[0].tabUUID])
+        XCTAssertEqual(subject.tabs, normal + [privateTab])
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testReorderGroupTabs_whenHostedInAnotherWindow_preservesOrderAndMembership() async throws {
+        let tabs = generateTabs(count: 2)
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        try await groups.restore()
+        let subject = createSubject(tabs: tabs, groupManager: groups)
+        let groupID = try groups.createGroup(title: "Work")
+        try groups.moveTabs(tabs, to: groupID)
+        let otherWindow = UUID()
+        groups.moveGroupsForWindowMerge(Set(tabs.map(\.tabUUID)), to: otherWindow)
+
+        subject.reorderTabs(tabs.reversed().map(\.tabUUID))
+
+        XCTAssertEqual(subject.tabs, tabs)
+        XCTAssertEqual(groups.tabIDs(in: groupID), tabs.map(\.tabUUID))
+        XCTAssertEqual(groups.activeWindow(for: groupID), otherWindow)
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
+    func testReorderTabs_whenWindowIsClosed_preservesOrderAndMembership() async throws {
+        let tabs = generateTabs(count: 3)
+        let groups = TabGroupManager(storage: mockGroupStorage)
+        try await groups.restore()
+        let subject = createSubject(tabs: tabs, groupManager: groups)
+        let groupID = try groups.createGroup(title: "Work")
+        try groups.moveTabs([tabs[1]], to: groupID)
+        subject.prepareForWindowClose()
+
+        subject.reorderTabs([tabs[2].tabUUID, tabs[0].tabUUID])
+
+        XCTAssertEqual(subject.tabs, tabs)
+        XCTAssertEqual(groups.tabIDs(in: groupID), [tabs[1].tabUUID])
+        XCTAssertNil(groups.activeWindow(for: groupID))
+        try await groups.savePendingChanges()
+    }
+
+    @MainActor
     func testReorderTabs_movesTabForward_withinNormalTabs() {
         let normalTabs = generateTabs(ofType: .normal, count: 3)
         let subject = createSubject(tabs: normalTabs)
