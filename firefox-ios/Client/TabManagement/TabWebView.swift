@@ -31,6 +31,7 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     private var theme: Theme?
     private var uiTestLeakView: UIView? // Used for automation
     private var certStore: CertStore
+    private let inputViewsReloadDebouncer = MainActorDebouncer(delay: 0.1)
     var notificationCenter: any NotificationProtocol
 
     deinit {
@@ -66,8 +67,20 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
         // Workaround to avoid crash: https://mozilla.sentry.io/issues/3081569597/?project=6176941
         // For iPads with hardware keyboard we remove our custom `AccessoryView` as a temporary solution.
         if shouldSuppressAccessoryViewOniPad { return nil }
+        guard accessoryView.hasContent else { return nil }
 
         return accessoryView
+    }
+
+    /// The logins script clears the accessory view right before setting a new item, and the keyboard ignores
+    /// a second reload that comes that quickly, so back to back changes are merged into one reload.
+    private func scheduleInputViewsReload() {
+        inputViewsReloadDebouncer.call { [weak self] in
+            guard let self else { return }
+            // While typing, WebKit's content view is the first responder, so reloading the web view itself is ignored.
+            let responder = scrollView.subviews.first { $0.isFirstResponder } ?? self
+            responder.reloadInputViews()
+        }
     }
 
     private var shouldSuppressAccessoryViewOniPad: Bool {
@@ -81,6 +94,10 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
                    navigationDelegate: WKNavigationDelegate?) {
         self.delegate = delegate
         self.navigationDelegate = navigationDelegate
+
+        accessoryView.contentAvailabilityChanged = { [weak self] in
+            self?.scheduleInputViewsReload()
+        }
 
         accessoryView.previousClosure = { [weak self] in
             guard let self else { return }
