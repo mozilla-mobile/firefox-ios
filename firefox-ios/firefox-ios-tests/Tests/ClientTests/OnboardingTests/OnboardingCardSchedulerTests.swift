@@ -94,21 +94,32 @@ final class OnboardingCardSchedulerTests: XCTestCase {
         XCTAssertEqual(cards.map { $0.title }, ["Day 1 - A", "Day 1 - B"])
     }
 
-    func testConsumeDueCards_calledTwice_returnsEmptySecondTime() {
+    func testConsumeDueCards_calledTwiceWithoutMarkingShown_returnsCardsBothTimes() {
         let subject = createSubject(schedule: [1: [makeCard(title: "Day 1")]],
                                     date: { self.makeDate(year: 2026, month: 1, day: 1) })
         subject.recordActiveDayIfNeeded()
 
         XCTAssertFalse(subject.getDueCards().isEmpty)
-        XCTAssertTrue(subject.getDueCards().isEmpty)
+        XCTAssertFalse(subject.getDueCards().isEmpty)
+        XCTAssertNil(prefs.intForKey(PrefsKeys.onboardingLastCardActiveDay))
     }
 
-    func testConsumeDueCards_marksLastCardActiveDay() {
+    func testConsumeDueCards_afterMarkingShown_returnsEmpty() {
         let subject = createSubject(schedule: [1: [makeCard(title: "Day 1")]],
                                     date: { self.makeDate(year: 2026, month: 1, day: 1) })
         subject.recordActiveDayIfNeeded()
 
-        _ = subject.getDueCards()
+        XCTAssertFalse(subject.getDueCards().isEmpty)
+        subject.markDueCardsShown()
+        XCTAssertTrue(subject.getDueCards().isEmpty)
+    }
+
+    func testMarkDueCardsShown_marksLastCardActiveDay() {
+        let subject = createSubject(schedule: [1: [makeCard(title: "Day 1")]],
+                                    date: { self.makeDate(year: 2026, month: 1, day: 1) })
+        subject.recordActiveDayIfNeeded()
+
+        subject.markDueCardsShown()
 
         XCTAssertEqual(prefs.intForKey(PrefsKeys.onboardingLastCardActiveDay), 1)
     }
@@ -120,7 +131,7 @@ final class OnboardingCardSchedulerTests: XCTestCase {
         let subject = createSubject(schedule: [1: [makeCard(title: "Day 1")]],
                                     date: { self.makeDate(year: 2026, month: 1, day: 1) })
         subject.recordActiveDayIfNeeded()
-        _ = subject.getDueCards()
+        subject.markDueCardsShown()
 
         subject.reset()
 
@@ -147,7 +158,7 @@ final class OnboardingCardSchedulerTests: XCTestCase {
     }
 
     private func makeCard(title: String) -> OnboardingCard {
-        return OnboardingCard(title: title, body: "body")
+        return OnboardingCard(title: title, body: "body", cardType: .notifications)
     }
 
     private func makeDate(year: Int, month: Int, day: Int) -> Date {

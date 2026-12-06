@@ -358,21 +358,35 @@ final class BrowserCoordinator: BaseCoordinator,
             findAndHandle(route: savedRoute)
         }
 
-        presentHardcodedOnboardingDripIfNeeded()
+        Task { @MainActor [weak self] in
+            await self?.presentHardcodedOnboardingDripIfNeeded()
+        }
     }
 
     // Presents the day-based onboarding card over the current tab
-    private func presentHardcodedOnboardingDripIfNeeded() {
+    private func presentHardcodedOnboardingDripIfNeeded() async {
         guard browserViewController.presentedViewController == nil else { return }
 
         let manager = IntroScreenManager(prefs: profile.prefs)
         guard manager.shouldUseContinuousOnboarding, !manager.shouldShowIntroScreen else { return }
 
-        let cards = OnboardingCardScheduler(prefs: profile.prefs).getDueCards()
+        let scheduler = OnboardingCardScheduler(prefs: profile.prefs)
+        let cards = scheduler.getDueCards()
         guard !cards.isEmpty else { return }
 
+        let notificationsEnabled = await NotificationManager().hasPermission()
+        let cardsToShow = cards.filter { card in
+            switch card.cardType {
+            case .notifications: return !notificationsEnabled
+            case .sync: return !profile.hasSyncableAccount()
+            }
+        }
+        guard browserViewController.presentedViewController == nil else { return }
+        scheduler.markDueCardsShown()
+        guard !cardsToShow.isEmpty else { return }
+
         let view = OnboardingFlowView(
-            cards: cards,
+            cards: cardsToShow,
             windowUUID: windowUUID,
             themeManager: themeManager,
             onAction: { [weak self] action in
@@ -394,7 +408,9 @@ final class BrowserCoordinator: BaseCoordinator,
     private func handleOnboardingCardAction(_ action: OnboardingCardButtonAction) {
         switch action {
         case .enableNotifications:
-            NotificationManager().enableNotifications()
+            Task { [applicationHelper] in
+                await NotificationManager().enableNotificationsOrOpenSettings(applicationHelper: applicationHelper)
+            }
         case .declineNotifications:
             profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationsDeclined)
         case .signIn:

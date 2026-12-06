@@ -8,6 +8,7 @@ import Common
 
 final class MockApplicationHelper: ApplicationHelper, @unchecked Sendable {
     var openSettingsCalled = 0
+    var openNotificationSettingsCalled = 0
     var openURLCalled = 0
     var openURLInWindowCalled = 0
     var lastOpenURL: URL?
@@ -15,6 +16,10 @@ final class MockApplicationHelper: ApplicationHelper, @unchecked Sendable {
 
     func openSettings() {
         openSettingsCalled += 1
+    }
+
+    func openNotificationSettings() {
+        openNotificationSettingsCalled += 1
     }
 
     func open(_ url: URL) {

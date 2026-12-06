@@ -63,6 +63,11 @@ extension AppDelegate {
                 profile.pollCommands(forcePoll: true)
             }
         }
+
+        Task {
+            // set notification prefs in case the user manually enabled notifications through system settings
+            await NotificationManager().enableNotificationPrefsIfAuthorized()
+        }
     }
 
     nonisolated private func setPreferencesForSyncedAccount(for profile: Profile, count: Int) {

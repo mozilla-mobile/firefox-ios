@@ -39,14 +39,18 @@ struct OnboardingCardScheduler {
         prefs.setInt(Int32(today), forKey: PrefsKeys.onboardingLastActiveDate)
     }
 
-    /// Returns the current active days cards and records them as shown
+    /// Returns the current active days cards
     /// Returns an empty array when nothing is due
     func getDueCards() -> [OnboardingCard] {
         let day = currentActiveDay
         let cards = schedule[day] ?? []
         guard !cards.isEmpty, lastCardActiveDay != day else { return [] }
-        prefs.setInt(Int32(day), forKey: PrefsKeys.onboardingLastCardActiveDay)
         return cards
+    }
+
+    /// Records the current active days cards as shown, so they aren't due again
+    func markDueCardsShown() {
+        prefs.setInt(Int32(currentActiveDay), forKey: PrefsKeys.onboardingLastCardActiveDay)
     }
 
     // MARK: - Debug helpers
