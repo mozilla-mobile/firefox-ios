@@ -63,6 +63,8 @@ final class ToolbarMiddleware {
             handleToolbarModernAction(action, windowUUID: windowUUID)
         case let action as SearchSettingsModernAction:
             handleSearchSettingsAction(action, windowUUID: windowUUID)
+        case let action as RecentSearchModernAction:
+            handleRecentSearchAction(action)
         default:
             break
         }
@@ -90,6 +92,15 @@ final class ToolbarMiddleware {
             )
         default:
             break
+        }
+    }
+
+    private func handleRecentSearchAction(_ action: RecentSearchModernAction) {
+        switch action {
+        case .didSubmitSearchTerm(let searchURL, let searchTerm, let isPrivateMode):
+            // Recent searches are only recorded in normal mode, since they are not available in private mode.
+            guard !isPrivateMode else { return }
+            recentSearchProvider.addRecentSearch(searchTerm, url: searchURL.absoluteString)
         }
     }
 
@@ -178,20 +189,6 @@ final class ToolbarMiddleware {
         switch action.actionType {
         case ToolbarActionType.urlDidChange:
             updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: action.windowUUID, state: state)
-
-        case ToolbarActionType.didSubmitSearchTerm:
-            // After a user submits a search term, we want to record it in our history storage via recent search provider.
-            // We only want to record when in normal mode since recent searches is not available for private mode.
-            guard let toolbarState = state.componentState(
-                ToolbarState.self,
-                for: .toolbar,
-                window: action.windowUUID
-            ) else {
-                return
-            }
-
-            guard let url = action.url, let searchTerm = action.searchTerm, !toolbarState.isPrivateMode else { return }
-            recentSearchProvider.addRecentSearch(searchTerm, url: url.absoluteString)
 
         case ToolbarActionType.navigationMiddleButtonDidChange:
             guard let middleButton = action.middleButton else { return }
