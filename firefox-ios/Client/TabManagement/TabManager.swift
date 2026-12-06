@@ -34,6 +34,11 @@ protocol TabManager: AnyObject {
 
     // MARK: - Tab Groups
     func restoreTabGroupMembership() async throws
+    @discardableResult
+    func openTabGroup(_ groupID: TabGroupID) async throws -> WindowUUID
+    func deleteTabGroup(_ groupID: TabGroupID) async throws
+    func removeTabsFromDeletedGroup(withIDs memberIDs: Set<TabUUID>)
+    func prepareForWindowClose()
 
     // MARK: - Add/Remove Delegate
     func addDelegate(_ delegate: TabManagerDelegate)

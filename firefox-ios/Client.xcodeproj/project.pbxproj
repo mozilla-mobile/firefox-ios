@@ -2594,6 +2594,7 @@
 		5D8588936E994558A41B50DA /* TabManagerGroupMembershipTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */; };
 		6090112291C64C03A9DEEB88 /* MockTabGroupStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82E412E9E394B76B9BC1996 /* MockTabGroupStorage.swift */; };
 		5A101F5B76C24E4293703942 /* MockTabGroupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5AD07E20E834A9293CB0F57 /* MockTabGroupManager.swift */; };
+		D1836C0FA1D543E3B2311446 /* TabGroupLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F27304F88C0481E9057E71F /* TabGroupLifecycleTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -13089,6 +13090,7 @@
 		7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabManagerGroupMembershipTests.swift"; sourceTree = "<group>"; };
 		A82E412E9E394B76B9BC1996 /* MockTabGroupStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTabGroupStorage.swift; sourceTree = "<group>"; };
 		E5AD07E20E834A9293CB0F57 /* MockTabGroupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockTabGroupManager.swift; sourceTree = "<group>"; };
+		4F27304F88C0481E9057E71F /* TabGroupLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupLifecycleTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -16122,6 +16124,7 @@
 				5A475E8929DB87F2009C13FD /* TabManagerTests.swift */,
 				B1A9E0012FA0000000C0FFEE /* BlankPageNavigationDelegateTests.swift */,
 				7EE778A33B394DD78BFB9685 /* TabManagerGroupMembershipTests.swift */,
+				4F27304F88C0481E9057E71F /* TabGroupLifecycleTests.swift */,
 				68570F3854C7482A88C09B22 /* TabGroupManagerTests.swift */,
 				8AFC09562FA54A240070CA11 /* TabManagerTestsBase.swift */,
 				8A3F08AD2FB40BD0001F5DE9 /* TabRestorerTests.swift */,
@@ -22701,6 +22704,7 @@
 				6090112291C64C03A9DEEB88 /* MockTabGroupStorage.swift in Sources */,
 				5A101F5B76C24E4293703942 /* MockTabGroupManager.swift in Sources */,
 				5D8588936E994558A41B50DA /* TabManagerGroupMembershipTests.swift in Sources */,
+				D1836C0FA1D543E3B2311446 /* TabGroupLifecycleTests.swift in Sources */,
 				2FA34F5C84984B358A8A913A /* TabGroupManagerTests.swift in Sources */,
 				21A44806304B48400054DF7C /* TrailingPageActionsBuilderTests.swift in Sources */,
 				0B5CAF0D2E40DA89008B5D5A /* MockSummarizationChecker.swift in Sources */,

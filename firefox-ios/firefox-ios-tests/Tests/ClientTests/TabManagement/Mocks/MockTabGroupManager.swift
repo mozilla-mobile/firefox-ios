@@ -57,6 +57,13 @@ final class MockTabGroupManager: TabGroupManaging {
 
     func deleteGroup(_ groupID: TabGroupID) throws {}
 
+    func deleteGroup(_ groupID: TabGroupID,
+                     removingTabs: ([TabUUID]) async throws -> Void) async throws {
+        try await removingTabs(tabIDs(in: groupID))
+        try deleteGroup(groupID)
+        try await savePendingChanges()
+    }
+
     func moveTab(_ tab: Tab, to groupID: TabGroupID?) throws {}
 
     func registerTab(_ tab: Tab) {
