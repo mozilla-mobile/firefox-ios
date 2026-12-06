@@ -45,6 +45,15 @@ workflows:
             fxios bootstrap
         title: Run bootstrap
     - script@1:
+        title: Check Xcode project order
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+
+            cd "$BITRISE_SOURCE_DIR"
+            python3 scripts/lint_pbxproj_order.py
+    - script@1:
         title: Run swiftlint
         inputs:
         - content: |-
