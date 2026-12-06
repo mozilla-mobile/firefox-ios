@@ -278,6 +278,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .perDeviceSync,
+                titleText: format(string: "Per-Device Sync"),
+                statusText: format(string: "Toggle per-device sync and the updated sync strings (applies on next launch)")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .privacyDashboard,
                 titleText: format(string: "Privacy Dashboard"),
                 statusText: format(string: "Toggle Privacy Dashboard")
@@ -379,13 +386,6 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .summarizerPermissiveGuardrails,
                 titleText: format(string: "Summarizer Permissive Guardrails Feature"),
                 statusText: format(string: "Toggle to enable the permissive guardrails for the summarizer feature")
-            ) { [weak self] _ in
-                self?.reloadView()
-            },
-            FeatureFlagsBoolSetting(
-                with: .syncStringUpdates,
-                titleText: format(string: "Sync String Updates"),
-                statusText: format(string: "Toggle to enable the updated sync strings")
             ) { [weak self] _ in
                 self?.reloadView()
             },

@@ -36,7 +36,7 @@ class PasswordDetailViewController: SensitiveViewController,
     var shouldBeInPrivateTheme: Bool { return false }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     private var isEditingFieldData = false {

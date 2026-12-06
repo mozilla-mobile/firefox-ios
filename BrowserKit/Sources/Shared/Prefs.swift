@@ -26,6 +26,7 @@ public enum PrefsKeys {
     public static let RustSyncManagerPersistedState = "rustSyncManagerPersistedStateKey"
     public static let LoginsHaveBeenVerified = "loginsHaveBeenVerified"
     public static let CreditCardsHaveBeenVerified = "creditCardsHaveBeenVerified"
+    public static let PerDeviceSyncEnabled = "perDeviceSyncEnabled"
 
     public static let KeyLastSyncFinishTime = "lastSyncFinishTime"
     public static let KeyDefaultHomePageURL = "KeyDefaultHomePageURL"
