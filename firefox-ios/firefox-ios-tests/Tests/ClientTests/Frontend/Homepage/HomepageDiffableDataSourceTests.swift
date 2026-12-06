@@ -48,8 +48,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     func test_updateSnapshot_hasCorrectData() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
 
+        let lens = HomepageLens(
+            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID)
+        )
         dataSource.updateSnapshot(
-            state: HomepageState(windowUUID: .XCTestDefaultUUID),
+            lens: lens,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -66,7 +69,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         let dataSource = try XCTUnwrap(diffableDataSource)
         let state = HomepageState(windowUUID: .XCTestDefaultUUID)
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: placeholderTopSitesSection)
@@ -90,7 +96,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let config = centerSearchBarLayoutConfiguration()
         XCTAssertEqual(dataSource.snapshot().sectionIdentifiers, [.header(config), .spacer(config)])
@@ -123,8 +132,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
+        let lens = HomepageLens(
+            homepageState: updatedState
+        )
         dataSource.updateSnapshot(
-            state: updatedState,
+            lens: lens,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -166,7 +178,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         let numberOfTilesPerRow = updatedState.topSitesState.numberOfTilesPerRow
@@ -205,7 +220,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         let numberOfTilesPerRow = updatedState.topSitesState.numberOfTilesPerRow
@@ -243,7 +261,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let section = HomepageSection.topSites(nil, numberOfTilesPerRow, false)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -279,7 +300,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let section = HomepageSection.topSites(nil, numberOfTilesPerRow, true)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -313,7 +337,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let section = HomepageSection.topSites(nil, state.topSitesState.numberOfTilesPerRow, false)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -336,7 +363,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
@@ -363,7 +393,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: .pocket(nil))
@@ -385,8 +418,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
+        let lens = HomepageLens(
+            homepageState: categorizedState
+        )
         dataSource.updateSnapshot(
-            state: categorizedState,
+            lens: lens,
             selectedNewsfeedCategoryID: "technology",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -411,8 +447,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
+        let lens = HomepageLens(
+            homepageState: categorizedState
+        )
         dataSource.updateSnapshot(
-            state: categorizedState,
+            lens: lens,
             selectedNewsfeedCategoryID: "missing-category",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -435,7 +474,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         XCTAssertFalse(snapshot.sectionIdentifiers.contains(.pocket(nil)))
@@ -462,7 +504,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: populatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: populatedState
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
@@ -486,7 +531,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingMessageCard: true)
@@ -531,7 +579,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                             actionType: BookmarksActionType.toggleShowSectionSetting)
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .bookmarks(nil)), 1)
@@ -566,7 +617,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                              actionType: JumpBackInActionType.toggleShowSectionSetting)
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .jumpBackIn(nil, mockSectionConfig)), 1)
@@ -594,7 +648,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .trackerBlockerModule), 1)
@@ -646,7 +703,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                 actionType: JumpBackInActionType.toggleShowSectionSetting
             )
         )
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
@@ -671,7 +731,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingPrivacyNotice: true)
         let expectedSections: [HomepageSection] = [
@@ -700,7 +763,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: true)

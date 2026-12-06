@@ -20,6 +20,11 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private let windowManager: WindowManager
     private let userPreferences: UserFeaturePreferring
 
+    private var isCenterSearchEnabled: Bool {
+        let isFeatureFlagEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
+        return isFeatureFlagEnabled
+    }
+
     init(profile: Profile = AppContainer.shared.resolve(),
          homepageTelemetry: HomepageTelemetry = HomepageTelemetry(),
          privacyNoticeHelper: PrivacyNoticeHelperProtocol? = nil,
