@@ -50,6 +50,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     private var hideCursor = false
     private var isSettingMarkedText = false
     private var lastMarkedText = ""
+    private var autocompletePrefix: String?
     var clearButton: UIButton? {
         return value(forKey: "_clearButton") as? UIButton
     }
@@ -130,6 +131,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
 
     // MARK: - View setup
     override func layoutSubviews() {
+        discardStaleCompletion()
         super.layoutSubviews()
 
         if tintedClearImage == nil {
@@ -138,13 +140,13 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     }
 
     override func deleteBackward() {
+        let didRemoveCompletion = removeCompletion()
         lastMarkedText = ""
         lastReplacement = ""
         hideCursor = false
 
-        guard markedTextRange == nil else {
+        if didRemoveCompletion {
             // If we have an active completion, delete it without deleting any user-typed characters.
-            removeCompletion()
             forceResetCursor()
             return
         }
@@ -163,17 +165,39 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     }
 
     override public func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
-        isSettingMarkedText = true
-        lastMarkedText = markedText ?? ""
-        removeCompletion()
+        prepareForKeyboardComposition(markedText)
         super.setMarkedText(markedText, selectedRange: selectedRange)
-        isSettingMarkedText = false
+    }
+
+    override func setAttributedMarkedText(_ markedText: NSAttributedString?, selectedRange: NSRange) {
+        prepareForKeyboardComposition(markedText?.string)
+        super.setAttributedMarkedText(markedText, selectedRange: selectedRange)
+    }
+
+    override func insertText(_ text: String) {
+        prepareForKeyboardInsertion(text)
+        super.insertText(text)
+    }
+
+    override func insertText(_ text: String, alternatives: [String], style: UITextAlternativeStyle) {
+        prepareForKeyboardInsertion(text)
+        super.insertText(text, alternatives: alternatives, style: style)
+    }
+
+    override func replace(_ range: UITextRange, withText text: String) {
+        prepareCompletionForEdit(endingAt: offset(from: beginningOfDocument, to: range.end))
+        super.replace(range, withText: text)
+    }
+
+    override func replace(_ range: UITextRange, withAttributedText attributedText: NSAttributedString) {
+        prepareCompletionForEdit(endingAt: offset(from: beginningOfDocument, to: range.end))
+        super.replace(range, withAttributedText: attributedText)
     }
 
     func setAutocompleteSuggestion(_ suggestion: String?) {
         let searchText = text ?? ""
 
-        guard let suggestion, isEditing && markedTextRange == nil else {
+        guard let suggestion, isEditing && completionRange == nil else {
             cancelPendingCompletion()
             return
         }
@@ -186,7 +210,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
 
         let suggestionText = String(suggestion.dropFirst(normalized.count))
         selectedTextRange = textRange(from: endOfDocument, to: endOfDocument)
-        setMarkedText(suggestionText, selectedRange: NSRange())
+        setMarkedText(suggestionText, selectedRange: NSRange(), autocompletePrefix: searchText)
         hideCursor = true
     }
 
@@ -198,7 +222,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         unmarkText()
         self.text = currentText
         hideCursor = false
-        if let suggestionStart = position(from: endOfDocument, offset: -lastMarkedText.count),
+        if let suggestionStart = position(from: endOfDocument, offset: -lastMarkedText.utf16.count),
            let suggestionRange = textRange(from: suggestionStart, to: endOfDocument) {
             selectedTextRange = suggestionRange
         }
@@ -223,15 +247,63 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         // Force marked text to refresh with new style
         if let markedRange = markedTextRange,
            let markedText = text(in: markedRange) {
-            setMarkedText(markedText, selectedRange: .init())
+            setMarkedText(markedText, selectedRange: .init(), autocompletePrefix: autocompletePrefix)
         }
         tintClearButton()
     }
 
     // MARK: - Private
+    private func prepareForKeyboardComposition(_ markedText: String?) {
+        guard !isSettingMarkedText else { return }
+        if autocompletePrefix != nil {
+            removeCompletion()
+            hideCursor = false
+        }
+        lastMarkedText = markedText ?? ""
+    }
+
+    private func prepareForKeyboardInsertion(_ text: String) {
+        guard !text.isEmpty, text != "\n", text != "\r", let selection = selectedTextRange else { return }
+        prepareCompletionForEdit(endingAt: offset(from: beginningOfDocument, to: selection.end))
+    }
+
+    private func setMarkedText(_ markedText: String?, selectedRange: NSRange, autocompletePrefix: String?) {
+        isSettingMarkedText = true
+        removeCompletion()
+        lastMarkedText = markedText ?? ""
+        super.setMarkedText(markedText, selectedRange: selectedRange)
+        self.autocompletePrefix = autocompletePrefix
+        isSettingMarkedText = false
+    }
+
+    private func prepareCompletionForEdit(endingAt end: Int) {
+        guard autocompletePrefix != nil else { return }
+        // A keyboard edit can still refer to the typed text as it was before the suggestion arrived.
+        if let completionRange, end <= offset(from: beginningOfDocument, to: completionRange.start) {
+            discardCompletion()
+        } else {
+            autocompletePrefix = nil
+            lastMarkedText = ""
+            hideCursor = false
+        }
+    }
+
+    private func discardCompletion() {
+        removeCompletion()
+        lastMarkedText = ""
+        hideCursor = false
+        notifyTextChanged?()
+    }
+
     private func cancelPendingCompletion() {
         hideCursor = false
-        if markedTextRange == nil { lastMarkedText = "" }
+        if completionRange == nil { lastMarkedText = "" }
+    }
+
+    private func discardStaleCompletion() {
+        guard !isSettingMarkedText, let autocompletePrefix, let range = completionRange,
+              textExcluding(range) != autocompletePrefix else { return }
+        discardCompletion()
     }
 
     @objc
@@ -240,6 +312,8 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         // in this case we don't need to
         guard !isSettingMarkedText else { return }
 
+        if completionRange == nil { autocompletePrefix = nil }
+        discardStaleCompletion()
         hideCursor = markedTextRange != nil
 
         let isKeyboardReplacingText = lastReplacement != nil
@@ -290,9 +364,10 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     /// Commits the completion by setting the text and removing the highlight.
     private func applyCompletion() {
         // Clear the current completion, then set the text without the attributed style.
-        lastMarkedText = ""
+        discardStaleCompletion()
         let text = (self.text ?? "")
         let didRemoveCompletion = removeCompletion()
+        lastMarkedText = ""
         self.text = text
         hideCursor = false
 
@@ -306,17 +381,36 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     @objc
     @discardableResult
     private func removeCompletion() -> Bool {
-        guard markedTextRange != nil else { return false }
+        let range = completionRange
+        autocompletePrefix = nil
+        guard let range else { return false }
 
-        text = textWithoutSuggestion()
+        let prefixSelection = selectedTextRange.flatMap { selection in
+            compare(selection.end, to: range.start) == .orderedDescending ? nil : selection
+        }
+        text = textExcluding(range)
+        if let prefixSelection { selectedTextRange = prefixSelection }
         return true
     }
 
-    private func textWithoutSuggestion() -> String? {
-        guard let markedTextRange else { return text }
+    private var completionRange: UITextRange? {
+        if let markedTextRange { return markedTextRange }
+        // UIKit can unmark the suggestion and move the caret anywhere in the edited prefix.
+        guard autocompletePrefix != nil, !lastMarkedText.isEmpty,
+              let start = position(from: endOfDocument, offset: -lastMarkedText.utf16.count),
+              let suffix = textRange(from: start, to: endOfDocument),
+              text(in: suffix) == lastMarkedText else { return nil }
+        return suffix
+    }
 
-        let location = offset(from: beginningOfDocument, to: markedTextRange.start)
-        let length = offset(from: markedTextRange.start, to: markedTextRange.end)
+    private func textWithoutSuggestion() -> String? {
+        guard let completionRange else { return text }
+        return textExcluding(completionRange)
+    }
+
+    private func textExcluding(_ textRange: UITextRange) -> String? {
+        let location = offset(from: beginningOfDocument, to: textRange.start)
+        let length = offset(from: textRange.start, to: textRange.end)
         let range = NSRange(location: location, length: length)
         return (text as NSString?)?.replacingCharacters(in: range, with: "")
     }
@@ -390,6 +484,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         }
 
         lastReplacement = string
+        prepareCompletionForEdit(endingAt: NSMaxRange(range))
         return true
     }
 
