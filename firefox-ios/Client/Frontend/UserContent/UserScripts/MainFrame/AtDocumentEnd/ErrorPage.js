@@ -12,6 +12,8 @@ const visitOnceButton = document.getElementById(APP_ID_TOKEN + "__firefox__visit
 if (visitOnceButton != null) {
     visitOnceButton.addEventListener('click', function(e) {
         e.preventDefault();
+        // Synthetic clicks from page scripts must not add a certificate exception.
+        if (!e.isTrusted) { return; }
         webkit.messageHandlers.errorPageHelperMessageManager.postMessage({type: "certVisitOnce"})
     });
 }
