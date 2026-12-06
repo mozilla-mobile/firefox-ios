@@ -6,9 +6,13 @@ import Foundation
 
 /// Child settings pages debug actions
 @MainActor
-protocol DebugSettingsDelegate: AnyObject, SharedSettingsDelegate {
+protocol AppSettingsDebugDelegate: AnyObject, SharedSettingsDelegate {
     func pressedVersion()
     func pressedShowTour()
+}
+
+@MainActor
+protocol DebugSettingsDelegate: AnyObject, SharedSettingsDelegate {
     func pressedExperiments()
     func pressedFirefoxSuggest()
     func pressedOpenFiftyTabs()

@@ -51,6 +51,12 @@ func registerSettingsNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIApp
             : navigationControllerBackAction(for: app)
     }
 
+    map.addScreenState(DebugSettingsScreen) { screenState in
+        screenState.tap(table.cells["Firefox Suggest"], to: FirefoxSuggestSettings)
+        screenState.tap(table.cells["Experiments"], to: ExperimentsScreen)
+        screenState.backAction = navigationControllerBackAction(for: app)
+    }
+
     map.addScreenState(AutofillPasswordSettings) { screenState in
         screenState.tap(table.cells[AccessibilityIdentifiers.Settings.Logins.title], to: LoginsSettings)
         screenState.tap(table.cells[AccessibilityIdentifiers.Settings.CreditCards.title], to: CreditCardsSettings)
@@ -275,6 +281,7 @@ private func registerSecretSettingsAccess(
         }
         userState.secretSettingsRevealed = true
     }
-    screenState.tap(table.cells["Firefox Suggest"], to: FirefoxSuggestSettings, if: "secretSettingsRevealed == true")
-    screenState.tap(table.cells["Experiments"], to: ExperimentsScreen, if: "secretSettingsRevealed == true")
+    screenState.tap(table.cells[AccessibilityIdentifiers.Settings.Debug.menu],
+                    to: DebugSettingsScreen,
+                    if: "secretSettingsRevealed == true")
 }
