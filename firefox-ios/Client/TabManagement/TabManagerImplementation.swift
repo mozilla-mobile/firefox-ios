@@ -14,6 +14,9 @@ final class TabManagerImplementation: NSObject,
                                       TabManager,
                                       FeatureFlaggable,
                                       TabRestorerDelegate {
+    let tabGroupManager: (any TabGroupManaging)?
+    /// The window's saved groups while Tab Groups is off, so they are saved back unchanged.
+    private var disabledTabGroupData: [TabGroupData] = []
     let windowUUID: WindowUUID
 
     var tabEventWindowResponseType: TabEventHandlerWindowResponseType { return .singleWindow(windowUUID) }
@@ -112,6 +115,8 @@ final class TabManagerImplementation: NSObject,
          logger: Logger = DefaultLogger.shared,
          uuid: ReservedWindowUUID,
          tabDataStore: TabDataStore? = nil,
+         tabGroupManager: (any TabGroupManaging)? = nil,
+         isTabGroupsEnabled: Bool = TabGroupsFeatureFlag.isEnabled,
          tabSessionStore: TabSessionStore = DefaultTabSessionStore(),
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          windowManager: WindowManager = AppContainer.shared.resolve(),
@@ -121,6 +126,7 @@ final class TabManagerImplementation: NSObject,
     ) {
         let dataStore =  tabDataStore ?? DefaultTabDataStore(logger: logger, fileManager: DefaultTabFileManager())
         self.tabDataStore = dataStore
+        self.tabGroupManager = isTabGroupsEnabled ? tabGroupManager ?? TabGroupManager() : nil
         self.tabSessionStore = tabSessionStore
         self.imageStore = imageStore
         self.notificationCenter = notificationCenter
@@ -135,7 +141,8 @@ final class TabManagerImplementation: NSObject,
 
         super.init()
 
-        GlobalTabEventHandlers.configure(with: profile)
+        GlobalTabEventHandlers.configure(with: profile, windowManager: windowManager)
+        self.tabGroupManager?.onChange = { [weak self] in self?.preserveTabs() }
 
         startObservingNotifications(
             withNotificationCenter: notificationCenter,
@@ -204,6 +211,34 @@ final class TabManagerImplementation: NSObject,
 
     func setNavigationDelegate(_ delegate: WKNavigationDelegate) {
         navigationDelegate = delegate
+    }
+
+    // MARK: - Tab Groups
+
+    /// Loads the groups saved with this window's tabs. Without Tab Groups they are kept as saved.
+    private func loadTabGroups(_ savedGroups: [TabGroupData]) {
+        guard let tabGroupManager else {
+            disabledTabGroupData = savedGroups
+            return
+        }
+        tabGroupManager.load(savedGroups)
+    }
+
+    /// The groups to save with this window's tabs.
+    private var tabGroupDataForSaving: [TabGroupData] {
+        tabGroupManager?.groups.map(\.data) ?? disabledTabGroupData
+    }
+
+    /// Moves tabs whose group no longer exists to All Tabs. Saved IDs are kept before the groups load.
+    private func clearMissingTabGroups() {
+        guard let tabGroupManager, tabGroupManager.isLoaded else { return }
+        var didChange = false
+        for tab in tabs {
+            guard let groupID = tab.groupID, !tabGroupManager.containsGroup(groupID) else { continue }
+            tab.groupID = nil
+            didChange = true
+        }
+        if didChange { preserveTabs() }
     }
 
     // MARK: - Remove Tab
@@ -527,6 +562,7 @@ final class TabManagerImplementation: NSObject,
         ensureAtLeastOneSelectedTab()
         tabRestoreHasFinished = true
         signalTabRestorationSkipped()
+        loadTabGroups([])
     }
 
     func skipTabRestore() {
@@ -618,9 +654,11 @@ final class TabManagerImplementation: NSObject,
         defer {
             isRestoringTabs = false
             tabRestoreHasFinished = true
+            clearMissingTabGroups()
             AppEventQueue.completed(.tabRestoration(windowUUID))
         }
 
+        loadTabGroups(window?.tabGroupData ?? [])
         let nonPrivateTabs = window?.tabData.filter { !$0.isPrivate }
 
         guard let windowData = window else {
@@ -682,9 +720,11 @@ final class TabManagerImplementation: NSObject,
         defer {
             isRestoringTabs = false
             tabRestoreHasFinished = true
+            clearMissingTabGroups()
             AppEventQueue.completed(.tabRestoration(windowUUID))
         }
 
+        loadTabGroups(result.tabGroupData)
         tabs = result.restoredTabs + preRestoreTabs
 
         // Notify delegates of tabs restore before selecting a tab due to tab.tabDelegate assignment
@@ -718,6 +758,7 @@ final class TabManagerImplementation: NSObject,
         tab.screenshotUUID = tabData.id
         tab.firstCreatedTime = tabData.createdAtTime.toTimestamp()
         tab.lastExecutedTime = tabData.lastUsedTime.toTimestamp()
+        tab.groupID = tab.isPrivate ? nil : tabData.groupID
         if let documentSession = tabData.temporaryDocumentSession {
             tab.restoreTemporaryDocumentSession(documentSession)
         }
@@ -897,7 +938,8 @@ final class TabManagerImplementation: NSObject,
             // FIXME FXIOS-10059 TabManagerImplementation's preserveTabs is called with a nil selectedTab
             let windowData = WindowData(id: windowUUID,
                                         activeTabId: self.selectedTabUUID ?? UUID(),
-                                        tabData: self.generateTabDataForSaving())
+                                        tabData: self.generateTabDataForSaving(),
+                                        tabGroupData: self.tabGroupDataForSaving)
             await tabDataStore.saveWindowData(window: windowData, forced: forced)
 
             // Save simple tabs, used by widget extension
@@ -938,7 +980,8 @@ final class TabManagerImplementation: NSObject,
                            isPrivate: tab.isPrivate,
                            lastUsedTime: Date.fromTimestamp(tab.lastExecutedTime),
                            createdAtTime: Date.fromTimestamp(tab.firstCreatedTime),
-                           temporaryDocumentSession: tab.getTemporaryDocumentsSession())
+                           temporaryDocumentSession: tab.getTemporaryDocumentsSession(),
+                           groupID: tab.isPrivate ? nil : tab.groupID)
         }
 
         let logInfo: String
@@ -985,6 +1028,19 @@ final class TabManagerImplementation: NSObject,
             tabSessionStore.saveTabSession(tabID: tabID, sessionData: sessionData)
         }
         return generateTabDataForSaving()
+    }
+
+    func tabGroupDataForWindowMerge() -> [TabGroupData] {
+        tabGroupDataForSaving
+    }
+
+    func addTabGroups(fromWindowMergeData tabGroupData: [TabGroupData]) {
+        let groups = tabGroupDataForSaving + tabGroupData
+        guard let tabGroupManager else {
+            disabledTabGroupData = groups
+            return
+        }
+        tabGroupManager.load(groups)
     }
 
     func addTabs(fromWindowMergeData tabDataList: [TabData]) {
@@ -1290,10 +1346,14 @@ final class TabManagerImplementation: NSObject,
         if url.isFxHomeUrl {
             tabToSelect = addTab(PrivilegedRequest(url: url) as URLRequest,
                                  afterTab: selectedTab,
-                                 isPrivate: selectedTab.isPrivate)
+                                 isPrivate: selectedTab.isPrivate,
+                                 groupID: selectedTab.groupID)
         } else {
             let request = URLRequest(url: url)
-            tabToSelect = addTab(request, afterTab: selectedTab, isPrivate: selectedTab.isPrivate)
+            tabToSelect = addTab(request,
+                                 afterTab: selectedTab,
+                                 isPrivate: selectedTab.isPrivate,
+                                 groupID: selectedTab.groupID)
         }
         selectTab(tabToSelect)
         removeTab(selectedTab.tabUUID)

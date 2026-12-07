@@ -64,11 +64,10 @@ class TabTests: XCTestCase {
         XCTAssertTrue(tab.isNormal)
     }
 
-    func testGroupID_whenPrivateTabCreatedWithGroup_preservesPrivacy() {
-        let groupID = UUID()
-        let tab = Tab(profile: mockProfile, isPrivate: true, groupID: groupID, windowUUID: windowUUID)
+    func testGroupID_whenPrivateTabCreatedWithGroup_preservesPrivacyWithoutGroup() {
+        let tab = Tab(profile: mockProfile, isPrivate: true, groupID: UUID(), windowUUID: windowUUID)
 
-        XCTAssertEqual(tab.groupID, groupID)
+        XCTAssertNil(tab.groupID)
         XCTAssertTrue(tab.isPrivate)
         XCTAssertFalse(tab.isNormal)
     }

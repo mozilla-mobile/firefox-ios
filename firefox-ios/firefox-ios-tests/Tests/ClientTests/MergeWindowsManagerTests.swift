@@ -58,6 +58,25 @@ class MergeWindowsManagerTests: XCTestCase {
         XCTAssertEqual(destroyer.destroyedUUIDs, [other])
     }
 
+    func testMergeAllWindows_movesOtherWindowsGroupsBeforeTheirTabs() {
+        let windowManager = createWindowManager()
+        let target = WindowUUID()
+        let other = WindowUUID()
+        let targetManager = MockTabManager(windowUUID: target)
+        let otherManager = MockTabManager(windowUUID: other)
+        let group = TabGroup(title: "Work")
+        otherManager.tabDataForWindowMergeResult = [makeMergeTabData()]
+        otherManager.tabGroupDataForWindowMergeResult = [group.data]
+        windowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: targetManager), uuid: target)
+        windowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: otherManager), uuid: other)
+
+        createSubject(windowManager: windowManager, sceneDestroyer: MockSceneDestroyer()).mergeAllWindows(into: target)
+
+        XCTAssertEqual(targetManager.addedWindowMergeTabGroupData, [group.data])
+        XCTAssertEqual(targetManager.addTabGroupsFromWindowMergeCalledBeforeTabs, true)
+        XCTAssertEqual(targetManager.addTabsFromWindowMergeCalled, 1)
+    }
+
     /// The merged-away window must give up its tabs before its scene is torn down, otherwise the
     /// save it performs on the way down recreates the window data and every merged tab comes back
     /// the next time a window is opened.

@@ -16,6 +16,8 @@ public struct TabData: Codable, Sendable {
     public let lastUsedTime: Date
     public let createdAtTime: Date
     public let temporaryDocumentSession: TemporaryDocumentSession?
+    /// The tab group this tab belongs to, or nil for an ungrouped tab. Absent in records saved before tab groups.
+    public let groupID: UUID?
 
     public init(id: UUID,
                 title: String?,
@@ -24,7 +26,8 @@ public struct TabData: Codable, Sendable {
                 isPrivate: Bool,
                 lastUsedTime: Date,
                 createdAtTime: Date,
-                temporaryDocumentSession: TemporaryDocumentSession) {
+                temporaryDocumentSession: TemporaryDocumentSession,
+                groupID: UUID? = nil) {
         self.id = id
         self.title = title
         self.siteUrl = siteUrl
@@ -33,5 +36,6 @@ public struct TabData: Codable, Sendable {
         self.lastUsedTime = lastUsedTime
         self.createdAtTime = createdAtTime
         self.temporaryDocumentSession = temporaryDocumentSession
+        self.groupID = groupID
     }
 }

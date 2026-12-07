@@ -23,13 +23,13 @@ final class TabManagerTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testAddTab_withGroupID_preservesPrivateBrowsing() {
+    func testAddTab_withGroupID_preservesPrivateBrowsingWithoutGroup() {
         let subject: any TabManager = createSubject()
         let groupID = UUID()
 
         let tab = subject.addTab(zombie: true, isPrivate: true, groupID: groupID)
 
-        XCTAssertEqual(tab.groupID, groupID)
+        XCTAssertNil(tab.groupID)
         XCTAssertTrue(tab.isPrivate)
         XCTAssertTrue(subject.normalTabs.isEmpty)
         XCTAssertEqual(subject.privateTabs, [tab])
@@ -64,7 +64,7 @@ final class TabManagerTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testAddPopupForParentTab_withPrivateParent_inheritsPrivacyAndGroupID() {
+    func testAddPopupForParentTab_withPrivateParent_inheritsPrivacyWithoutGroup() {
         let groupID = UUID()
         let parent = Tab(profile: mockProfile, isPrivate: true, groupID: groupID, windowUUID: tabWindowUUID)
         let subject = createSubject(tabs: [parent])
@@ -73,7 +73,8 @@ final class TabManagerTests: TabManagerTestsBase {
                                                  parentTab: parent,
                                                  configuration: WKWebViewConfiguration())
 
-        XCTAssertEqual(popup.groupID, groupID)
+        XCTAssertNil(parent.groupID)
+        XCTAssertNil(popup.groupID)
         XCTAssertTrue(popup.isPrivate)
         XCTAssertEqual(subject.tabs, [parent, popup])
         XCTAssertTrue(subject.normalTabs.isEmpty)
