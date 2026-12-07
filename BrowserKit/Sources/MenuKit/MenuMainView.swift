@@ -49,7 +49,8 @@ public final class MenuMainView: UIView, ThemeApplicable {
         guard previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
         else { return }
         tableView.reloadTableView(with: menuData, isBannerVisible: isBannerVisible)
-        updateMenuHeight(for: menuData)
+        setNeedsLayout()
+        layoutIfNeeded()
     }
 
     private func setupView(with data: [MenuSection], isHeaderBanner: Bool = true) {
