@@ -101,7 +101,6 @@ struct HomepageState: ScreenState, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        // Does not handle any modern actions
         return passthroughState(from: state, action: action, forWindowUUID: actionWindowUUID)
     }
 
