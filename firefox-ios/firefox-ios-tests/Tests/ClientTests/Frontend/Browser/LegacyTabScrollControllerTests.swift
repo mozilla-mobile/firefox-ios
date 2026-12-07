@@ -10,7 +10,8 @@ import Shared
 @testable import Client
 
 @MainActor
-final class LegacyTabScrollControllerTests: XCTestCase {
+final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
+    var mockStore: MockStoreForMiddleware<AppState>!
     var tab: Tab!
     var mockProfile: MockProfile!
     var mockGesture: MockUIPanGestureRecognizer!
@@ -27,11 +28,13 @@ final class LegacyTabScrollControllerTests: XCTestCase {
         mockProfile = makeProfile()
         tab = Tab(profile: mockProfile, windowUUID: windowUUID)
         mockGesture = MockUIPanGestureRecognizer()
+        setupStore()
     }
 
     override func tearDown() async throws {
         mockProfile = nil
         tab = nil
+        resetStore()
         DependencyHelperMock().reset()
         try await super.tearDown()
     }
@@ -365,6 +368,42 @@ final class LegacyTabScrollControllerTests: XCTestCase {
         XCTAssertFalse(subject.isToolbarStateCollapsed)
     }
 
+    func testHideToolbars_whenTabHasNoURL_dispatchesMinimizedUserDidScroll() throws {
+        let subject = createSubject()
+        setupTabScroll(with: subject)
+        XCTAssertNil(tab.url)
+
+        subject.hideToolbars(animated: false)
+
+        let action = try XCTUnwrap(mockStore.dispatchedModernActions.last as? ToolbarModernAction)
+        guard case .userDidScroll(true) = action else {
+            return XCTFail("Unexpected action \(action)")
+        }
+    }
+
+    func testShowToolbars_whenTabHasNoURL_dispatchesNotMinimizedUserDidScroll() throws {
+        let subject = createSubject()
+        setupTabScroll(with: subject)
+        subject.hideToolbars(animated: false)
+
+        subject.showToolbars(animated: false)
+
+        let action = try XCTUnwrap(mockStore.dispatchedModernActions.last as? ToolbarModernAction)
+        guard case .userDidScroll(false) = action else {
+            return XCTFail("Unexpected action \(action)")
+        }
+    }
+
+    func testHideToolbars_whenTabIsReaderModeURL_doesNotDispatchUserDidScroll() {
+        let subject = createSubject()
+        setupTabScroll(with: subject)
+        tab.url = URL(string: "http://localhost:6571/reader-mode/page?url=https://example.com")!
+
+        subject.hideToolbars(animated: false)
+
+        XCTAssertTrue(mockStore.dispatchedModernActions.isEmpty)
+    }
+
     // MARK: - Setup
     private func setupTabScroll(with subject: LegacyTabScrollController) {
         tab.createWebview(configuration: .init())
@@ -388,5 +427,15 @@ final class LegacyTabScrollControllerTests: XCTestCase {
         subject.configureToolbarViews(overKeyboardContainer: overKeyboardContainer,
                                       bottomContainer: bottomContainer,
                                       headerContainer: header)
+    }
+
+    // MARK: - StoreTestUtility
+    func setupAppState() -> AppState {
+        return AppState()
+    }
+
+    func resetStore() {
+        mockStore = nil
+        StoreTestUtilityHelper.resetStore()
     }
 }
