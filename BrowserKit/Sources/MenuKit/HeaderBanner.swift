@@ -79,8 +79,8 @@ public final class HeaderBanner: UIView, ThemeApplicable {
     private func setupViews() {
         addSubviews(headerView)
         headerView.addSubview(headerLabelsContainer)
-        headerView.addSubview(closeButton)
         headerView.addSubview(foxImage)
+        headerView.addSubview(closeButton)
         headerLabelsContainer.addArrangedSubview(titleLabel)
         headerLabelsContainer.addArrangedSubview(subtitleLabel)
 
