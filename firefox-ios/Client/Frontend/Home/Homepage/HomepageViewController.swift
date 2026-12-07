@@ -273,6 +273,11 @@ final class HomepageViewController: UIViewController,
                 actionType: HomepageActionType.viewWillTransition
             )
         )
+
+        // Center Search: Update visibility on imperative (non-Redux) device rotations
+        coordinator.animate(alongsideTransition: { [self] context in
+            self.updateEmbeddedSearchBarVisibility(givenViewSize: size)
+        }, completion: nil)
     }
 
     // Called when the homepage is displayed to make sure it's vertical scroll position is persisted.
@@ -451,7 +456,7 @@ final class HomepageViewController: UIViewController,
                                      == homepageLens.homepageState.wallpaperState.availableContentHeight
             self.homepageLens = state
 
-            embeddedAddressBarView.isHidden = !state.homepageState.searchBarState.isShowingCenterSearchBar
+            updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -506,6 +511,20 @@ final class HomepageViewController: UIViewController,
         ])
 
         view.sendSubviewToBack(wallpaperView)
+    }
+
+    func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
+        let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but we have imperative device rotations (i.e.
+        // no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+
+        let isShowingCenterSearch = shouldEmbedCenterSearch
+                                    && isOrientationCompatible
+
+        embeddedAddressBarView.isHidden = !isShowingCenterSearch
+        embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
     }
 
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {
@@ -959,7 +978,7 @@ final class HomepageViewController: UIViewController,
     }
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
-        guard homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
+        guard homepageLens.shouldEmbedCenterSearch,
               embeddedAddressBarView.superview != nil
         else { return 0 }
 

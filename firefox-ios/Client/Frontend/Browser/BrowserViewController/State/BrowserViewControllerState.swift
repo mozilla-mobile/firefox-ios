@@ -182,8 +182,6 @@ struct BrowserViewControllerState: ScreenState {
             return reduceStateForNavigationBrowserAction(action: action, state: state)
         } else if let action = action as? StartAtHomeAction {
             return reduceStateForStartAtHomeAction(action: action, state: state)
-        } else if let action = action as? ToolbarMiddlewareAction {
-            return reduceStateForToolbarMiddlewareAction(action: action, state: state)
         } else if let action = action as? ToolbarAction {
             return reduceStateForToolbarAction(action: action, state: state)
         } else if let action = action as? SummarizeAction {
@@ -275,36 +273,6 @@ struct BrowserViewControllerState: ScreenState {
     }
 
     // MARK: - Toolbar Action
-
-    /// Navigate to homepage zero search state, which is a scrim layer / dimming view,
-    /// after tapping on search button on navigation toolbar
-    @MainActor
-    static func reduceStateForToolbarMiddlewareAction(
-        action: ToolbarMiddlewareAction,
-        state: BrowserViewControllerState
-    ) -> BrowserViewControllerState {
-        switch action.actionType {
-        case ToolbarMiddlewareActionType.didTapButton:
-            let isShowingCenterSearchBar = store.state.componentState(
-                HomepageState.self,
-                for: .homepage,
-                window: action.windowUUID
-            )?.searchBarState.isShowingCenterSearchBar ?? false
-
-            guard isShowingCenterSearchBar, action.buttonType == .search else {
-                return passthroughState(from: state, action: action)
-            }
-
-            return state
-                .resetTransientState()
-                .copy(navigationDestination: NavigationDestination(.homepageZeroSearch))
-                .copy(microsurveyState: MicrosurveyPromptState.reducer.legacyReducer(state.microsurveyState, action))
-                .copy(autoTranslatePromptState: AutoTranslatePromptState.reducer
-                    .legacyReducer(state.autoTranslatePromptState, action))
-        default:
-            return passthroughState(from: state, action: action)
-        }
-    }
 
     /// Navigate to zero search that shows trending / recent searches state
     /// after tapping on search button on navigation toolbar

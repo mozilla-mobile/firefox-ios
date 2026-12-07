@@ -50,14 +50,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     lazy var homepageProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
-        guard let action = action as? ToolbarModernAction else { return }
-
-        switch action {
-        case .cancelEdit, .toolbarPositionChanged:
-            dispatchSearchBarConfigurationAction(state: state, windowUUID: windowUUID)
-        default:
-            break
-        }
+        // TODO: FXIOS-17392 Handle modern animation actions
     }
 
     // swiftlint:disable:next closure_body_length
@@ -92,20 +85,26 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         case HomepageActionType.initialize:
             self.dispatchPrivacyNoticeConfigurationAction(action: action)
             self.dispatchNotificationCardConfigurationAction(action: action)
-            self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
+            // TODO: Add event for toggle in debug settings as well to update this value
+            self.initializeCenterSearch(action: action)
 
         case HomepageActionType.notificationCardCloseButtonTapped,
             HomepageActionType.notificationCardEnableButtonTapped:
             self.handleNotificationCardDismissed(action: action)
 
-        case HomepageActionType.viewWillTransition, HomepageActionType.viewWillAppear,
-            GeneralBrowserActionType.navigateBack,
-            GeneralBrowserActionType.didCloseTabFromToolbar:
-            self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
-
         default:
             break
         }
+    }
+
+    private func initializeCenterSearch(action: Action) {
+        guard let action = action as? HomepageAction else { return }
+        store.dispatch(
+            HomepageMiddlewareModernAction.didInitializeCenterSearch(
+                isEnabled: isCenterSearchEnabled
+            ),
+            forWindowUUID: action.windowUUID
+        )
     }
 
     private func handleSectionSeenAction(action: Action) {
@@ -177,37 +176,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             }
         }
         profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationCardDismissed)
-    }
-
-    private func dispatchSearchBarConfigurationAction(state: AppState, windowUUID: WindowUUID) {
-        let isEditing = state.componentState(
-            ToolbarState.self,
-            for: .toolbar,
-            window: windowUUID
-        )?.addressToolbar.isEditing ?? false
-
-        store.dispatch(
-            HomepageAction(
-                isCenterSearchEnabled: self.shouldShowSearchBar(isEditing: isEditing),
-                windowUUID: windowUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
-        )
-    }
-
-    private func shouldShowSearchBar(
-        isEditing: Bool,
-        for device: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom,
-        and isLandscape: Bool = UIWindow.isLandscape
-    ) -> Bool {
-        let isHomepageSearchEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
-        let isCompact = device == .phone && !isLandscape
-        let isTopAddressBar = userPreferences.searchBarPosition == .top
-
-        guard isHomepageSearchEnabled, isCompact, isTopAddressBar, !isEditing else {
-            return false
-        }
-        return true
     }
 
     // MARK: - Notifications

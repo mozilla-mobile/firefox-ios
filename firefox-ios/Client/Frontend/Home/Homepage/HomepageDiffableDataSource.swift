@@ -141,7 +141,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                                          showiPadSetup)
 
         let centerSearchBarLayoutConfiguration = HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
-            isShowingCenterSearchBar: state.searchBarState.isShowingCenterSearchBar,
+            isShowingCenterSearchBar: lens.shouldEmbedCenterSearch,
             isShowingPrivacyNotice: state.privacyNoticeState.shouldShowPrivacyNotice,
             isShowingMessageCard: state.messageState.messageCardConfiguration != nil
         )
@@ -161,7 +161,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             snapshot.appendItems([.messageCard(configuration)], toSection: messageCardSection)
         }
 
-        if state.searchBarState.isShowingCenterSearchBar {
+        if lens.shouldEmbedCenterSearch {
             let centerSearchBarSection = HomepageSection.centerSearchBar(centerSearchBarLayoutConfiguration)
             snapshot.appendSections([centerSearchBarSection])
             snapshot.appendItems([.searchBar], toSection: centerSearchBarSection)
