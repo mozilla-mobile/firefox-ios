@@ -22,6 +22,5 @@ public enum StandardIllustrationIdentifiers {
     // Kit illustrations from the shared library
     public enum Kit {
         public static let kitCheckmark = "kitCheckmark"
-        public static let kitCloseupCautiousHole = "kitCloseupCautiousHole"
     }
 }
