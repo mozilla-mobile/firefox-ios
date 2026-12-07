@@ -1349,6 +1349,8 @@ extension BrowserViewController: WKNavigationDelegate {
         )
 
         let type = classifier.type(for: error, host: url.host)
+
+        // Proceed and View certificate need the site's certificate
         var certificateData: Data?
         if let certificateChain = error.userInfo["NSErrorPeerCertificateChainKey"] as? [SecCertificate],
            let certificate = certificateChain.first {
