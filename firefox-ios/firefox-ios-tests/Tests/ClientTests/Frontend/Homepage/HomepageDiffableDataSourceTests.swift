@@ -49,7 +49,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         let dataSource = try XCTUnwrap(diffableDataSource)
 
         let lens = HomepageLens(
-            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID)
+            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID),
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(
             lens: lens,
@@ -70,7 +71,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         let state = HomepageState(windowUUID: .XCTestDefaultUUID)
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -97,7 +99,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -133,7 +136,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: updatedState
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(
             lens: lens,
@@ -179,7 +183,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: updatedState
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -221,7 +226,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: updatedState
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -262,7 +268,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: updatedState
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -301,7 +308,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: updatedState
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -338,7 +346,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -364,7 +373,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -394,7 +404,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -419,7 +430,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: categorizedState
+            homepageState: categorizedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(
             lens: lens,
@@ -448,7 +460,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: categorizedState
+            homepageState: categorizedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(
             lens: lens,
@@ -475,7 +488,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -505,7 +519,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: populatedState
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -513,7 +528,6 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
     }
 
-    @MainActor
     func test_updateSnapshot_withValidState_returnMessageCard() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
         let configuration = MessageCardConfiguration(
@@ -532,7 +546,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -580,7 +595,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -618,7 +634,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -649,7 +666,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -704,7 +722,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -732,7 +751,8 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: state,
+            shouldEmbedCenterSearch: false
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
         let snapshot = dataSource.snapshot()
@@ -748,23 +768,21 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
 
     @MainActor
     func test_updateSnapshot_withCenterSearchBarShowing_returnsCenterSearchBarSection() throws {
+        let isCenterSearchEnabled = true
+        let shouldEmbedCenterSearch = true
         let dataSource = try XCTUnwrap(diffableDataSource)
 
+        let searchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isCenterSearchEnabled)
+        let homepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: searchBarState)
+
         let visibleState = HomepageState.reducer.legacyReducer(
-            HomepageState(windowUUID: .XCTestDefaultUUID),
+            homepageState,
             HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
-        )
-        let state = HomepageState.reducer.legacyReducer(
-            visibleState,
-            HomepageAction(
-                isCenterSearchEnabled: true,
-                windowUUID: .XCTestDefaultUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
         )
 
         let lens = HomepageLens(
-            homepageState: state
+            homepageState: visibleState,
+            shouldEmbedCenterSearch: shouldEmbedCenterSearch
         )
         dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
 
@@ -778,6 +796,36 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
         XCTAssertEqual(snapshot.itemIdentifiers(inSection: .centerSearchBar(config)), [.searchBar])
+    }
+
+    @MainActor
+    func test_updateSnapshot_withCenterSearchBarNotShowing_returnsNoCenterSearchBarSection() throws {
+        let isCenterSearchEnabled = false
+        let shouldEmbedCenterSearch = false
+        let dataSource = try XCTUnwrap(diffableDataSource)
+
+        let searchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isCenterSearchEnabled)
+        let homepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: searchBarState)
+
+        let visibleState = HomepageState.reducer.legacyReducer(
+            homepageState,
+            HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
+        )
+
+        let lens = HomepageLens(
+            homepageState: visibleState,
+            shouldEmbedCenterSearch: shouldEmbedCenterSearch
+        )
+        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+
+        let snapshot = dataSource.snapshot()
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: isCenterSearchEnabled)
+        let expectedSections: [HomepageSection] = [
+            .header(config),
+            placeholderTopSitesSection,
+            .spacer(config)
+        ]
+        XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
 
     // MARK: - CenterSearchBarLayoutConfiguration

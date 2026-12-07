@@ -72,7 +72,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: WallpaperMiddlewareActionType.wallpaperDidInitialize
             )
         )
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         homepageVC.newState(state: lens)
         let scrollView = UIScrollView()
 
@@ -103,7 +106,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             return
         }
 
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         homepageVC.newState(state: lens)
         homepageVC.scrollToTop()
 
@@ -231,7 +237,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: HomepageActionType.viewDidLayoutSubviews
             )
         )
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         subject.viewDidLayoutSubviews()
@@ -264,7 +273,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         // Need to call loadViewIfNeeded to load the view, newState to populate the datasource, and layoutIfNeeded to
         // reload the collectionView so that it's content is visible
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: populatedState)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -289,7 +301,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         // Need to call loadViewIfNeeded to load the view, newState to populate the datasource, and layoutIfNeeded to
         // reload the collectionView so that it's content is visible
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: populatedState)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -321,7 +336,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         // Need to call loadViewIfNeeded to load the view, newState to populate the datasource, and layoutIfNeeded to
         // reload the collectionView so that it's content is visible
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -355,7 +373,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             return
         }
 
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         XCTAssertEqual(collectionView.contentOffset, CGPoint(x: 0, y: -collectionView.adjustedContentInset.top))
@@ -567,7 +588,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             )
         )
 
-        let lens = HomepageLens(homepageState: stateWithWallpaperHeight)
+        let lens = HomepageLens(
+            homepageState: stateWithWallpaperHeight,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         let wallpaperView = try XCTUnwrap(
@@ -585,7 +609,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         let populatedState = await getPopulatedCollectionViewState(from: HomepageState(windowUUID: .XCTestDefaultUUID))
         subject.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: populatedState)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -628,7 +655,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             )
         )
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: state)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         let collectionView = try XCTUnwrap(
