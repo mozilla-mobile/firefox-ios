@@ -613,6 +613,7 @@ class NimbusTests: XCTestCase {
                 reason: "reason",
                 slug: "slug",
                 status: "status",
+                language: "en",
                 prevGeckoPrefStates: nil
             )
         ])
@@ -626,6 +627,7 @@ class NimbusTests: XCTestCase {
                 "branch": "branch",
                 "conflict_slug": "conflictSlug",
                 "error_string": "errorString",
+                "language": "en",
                 "reason": "reason",
                 "slug": "slug",
                 "status": "status"
