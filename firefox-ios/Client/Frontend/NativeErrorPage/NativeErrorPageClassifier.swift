@@ -38,7 +38,7 @@ struct NativeErrorPageClassifier {
         } else if noResponseErrorCodes.contains(code) {
             return .noResponse
         } else if certErrorCodes.contains(code) {
-            // iOS tends to report all cert errors as NSURLErrorServerCertificateUntrusted
+            // iOS tends to report all cert errors as NSURLErrorServerCertificateUntrusted (-1202)
             // check the chain for the actual reason
             guard let host,
                   let certificateChain = error.userInfo["NSErrorPeerCertificateChainKey"] as? [SecCertificate]
