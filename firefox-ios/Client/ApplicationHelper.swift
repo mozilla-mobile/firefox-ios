@@ -10,6 +10,9 @@ protocol ApplicationHelper: Sendable {
     func openSettings()
 
     @MainActor
+    func openNotificationSettings()
+
+    @MainActor
     func open(_ url: URL)
 
     @MainActor
@@ -23,6 +26,17 @@ struct DefaultApplicationHelper: ApplicationHelper {
     @MainActor
     func openSettings() {
         UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!, options: [:])
+    }
+
+    /// Opens the app's notification settings, or the app's settings below iOS 16.
+    @MainActor
+    func openNotificationSettings() {
+        guard #available(iOS 16.0, *),
+              let url = URL(string: UIApplication.openNotificationSettingsURLString) else {
+            openSettings()
+            return
+        }
+        UIApplication.shared.open(url, options: [:])
     }
 
     /// Convenience. Opens a URL with the application.
