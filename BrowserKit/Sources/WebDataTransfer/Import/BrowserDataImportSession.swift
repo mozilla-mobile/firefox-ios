@@ -4,6 +4,12 @@
 
 import Foundation
 
+/// Firefox history storage used by imports.
+public protocol BrowserDataHistoryImportStorage: Sendable {
+    /// Records one visit at its original time.
+    func addVisit(_ visit: BrowserTransferHistoryVisit) async throws
+}
+
 /// One incoming import record, already translated from BrowserKit.
 struct BrowserDataImportItem: Sendable {
     enum Payload: Sendable {
