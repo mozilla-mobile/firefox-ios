@@ -7,8 +7,8 @@ import Foundation
 import MozillaAppServices
 import Shared
 
-// FIXME: FXIOS-14160 Make EditFolderViewModel actually Sendable
-class GroupedEditFolderViewModel: @unchecked Sendable {
+@MainActor
+class GroupedEditFolderViewModel {
     private static let mobileExpandedByDefault = true
     private static let desktopExpandedByDefault = false
 
@@ -78,20 +78,17 @@ class GroupedEditFolderViewModel: @unchecked Sendable {
         }
     }
 
-    @MainActor
     func beginBrowsingFolders() {
         isBrowsingFolders = true
         loadFolderGroups()
     }
 
-    @MainActor
     func selectFolder(_ folder: GroupedFolder) {
         selectedFolder = folder
         isBrowsingFolders = false
         onFolderStatusUpdate?()
     }
 
-    @MainActor
     func toggleGroupExpansion(at index: Int) {
         guard folderGroups.indices.contains(index) else { return }
         folderGroups[index].isExpanded.toggle()
