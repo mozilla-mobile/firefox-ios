@@ -25,19 +25,22 @@ public final class BrowserDataImporter {
     /// Receives and saves the data for one import activity. Returns `nil` when the import was cancelled.
     public func importData(
         token: UUID,
-        bookmarkStorage: BrowserDataBookmarkImportStorage
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
+        historyStorage: BrowserDataHistoryImportStorage
     ) async -> BrowserTransferResult? {
         return await Self.importData(
             from: manager.importBrowserData(token: token),
-            bookmarkStorage: bookmarkStorage
+            bookmarkStorage: bookmarkStorage,
+            historyStorage: historyStorage
         )
     }
 
     static func importData(
         from records: AsyncThrowingStream<BEBrowserData, Error>,
-        bookmarkStorage: BrowserDataBookmarkImportStorage
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
+        historyStorage: BrowserDataHistoryImportStorage
     ) async -> BrowserTransferResult? {
-        let session = BrowserDataImportSession(bookmarkStorage: bookmarkStorage)
+        let session = BrowserDataImportSession(bookmarkStorage: bookmarkStorage, historyStorage: historyStorage)
         return await session.run(records.map(Self.item(for:)))
     }
 
@@ -52,6 +55,12 @@ public final class BrowserDataImporter {
                 title: bookmark.title,
                 url: bookmark.url
             ).map { .bookmark($0) } ?? .invalid
+        case let visit as BEBrowserDataHistoryVisit:
+            payload = .historyVisit(BrowserTransferHistoryVisit(
+                url: visit.url,
+                title: visit.title,
+                visitDate: visit.dateOfLastVisit
+            ))
         default:
             payload = .unsupported
         }

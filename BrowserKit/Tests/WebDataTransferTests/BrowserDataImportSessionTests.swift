@@ -205,13 +205,69 @@ final class BrowserDataImportSessionTests: XCTestCase {
         XCTAssertTrue(calls.isEmpty)
     }
 
+    func testRun_historyVisits_areSavedAsSeparateVisitsAtTheirTimes() async throws {
+        let bookmarkStorage = RecordingBookmarkStorage()
+        let historyStorage = RecordingHistoryStorage()
+        let url = try XCTUnwrap(URL(string: "https://example.com/"))
+        let first = BrowserTransferHistoryVisit(url: url, title: "Example", millisecondsSince1970: 1_000)
+        let second = BrowserTransferHistoryVisit(url: url, title: "Example", millisecondsSince1970: 2_000)
+
+        let result = try await run(
+            stream([item("Safari", .historyVisit(first)), item("Safari", .historyVisit(second))]),
+            session: makeSession(storage: bookmarkStorage, historyStorage: historyStorage)
+        )
+
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 2)
+        let visits = await historyStorage.visits
+        XCTAssertEqual(visits, [first, second])
+        let bookmarkCalls = await bookmarkStorage.calls
+        XCTAssertTrue(bookmarkCalls.isEmpty)
+    }
+
+    func testRun_historyStorageFailure_skipsVisitAndSucceedsWithLaterVisits() async throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/"))
+        let failing = BrowserTransferHistoryVisit(url: url, title: "Fails", millisecondsSince1970: 1_000)
+        let saved = BrowserTransferHistoryVisit(url: url, title: "Saved", millisecondsSince1970: 2_000)
+        let historyStorage = RecordingHistoryStorage(failingTitles: ["Fails"])
+
+        let result = try await run(
+            stream([item(nil, .historyVisit(failing)), item(nil, .historyVisit(saved))]),
+            session: makeSession(historyStorage: historyStorage)
+        )
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 1)
+        let visits = await historyStorage.visits
+        XCTAssertEqual(visits, [saved])
+    }
+
+    func testRun_allHistoryVisitsFail_fails() async throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/"))
+        let visit = BrowserTransferHistoryVisit(url: url, title: "Fails", millisecondsSince1970: 1_000)
+
+        let result = try await run(
+            stream([item(nil, .historyVisit(visit))]),
+            session: makeSession(historyStorage: RecordingHistoryStorage(failingTitles: ["Fails"]))
+        )
+
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.recordCount, 0)
+    }
+
     // MARK: - Helpers
 
     private func makeSession(
         storage: RecordingBookmarkStorage = RecordingBookmarkStorage(),
+        historyStorage: RecordingHistoryStorage = RecordingHistoryStorage(),
         maximumBookmarkCount: Int = 100_000
     ) -> BrowserDataImportSession {
-        return BrowserDataImportSession(bookmarkStorage: storage, maximumBookmarkCount: maximumBookmarkCount)
+        return BrowserDataImportSession(
+            bookmarkStorage: storage,
+            historyStorage: historyStorage,
+            maximumBookmarkCount: maximumBookmarkCount
+        )
     }
 
     private func link(_ id: String, parent: String?) -> BrowserTransferBookmark {
@@ -239,5 +295,21 @@ final class BrowserDataImportSessionTests: XCTestCase {
     ) async throws -> BrowserTransferResult {
         let result = await (session ?? makeSession()).run(records)
         return try XCTUnwrap(result)
+    }
+}
+
+actor RecordingHistoryStorage: BrowserDataHistoryImportStorage {
+    struct StorageError: Error {}
+
+    private(set) var visits: [BrowserTransferHistoryVisit] = []
+    private let failingTitles: Set<String>
+
+    init(failingTitles: Set<String> = []) {
+        self.failingTitles = failingTitles
+    }
+
+    func addVisit(_ visit: BrowserTransferHistoryVisit) async throws {
+        if let title = visit.title, failingTitles.contains(title) { throw StorageError() }
+        visits.append(visit)
     }
 }
