@@ -17,6 +17,8 @@ struct NativeErrorPageClassifier {
         NSURLErrorNetworkConnectionLost
     ]
 
+    // iOS tends to return NSURLErrorServerCertificateUntrusted (-1202) for all cert
+    // errors, I include the other cert error codes in the list as a saftey mesure
     private let certErrorCodes = [
         NSURLErrorServerCertificateUntrusted,
         NSURLErrorServerCertificateHasBadDate,
