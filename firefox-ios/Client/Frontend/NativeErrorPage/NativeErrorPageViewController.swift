@@ -32,7 +32,7 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
     private let windowUUID: WindowUUID
     private let tabManager: TabManager
-    private let model: NativeErrorPageModel
+    private var model: NativeErrorPageModel
 
     // MARK: - Views
 
@@ -147,6 +147,11 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         updateAdvancedView()
         updatePrimaryButton()
         applyTheme()
+    }
+
+    func refreshContent() {
+        model = NativeErrorPageModel(errorPage: errorPage)
+        updateContent()
     }
 
     // MARK: - Actions

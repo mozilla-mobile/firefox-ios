@@ -1732,7 +1732,10 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func showNativeErrorPage(_ errorPage: NativeErrorPageURL) {
-        if nativeErrorPageViewController?.errorPage == errorPage { return }
+        if let nativeErrorPageViewController, nativeErrorPageViewController.errorPage == errorPage {
+            nativeErrorPageViewController.refreshContent()
+            return
+        }
 
         let errorPageController = NativeErrorPageViewController(
             errorPage: errorPage,

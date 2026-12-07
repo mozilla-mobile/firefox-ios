@@ -1348,7 +1348,7 @@ extension BrowserViewController: WKNavigationDelegate {
             isVPNEnabled: userPreferences.getPreferenceFor(.vpnFeature)
         )
 
-        // Proceed and View certificate need the site's certificate
+        let type = classifier.type(for: error, host: url.host)
         var certificateData: Data?
         if let certificateChain = error.userInfo["NSErrorPeerCertificateChainKey"] as? [SecCertificate],
            let certificate = certificateChain.first {
@@ -1356,7 +1356,7 @@ extension BrowserViewController: WKNavigationDelegate {
         }
 
         return NativeErrorPageURL.make(
-            type: classifier.type(for: error),
+            type: type,
             originalURL: url,
             errorCode: error.code,
             certificateData: certificateData
