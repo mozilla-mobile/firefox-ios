@@ -736,6 +736,7 @@ class Tab: NSObject,
                 lastRequest = readerModeRequest
                 return webView.load(readerModeRequest)
             }
+            let request = requestInCurrentAppContainer(request)
             lastRequest = request
             if let url = request.url, url.isFileURL, request.isPrivileged {
                 return webView.loadFileURL(url, allowingReadAccessTo: url)
@@ -743,6 +744,23 @@ class Tab: NSObject,
             return webView.load(request)
         }
         return nil
+    }
+
+    /// A file URL saved before an app update, like a bookmark to a file in Downloads, still has the old
+    /// app container in its path. When that file is gone but the same file exists in the current container,
+    /// load it from there.
+    private func requestInCurrentAppContainer(_ request: URLRequest) -> URLRequest {
+        let homeDirectory = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+        guard let url = request.url,
+              url.isFileURL,
+              !fileManager.fileExists(atPath: url.path),
+              let relocatedURL = url.relocated(toAppContainer: homeDirectory),
+              fileManager.fileExists(atPath: relocatedURL.path)
+        else { return request }
+
+        var relocatedRequest = request
+        relocatedRequest.url = relocatedURL
+        return relocatedRequest
     }
 
     func stop() {

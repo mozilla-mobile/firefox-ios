@@ -621,6 +621,51 @@ final class URLExtensionTests: XCTestCase {
         XCTAssertNil(url?.faviconUrl())
     }
 
+    // MARK: relocated(toAppContainer:)
+    private let oldContainer = "/private/var/mobile/Containers/Data/Application/A791528C-2346-4501-AD30-AA452654C921"
+    private let currentContainer = "/var/mobile/Containers/Data/Application/0D5E1F4B-7C2A-4E1B-9C77-3B6F2E8A1D44"
+
+    func testRelocatedToAppContainer_fileInOldContainer_returnsSameFileInCurrentContainer() throws {
+        let url = try XCTUnwrap(URL(string: "file://\(oldContainer)/Documents/Downloads/index.htm#INDEX"))
+
+        let relocated = url.relocated(toAppContainer: URL(fileURLWithPath: currentContainer))
+
+        XCTAssertEqual(relocated?.absoluteString, "file://\(currentContainer)/Documents/Downloads/index.htm#INDEX")
+    }
+
+    func testRelocatedToAppContainer_keepsQueryAndEncodedFileName() throws {
+        let url = try XCTUnwrap(URL(string: "file://\(oldContainer)/Documents/Downloads/My%20Notes.html?page=2"))
+
+        let relocated = url.relocated(toAppContainer: URL(fileURLWithPath: currentContainer))
+
+        XCTAssertEqual(relocated?.absoluteString, "file://\(currentContainer)/Documents/Downloads/My%20Notes.html?page=2")
+        XCTAssertEqual(relocated?.lastPathComponent, "My Notes.html")
+    }
+
+    func testRelocatedToAppContainer_fileAlreadyInCurrentContainer_returnsNil() throws {
+        let url = try XCTUnwrap(URL(string: "file://\(currentContainer)/Documents/Downloads/index.htm"))
+
+        XCTAssertNil(url.relocated(toAppContainer: URL(fileURLWithPath: currentContainer)))
+    }
+
+    func testRelocatedToAppContainer_webPage_returnsNil() throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/Containers/Data/Application/1234/index.htm"))
+
+        XCTAssertNil(url.relocated(toAppContainer: URL(fileURLWithPath: currentContainer)))
+    }
+
+    func testRelocatedToAppContainer_fileOutsideAppContainer_returnsNil() throws {
+        let url = try XCTUnwrap(URL(string: "file:///tmp/index.htm"))
+
+        XCTAssertNil(url.relocated(toAppContainer: URL(fileURLWithPath: currentContainer)))
+    }
+
+    func testRelocatedToAppContainer_homeDirectoryIsNotAnAppContainer_returnsNil() throws {
+        let url = try XCTUnwrap(URL(string: "file://\(oldContainer)/Documents/Downloads/index.htm"))
+
+        XCTAssertNil(url.relocated(toAppContainer: URL(fileURLWithPath: "/Users/someone")))
+    }
+
     // MARK: normalizedHostWithLRI
     func testNormalizedHostWithLRIHandlesRTLDomainAppropriately() throws {
         let testURL = "https://xn--mgb.google.com.xn--mgb.suspicious-domain.abc/download.apk"
