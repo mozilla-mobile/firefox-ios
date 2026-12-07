@@ -159,7 +159,6 @@
         "BookmarksTests\/testNoFoldersInBookmarks()",
         "BookmarksTests\/testReadingListItemIsNotAddedToHomepageBookmarks()",
         "BookmarksTests\/testRecentlyBookmarked()",
-        "BookmarksTests\/testSearchBookmarkIconDisplay()",
         "BookmarksTests\/testSwipeBackFromBookmarkFolder()",
         "BookmarksTests\/testUserRedirectToMostRecentlyAccessedFolder()",
         "BookmarksTests\/testValidateBookmarksOptions()",
