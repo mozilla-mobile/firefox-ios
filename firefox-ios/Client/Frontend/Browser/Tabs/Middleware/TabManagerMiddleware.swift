@@ -391,7 +391,8 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         // TODO: Legacy class has a guard to cancel adding new tab if dragging was enabled,
         // check if change is still needed
         guard let tabManager = tabManager(for: uuid) else { return }
-        let tab = tabManager.addTab(urlRequest, isPrivate: isPrivate)
+        let groupID = isPrivate ? nil : tabManager.selectedTabGroupID
+        let tab = tabManager.addTab(urlRequest, isPrivate: isPrivate, groupID: groupID)
         tabManager.selectTab(tab)
 
         let dismissAction = TabTrayAction(windowUUID: uuid,

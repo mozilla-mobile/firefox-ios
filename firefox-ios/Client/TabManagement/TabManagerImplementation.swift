@@ -23,6 +23,7 @@ final class TabManagerImplementation: NSObject,
     private var tabGroupDataForSaving: [TabGroupData] {
         tabGroupManager?.groups.map(\.data) ?? tabGroupDataKeptWhileDisabled
     }
+    var tabGroupSelection = TabGroupSelection()
     let windowUUID: WindowUUID
 
     var tabEventWindowResponseType: TabEventHandlerWindowResponseType { return .singleWindow(windowUUID) }
@@ -148,7 +149,10 @@ final class TabManagerImplementation: NSObject,
         super.init()
 
         GlobalTabEventHandlers.configure(with: profile)
-        self.tabGroupManager?.onChange = { [weak self] in self?.preserveTabs() }
+        self.tabGroupManager?.onChange = { [weak self] in
+            self?.refreshFollowedTabGroup()
+            self?.preserveTabs()
+        }
 
         startObservingNotifications(
             withNotificationCenter: notificationCenter,
@@ -222,12 +226,13 @@ final class TabManagerImplementation: NSObject,
     // MARK: - Tab Groups
 
     /// Loads the groups saved with this window's tabs. Without Tab Groups they are kept as saved.
-    private func loadTabGroups(_ savedGroups: [TabGroupData]) {
+    func loadTabGroups(_ savedGroups: [TabGroupData]) {
         guard let tabGroupManager else {
             tabGroupDataKeptWhileDisabled = savedGroups
             return
         }
         tabGroupManager.load(savedGroups)
+        followSelectedTab(selectedTab?.isPrivate == true ? mostRecentTab(inTabs: normalTabs) : selectedTab)
     }
 
     func deleteTabGroup(_ groupID: TabGroupID) throws {
@@ -246,7 +251,7 @@ final class TabManagerImplementation: NSObject,
         let members = normalTabs.filter { $0.groupID == groupID }
         guard !members.isEmpty else { return }
         let previous = selectedTab
-        removeTabs(members)
+        removeTabsWithoutSelecting(members)
         // Keep the selected tab if it survived; otherwise select the most recent ungrouped tab, or a new one.
         if let previous, tabs.contains(where: { $0 === previous }) {
             if selectedTab !== previous { selectTab(previous, previous: previous) }
@@ -270,11 +275,17 @@ final class TabManagerImplementation: NSObject,
         guard let index = tabs.firstIndex(where: { $0.tabUUID == tabUUID }) else { return }
 
         let tab = tabs[index]
+        guard !usesTabGroups(toRemove: [tab]) else { return removeTabsKeepingGroupSelection([tab]) }
         removeTab(tab, flushToDisk: true)
         updateSelectedTabAfterRemovalOf(tab, deletedIndex: index)
     }
 
     func removeTabs(_ tabs: [Tab]) {
+        guard !usesTabGroups(toRemove: tabs) else { return removeTabsKeepingGroupSelection(tabs) }
+        removeTabsWithoutSelecting(tabs)
+    }
+
+    func removeTabsWithoutSelecting(_ tabs: [Tab]) {
         for tab in tabs {
             removeTab(tab, flushToDisk: false)
         }
@@ -441,8 +452,9 @@ final class TabManagerImplementation: NSObject,
         }
 
         var tab: Tab?
+        let groupID = isPrivate ? nil : groupIDForNewTab(after: nil)
         for url in urls {
-            tab = addTab(URLRequest(url: url), flushToDisk: false, zombie: zombie, isPrivate: isPrivate)
+            tab = addTab(URLRequest(url: url), flushToDisk: false, zombie: zombie, isPrivate: isPrivate, groupID: groupID)
         }
 
         if shouldSelectTab {
@@ -897,7 +909,7 @@ final class TabManagerImplementation: NSObject,
     @MainActor
     private func preloadScreenshotsAroundSelectedTab() {
         guard let selectedTab else { return }
-        let currentTabs = selectedTab.isPrivate ? privateTabs : normalTabs
+        let currentTabs = tabsInCurrentGroup
         guard let selectedIndex = currentTabs.firstIndex(of: selectedTab) else { return }
 
         let radius = 1
@@ -919,7 +931,7 @@ final class TabManagerImplementation: NSObject,
     @MainActor
     private func dispatchDidSetScreenshotAction(for tab: Tab) {
         guard selectedTab === tab else { return }
-        let currentTabs = tab.isPrivate ? privateTabs : normalTabs
+        let currentTabs = tabsInCurrentGroup
         guard let index = currentTabs.firstIndex(of: tab) else { return }
 
         store.dispatch(
@@ -1063,6 +1075,7 @@ final class TabManagerImplementation: NSObject,
             return
         }
         tabGroupManager.load(groups)
+        refreshFollowedTabGroup()
     }
 
     func addTabs(fromWindowMergeData tabDataList: [TabData]) {
@@ -1124,12 +1137,15 @@ final class TabManagerImplementation: NSObject,
     /// This function updates the selectedIndex.
     /// Note: it is safe to call this with `tab` and `previous` as the same tab, for use in the case
     /// where the index of the tab has changed (such as after deletion).
-    func selectTab(_ tab: Tab?, previous: Tab? = nil, immediatePreservation: Bool = false) {
+    func selectTab(_ tab: Tab?,
+                   previous: Tab? = nil,
+                   immediatePreservation: Bool = false,
+                   updateLastExecutedTime: Bool = true) {
         selectTabInternal(
             tab,
             previous: previous,
             immediatePreservation: immediatePreservation,
-            updateLastExecutedTime: true
+            updateLastExecutedTime: updateLastExecutedTime
         )
     }
 
@@ -1191,6 +1207,9 @@ final class TabManagerImplementation: NSObject,
             preloadScreenshotsAroundSelectedTab()
         } else {
             dispatchDidSetScreenshotAction(for: tab)
+        }
+        if previous !== tab || selectedTabGroupID == tabGroupID(of: tab) {
+            followSelectedTab(tab)
         }
         // Broadcast updates for any listeners
         delegates.forEach {

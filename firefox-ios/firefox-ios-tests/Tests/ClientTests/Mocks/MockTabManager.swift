@@ -12,9 +12,53 @@ import XCTest
 
 class MockTabManager: TabManager {
     var tabGroupManager: (any TabGroupManaging)?
-
     var deletedTabGroupIDs: [TabGroupID] = []
     var ungroupedTabGroupIDs: [TabGroupID] = []
+    var selectedTabGroupID: TabGroupID?
+
+    var tabGroups: [TabGroup] {
+        let localIDs = Set(normalTabs.compactMap(tabGroupID(of:)))
+        return tabGroupManager?.groups.filter { localIDs.contains($0.id) || $0.id == selectedTabGroupID } ?? []
+    }
+
+    var tabsInSelectedTabGroup: [Tab] {
+        normalTabs.filter { tabGroupID(of: $0) == selectedTabGroupID }
+    }
+
+    var tabsInCurrentGroup: [Tab] {
+        guard let selectedTab else { return [] }
+        guard !selectedTab.isPrivate else { return privateTabs }
+        guard TabGroupsFeatureFlag.isEnabled, tabGroupManager != nil else { return normalTabs }
+        let groupID = tabGroupID(of: selectedTab)
+        return normalTabs.filter { tabGroupID(of: $0) == groupID }
+    }
+
+    var ungroupedTabCount: Int {
+        normalTabs.filter { tabGroupID(of: $0) == nil }.count
+    }
+
+    func tabGroupID(of tab: Tab) -> TabGroupID? {
+        guard !tab.isPrivate, let groupID = tab.groupID, tabGroupManager?.containsGroup(groupID) == true else {
+            return nil
+        }
+        return groupID
+    }
+
+    func tabGroupID(for tabID: TabUUID) -> TabGroupID? {
+        normalTabs.first { $0.tabUUID == tabID }.flatMap(tabGroupID(of:))
+    }
+
+    func canMoveTabs(toGroup groupID: TabGroupID?) -> Bool {
+        guard let groupID else { return true }
+        return tabGroupManager?.containsGroup(groupID) == true
+    }
+
+    func groupIDForNewTab(after parent: Tab?) -> TabGroupID? {
+        guard TabGroupsFeatureFlag.isEnabled, tabGroupManager != nil else { return nil }
+        if let parent, !parent.isPrivate { return tabGroupID(of: parent) }
+        if let selectedTab, !selectedTab.isPrivate { return tabGroupID(of: selectedTab) }
+        return selectedTabGroupID
+    }
 
     func deleteTabGroup(_ groupID: TabGroupID) throws {
         deletedTabGroupIDs.append(groupID)
@@ -23,6 +67,18 @@ class MockTabManager: TabManager {
     func ungroupTabGroup(_ groupID: TabGroupID) throws {
         ungroupedTabGroupIDs.append(groupID)
     }
+
+    func selectTabGroup(_ groupID: TabGroupID?, selectingTab: Bool) {
+        selectedTabGroupID = groupID
+    }
+
+    func createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID]) -> TabGroupID? {
+        nil
+    }
+
+    func updateTabGroup(_ groupID: TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor) {}
+
+    func moveTabs(_ tabIDs: [TabUUID], toGroup groupID: TabGroupID?) {}
 
     let windowUUID: WindowUUID
     var isRestoringTabs = false
@@ -54,6 +110,7 @@ class MockTabManager: TabManager {
     var removeTabCalledWith: [TabUUID] = []
     var removeAllTabsCalledWith: [Bool] = []
 
+    var addedTabs: [Tab] = []
     var addTabWasCalled = false
     var notifyCurrentTabDidFinishLoadingCalled = 0
     var commitChangesCalled = 0
@@ -75,7 +132,7 @@ class MockTabManager: TabManager {
         }
     }
 
-    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool) {
+    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool, updateLastExecutedTime: Bool) {
         if let tab = tab {
             lastSelectedTabs.append(tab)
             selectedTab = tab
@@ -163,13 +220,15 @@ class MockTabManager: TabManager {
     ) -> Tab {
         addTabWasCalled = true
         let isHomePage = request?.url?.absoluteString == "internal://local/about/home"
-        return MockTab(
+        let tab = MockTab(
             profile: MockProfile.unmanaged(),
             isPrivate: isPrivate,
             groupID: groupID,
             windowUUID: windowUUID,
             isHomePage: isHomePage
         )
+        addedTabs.append(tab)
+        return tab
     }
 
     func backgroundRemoveAllTabs(isPrivate: Bool,
