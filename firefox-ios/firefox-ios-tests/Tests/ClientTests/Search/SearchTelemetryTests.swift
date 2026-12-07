@@ -4,6 +4,7 @@
 
 import Glean
 import Storage
+import TestKit
 import UIKit
 import XCTest
 @testable import Client
@@ -272,7 +273,9 @@ extension SearchTelemetryTests {
     @MainActor
     private func createURLBarSubject() -> SearchTelemetry {
         let tabManager = MockTabManager()
-        tabManager.selectedTab = Tab(profile: makeProfile(), windowUUID: .XCTestDefaultUUID)
+        tabManager.selectedTab = Tab(profile: makeProfile(),
+                                     windowUUID: .XCTestDefaultUUID,
+                                     documentLogger: DocumentLogger(logger: MockLogger()))
         let subject = SearchTelemetry(tabManager: tabManager, gleanWrapper: mockGleanWrapper)
         subject.interactionType = .pasted
         subject.searchQuery = "mozilla firefox"
