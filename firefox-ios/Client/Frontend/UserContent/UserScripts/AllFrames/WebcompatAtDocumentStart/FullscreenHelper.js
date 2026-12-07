@@ -55,7 +55,6 @@ if (!isFullScreenEnabled && isFullscreenVideosSupported && !/mobile/i.test(navig
 const forceInline = (video) => {
   if (!["playsinline", "webkit-playsinline"].some((attr) => video.hasAttribute(attr))) {
     video.setAttribute("playsinline", "");
-    video.controls = true;
   }
 };
 
