@@ -8,6 +8,7 @@ import Common
 final class MicrosurveyConfirmationView: UIView, ThemeApplicable {
     private enum UX {
         static let stackSpacing: CGFloat = 28
+        static let imageHeight: CGFloat = 135
         static let padding = NSDirectionalEdgeInsets(
             top: 56,
             leading: 16,
@@ -23,7 +24,7 @@ final class MicrosurveyConfirmationView: UIView, ThemeApplicable {
     }
 
     private var confirmationImage: UIImageView = .build { imageView in
-        imageView.image = UIImage(imageLiteralResourceName: ImageIdentifiers.foxConfirmation)
+        imageView.image = UIImage(imageLiteralResourceName: StandardIllustrationIdentifiers.Kit.kitCheckmark)
         imageView.contentMode = .scaleAspectFit
     }
 
@@ -44,6 +45,8 @@ final class MicrosurveyConfirmationView: UIView, ThemeApplicable {
     }
 
     private func setupLayout() {
+        let imageSize = confirmationImage.image?.size ?? CGSize(width: 1, height: 1)
+        let imageAspectRatio = imageSize.width / imageSize.height
         confirmationStackView.addArrangedSubview(confirmationImage)
         confirmationStackView.addArrangedSubview(confirmationLabel)
         addSubview(confirmationStackView)
@@ -66,7 +69,13 @@ final class MicrosurveyConfirmationView: UIView, ThemeApplicable {
                     constant: UX.padding.bottom
                 ),
 
-                confirmationStackView.centerXAnchor.constraint(equalTo: centerXAnchor)
+                confirmationStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
+
+                confirmationImage.heightAnchor.constraint(equalToConstant: UX.imageHeight),
+                confirmationImage.widthAnchor.constraint(
+                    equalTo: confirmationImage.heightAnchor,
+                    multiplier: imageAspectRatio
+                )
             ]
         )
     }

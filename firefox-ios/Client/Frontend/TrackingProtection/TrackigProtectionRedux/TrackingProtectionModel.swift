@@ -120,12 +120,12 @@ class TrackingProtectionModel {
     var isProtectionEnabled = false
     var connectionDetailsImage: UIImage? {
         if !isProtectionEnabled {
-            return UIImage(named: ImageIdentifiers.TrackingProtection.protectionOff)
+            return UIImage(named: StandardIllustrationIdentifiers.Exports.kitPrivacyPanelOff)
         }
         if !isConnectionSecure {
-            return UIImage(named: ImageIdentifiers.TrackingProtection.protectionAlert)
+            return UIImage(named: StandardIllustrationIdentifiers.Exports.kitPrivacyPanelNotSecure)
         }
-        return UIImage(named: ImageIdentifiers.TrackingProtection.protectionOn)
+        return UIImage(named: StandardIllustrationIdentifiers.Exports.kitPrivacyPanelSecure)
     }
 
     var shouldConnectionStatusBeTappable: Bool {

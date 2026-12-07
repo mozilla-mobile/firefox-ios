@@ -12,6 +12,7 @@ final class TrackingProtectionConnectionDetailsView: UIView {
         static let labelsCenteringDelta: CGFloat = 8
         static let connectionDetailsLabelBottomSpacing: CGFloat = 28
         static let connectionDetailsStackSpacing = 8.0
+        static let borderSize: CGFloat = 0.5
     }
 
     private let connectionDetailsContentView: UIView = .build { view in
@@ -54,13 +55,14 @@ final class TrackingProtectionConnectionDetailsView: UIView {
     }
 
     private func setupViews() {
-        self.layer.cornerRadius = TPMenuUX.UX.viewCornerRadius
-        self.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-        self.layer.masksToBounds = true
+        layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        connectionDetailsContentView.layer.cornerRadius = TPMenuUX.UX.newStyleCornerRadius
+        connectionDetailsContentView.layer.masksToBounds = true
+        connectionDetailsContentView.layer.borderWidth = UX.borderSize
         connectionDetailsLabelsContainer.addSubview(connectionDetailsTitleLabel)
         connectionDetailsLabelsContainer.addSubview(connectionDetailsStatusLabel)
         connectionDetailsContentView.addSubviews(foxStatusImage, connectionDetailsLabelsContainer)
-        self.addSubview(connectionDetailsContentView)
+        addSubview(connectionDetailsContentView)
     }
 
     private func updateLayout(isAccessibilityCategory: Bool) {
@@ -107,7 +109,7 @@ final class TrackingProtectionConnectionDetailsView: UIView {
                 constant: TPMenuUX.UX.horizontalMargin
             ),
             foxStatusImage.topAnchor.constraint(
-                equalTo: connectionDetailsContentView.topAnchor,
+                greaterThanOrEqualTo: connectionDetailsContentView.topAnchor,
                 constant: TPMenuUX.UX.horizontalMargin
             ),
             foxStatusImage.heightAnchor.constraint(equalToConstant: UX.foxImageSize),
@@ -123,6 +125,14 @@ final class TrackingProtectionConnectionDetailsView: UIView {
                                                                        constant: -TPMenuUX.UX.horizontalMargin),
             connectionDetailsLabelsContainer.heightAnchor.constraint(greaterThanOrEqualToConstant: UX.foxImageSize)
         ])
+
+        if !isAccessibilityCategory {
+            viewConstraints.append(
+                foxStatusImage.bottomAnchor.constraint(equalTo: connectionDetailsContentView.bottomAnchor,
+                                                       constant: TPMenuUX.UX.connectionDetailsHeaderMargins / 2),
+            )
+        }
+
         viewConstraints.append(connectionDetailsLabelsContainer.leadingAnchor.constraint(
             equalTo: isAccessibilityCategory ?
             connectionDetailsContentView.leadingAnchor : foxStatusImage.trailingAnchor,
@@ -140,7 +150,9 @@ final class TrackingProtectionConnectionDetailsView: UIView {
     }
 
     func setupDetails(color: UIColor? = nil, title: String, status: String, image: UIImage?) {
-        connectionDetailsContentView.backgroundColor = color
+        if let color {
+            connectionDetailsContentView.backgroundColor = color
+        }
         connectionDetailsTitleLabel.text = title
         connectionDetailsStatusLabel.text = status
         foxStatusImage.image = image
@@ -161,6 +173,8 @@ final class TrackingProtectionConnectionDetailsView: UIView {
     }
 
     func applyTheme(theme: Theme) {
-        backgroundColor = theme.colors.layerAccentPrivateNonOpaque
+        backgroundColor = theme.isNova ? theme.colors.layerSurfaceMedium : theme.colors.layer2
+        connectionDetailsContentView.backgroundColor = theme.colors.layerAccentPrivateNonOpaque
+        connectionDetailsContentView.layer.borderColor = theme.colors.borderPrimary.cgColor
     }
 }
