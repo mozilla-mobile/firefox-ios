@@ -31,12 +31,16 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         appStartupTelemetry = MockAppStartupTelemetry()
         recordVisitManager = MockRecordVisitObservationManager()
         DependencyHelperMock().bootstrapDependencies(injectedTabManager: tabManager)
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
         setIsSwipingTabsEnabled(false)
         setIsHostedSummarizerEnabled(false)
         setupStore()
     }
 
     override func tearDown() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { variables in
+            TabGroupsFeature(variables)
+        }
         DependencyHelperMock().reset()
         profile = nil
         tabManager = nil
@@ -103,6 +107,77 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             return
         }
         XCTAssertTrue(selectedTab.isPrivate)
+    }
+
+    @MainActor
+    func testOpenURLInNewTab_usesSelectedNormalGroupOnlyWhenEnabled() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        tabManager.tabGroupManager = groups
+        let actualGroup = try groups.createGroup(title: "Browser")
+        let trayGroup = try groups.createGroup(title: "Tray")
+        let selected = MockTab(profile: profile, groupID: actualGroup, windowUUID: tabManager.windowUUID)
+        tabManager.normalTabs = [selected]
+        tabManager.tabs = [selected]
+        for enabled in [true, false] {
+            FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: enabled) }
+            tabManager.selectedTab = selected
+            let controller = TabGroupsSessionStore.controller(for: tabManager.windowUUID, tabManager: tabManager)
+            controller?.selectGroup(id: trayGroup)
+            defer { TabGroupsSessionStore.removeController(for: tabManager.windowUUID) }
+            let subject = createSubject()
+
+            let tab = subject.openURLInNewTab(nil)
+
+            XCTAssertEqual(tab.groupID, enabled ? actualGroup : nil)
+            let privateTab = subject.openURLInNewTab(nil, isPrivate: true)
+            XCTAssertNil(privateTab.groupID)
+        }
+    }
+
+    @MainActor
+    func testNewTabEntryPoints_inheritSourceGroupWithDifferentTrayDestination() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        tabManager.tabGroupManager = groups
+        let sourceGroup = try groups.createGroup(title: "Source")
+        let browserGroup = try groups.createGroup(title: "Browser")
+        let trayGroup = try groups.createGroup(title: "Tray")
+        let source = MockTab(profile: profile, groupID: sourceGroup, windowUUID: tabManager.windowUUID)
+        let selected = MockTab(profile: profile, groupID: browserGroup, windowUUID: tabManager.windowUUID)
+        tabManager.normalTabs = [source, selected]
+        tabManager.tabs = [source, selected]
+        let url = URL(string: "https://example.com/link")!
+        let subject = createSubject()
+        let promptHost = MockBrowserViewController(profile: profile, tabManager: tabManager)
+        promptHost.viewControllerToPresent = JSPromptAlertController(title: nil, message: nil, preferredStyle: .alert)
+        let navigation = UINavigationController()
+        navigation.setViewControllers([subject, promptHost], animated: false)
+        defer {
+            subject.pendingToast = nil
+            TabGroupsSessionStore.removeController(for: tabManager.windowUUID)
+        }
+
+        for enabled in [true, false] {
+            FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: enabled) }
+            tabManager.selectedTab = selected
+            TabGroupsSessionStore.controller(for: tabManager.windowUUID, tabManager: tabManager)?
+                .selectGroup(id: trayGroup)
+            for isPrivate in [false, true] {
+                subject.addTab(rURL: url, isPrivate: isPrivate, currentTab: source)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? sourceGroup : nil)
+                subject.libraryPanelDidRequestToOpenInNewTab(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                subject.homePanelDidRequestToOpenInNewTab(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                subject.openRecentlyClosedSiteInNewTab(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                tabManager.selectedTab = selected
+                subject.switchToTabForURLOrOpen(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                XCTAssertTrue(tabManager.selectedTab === selected)
+            }
+        }
     }
 
     @MainActor

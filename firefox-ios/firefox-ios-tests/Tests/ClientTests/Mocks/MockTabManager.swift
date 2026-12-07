@@ -54,6 +54,7 @@ class MockTabManager: TabManager {
     var removeTabCalledWith: [TabUUID] = []
     var removeAllTabsCalledWith: [Bool] = []
 
+    var addedTabs: [Tab] = []
     var addTabWasCalled = false
     var notifyCurrentTabDidFinishLoadingCalled = 0
     var commitChangesCalled = 0
@@ -75,7 +76,7 @@ class MockTabManager: TabManager {
         }
     }
 
-    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool) {
+    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool, updateLastExecutedTime: Bool) {
         if let tab = tab {
             lastSelectedTabs.append(tab)
             selectedTab = tab
@@ -163,13 +164,15 @@ class MockTabManager: TabManager {
     ) -> Tab {
         addTabWasCalled = true
         let isHomePage = request?.url?.absoluteString == "internal://local/about/home"
-        return MockTab(
+        let tab = MockTab(
             profile: MockProfile.unmanaged(),
             isPrivate: isPrivate,
             groupID: groupID,
             windowUUID: windowUUID,
             isHomePage: isHomePage
         )
+        addedTabs.append(tab)
+        return tab
     }
 
     func backgroundRemoveAllTabs(isPrivate: Bool,

@@ -26,12 +26,12 @@ final class MockTabGroupManager: TabGroupManaging {
         groups.first { $0.id == groupID }
     }
 
-    func createGroup(title: String, color: CodableColor) throws -> TabGroupID {
-        groups.append(TabGroup(id: createdGroupID, title: title, color: color))
+    func createGroup(title: String, color: CodableColor, icon: TabGroupIcon) throws -> TabGroupID {
+        groups.append(TabGroup(id: createdGroupID, title: title, color: color, icon: icon))
         return createdGroupID
     }
 
-    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor) throws {}
+    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor, icon: TabGroupIcon) throws {}
 
     func deleteGroup(_ groupID: TabGroupID) throws {
         deletedGroupIDs.append(groupID)

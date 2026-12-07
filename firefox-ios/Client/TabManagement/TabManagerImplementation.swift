@@ -907,7 +907,7 @@ final class TabManagerImplementation: NSObject,
     @MainActor
     private func preloadScreenshotsAroundSelectedTab() {
         guard let selectedTab else { return }
-        let currentTabs = selectedTab.isPrivate ? privateTabs : normalTabs
+        let currentTabs = TabGroupsSessionStore.tabsForSelectedTab(in: self)
         guard let selectedIndex = currentTabs.firstIndex(of: selectedTab) else { return }
 
         let radius = 1
@@ -929,7 +929,7 @@ final class TabManagerImplementation: NSObject,
     @MainActor
     private func dispatchDidSetScreenshotAction(for tab: Tab) {
         guard selectedTab === tab else { return }
-        let currentTabs = tab.isPrivate ? privateTabs : normalTabs
+        let currentTabs = TabGroupsSessionStore.tabsForSelectedTab(in: self)
         guard let index = currentTabs.firstIndex(of: tab) else { return }
 
         store.dispatch(
@@ -1134,12 +1134,15 @@ final class TabManagerImplementation: NSObject,
     /// This function updates the selectedIndex.
     /// Note: it is safe to call this with `tab` and `previous` as the same tab, for use in the case
     /// where the index of the tab has changed (such as after deletion).
-    func selectTab(_ tab: Tab?, previous: Tab? = nil, immediatePreservation: Bool = false) {
+    func selectTab(_ tab: Tab?,
+                   previous: Tab? = nil,
+                   immediatePreservation: Bool = false,
+                   updateLastExecutedTime: Bool = true) {
         selectTabInternal(
             tab,
             previous: previous,
             immediatePreservation: immediatePreservation,
-            updateLastExecutedTime: true
+            updateLastExecutedTime: updateLastExecutedTime
         )
     }
 

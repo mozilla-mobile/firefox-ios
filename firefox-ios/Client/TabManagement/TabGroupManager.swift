@@ -19,15 +19,15 @@ protocol TabGroupManaging: AnyObject {
     func load(_ savedGroups: [TabGroupData])
     func group(withID groupID: TabGroupID) -> TabGroup?
     @discardableResult
-    func createGroup(title: String, color: CodableColor) throws -> TabGroupID
-    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor) throws
+    func createGroup(title: String, color: CodableColor, icon: TabGroupIcon) throws -> TabGroupID
+    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor, icon: TabGroupIcon) throws
     func deleteGroup(_ groupID: TabGroupID) throws
 }
 
 extension TabGroupManaging {
     @discardableResult
-    func createGroup(title: String) throws -> TabGroupID {
-        try createGroup(title: title, color: TabGroup.defaultColor)
+    func createGroup(title: String, color: CodableColor = TabGroup.defaultColor) throws -> TabGroupID {
+        try createGroup(title: title, color: color, icon: TabGroup.defaultIcon)
     }
 
     func containsGroup(_ groupID: TabGroupID) -> Bool {
@@ -37,6 +37,9 @@ extension TabGroupManaging {
 
 @MainActor
 final class TabGroupManager: TabGroupManaging {
+    /// Posted with the manager as the object when its groups or its window's group membership change.
+    static let didChange = Notification.Name("TabGroupManager.didChange")
+
     enum GroupError: Error {
         case notLoaded
         case unknownGroup
@@ -49,6 +52,7 @@ final class TabGroupManager: TabGroupManaging {
     func load(_ savedGroups: [TabGroupData]) {
         groups = uniqueGroups(in: savedGroups.map(TabGroup.init(data:)))
         isLoaded = true
+        NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
     func group(withID groupID: TabGroupID) -> TabGroup? {
@@ -56,24 +60,30 @@ final class TabGroupManager: TabGroupManaging {
     }
 
     @discardableResult
-    func createGroup(title: String, color: CodableColor) throws -> TabGroupID {
+    func createGroup(title: String, color: CodableColor, icon: TabGroupIcon) throws -> TabGroupID {
         guard isLoaded else { throw GroupError.notLoaded }
-        let group = TabGroup(title: title, color: color)
+        let group = TabGroup(title: title, color: color, icon: icon)
         groups.append(group)
-        onChange?()
+        changed()
         return group.id
     }
 
-    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor) throws {
+    func updateGroup(_ groupID: TabGroupID, title: String, color: CodableColor, icon: TabGroupIcon) throws {
         let index = try requireGroupIndex(groupID)
         groups[index].title = title
         groups[index].color = color
-        onChange?()
+        groups[index].icon = icon
+        changed()
     }
 
     func deleteGroup(_ groupID: TabGroupID) throws {
         let index = try requireGroupIndex(groupID)
         groups.remove(at: index)
+        changed()
+    }
+
+    private func changed() {
+        NotificationCenter.default.post(name: Self.didChange, object: self)
         onChange?()
     }
 

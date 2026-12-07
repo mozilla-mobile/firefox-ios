@@ -50,7 +50,8 @@ protocol TabManager: AnyObject {
     ///   - tab: The tab to select.
     ///   - previous: The tab to treat as the previously selected tab..
     ///   - immediatePreservation: When `true`, tab state is persisted synchronously instead of being deferred.
-    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool)
+    ///   - updateLastExecutedTime: Whether this selection counts as using the tab.
+    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool, updateLastExecutedTime: Bool)
 
     // MARK: - Add Tab
 
@@ -178,8 +179,14 @@ protocol TabManager: AnyObject {
 }
 
 extension TabManager {
-    func selectTab(_ tab: Tab?, previous: Tab? = nil, immediatePreservation: Bool = false) {
-        selectTab(tab, previous: previous, immediatePreservation: immediatePreservation)
+    func selectTab(_ tab: Tab?,
+                   previous: Tab? = nil,
+                   immediatePreservation: Bool = false,
+                   updateLastExecutedTime: Bool = true) {
+        selectTab(tab,
+                  previous: previous,
+                  immediatePreservation: immediatePreservation,
+                  updateLastExecutedTime: updateLastExecutedTime)
     }
 
     func preserveTabs(immediate: Bool = false) {
