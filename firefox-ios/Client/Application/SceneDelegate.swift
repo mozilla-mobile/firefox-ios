@@ -223,6 +223,15 @@ class SceneDelegate: UIResponder,
            let userInfo = notification.request.content.userInfo[sentTabsKey] as? [[String: Any]] {
             handleConnectionOptionsSentTabs(userInfo)
         }
+
+        // Lets UI tests and verification launch straight into a URL. Opening it from outside the app
+        // instead can be interrupted by the system's "Open in" prompt.
+        if let testAppDelegate = UIApplication.shared.delegate as? UITestAppDelegate {
+            for url in testAppDelegate.takeLaunchURLs() {
+                guard let route = routeBuilder.makeRoute(url: url) else { continue }
+                handle(route: route)
+            }
+        }
     }
 
     private func handleConnectionOptionsSentTabs(_ userInfo: [[String: Any]]) {
