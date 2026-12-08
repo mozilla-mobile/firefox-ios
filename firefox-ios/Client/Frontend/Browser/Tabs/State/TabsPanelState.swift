@@ -22,6 +22,8 @@ struct TabsPanelState: ScreenState, Equatable {
     var urlRequest: URLRequest?
     var tabGroups: [TabGroup]
     var selectedTabGroupID: TabGroupID?
+    /// The listed groups that other open windows hold, which only their window can show.
+    var otherWindowTabGroupIDs: Set<TabGroupID>
 
     /// The shown tab group, or nil for All Tabs.
     var selectedTabGroup: TabGroup? {
@@ -36,6 +38,12 @@ struct TabsPanelState: ScreenState, Equatable {
     var isPrivateTabsEmpty: Bool {
         guard isPrivateMode else { return true }
         return tabs.isEmpty
+    }
+
+    /// Whether tabs can move to the group, which is always true for All Tabs.
+    func canMoveTabs(toGroup groupID: TabGroupID?) -> Bool {
+        guard let groupID else { return true }
+        return !otherWindowTabGroupIDs.contains(groupID)
     }
 
     init(appState: AppState, uuid: WindowUUID) {
@@ -55,7 +63,8 @@ struct TabsPanelState: ScreenState, Equatable {
                   didTapAddTab: panelState.didTapAddTab,
                   urlRequest: panelState.urlRequest,
                   tabGroups: panelState.tabGroups,
-                  selectedTabGroupID: panelState.selectedTabGroupID)
+                  selectedTabGroupID: panelState.selectedTabGroupID,
+                  otherWindowTabGroupIDs: panelState.otherWindowTabGroupIDs)
     }
 
     init(windowUUID: WindowUUID, isPrivateMode: Bool = false) {
@@ -77,7 +86,8 @@ struct TabsPanelState: ScreenState, Equatable {
          didTapAddTab: Bool,
          urlRequest: URLRequest?,
          tabGroups: [TabGroup] = [],
-         selectedTabGroupID: TabGroupID? = nil) {
+         selectedTabGroupID: TabGroupID? = nil,
+         otherWindowTabGroupIDs: Set<TabGroupID> = []) {
         self.isPrivateMode = isPrivateMode
         self.tabs = tabs
         self.windowUUID = windowUUID
@@ -86,6 +96,7 @@ struct TabsPanelState: ScreenState, Equatable {
         self.urlRequest = urlRequest
         self.tabGroups = tabGroups
         self.selectedTabGroupID = selectedTabGroupID
+        self.otherWindowTabGroupIDs = otherWindowTabGroupIDs
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -120,6 +131,7 @@ struct TabsPanelState: ScreenState, Equatable {
                 .copy(tabs: tabsModel.tabs)
                 .copy(tabGroups: tabsModel.tabGroups)
                 .copy(selectedTabGroupID: tabsModel.selectedTabGroupID)
+                .copy(otherWindowTabGroupIDs: tabsModel.otherWindowTabGroupIDs)
 
         case TabPanelMiddlewareActionType.willAppearTabPanel:
             let scrollModel = createTabScrollBehavior(
@@ -137,6 +149,7 @@ struct TabsPanelState: ScreenState, Equatable {
                 .copy(tabs: tabModel.tabs)
                 .copy(tabGroups: tabModel.tabGroups)
                 .copy(selectedTabGroupID: tabModel.selectedTabGroupID)
+                .copy(otherWindowTabGroupIDs: tabModel.otherWindowTabGroupIDs)
 
         case TabPanelMiddlewareActionType.scrollToTab:
             guard let scrollBehavior = action.scrollBehavior else { return defaultState(from: state) }
@@ -159,7 +172,8 @@ struct TabsPanelState: ScreenState, Equatable {
                               didTapAddTab: false,
                               urlRequest: nil,
                               tabGroups: state.tabGroups,
-                              selectedTabGroupID: state.selectedTabGroupID)
+                              selectedTabGroupID: state.selectedTabGroupID,
+                              otherWindowTabGroupIDs: state.otherWindowTabGroupIDs)
     }
 
     static func createTabScrollBehavior(

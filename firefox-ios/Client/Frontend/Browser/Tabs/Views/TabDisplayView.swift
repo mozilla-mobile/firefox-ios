@@ -543,6 +543,7 @@ final class TabDisplayView: UIView,
             ungroupedCount: sourceState.tabs.filter { $0.groupID == nil }.count,
             newGroup: newTabGroupAction(for: tabID, title: String.TabGroups.NewTabGroupMenu),
             isCurrent: { $0 == currentGroupID },
+            canSelect: { sourceState.canMoveTabs(toGroup: $0) },
             onSelect: { [weak self] in self?.moveTabFromCard(tabID, to: $0) })
         return UIMenu(title: String.TabGroups.MoveTab, image: UIImage(systemName: "arrow.right"), children: destinations)
     }

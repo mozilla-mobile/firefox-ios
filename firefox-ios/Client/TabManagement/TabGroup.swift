@@ -26,6 +26,12 @@ struct TabGroup: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// A group held by an open window.
+struct HostedTabGroup: Equatable {
+    let group: TabGroup
+    let windowUUID: WindowUUID
+}
+
 enum TabGroupIcon: Codable, Equatable, Hashable, Sendable {
     case acorn(String)
     case sfSymbol(String)

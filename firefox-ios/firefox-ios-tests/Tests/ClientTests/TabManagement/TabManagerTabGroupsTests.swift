@@ -67,7 +67,8 @@ final class TabManagerTabGroupsTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testMovingTabs_leavesOtherWindowsGroupsAlone() throws {
+    func testMovingTabs_withoutMultiWindow_leavesOtherWindowsGroupsAlone() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: false) }
         let manager = createGroupedSubject()
         let groups = try XCTUnwrap(manager.tabGroupManager)
         let ids = manager.normalTabs.map(\.tabUUID)
@@ -81,6 +82,26 @@ final class TabManagerTabGroupsTests: TabManagerTestsBase {
         XCTAssertTrue(other.tabGroups.isEmpty)
         XCTAssertNil(other.selectedTabGroupID)
         XCTAssertFalse(otherGroups.containsGroup(group))
+    }
+
+    @MainActor
+    func testMultiWindow_listsOtherWindowsGroupsButOnlyTheirWindowCanShowThem() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let manager = createGroupedSubject()
+        registerWindow(manager)
+        let other = openOtherWindow(tabs: [])
+        let group = try XCTUnwrap(manager.createTabGroup(name: "Work", tabIDs: [manager.normalTabs[0].tabUUID]))
+
+        other.selectTabGroup(group, selectingTab: false)
+
+        XCTAssertEqual(other.tabGroups.map(\.id), [group])
+        XCTAssertEqual(other.tabGroupsHeldByOtherWindows.map(\.windowUUID), [manager.windowUUID])
+        XCTAssertEqual(other.otherWindowHolding(group), manager.windowUUID)
+        XCTAssertFalse(other.canMoveTabs(toGroup: group))
+        XCTAssertNil(other.selectedTabGroupID)
+        XCTAssertEqual(manager.tabGroups.map(\.id), [group])
+        XCTAssertNil(manager.otherWindowHolding(group))
+        XCTAssertTrue(manager.canMoveTabs(toGroup: group))
     }
 
     @MainActor

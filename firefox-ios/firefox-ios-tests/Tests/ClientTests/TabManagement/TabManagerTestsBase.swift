@@ -90,6 +90,13 @@ class TabManagerTestsBase: XCTestCase {
         return manager
     }
 
+    /// Registers a window under test with the window manager, so other windows can see its tabs.
+    @MainActor
+    func registerWindow(_ manager: TabManager) {
+        let windowManager: WindowManager = AppContainer.shared.resolve()
+        windowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: manager), uuid: manager.windowUUID)
+    }
+
     /// A normal tab outside any tab manager, for adding to a window under test.
     @MainActor
     func makeTab(groupID: TabGroupID?) -> Tab {

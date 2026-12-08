@@ -21,6 +21,7 @@ struct TabGroupsTrayUI {
     let menuModel: TabGroupsContextMenuViewModel
     let pickerModel: TabGroupsPickerViewModel
     let privateTabCount: Int
+    var otherWindowTabGroupIDs: Set<TabGroupID> = []
     let onAction: (TabGroupsTrayUIAction) -> Void
 
     private var privateTabsMenu: some View {
@@ -126,6 +127,7 @@ struct TabGroupsTrayUI {
                     }
                 }
             }
+            .disabled(UUID(uuidString: destination.id).map(otherWindowTabGroupIDs.contains) ?? false)
         }
     }
 }

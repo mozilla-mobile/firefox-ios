@@ -360,6 +360,7 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         if let tabManager = groupedTabManager(for: uuid, isPrivateMode: isPrivateMode) {
             tabDisplayModel.tabGroups = tabManager.tabGroups
             tabDisplayModel.selectedTabGroupID = tabManager.selectedTabGroupID
+            tabDisplayModel.otherWindowTabGroupIDs = Set(tabManager.tabGroupsHeldByOtherWindows.map(\.group.id))
         }
         return tabDisplayModel
     }
@@ -442,11 +443,13 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                 logger.log("Could not delete tab group: \(error)", level: .warning, category: .tabs)
             }
         }
-        refreshAfterTabGroupsChange(state: state, tabManager: tabManager, windowUUID: windowUUID)
+        let changedWindows = TabGroupsFeatureFlag.isMultiWindowEnabled ? Array(windowManager.windows.keys) : [windowUUID]
+        changedWindows.forEach { refreshAfterTabGroupsChange(state: state, windowUUID: $0) }
     }
 
     /// Updates the tabs panel and the toolbar's tabs button to the changed groups.
-    private func refreshAfterTabGroupsChange(state: AppState, tabManager: TabManager, windowUUID: WindowUUID) {
+    private func refreshAfterTabGroupsChange(state: AppState, windowUUID: WindowUUID) {
+        guard let tabManager = windowManager.tabManager(for: windowUUID) else { return }
         if let tabsState = state.componentState(TabsPanelState.self, for: .tabsPanel, window: windowUUID) {
             triggerRefresh(uuid: windowUUID, isPrivate: tabsState.isPrivateMode)
         }

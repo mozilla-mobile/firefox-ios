@@ -73,6 +73,7 @@ final class TabPanelStateTests: XCTestCase {
                                               enableDeleteTabsButton: true)
         tabDisplayModel.tabGroups = [group]
         tabDisplayModel.selectedTabGroupID = group.id
+        tabDisplayModel.otherWindowTabGroupIDs = [group.id]
         let actionTypes: [TabPanelMiddlewareActionType] = [.didLoadTabPanel, .didChangeTabPanel, .refreshTabs]
 
         for actionType in actionTypes {
@@ -87,7 +88,18 @@ final class TabPanelStateTests: XCTestCase {
             let keptState = TabsPanelState.defaultState(from: newState)
             XCTAssertEqual(keptState.tabGroups, [group])
             XCTAssertEqual(keptState.selectedTabGroupID, group.id)
+            XCTAssertEqual(keptState.otherWindowTabGroupIDs, [group.id])
         }
+    }
+
+    func testTabsState_canMoveTabsOnlyToGroupsThisWindowHolds() {
+        let local = TabGroupID()
+        let foreign = TabGroupID()
+        let state = createInitialState().copy(otherWindowTabGroupIDs: [foreign])
+
+        XCTAssertTrue(state.canMoveTabs(toGroup: nil))
+        XCTAssertTrue(state.canMoveTabs(toGroup: local))
+        XCTAssertFalse(state.canMoveTabs(toGroup: foreign))
     }
 
     @MainActor

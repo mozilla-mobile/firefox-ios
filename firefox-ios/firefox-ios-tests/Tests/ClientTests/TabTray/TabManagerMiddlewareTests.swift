@@ -115,6 +115,37 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         }
     }
 
+    @MainActor
+    func testTabsDisplayModel_marksTheGroupsOtherWindowsHold() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let mockTabManager = try XCTUnwrap(mockWindowManager.tabManager(for: .XCTestDefaultUUID) as? MockTabManager)
+        let groups = TabGroupManager()
+        groups.load([])
+        let localID = try groups.createGroup(title: "Local")
+        let grouped = Tab(profile: mockProfile, groupID: localID, windowUUID: .XCTestDefaultUUID)
+        let foreign = TabGroup(title: "Other Window")
+        mockTabManager.tabGroupManager = groups
+        mockTabManager.tabs = [grouped]
+        mockTabManager.normalTabs = [grouped]
+        mockTabManager.groupsInOtherWindows = [HostedTabGroup(group: foreign, windowUUID: UUID())]
+        mockWindowManager.overrideWindows = true
+
+        for multiWindowEnabled in [true, false] {
+            setFeatureFlag(.tabGroupsMultiWindow, isEnabled: multiWindowEnabled)
+            mockStore.dispatchedActions.removeAll()
+            let action = ScreenshotAction(windowUUID: .XCTestDefaultUUID,
+                                          tab: grouped,
+                                          actionType: ScreenshotActionType.screenshotTaken)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            let dispatched = try XCTUnwrap(mockStore.dispatchedActions.first as? TabPanelMiddlewareAction)
+            let model = try XCTUnwrap(dispatched.tabDisplayModel)
+            XCTAssertEqual(model.tabGroups.map(\.id), multiWindowEnabled ? [localID, foreign.id] : [localID])
+            XCTAssertEqual(model.otherWindowTabGroupIDs, multiWindowEnabled ? [foreign.id] : [])
+        }
+    }
+
     func test_screenshotAction_returnsEarlyIfTabManagerDoesNotExistForWindow() {
         let subject = createSubject()
         let action = ScreenshotAction(
@@ -1139,6 +1170,34 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
                 return count
             }
             XCTAssertEqual(counts, [selectedTab.isPrivate ? 1 : 3])
+        }
+    }
+
+    @MainActor
+    func testTabGroupsActions_withMultiWindow_refreshEveryWindowsPanel() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let otherWindow = WindowUUID()
+        for uuid in [WindowUUID.XCTestDefaultUUID, otherWindow] {
+            mockWindowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: mockTabManager), uuid: uuid)
+        }
+        mockTabManager.selectedTab = createTab(profile: mockProfile)
+        let panels = [WindowUUID.XCTestDefaultUUID, otherWindow].map { uuid in
+            ComponentState.tabsPanel(TabsPanelState(windowUUID: uuid))
+        }
+        let state = AppState(presentedComponents: PresentedComponentsState(components: panels))
+        for multiWindowEnabled in [true, false] {
+            setFeatureFlag(.tabGroupsMultiWindow, isEnabled: multiWindowEnabled)
+            mockStore.dispatchedActions.removeAll()
+
+            createSubject().modernProvider(state, TabGroupsAction.selectTabGroup(nil), .XCTestDefaultUUID)
+
+            let refreshed = mockStore.dispatchedActions.compactMap { action -> WindowUUID? in
+                guard let action = action as? TabPanelMiddlewareAction,
+                      action.actionType as? TabPanelMiddlewareActionType == .refreshTabs else { return nil }
+                return action.windowUUID
+            }
+            XCTAssertEqual(Set(refreshed),
+                           multiWindowEnabled ? [.XCTestDefaultUUID, otherWindow] : [.XCTestDefaultUUID])
         }
     }
 

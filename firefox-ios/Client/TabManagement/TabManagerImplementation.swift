@@ -235,6 +235,18 @@ final class TabManagerImplementation: NSObject,
         followSelectedTab(selectedTab?.isPrivate == true ? mostRecentTab(inTabs: normalTabs) : selectedTab)
     }
 
+    func tabGroupsInOtherWindows() -> [HostedTabGroup] {
+        guard tabGroupManager != nil else { return [] }
+        let others = windowManager.allWindowTabManagers()
+            .filter { $0 !== self }
+            .sorted { $0.windowUUID.uuidString < $1.windowUUID.uuidString }
+        return others.flatMap { manager in
+            let groupIDs = Set(manager.normalTabs.compactMap(\.groupID))
+            let groups = manager.tabGroupManager?.groups.filter { groupIDs.contains($0.id) } ?? []
+            return groups.map { HostedTabGroup(group: $0, windowUUID: manager.windowUUID) }
+        }
+    }
+
     func deleteTabGroup(_ groupID: TabGroupID) throws {
         let tabGroupManager = try requireLoadedGroup(groupID)
         removeTabs(inGroup: groupID)

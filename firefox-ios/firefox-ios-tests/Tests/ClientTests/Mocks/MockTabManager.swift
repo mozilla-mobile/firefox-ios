@@ -15,6 +15,8 @@ class MockTabManager: TabManager {
     var deletedTabGroupIDs: [TabGroupID] = []
     var ungroupedTabGroupIDs: [TabGroupID] = []
     var selectedTabGroupID: TabGroupID?
+    /// The groups other windows hold, as `tabGroupsInOtherWindows` reports them.
+    var groupsInOtherWindows: [HostedTabGroup] = []
     var selectTabGroupCalledWith: [(groupID: TabGroupID?, selectingTab: Bool)] = []
     var createTabGroupResult: TabGroupID?
     var createTabGroupCalledWith: [(name: String, tabIDs: [TabUUID])] = []
@@ -22,8 +24,10 @@ class MockTabManager: TabManager {
     var moveTabsCalledWith: [(tabIDs: [TabUUID], groupID: TabGroupID?)] = []
 
     var tabGroups: [TabGroup] {
+        let selected = selectedTabGroupID
         let localIDs = Set(normalTabs.compactMap(tabGroupID(of:)))
-        return tabGroupManager?.groups.filter { localIDs.contains($0.id) || $0.id == selectedTabGroupID } ?? []
+        let localGroups = tabGroupManager?.groups.filter { localIDs.contains($0.id) || $0.id == selected } ?? []
+        return localGroups + tabGroupsHeldByOtherWindows.map(\.group)
     }
 
     var tabsInSelectedTabGroup: [Tab] {
@@ -40,6 +44,19 @@ class MockTabManager: TabManager {
 
     var ungroupedTabCount: Int {
         normalTabs.filter { tabGroupID(of: $0) == nil }.count
+    }
+
+    var tabGroupsHeldByOtherWindows: [HostedTabGroup] {
+        guard TabGroupsFeatureFlag.isMultiWindowEnabled, let tabGroupManager else { return [] }
+        return groupsInOtherWindows.filter { !tabGroupManager.containsGroup($0.group.id) }
+    }
+
+    func tabGroupsInOtherWindows() -> [HostedTabGroup] {
+        groupsInOtherWindows
+    }
+
+    func otherWindowHolding(_ groupID: TabGroupID) -> WindowUUID? {
+        tabGroupsHeldByOtherWindows.first { $0.group.id == groupID }?.windowUUID
     }
 
     func tabGroupID(of tab: Tab) -> TabGroupID? {

@@ -36,13 +36,20 @@ protocol TabManager: AnyObject {
     /// The group this window shows, or nil for All Tabs. It follows the selected normal tab.
     var selectedTabGroupID: TabGroupID? { get }
     /// The groups this window lists: the groups of its normal tabs, and the selected group.
+    /// With multi-window Tab Groups, also the groups other open windows hold.
     var tabGroups: [TabGroup] { get }
+    /// With multi-window Tab Groups, the groups other open windows hold. Only the window holding a group can show it.
+    var tabGroupsHeldByOtherWindows: [HostedTabGroup] { get }
     /// The normal tabs of the selected group, or the ungrouped normal tabs for All Tabs.
     var tabsInSelectedTabGroup: [Tab] { get }
     /// The tabs browsed alongside the selected tab: the private tabs, or the normal tabs of its group.
     var tabsInCurrentGroup: [Tab] { get }
     /// The number of normal tabs shown in All Tabs.
     var ungroupedTabCount: Int { get }
+    /// The groups other open windows hold, with the window holding each.
+    func tabGroupsInOtherWindows() -> [HostedTabGroup]
+    /// The other open window holding the group, always nil without multi-window Tab Groups.
+    func otherWindowHolding(_ groupID: TabGroupID) -> WindowUUID?
     /// The group of a normal tab, or nil when the tab is private or its group is not in the loaded catalog.
     func tabGroupID(of tab: Tab) -> TabGroupID?
     /// The group of one of this window's normal tabs.

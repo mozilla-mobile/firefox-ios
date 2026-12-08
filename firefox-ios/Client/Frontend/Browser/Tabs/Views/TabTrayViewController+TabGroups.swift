@@ -93,6 +93,7 @@ extension TabTrayViewController {
                                            menuModel: menuModel,
                                            pickerModel: makeTabGroupsPickerModel(),
                                            privateTabCount: tabDisplayView(for: .privateTabs)?.sourceState.tabs.count ?? 0,
+                                           otherWindowTabGroupIDs: tabGroupsState?.otherWindowTabGroupIDs ?? [],
                                            onAction: { [weak self] in self?.handleTabGroupsTrayUIAction($0) }).header()
         let profile: Profile = AppContainer.shared.resolve()
         let canSync = selectedPanel == .syncedTabs && profile.hasSyncableAccount()
