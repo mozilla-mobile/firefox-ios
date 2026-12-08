@@ -5,6 +5,10 @@
 enum NativeErrorPageType: String {
     case vpn
     case badCert
+    case certBadDomain
+    case certUnknownIssuer
+    case certExpired
+    case certNotYetValid
     case noInternet
     case noResponse
     case wayback
