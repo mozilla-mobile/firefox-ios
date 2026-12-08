@@ -1871,6 +1871,16 @@ extension String {
                     tableName: "NativeErrorPage",
                     value: "Proceed to Site (Risky)",
                     comment: "On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action.")
+                public static let ExpandedValue = MZLocalizedString(
+                    key: "NativeErrorPage.Security.Advanced.ExpandedValue.v163",
+                    tableName: "NativeErrorPage",
+                    value: "Expanded",
+                    comment: "On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded.")
+                public static let CollapsedValue = MZLocalizedString(
+                    key: "NativeErrorPage.Security.Advanced.CollapsedValue.v163",
+                    tableName: "NativeErrorPage",
+                    value: "Collapsed",
+                    comment: "On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed.")
             }
             public enum BadCert {
                 public static let Description = MZLocalizedString(
