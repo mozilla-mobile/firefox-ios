@@ -13,6 +13,13 @@ import XCTest
 class MockTabManager: TabManager {
     var tabGroupManager: (any TabGroupManaging)?
 
+    /// The groups other windows hold, as `tabGroupsInOtherWindows` reports them.
+    var groupsInOtherWindows: [HostedTabGroup] = []
+
+    func tabGroupsInOtherWindows() -> [HostedTabGroup] {
+        return groupsInOtherWindows
+    }
+
     var deletedTabGroupIDs: [TabGroupID] = []
     var ungroupedTabGroupIDs: [TabGroupID] = []
 

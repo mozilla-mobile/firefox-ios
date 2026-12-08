@@ -896,6 +896,27 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(closureActions.allSatisfy { $0.attributes.contains(.destructive) })
     }
 
+    func testNativeToolbarMove_withMultiWindow_disablesForeignGroupWhileSwitchRemainsAvailable() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let subject = createSubject()
+        let tab = MockTab(profile: profile, windowUUID: subject.windowUUID)
+        tabManager.selectedTab = tab
+        tabManager.normalTabs = [tab]
+        _ = createTabGroupManager()
+        tabManager.groupsInOtherWindows = [HostedTabGroup(group: TabGroup(title: "Other Window"), windowUUID: UUID())]
+        defer { TabGroupsSessionStore.removeController(for: subject.windowUUID) }
+
+        let menu = try XCTUnwrap(subject.contextMenu(for: .tabs))
+        let groupSection = try XCTUnwrap(menu.children[1] as? UIMenu)
+        let switchMenu = try XCTUnwrap(groupSection.children.first as? UIMenu)
+        let moveMenu = try XCTUnwrap(groupSection.children.last as? UIMenu)
+        let switchDestination = try XCTUnwrap(menuActions(in: switchMenu).first { $0.title == "Other Window" })
+        let moveDestination = try XCTUnwrap(menuActions(in: moveMenu).first { $0.title == "Other Window" })
+
+        XCTAssertFalse(switchDestination.attributes.contains(.disabled))
+        XCTAssertTrue(moveDestination.attributes.contains(.disabled))
+    }
+
     @available(iOS 16.0, *)
     func testNativeToolbarNewGroupActions_forwardCreationAndMoveToNavigationHandler() async throws {
         FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
