@@ -3356,6 +3356,10 @@ public enum AuthorizationStatus: Equatable, Hashable {
     case valid
     case invalid
     /**
+     * User account was deleted
+     */
+    case deleted
+    /**
      * The request failed, we don't know if the refresh token is good or bad
      */
     case unknown
@@ -3384,7 +3388,9 @@ public struct FfiConverterTypeAuthorizationStatus: FfiConverterRustBuffer {
         
         case 2: return .invalid
         
-        case 3: return .unknown
+        case 3: return .deleted
+        
+        case 4: return .unknown
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -3402,8 +3408,12 @@ public struct FfiConverterTypeAuthorizationStatus: FfiConverterRustBuffer {
             writeInt(&buf, Int32(2))
         
         
-        case .unknown:
+        case .deleted:
             writeInt(&buf, Int32(3))
+        
+        
+        case .unknown:
+            writeInt(&buf, Int32(4))
         
         }
     }
