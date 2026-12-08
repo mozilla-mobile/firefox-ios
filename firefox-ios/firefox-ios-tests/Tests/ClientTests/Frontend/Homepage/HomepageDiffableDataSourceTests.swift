@@ -54,6 +54,7 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
         dataSource.updateSnapshot(
             lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -74,7 +75,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: placeholderTopSitesSection)
@@ -102,7 +107,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let config = centerSearchBarLayoutConfiguration()
         XCTAssertEqual(dataSource.snapshot().sectionIdentifiers, [.header(config), .spacer(config)])
@@ -141,6 +150,7 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
         dataSource.updateSnapshot(
             lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -186,7 +196,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: updatedState,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let numberOfTilesPerRow = updatedState.topSitesState.numberOfTilesPerRow
@@ -229,7 +243,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: updatedState,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let numberOfTilesPerRow = updatedState.topSitesState.numberOfTilesPerRow
@@ -271,7 +289,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: updatedState,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let section = HomepageSection.topSites(nil, numberOfTilesPerRow, false)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -311,7 +333,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: updatedState,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let section = HomepageSection.topSites(nil, numberOfTilesPerRow, true)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -349,7 +375,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let section = HomepageSection.topSites(nil, state.topSitesState.numberOfTilesPerRow, false)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -376,7 +406,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
@@ -407,7 +441,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: .pocket(nil))
@@ -435,6 +473,7 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
         dataSource.updateSnapshot(
             lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             selectedNewsfeedCategoryID: "technology",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -465,6 +504,7 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         )
         dataSource.updateSnapshot(
             lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             selectedNewsfeedCategoryID: "missing-category",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -491,7 +531,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertFalse(snapshot.sectionIdentifiers.contains(.pocket(nil)))
@@ -522,7 +566,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: populatedState,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
@@ -549,7 +597,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingMessageCard: true)
@@ -598,7 +650,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .bookmarks(nil)), 1)
@@ -637,7 +693,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .jumpBackIn(nil, mockSectionConfig)), 1)
@@ -669,7 +729,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .trackerBlockerModule), 1)
@@ -725,7 +789,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
@@ -754,7 +822,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: state,
             shouldEmbedCenterSearch: false
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingPrivacyNotice: true)
         let expectedSections: [HomepageSection] = [
@@ -784,7 +856,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: visibleState,
             shouldEmbedCenterSearch: shouldEmbedCenterSearch
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: true)
@@ -816,7 +892,11 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             homepageState: visibleState,
             shouldEmbedCenterSearch: shouldEmbedCenterSearch
         )
-        dataSource.updateSnapshot(lens: lens, jumpBackInDisplayConfig: mockSectionConfig)
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: isCenterSearchEnabled)

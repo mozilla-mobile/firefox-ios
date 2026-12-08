@@ -857,10 +857,20 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             isCenterSearchEmbeddedInHomepage: isShowingCenterSearchBar
         )
 
-        // FIXME: contentContainer == homepage mocks or proper setup?
-        // FIXME: iPhone, Portrait vs. iPhone landscape mocks
-
         let subject = createSubject()
+
+        // Embed the homepageViewController in the contentContainer to pass the isOrientationCompatibleWithCenterSearch check
+        let homepageViewController = HomepageViewController(
+            windowUUID: .XCTestDefaultUUID,
+            tabManager: MockTabManager(),
+            homepageTabStateStore: HomepageTabStateStore(),
+            overlayManager: MockOverlayModeManager(),
+            statusBarScrollDelegate: MockStatusBarScrollDelegate(),
+            toastContainer: UIView()
+        )
+        // Force a portrait orientation to the homepage (requirement of Center Search experiment)
+        homepageViewController.view.bounds = CGRect(x: 0, y: 0, width: 1, height: 2)
+        subject.embedContent(homepageViewController)
 
         subject.newState(state: lens)
 
