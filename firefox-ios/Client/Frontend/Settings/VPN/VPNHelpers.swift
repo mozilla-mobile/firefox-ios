@@ -10,6 +10,9 @@ enum VPNHelpers {
     enum UX {
         static let horizontalPadding: CGFloat = 16
         static let rowVerticalPadding: CGFloat = 16
+        static let rowMinHeight: CGFloat = 51
+        static let rowMinVerticalPadding: CGFloat = 8
+        static let rowSpacing: CGFloat = 8
         static let cardCornerRadius: CGFloat = 26
         static let loadingSpacing: CGFloat = 8
         static let warningUsageThreshold = 0.75
@@ -48,6 +51,15 @@ enum VPNHelpers {
             return theme.colors.faviconLetterColorSet.iconAccentOrange4.color
         }
         return theme.colors.faviconLetterColorSet.iconAccentRed4.color.opacity(UX.fullUsageOpacity)
+    }
+
+    /// Fraction of the limit used based on the amount shown in the usage text, so the bar doesn't
+    /// show usage when the label says 0.0 used.
+    static func displayedUsageFraction(usedDataInGB: Double, dataLimitInGB: Double) -> Double {
+        guard dataLimitInGB > 0,
+                usedDataInGB >= 0 else { return 0 }
+        let displayedUsedDataInGB = (usedDataInGB * 10).rounded(.toNearestOrEven) / 10
+        return min(max(displayedUsedDataInGB / dataLimitInGB, 0), 1)
     }
 
     static func usageText(usedDataInGB: Double, dataLimitInGB: Double) -> String {

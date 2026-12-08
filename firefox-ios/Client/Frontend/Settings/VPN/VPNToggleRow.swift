@@ -14,7 +14,7 @@ struct VPNToggleRow: View {
     var body: some View {
         Toggle(isOn: Binding(get: { viewModel.isVPNEnabled },
                              set: { viewModel.toggleVPN($0) })) {
-            HStack {
+            HStack(spacing: VPNHelpers.UX.rowSpacing) {
                 Text(String.VPN.Settings.ToggleTitle)
                     .font(FXFontStyles.Regular.body.scaledSwiftUIFont())
                     .foregroundStyle(theme.colors.textPrimary.color)
@@ -30,6 +30,7 @@ struct VPNToggleRow: View {
         .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.vpnToggle)
         .accessibilityValue(viewModel.accessibilityValue)
         .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
-        .padding(.vertical, VPNHelpers.UX.rowVerticalPadding)
+        .padding(.vertical, VPNHelpers.UX.rowMinVerticalPadding)
+        .frame(minHeight: VPNHelpers.UX.rowMinHeight)
     }
 }

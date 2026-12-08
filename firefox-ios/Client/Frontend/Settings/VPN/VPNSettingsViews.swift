@@ -9,8 +9,9 @@ import Shared
 @available(iOS 17.0, *)
 struct VPNSettingsViewContainer: ThemeableView {
     private enum UX {
-        static let cardOuterPadding: CGFloat = 16
-        static let cardSpacing: CGFloat = 16
+        static let topPadding: CGFloat = 24
+        static let bottomPadding: CGFloat = 32
+        static let cardSpacing: CGFloat = 24
         static let footerTopSpacing: CGFloat = 8
     }
 
@@ -40,7 +41,9 @@ struct VPNSettingsViewContainer: ThemeableView {
                 settingsCard
                 dataUsageSection
             }
-            .padding(UX.cardOuterPadding)
+            .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
+            .padding(.top, UX.topPadding)
+            .padding(.bottom, UX.bottomPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(theme.colors.layer1.color)

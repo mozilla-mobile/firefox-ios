@@ -26,6 +26,23 @@ final class VPNHelpersTests: XCTestCase {
         )
     }
 
+    // MARK: - displayedUsageFraction
+    func test_displayedUsageFraction_usageThatRoundsToZero_isEmpty() {
+        XCTAssertEqual(VPNHelpers.displayedUsageFraction(usedDataInGB: 0.04, dataLimitInGB: 5), 0)
+    }
+
+    func test_displayedUsageFraction_usesRoundedUsage() {
+        XCTAssertEqual(VPNHelpers.displayedUsageFraction(usedDataInGB: 2.46, dataLimitInGB: 5), 0.5, accuracy: 0.0001)
+    }
+
+    func test_displayedUsageFraction_clampsToFull() {
+        XCTAssertEqual(VPNHelpers.displayedUsageFraction(usedDataInGB: 6, dataLimitInGB: 5), 1)
+    }
+
+    func test_displayedUsageFraction_noLimit_isEmpty() {
+        XCTAssertEqual(VPNHelpers.displayedUsageFraction(usedDataInGB: 1, dataLimitInGB: 0), 0)
+    }
+
     // MARK: - formatted
     func test_formatted_wholeNumber_addsOneDecimalPlace() {
         XCTAssertEqual(VPNHelpers.formatted(gigabytes: 5), "5.0")
