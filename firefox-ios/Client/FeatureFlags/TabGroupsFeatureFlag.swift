@@ -9,4 +9,10 @@ enum TabGroupsFeatureFlag {
         let provider: FeatureFlagProviding = AppContainer.shared.resolve()
         return provider.isEnabled(.tabGroups)
     }
+
+    /// Tab Groups across windows. Requires Tab Groups.
+    static var isMultiWindowEnabled: Bool {
+        let provider: FeatureFlagProviding = AppContainer.shared.resolve()
+        return provider.isEnabled(.tabGroups) && provider.isEnabled(.tabGroupsMultiWindow)
+    }
 }

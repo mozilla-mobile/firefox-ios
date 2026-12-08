@@ -73,6 +73,7 @@ enum FeatureFlagID: String, CaseIterable {
     case summarizerPermissiveGuardrails
     case syncStringUpdates
     case tabGroups
+    case tabGroupsMultiWindow
     case tabScrollRefactorFeature
     case tabTrayiPadUIExperiments
     case tabTrayScreenshotButtonStyle
@@ -172,6 +173,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .summarizerPermissiveGuardrails,
                 .syncStringUpdates,
                 .tabGroups,
+                .tabGroupsMultiWindow,
                 .tabScrollRefactorFeature,
                 .tabTrayScreenshotButtonStyle,
                 .tabTrayUIExperiments,
