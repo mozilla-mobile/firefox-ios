@@ -3719,7 +3719,7 @@ extension String {
             public static let Title = MZLocalizedString(
                 key: "VPN.Onboarding.Title.v160",
                 tableName: "Onboarding",
-                value: "Try %1$@’s Built-In VPN",
+                value: "Try %1$@’s Built-in VPN",
                 comment: "Title of an onboarding card that introduces the built-in VPN. %1$@ is the app name (for example, Firefox)."
             )
 
@@ -3768,7 +3768,7 @@ extension String {
             public static let LimitBody = MZLocalizedString(
                 key: "VPN.Onboarding.LimitBody.v160",
                 tableName: "Onboarding",
-                value: "Start using it without signing in",
+                value: "Start using it without signing in.",
                 comment: "Body text below the “5 GB, Free Every Month” (VPN.Onboarding.LimitSubheading.v160) subheading on the VPN onboarding card. Explains that the user can start using the VPN without signing in to an account. “it” refers to the VPN."
             )
 

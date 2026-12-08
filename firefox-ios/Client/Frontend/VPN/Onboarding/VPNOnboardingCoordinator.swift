@@ -144,7 +144,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
                 )
             ],
             learnMoreTitle: .VPN.Settings.LearnMore,
-            ctaTitle: .VPN.Onboarding.TurnOnVPNButton,
+            ctaTitle: .Onboarding.DefaultBrowserPopup.ButtonTitle,
             closeAccessibilityLabel: .CloseButtonTitle,
             ctaAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.ctaButton,
             learnMoreAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.learnMoreButton,

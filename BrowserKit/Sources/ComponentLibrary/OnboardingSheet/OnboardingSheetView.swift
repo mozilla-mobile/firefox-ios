@@ -10,7 +10,7 @@ import SwiftUI
 struct OnboardingSheetView: ThemeableView {
     private enum UX {
         static let contentSpacing: CGFloat = 32.0
-        static let contentHorizontalPadding: CGFloat = 40.0
+        static let contentHorizontalPadding: CGFloat = 34.0
         static let contentMaxWidth: CGFloat = 420.0
         static let contentTopPadding: CGFloat = 24.0
         static let ctaButtonTopPadding: CGFloat = 40.0
