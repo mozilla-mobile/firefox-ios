@@ -23,7 +23,7 @@ extension GleanMetrics {
             // Intentionally left private, no external user can instantiate a new global object.
         }
 
-        public static let info = BuildInfo(buildDate: DateComponents(calendar: Calendar.current, timeZone: TimeZone(abbreviation: "UTC"), year: 2026, month: 12, day: 6, hour: 5, minute: 36, second: 42))
+        public static let info = BuildInfo(buildDate: DateComponents(calendar: Calendar.current, timeZone: TimeZone(abbreviation: "UTC"), year: 2026, month: 12, day: 8, hour: 5, minute: 41, second: 26))
     }
 
 
@@ -251,6 +251,7 @@ extension GleanMetrics {
         struct DisqualificationExtra: EventExtras {
             var branch: String?
             var experiment: String?
+            var language: String?
 
             func toExtraRecord() -> [String: String] {
                 var record = [String: String]()
@@ -260,6 +261,9 @@ extension GleanMetrics {
                 }
                 if let experiment = self.experiment {
                     record["experiment"] = String(experiment)
+                }
+                if let language = self.language {
+                    record["language"] = String(language)
                 }
 
                 return record
@@ -310,6 +314,7 @@ extension GleanMetrics {
             var branch: String?
             var conflictSlug: String?
             var errorString: String?
+            var language: String?
             var reason: String?
             var slug: String?
             var status: String?
@@ -325,6 +330,9 @@ extension GleanMetrics {
                 }
                 if let errorString = self.errorString {
                     record["error_string"] = String(errorString)
+                }
+                if let language = self.language {
+                    record["language"] = String(language)
                 }
                 if let reason = self.reason {
                     record["reason"] = String(reason)
@@ -480,7 +488,7 @@ extension GleanMetrics {
                 disabled: false,
                 inSession: true
             )
-            , ["branch", "experiment"]
+            , ["branch", "experiment", "language"]
         )
 
         /// Recorded when an enrollment fails, including the reason for the failure.
@@ -522,7 +530,7 @@ extension GleanMetrics {
                 disabled: false,
                 inSession: true
             )
-            , ["branch", "conflict_slug", "error_string", "reason", "slug", "status"]
+            , ["branch", "conflict_slug", "error_string", "language", "reason", "slug", "status"]
         )
 
         /// Recorded when a user actually observes an experimental treatment, or would have
