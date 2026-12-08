@@ -95,6 +95,19 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         view.accessibilityIdentifier = AccessibilityIdentifiers.NativeErrorPage.advancedSection
     }
 
+    // MARK: - Constraints
+
+    private lazy var iPadVerticalPosition: NSLayoutConstraint = {
+        let constraint = contentStackView.centerYAnchor.constraint(equalTo: scrollView.contentLayoutGuide.centerYAnchor)
+        constraint.priority = .defaultLow - 1
+        return constraint
+    }()
+
+    private lazy var iPhoneVerticalPosition = contentStackView.bottomAnchor.constraint(
+        equalTo: scrollView.contentLayoutGuide.bottomAnchor,
+        constant: -UX.contentBottomPadding
+    )
+
     // MARK: - Init
 
     init(
@@ -125,6 +138,16 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         setupButtons()
         listenForThemeChanges(withNotificationCenter: notificationCenter)
         updateContent()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+
+        guard let previousTraitCollection,
+              shouldUseiPadSetup() != shouldUseiPadSetup(traitCollection: previousTraitCollection)
+        else { return }
+
+        updateVerticalPosition()
     }
 
     // MARK: - Layout
@@ -203,11 +226,9 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
         let stackVerticalPosition: NSLayoutConstraint
         if shouldUseiPadSetup() {
-            stackVerticalPosition = contentStackView.centerYAnchor.constraint(equalTo: content.centerYAnchor)
-            stackVerticalPosition.priority = .defaultLow - 1
+            stackVerticalPosition = iPadVerticalPosition
         } else {
-            stackVerticalPosition = contentStackView.bottomAnchor.constraint(equalTo: content.bottomAnchor,
-                                                                             constant: -UX.contentBottomPadding)
+            stackVerticalPosition = iPhoneVerticalPosition
         }
         let stackStaysAboveBottom = contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor,
                                                                              constant: -UX.contentBottomPadding)
@@ -242,6 +263,12 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
             illustrationOnStack,
             illustrationBelowTop,
         ])
+    }
+
+    private func updateVerticalPosition() {
+        let usesiPadSetup = shouldUseiPadSetup()
+        iPhoneVerticalPosition.isActive = !usesiPadSetup
+        iPadVerticalPosition.isActive = usesiPadSetup
     }
 
     private func setupButtons() {
