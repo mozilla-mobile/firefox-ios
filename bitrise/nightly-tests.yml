@@ -152,7 +152,7 @@ workflows:
         inputs:
         - content: bitrise/scripts/set-destination-label.sh "$DESTINATION"
     - script@1:
-        title: Copy xctestrun per device
+        title: Copy xctestrun per device for meaningful headings in test reports
         is_always_run: true
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
@@ -235,7 +235,7 @@ workflows:
         inputs:
         - content: bitrise/scripts/set-destination-label.sh "$IPHONE_DESTINATION" "$IPAD_DESTINATION" "$DUO_DESTINATION"
     - script@1:
-        title: Copy xctestrun per device
+        title: Copy xctestrun per device for meaningful headings in test reports
         is_always_run: true
         inputs:
         - content: |-
@@ -439,14 +439,14 @@ workflows:
     - script@1:
         title: Copy xctestrun per shard
         inputs:
-        - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_FullFunctionalTestPlan Firefox-FullFunctionalTest ${DEVICE_NAME}-Shard${BITRISE_IO_PARALLEL_INDEX}
+        - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_FullFunctionalTestPlan Firefox-FullFunctionalTest ${DEVICE_NAME}-${BITRISE_IO_PARALLEL_INDEX}
     - xcode-test-without-building@1:
         title: Run full functional tests shard
         timeout: 7200
         inputs:
         - only_testing: $BITRISE_TEST_SHARDS_PATH/$BITRISE_IO_PARALLEL_INDEX
         - destination: $DESTINATION
-        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Firefox-FullFunctionalTest-${DEVICE_NAME}-Shard${BITRISE_IO_PARALLEL_INDEX}.xctestrun
+        - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Firefox-FullFunctionalTest-${DEVICE_NAME}-${BITRISE_IO_PARALLEL_INDEX}.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - deploy-to-bitrise-io@2:
         is_always_run: true
