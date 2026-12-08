@@ -4,6 +4,7 @@
 
 import Glean
 import Storage
+import TestKit
 import UIKit
 import XCTest
 @testable import Client
@@ -181,5 +182,104 @@ extension SearchTelemetryTests {
         return SearchTelemetry(tabManager: MockTabManager(),
                                gleanWrapper: mockGleanWrapper,
                                searchEnginesManager: MockSearchEnginesManager(searchEngines: [engine]))
+    }
+}
+
+// MARK: - Urlbar impression / engagement / abandonment
+
+extension SearchTelemetryTests {
+    @MainActor
+    func test_recordURLBarSearchImpression_recordsEventWithExtras() throws {
+        let subject = createURLBarSubject()
+        typealias EventExtrasType = GleanMetrics.Urlbar.ImpressionExtra
+
+        subject.recordURLBarSearchImpressionTelemetryEvent()
+
+        let savedExtras = try XCTUnwrap(mockGleanWrapper.savedExtras.first as? EventExtrasType)
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? EventMetricType<EventExtrasType>)
+        XCTAssertEqual(mockGleanWrapper.recordEventCalled, 1)
+        XCTAssert(savedMetric === GleanMetrics.Urlbar.impression)
+        XCTAssertEqual(savedExtras.reason, "pause")
+        XCTAssertEqual(savedExtras.sap, "urlbar")
+        XCTAssertEqual(savedExtras.interaction, "pasted")
+        XCTAssertEqual(savedExtras.searchMode, "tabs")
+        XCTAssertEqual(savedExtras.nChars, 15)
+        XCTAssertEqual(savedExtras.nWords, 2)
+        XCTAssertEqual(savedExtras.nResults, 2)
+        XCTAssertEqual(savedExtras.groups, "search_suggest,search_suggest")
+        XCTAssertEqual(savedExtras.results, "search_suggest,search_suggest")
+    }
+
+    @MainActor
+    func test_recordURLBarSearchEngagement_recordsEventWithExtras() throws {
+        let subject = createURLBarSubject()
+        subject.selectedResult = .searchSuggest
+        subject.engagementType = .tap
+        typealias EventExtrasType = GleanMetrics.Urlbar.EngagementExtra
+
+        subject.recordURLBarSearchEngagementTelemetryEvent()
+
+        let savedExtras = try XCTUnwrap(mockGleanWrapper.savedExtras.first as? EventExtrasType)
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? EventMetricType<EventExtrasType>)
+        XCTAssertEqual(mockGleanWrapper.recordEventCalled, 1)
+        XCTAssert(savedMetric === GleanMetrics.Urlbar.engagement)
+        XCTAssertEqual(savedExtras.sap, "urlbar")
+        XCTAssertEqual(savedExtras.interaction, "pasted")
+        XCTAssertEqual(savedExtras.searchMode, "tabs")
+        XCTAssertEqual(savedExtras.nChars, 15)
+        XCTAssertEqual(savedExtras.nWords, 2)
+        XCTAssertEqual(savedExtras.nResults, 2)
+        XCTAssertEqual(savedExtras.selectedResult, "search_suggest")
+        // Current behavior: the subtype mirrors the selected result.
+        XCTAssertEqual(savedExtras.selectedResultSubtype, "search_suggest")
+        XCTAssertEqual(savedExtras.provider, "none")
+        XCTAssertEqual(savedExtras.engagementType, "tap")
+        XCTAssertEqual(savedExtras.groups, "search_suggest,search_suggest")
+        XCTAssertEqual(savedExtras.results, "search_suggest,search_suggest")
+    }
+
+    @MainActor
+    func test_recordURLBarSearchAbandonment_recordsEventWithExtras() throws {
+        let subject = createURLBarSubject()
+        typealias EventExtrasType = GleanMetrics.Urlbar.AbandonmentExtra
+
+        subject.recordURLBarSearchAbandonmentTelemetryEvent()
+
+        let savedExtras = try XCTUnwrap(mockGleanWrapper.savedExtras.first as? EventExtrasType)
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? EventMetricType<EventExtrasType>)
+        XCTAssertEqual(mockGleanWrapper.recordEventCalled, 1)
+        XCTAssert(savedMetric === GleanMetrics.Urlbar.abandonment)
+        XCTAssertEqual(savedExtras.sap, "urlbar")
+        XCTAssertEqual(savedExtras.interaction, "pasted")
+        XCTAssertEqual(savedExtras.searchMode, "tabs")
+        XCTAssertEqual(savedExtras.nChars, 15)
+        XCTAssertEqual(savedExtras.nWords, 2)
+        XCTAssertEqual(savedExtras.nResults, 2)
+        XCTAssertEqual(savedExtras.groups, "search_suggest,search_suggest")
+        XCTAssertEqual(savedExtras.results, "search_suggest,search_suggest")
+    }
+
+    @MainActor
+    func test_recordURLBarSearchEvents_withoutSelectedTab_recordNothing() {
+        let subject = SearchTelemetry(tabManager: MockTabManager(), gleanWrapper: mockGleanWrapper)
+
+        subject.recordURLBarSearchImpressionTelemetryEvent()
+        subject.recordURLBarSearchEngagementTelemetryEvent()
+        subject.recordURLBarSearchAbandonmentTelemetryEvent()
+
+        XCTAssertEqual(mockGleanWrapper.recordEventCalled, 0)
+    }
+
+    @MainActor
+    private func createURLBarSubject() -> SearchTelemetry {
+        let tabManager = MockTabManager()
+        tabManager.selectedTab = Tab(profile: makeProfile(),
+                                     windowUUID: .XCTestDefaultUUID,
+                                     documentLogger: DocumentLogger(logger: MockLogger()))
+        let subject = SearchTelemetry(tabManager: tabManager, gleanWrapper: mockGleanWrapper)
+        subject.interactionType = .pasted
+        subject.searchQuery = "mozilla firefox"
+        subject.visibleSuggestions = ["mozilla", "mozilla firefox"]
+        return subject
     }
 }
