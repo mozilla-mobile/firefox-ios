@@ -98,7 +98,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
 
     // MARK: - start
 
-    func test_start_whenHorizontalSizeClassIsCompact_presentsFormSheetWithCustomAndLargeDetents() throws {
+    func test_start_whenHorizontalSizeClassIsCompact_presentsFormSheetWithOnlyCustomDetent() throws {
         horizontalSizeClass = .compact
         let subject = createSubject()
 
@@ -108,8 +108,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         let sheet = try presentedSheet()
         XCTAssertEqual(sheet.modalPresentationStyle, .formSheet)
         let detents = try XCTUnwrap(sheet.sheetPresentationController?.detents.map(\.identifier))
-        XCTAssertEqual(detents.count, 2)
-        XCTAssertEqual(detents.last, .large)
+        XCTAssertEqual(detents, [VPNOnboardingCoordinator.sheetDetentIdentifier])
     }
 
     func test_start_whenHorizontalSizeClassIsRegular_keepsDefaultDetents() throws {
