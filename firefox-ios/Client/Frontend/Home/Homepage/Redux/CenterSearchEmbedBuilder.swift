@@ -10,6 +10,10 @@ enum CenterSearchEmbedBuilder {
     /// The embed only happens for iPhones who have the address bar position set to `top` in Settings. The proxy bar is
     /// hidden while the user is typing in the real address bar.
     ///
+    /// IMPORTANT NOTE: Center Search experiment currently targets iPhone **portrait** orientation only. So this must be used
+    /// in concert with the `isOrientationCompatibleWithCenterSearch` to check for whether all requirements are met for the
+    /// Center Search embed to happen.
+    ///
     /// - Parameters:
     ///   - isCenterSearchEnabled: Whether the feature flag is enabled.
     ///   - addressBarIsEditing: Whether the user is currently typing in the real address bar.

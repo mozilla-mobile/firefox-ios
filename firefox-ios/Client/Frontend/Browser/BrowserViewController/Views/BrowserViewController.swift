@@ -1156,8 +1156,8 @@ class BrowserViewController: UIViewController,
         // has been fully migrated to Redux yet
         let isDisplayingHomepage = contentContainer.hasHomepage
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but we have imperative device rotations (i.e.
-        // no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
         let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
 
         let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage

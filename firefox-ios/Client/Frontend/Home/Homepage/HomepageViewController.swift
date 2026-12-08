@@ -450,9 +450,16 @@ final class HomepageViewController: UIViewController,
         let previousLens = self.homepageLens
         self.homepageLens = state
 
-        // Only reload the diffable data source if the HomepageState changes. Avoid reloads for unrelated Redux state updates
-        // inside the Lens (e.g. isCenterSearchEnabled which relies on ToolbarState).
-        if previousLens.homepageState != state.homepageState {
+        // Center Search: Update the embedded search bar's visibility, if needed
+        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
+
+        /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
+        /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
+        ///
+        /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
+        /// `HomepageState`, so we check for changes there as well.
+        if previousLens.homepageState != state.homepageState
+           || previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch {
             let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
                                        == homepageLens.homepageState.wallpaperState.availableContentHeight
 
@@ -464,9 +471,6 @@ final class HomepageViewController: UIViewController,
             }
             updateWallpaperConstraints(availableWallpaperHeight: state.homepageState.wallpaperState.availableWallpaperHeight)
         }
-
-        // Center Search: Update the embedded search bar's visibility, if needed
-        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
@@ -519,8 +523,8 @@ final class HomepageViewController: UIViewController,
     func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
         let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but we have imperative device rotations (i.e.
-        // no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
         let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
 
         let isShowingCenterSearch = shouldEmbedCenterSearch
@@ -977,13 +981,18 @@ final class HomepageViewController: UIViewController,
         guard let headerView = getNewsTransitionHeader()  else { return }
         headerView.setTransitionEnabled(transitionEnabled)
         headerView.setTransitionProgress(transitionProgress)
-        headerView.setEmbeddedAddressBarOffset(embeddedAddressBarOverlap(with: headerView))
+        headerView.setEmbeddedAddressBarOffset(
+            embeddedAddressBarOverlap(with: headerView)
+        )
     }
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
-        guard homepageLens.shouldEmbedCenterSearch,
+        // Center Search can affect the visibility of `embeddedAddressBarView`, so check its computed visibility here first
+        guard !embeddedAddressBarView.isHidden,
               embeddedAddressBarView.superview != nil
-        else { return 0 }
+        else {
+            return 0
+        }
 
         let barBottom = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: view).maxY
         let headerTop = headerView.convert(headerView.bounds, to: view).minY
@@ -1310,8 +1319,15 @@ final class HomepageViewController: UIViewController,
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(
+            givenSize: self.view.bounds.size
+        )
+
         dataSource?.updateSnapshot(
             lens: homepageLens,
+            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
