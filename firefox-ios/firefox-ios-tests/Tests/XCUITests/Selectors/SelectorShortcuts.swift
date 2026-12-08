@@ -202,6 +202,18 @@ extension Selector {
         )
     }
 
+    static func staticTextLabelBeginsWith(_ prefix: String, description: String, groups: [String] = []) -> Selector {
+        let predicate = NSPredicate(
+            format: "elementType == %d AND label BEGINSWITH %@",
+            XCUIElement.ElementType.staticText.rawValue,
+            prefix
+        )
+        return Selector(strategy: .predicate(predicate),
+                        value: prefix,
+                        description: description,
+                        groups: groups)
+    }
+
     static func cellStaticTextLabelContains(_ text: String, description: String, groups: [String] = []) -> Selector {
         let predicate = NSPredicate(
             format: "elementType == %d AND label CONTAINS[c] %@",
@@ -608,6 +620,21 @@ extension Selector {
                                         XCUIElement.ElementType.staticText.rawValue,
                                         label),
                 value: label,
+                description: description,
+                groups: groups)
+    }
+
+    /// Matches cells inside `container` holding a text whose label starts with `prefix`.
+    static func cellContainingStaticText(beginningWith prefix: String,
+                                         in container: Selector,
+                                         description: String,
+                                         groups: [String] = []) -> Selector {
+        element(.cell,
+                in: container,
+                containing: NSPredicate(format: "elementType == %d AND label BEGINSWITH %@",
+                                        XCUIElement.ElementType.staticText.rawValue,
+                                        prefix),
+                value: prefix,
                 description: description,
                 groups: groups)
     }

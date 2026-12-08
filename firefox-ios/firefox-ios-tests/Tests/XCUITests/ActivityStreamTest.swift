@@ -399,6 +399,8 @@ class ActivityStreamTest: FeatureFlaggedTestBase {
         mainMenu.expandMenuIfNeeded()
         mainMenu.tapAddToShortcuts()
         toolbar.tapOnNewTabButton()
+        // On iOS 17 a tile tapped before the new tab's address bar focuses loads with the keyboard still up
+        browser.dismissURLBarOverlay()
     }
 
     private func addWebsiteToShortcut(website: String) {
