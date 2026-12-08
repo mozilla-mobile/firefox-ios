@@ -23,7 +23,6 @@ struct TrackingProtectionDetailsModel {
     func getCertificatesModel() -> CertificatesModel {
         return CertificatesModel(
             topLevelDomain: topLevelDomain,
-            title: title,
             URL: URL,
             certificates: certificates
         )

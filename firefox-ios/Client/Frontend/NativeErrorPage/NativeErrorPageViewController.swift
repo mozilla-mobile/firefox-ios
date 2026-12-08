@@ -303,7 +303,6 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
                 .certificatesFromErrorPage,
                 url: errorPage.originalURL,
                 errorPageURL: errorPage.url,
-                certificateTitle: model.title
             ),
             windowUUID: windowUUID,
             actionType: NavigationBrowserActionType.tapOnShowCertificatesFromErrorPage

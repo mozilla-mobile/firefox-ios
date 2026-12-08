@@ -2969,10 +2969,9 @@ class BrowserViewController: UIViewController,
 
     private func handleCertificatesFromErrorPage(for type: NavigationDestination) {
         guard let errorPageURL = type.errorPageURL,
-              let originalURL = type.url,
-              let title = type.certificateTitle else {
+              let originalURL = type.url else {
             logger.log(
-                "errorPageURL, url or certificateTitle should not be nil when navigating for certificatesFromErrorPage",
+                "errorPageURL or url should not be nil when navigating for certificatesFromErrorPage",
                 level: .warning,
                 category: .coordinator
             )
@@ -2980,8 +2979,7 @@ class BrowserViewController: UIViewController,
         }
         navigationHandler?.showCertificatesFromErrorPage(
             errorPageURL: errorPageURL,
-            originalURL: originalURL,
-            title: title
+            originalURL: originalURL
         )
     }
 
