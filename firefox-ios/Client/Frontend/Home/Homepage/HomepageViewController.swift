@@ -1451,12 +1451,8 @@ final class HomepageViewController: UIViewController,
             )
         case .searchBar:
             dispatchDidSelectCardItemAction(with: item)
-            // TODO: FXIOS-16914 Start animating center search bar here. Replace the old .tapOnHomepageSearchBar action.
-            // store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
-            dispatchNavigationBrowserAction(
-                with: NavigationDestination(.homepageZeroSearch),
-                actionType: NavigationBrowserActionType.tapOnHomepageSearchBar
-            )
+            store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
+
         case .jumpBackIn(let config):
             guard let tab = tabManager.getTabForUUID(uuid: config.tabUUID) else {
                 logger.log(
