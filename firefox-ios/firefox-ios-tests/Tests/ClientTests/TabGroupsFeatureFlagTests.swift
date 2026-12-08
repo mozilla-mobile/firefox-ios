@@ -21,8 +21,8 @@ final class TabGroupsFeatureFlagTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testDefaultIsDisabled() {
-        XCTAssertFalse(TabGroupsFeature().enabled)
+    func testDefaultIsEnabled() {
+        XCTAssertTrue(TabGroupsFeature().enabled)
     }
 
     func testNimbusValueControlsTabGroups() {
@@ -36,8 +36,8 @@ final class TabGroupsFeatureFlagTests: XCTestCase {
         XCTAssertFalse(TabGroupsFeatureFlag.isEnabled)
     }
 
-    func testMultiWindowDefaultIsDisabled() {
-        XCTAssertFalse(TabGroupsFeature().multiWindowEnabled)
+    func testMultiWindowDefaultIsEnabledForTesting() {
+        XCTAssertTrue(TabGroupsFeature().multiWindowEnabled)
     }
 
     func testMultiWindowRequiresTabGroups() {
