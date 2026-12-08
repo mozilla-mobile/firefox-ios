@@ -450,6 +450,8 @@ final class HomepageViewController: UIViewController,
         let previousLens = self.homepageLens
         self.homepageLens = state
 
+        wallpaperView.wallpaperState = state.homepageState.wallpaperState
+
         // Center Search: Update the embedded search bar's visibility, if needed
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
@@ -471,8 +473,6 @@ final class HomepageViewController: UIViewController,
             }
             updateWallpaperConstraints(availableWallpaperHeight: state.homepageState.wallpaperState.availableWallpaperHeight)
         }
-
-        wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
         // FXIOS-11523 - Trigger impression when user opens homepage view new tab + scroll to top
         if state.homepageState.telemetryState.shouldTriggerImpression {
@@ -990,9 +990,7 @@ final class HomepageViewController: UIViewController,
         // Center Search can affect the visibility of `embeddedAddressBarView`, so check its computed visibility here first
         guard !embeddedAddressBarView.isHidden,
               embeddedAddressBarView.superview != nil
-        else {
-            return 0
-        }
+        else { return 0 }
 
         let barBottom = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: view).maxY
         let headerTop = headerView.convert(headerView.bounds, to: view).minY
