@@ -188,9 +188,74 @@ final class ErrorPageHandlerTests: XCTestCase {
         let components = URLComponents(url: loadedURL, resolvingAgainstBaseURL: false)
         XCTAssertNil(components?.queryItems?.first(where: { $0.name == "cellularDataRestricted" }))
     }
+
+    // MARK: - HTML injection
+
+    @MainActor
+    func testResponseForErrorWebPage_withHTMLInDescription_escapesIt() throws {
+        let html = try errorPageHTML(query: [
+            "code": "0",
+            "domain": "WebKitServiceWorker",
+            "description": "</title><script>alert(1)</script><title>"
+        ])
+
+        XCTAssertFalse(html.contains("<script>alert(1)</script>"))
+        XCTAssertTrue(html.contains("&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;title&gt;"))
+    }
+
+    @MainActor
+    func testResponseForErrorWebPage_withHTMLInCertError_escapesIt() throws {
+        let html = try errorPageHTML(query: [
+            "code": "\(NSURLErrorServerCertificateUntrusted)",
+            "domain": NSURLErrorDomain,
+            "description": "SSL error",
+            certErrorQueryParam: "<img src=x onerror=alert(1)>"
+        ])
+
+        XCTAssertFalse(html.contains("<img src=x onerror=alert(1)>"))
+        XCTAssertTrue(html.contains("&lt;img src=x onerror=alert(1)&gt;"))
+    }
+
+    @MainActor
+    func testResponseForErrorWebPage_withPlaceholderInDescription_doesNotExpandIt() throws {
+        let html = try errorPageHTML(query: [
+            "code": "\(NSURLErrorTimedOut)",
+            "domain": NSURLErrorDomain,
+            "description": "%actions%"
+        ])
+
+        XCTAssertTrue(html.contains("<title>%actions%</title>"))
+    }
+
+    // MARK: - Stale message check
+
+    func testIsSameDocument_ignoresFragment() throws {
+        let errorURL = try XCTUnwrap(URL(string: "internal://local/errorpage?code=-1202&url=https%3A%2F%2Fa.com"))
+        let withFragment = try XCTUnwrap(URL(string: "internal://local/errorpage?code=-1202&url=https%3A%2F%2Fa.com#"))
+
+        XCTAssertTrue(ErrorPageHelper.isSameDocument(withFragment, errorURL))
+    }
+
+    func testIsSameDocument_withDifferentURL_returnsFalse() throws {
+        let errorURL = try XCTUnwrap(URL(string: "internal://local/errorpage?code=-1202&url=https%3A%2F%2Fa.com"))
+        let otherSite = try XCTUnwrap(URL(string: "https://b.com/"))
+
+        XCTAssertFalse(ErrorPageHelper.isSameDocument(otherSite, errorURL))
+    }
 }
 
 private extension ErrorPageHandlerTests {
+    @MainActor
+    func errorPageHTML(query: [String: String]) throws -> String {
+        let baseURL = "\(InternalURL.baseUrl)/\(InternalURL.Path.errorpage.rawValue)"
+        var components = try XCTUnwrap(URLComponents(string: baseURL))
+        components.queryItems = [URLQueryItem(name: "url", value: "https://example.com/")]
+            + query.map { URLQueryItem(name: $0.key, value: $0.value) }
+        let url = try XCTUnwrap(components.url)
+        let response = ErrorPageHandler().responseForErrorWebPage(request: URLRequest(url: url))
+        return try XCTUnwrap(response.flatMap { String(data: $0.1, encoding: .utf8) })
+    }
+
     var certErrorQueryParam: String { "certerror" }
     var certErrorExpired: String { "SEC_ERROR_EXPIRED_CERTIFICATE" }
     var certErrorUnknownIssuer: String { "SEC_ERROR_UNKNOWN_ISSUER" }
