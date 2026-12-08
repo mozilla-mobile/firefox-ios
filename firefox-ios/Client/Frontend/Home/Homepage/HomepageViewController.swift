@@ -447,16 +447,14 @@ final class HomepageViewController: UIViewController,
     }
 
     func newState(state: HomepageLens) {
-        wallpaperView.wallpaperState = state.homepageState.wallpaperState
+        let previousLens = self.homepageLens
+        self.homepageLens = state
 
-        // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change
-        // this is a quick workaround to avoid blocking the main thread by calling apply snapshot many times.
-        if homepageLens.homepageState != state.homepageState {
+        // Only reload the diffable data source if the HomepageState changes. Avoid reloads for unrelated Redux state updates
+        // inside the Lens (e.g. isCenterSearchEnabled which relies on ToolbarState).
+        if previousLens.homepageState != state.homepageState {
             let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
-                                     == homepageLens.homepageState.wallpaperState.availableContentHeight
-            self.homepageLens = state
-
-            updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
+                                       == homepageLens.homepageState.wallpaperState.availableContentHeight
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -466,6 +464,11 @@ final class HomepageViewController: UIViewController,
             }
             updateWallpaperConstraints(availableWallpaperHeight: state.homepageState.wallpaperState.availableWallpaperHeight)
         }
+
+        // Center Search: Update the embedded search bar's visibility, if needed
+        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
+
+        wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
         // FXIOS-11523 - Trigger impression when user opens homepage view new tab + scroll to top
         if state.homepageState.telemetryState.shouldTriggerImpression {

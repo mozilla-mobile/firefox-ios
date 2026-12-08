@@ -143,10 +143,12 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionType, GeneralBrowserActionType.didSelectedTabChangeToHomepage)
     }
 
-    func testUpdateReaderModeState_whenSummarizeFeatureOn_dispatchesToolbarMiddlewareAction() throws {
-        setIsHostedSummarizerEnabled(true)
+    func testUpdateReaderModeState_whenSummarizeFeatureOn_dispatchesReaderModeStateAndLoadSummaryState() throws {
         let expectation = XCTestExpectation(description: "expect mock store to dispatch an action")
-        let subject = createSubject()
+        expectation.expectedFulfillmentCount = 2
+        let nimbusUtils = MockSummarizerNimbusUtils()
+        nimbusUtils.isToolbarButtonEnabled = true
+        let subject = createSubject(summarizerNimbusUtils: nimbusUtils)
         let tab = MockTab(profile: profile, windowUUID: .XCTestDefaultUUID)
         tab.webView = MockTabWebView(tab: tab)
 
