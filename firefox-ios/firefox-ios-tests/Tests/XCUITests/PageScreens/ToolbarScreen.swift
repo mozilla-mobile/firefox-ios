@@ -193,20 +193,20 @@ final class ToolbarScreen {
         BaseTestCase().mozWaitForElementToExist(menuItem)
     }
 
+    func assertMenuButtonIsBetweenForwardAndTabsButtons() {
+        let menuButton = sel.SETTINGS_MENU_BUTTON.element(in: app)
+        BaseTestCase().waitForElementsToExist([forwardButton, menuButton, tabsButton])
+        XCTAssertTrue(
+            menuButton.isRightOf(rightElement: forwardButton),
+            "The menu button is not right of the forward button"
+        )
+        XCTAssertTrue(menuButton.isLeftOf(rightElement: tabsButton), "The menu button is not left of the tabs button")
+    }
+
     func getToolbarSettingsMenuButtonElement() -> XCUIElement {
         let settingMenuButton = sel.SETTINGS_MENU_BUTTON.element(in: app)
         BaseTestCase().mozWaitForElementToExist(settingMenuButton, timeout: TIMEOUT)
         return settingMenuButton
-    }
-
-    func getTabsButtonElement() -> XCUIElement {
-        BaseTestCase().mozWaitForElementToExist(tabsButton)
-        return tabsButton
-    }
-
-    func getForwardButtonElement() -> XCUIElement {
-        BaseTestCase().mozWaitForElementToExist(forwardButton)
-        return forwardButton
     }
 
     func tapShareButton() {

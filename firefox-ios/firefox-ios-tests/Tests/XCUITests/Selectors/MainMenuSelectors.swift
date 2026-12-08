@@ -26,6 +26,7 @@ protocol MainMenuSelectorSet {
     var SUMMARIZE_PAGE: Selector { get }
     var REPORT_BROKEN_SITE: Selector { get }
     var CLOSE_BUTTON: Selector { get }
+    var DISMISS_REGION: Selector { get }
     var all: [Selector] { get }
 }
 
@@ -53,6 +54,7 @@ struct MainMenuSelectors: MainMenuSelectorSet {
         static let summarizePage = AccessibilityIdentifiers.MainMenu.summarizePage
         static let reportBrokenSite = AccessibilityIdentifiers.MainMenu.reportBrokenSite
         static let closeButton = AccessibilityIdentifiers.MainMenu.HeaderView.closeButton
+        static let dismissRegion = "PopoverDismissRegion"
     }
 
     let DESKTOP_SITE = Selector.cellById(
@@ -181,9 +183,15 @@ struct MainMenuSelectors: MainMenuSelectorSet {
         groups: ["MainMenu"]
     )
 
+    let DISMISS_REGION = Selector.otherElementId(
+        IDs.dismissRegion,
+        description: "Area outside the Main Menu that dismisses it when tapped",
+        groups: ["MainMenu"]
+    )
+
     var all: [Selector] { [DESKTOP_SITE, BOOKMARKS_BUTTON, HISTORY_BUTTON, DOWNLOADS_BUTTON,
                            PASSWORDS_BUTTON, SIGN_IN_CELL, SETTINGS_CELL, BOOKMARK_PAGE,
                            ADD_TO_SHORTCUTS, REMOVE_FROM_SHORTCUTS, SITE_PROTECTIONS, AD_BLOCKER_BADGE, PAGE_ZOOM,
                            READER_VIEW, MENU_ITEM_STATUS_ON, MENU_ITEM_STATUS_OFF, WEBSITE_DARK_MODE,
-                           FIND_IN_PAGE, SUMMARIZE_PAGE, REPORT_BROKEN_SITE, CLOSE_BUTTON] }
+                           FIND_IN_PAGE, SUMMARIZE_PAGE, REPORT_BROKEN_SITE, CLOSE_BUTTON, DISMISS_REGION] }
 }
