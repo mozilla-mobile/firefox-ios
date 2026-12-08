@@ -12,7 +12,11 @@ extension AVAudioEngine: AudioEngineProvider {
         inputNode
     }
 }
-extension AVAudioSession: AudioSessionProvider { }
+extension AVAudioSession: AudioSessionProvider {
+    var isRecordPermissionUndetermined: Bool {
+        return recordPermission == .undetermined
+    }
+}
 extension SFSpeechRecognizer: SpeechRecognizerProvider { }
 extension AVAudioInputNode: AudioInputNodeProvider { }
 
@@ -22,7 +26,7 @@ protocol AudioInputNodeProvider: Sendable {
         onBus bus: AVAudioNodeBus,
         bufferSize: AVAudioFrameCount,
         format: AVAudioFormat?,
-        block: @escaping @Sendable AVAudioNodeTapBlock
+        block: @escaping AVAudioNodeTapBlock
     )
     func removeTap(onBus bus: AVAudioNodeBus)
 }
@@ -35,7 +39,7 @@ protocol AudioEngineProvider: Sendable {
 }
 
 protocol AudioSessionProvider: Sendable {
-    var recordPermission: AVAudioSession.RecordPermission { get }
+    var isRecordPermissionUndetermined: Bool { get }
     func requestRecordPermission(_ response: @escaping @Sendable (Bool) -> Void)
     func setCategory(
         _ category: AVAudioSession.Category,
