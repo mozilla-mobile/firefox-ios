@@ -35,6 +35,8 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
         windowManager = WindowManagerImplementation(tabDataStore: MockTabDataStore())
         firstTabManager = MockTabManager(windowUUID: firstWindowUUID)
         secondTabManager = MockTabManager(windowUUID: secondWindowUUID)
+        firstTabManager.tabGroupManager = nil
+        secondTabManager.tabGroupManager = nil
         windowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: firstTabManager), uuid: firstWindowUUID)
         windowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: secondTabManager), uuid: secondWindowUUID)
         setupStore()

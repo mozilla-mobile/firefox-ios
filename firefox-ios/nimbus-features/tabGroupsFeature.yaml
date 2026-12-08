@@ -8,17 +8,19 @@ features:
         description: >
           Whether Tab Groups is enabled.
         type: Boolean
-        default: false
+        default: true
       multi-window-enabled:
         description: >
           Whether a window lists the groups of every open window, and opening a group
           that another window holds brings that window forward.
         type: Boolean
-        default: false
+        default: true
     defaults:
       - channel: beta
         value:
-          enabled: false
+          enabled: true
+          multi-window-enabled: true
       - channel: developer
         value:
-          enabled: false
+          enabled: true
+          multi-window-enabled: true
