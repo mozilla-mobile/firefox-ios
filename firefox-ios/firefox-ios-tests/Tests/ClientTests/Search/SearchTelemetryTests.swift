@@ -283,3 +283,68 @@ extension SearchTelemetryTests {
         return subject
     }
 }
+
+// MARK: - SERP (search.in_content, search.google_topsite_pressed)
+
+extension SearchTelemetryTests {
+    func test_trackSAP_incrementsInContentWithSAPLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackSAP()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent, label: "google.in-content.sap.ios-firefox-o-re")
+    }
+
+    func test_trackSAPFollowOn_incrementsInContentWithFollowOnLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackSAPFollowOn()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent,
+                                 label: "google.in-content.sap-follow-on.ios-firefox-o-re")
+    }
+
+    func test_trackOrganic_incrementsInContentWithOrganicLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackOrganic()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent, label: "google.organic.none")
+    }
+
+    func test_trackGoogleTopSiteTap_incrementsGoogleTopsitePressed() throws {
+        let subject = createSERPSubject()
+
+        subject.trackGoogleTopSiteTap()
+
+        try assertLabeledCounter(GleanMetrics.Search.googleTopsitePressed, label: "google.ios-firefox-o-re")
+    }
+
+    func test_trackGoogleTopSiteFollowOn_incrementsInContentWithTopSiteFollowOnLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackGoogleTopSiteFollowOn()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent,
+                                 label: "google.in-content.google-topsite-follow-on.ios-firefox-o-re")
+    }
+
+    private func createSERPSubject() -> SearchTelemetry {
+        let subject = createSubject()
+        subject.provider = .google
+        subject.code = "ios-firefox-o-re"
+        return subject
+    }
+
+    private func assertLabeledCounter(_ metric: LabeledMetricType<CounterMetricType>,
+                                      label: String,
+                                      file: StaticString = #filePath,
+                                      line: UInt = #line) throws {
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? LabeledMetricType<CounterMetricType>,
+                                        file: file,
+                                        line: line)
+        XCTAssertEqual(mockGleanWrapper.incrementLabeledCounterCalled, 1, file: file, line: line)
+        XCTAssert(savedMetric === metric, "Received \(savedMetric) instead of \(metric)", file: file, line: line)
+        XCTAssertEqual(mockGleanWrapper.savedLabel as? String, label, file: file, line: line)
+    }
+}
