@@ -32,6 +32,12 @@ protocol TabManager: AnyObject {
 
     subscript(webView: WKWebView) -> Tab? { get }
 
+    // MARK: - Tab Groups
+    /// Closes this window's tabs in the group, then removes the group.
+    func deleteTabGroup(_ groupID: TabGroupID) throws
+    /// Moves this window's tabs in the group to All Tabs, then removes the group.
+    func ungroupTabGroup(_ groupID: TabGroupID) throws
+
     // MARK: - Add/Remove Delegate
     func addDelegate(_ delegate: TabManagerDelegate)
     func setNavigationDelegate(_ delegate: WKNavigationDelegate)
