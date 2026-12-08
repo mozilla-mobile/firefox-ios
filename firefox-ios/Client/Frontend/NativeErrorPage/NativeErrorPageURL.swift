@@ -46,12 +46,12 @@ struct NativeErrorPageURL {
         }
     }
 
-    static func make(
+    init?(
         type: NativeErrorPageType,
         originalURL: URL,
         errorCode: Int,
         certificateData: Data? = nil
-    ) -> NativeErrorPageURL? {
+    ) {
         var components = URLComponents(string: "\(InternalURL.baseUrl)/\(ErrorPageHandler.path)")
         components?.queryItems = [
             URLQueryItem(name: InternalURL.Param.url.rawValue, value: originalURL.absoluteString),
@@ -64,7 +64,7 @@ struct NativeErrorPageURL {
         }
 
         guard let url = components?.url, let internalURL = InternalURL(url) else { return nil }
-        return NativeErrorPageURL(internalURL: internalURL)
+        self.init(internalURL: internalURL)
     }
 
     private static func value(for name: String, in queryItems: [URLQueryItem]) -> String? {

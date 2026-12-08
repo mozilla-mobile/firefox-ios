@@ -11,9 +11,9 @@ final class NativeErrorPageURLTests: XCTestCase {
     private let originalURL = URL(string: "https://example.com")!
 
     func testMake_readsBackSameValues() throws {
-        let subject = try XCTUnwrap(NativeErrorPageURL.make(type: .noInternet,
-                                                            originalURL: originalURL,
-                                                            errorCode: NSURLErrorNotConnectedToInternet))
+        let subject = try XCTUnwrap(NativeErrorPageURL(type: .noInternet,
+                                                       originalURL: originalURL,
+                                                       errorCode: NSURLErrorNotConnectedToInternet))
 
         XCTAssertEqual(subject.type, .noInternet)
         XCTAssertEqual(subject.originalURL, originalURL)
@@ -23,16 +23,16 @@ final class NativeErrorPageURLTests: XCTestCase {
 
     func testMake_withCertificateData_readsBackCertificateData() throws {
         let certificateData = Data("certificate".utf8)
-        let subject = try XCTUnwrap(NativeErrorPageURL.make(type: .badCert,
-                                                            originalURL: originalURL,
-                                                            errorCode: NSURLErrorServerCertificateUntrusted,
-                                                            certificateData: certificateData))
+        let subject = try XCTUnwrap(NativeErrorPageURL(type: .badCert,
+                                                       originalURL: originalURL,
+                                                       errorCode: NSURLErrorServerCertificateUntrusted,
+                                                       certificateData: certificateData))
 
         XCTAssertEqual(subject.certificateData, certificateData)
     }
 
     func testMake_createsErrorPageInternalURL() throws {
-        let subject = try XCTUnwrap(NativeErrorPageURL.make(type: .generic, originalURL: originalURL, errorCode: -1))
+        let subject = try XCTUnwrap(NativeErrorPageURL(type: .generic, originalURL: originalURL, errorCode: -1))
 
         XCTAssertTrue(subject.internalURL.isErrorPage)
         XCTAssertEqual(subject.internalURL.originalURLFromErrorPage, originalURL)
@@ -65,7 +65,7 @@ final class NativeErrorPageURLTests: XCTestCase {
     }
 
     func testEquality_ignoresAuthorization() throws {
-        let subject = try XCTUnwrap(NativeErrorPageURL.make(type: .generic, originalURL: originalURL, errorCode: -1))
+        let subject = try XCTUnwrap(NativeErrorPageURL(type: .generic, originalURL: originalURL, errorCode: -1))
         let authorizedURL = try XCTUnwrap(InternalURL.authorize(url: subject.url))
         let authorizedInternalURL = try XCTUnwrap(InternalURL(authorizedURL))
         let authorized = try XCTUnwrap(NativeErrorPageURL(internalURL: authorizedInternalURL))
