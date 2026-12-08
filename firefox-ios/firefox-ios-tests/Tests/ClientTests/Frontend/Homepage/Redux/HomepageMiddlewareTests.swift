@@ -253,9 +253,14 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     // MARK: - Center Search
-    func testInitializeAction_initializesCenterSearch_whenCenterSearchEnabled() throws {
+
+    func testInitializeAction_initializesCenterSearch_withEnabledPayload_whenCenterSearchEnabled() throws {
         let isCenterSearchEnabled = true
+        let expectedAction = HomepageMiddlewareModernAction.didInitializeCenterSearch(
+            isEnabled: isCenterSearchEnabled
+        )
         setupNimbusAnimatedCenterSearchBarTesting(isEnabled: isCenterSearchEnabled)
+
         let subject = createSubject()
 
         let action = HomepageAction(
@@ -263,45 +268,53 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
             actionType: HomepageActionType.initialize
         )
 
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
+        // No need to wait on the store for synchronous action handling
         subject.homepageProvider.legacyMiddleware(AppState(), action)
 
-        wait(for: [dispatchExpectation], timeout: 1)
+        // FIXME: FXIOS-17568 Add a ModernAction check test wrapper for the `MockStore.dispatchedModernActions` checks
+        // Expect exactly one .didInitializeCenterSearch action to fire. Disregard other actions.
+        let filteredActions = mockStore.dispatchedModernActions
+            .compactMap { $0 as? HomepageMiddlewareModernAction }
+            .filter {
+                if case .didInitializeCenterSearch = $0 { return true }
+                return false
+            }
 
-        let initializeAction = try XCTUnwrap(
-            mockStore.dispatchedModernActions.first(where: { action in
-                type(of: action) == type(of: HomepageMiddlewareModernAction.didInitializeCenterSearch(isEnabled: true))
-            }) as? HomepageMiddlewareModernAction
+        XCTAssertEqual(
+            filteredActions,
+            [expectedAction]
         )
-        XCTAssert(initializeAction == .didInitializeCenterSearch(isEnabled: isCenterSearchEnabled))
     }
 
-    func testInitializeAction_doesNotInitializeCenterSearch_whenCenterSearchDisabled() throws {
+    func testInitializeAction_initializesCenterSearch_withDisabledPayload_whenCenterSearchDisabled() throws {
         let isCenterSearchEnabled = false
+        let expectedAction = HomepageMiddlewareModernAction.didInitializeCenterSearch(
+            isEnabled: isCenterSearchEnabled
+        )
         setupNimbusAnimatedCenterSearchBarTesting(isEnabled: isCenterSearchEnabled)
+
         let subject = createSubject()
         let action = HomepageAction(
             windowUUID: .XCTestDefaultUUID,
             actionType: HomepageActionType.initialize
         )
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
 
+        // No need to wait on the store for synchronous action handling
         subject.homepageProvider.legacyMiddleware(AppState(), action)
 
-        wait(for: [dispatchExpectation], timeout: 1)
+        // FIXME: FXIOS-17568 Add a ModernAction check test wrapper for the `MockStore.dispatchedModernActions` checks
+        // Expect exactly one .didInitializeCenterSearch action to fire. Disregard other actions.
+        let filteredActions = mockStore.dispatchedModernActions
+            .compactMap { $0 as? HomepageMiddlewareModernAction }
+            .filter {
+                if case .didInitializeCenterSearch = $0 { return true }
+                return false
+            }
 
-        let didFireInitialize = mockStore.dispatchedModernActions.contains { action in
-            type(of: action) == type(of: HomepageMiddlewareModernAction.didInitializeCenterSearch)
-        }
-        XCTAssertFalse(didFireInitialize)
+        XCTAssertEqual(
+            filteredActions,
+            [expectedAction]
+        )
     }
 
     func testInitializeAction_dispatchesConfiguresPrivacyNotice_withTrueValue() throws {
@@ -389,22 +402,6 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
 
         let actionCount = actionsCalled.filter {
             ($0.actionType as? HomepageMiddlewareActionType) == actionType
-        }.count
-
-        return (action, actionCount)
-    }
-
-    private func getModernActionInfo(
-        for actionType: HomepageMiddlewareModernAction.Type
-    ) throws -> (HomepageMiddlewareModernAction, Int) {
-        let actionsCalled = try XCTUnwrap(mockStore.dispatchedModernActions)
-
-        let action = try XCTUnwrap(actionsCalled.first(where: {
-            type(of: $0) == type(of: actionType)
-        }) as? HomepageMiddlewareModernAction)
-
-        let actionCount = actionsCalled.filter {
-            type(of: $0) == type(of: actionType)
         }.count
 
         return (action, actionCount)
