@@ -256,7 +256,7 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         titleLabel.text = model.title
         descriptionLabel.text = model.description
 
-        errorCodeLabel.text = String(format: .NativeErrorPage.ErrorCodeLabel, String(model.errorCode))
+        errorCodeLabel.text = model.errorCode
         errorCodeLabel.isHidden = model.advanced != nil
     }
 

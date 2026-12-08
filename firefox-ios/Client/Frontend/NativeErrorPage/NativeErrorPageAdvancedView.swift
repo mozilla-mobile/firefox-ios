@@ -148,11 +148,11 @@ final class NativeErrorPageAdvancedView: UIView, ThemeApplicable {
 
     // MARK: - Content
 
-    func configure(with advanced: NativeErrorPageModel.Advanced, errorCode: Int) {
+    func configure(with advanced: NativeErrorPageModel.Advanced, errorCode: String) {
         updateHeader(summary: advanced.summary)
         updateDetails(advanced.details)
         updateCertificateButtons(proceedTitle: advanced.proceedTitle)
-        updateErrorInfo(errorCode: errorCode)
+        updateErrorInfo(errorCode: errorCode, date: advanced.date)
     }
 
     // MARK: - Actions
@@ -266,13 +266,9 @@ final class NativeErrorPageAdvancedView: UIView, ThemeApplicable {
         viewCertificateButton.isHidden = proceedTitle == nil
     }
 
-    private func updateErrorInfo(errorCode: Int) {
-        errorCodeLabel.text = String(format: .NativeErrorPage.ErrorCodeLabel, String(errorCode))
-
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .medium
-        dateLabel.text = formatter.string(from: Date())
+    private func updateErrorInfo(errorCode: String, date: String) {
+        errorCodeLabel.text = errorCode
+        dateLabel.text = date
     }
 
     private func updateExpanded() {
