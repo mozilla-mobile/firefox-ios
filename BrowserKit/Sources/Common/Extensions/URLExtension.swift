@@ -349,48 +349,6 @@ extension URL {
         return components.url
     }
 
-    // MARK: App container
-
-    /// iOS moves an app's data to a new `Containers/Data/Application/<id>` folder on every update or reinstall,
-    /// so a file URL saved earlier (for example a bookmark to a file in Downloads) points at a folder that is gone.
-    /// Returns the same file inside `homeDirectory`, the app's current container, keeping the query and fragment.
-    /// Returns nil when this is not a file URL inside another app container.
-    public func relocated(toAppContainer homeDirectory: URL) -> URL? {
-        let fileComponents = pathComponents
-        let homeComponents = homeDirectory.standardizedFileURL.pathComponents
-        guard isFileURL,
-              homeDirectory.isFileURL,
-              let identifierIndex = URL.appContainerIdentifierIndex(in: fileComponents),
-              identifierIndex < fileComponents.count - 1,
-              URL.appContainerIdentifierIndex(in: homeComponents) == homeComponents.count - 1,
-              fileComponents[identifierIndex] != homeComponents.last
-        else { return nil }
-
-        var relocatedURL = homeDirectory
-        for component in fileComponents[(identifierIndex + 1)...] {
-            relocatedURL.appendPathComponent(component)
-        }
-
-        guard var relocatedComponents = URLComponents(url: relocatedURL, resolvingAgainstBaseURL: false) else {
-            return nil
-        }
-        let originalComponents = URLComponents(url: self, resolvingAgainstBaseURL: false)
-        relocatedComponents.percentEncodedQuery = originalComponents?.percentEncodedQuery
-        relocatedComponents.percentEncodedFragment = originalComponents?.percentEncodedFragment
-        return relocatedComponents.url
-    }
-
-    /// Index of the container identifier that follows `Containers/Data/Application` in a file path.
-    private static func appContainerIdentifierIndex(in pathComponents: [String]) -> Int? {
-        let containerPath = ["Containers", "Data", "Application"]
-        guard pathComponents.count > containerPath.count else { return nil }
-        for start in 0..<(pathComponents.count - containerPath.count)
-        where Array(pathComponents[start..<(start + containerPath.count)]) == containerPath {
-            return start + containerPath.count
-        }
-        return nil
-    }
-
     // MARK: Reader mode
 
     public var isReaderModeURL: Bool {

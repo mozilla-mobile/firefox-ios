@@ -754,7 +754,7 @@ class Tab: NSObject,
         guard let url = request.url,
               url.isFileURL,
               !fileManager.fileExists(atPath: url.path),
-              let relocatedURL = url.relocated(toAppContainer: homeDirectory),
+              let relocatedURL = AppContainerFileHelper.relocatedURL(for: url, inAppContainer: homeDirectory),
               fileManager.fileExists(atPath: relocatedURL.path)
         else { return request }
 
