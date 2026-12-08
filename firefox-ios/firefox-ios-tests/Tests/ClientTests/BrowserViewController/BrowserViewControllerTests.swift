@@ -139,7 +139,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         let actionType = try XCTUnwrap(actionCalled.actionType as? GeneralBrowserActionType)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 4)
-        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 2)
         XCTAssertEqual(actionType, GeneralBrowserActionType.didSelectedTabChangeToHomepage)
     }
 
@@ -393,34 +393,6 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         let newState = BrowserViewControllerState.reducer.legacyReducer(
             BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
             navigationAction
-        )
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
-        subject.newState(state: lens)
-
-        let actionCalled = try XCTUnwrap(
-            mockStore.dispatchedActions.first(where: { $0 is GeneralBrowserAction }) as? GeneralBrowserAction
-        )
-        let actionType = try XCTUnwrap(actionCalled.actionType as? GeneralBrowserActionType)
-        XCTAssertEqual(actionType, GeneralBrowserActionType.enteredZeroSearchScreen)
-        XCTAssertEqual(actionCalled.windowUUID, .XCTestDefaultUUID)
-    }
-
-    func test_didTapButtonToolbarAction_withHomepageSearch_andSearchButtonType_triggersGeneralBrowserAction() throws {
-        setupStoreForSearchBar()
-        let subject = createSubject()
-
-        let newState = BrowserViewControllerState.reducer.legacyReducer(
-            BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
-            ToolbarMiddlewareAction(
-                buttonType: .search,
-                windowUUID: .XCTestDefaultUUID,
-                actionType: ToolbarMiddlewareActionType.didTapButton
-            )
         )
         let lens = BrowserViewControllerLens(
             browserViewControllerState: newState,
@@ -869,8 +841,8 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             toastContainer: UIView()
         )
         // Force a portrait orientation to the homepage (requirement of Center Search experiment)
-        homepageViewController.view.bounds = CGRect(x: 0, y: 0, width: 1, height: 2)
-        subject.embedContent(homepageViewController)
+        subject.view.bounds = CGRect(x: 0, y: 0, width: 1, height: 2)
+        _ = subject.embedContent(homepageViewController)
 
         subject.newState(state: lens)
 

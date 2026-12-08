@@ -9,7 +9,8 @@ struct HomepageLens: StateLens {
     /// Main screen state
     let homepageState: HomepageState
 
-    /// Whether the search bar should be embedded within the normal homepage
+    /// Whether the search bar should be embedded within the normal homepage. Use in concert with
+    /// `CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch`.
     let shouldEmbedCenterSearch: Bool
 
     // MARK: - Lens initialization

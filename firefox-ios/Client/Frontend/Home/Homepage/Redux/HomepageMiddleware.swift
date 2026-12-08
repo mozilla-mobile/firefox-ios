@@ -85,7 +85,7 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         case HomepageActionType.initialize:
             self.dispatchPrivacyNoticeConfigurationAction(action: action)
             self.dispatchNotificationCardConfigurationAction(action: action)
-            // TODO: Add event for toggle in debug settings as well to update this value
+            // TODO: FXIOS-17569 Add event for toggle in debug settings as well to update this value
             self.initializeCenterSearch(action: action)
 
         case HomepageActionType.notificationCardCloseButtonTapped,
