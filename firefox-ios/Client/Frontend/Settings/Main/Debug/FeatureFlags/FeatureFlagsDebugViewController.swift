@@ -202,8 +202,15 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .homepageAnimatedCenterSearchBar,
                 titleText: format(string: "Homepage Animated Center Search Bar"),
                 statusText: format(string: "Toggle to enable homepage animated center search bar for redesign")
-            ) { [weak self] _ in
+            ) { [weak self] enableState in
                 self?.reloadView()
+
+                guard let windowUUID = self?.windowUUID else { return }
+
+                store.dispatch(
+                    HomepageModernAction.didUpdateCenterSearchPreference(isEnabled: enableState),
+                    forWindowUUID: windowUUID
+                )
             },
             FeatureFlagsBoolSetting(
                 with: .homepageStoryCategories,
