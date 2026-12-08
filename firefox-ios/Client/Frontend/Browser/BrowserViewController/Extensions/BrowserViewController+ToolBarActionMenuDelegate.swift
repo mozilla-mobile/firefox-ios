@@ -446,15 +446,34 @@ extension BrowserViewController {
         }
     }
 
-    func openLinkInTabGroup(url: URL, groupID: TabGroupID?) {
+    /// Opens the link in the group. With multi-window Tab Groups, a group held by another open window
+    /// gets the link there, and that window comes to the foreground. If that window is in private browsing,
+    /// the link is added in the background, because switching to it could close the window's private tabs.
+    func openLinkInTabGroup(url: URL,
+                            groupID: TabGroupID?,
+                            windowActivator: TabGroupsWindowActivating = SceneTabGroupsWindowActivator()) {
         guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true,
-              let controller = TabGroupsSessionStore.controller(for: windowUUID, tabManager: tabManager),
+              let localController = TabGroupsSessionStore.controller(for: windowUUID, tabManager: tabManager) else { return }
+        var manager = tabManager
+        if let groupID, let host = localController.otherWindowHolding(groupID) {
+            let windows: WindowManager = AppContainer.shared.resolve()
+            guard let hostManager = windows.windows[host]?.tabManager else { return }
+            manager = hostManager
+        }
+        guard let controller = TabGroupsSessionStore.controller(for: manager.windowUUID, tabManager: manager),
               controller.canMoveTabs(to: groupID) else { return }
-        controller.selectGroup(id: groupID)
-        let tab = tabManager.addTab(URLRequest(url: url), isPrivate: false, groupID: groupID)
-        tabManager.selectTab(tab)
-        controller.recordSelectedTab(tab.tabUUID, normalTabIDs: tabManager.normalTabs.map(\.tabUUID))
-        updateTabCountUsingTabManager(tabManager)
+        let keepsPrivateBrowsing = manager.selectedTab?.isPrivate == true
+        if !keepsPrivateBrowsing { controller.selectGroup(id: groupID) }
+        let tab = manager.addTab(URLRequest(url: url), isPrivate: false, groupID: groupID)
+        if !keepsPrivateBrowsing {
+            manager.selectTab(tab)
+            controller.recordSelectedTab(tab.tabUUID, normalTabIDs: manager.normalTabs.map(\.tabUUID))
+        }
+        if manager === tabManager {
+            updateTabCountUsingTabManager(tabManager)
+        } else {
+            windowActivator.activateWindow(manager.windowUUID)
+        }
     }
 
     private func switchToToolbarGroup(_ groupID: UUID?) {

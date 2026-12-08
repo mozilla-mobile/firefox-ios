@@ -353,6 +353,73 @@ final class BrowserTabGroupLinkActionsTests: TabManagerTestsBase {
     }
 
     @MainActor
+    func testOpenLinkInForeignGroup_withMultiWindow_addsItInTheHostingWindowAndActivatesIt() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let requesterGroups = TabGroupManager()
+        requesterGroups.load([])
+        let hostGroups = TabGroupManager()
+        hostGroups.load([])
+        let requester = createSubject(groupManager: requesterGroups)
+        let host = createSubject(windowUUID: UUID(), groupManager: hostGroups)
+        let groupID = try hostGroups.createGroup(title: "Other Window")
+        let original = host.addTab(zombie: true, groupID: groupID)
+        host.selectTab(original)
+        let requesterTab = requester.addTab(zombie: true)
+        requester.selectTab(requesterTab)
+        let windows: WindowManager = AppContainer.shared.resolve()
+        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: requester), uuid: requester.windowUUID)
+        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: host), uuid: host.windowUUID)
+        let browser = createBrowser(tabManager: requester)
+        let activator = RecordingWindowActivator()
+        let url = URL(string: "https://example.com/other-window-link")!
+        defer { TabGroupsSessionStore.removeController(for: host.windowUUID) }
+
+        browser.openLinkInTabGroup(url: url, groupID: groupID, windowActivator: activator)
+
+        let link = try XCTUnwrap(host.selectedTab)
+        XCTAssertEqual(link.groupID, groupID)
+        XCTAssertEqual(host.normalTabs.map(\.tabUUID), [original.tabUUID, link.tabUUID])
+        XCTAssertEqual(requester.normalTabs.map(\.tabUUID), [requesterTab.tabUUID])
+        XCTAssertTrue(requester.selectedTab === requesterTab)
+        XCTAssertEqual(activator.activatedWindows, [host.windowUUID])
+        let controller = try XCTUnwrap(TabGroupsSessionStore.controller(for: host.windowUUID, tabManager: host))
+        XCTAssertEqual(controller.state.selectedGroupID, groupID)
+    }
+
+    @MainActor
+    func testOpenLinkInForeignGroup_whileHostIsPrivate_addsItWithoutLeavingPrivateBrowsing() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let requesterGroups = TabGroupManager()
+        requesterGroups.load([])
+        let hostGroups = TabGroupManager()
+        hostGroups.load([])
+        let requester = createSubject(groupManager: requesterGroups)
+        let host = createSubject(windowUUID: UUID(), groupManager: hostGroups)
+        let groupID = try hostGroups.createGroup(title: "Other Window")
+        let original = host.addTab(zombie: true, groupID: groupID)
+        let privateTab = host.addTab(zombie: true, isPrivate: true)
+        host.selectTab(privateTab)
+        let requesterTab = requester.addTab(zombie: true)
+        requester.selectTab(requesterTab)
+        let windows: WindowManager = AppContainer.shared.resolve()
+        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: requester), uuid: requester.windowUUID)
+        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: host), uuid: host.windowUUID)
+        let browser = createBrowser(tabManager: requester)
+        let activator = RecordingWindowActivator()
+        let url = URL(string: "https://example.com/private-window-link")!
+        defer { TabGroupsSessionStore.removeController(for: host.windowUUID) }
+
+        browser.openLinkInTabGroup(url: url, groupID: groupID, windowActivator: activator)
+
+        XCTAssertTrue(host.selectedTab === privateTab)
+        XCTAssertEqual(host.privateTabs.map(\.tabUUID), [privateTab.tabUUID])
+        let link = try XCTUnwrap(host.normalTabs.last)
+        XCTAssertNotEqual(link.tabUUID, original.tabUUID)
+        XCTAssertEqual(link.groupID, groupID)
+        XCTAssertEqual(activator.activatedWindows, [host.windowUUID])
+    }
+
+    @MainActor
     func testOpenLinkWithoutGroup_createsUngroupedTabAndSelectsUngroupedDestination() async throws {
         let groups = TabGroupManager()
         groups.load([])
