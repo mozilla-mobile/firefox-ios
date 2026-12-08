@@ -56,7 +56,8 @@ enum VPNHelpers {
     /// Fraction of the limit used based on the amount shown in the usage text, so the bar doesn't
     /// show usage when the label says 0.0 used.
     static func displayedUsageFraction(usedDataInGB: Double, dataLimitInGB: Double) -> Double {
-        guard dataLimitInGB > 0 else { return 0 }
+        guard dataLimitInGB > 0,
+                usedDataInGB >= 0 else { return 0 }
         let displayedUsedDataInGB = (usedDataInGB * 10).rounded(.toNearestOrEven) / 10
         return min(max(displayedUsedDataInGB / dataLimitInGB, 0), 1)
     }
