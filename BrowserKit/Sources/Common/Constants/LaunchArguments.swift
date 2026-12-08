@@ -46,7 +46,9 @@ public enum LaunchArguments {
     public static let LoadTabsStateArchive = "LOAD_TABS_STATE_ARCHIVE_NAMED:"
 
     /// After the colon, put a URL to route once startup finishes, as if the app had been opened with it
-    /// (an internal scheme deep link such as `fennec://deep-link?url=settings/theme`, or an http(s) URL).
+    /// (an internal scheme deep link such as `fennec://deep-link?url=settings/theme`).
+    /// For web pages, use `fennec://open-url?url=<encoded url>`: a bare http(s) URL is handled as Firefox being
+    /// opened as the default browser, which marks it as the default browser and records telemetry.
     /// Repeat the argument to route several URLs in order.
     public static let OpenURL = "FIREFOX_OPEN_URL:"
 
