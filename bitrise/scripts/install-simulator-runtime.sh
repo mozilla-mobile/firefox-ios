@@ -22,10 +22,14 @@ if ! grep -qF "$RUNTIME_ID" <<< "$RUNTIMES"; then
     sudo xcodes runtimes install "iOS $VERSION"
 fi
 
-# The runtime registers its default devices a moment after the install returns
-for _ in $(seq 1 30); do
-    [ -n "$(list_devices)" ] && break
-    sleep 2
+# The runtime registers its default devices one after the other, after the install returns.
+# Wait until the list stops changing so that they aren't mistaken for missing devices.
+PREVIOUS=-1
+for _ in $(seq 1 24); do
+    COUNT=$(list_devices | wc -l)
+    [ "$COUNT" -gt 0 ] && [ "$COUNT" -eq "$PREVIOUS" ] && break
+    PREVIOUS=$COUNT
+    sleep 5
 done
 
 for DESTINATION in "$@"; do
