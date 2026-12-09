@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: install-simulator-runtime.sh IOS_VERSION DESTINATION [DESTINATION ...]
-# Installs the iOS simulator runtime IOS_VERSION (ex: 17.5) when the stack doesn't have it, then creates
+# Installs the iOS simulator runtime IOS_VERSION (ex: 17.5) with xcodes (preinstalled on the stack) when missing, then creates
 # the simulator of each DESTINATION (ex: "platform=iOS Simulator,name=iPhone 15,OS=17.5") when it is missing.
 set -euo pipefail
 
@@ -10,8 +10,6 @@ RUNTIME_ID="com.apple.CoreSimulator.SimRuntime.iOS-${VERSION//./-}"
 
 RUNTIMES=$(xcrun simctl list runtimes available)
 if ! grep -qF "$RUNTIME_ID" <<< "$RUNTIMES"; then
-    brew tap xcodesorg/made
-    brew install xcodesorg/made/xcodes
     sudo xcodes runtimes install "iOS $VERSION"
 fi
 
