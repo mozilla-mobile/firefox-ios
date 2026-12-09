@@ -74,6 +74,13 @@ final class MenuCell: UITableViewCell, ReusableCell, ThemeApplicable {
         isLastCell = false
     }
 
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            updateDescriptionVisibility()
+        }
+    }
+
     func configureCellWith(
         model: MenuElement,
         theme: Theme,
@@ -88,6 +95,7 @@ final class MenuCell: UITableViewCell, ReusableCell, ThemeApplicable {
         self.titleLabel.text = model.title
         self.descriptionLabel.text = model.description
         self.contentStackView.spacing = model.description != nil ? UX.contentSpacing : UX.noDescriptionContentSpacing
+        updateDescriptionVisibility()
         self.iconImageView.image = UIImage(named: model.iconName)?
             .withRenderingMode(.alwaysTemplate)
             .imageFlippedForRightToLeftLayoutDirection()
@@ -98,6 +106,12 @@ final class MenuCell: UITableViewCell, ReusableCell, ThemeApplicable {
         self.accessibilityHint = model.a11yHint
         self.accessibilityTraits = .button
         self.separatorInset = .zero
+    }
+
+    /// At accessibility text sizes the description is hidden so the row only shows its title.
+    /// VoiceOver still reads the description through the accessibility label.
+    private func updateDescriptionVisibility() {
+        descriptionLabel.isHidden = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
     }
 
     private func setupView() {
