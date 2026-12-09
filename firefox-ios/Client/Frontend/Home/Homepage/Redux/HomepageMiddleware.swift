@@ -49,8 +49,15 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
 
     lazy var homepageProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
-    lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
+    lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, actionWindowUUID in
         // TODO: FXIOS-17392 Handle modern animation actions
+
+        if let action = action as? HomepageModernAction {
+            switch action {
+            case .didUpdateCenterSearchPreference(let isEnabled):
+                self.initializeCenterSearch(withWindowUUID: actionWindowUUID)
+            }
+        }
     }
 
     // swiftlint:disable:next closure_body_length
@@ -85,8 +92,9 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         case HomepageActionType.initialize:
             self.dispatchPrivacyNoticeConfigurationAction(action: action)
             self.dispatchNotificationCardConfigurationAction(action: action)
-            // TODO: FXIOS-17569 Add event for toggle in debug settings as well to update this value
-            self.initializeCenterSearch(action: action)
+
+            guard let action = action as? HomepageAction else { return }
+            self.initializeCenterSearch(withWindowUUID: action.windowUUID)
 
         case HomepageActionType.notificationCardCloseButtonTapped,
             HomepageActionType.notificationCardEnableButtonTapped:
@@ -97,13 +105,12 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         }
     }
 
-    private func initializeCenterSearch(action: Action) {
-        guard let action = action as? HomepageAction else { return }
+    private func initializeCenterSearch(withWindowUUID windowUUID: WindowUUID) {
         store.dispatch(
             HomepageMiddlewareModernAction.didInitializeCenterSearch(
                 isEnabled: isCenterSearchEnabled
             ),
-            forWindowUUID: action.windowUUID
+            forWindowUUID: windowUUID
         )
     }
 
