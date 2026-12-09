@@ -179,6 +179,15 @@ workflows:
             Build Log|${BITRISE_BUILD_URL}
             Test Report|${BITRISE_BUILD_URL}?tab=tests
 
+  focus_tests_ios17:
+    envs:
+    - SLACK_TITLE: Smoketest and Full Functional Tests iPhone and iPad (iOS 17.5)
+    - IPHONE_DESTINATION: platform=iOS Simulator,name=iPhone 15,OS=17.5
+    - IPAD_DESTINATION: platform=iOS Simulator,name=iPad (10th generation),OS=17.5
+    - SIMULATOR_RUNTIME_VERSION: '17.5'
+    after_run:
+    - _focus_smoke_fullfunctional_tests
+
   focus_tests_ios18:
     envs:
     - SLACK_TITLE: Smoketest and Full Functional Tests iPhone and iPad (iOS 18.6)
@@ -211,6 +220,11 @@ workflows:
     - focus-clone-and-build-dependencies
     - focus-set-default-browser-entitlement
     steps:
+    - script@1:
+        title: Install the simulator runtime missing from the stack
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - content: bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$IPHONE_DESTINATION" "$IPAD_DESTINATION"
     - xcode-build-for-test@3:
         title: Build Focus iOS
         inputs:
