@@ -110,6 +110,14 @@ final class TabTrayScreen {
         }
         BaseTestCase().mozWaitForElementToExist(privateModeButton)
         privateModeButton.waitAndTap()
+        waitForPanelTransitionToEnd()
+    }
+
+    /// While the panels page across, both panels' collection views share the same id, so their cells
+    /// are counted together. Waits until only the destination panel is left.
+    private func waitForPanelTransitionToEnd(timeout: TimeInterval = TIMEOUT) {
+        let outgoingPanel = sel.COLLECTION_VIEW.query(in: app).element(boundBy: 1)
+        BaseTestCase().mozWaitForElementToNotExist(outgoingPanel, timeout: timeout, failOnTimeout: false)
     }
 
     func assertNewTabButtonExist() {
