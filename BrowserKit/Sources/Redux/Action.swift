@@ -30,39 +30,21 @@ public protocol ActionType: Sendable {}
 /// in the future.
 public protocol ModernAction: Sendable {
     var description: String { get }
+    var debugDescription: String { get }
 }
 
 public extension ModernAction {
-    /// Automatically generates a debug description for enumerated actions with nested associated values.
-    var description: String {
-        let mirror = Mirror(reflecting: self)
-        let enumTypeName = "\(mirror.subjectType)"
+    /// The enum case name, without its associated values. Relies on `ModernAction` types being enums.
+    var caseName: String {
+        Mirror(reflecting: self).children.first?.label ?? "\(self)"
+    }
 
-        guard let caseName = mirror.children.first?.label,
-              let associatedValue = mirror.children.first?.value else {
-            // Enum without an associated value
-            return "\(enumTypeName).\(self)"
-        }
+    var description: String { debugDescription }
 
-        // Print the associated value(s) if possible
-        let associatedValueMirror = Mirror(reflecting: associatedValue)
-        if associatedValueMirror.children.isEmpty {
-            // Also enum without an associated value
-            return "\(enumTypeName).\(caseName)"
-        }
-
-        // Pretty print the Action's payload, one item per line, in curly brackets
-        let indentValue = "\n   "
-        let numberOfChildren = associatedValueMirror.children.count
-        let values = indentValue + associatedValueMirror.children.enumerated().map { index, child in
-            let label = child.label ?? ""
-            let value = child.value
-            let optionalTrailingComma = index < (numberOfChildren - 1) ? "," : ""
-            return label.isEmpty
-                   ? "\(value)"
-                   : "\(label): \(value)\(optionalTrailingComma)"
-        }.joined(separator: indentValue)
-
-        return "\(enumTypeName).\(caseName) {\(values)\n}"
+    /// Always redacted since payloads can contain user data (search terms, URLs, etc.). Matches the legacy `Action`
+    /// format without the window, e.g. `<MyAction> Type: didSubmitSearchTerm`. Don't interpolate or print an action
+    /// directly, since that doesn't go through this property and would expose the payload.
+    var debugDescription: String {
+        "<\(type(of: self))> Type: \(caseName)"
     }
 }

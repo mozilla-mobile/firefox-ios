@@ -7,150 +7,64 @@ import XCTest
 @testable import Redux
 
 final class ModernActionTests: XCTestCase {
-    func testActionDescription_noAssociatedValue() {
+    func testDescription_noAssociatedValue() {
         let action = FakeReduxModernAction.requestInitialValue
-        let expectedDescription = "FakeReduxModernAction.requestInitialValue"
+        let expectedDescription = "<FakeReduxModernAction> Type: requestInitialValue"
 
         XCTAssertEqual(action.description, expectedDescription)
+        XCTAssertEqual(action.debugDescription, expectedDescription)
     }
 
-    func testActionDescription_withLabelledAssociatedValue() {
-        let testValue = 3
-        let action = FakeReduxModernAction.initialValueLoaded(initialValue: testValue)
-        let expectedDescription = """
-        FakeReduxModernAction.initialValueLoaded {
-           initialValue: \(testValue)
-        }
-        """
+    func testCaseName_returnsCaseWithoutPayload() {
+        XCTAssertEqual(FakeReduxModernAction.requestInitialValue.caseName, "requestInitialValue")
+        XCTAssertEqual(FakeReduxModernAction.initialValueLoaded(initialValue: 3).caseName, "initialValueLoaded")
+        XCTAssertEqual(FakeReduxModernAction.mixedLabelsPayload3(true, FakeComplicatedPayload(
+            someBool: true,
+            someCount: 1,
+            someOptionalCount: nil
+        )).caseName, "mixedLabelsPayload3")
+    }
+
+    func testDescription_withAssociatedValue_dropsPayload() {
+        let action = FakeReduxModernAction.initialValueLoaded(initialValue: 3)
+        let expectedDescription = "<FakeReduxModernAction> Type: initialValueLoaded"
 
         XCTAssertEqual(action.description, expectedDescription)
+        XCTAssertEqual(action.debugDescription, expectedDescription)
     }
 
-    func testActionDescription_withLabelledAssociatedValueObject() {
-        let testBool = true
-        let testCount = 4
-        let testOptional: Int? = .some(2)
-        let testOptionalAsInterpolatedString = "\(String(describing: testOptional))"
-        let testPayload = FakeComplicatedPayload(someBool: testBool, someCount: testCount, someOptionalCount: testOptional)
-        let action = FakeReduxModernAction.complicatedActionLabelledPayload(labelled: testPayload)
-        let expectedDescription = """
-        FakeReduxModernAction.complicatedActionLabelledPayload {
-           labelled: FakeComplicatedPayload(someBool: \(testBool), someCount: \(testCount), someOptionalCount: \(testOptionalAsInterpolatedString))
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
+    func testDescription_withLabelledObjectPayload_dropsPayload() {
+        let payload = FakeComplicatedPayload(someBool: true, someCount: 4, someOptionalCount: 2)
+        let action = FakeReduxModernAction.complicatedActionLabelledPayload(labelled: payload)
+        let expectedDescription = "<FakeReduxModernAction> Type: complicatedActionLabelledPayload"
 
         XCTAssertEqual(action.description, expectedDescription)
+        XCTAssertEqual(action.debugDescription, expectedDescription)
     }
 
-    func testActionDescription_withUnlabelledAssociatedValueObject() {
-        let testBool = true
-        let testCount = 4
-        let testOptional: Int? = .some(2)
-        let testOptionalAsInterpolatedString = "\(String(describing: testOptional))"
-        let testPayload = FakeComplicatedPayload(someBool: testBool, someCount: testCount, someOptionalCount: testOptional)
-        let action = FakeReduxModernAction.complicatedActionUnlabelledPayload(testPayload)
-        let expectedDescription = """
-        FakeReduxModernAction.complicatedActionUnlabelledPayload {
-           someBool: \(testBool),
-           someCount: \(testCount),
-           someOptionalCount: \(testOptionalAsInterpolatedString)
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
+    func testDescription_withUnlabelledObjectPayload_dropsPayload() {
+        let payload = FakeComplicatedPayload(someBool: true, someCount: 4, someOptionalCount: 2)
+        let action = FakeReduxModernAction.complicatedActionUnlabelledPayload(payload)
 
-        XCTAssertEqual(action.description, expectedDescription)
+        XCTAssertEqual(action.description, "<FakeReduxModernAction> Type: complicatedActionUnlabelledPayload")
     }
 
-    func testActionDescription_withMixedLabelledValue_UnlabelledObject() {
-        let testBool = true
-        let testCount = 4
-        let testOptional: Int? = .some(2)
-        let testOptionalAsInterpolatedString = "\(String(describing: testOptional))"
-        let testPayload = FakeComplicatedPayload(someBool: testBool, someCount: testCount, someOptionalCount: testOptional)
-        let action = FakeReduxModernAction.mixedLabelsPayload1(isPrivate: testBool, testPayload)
-        // We should never have one labelled and one unlabelled property in our action's associated value payloads like this,
-        // but if we do this is what we expect:
-        let expectedDescription = """
-        FakeReduxModernAction.mixedLabelsPayload1 {
-           isPrivate: \(testBool),
-           .1: FakeComplicatedPayload(someBool: \(testBool), someCount: \(testCount), someOptionalCount: \(testOptionalAsInterpolatedString))
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
+    func testDescription_withMixedLabelsPayload_dropsPayload() {
+        let payload = FakeComplicatedPayload(someBool: true, someCount: 4, someOptionalCount: nil)
+        let action = FakeReduxModernAction.mixedLabelsPayload1(isPrivate: true, payload)
 
-        XCTAssertEqual(action.description, expectedDescription)
+        XCTAssertEqual(action.description, "<FakeReduxModernAction> Type: mixedLabelsPayload1")
     }
 
-    func testActionDescription_withMixedUnlabelledValue_LabelledObject() {
-        let testBool = true
-        let testCount = 4
-        let testOptional: Int? = .some(2)
-        let testOptionalAsInterpolatedString = "\(String(describing: testOptional))"
-        let testPayload = FakeComplicatedPayload(someBool: testBool, someCount: testCount, someOptionalCount: testOptional)
-        let action = FakeReduxModernAction.mixedLabelsPayload2(testBool, complicatedPayload: testPayload)
-        // We should never have one labelled and one unlabelled property in our action's associated value payloads like this,
-        // but if we do this is what we expect:
-        let expectedDescription = """
-        FakeReduxModernAction.mixedLabelsPayload2 {
-           .0: \(testBool),
-           complicatedPayload: FakeComplicatedPayload(someBool: \(testBool), someCount: \(testCount), someOptionalCount: \(testOptionalAsInterpolatedString))
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
-
-        XCTAssertEqual(action.description, expectedDescription)
-    }
-
-    func testActionDescription_withMixedUnlabelledValue_UnlabelledObject() {
-        let testBool = true
-        let testCount = 4
-        let testOptional: Int? = .some(2)
-        let testOptionalAsInterpolatedString = "\(String(describing: testOptional))"
-        let testPayload = FakeComplicatedPayload(someBool: testBool, someCount: testCount, someOptionalCount: testOptional)
-        let action = FakeReduxModernAction.mixedLabelsPayload3(testBool, testPayload)
-        // We should never have two unlabelled properties in our action's associated value payloads like this, but if we do
-        // this is what we expect:
-        let expectedDescription = """
-        FakeReduxModernAction.mixedLabelsPayload3 {
-           .0: \(testBool),
-           .1: FakeComplicatedPayload(someBool: \(testBool), someCount: \(testCount), someOptionalCount: \(testOptionalAsInterpolatedString))
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
-
-        XCTAssertEqual(action.description, expectedDescription)
-    }
-
-    func testActionDescription_withMixedLabelledValue_LabelledObject() {
-        let testBool = true
-        let testCount = 4
-        let testOptional: Int? = .some(2)
-        let testOptionalAsInterpolatedString = "\(String(describing: testOptional))"
-        let testPayload = FakeComplicatedPayload(someBool: testBool, someCount: testCount, someOptionalCount: testOptional)
-        let action = FakeReduxModernAction.mixedLabelsPayload4(isPrivate: testBool, complicatedPayload: testPayload)
-        let expectedDescription = """
-        FakeReduxModernAction.mixedLabelsPayload4 {
-           isPrivate: \(testBool),
-           complicatedPayload: FakeComplicatedPayload(someBool: \(testBool), someCount: \(testCount), someOptionalCount: \(testOptionalAsInterpolatedString))
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
-
-        XCTAssertEqual(action.description, expectedDescription)
-    }
-
-    func testActionDescription_withNestedObjects() {
-        let nestedObject1 = FakeComplicatedPayload(someBool: true, someCount: 1, someOptionalCount: 2)
-        let nestedObject2 = Optional.some(FakeComplicatedPayload(someBool: false, someCount: 10, someOptionalCount: 9))
-        let fakePayload = FakeNestedComplicatedPayload(
-            someString: "TestString",
-            nestedComponent: nestedObject1,
-            optionalNestedComponent: nestedObject2
+    func testDescription_withNestedObjectPayload_dropsPayload() {
+        let nested = FakeNestedComplicatedPayload(
+            someString: "secret",
+            nestedComponent: FakeComplicatedPayload(someBool: true, someCount: 4, someOptionalCount: 2),
+            optionalNestedComponent: nil
         )
-        let action = FakeReduxModernAction.nestedObjectPayload(nestedObject: fakePayload)
-        // swiftlint:disable line_length
-        let expectedDescription = """
-        FakeReduxModernAction.nestedObjectPayload {
-           nestedObject: FakeNestedComplicatedPayload(someString: "TestString", nestedComponent: ReduxTests.FakeComplicatedPayload(someBool: true, someCount: 1, someOptionalCount: Optional(2)), optionalNestedComponent: Optional(ReduxTests.FakeComplicatedPayload(someBool: false, someCount: 10, someOptionalCount: Optional(9))))
-        }
-        """.trimmingCharacters(in: .whitespaces) // Trim the newlines at the end due to the """ termination
-        // swiftlint:enable line_length
+        let action = FakeReduxModernAction.nestedObjectPayload(nestedObject: nested)
 
-        XCTAssertEqual(action.description, expectedDescription)
+        XCTAssertEqual(action.description, "<FakeReduxModernAction> Type: nestedObjectPayload")
+        XCTAssertFalse(action.description.contains("secret"))
     }
 }
