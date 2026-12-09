@@ -56,6 +56,8 @@ protocol BrowserSelectorsSet {
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
     func suggestionRow(titled title: String) -> Selector
+    func suggestResultTitle(beginningWith prefix: String) -> Selector
+    func suggestResultRow(titleBeginningWith prefix: String) -> Selector
     func webViewText(_ text: String) -> Selector
     var all: [Selector] { get }
 }
@@ -400,6 +402,23 @@ struct BrowserSelectors: BrowserSelectorsSet {
             in: WEB_VIEW,
             description: "Text '\(text)' in the web view",
             groups: ["browser", "webview"]
+        )
+    }
+
+    func suggestResultTitle(beginningWith prefix: String) -> Selector {
+        Selector.staticTextLabelBeginsWith(
+            prefix,
+            description: "Firefox Suggest result title starting with '\(prefix)'",
+            groups: ["browser", "search"]
+        )
+    }
+
+    func suggestResultRow(titleBeginningWith prefix: String) -> Selector {
+        Selector.cellContainingStaticText(
+            beginningWith: prefix,
+            in: Selector.elementType(.table, description: "Any table"),
+            description: "Firefox Suggest row whose title starts with '\(prefix)'",
+            groups: ["browser", "search"]
         )
     }
 
