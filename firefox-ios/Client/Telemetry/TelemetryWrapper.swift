@@ -458,7 +458,6 @@ extension TelemetryWrapper {
         case app = "app"
         case bookmark = "bookmark"
         case awesomebarResults = "awesomebar-results"
-        case recordSearch = "record-search"
         case bookmarksPanel = "bookmarks-panel"
         case mobileBookmarks = "has-mobile-bookmarks"
         case download = "download"
@@ -688,8 +687,6 @@ extension TelemetryWrapper {
         case didComeFromBrowserChoiceScreen = "did-come-from-browser-choice-screen"
 
         case tabsQuantity = "tabsQuantity"
-        case recordSearchLocation = "recordSearchLocation"
-        case recordSearchEngineID = "recordSearchEngineID"
         case windowCount = "windowCount"
 
         case preference = "pref"
@@ -1001,20 +998,6 @@ extension TelemetryWrapper {
         // MARK: Start Search Button
         case (.action, .tap, .startSearchButton, _, _):
             GleanMetrics.Search.startSearchPressed.add()
-        case(.action, .tap, .recordSearch, _, let extras):
-            if let searchLocation = extras?[EventExtraKey.recordSearchLocation.rawValue]
-                as? SearchLocation,
-               let searchEngineID = extras?[EventExtraKey.recordSearchEngineID.rawValue] as? String? ?? "custom" {
-                GleanMetrics.Search.counts["\(searchEngineID).\(searchLocation.rawValue)"].add()
-            } else {
-                recordUninstrumentedMetrics(
-                    category: category,
-                    method: method,
-                    object: object,
-                    value: value,
-                    extras: extras)
-            }
-
         // MARK: Default Browser
         case (.action, .open, .asDefaultBrowser, _, _):
             GleanMetrics.App.openedAsDefaultBrowser.add()

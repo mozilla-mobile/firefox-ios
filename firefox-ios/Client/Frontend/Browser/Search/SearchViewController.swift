@@ -40,8 +40,6 @@ final class SearchViewController: SiteTableViewController,
                                   FeatureFlaggable,
                                   UserFeaturePreferenceProvider,
                                   Notifiable {
-    typealias ExtraKey = TelemetryWrapper.EventExtraKey
-
     private enum UX {
         static let buttonsHeight: CGFloat = 44 // Equivalent to toolbar height, fixed at the moment
         static let engineButtonWidth: CGFloat = buttonsHeight * 1.4
@@ -418,14 +416,8 @@ final class SearchViewController: SiteTableViewController,
             return
         }
 
-        let extras = [
-            ExtraKey.recordSearchLocation.rawValue: SearchLocation.quickSearch,
-            ExtraKey.recordSearchEngineID.rawValue: engine.telemetryID(for: searchAccessPoint) as Any
-        ] as [String: Any]
-        TelemetryWrapper.gleanRecordEvent(category: .action,
-                                          method: .tap,
-                                          object: .recordSearch,
-                                          extras: extras)
+        searchTelemetry?.recordSearchCount(engineTelemetryID: engine.telemetryID(for: searchAccessPoint),
+                                           location: .quickSearch)
 
         searchDelegate?.searchViewController(self, didSelectURL: url, searchTerm: "")
     }
@@ -516,14 +508,8 @@ final class SearchViewController: SiteTableViewController,
                   let url = defaultEngine.searchURLForQuery(suggestion, accessPoint: searchAccessPoint)
             else { return }
 
-            let extras = [
-                ExtraKey.recordSearchLocation.rawValue: SearchLocation.suggestion,
-                ExtraKey.recordSearchEngineID.rawValue: defaultEngine.telemetryID(for: searchAccessPoint) as Any
-            ] as [String: Any]
-            TelemetryWrapper.gleanRecordEvent(category: .action,
-                                              method: .tap,
-                                              object: .recordSearch,
-                                              extras: extras)
+            searchTelemetry?.recordSearchCount(engineTelemetryID: defaultEngine.telemetryID(for: searchAccessPoint),
+                                               location: .suggestion)
             selectedIndexPath = indexPath
             searchDelegate?.searchViewController(self, didSelectURL: url, searchTerm: suggestion)
         case .openedTabs:

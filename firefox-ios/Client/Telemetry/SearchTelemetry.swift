@@ -202,6 +202,14 @@ class SearchTelemetry: @unchecked Sendable {
                                              label: "\(provider).organic.none")
     }
 
+    // MARK: Search Counts
+
+    /// Records a search started from a SAP in `search.counts`, labeled `<engine telemetry ID>.<location>`.
+    func recordSearchCount(engineTelemetryID: String, location: SearchLocation) {
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.counts,
+                                             label: "\(engineTelemetryID).\(location.rawValue)")
+    }
+
     // MARK: Google Top Site SAP
 
     // Note: This tracks google top site tile tap which opens a google search page
