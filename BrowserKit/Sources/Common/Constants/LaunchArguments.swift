@@ -44,4 +44,21 @@ public enum LaunchArguments {
     // After the colon, put the name of the file to load from test bundle
     public static let LoadDatabasePrefix = "FIREFOX_LOAD_DB_NAMED:"
     public static let LoadTabsStateArchive = "LOAD_TABS_STATE_ARCHIVE_NAMED:"
+
+    /// After the colon, put a URL to route once startup finishes, as if the app had been opened with it
+    /// (an internal scheme deep link such as `fennec://deep-link?url=settings/theme`).
+    /// For web pages, use `fennec://open-url?url=<encoded url>`: a bare http(s) URL is handled as Firefox being
+    /// opened as the default browser, which marks it as the default browser and records telemetry.
+    /// Repeat the argument to route several URLs in order.
+    public static let OpenURL = "FIREFOX_OPEN_URL:"
+
+    /// The URLs passed with `OpenURL` in `arguments`, in order. Arguments that aren't valid URLs are skipped.
+    public static func openURLs(in arguments: [String]) -> [URL] {
+        return arguments.compactMap { argument in
+            guard argument.hasPrefix(OpenURL) else { return nil }
+            let value = String(argument.dropFirst(OpenURL.count))
+            guard let url = URL(string: value), url.scheme != nil else { return nil }
+            return url
+        }
+    }
 }
