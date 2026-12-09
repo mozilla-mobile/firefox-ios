@@ -19,6 +19,7 @@ public enum SummarizerError: Error, LocalizedError {
     case cancelled
     case noContent
     case tosConsentMissing
+    case contentGated
     case unknown(Error)
 
     /// Returns a telemetry-safe string describing how the summarizer failed.
@@ -69,6 +70,7 @@ public enum SummarizerError: Error, LocalizedError {
         case .unableToExtractContent: return ""
         case .unknown: return ""
         case .tosConsentMissing: return ""
+        case .contentGated: return ""
         }
     }
 
