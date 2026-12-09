@@ -25,3 +25,17 @@ public struct MenuSection: Equatable, Sendable {
         self.options = options
     }
 }
+
+extension MenuSection {
+    /// The same section shown as regular rows, one per option. Used for the horizontal tabs
+    /// at accessibility text sizes, where they do not fit side by side.
+    func asRegularSection() -> MenuSection {
+        return MenuSection(
+            isHorizontalTabsSection: false,
+            groupA11yLabel: groupA11yLabel,
+            isExpanded: isExpanded,
+            isHomepage: isHomepage,
+            options: options
+        )
+    }
+}
