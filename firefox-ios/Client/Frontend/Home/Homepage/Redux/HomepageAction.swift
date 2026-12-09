@@ -72,6 +72,10 @@ enum HomepageMiddlewareActionType: ActionType {
     case didBecomeActive
     case didEnterBackground
     case configuredPrivacyNotice
-    case configuredSearchBar
     case configuredNotificationCard
+}
+
+enum HomepageMiddlewareModernAction: ModernAction, Equatable {
+    /// Fired when the enable state for the Center Search feature is first set (or changed).
+    case didInitializeCenterSearch(isEnabled: Bool)
 }

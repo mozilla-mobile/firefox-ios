@@ -252,366 +252,72 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
     }
 
-    // MARK: - Search Bar
-    func test_initializeAction_configuresSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
+    // MARK: - Center Search
+
+    func testInitializeAction_initializesCenterSearch_withEnabledPayload_whenCenterSearchEnabled() throws {
+        let isCenterSearchEnabled = true
+        let expectedAction = HomepageMiddlewareModernAction.didInitializeCenterSearch(
+            isEnabled: isCenterSearchEnabled
+        )
+        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: isCenterSearchEnabled)
+
+        let subject = createSubject()
+
+        let action = HomepageAction(
+            windowUUID: .XCTestDefaultUUID,
+            actionType: HomepageActionType.initialize
+        )
+
+        // No need to wait on the store for synchronous action handling
+        subject.homepageProvider.legacyMiddleware(AppState(), action)
+
+        // FIXME: FXIOS-17568 Add a ModernAction check test wrapper for the `MockStore.dispatchedModernActions` checks
+        // Expect exactly one .didInitializeCenterSearch action to fire. Disregard other actions.
+        let filteredActions = mockStore.dispatchedModernActions
+            .compactMap { $0 as? HomepageMiddlewareModernAction }
+            .filter {
+                if case .didInitializeCenterSearch = $0 { return true }
+                return false
+            }
+
+        XCTAssertEqual(
+            filteredActions,
+            [expectedAction]
+        )
+    }
+
+    func testInitializeAction_initializesCenterSearch_withDisabledPayload_whenCenterSearchDisabled() throws {
+        let isCenterSearchEnabled = false
+        let expectedAction = HomepageMiddlewareModernAction.didInitializeCenterSearch(
+            isEnabled: isCenterSearchEnabled
+        )
+        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: isCenterSearchEnabled)
+
         let subject = createSubject()
         let action = HomepageAction(
             windowUUID: .XCTestDefaultUUID,
             actionType: HomepageActionType.initialize
         )
 
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
+        // No need to wait on the store for synchronous action handling
         subject.homepageProvider.legacyMiddleware(AppState(), action)
 
-        wait(for: [dispatchExpectation], timeout: 1)
+        // FIXME: FXIOS-17568 Add a ModernAction check test wrapper for the `MockStore.dispatchedModernActions` checks
+        // Expect exactly one .didInitializeCenterSearch action to fire. Disregard other actions.
+        let filteredActions = mockStore.dispatchedModernActions
+            .compactMap { $0 as? HomepageMiddlewareModernAction }
+            .filter {
+                if case .didInitializeCenterSearch = $0 { return true }
+                return false
+            }
 
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
+        XCTAssertEqual(
+            filteredActions,
+            [expectedAction]
         )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
     }
 
-    func test_initializeAction_doesNotConfigureSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: false)
-        let subject = createSubject()
-        let action = HomepageAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: HomepageActionType.initialize
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
-    }
-
-    func test_initializeAction_withBottomAddressBar_doesNotConfigureSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let subject = createSubject(searchBarPosition: .bottom)
-        let action = HomepageAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: HomepageActionType.initialize
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, _) = try getActionInfo(for: .configuredSearchBar)
-
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
-    }
-
-    func test_viewWillTransitionAction_configuresSearchBar() throws {
-        let subject = createSubject()
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let action = HomepageAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: HomepageActionType.viewWillTransition
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
-    }
-
-    func test_viewWillTransitionAction_doesNotConfigureSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: false)
-        let subject = createSubject()
-        let action = HomepageAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: HomepageActionType.viewWillTransition
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
-    }
-
-    func test_toolbarCancelEditAction_configuresSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let subject = createSubject()
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.modernMiddleware(
-            AppState(),
-            ToolbarModernAction.cancelEdit(url: nil),
-            .XCTestDefaultUUID
-        )
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
-    }
-
-    func test_toolbarCancelEditAction_doesNotConfigureSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: false)
-        let subject = createSubject()
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.modernMiddleware(
-            AppState(),
-            ToolbarModernAction.cancelEdit(url: nil),
-            .XCTestDefaultUUID
-        )
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
-    }
-
-    func test_toolbarPositionChangedAction_configuresSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let subject = createSubject()
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.modernMiddleware(
-            AppState(),
-            ToolbarModernAction.toolbarPositionChanged(position: .top),
-            .XCTestDefaultUUID
-        )
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
-    }
-
-    func test_viewWillAppearAction_configuresSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let subject = createSubject()
-        let action = HomepageAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: HomepageActionType.viewWillAppear
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
-    }
-
-    func test_navigateBackAction_configuresSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let subject = createSubject()
-        let action = ToolbarAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: GeneralBrowserActionType.navigateBack
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
-    }
-
-    func test_navigateBackAction_doesNotConfigureSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: false)
-        let subject = createSubject()
-        let action = ToolbarAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: GeneralBrowserActionType.navigateBack
-        )
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
-    }
-
-    func test_didCloseTabAction_configuresSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: true)
-        let subject = createSubject()
-        let action = ToolbarAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: GeneralBrowserActionType.didCloseTabFromToolbar
-        )
-
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, true)
-    }
-
-    func test_didCloseTabAction_doesNotConfigureSearchBar() throws {
-        setupNimbusAnimatedCenterSearchBarTesting(isEnabled: false)
-        let subject = createSubject()
-        let action = ToolbarAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: GeneralBrowserActionType.didCloseTabFromToolbar
-        )
-        let dispatchExpectation = XCTestExpectation(description: "Search bar configured middleware action dispatched")
-
-        mockStore.dispatchCalled = {
-            dispatchExpectation.fulfill()
-        }
-
-        subject.homepageProvider.legacyMiddleware(AppState(), action)
-
-        wait(for: [dispatchExpectation], timeout: 1)
-
-        let (configuredSearchBarAction, configuredSearchBarActionCount) = try getActionInfo(for: .configuredSearchBar)
-
-        let configuredSearchBarActionType = try XCTUnwrap(
-            configuredSearchBarAction.actionType as? HomepageMiddlewareActionType
-        )
-
-        XCTAssertEqual(configuredSearchBarActionCount, 1)
-        XCTAssertEqual(configuredSearchBarActionType, .configuredSearchBar)
-        XCTAssertEqual(configuredSearchBarAction.isCenterSearchEnabled, false)
-    }
-
-    func test_initializeAction_dispatchesConfiguresPrivacyNotice_withTrueValue() throws {
+    func testInitializeAction_dispatchesConfiguresPrivacyNotice_withTrueValue() throws {
         let mockPrivacyNoticeHelper = MockPrivacyNoticeHelper()
         mockPrivacyNoticeHelper.shouldShowResult = true
         let subject = createSubject(privacyNoticeHelper: mockPrivacyNoticeHelper)
@@ -643,7 +349,7 @@ final class HomepageMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(configuredPrivacyNoticeActionType, .configuredPrivacyNotice)
     }
 
-    func test_initializeAction_doesNotDispatchConfiguresPrivacyNotice() throws {
+    func testInitializeAction_doesNotDispatchConfiguresPrivacyNotice() throws {
         let mockPrivacyNoticeHelper = MockPrivacyNoticeHelper()
         mockPrivacyNoticeHelper.shouldShowResult = false
         let subject = createSubject(privacyNoticeHelper: mockPrivacyNoticeHelper)

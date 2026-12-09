@@ -1137,7 +1137,37 @@ class BrowserViewController: UIViewController,
         }
 
         dismissModalsIfStartAtHome()
-        addressToolbarContainer.isHidden = state.homepageSearchBarState.isShowingCenterSearchBar
+
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
+    }
+
+    /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within
+    /// the homepage.
+    /// - Parameter viewSize: The size of the BVC view. This might be the new size of the view (if animating a rotation).
+    ///                       Otherwise, it is simply the BVC view's current `bounds.size`.
+    ///
+    /// Note: Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux, it is
+    /// necessary to call this method on all imperative paths that update the content container's embedded content inside the
+    /// BVC. For the same reason, we call this on rotations (since the Center Search is only embedded in portrait).
+    private func updateAddressBarVisibility(givenViewSize viewSize: CGSize) {
+        let isCenterSearchEmbeddedInHomepage = browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false
+
+        // Imperative path check; the logic of what is currently embedded in the BVC's content container is not logic that
+        // has been fully migrated to Redux yet
+        let isDisplayingHomepage = contentContainer.hasHomepage
+
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+
+        let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
+                                   && isDisplayingHomepage
+                                   && isOrientationCompatible
+
+        guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
+
+        addressToolbarContainer.isHidden = shouldHideAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
     }
 
     private func showToastType(toast: ToastType) {
@@ -1724,6 +1754,18 @@ class BrowserViewController: UIViewController,
             legacyScrollController?.updateMinimumZoom()
             topTabsViewController?.scrollToCurrentTab(false, centerCell: false)
             searchController?.view.layoutIfNeeded()
+
+            // Center Search: Update visibility on imperative (non-Redux) device rotations
+            if CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: size) {
+                // If going from iPhone landscape -> portrait, don't animate; immediately hide the address bar because the
+                // homepage's Center Search bar will become visible
+                UIView.performWithoutAnimation {
+                    updateAddressBarVisibility(givenViewSize: size)
+                }
+            } else {
+                // If going from iPhone portrait -> landscape, animate the toolbar change
+                updateAddressBarVisibility(givenViewSize: size)
+            }
         }, completion: { [weak self] _ in
             legacyScrollController?.traitCollectionDidChange()
             legacyScrollController?.setMinimumZoom()
@@ -1996,6 +2038,7 @@ class BrowserViewController: UIViewController,
 
     func frontEmbeddedContent(_ viewController: ContentContainable) {
         contentContainer.update(content: viewController)
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
         updateVerticalBarBackground()
         statusBarOverlay.resetState(isHomepage: contentContainer.hasHomepage)
         updateContentContainerTopConstraint()
@@ -2014,6 +2057,8 @@ class BrowserViewController: UIViewController,
         addChild(viewController)
         viewController.willMove(toParent: self)
         contentContainer.add(content: viewController)
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
+
         // Forces a layout pass for the homepage to fix a Duo bug where a stale layout
         // animates when the homepage is selected after folding/unfolding the device
         if viewController is HomepageViewController {

@@ -273,6 +273,11 @@ final class HomepageViewController: UIViewController,
                 actionType: HomepageActionType.viewWillTransition
             )
         )
+
+        // Center Search: Update visibility on imperative (non-Redux) device rotations
+        coordinator.animate(alongsideTransition: { [self] context in
+            self.updateEmbeddedSearchBarVisibility(givenViewSize: size)
+        }, completion: nil)
     }
 
     // Called when the homepage is displayed to make sure it's vertical scroll position is persisted.
@@ -442,16 +447,23 @@ final class HomepageViewController: UIViewController,
     }
 
     func newState(state: HomepageLens) {
+        let previousLens = self.homepageLens
+        self.homepageLens = state
+
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
-        // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change
-        // this is a quick workaround to avoid blocking the main thread by calling apply snapshot many times.
-        if homepageLens.homepageState != state.homepageState {
-            let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
-                                     == homepageLens.homepageState.wallpaperState.availableContentHeight
-            self.homepageLens = state
+        // Center Search: Update the embedded search bar's visibility, if needed
+        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
-            embeddedAddressBarView.isHidden = !state.homepageState.searchBarState.isShowingCenterSearchBar
+        /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
+        /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
+        ///
+        /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
+        /// `HomepageState`, so we check for changes there as well.
+        if previousLens.homepageState != state.homepageState
+           || previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch {
+            let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
+                                       == homepageLens.homepageState.wallpaperState.availableContentHeight
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -506,6 +518,20 @@ final class HomepageViewController: UIViewController,
         ])
 
         view.sendSubviewToBack(wallpaperView)
+    }
+
+    func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
+        let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+
+        let isShowingCenterSearch = shouldEmbedCenterSearch
+                                    && isOrientationCompatible
+
+        embeddedAddressBarView.isHidden = !isShowingCenterSearch
+        embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
     }
 
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {
@@ -955,11 +981,14 @@ final class HomepageViewController: UIViewController,
         guard let headerView = getNewsTransitionHeader()  else { return }
         headerView.setTransitionEnabled(transitionEnabled)
         headerView.setTransitionProgress(transitionProgress)
-        headerView.setEmbeddedAddressBarOffset(embeddedAddressBarOverlap(with: headerView))
+        headerView.setEmbeddedAddressBarOffset(
+            embeddedAddressBarOverlap(with: headerView)
+        )
     }
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
-        guard homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
+        // Center Search can affect the visibility of `embeddedAddressBarView`, so check its computed visibility here first
+        guard !embeddedAddressBarView.isHidden,
               embeddedAddressBarView.superview != nil
         else { return 0 }
 
@@ -1288,8 +1317,15 @@ final class HomepageViewController: UIViewController,
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(
+            givenSize: self.view.bounds.size
+        )
+
         dataSource?.updateSnapshot(
             lens: homepageLens,
+            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
@@ -1415,6 +1451,8 @@ final class HomepageViewController: UIViewController,
             )
         case .searchBar:
             dispatchDidSelectCardItemAction(with: item)
+            // TODO: FXIOS-16914 Start animating center search bar here. Replace the old .tapOnHomepageSearchBar action.
+            // store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
             dispatchNavigationBrowserAction(
                 with: NavigationDestination(.homepageZeroSearch),
                 actionType: NavigationBrowserActionType.tapOnHomepageSearchBar

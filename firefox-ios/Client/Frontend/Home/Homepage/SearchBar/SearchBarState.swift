@@ -12,83 +12,60 @@ import Shared
 @Copyable
 struct SearchBarState: StateType, Equatable {
     var windowUUID: WindowUUID
-    // FIXME: FXIOS-17392 UI state should be moved to a homepage lens
-    let isShowingCenterSearchBar: Bool
-    let isHomepageVisible: Bool
+
+    /// Whether the embedded center search bar feature is enabled on the homepage
+    let isCenterSearchEnabled: Bool
 
     init(windowUUID: WindowUUID) {
         self.init(
             windowUUID: windowUUID,
-            isShowingCenterSearchBar: false,
-            isHomepageVisible: false
+            isCenterSearchEnabled: false
         )
     }
 
     init(
         windowUUID: WindowUUID,
-        isShowingCenterSearchBar: Bool,
-        isHomepageVisible: Bool
+        isCenterSearchEnabled: Bool
     ) {
         self.windowUUID = windowUUID
-        self.isShowingCenterSearchBar = isShowingCenterSearchBar
-        self.isHomepageVisible = isHomepageVisible
+        self.isCenterSearchEnabled = isCenterSearchEnabled
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        // Does not handle any modern actions
-        return defaultState(from: state)
+        // Only handle actions on this window
+        guard state.windowUUID == actionWindowUUID else { return defaultState(from: state) }
+
+        if let action = action as? HomepageMiddlewareModernAction {
+            return handle(homepageMiddlewareAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else {
+            return defaultState(from: state)
+        }
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
-        guard action.windowUUID == .unavailable || action.windowUUID == state.windowUUID
-        else {
-            return defaultState(from: state)
-        }
+        // This state does not handle any legacy actions.
+        return defaultState(from: state)
+    }
 
-        switch action.actionType {
-        case HomepageMiddlewareActionType.configuredSearchBar:
-            return handleSearchBarInitialization(action: action, state: state)
-
-        case HomepageActionType.viewWillAppear:
-            return state.copy(isHomepageVisible: true)
-
-        case HomepageActionType.viewWillDisappear:
+    private static func handle(
+        homepageMiddlewareAction action: HomepageMiddlewareModernAction,
+        forWindowUUID windowUUID: WindowUUID,
+        forState state: Self
+    ) -> Self {
+        switch action {
+        case .didInitializeCenterSearch(let isEnabled):
             return state
-                .copy(isShowingCenterSearchBar: false)
-                .copy(isHomepageVisible: false)
-
-        // Hide homepage search bar when entering zero search state or editing
-        case GeneralBrowserActionType.enteredZeroSearchScreen,
-            ToolbarActionType.didStartEditingUrl:
-            return handleHidingSearchBar(action: action, state: state)
-        default:
-            return defaultState(from: state)
+                .resetTransientState()
+                .copy(isCenterSearchEnabled: isEnabled)
         }
-    }
-
-    private static func handleSearchBarInitialization(action: Action, state: Self) -> SearchBarState {
-        guard let isCenterSearchEnabled = (action as? HomepageAction)?.isCenterSearchEnabled else {
-            return defaultState(from: state)
-        }
-
-        return state.copy(
-            isShowingCenterSearchBar: isCenterSearchEnabled && state.isHomepageVisible
-        )
-    }
-
-    private static func handleHidingSearchBar(action: Action, state: Self) -> SearchBarState {
-        return state.copy(
-            isShowingCenterSearchBar: false
-        )
     }
 
     static func defaultState(from state: SearchBarState) -> SearchBarState {
         return SearchBarState(
             windowUUID: state.windowUUID,
-            isShowingCenterSearchBar: state.isShowingCenterSearchBar,
-            isHomepageVisible: state.isHomepageVisible
+            isCenterSearchEnabled: state.isCenterSearchEnabled
         )
     }
 }

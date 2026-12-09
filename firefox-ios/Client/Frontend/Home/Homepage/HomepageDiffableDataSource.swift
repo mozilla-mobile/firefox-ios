@@ -126,6 +126,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
 
     func updateSnapshot(
         lens: HomepageLens,
+        isOrientationCompatibleWithCenterSearch: Bool,
         selectedNewsfeedCategoryID: String? = nil,
         jumpBackInDisplayConfig: JumpBackInSectionLayoutConfiguration,
         showiPadSetup: ShowiPadSetup = false,
@@ -140,8 +141,11 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                                          state.wallpaperState.wallpaperConfiguration.logoTextColor,
                                          showiPadSetup)
 
+        // Center Search: Configure the visibility of the center search. Unfortunately rotation doesn't live in Redux, but in
+        // imperative code paths. So that is why we check that all embed conditions are met including the portrait
+        // orientation.
         let centerSearchBarLayoutConfiguration = HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
-            isShowingCenterSearchBar: state.searchBarState.isShowingCenterSearchBar,
+            isShowingCenterSearchBar: lens.shouldEmbedCenterSearch && isOrientationCompatibleWithCenterSearch,
             isShowingPrivacyNotice: state.privacyNoticeState.shouldShowPrivacyNotice,
             isShowingMessageCard: state.messageState.messageCardConfiguration != nil
         )
@@ -161,7 +165,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             snapshot.appendItems([.messageCard(configuration)], toSection: messageCardSection)
         }
 
-        if state.searchBarState.isShowingCenterSearchBar {
+        if lens.shouldEmbedCenterSearch && isOrientationCompatibleWithCenterSearch {
             let centerSearchBarSection = HomepageSection.centerSearchBar(centerSearchBarLayoutConfiguration)
             snapshot.appendSections([centerSearchBarSection])
             snapshot.appendItems([.searchBar], toSection: centerSearchBarSection)
