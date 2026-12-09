@@ -4,7 +4,7 @@
 
 "use strict";
 import { Readability, isProbablyReaderable} from "@mozilla/readability";
-import { findRecipeJSONLD } from "./JSONLD";
+import { findRecipeJSONLD, isGatedJSONLD } from "./JSONLD";
 
 const CONTENT_TYPES = {generic: "generic", recipe: "recipe"};
 
@@ -74,7 +74,16 @@ const checkSummarization = async (maxWords) => {
   // 0. Document should be ready before we do anything.
   await documentReady();
 
-  // 1. Readerable check
+  // 1. Gated content check
+  if (isGatedJSONLD()) {
+    return {
+      canSummarize: false,
+      reason: "contentGated",
+      wordCount: 0,
+    };
+  }
+
+  // 2. Readerable check
   if (!isProbablyReaderable(document)) {
     return {
       canSummarize: false,
@@ -83,7 +92,7 @@ const checkSummarization = async (maxWords) => {
     };
   }
 
-  // 2. If it's a recipe return jsonld instead
+  // 3. If it's a recipe return jsonld instead
   const recipe = findRecipeJSONLD();
   if (recipe) {
     const recipeString = JSON.stringify(recipe);
@@ -96,7 +105,7 @@ const checkSummarization = async (maxWords) => {
     };
   }
 
-  // 3. Extract and count words
+  // 4. Extract and count words
   const text = extractContent();
   const wordCount = countWords(text);
 
