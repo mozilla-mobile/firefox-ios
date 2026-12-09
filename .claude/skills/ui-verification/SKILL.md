@@ -15,7 +15,6 @@ Then create the run ID and output folder:
 
 ```bash
 RUN_ID="uiv-$(date +%Y%m%d-%H%M%S)-$RANDOM"; OUT="${TMPDIR}ui-verification/$RUN_ID"
-SKILL_DIR=.claude/skills/ui-verification
 mkdir -p "$OUT"; echo "$OUT"
 ```
 
@@ -41,23 +40,15 @@ Every capture runs in one configuration: an **iPhone 18 Pro** (`com.apple.CoreSi
 
 If the diff changes something this configuration can't show (dark or private colors, landscape layout, large text, other devices), say so when you list the screens.
 
-## 3. Who does what
+## 3. Capture order
 
-Reasoning happens once per screen. Running the captures is mechanical and is done by a script, not by agents.
-
-1. **Main agent:** reads the diff (section 1), starts the build (section 4), and writes the matrix file (section 7).
-2. **Rehearsal:** for each screen, work out the flow and write its flow file (sections 5–6).
-   - One or two screens: the main agent rehearses them itself.
-   - Three or more screens: start one subagent per screen on **Sonnet**, in parallel, in the foreground. Give each one the screen, how to reach it, what the diff changed there, its own run ID prefix (`$RUN_ID-r<n>`), the built `.app` path, and sections 4, 5 and 6 of this skill. It creates and deletes its own rehearsal simulator and returns only the path of its flow file. Don't use Haiku; rehearsal means reading accessibility trees and adapting to layouts.
-3. **Runner:** `run-matrix.sh` (section 7) captures every screen on its own simulator. No model is involved.
-4. **Repair:** if a capture fails, fix that flow, then re-run with a matrix file listing only the failed screens.
+One agent reads the diff, builds the app once, captures the listed screens one at a time, and writes the report.
 
 ## 4. Simulators and the build
 
 Other agents and the user may be using simulators at the same time. Never touch a simulator this run did not create.
 
-- Rehearsal simulators: create one with `xcrun simctl create "$RUN_ID-r<n>" <device type id> <runtime id>`, then boot it and wait with `xcrun simctl bootstatus <udid> -b`. Delete it when rehearsal is done, including when it fails.
-- The runner creates its own simulators, tracks them in `$OUT/simulators.txt`, and deletes them.
+- Create a capture simulator with `xcrun simctl create "<run-specific name>" <device type id> <runtime id>`. Append its UDID to `$OUT/simulators.txt`, then boot it and wait with `xcrun simctl bootstatus <udid> -b`. Shut it down and delete it when its captures are done, including on failure or interruption.
 - Pass only this run's UDIDs to every `axe` and `xcrun simctl` command. Never use the `booted` alias, never pick a device from `axe list-simulators` or `simctl list`, and never shut down, erase, or delete a simulator this run did not create. If you find leftover `uiv-*` simulators from other runs, mention them to the user; don't delete them.
 - If you serve a local test page, bind to a free port chosen at runtime, not a fixed one.
 
@@ -72,7 +63,7 @@ xcodebuild build -project firefox-ios/Client.xcodeproj -scheme Fennec \
 
 `ARCHS=arm64` matters: the generic destination otherwise also builds x86_64, roughly doubling build time. The build starts from an empty DerivedData, so expect about 4–5 minutes; run it in the background and wait for it. The app is at `$OUT/DerivedData/Build/Products/Debug-iphonesimulator/Client.app`. Bootstrap downloads the gitignored `firefox-ios/bin/nimbus-fml.sh` (without it the build fails in the Nimbus script phase), installs the pinned SwiftLint, and builds the user scripts. If it fails (for example, no network), stop and tell the user.
 
-Launch the app with the arguments that suppress first-run UI (from `BrowserKit/Sources/Common/Constants/LaunchArguments.swift`); the runner adds them itself:
+Install the build with `xcrun simctl install <udid> "<path to Client.app>"`. Read `CFBundleIdentifier` from the app's `Info.plist`, then launch with `xcrun simctl launch <udid> <bundle-id>` and these arguments from `BrowserKit/Sources/Common/Constants/LaunchArguments.swift` to suppress first-run UI:
 
 ```
 FIREFOX_TEST FIREFOX_SKIP_INTRO FIREFOX_SKIP_WHATS_NEW FIREFOX_SKIP_ETP_COVER_SHEET FIREFOX_SKIP_CONTEXTUAL_HINTS FIREFOX_SKIP_TERMS_OF_USE SKIP_DEFAULT_BROWSER_ONBOARDING SKIP_APPLE_INTELLIGENCE FIREFOX_CLEAR_PROFILE
@@ -98,14 +89,14 @@ Launch the app with `FIREFOX_OPEN_URL:<url>` (read by `UITestAppDelegate`, so on
 xcrun simctl launch <udid> org.mozilla.ios.Fennec FIREFOX_TEST <skip flags…> "FIREFOX_OPEN_URL:fennec://deep-link?url=settings/theme"
 ```
 
-Don't open URLs with `xcrun simctl openurl`: iOS may then ask "Open in Firefox?", not every time, and hold the URL back until it is confirmed. The runner stops if the build has no `FIREFOX_OPEN_URL:` argument.
+Don't open URLs with `xcrun simctl openurl`: iOS may ask "Open in Firefox?" and hold the URL back until it is confirmed. If the build lacks `FIREFOX_OPEN_URL:` support, report it and stop.
 
 Start URLs:
 
 - Deep link: `<scheme>://deep-link?url=<path>`. The paths are in `firefox-ios/Client/Coordinators/Router/DeeplinkInput.swift`; app actions are in `Route.swift`. Useful ones: `settings/general`, `settings/theme`, `settings/homepage`, `settings/search`, `homepanel/bookmarks`, `homepanel/history`, `homepanel/downloads`, `homepanel/reading-list`, `homepanel/new-tab`.
 - Web page: `<scheme>://open-url?url=<encoded url>`. Prefer this to a bare `https://` URL, which the app treats as being opened as the default browser (it sets the default-browser flag and records telemetry).
 
-Read the internal URL scheme from `MozInternalURLScheme` in the built app's `Info.plist` (`fennec` for the Fennec scheme). One argument covers every existing route. A screen without a route of its own (for example the summarizer or quick answers) is reached by opening the closest route or web page, then a tap step or two in the flow. Don't add a route or launch argument per feature.
+Read the internal URL scheme from `MozInternalURLScheme` in the built app's `Info.plist` (`fennec` for the Fennec scheme). One argument covers every existing route. For a screen without a route of its own (for example the summarizer or quick answers), open the closest route or web page and navigate from there. Don't add a route or launch argument per feature.
 
 For web content, prefer a local page or a stable public page over anything that changes between runs.
 
@@ -113,10 +104,10 @@ For web content, prefer a local page or a stable public page over anything that 
 
 When a screen needs data (history, bookmarks, many tabs), load it before launch rather than creating it with taps:
 
-1. **Fixture launch arguments first,** in the flow's `# launch:` header. The files live in the repository's `test-fixtures/` folder, which the build copies into the app.
+1. **Fixture launch arguments first.** The files live in the repository's `test-fixtures/` folder, which the build copies into the app.
    - `FIREFOX_LOAD_DB_NAMED:<file>`: a `places.db` with history and bookmarks, for example `testHistoryDatabase100-places.db` or `testBookmarksDatabase100-places.db`. Make new ones with `test-fixtures/generate-test-db.py`.
    - `LOAD_TABS_STATE_ARCHIVE_NAMED:<file>`: saved tabs, for example `tabsState20.archive`.
-   - Both are a `fatalError` together with `FIREFOX_CLEAR_PROFILE`, so the runner leaves that flag out for flows that use them and reinstalls the app before each such capture instead.
+   - Both are a `fatalError` together with `FIREFOX_CLEAR_PROFILE`. Leave that flag out of fixture launches and start them with a fresh install.
 2. **Fallback:** write files into the app's data container (`xcrun simctl get_app_container <udid> org.mozilla.ios.Fennec data`) before launch. This is untested and depends on internal paths and database schema versions; tell the user when you rely on it.
 
 Add fixtures one at a time, as real verifications need them. There is no general fixture framework.
@@ -125,54 +116,24 @@ Add fixtures one at a time, as real verifications need them. There is no general
 
 Capture the build exactly as its source builds it. Don't add test-only code during a run (patches break over time, you'd be verifying a modified app, and every run pays for it), and never commit verification-only code to the app beyond the `FIREFOX_OPEN_URL:` argument. If a screen can't be reached or set up with routes, fixtures and taps, report it as not captured.
 
-## 6. The flow file
+## 6. Capture on arrival
 
-Rehearse each screen step by step with `describe-ui` and taps until the flow works, then write it down as `$OUT/flows/<screen>.flow`. The runner replays it on a fresh simulator. If a screen has two or three meaningful states (for example empty and populated), capture each with its own `screenshot <label>` line.
+Navigate directly on the capture simulator. Use `axe describe-ui` to confirm that an accessibility label, identifier, or value specific to the intended screen and state is visible after navigation settles. For example, look for `Website Dark Mode` after opening Theme Settings.
 
-```
-# start: deep-link:homepanel/history
-# launch: FIREFOX_LOAD_DB_NAMED:testHistoryDatabase100-places.db
-# ready: Recently Closed
-screenshot list
-```
-
-- `# start:` is `deep-link:<path>`, `url:<http(s) url>`, or `none`. The runner launches the app fresh, routed to the start location (section 5).
-- `# ready:` is text contained in the accessibility label, identifier or value of an element that only shows once the start location has loaded and is the right screen (for example `Website Dark Mode` for `settings/theme`). Always set it. The runner waits until it is on screen (25 s at most) before running steps, which covers startup, routing, animations and page loads, and fails the capture if it never appears, which catches failed routes and unexpected sheets instead of capturing the wrong screen.
-- `# launch:` adds launch arguments, space separated, for fixtures (section 5), for example `# launch: FIREFOX_LOAD_DB_NAMED:testHistoryDatabase100-places.db`.
-- Other lines are `axe batch` steps (`tap`, `swipe`, `gesture`, `type`, `key`, `button`, `sleep`, …), run in order.
-- `ready <label or id>` waits for an element the same way as `# ready:`. Put one after every tap that opens a sheet, menu, page or screen, before the next tap or capture, so each step acts on the screen it expects.
-- `screenshot <label>` captures the current state. Without any, the runner takes one screenshot at the end.
-- `axe <command …>` runs a standalone AXe command that isn't a batch step. The runner appends `--udid`.
-
-Before running the matrix, replay each flow once on the rehearsal simulator to confirm it works from a fresh launch.
-
-## 7. Run the matrix
-
-Write `$OUT/matrix.tsv`, one tab-separated line per simulator, listing the screens it captures. With one configuration this is a single `baseline` row:
-
-```
-# row  device_type_id  runtime_id  screens
-baseline	com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro	com.apple.CoreSimulator.SimRuntime.iOS-27-2	theme-settings,history
-```
-
-Resolve the runtime ID with `xcrun simctl list runtimes`. Then run, in the foreground:
+As soon as the intended state is visible, capture it on that same simulator. Use the first successful navigation for the final screenshot, including when you had to explore to reach it. Skip rehearsal, replay, and app or simulator restarts for that capture.
 
 ```bash
-.claude/skills/ui-verification/run-matrix.sh --app <path to .app> --matrix "$OUT/matrix.tsv" \
-  --flows "$OUT/flows" --out "$OUT" --run-id "$RUN_ID" [--jobs 3]
+axe screenshot --output "$OUT/theme-settings.png" --udid <udid>
 ```
 
-- `--jobs` is how many rows (and therefore simulators) run at once. Default 3; don't go above 4.
-- The runner deletes every simulator it created when it finishes, fails, or is interrupted.
+For multiple meaningful states, capture each as it appears and use distinct filenames such as `history-empty.png` and `history-populated.png`. If a capture fails, recover from the current state when possible. If the intended state remains unreachable, record the reason and save a diagnostic screenshot if it helps explain the failure.
 
-It writes the screenshots and `results.tsv` (`row screen status file note`) to `$OUT`, with logs in `$OUT/logs/<row>.log`. Status is `ok` or `failed` (step, launch, or install failed, or the `ready` element never appeared; read the row's log and the `-not-ready.png` screenshot, if any).
-
-## 8. Output
+## 7. Output
 
 Every run writes `$OUT/report.md`, including runs that fail part-way. It contains, in this order:
 
 1. A title with the branch name, then one line with the base's short hash (for example `merge base with origin/main (13c95cb20e)`) and a one-sentence summary of the diff.
-2. One table row per screen from `results.tsv`, with its screenshot.
+2. One table row per captured screen, with screenshots for each captured state.
 3. **Not captured:** any screen that could not be captured and why (missing runtime, unreachable screen, crash). Omit the section if everything was captured.
 
 Then reply to the user with the folder path, the report, and the screenshots embedded inline. Do not add judgments about whether the UI looks correct.
