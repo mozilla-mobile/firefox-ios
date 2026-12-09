@@ -55,6 +55,22 @@ pipelines:
         - firefox_fullfunctional_shard
         should_always_run: workflow
 
+  pipeline_firefox_tests_ios17:
+    workflows:
+      firefox_tests_ios17: {}
+      firefox_smoketest_run:
+        depends_on:
+        - firefox_tests_ios17
+      firefox_fullfunctional_shard:
+        depends_on:
+        - firefox_tests_ios17
+        parallel: 4
+      firefox_fullfunctional_report:
+        depends_on:
+        - firefox_smoketest_run
+        - firefox_fullfunctional_shard
+        should_always_run: workflow
+
   pipeline_firefox_tests_ios18:
     workflows:
       firefox_tests_ios18: {}
@@ -343,6 +359,14 @@ workflows:
     after_run:
     - _firefox_fullfunctional_build
 
+  firefox_tests_ios17:
+    envs:
+    - SLACK_TITLE: Smoketest and Full Functional Tests iPhone (iOS 17.5)
+    - DESTINATION: platform=iOS Simulator,name=iPhone 15,OS=17.5
+    - SCHEME: Firefox
+    after_run:
+    - _firefox_fullfunctional_build
+
   firefox_tests_ios18:
     envs:
     - SLACK_TITLE: Smoketest and Full Functional Tests iPhone (iOS 18.6)
@@ -370,6 +394,15 @@ workflows:
     - restore-spm-cache@3:
         is_always_run: true
     - activate-build-cache-for-xcode@0: {}
+    - script@1:
+        title: Install the iOS 17.5 simulator runtime when the destination needs it
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            case "$DESTINATION" in
+              *OS=17.5*) bitrise/scripts/install-simulator-runtime.sh 17.5 "$DESTINATION" ;;
+            esac
     - xcode-build-for-test@3:
         title: Build Firefox iOS
         inputs:
@@ -407,6 +440,15 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - script@1:
+        title: Install the iOS 17.5 simulator runtime when the destination needs it
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            case "$DESTINATION" in
+              *OS=17.5*) bitrise/scripts/install-simulator-runtime.sh 17.5 "$DESTINATION" ;;
+            esac
     - xcode-test-without-building@1:
         title: Run smoke tests
         inputs:
@@ -422,6 +464,15 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - script@1:
+        title: Install the iOS 17.5 simulator runtime when the destination needs it
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+            case "$DESTINATION" in
+              *OS=17.5*) bitrise/scripts/install-simulator-runtime.sh 17.5 "$DESTINATION" ;;
+            esac
     - xcode-test-without-building@1:
         title: Run full functional tests shard
         timeout: 7200
