@@ -24,10 +24,8 @@
 /firefox-ios/firefox-ios-tests/Tests/ExperimentIntegrationTests @mozilla-mobile/fxios-automation-1
 /firefox-ios/firefox-ios-tests/Tests/SyncIntegrationTests @mozilla-mobile/fxios-automation-1
 /firefox-ios/firefox-ios-tests/Tests/*.xctestplan @mozilla-mobile/fxios-automation-1
-/firefox-ios/firefox-ios-tests/Tests/UnitTest.xctestplan @mozilla-mobile/fxios-general-owners
 /firefox-ios/Client.xcodeproj/project.pbxproj @mozilla-mobile/fxios-general-owners @mozilla-mobile/fxios-automation-1
 /focus-ios/focus-ios-tests @mozilla-mobile/fxios-automation-1
-/focus-ios/focus-ios-tests/ClientTests @mozilla-mobile/fxios-general-owners
 /bitrise.yml @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
 /bitrise/ @mozilla-mobile/fxios-automation-1
 /bitrise/release.yml @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
@@ -37,5 +35,22 @@
 .github/workflows @mozilla-mobile/fxios-automation-1
 /test-fixtures @mozilla-mobile/fxios-automation-1
 /test-fixtures/generate-metrics.sh @mozilla-mobile/fxios-general-owners
+
+# Unit tests are the whole team's responsibility, reviewed by fxios-general-owners.
+# (Separated from fxios-automation-1)
+/firefox-ios/firefox-ios-tests/Tests/ClientTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/AccountTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/SharedTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/StorageTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/SyncTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/SyncTelemetryTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/UnitTest.xctestplan @mozilla-mobile/fxios-general-owners
+/BrowserKit/Tests @mozilla-mobile/fxios-general-owners
+/BrowserKit/Sources/TestKit @mozilla-mobile/fxios-general-owners
+/MozillaRustComponents/Tests @mozilla-mobile/fxios-general-owners
+/focus-ios/focus-ios-tests/ClientTests @mozilla-mobile/fxios-general-owners
+/focus-ios/focus-ios-tests/UnitTests.xctestplan @mozilla-mobile/fxios-general-owners
+/focus-ios/BlockzillaPackage/Tests @mozilla-mobile/fxios-general-owners
+/focus-ios/Search/Tests @mozilla-mobile/fxios-general-owners
 
 /.github/CODEOWNERS @mozilla-mobile/firefox-ios-codeowners
