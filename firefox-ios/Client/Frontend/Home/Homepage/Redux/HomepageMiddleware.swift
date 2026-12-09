@@ -56,9 +56,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             switch action {
             case .didUpdateCenterSearchPreference(let isEnabled):
                 self.initializeCenterSearch(withWindowUUID: actionWindowUUID)
-
-            default:
-                break
             }
         }
     }
