@@ -156,6 +156,15 @@ workflows:
         is_always_run: true
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+    - xcode-start-simulator@0:
+        title: Start the simulator and wait until it is booted
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Run all smoke tests
         timeout: 3000
@@ -241,6 +250,15 @@ workflows:
         - content: |-
             bitrise/scripts/copy-xctestruns.sh Focus_SmokeTest Focus-SmokeTest iPhone iPad ${DUO_DESTINATION:+Duo}
             bitrise/scripts/copy-xctestruns.sh Focus_FullFunctionalTests Focus-FullFunctionalTest iPhone iPad ${DUO_DESTINATION:+Duo}
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+    - xcode-start-simulator@0:
+        title: Start the simulator and wait until it is booted
+        inputs:
+        - destination: $IPHONE_DESTINATION
+        - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone
         is_always_run: true
@@ -249,6 +267,10 @@ workflows:
         - destination: $IPHONE_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-SmokeTest-iPhone.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
     - xcode-test-without-building@1:
         title: Focus Full Functional Tests - iPhone
         is_always_run: true
@@ -257,6 +279,15 @@ workflows:
         - destination: $IPHONE_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPhone.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+    - xcode-start-simulator@0:
+        title: Start the simulator and wait until it is booted
+        inputs:
+        - destination: $IPAD_DESTINATION
+        - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPad
         is_always_run: true
@@ -265,6 +296,10 @@ workflows:
         - destination: $IPAD_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-SmokeTest-iPad.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
     - xcode-test-without-building@1:
         title: Focus Full Functional Tests - iPad
         is_always_run: true
@@ -273,6 +308,15 @@ workflows:
         - destination: $IPAD_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPad.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+    - xcode-start-simulator@0:
+        title: Start the simulator and wait until it is booted
+        inputs:
+        - destination: $DUO_DESTINATION
+        - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone Duo
         is_always_run: true
@@ -281,6 +325,10 @@ workflows:
         - destination: $DUO_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-SmokeTest-Duo.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
     - xcode-test-without-building@1:
         title: Focus Full Functional Tests - iPhone Duo
         is_always_run: true
@@ -421,6 +469,15 @@ workflows:
         title: Copy xctestrun per device
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+    - xcode-start-simulator@0:
+        title: Start the simulator and wait until it is booted
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Run smoke tests
         inputs:
@@ -440,6 +497,15 @@ workflows:
         title: Copy xctestrun per shard
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_FullFunctionalTestPlan Firefox-FullFunctionalTest ${DEVICE_NAME}-${BITRISE_IO_PARALLEL_INDEX}
+    - script@1:
+        title: Use the software keyboard in the simulator
+        inputs:
+        - content: defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+    - xcode-start-simulator@0:
+        title: Start the simulator and wait until it is booted
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Run full functional tests shard
         timeout: 7200
