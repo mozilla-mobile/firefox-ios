@@ -164,6 +164,7 @@ workflows:
         title: Start the simulator and wait until it is booted
         inputs:
         - destination: $DESTINATION
+        - reset: 'yes'
         - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Run all smoke tests
@@ -258,6 +259,7 @@ workflows:
         title: Start the simulator and wait until it is booted
         inputs:
         - destination: $IPHONE_DESTINATION
+        - reset: 'yes'
         - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone
@@ -279,6 +281,7 @@ workflows:
         title: Start the simulator and wait until it is booted
         inputs:
         - destination: $IPAD_DESTINATION
+        - reset: 'yes'
         - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPad
@@ -300,6 +303,7 @@ workflows:
         title: Start the simulator and wait until it is booted
         inputs:
         - destination: $DUO_DESTINATION
+        - reset: 'yes'
         - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone Duo
@@ -457,6 +461,7 @@ workflows:
         title: Start the simulator and wait until it is booted
         inputs:
         - destination: $DESTINATION
+        - reset: 'yes'
         - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Run smoke tests
@@ -485,6 +490,7 @@ workflows:
         title: Start the simulator and wait until it is booted
         inputs:
         - destination: $DESTINATION
+        - reset: 'yes'
         - wait_for_boot_timeout: 180
     - xcode-test-without-building@1:
         title: Run full functional tests shard
