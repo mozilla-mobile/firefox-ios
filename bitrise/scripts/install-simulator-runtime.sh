@@ -10,8 +10,8 @@ RUNTIME_ID="com.apple.CoreSimulator.SimRuntime.iOS-${VERSION//./-}"
 
 RUNTIMES=$(xcrun simctl list runtimes available)
 if ! grep -qF "$RUNTIME_ID" <<< "$RUNTIMES"; then
-    brew tap robotsandpencils/made
-    brew install robotsandpencils/made/xcodes
+    brew tap xcodesorg/made
+    brew install xcodesorg/made/xcodes
     sudo xcodes runtimes install "iOS $VERSION"
 fi
 
