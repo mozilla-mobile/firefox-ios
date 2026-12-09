@@ -20,6 +20,8 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         static let dataLimitInGB = 5
     }
 
+    static let sheetDetentIdentifier = UISheetPresentationController.Detent.Identifier("vpnOnboardingSheet")
+
     weak var parentCoordinator: ParentCoordinatorDelegate?
     weak var delegate: VPNOnboardingCoordinatorDelegate?
 
@@ -87,8 +89,9 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         controller.modalPresentationStyle = .formSheet
         if traitCollectionProvider().horizontalSizeClass != .regular {
             controller.sheetPresentationController?.detents = [
-                .custom { context in context.maximumDetentValue * UX.sheetHeightRatio },
-                .large()
+                .custom(identifier: Self.sheetDetentIdentifier) { context in
+                    context.maximumDetentValue * UX.sheetHeightRatio
+                }
             ]
         }
 
@@ -144,7 +147,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
                 )
             ],
             learnMoreTitle: .VPN.Settings.LearnMore,
-            ctaTitle: .VPN.Onboarding.TurnOnVPNButton,
+            ctaTitle: .Onboarding.DefaultBrowserPopup.ButtonTitle,
             closeAccessibilityLabel: .CloseButtonTitle,
             ctaAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.ctaButton,
             learnMoreAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.learnMoreButton,
