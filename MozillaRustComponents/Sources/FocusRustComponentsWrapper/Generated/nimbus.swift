@@ -3150,15 +3150,17 @@ public struct EnrollmentChangeEvent: Equatable, Hashable {
     public var reason: String?
     public var change: EnrollmentChangeEventType
     public var featureIds: [String]
+    public var language: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(experimentSlug: String, branchSlug: String, reason: String?, change: EnrollmentChangeEventType, featureIds: [String]) {
+    public init(experimentSlug: String, branchSlug: String, reason: String?, change: EnrollmentChangeEventType, featureIds: [String], language: String? = nil) {
         self.experimentSlug = experimentSlug
         self.branchSlug = branchSlug
         self.reason = reason
         self.change = change
         self.featureIds = featureIds
+        self.language = language
     }
 
     
@@ -3181,7 +3183,8 @@ public struct FfiConverterTypeEnrollmentChangeEvent: FfiConverterRustBuffer {
                 branchSlug: FfiConverterString.read(from: &buf), 
                 reason: FfiConverterOptionString.read(from: &buf), 
                 change: FfiConverterTypeEnrollmentChangeEventType.read(from: &buf), 
-                featureIds: FfiConverterSequenceString.read(from: &buf)
+                featureIds: FfiConverterSequenceString.read(from: &buf), 
+                language: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -3191,6 +3194,7 @@ public struct FfiConverterTypeEnrollmentChangeEvent: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.reason, into: &buf)
         FfiConverterTypeEnrollmentChangeEventType.write(value.change, into: &buf)
         FfiConverterSequenceString.write(value.featureIds, into: &buf)
+        FfiConverterOptionString.write(value.language, into: &buf)
     }
 }
 
@@ -3271,17 +3275,19 @@ public struct EnrollmentStatusExtraDef: Equatable, Hashable {
     public var reason: String?
     public var slug: String?
     public var status: String?
+    public var language: String?
     public var prevGeckoPrefStates: [PreviousGeckoPrefState]?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(branch: String?, conflictSlug: String?, errorString: String?, reason: String?, slug: String?, status: String?, prevGeckoPrefStates: [PreviousGeckoPrefState]?) {
+    public init(branch: String?, conflictSlug: String?, errorString: String?, reason: String?, slug: String?, status: String?, language: String? = nil, prevGeckoPrefStates: [PreviousGeckoPrefState]?) {
         self.branch = branch
         self.conflictSlug = conflictSlug
         self.errorString = errorString
         self.reason = reason
         self.slug = slug
         self.status = status
+        self.language = language
         self.prevGeckoPrefStates = prevGeckoPrefStates
     }
 
@@ -3307,6 +3313,7 @@ public struct FfiConverterTypeEnrollmentStatusExtraDef: FfiConverterRustBuffer {
                 reason: FfiConverterOptionString.read(from: &buf), 
                 slug: FfiConverterOptionString.read(from: &buf), 
                 status: FfiConverterOptionString.read(from: &buf), 
+                language: FfiConverterOptionString.read(from: &buf), 
                 prevGeckoPrefStates: FfiConverterOptionSequenceTypePreviousGeckoPrefState.read(from: &buf)
         )
     }
@@ -3318,6 +3325,7 @@ public struct FfiConverterTypeEnrollmentStatusExtraDef: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.reason, into: &buf)
         FfiConverterOptionString.write(value.slug, into: &buf)
         FfiConverterOptionString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.language, into: &buf)
         FfiConverterOptionSequenceTypePreviousGeckoPrefState.write(value.prevGeckoPrefStates, into: &buf)
     }
 }
@@ -4363,6 +4371,8 @@ enum NimbusError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     
     case RegexError(message: String)
     
+    case LocalizationError(message: String)
+    
 
     
 
@@ -4496,6 +4506,10 @@ public struct FfiConverterTypeNimbusError: FfiConverterRustBuffer {
             message: try FfiConverterString.read(from: &buf)
         )
         
+        case 27: return .LocalizationError(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
 
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -4559,6 +4573,8 @@ public struct FfiConverterTypeNimbusError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(25))
         case .RegexError(_ /* message is ignored*/):
             writeInt(&buf, Int32(26))
+        case .LocalizationError(_ /* message is ignored*/):
+            writeInt(&buf, Int32(27))
 
         
         }

@@ -75,6 +75,7 @@ class MockFxAccount: PersistedFirefoxAccount {
             switch checkAuthorizationStatus() {
             case .valid: return .connected
             case .invalid: return .authIssues
+            case .deleted: return .disconnected
             case .unknown: return currentState
             }
         case .disconnect:
