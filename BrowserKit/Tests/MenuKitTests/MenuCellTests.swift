@@ -11,6 +11,9 @@ final class MenuCellTests: XCTestCase {
     private let descriptionText = "Sync bookmarks, passwords, tabs, and more"
 
     func testDescription_atDefaultTextSize_isShown() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("traitOverrides requires iOS 17+")
+        }
         let cell = createCell(contentSizeCategory: .large)
 
         let descriptionLabel = try XCTUnwrap(findLabel(withText: descriptionText, in: cell))
@@ -18,6 +21,9 @@ final class MenuCellTests: XCTestCase {
     }
 
     func testDescription_atAccessibilityTextSize_isHidden() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("traitOverrides requires iOS 17+")
+        }
         let cell = createCell(contentSizeCategory: .accessibilityExtraLarge)
 
         let descriptionLabel = try XCTUnwrap(findLabel(withText: descriptionText, in: cell))
@@ -25,6 +31,9 @@ final class MenuCellTests: XCTestCase {
     }
 
     func testDescription_whenTextSizeChangesToAccessibility_isHidden() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("traitOverrides requires iOS 17+")
+        }
         let cell = createCell(contentSizeCategory: .large)
 
         cell.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
@@ -35,6 +44,9 @@ final class MenuCellTests: XCTestCase {
     }
 
     func testDescription_whenTextSizeChangesBackToDefault_isShown() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("traitOverrides requires iOS 17+")
+        }
         let cell = createCell(contentSizeCategory: .accessibilityExtraLarge)
 
         cell.traitOverrides.preferredContentSizeCategory = .large
@@ -44,7 +56,10 @@ final class MenuCellTests: XCTestCase {
         XCTAssertFalse(descriptionLabel.isHidden)
     }
 
-    func testAccessibilityLabel_atAccessibilityTextSize_keepsDescription() {
+    func testAccessibilityLabel_atAccessibilityTextSize_keepsDescription() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("traitOverrides requires iOS 17+")
+        }
         let cell = createCell(contentSizeCategory: .accessibilityExtraLarge)
 
         XCTAssertEqual(cell.accessibilityLabel, "Sign in \(descriptionText)")
@@ -52,6 +67,7 @@ final class MenuCellTests: XCTestCase {
 
     // MARK: - Helpers
 
+    @available(iOS 17.0, *)
     private func createCell(contentSizeCategory: UIContentSizeCategory) -> MenuCell {
         let cell = MenuCell(style: .default, reuseIdentifier: MenuCell.cellIdentifier)
         cell.traitOverrides.preferredContentSizeCategory = contentSizeCategory
