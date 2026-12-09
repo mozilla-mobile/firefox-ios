@@ -223,13 +223,6 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         stackFillsWidth.priority = .required - 1
         let stackMaxWidth = contentStackView.widthAnchor.constraint(lessThanOrEqualToConstant: UX.contentMaxWidth)
         let stackCenteredHorizontally = contentStackView.centerXAnchor.constraint(equalTo: content.centerXAnchor)
-
-        let stackVerticalPosition: NSLayoutConstraint
-        if shouldUseiPadSetup() {
-            stackVerticalPosition = iPadVerticalPosition
-        } else {
-            stackVerticalPosition = iPhoneVerticalPosition
-        }
         let stackStaysAboveBottom = contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor,
                                                                              constant: -UX.contentBottomPadding)
 
@@ -256,13 +249,14 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
             stackFillsWidth,
             stackMaxWidth,
             stackCenteredHorizontally,
-            stackVerticalPosition,
             stackStaysAboveBottom,
 
             illustrationAtLeadingEdge,
             illustrationOnStack,
             illustrationBelowTop,
         ])
+
+        updateVerticalPosition()
     }
 
     private func updateVerticalPosition() {
