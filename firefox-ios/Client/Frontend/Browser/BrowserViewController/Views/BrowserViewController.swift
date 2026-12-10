@@ -146,15 +146,7 @@ class BrowserViewController: UIViewController,
 
     // MARK: Lazy loading UI elements
     private var documentLoadingView: TemporaryDocumentLoadingView?
-    private lazy var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter? = {
-        guard featureFlagsProvider.isEnabled(.quickAnswers),
-              featureFlagsProvider.isEnabled(.quickAnswersReturnToAnswer) else { return nil }
-        return QuickAnswersReturnPillPresenter(
-            hostView: view,
-            anchorView: bottomContentStackView,
-            overlayState: overlayManager
-        )
-    }()
+    private var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter?
 
     /// Set on background if the VPN is running
     private var shouldShowVPNStatusPill = false
@@ -1239,6 +1231,7 @@ class BrowserViewController: UIViewController,
         }
         #endif
 
+        setupQuickAnswersReturnPill()
         setupEssentialUI()
         subscribeToRedux()
         restoreTabsAfterVPNReconnect()
@@ -2161,6 +2154,16 @@ class BrowserViewController: UIViewController,
     }
 
     // MARK: - Quick Answers return pill
+
+    private func setupQuickAnswersReturnPill() {
+        guard featureFlagsProvider.isEnabled(.quickAnswers),
+              featureFlagsProvider.isEnabled(.quickAnswersReturnToAnswer) else { return }
+        quickAnswersReturnPillPresenter = QuickAnswersReturnPillPresenter(
+            hostView: view,
+            anchorView: bottomContentStackView,
+            overlayState: overlayManager
+        )
+    }
 
     /// Does nothing when Quick Answers or return to answer is disabled.
     func showQuickAnswersReturnPill(
