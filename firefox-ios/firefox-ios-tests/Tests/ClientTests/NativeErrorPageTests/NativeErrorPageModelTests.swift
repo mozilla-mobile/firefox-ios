@@ -120,10 +120,10 @@ final class NativeErrorPageModelTests: XCTestCase {
         certificateData: Data? = nil,
         now: Date = Date()
     ) throws -> NativeErrorPageModel {
-        let errorPage = try XCTUnwrap(NativeErrorPageURL.make(type: type,
-                                                              originalURL: originalURL,
-                                                              errorCode: errorCode,
-                                                              certificateData: certificateData))
+        let errorPage = try XCTUnwrap(NativeErrorPageURL(type: type,
+                                                         originalURL: originalURL,
+                                                         errorCode: errorCode,
+                                                         certificateData: certificateData))
         return NativeErrorPageModel(errorPage: errorPage, now: now)
     }
 }

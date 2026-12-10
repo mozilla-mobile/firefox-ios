@@ -1357,7 +1357,7 @@ extension BrowserViewController: WKNavigationDelegate {
             certificateData = SecCertificateCopyData(certificate) as Data
         }
 
-        return NativeErrorPageURL.make(
+        return NativeErrorPageURL(
             type: type,
             originalURL: url,
             errorCode: error.code,

@@ -65,7 +65,7 @@ final class NativeErrorPageViewControllerTests: XCTestCase {
     // MARK: - Helpers
 
     private func createSubject(type: NativeErrorPageType) throws -> NativeErrorPageViewController {
-        let errorPage = try XCTUnwrap(NativeErrorPageURL.make(type: type, originalURL: originalURL, errorCode: -1))
+        let errorPage = try XCTUnwrap(NativeErrorPageURL(type: type, originalURL: originalURL, errorCode: -1))
         let subject = NativeErrorPageViewController(errorPage: errorPage,
                                                     windowUUID: .XCTestDefaultUUID,
                                                     tabManager: MockTabManager(),

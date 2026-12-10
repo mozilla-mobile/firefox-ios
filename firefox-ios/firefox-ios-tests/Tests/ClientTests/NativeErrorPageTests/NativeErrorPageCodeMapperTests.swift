@@ -56,7 +56,7 @@ final class NativeErrorPageCodeMapperTests: XCTestCase {
     // MARK: - Helpers
 
     private func name(type: NativeErrorPageType, errorCode: Int = -1) throws -> String {
-        let errorPage = try XCTUnwrap(NativeErrorPageURL.make(type: type, originalURL: originalURL, errorCode: errorCode))
+        let errorPage = try XCTUnwrap(NativeErrorPageURL(type: type, originalURL: originalURL, errorCode: errorCode))
         return NativeErrorPageCodeMapper.name(for: errorPage)
     }
 }
