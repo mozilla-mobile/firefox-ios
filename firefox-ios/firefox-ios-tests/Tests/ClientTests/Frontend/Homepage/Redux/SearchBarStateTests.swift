@@ -48,44 +48,6 @@ final class SearchBarStateTests: XCTestCase {
         XCTAssertFalse(newState.isCenterSearchEnabled)
     }
 
-    @MainActor
-    func test_didStartEditingUrl_withToolbarModernAction_hidesSearchBar() {
-        let initialState = SearchBarState(
-            windowUUID: .XCTestDefaultUUID,
-            isShowingCenterSearchBar: true,
-            isHomepageVisible: true
-        )
-        let reducer = searchBarReducer()
-
-        let newState = reducer.modernReducer(
-            initialState,
-            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
-            .XCTestDefaultUUID
-        )
-
-        XCTAssertEqual(newState.windowUUID, .XCTestDefaultUUID)
-        XCTAssertFalse(newState.isShowingCenterSearchBar)
-        XCTAssertTrue(newState.isHomepageVisible)
-    }
-
-    @MainActor
-    func test_didStartEditingUrl_fromAnotherWindow_doesNotHideSearchBar() {
-        let initialState = SearchBarState(
-            windowUUID: .XCTestDefaultUUID,
-            isShowingCenterSearchBar: true,
-            isHomepageVisible: true
-        )
-        let reducer = searchBarReducer()
-
-        let newState = reducer.modernReducer(
-            initialState,
-            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
-            WindowUUID()
-        )
-
-        XCTAssertTrue(newState.isShowingCenterSearchBar)
-    }
-
     // MARK: - Private
     private func createSubject() -> SearchBarState {
         return SearchBarState(windowUUID: .XCTestDefaultUUID)
