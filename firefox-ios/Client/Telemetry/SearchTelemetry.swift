@@ -365,12 +365,16 @@ class SearchTelemetry: @unchecked Sendable {
         return .urlbar
     }
 
+    /// Called each time address bar text changes. `savedQuery` is updated here so each change is
+    /// compared with the previous one, rather than with the last query that received search suggestions.
     func determineInteractionType() {
-        if searchQuery.count - savedQuery.count == 1 {
+        let charactersAdded = searchQuery.count - savedQuery.count
+        if charactersAdded == 1 {
             interactionType = .typed
-        } else if searchQuery.count - savedQuery.count > 1 {
+        } else if charactersAdded > 1 {
             interactionType = .pasted
         }
+        savedQuery = searchQuery
     }
 
     func numberOfSearchResults() -> Int {
