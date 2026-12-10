@@ -15,7 +15,7 @@ enum NativeErrorPageCodeMapper {
         case .certNotYetValid:
             return "MOZILLA_PKIX_ERROR_NOT_YET_VALID_CERTIFICATE"
 
-        // Everything else translates Apple's code to the Firefox equivalent
+        // Everything else translate Apple's code to the Firefox equivalent
         case .noInternet, .vpn, .noResponse, .wayback, .badCert, .generic:
             return Gecko(forAppleCode: errorPage.errorCode)
         }
