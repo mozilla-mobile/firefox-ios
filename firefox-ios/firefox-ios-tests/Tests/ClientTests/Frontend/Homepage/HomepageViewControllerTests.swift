@@ -763,7 +763,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertNil(configuration)
     }
 
-    // MARK: - Embedded address bar
+    // MARK: - Embedded address bar visibility
     func test_viewDidLoad_withFlagEnabledAndTopPosition_addsEmbeddedAddressBar() {
         let embeddedAddressBar = loadEmbeddedAddressBar(isFlagEnabled: true, position: .top)
 
@@ -782,6 +782,44 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(embeddedAddressBar?.isHidden, true)
     }
 
+    // MARK: - Embedded address bar animations
+    func testCenterSearchAnimation_partOneTranslationAnimation_finishesAndFiresAction() {
+        let expectedAction = HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop
+
+        let subject = createSubject()
+
+        let initialSearchBarState = SearchBarState(
+            windowUUID: .XCTestDefaultUUID,
+            isCenterSearchEnabled: true,
+            startAnimatingEmbeddedSearchBarToTop: true, // Fires part one of 2-part animation (translate animation)
+            startAnimatingEmbeddedToRealAddressBarSwap: false
+        )
+        let initialHomepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: initialSearchBarState)
+        let lens = HomepageLens(homepageState: initialHomepageState, shouldEmbedCenterSearch: true)
+
+        let expectation = XCTestExpectation(description: "Fired action after first part of animation completed")
+        mockStore.dispatchCalledWith = { withModernAction in
+            guard case HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop = withModernAction else {
+                return
+            }
+            expectation.fulfill()
+        }
+
+        subject.newState(state: lens)
+
+        wait(for: [expectation], timeout: 3)
+
+        let filteredActions = mockStore.dispatchedModernActions
+            .compactMap { $0 as? HomepageModernAction }
+            .filter {
+                if case .didFinishTranslatingEmbeddedCenterSearchBarToTop = $0 { return true }
+                return false
+            }
+
+        XCTAssertEqual(filteredActions, [expectedAction])
+    }
+
+    // MARK: Private helpers
     private func loadEmbeddedAddressBar(isFlagEnabled: Bool, position: SearchBarPosition) -> UIView? {
         let featureFlags = MockNimbusFeatureFlags()
         if isFlagEnabled {
