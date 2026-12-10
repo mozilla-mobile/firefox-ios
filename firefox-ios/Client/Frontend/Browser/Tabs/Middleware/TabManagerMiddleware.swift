@@ -395,11 +395,18 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         let tab = tabManager.addTab(urlRequest, isPrivate: isPrivate)
         tabManager.selectTab(tab)
 
-        let dismissAction = TabTrayAction(windowUUID: uuid,
-                                          actionType: TabTrayActionType.dismissTabTray)
-        store.dispatch(dismissAction)
+        // With the tab tray experiment, the custom dismissal transition detaches the browser view from the window,
+        // which would resign the address bar focus, so the overlay is shown once the dismissal completes instead.
+        if isTabTrayUIExperimentsEnabled {
+            let dismissAction = TabTrayAction(showOverlayOnDismiss: showOverlay,
+                                              windowUUID: uuid,
+                                              actionType: TabTrayActionType.dismissTabTray)
+            store.dispatch(dismissAction)
+        } else {
+            let dismissAction = TabTrayAction(windowUUID: uuid,
+                                              actionType: TabTrayActionType.dismissTabTray)
+            store.dispatch(dismissAction)
 
-        if !isTabTrayUIExperimentsEnabled {
             let overlayAction = GeneralBrowserAction(showOverlay: showOverlay,
                                                      windowUUID: uuid,
                                                      actionType: GeneralBrowserActionType.showOverlay)

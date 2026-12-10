@@ -11,10 +11,12 @@ struct TabTrayAction: Action {
     let panelType: TabTrayPanelType?
     let tabTrayModel: TabTrayModel?
     let hasSyncableAccount: Bool?
+    let showOverlayOnDismiss: Bool?
 
     init(panelType: TabTrayPanelType? = nil,
          tabTrayModel: TabTrayModel? = nil,
          hasSyncableAccount: Bool? = nil,
+         showOverlayOnDismiss: Bool? = nil,
          windowUUID: WindowUUID,
          actionType: ActionType) {
         self.windowUUID = windowUUID
@@ -22,6 +24,7 @@ struct TabTrayAction: Action {
         self.panelType = panelType
         self.tabTrayModel = tabTrayModel
         self.hasSyncableAccount = hasSyncableAccount
+        self.showOverlayOnDismiss = showOverlayOnDismiss
     }
 }
 
