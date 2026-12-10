@@ -41,12 +41,21 @@ final class MainMenuScreen {
 		BaseTestCase().waitForElementsToExist(elements)
 	}
 
-	func dismissMenu() {
-		app.otherElements["PopoverDismissRegion"].firstMatch.tap()
-	}
+    // issue 28625: iOS 15 may not open the menu fully.
+    func expandMenuOnIOS15IfNeeded() {
+        if #unavailable(iOS 16) {
+            app.swipeUp()
+        }
+    }
 
-    /// Unlike dismissMenu(), never lands on a menu row: below iOS 26 the dismiss region's center
-    /// sits over the sheet.
+    /// Taps outside the menu. Needed on the homepage, whose menu has no header and so no close button.
+    func dismissMenu() {
+        sel.DISMISS_REGION.element(in: app).waitAndTap()
+        assertMenuIsDismissed()
+    }
+
+    /// Prefer this over dismissMenu() on websites: below iOS 26 the dismiss region's center sits over
+    /// the taller website menu.
     func closeMenu() {
         sel.CLOSE_BUTTON.element(in: app).waitAndTap()
         assertMenuIsDismissed()
