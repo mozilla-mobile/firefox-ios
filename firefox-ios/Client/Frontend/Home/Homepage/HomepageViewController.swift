@@ -575,10 +575,10 @@ final class HomepageViewController: UIViewController,
         NSLayoutConstraint.activate(
             [
                 embeddedAddressBarView.leadingAnchor.constraint(
-                    equalTo: view.leadingAnchor,
+                    equalTo: view.safeAreaLayoutGuide.leadingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
-                view.trailingAnchor.constraint(
+                view.safeAreaLayoutGuide.trailingAnchor.constraint(
                     equalTo: embeddedAddressBarView.trailingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
