@@ -123,7 +123,7 @@ extension BrowserViewController {
                                      object: .keyCommand,
                                      extras: ["action": "select-location-bar"])
         scrollController.showToolbars(animated: true)
-        store.dispatch(ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.didStartEditingUrl))
+        store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: nil), forWindowUUID: windowUUID)
     }
 
     @objc
