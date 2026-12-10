@@ -200,7 +200,10 @@ final class ToolbarScreen {
             menuButton.isRightOf(rightElement: forwardButton),
             "The menu button is not right of the forward button"
         )
-        XCTAssertTrue(menuButton.isLeftOf(rightElement: tabsButton), "The menu button is not left of the tabs button")
+        XCTAssertTrue(
+            menuButton.isLeftOf(rightElement: tabsButton),
+            "The menu button is not left of the tabs button"
+        )
     }
 
     func getToolbarSettingsMenuButtonElement() -> XCUIElement {

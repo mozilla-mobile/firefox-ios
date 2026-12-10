@@ -41,7 +41,7 @@ final class MainMenuScreen {
 		BaseTestCase().waitForElementsToExist(elements)
 	}
 
-    /// Issue 28625: on iOS 15 the menu may not open fully until it is swiped up.
+    // issue 28625: iOS 15 may not open the menu fully.
     func expandMenuOnIOS15IfNeeded() {
         if #unavailable(iOS 16) {
             app.swipeUp()
