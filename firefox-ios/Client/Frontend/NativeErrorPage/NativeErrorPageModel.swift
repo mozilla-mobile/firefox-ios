@@ -59,7 +59,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.NoInternet.TitleLabel,
             description: .NativeErrorPage.NoInternet.Description,
-            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, NativeErrorPageCodeMapper.name(for: errorPage)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -70,7 +70,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.NoResponse.TitleLabel,
             description: String(format: .NativeErrorPage.NoResponse.Description, host),
-            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, NativeErrorPageCodeMapper.name(for: errorPage)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -81,7 +81,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .VPN.ErrorPage.Title,
             description: .VPN.ErrorPage.Body,
-            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, NativeErrorPageCodeMapper.name(for: errorPage)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -96,7 +96,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.Generic.TitleLabel,
             description: String(format: .NativeErrorPage.Generic.Description, appName, host),
-            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, NativeErrorPageCodeMapper.name(for: errorPage)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -219,7 +219,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.Security.TitleLabel,
             description: description,
-            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, NativeErrorPageCodeMapper.name(for: errorPage)),
             primaryButton: .goBack,
             advanced: Advanced(
                 summary: summary,
