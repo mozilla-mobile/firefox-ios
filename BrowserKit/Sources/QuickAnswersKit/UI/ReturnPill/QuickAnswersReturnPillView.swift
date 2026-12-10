@@ -20,6 +20,7 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
         static let iconSize: CGFloat = 16.0
         static let iconBackgroundAlpha: CGFloat = 0.1
         static let blurBorderWidth: CGFloat = 0.5
+        static let glassTintAlpha: CGFloat = 0.5
         static let fadeDistance: CGFloat = 200.0
         static let maxFade: CGFloat = 0.6
         static let removeDuration: TimeInterval = 0.2
@@ -279,7 +280,10 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
         iconImageView.image = icon?.verticalGradientTinted(with: gradientStops)
         titleLabel.textColor = colors.textPrimary
         subtitleLabel.textColor = colors.textSecondary
-        if glassView.effect is UIBlurEffect {
+        if #available(iOS 26, *), let glassEffect = glassView.effect as? UIGlassEffect {
+            glassEffect.tintColor = colors.layerToolbarGlass.withAlphaComponent(UX.glassTintAlpha)
+            glassView.effect = glassEffect
+        } else {
             glassView.layer.borderWidth = UX.blurBorderWidth
             glassView.layer.borderColor = colors.borderPrimary.cgColor
         }
