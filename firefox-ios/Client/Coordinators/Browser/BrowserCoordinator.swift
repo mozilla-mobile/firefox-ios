@@ -1672,7 +1672,7 @@ final class BrowserCoordinator: BaseCoordinator,
         router.present(navController, animated: true)
     }
 
-    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String) {
+    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL) {
         guard let internalURL = InternalURL(errorPageURL),
               let certificateData = NativeErrorPageURL(internalURL: internalURL)?.certificateData else { return }
         let certificates = certificates(from: certificateData)
@@ -1681,7 +1681,6 @@ final class BrowserCoordinator: BaseCoordinator,
         let topLevelDomain = originalURL.host ?? originalURL.absoluteString
         let model = CertificatesModel(
             topLevelDomain: topLevelDomain,
-            title: title,
             URL: originalURL.absoluteString,
             certificates: certificates
         )
