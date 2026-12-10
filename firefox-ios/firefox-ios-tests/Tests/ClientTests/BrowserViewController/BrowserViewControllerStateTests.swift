@@ -682,11 +682,9 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
 
     func getGeneralBrowserAction(selectedTabURL: URL? = nil,
                                  destinationURL: URL? = nil,
-                                 isNativeErrorPage: Bool? = nil,
                                  for actionType: GeneralBrowserActionType) -> GeneralBrowserAction {
         return  GeneralBrowserAction(selectedTabURL: selectedTabURL,
                                      destinationURL: destinationURL,
-                                     isNativeErrorPage: isNativeErrorPage,
                                      windowUUID: .XCTestDefaultUUID,
                                      actionType: actionType)
         }
