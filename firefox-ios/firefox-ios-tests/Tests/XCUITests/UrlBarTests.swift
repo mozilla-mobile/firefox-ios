@@ -14,6 +14,7 @@ class UrlBarTests: BaseTestCase {
     private var settingScreen: SettingScreen!
     private var homePageScreen: HomePageScreen!
     private var searchScreen: SearchScreen!
+    private var searchSettingsScreen: SearchSettingsScreen!
 
     override func setUp() async throws {
         if name.contains("testSearchEngineLogo") {
@@ -31,6 +32,7 @@ class UrlBarTests: BaseTestCase {
         settingScreen = SettingScreen(app: app)
         homePageScreen = HomePageScreen(app: app)
         searchScreen = SearchScreen(app: app)
+        searchSettingsScreen = SearchSettingsScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306888
@@ -71,11 +73,9 @@ class UrlBarTests: BaseTestCase {
         mainMenuScreen.tapSettings()
         settingScreen.navigateToSearchSettings()
         // Change default search engine
-        let defaultSearchEngine = app.tables.cells.element(boundBy: 0)
-        mozWaitForElementToExist(app.tables.cells.staticTexts[defaultSearchEngine1])
-        defaultSearchEngine.waitAndTap()
-        app.tables.staticTexts[defaultSearchEngine2].waitAndTap()
-        mozWaitForElementToExist(app.tables.cells.staticTexts[defaultSearchEngine2])
+        searchSettingsScreen.assertDefaultSearchEngine(is: defaultSearchEngine1)
+        searchSettingsScreen.selectDefaultSearchEngine(named: defaultSearchEngine2)
+        searchSettingsScreen.assertDefaultSearchEngine(is: defaultSearchEngine2)
 		// Close settings and add a new tab
         settingScreen.tapBackToSettings()
         settingScreen.closeSettingsWithDoneButton()
@@ -285,6 +285,6 @@ class UrlBarTests: BaseTestCase {
 
     private func typeSearchTermAndHitGo(searchTerm: String) {
 		browserScreen.typeOnSearchBar(text: searchTerm)
-        app.buttons["Go"].waitAndTap()
+        browserScreen.tapKeyboardGoButton()
     }
 }
