@@ -301,6 +301,7 @@ workflows:
         - xcodebuild_options: $XCODEBUILD_OPTIONS
     - xcode-start-simulator@0.3.2:
         title: Start the simulator and wait until it is booted
+        run_if: '{{getenv "DUO_DESTINATION" | ne ""}}'
         inputs:
         - destination: $DUO_DESTINATION
         - reset: 'yes'
