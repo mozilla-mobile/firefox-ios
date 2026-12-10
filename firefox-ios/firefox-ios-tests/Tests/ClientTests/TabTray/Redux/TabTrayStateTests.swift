@@ -173,6 +173,26 @@ final class TabTrayStateTests: XCTestCase {
         let newState = reducer.legacyReducer(initialState, action)
 
         XCTAssertTrue(newState.shouldDismiss)
+        XCTAssertFalse(newState.shouldShowOverlayOnDismiss)
+    }
+
+    @MainActor
+    func test_reduceTabTray_DismissTabTrayAction_withShowOverlayOnDismiss() {
+        let initialState = createSubject()
+        let reducer = tabTrayReducer()
+
+        let action = TabTrayAction(showOverlayOnDismiss: true,
+                                   windowUUID: .XCTestDefaultUUID,
+                                   actionType: TabTrayActionType.dismissTabTray)
+        let newState = reducer.legacyReducer(initialState, action)
+
+        XCTAssertTrue(newState.shouldDismiss)
+        XCTAssertTrue(newState.shouldShowOverlayOnDismiss)
+
+        let otherAction = TabTrayAction(windowUUID: .XCTestDefaultUUID,
+                                        actionType: TabTrayActionType.modalSwipedToClose)
+        let resetState = reducer.legacyReducer(newState, otherAction)
+        XCTAssertFalse(resetState.shouldShowOverlayOnDismiss)
     }
 
     @MainActor
