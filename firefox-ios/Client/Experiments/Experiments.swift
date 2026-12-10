@@ -4,6 +4,7 @@
 
 import Common
 import Foundation
+import Glean
 import Localizations
 import Shared
 
@@ -280,12 +281,21 @@ enum Experiments {
                     )
             })
             .onApply(callback: { nimbus in
-                    DefaultLogger.shared.log(
-                        "Nimbus enrollment and experiments application complete",
-                        level: .info,
-                        category: .experiments
+                DefaultLogger.shared.log(
+                    "Nimbus enrollment and experiments application complete",
+                    level: .info,
+                    category: .experiments
+                )
+                sendFeatureFlags(from: nimbus.getActiveExperiments())
+
+                let config = FxNimbus.shared.features.nimbusL10nValidation.value()
+
+                if config.enabled {
+                    let extra = GleanMetrics.NimbusL10nValidation.TestValueReadExtra(
+                        value: config.testValue
                     )
-                    sendFeatureFlags(from: nimbus.getActiveExperiments())
+                    GleanMetrics.NimbusL10nValidation.testValueRead.record(extra)
+                }
             })
             .onFetch(callback: { _ in
                 DefaultLogger.shared.log(
