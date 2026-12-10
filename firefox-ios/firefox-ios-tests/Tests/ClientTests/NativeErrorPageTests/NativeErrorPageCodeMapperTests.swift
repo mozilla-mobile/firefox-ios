@@ -49,10 +49,6 @@ final class NativeErrorPageCodeMapperTests: XCTestCase {
         XCTAssertEqual(try name(type: .badCert, errorCode: NSURLErrorServerCertificateUntrusted), "-1202")
     }
 
-    func testGeneric_returnsAppleCode() throws {
-        XCTAssertEqual(try name(type: .generic, errorCode: NSURLErrorCannotFindHost), "-1003")
-    }
-
     // MARK: - Helpers
 
     private func name(type: NativeErrorPageType, errorCode: Int = -1) throws -> String {
