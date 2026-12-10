@@ -35,7 +35,7 @@ struct AuthorizationHandler: AuthorizeProvider {
     }
 
     private func isMicrophonePermissionUndetermined() -> Bool {
-        return audioSession.recordPermission == .undetermined
+        return audioSession.isRecordPermissionUndetermined
     }
 
     private func isSpeechPermissionUndetermined() -> Bool {

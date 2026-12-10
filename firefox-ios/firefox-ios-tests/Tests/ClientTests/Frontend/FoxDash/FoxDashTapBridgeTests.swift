@@ -10,14 +10,14 @@ import XCTest
 final class FoxDashTapBridgeTests: XCTestCase {
     private var receivedStates: [Bool]!
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         receivedStates = []
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         receivedStates = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - receive

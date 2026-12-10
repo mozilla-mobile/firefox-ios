@@ -23,7 +23,7 @@ final class MockTestQuickAnswersService: QuickAnswersService, @unchecked Sendabl
                 }
 
                 for result in speechResults {
-                    try await Task.sleep(nanoseconds: 50_000_000)
+                    try? await Task.sleep(nanoseconds: 50_000_000)
                     continuation.yield(result)
                 }
                 continuation.finish()

@@ -5,6 +5,7 @@
 #if canImport(WidgetKit)
 import SwiftUI
 import Common
+import WidgetKit
 
 // View for Quick Action Widget Buttons (Small & Medium)
 // +-------------------------------------------------------+
