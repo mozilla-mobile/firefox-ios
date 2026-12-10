@@ -794,9 +794,9 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             injectedUserFeaturePreferences: userPreferences
         )
 
-        let sut = createSubject()
-        sut.loadViewIfNeeded()
-        return sut.view.subviews.first {
+        let subject = createSubject()
+        subject.loadViewIfNeeded()
+        return subject.view.subviews.first {
             $0.accessibilityIdentifier == AccessibilityIdentifiers.FirefoxHomepage.EmbeddedAddressBar.view
         }
     }

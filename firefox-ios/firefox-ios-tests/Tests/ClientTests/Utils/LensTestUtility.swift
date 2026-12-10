@@ -18,7 +18,9 @@ enum LensTestUtility {
     static func searchBarStateFactory(isCenterSearchEnabled: Bool) -> SearchBarState {
         return SearchBarState(
             windowUUID: .XCTestDefaultUUID,
-            isCenterSearchEnabled: isCenterSearchEnabled
+            isCenterSearchEnabled: isCenterSearchEnabled,
+            startAnimatingEmbeddedSearchBarToTop: false,
+            startAnimatingEmbeddedToRealAddressBarSwap: false
         )
     }
 

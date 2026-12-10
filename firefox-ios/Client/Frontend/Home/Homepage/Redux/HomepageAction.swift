@@ -75,7 +75,7 @@ enum HomepageMiddlewareActionType: ActionType {
     case configuredNotificationCard
 }
 
-enum HomepageModernAction: ModernAction {
+enum HomepageModernAction: ModernAction, Equatable {
     /// Fired when the user has toggled the feature on/off (likely via the secret debug settings).
     case didUpdateCenterSearchPreference(isEnabled: Bool)
 

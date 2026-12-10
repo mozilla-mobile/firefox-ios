@@ -819,7 +819,9 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         let isShowingCenterSearchBar = true
         let homepageSearchBarState = SearchBarState(
             windowUUID: .XCTestDefaultUUID,
-            isCenterSearchEnabled: isShowingCenterSearchBar
+            isCenterSearchEnabled: isShowingCenterSearchBar,
+            startAnimatingEmbeddedSearchBarToTop: false,
+            startAnimatingEmbeddedToRealAddressBarSwap: false
         )
 
         let lens = BrowserViewControllerLens(
@@ -853,7 +855,9 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         let isShowingCenterSearchBar = false
         let homepageSearchBarState = SearchBarState(
             windowUUID: .XCTestDefaultUUID,
-            isCenterSearchEnabled: isShowingCenterSearchBar
+            isCenterSearchEnabled: isShowingCenterSearchBar,
+            startAnimatingEmbeddedSearchBarToTop: false,
+            startAnimatingEmbeddedToRealAddressBarSwap: false
         )
 
         let lens = BrowserViewControllerLens(
