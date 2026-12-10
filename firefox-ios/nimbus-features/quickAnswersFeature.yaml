@@ -29,7 +29,7 @@ features:
         description: >
           Keeps the Quick Answers session alive when a citation is tapped and shows a pill to return to it.
         type: Boolean
-        default: false
+        default: true
     defaults:
       - channel: beta
         value:
@@ -37,14 +37,14 @@ features:
           model: exa
           optInRedesign: true
           follow-up-enabled: true
-          return-to-answer-enabled: false
+          return-to-answer-enabled: true
       - channel: developer
         value:
           enabled: false
           model: exa
           optInRedesign: true
           follow-up-enabled: true
-          return-to-answer-enabled: false
+          return-to-answer-enabled: true
 
 enums:
   QuickAnswersModel:
