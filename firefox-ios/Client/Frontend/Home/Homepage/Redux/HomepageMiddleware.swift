@@ -50,12 +50,19 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     lazy var homepageProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, actionWindowUUID in
-        // TODO: FXIOS-17392 Handle modern animation actions
-
         if let action = action as? HomepageModernAction {
             switch action {
             case .didUpdateCenterSearchPreference(let isEnabled):
                 self.initializeCenterSearch(withWindowUUID: actionWindowUUID)
+
+            case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
+                // Trigger editing in the toolbar once the embedded search bar has completed its animation to the top
+                // address bar area.
+                let action = ToolbarAction(windowUUID: actionWindowUUID, actionType: ToolbarActionType.didStartEditingUrl)
+                store.dispatch(action)
+
+            default:
+                break
             }
         }
     }

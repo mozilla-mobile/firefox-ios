@@ -455,6 +455,28 @@ final class HomepageViewController: UIViewController,
         // Center Search: Update the embedded search bar's visibility, if needed
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
+        // Center Search: Start part one of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen.
+        if state.homepageState.searchBarState.startAnimatingEmbeddedSearchBarToTop {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
+                // TODO: FXIOS-16914 After animation completes, fire this action.
+                store.dispatch(
+                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,
+                    forWindowUUID: self.windowUUID
+                )
+            })
+        }
+
+        // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen. This animation corresponds with a symmetric animation in the BVC.
+        if state.homepageState.searchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
+            // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
+            // two animations should be the same duration, but if not, whichever animation is longest should fire the
+            // completed event.
+        }
+
         /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
         /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
         ///
@@ -1451,12 +1473,8 @@ final class HomepageViewController: UIViewController,
             )
         case .searchBar:
             dispatchDidSelectCardItemAction(with: item)
-            // TODO: FXIOS-16914 Start animating center search bar here. Replace the old .tapOnHomepageSearchBar action.
-            // store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
-            dispatchNavigationBrowserAction(
-                with: NavigationDestination(.homepageZeroSearch),
-                actionType: NavigationBrowserActionType.tapOnHomepageSearchBar
-            )
+            // Center Search: Start animating the proxy center search bar up to replace the real address bar.
+             store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
         case .jumpBackIn(let config):
             guard let tab = tabManager.getTabForUUID(uuid: config.tabUUID) else {
                 logger.log(
