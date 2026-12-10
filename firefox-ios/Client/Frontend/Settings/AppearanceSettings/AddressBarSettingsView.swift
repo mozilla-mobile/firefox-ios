@@ -109,9 +109,7 @@ struct AddressBarSettingsView: ThemeableView, UserFeaturePreferenceProvider {
     private func updateMiddleNavigationToolbarButton(to selectedOption: NavigationBarMiddleButtonType) {
         prefs.setString(selectedOption.rawValue, forKey: PrefsKeys.Settings.navigationToolbarMiddleButton)
 
-        let action = ToolbarAction(middleButton: selectedOption,
-                                   windowUUID: windowUUID,
-                                   actionType: ToolbarActionType.navigationMiddleButtonDidChange)
-        store.dispatch(action)
+        store.dispatch(ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: selectedOption),
+                       forWindowUUID: windowUUID)
     }
 }
