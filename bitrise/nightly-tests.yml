@@ -91,7 +91,7 @@ workflows:
   firefox_nightly_smoketest_iphone:
     envs:
     - SLACK_TITLE: Nightly Smoketest iPhone (Fennec Scheme)
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     - DEVICE_NAME: iPhone
     - SCHEME: Fennec
     after_run:
@@ -100,7 +100,7 @@ workflows:
   firefox_smoketest_iphone:
     envs:
     - SLACK_TITLE: Smoketest iPhone
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     - DEVICE_NAME: iPhone
     - SCHEME: Firefox
     after_run:
@@ -109,7 +109,7 @@ workflows:
   firefox_smoketest_ipad:
     envs:
     - SLACK_TITLE: Smoketest iPad
-    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.2
     - DEVICE_NAME: iPad
     - SCHEME: Firefox
     after_run:
@@ -118,7 +118,7 @@ workflows:
   firefox_smoketest_iphoneduo:
     envs:
     - SLACK_TITLE: Smoketest iPhone Duo
-    - DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+    - DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.2
     - DEVICE_NAME: Duo
     - SCHEME: Firefox
     after_run:
@@ -217,10 +217,10 @@ workflows:
 
   focus_tests_ios27:
     envs:
-    - SLACK_TITLE: Smoketest and Full Functional Tests iPhone, iPad and iPhone Duo (iOS 27.0)
-    - IPHONE_DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
-    - IPAD_DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
-    - DUO_DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+    - SLACK_TITLE: Smoketest and Full Functional Tests iPhone, iPad and iPhone Duo (iOS 27.2)
+    - IPHONE_DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
+    - IPAD_DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.2
+    - DUO_DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.2
     after_run:
     - _focus_smoke_fullfunctional_tests
 
@@ -350,7 +350,7 @@ workflows:
   firefox_nightly_fullfunctional_iphone:
     envs:
     - SLACK_TITLE: Nightly Full Functional Tests iPhone (Fennec Scheme)
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     - DEVICE_NAME: iPhone
     - SCHEME: Fennec
     after_run:
@@ -359,7 +359,7 @@ workflows:
   firefox_fullfunctional_iphone:
     envs:
     - SLACK_TITLE: Full Functional Tests iPhone
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     - DEVICE_NAME: iPhone
     - SCHEME: Firefox
     after_run:
@@ -368,7 +368,7 @@ workflows:
   firefox_fullfunctional_ipad:
     envs:
     - SLACK_TITLE: Full Functional Tests iPad
-    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.2
     - DEVICE_NAME: iPad
     - SCHEME: Firefox
     after_run:
@@ -377,7 +377,7 @@ workflows:
   firefox_fullfunctional_iphoneduo:
     envs:
     - SLACK_TITLE: Full Functional Tests iPhone Duo
-    - DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.1
+    - DESTINATION: platform=iOS Simulator,name=iPhone Duo,OS=27.2
     - DEVICE_NAME: Duo
     - SCHEME: Firefox
     after_run:
@@ -427,7 +427,7 @@ workflows:
         - content: bitrise/scripts/set-destination-label.sh "$DESTINATION"
     - xcode-test-shard-calculation@0:
         inputs:
-        - product_path: $BITRISE_TEST_BUNDLE_PATH/${SCHEME}_FullFunctionalTestPlan_iphonesimulator27.1-arm64.xctestrun
+        - product_path: $BITRISE_TEST_BUNDLE_PATH/${SCHEME}_FullFunctionalTestPlan_iphonesimulator27.2-arm64.xctestrun
         - shard_count: 4
         - destination: $DESTINATION
     - deploy-to-bitrise-io@2:
