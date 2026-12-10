@@ -501,6 +501,20 @@ extension TopSitesManagerTests {
                        "https://www.google.com/webhp?channel=ts")
     }
 
+    func test_googleTopSiteV2URLs_areUnchanged_andUseSearchPartnerCodes() {
+        XCTAssertEqual(GoogleTopSiteManager.Constants.usUrl,
+                       "https://www.google.com/webhp?client=firefox-b-1-m&channel=ts")
+        XCTAssertEqual(GoogleTopSiteManager.Constants.rowUrl,
+                       "https://www.google.com/webhp?client=firefox-b-m&channel=ts")
+
+        let usClient = URLComponents(string: GoogleTopSiteManager.Constants.usUrl)?
+            .queryItems?.first { $0.name == "client" }?.value
+        let rowClient = URLComponents(string: GoogleTopSiteManager.Constants.rowUrl)?
+            .queryItems?.first { $0.name == "client" }?.value
+        XCTAssertEqual(usClient, SearchPartner.getCode(searchEngine: .google, region: "US"))
+        XCTAssertEqual(rowClient, SearchPartner.getCode(searchEngine: .google, region: "ROW"))
+    }
+
     func test_isGoogleTopSiteURL() {
         XCTAssertTrue(GoogleTopSiteManager.isGoogleTopSiteURL(GoogleTopSiteManager.Constants.usUrl))
         XCTAssertTrue(GoogleTopSiteManager.isGoogleTopSiteURL(GoogleTopSiteManager.Constants.rowUrl))

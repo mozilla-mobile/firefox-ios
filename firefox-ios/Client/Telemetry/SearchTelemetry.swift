@@ -28,8 +28,10 @@ enum SearchViewVisibleSuggestionTelemetryInfo {
 // https://docs.google.com/spreadsheets/d/1HMm9UXjfJv-uHhGU1pJlbP4ILkdpSD9w_Fd-3yOd8oY/
 enum SearchPartner {
     // Google partner code for US and ROW (rest of the world)
-    private static let google = ["US": "firefox-b-1-m",
-                                 "ROW": "firefox-b-m"]
+    static let googleUSCode = "firefox-b-1-m"
+    static let googleROWCode = "firefox-b-m"
+    private static let google = ["US": googleUSCode,
+                                 "ROW": googleROWCode]
 
     static func getCode(searchEngine: SearchEngine, region: String) -> String {
         switch searchEngine {
