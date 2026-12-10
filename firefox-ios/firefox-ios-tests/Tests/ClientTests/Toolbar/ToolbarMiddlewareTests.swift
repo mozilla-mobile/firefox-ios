@@ -930,6 +930,24 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionType, SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine)
     }
 
+    func testNavigationMiddleButtonDidChange_recordsMiddleButtonTypeTelemetry() throws {
+        let subject = createSubject()
+
+        subject.toolbarProvider.modernMiddleware(
+            mockStore.state,
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
+        )
+
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? StringMetricType)
+        let savedValue = try XCTUnwrap(mockGleanWrapper.savedValues.first as? String)
+
+        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 1)
+        XCTAssertTrue(savedMetric === GleanMetrics.UserToolbar.middleButtonType)
+        XCTAssertEqual(savedValue, NavigationBarMiddleButtonType.home.rawValue)
+        XCTAssertEqual(mockStore.dispatchedActions.count, 0)
+    }
+
     // MARK: - RecentSearchModernAction
     func test_didSubmitSearchTerm_inNormalMode_addsRecentSearchToHistoryStorage() {
         let subject = createSubject()
