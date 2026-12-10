@@ -18,7 +18,7 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
         static let iconSpacing: CGFloat = 8.0
         static let iconBackgroundSize: CGFloat = 30.0
         static let iconSize: CGFloat = 16.0
-        static let iconBackgroundAlpha: CGFloat = 0.1
+        static let iconBackgroundAlpha: CGFloat = 0.2
         static let blurBorderWidth: CGFloat = 0.5
         static let glassTintAlpha: CGFloat = 0.5
         static let fadeDistance: CGFloat = 200.0
