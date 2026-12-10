@@ -425,7 +425,7 @@
 "FxAPush_DeviceDisconnected_UnknownDevice_body" = "อุปกรณ์ได้ตัดการเชื่อมต่อจาก Firefox Sync";
 
 /* On the firefox homepage, the string read by the voice over prompt for accessibility, for the button which changes the wallpaper */
-"FxHomepage.Wallpaper.ButtonLabel.v99" = "โลโก้ Firefoxเปลี่ยนวอลเปเปอร์";
+"FxHomepage.Wallpaper.ButtonLabel.v99" = "โลโก้ Firefox เปลี่ยนวอลเปเปอร์";
 
 /* Show the SUMO support page from the Support section in the settings. see http://mzl.la/1dmM8tZ */
 "Help" = "ช่วยเหลือ";

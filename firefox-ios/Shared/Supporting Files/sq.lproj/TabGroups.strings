@@ -1,0 +1,177 @@
+/* VoiceOver label for a checkmark button. It returns to browsing from the open tabs screen, finishes tab selection, closes the selected tabs panel, or saves changes in the tab group editor. */
+"TabGroups.Accessibility.DoneButton.v163" = "U bë";
+
+/* VoiceOver label for the set of tab group color options; only one color can be selected. */
+"TabGroups.Accessibility.GroupColor.v163" = "Ngjyrë grupi";
+
+/* VoiceOver label for the set of tab group icon options; only one icon can be selected. */
+"TabGroups.Accessibility.GroupIcon.v163" = "Ikonë grupi";
+
+/* VoiceOver label for the tab group name field, not a validation error. The field must be filled in; its typed value is announced separately. */
+"TabGroups.Accessibility.GroupNameRequired.v163" = "Emri i grupit është i domosdoshëm";
+
+/* VoiceOver label for the button above the grid of open tabs. Opens a menu for switching between tab groups and ungrouped tabs. */
+"TabGroups.Accessibility.MenuButton.v163" = "Menu grupesh skedash";
+
+/* VoiceOver label for the plus button in the toolbar below the grid of open tabs. Opens a new tab. */
+"TabGroups.Accessibility.NewTabButton.v163" = "Skedë e re";
+
+/* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
+"TabGroups.Cancel.v163" = "Anuloje";
+
+/* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
+"TabGroups.CloseSelectionButton.v163" = "Mbylle";
+
+/* Item in the tab group management menu. Opens a secondary menu to close tabs older than a given time. Time options such as “1 Day Ago” are separate menu items. */
+"TabGroups.CloseTabsOlderThan.v163" = "Mbylli Skedat Më të Vjetra Se…";
+
+/* VoiceOver label for the blue color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Blue.v163" = "Blu";
+
+/* VoiceOver label for the cyan color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Cyan.v163" = "Blu e gjelbër";
+
+/* VoiceOver label for the default, no-color option in the tab group color picker. */
+"TabGroups.ColorNames.Default.v163" = "Parazgjedhje, pa ngjyrë";
+
+/* VoiceOver label for the gray color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Gray.v163" = "Gri";
+
+/* VoiceOver label for the green color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Green.v163" = "E gjelbër";
+
+/* VoiceOver label for the orange color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Orange.v163" = "Portokalli";
+
+/* VoiceOver label for the pink color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Pink.v163" = "E trëndafiltë";
+
+/* VoiceOver label for the red color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Red.v163" = "E kuqe";
+
+/* VoiceOver label for the yellow color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Yellow.v163" = "E verdhë";
+
+/* Button in the confirmation dialogue that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteConfirmation.ConfirmButton.v163" = "Fshije";
+
+/* Item in tab group management menu. Destructive action that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteGroup.v163" = "Fshije";
+
+/* Tab selection mode - Button that clears the current tab selection. */
+"TabGroups.DeselectAll.v163" = "Shpërzgjidhi Krejt";
+
+/* Quick action in tab group management menu. Opens the tab group editing panel. */
+"TabGroups.EditGroup.v163" = "Përpunoni";
+
+/* Title of the panel for editing an existing tab group. */
+"TabGroups.EditTabGroupTitle.v163" = "Përpunoni Grup Skedash";
+
+/* Placeholder for the required name field in the new or edit tab group panel. */
+"TabGroups.GroupName.v163" = "Emër Grupi";
+
+/* VoiceOver label for the bed icon option in the tab group icon picker. */
+"TabGroups.IconNames.Bed.v163" = "Shtrat";
+
+/* VoiceOver label for the lightning bolt icon in the tab group icon picker. */
+"TabGroups.IconNames.Bolt.v163" = "Shkreptimë";
+
+/* VoiceOver label for the book icon option in the tab group icon picker. */
+"TabGroups.IconNames.Book.v163" = "Libër";
+
+/* VoiceOver label for the briefcase icon option in the tab group icon picker. */
+"TabGroups.IconNames.Briefcase.v163" = "Dosje";
+
+/* VoiceOver label for the car icon option in the tab group icon picker. */
+"TabGroups.IconNames.Car.v163" = "Automjet";
+
+/* VoiceOver label for the cloud icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cloud.v163" = "Re";
+
+/* VoiceOver label for the game controller icon in the tab group icon picker. */
+"TabGroups.IconNames.Controller.v163" = "Kontrollor";
+
+/* VoiceOver label for the graduation cap icon in the tab group icon picker. */
+"TabGroups.IconNames.Education.v163" = "Arsim";
+
+/* VoiceOver label for the soccer ball icon in the tab group icon picker. */
+"TabGroups.IconNames.Field.v163" = "Top futbolli";
+
+/* VoiceOver label for the fire icon option in the tab group icon picker. */
+"TabGroups.IconNames.Fire.v163" = "Zjarr";
+
+/* VoiceOver label for the flower icon option in the tab group icon picker. */
+"TabGroups.IconNames.Flower.v163" = "Lule";
+
+/* VoiceOver label for the gift icon option in the tab group icon picker. */
+"TabGroups.IconNames.Gift.v163" = "Dhuratë";
+
+/* VoiceOver label for the hammer icon option in the tab group icon picker. */
+"TabGroups.IconNames.Hammer.v163" = "Çekiç";
+
+/* VoiceOver label for the headphones icon option in the tab group icon picker. */
+"TabGroups.IconNames.Headphones.v163" = "Kufje";
+
+/* VoiceOver label for the heart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Heart.v163" = "Zemër";
+
+/* VoiceOver label for the house icon option in the tab group icon picker. */
+"TabGroups.IconNames.House.v163" = "Shtëpi";
+
+/* VoiceOver label for the photograph icon in the tab group icon picker. */
+"TabGroups.IconNames.Image.v163" = "Figurë";
+
+/* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
+"TabGroups.IconNames.Lightbulb.v163" = "Llambë";
+
+/* VoiceOver label for the list icon option in the tab group icon picker. */
+"TabGroups.IconNames.List.v163" = "Listë Me Toptha";
+
+/* VoiceOver label for the map icon option in the tab group icon picker. */
+"TabGroups.IconNames.Map.v163" = "Hartë";
+
+/* VoiceOver label for the paw icon option in the tab group icon picker. */
+"TabGroups.IconNames.Paw.v163" = "Putër";
+
+/* VoiceOver label for the people icon option in the tab group icon picker. */
+"TabGroups.IconNames.People.v163" = "Njerëz";
+
+/* VoiceOver label for the airplane icon option in the tab group icon picker. */
+"TabGroups.IconNames.Plane.v163" = "Avion";
+
+/* VoiceOver label for the sparkles icon option in the tab group icon picker. */
+"TabGroups.IconNames.Sparkles.v163" = "Xixë";
+
+/* VoiceOver label for the star icon option in the tab group icon picker. */
+"TabGroups.IconNames.Star.v163" = "Yll";
+
+/* VoiceOver label for the wallet icon option in the tab group icon picker. */
+"TabGroups.IconNames.Wallet.v163" = "Kuletë";
+
+/* Heading of the management menu. %@ is the group name entered by the user, or the localized label for the default tab list, such as “All Tabs (20)”. */
+"TabGroups.ManageTitle.v163" = "Administroni “%@”";
+
+/* Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu. */
+"TabGroups.MoveSelectionButton.v163" = "Lëvizi";
+
+/* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
+"TabGroups.MoveTab.v163" = "Lëvize Skedën";
+
+/* Tab selection mode - Button that selects all the tabs in the current group (or in the list of ungrouped tabs). */
+"TabGroups.SelectAll.v163" = "Përzgjidhe Krejt";
+
+/* Item in tab group management menu. Switches the interface to tab selection mode (tapping a tab marks it as selected instead of opening it). Batch actions (like Close or Move) can then be applied to selected tabs. */
+"TabGroups.SelectTabs.v163" = "Përzgjidhni Skeda";
+
+/* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
+"TabGroups.SelectTabsPrompt.v163" = "Përzgjidhni Skeda";
+
+/* Item in the tab group management menu. Deletes a tab group but keeps its tabs open. */
+"TabGroups.Ungroup.v163" = "Hiqua grupin";
+
+/* Button in the confirmation dialogue that removes the tab group and keeps its tabs open. */
+"TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Hiqua grupin";
+
+/* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
+"TabGroups.UngroupedTabsTitle.v163" = "Krejt Skedat (%@)";
+

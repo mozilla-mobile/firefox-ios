@@ -1,0 +1,156 @@
+/* VoiceOver label for a checkmark button. It returns to browsing from the open tabs screen, finishes tab selection, closes the selected tabs panel, or saves changes in the tab group editor. */
+"TabGroups.Accessibility.DoneButton.v163" = "Hotovo";
+
+/* VoiceOver label for the set of tab group color options; only one color can be selected. */
+"TabGroups.Accessibility.GroupColor.v163" = "Barva skupiny";
+
+/* VoiceOver label for the set of tab group icon options; only one icon can be selected. */
+"TabGroups.Accessibility.GroupIcon.v163" = "Ikona skupiny";
+
+/* VoiceOver label for the tab group name field, not a validation error. The field must be filled in; its typed value is announced separately. */
+"TabGroups.Accessibility.GroupNameRequired.v163" = "Název skupiny je povinný";
+
+/* VoiceOver label for the button above the grid of open tabs. Opens a menu for switching between tab groups and ungrouped tabs. */
+"TabGroups.Accessibility.MenuButton.v163" = "Nabídka skupin panelů";
+
+/* VoiceOver label for the plus button in the toolbar below the grid of open tabs. Opens a new tab. */
+"TabGroups.Accessibility.NewTabButton.v163" = "Nový panel";
+
+/* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
+"TabGroups.Accessibility.OptionsButton.v163" = "Možnosti skupiny panelů";
+
+/* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
+"TabGroups.Cancel.v163" = "Zrušit";
+
+/* Menu action in the open tabs screen and the browser toolbar. Closes all tabs in the current group, or all ungrouped tabs when viewing that list. %@ is the number of tabs. It can be 1. */
+"TabGroups.CloseAllTabs.v163" = "Zavřít všechny panely (%@)";
+
+/* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
+"TabGroups.CloseSelectionButton.v163" = "Zavřít";
+
+/* VoiceOver label for the blue color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Blue.v163" = "Modrá";
+
+/* VoiceOver label for the cyan color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Cyan.v163" = "Azurová";
+
+/* VoiceOver label for the default, no-color option in the tab group color picker. */
+"TabGroups.ColorNames.Default.v163" = "Výchozí, bez barvy";
+
+/* VoiceOver label for the gray color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Gray.v163" = "Šedivá";
+
+/* VoiceOver label for the green color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Green.v163" = "Zelená";
+
+/* VoiceOver label for the orange color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Orange.v163" = "Oranžová";
+
+/* VoiceOver label for the pink color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Pink.v163" = "Růžová";
+
+/* VoiceOver label for the purple color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Purple.v163" = "Fialová";
+
+/* VoiceOver label for the red color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Red.v163" = "Červená";
+
+/* VoiceOver label for the yellow color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Yellow.v163" = "Žlutá";
+
+/* Button in the confirmation dialogue that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteConfirmation.ConfirmButton.v163" = "Smazat";
+
+/* Item in tab group management menu. Destructive action that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteGroup.v163" = "Smazat";
+
+/* Title of the dialogue window to confirm deleting a tab group. %@ is the name of the tab group as defined by the user. */
+"TabGroups.DeleteGroupTitle.v163" = "Smazat „%@“?";
+
+/* Tab selection mode - Button that clears the current tab selection. */
+"TabGroups.DeselectAll.v163" = "Zrušit výběr";
+
+/* Quick action in tab group management menu. Opens the tab group editing panel. */
+"TabGroups.EditGroup.v163" = "Upravit";
+
+/* VoiceOver label for the artist’s paint palette icon in the tab group icon picker. */
+"TabGroups.IconNames.ArtPalette.v163" = "Malířská paleta";
+
+/* VoiceOver label for the bed icon option in the tab group icon picker. */
+"TabGroups.IconNames.Bed.v163" = "Postel";
+
+/* VoiceOver label for the book icon option in the tab group icon picker. */
+"TabGroups.IconNames.Book.v163" = "Kniha";
+
+/* VoiceOver label for the briefcase icon option in the tab group icon picker. */
+"TabGroups.IconNames.Briefcase.v163" = "Kufřík";
+
+/* VoiceOver label for the car icon option in the tab group icon picker. */
+"TabGroups.IconNames.Car.v163" = "Auto";
+
+/* VoiceOver label for the shopping cart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cart.v163" = "Košík";
+
+/* VoiceOver label for the bar chart icon in the tab group icon picker. */
+"TabGroups.IconNames.Chart.v163" = "Sloupcový graf";
+
+/* VoiceOver label for the cloud icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cloud.v163" = "Mrak";
+
+/* VoiceOver label for the game controller icon in the tab group icon picker. */
+"TabGroups.IconNames.Controller.v163" = "Ovladač";
+
+/* VoiceOver label for the fire icon option in the tab group icon picker. */
+"TabGroups.IconNames.Fire.v163" = "Plamen";
+
+/* VoiceOver label for the flower icon option in the tab group icon picker. */
+"TabGroups.IconNames.Flower.v163" = "Květina";
+
+/* VoiceOver label for the gift icon option in the tab group icon picker. */
+"TabGroups.IconNames.Gift.v163" = "Dárek";
+
+/* VoiceOver label for the hammer icon option in the tab group icon picker. */
+"TabGroups.IconNames.Hammer.v163" = "Kladivo";
+
+/* VoiceOver label for the headphones icon option in the tab group icon picker. */
+"TabGroups.IconNames.Headphones.v163" = "Sluchátka";
+
+/* VoiceOver label for the heart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Heart.v163" = "Srdce";
+
+/* VoiceOver label for the house icon option in the tab group icon picker. */
+"TabGroups.IconNames.House.v163" = "Dům";
+
+/* VoiceOver label for the photograph icon in the tab group icon picker. */
+"TabGroups.IconNames.Image.v163" = "Obrázek";
+
+/* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
+"TabGroups.IconNames.Lightbulb.v163" = "Žárovka";
+
+/* VoiceOver label for the paw icon option in the tab group icon picker. */
+"TabGroups.IconNames.Paw.v163" = "Tlapka";
+
+/* VoiceOver label for the people icon option in the tab group icon picker. */
+"TabGroups.IconNames.People.v163" = "Lidé";
+
+/* VoiceOver label for the airplane icon option in the tab group icon picker. */
+"TabGroups.IconNames.Plane.v163" = "Letadlo";
+
+/* VoiceOver label for the popcorn icon option in the tab group icon picker. */
+"TabGroups.IconNames.Popcorn.v163" = "Popcorn";
+
+/* VoiceOver label for the star icon option in the tab group icon picker. */
+"TabGroups.IconNames.Star.v163" = "Hvězdička";
+
+/* VoiceOver label for the wallet icon option in the tab group icon picker. */
+"TabGroups.IconNames.Wallet.v163" = "Peněženka";
+
+/* Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu. */
+"TabGroups.MoveSelectionButton.v163" = "Přesunout";
+
+/* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
+"TabGroups.MoveTab.v163" = "Přesunout panel";
+
+/* Tab selection mode - Button that selects all the tabs in the current group (or in the list of ungrouped tabs). */
+"TabGroups.SelectAll.v163" = "Vybrat vše";
+

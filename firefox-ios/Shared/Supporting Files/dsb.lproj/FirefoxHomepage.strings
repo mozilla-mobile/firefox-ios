@@ -22,6 +22,9 @@
 /* This is the title of the stories section on Firefox Homepage, which displays a collection of trending news articles */
 "FirefoxHome.Stories.NewsSectionTitle.v149" = "Nowosći";
 
+/* The title of the context menu action shown when long pressing an empty area of the Firefox homepage. Tapping it opens the wallpaper settings screen. */
+"FirefoxHomepage.ContextualMenu.ChangeWallpaper.v162" = "Slězynowy wobraz změniś…";
+
 /* When the user ends their private session, they are returned to the private mode homepage, and a toastbar popups confirming that their data has been erased. This is the label for that toast. */
 "FirefoxHomepage.FeltDeletion.Link.v122" = "Priwatne pśeglědowańske daty su se wulašowali";
 

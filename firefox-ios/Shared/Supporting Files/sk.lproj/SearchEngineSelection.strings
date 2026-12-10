@@ -5,7 +5,7 @@
 "UnifiedSearch.SearchEngineSelection.AccessibilityLabels.SearchSettings.Hint.v133" = "Otvorí nastavenia vyhľadávania";
 
 /* When the user taps the search engine icon in the toolbar, a sheet with a list of alternative search engines appears. This string is the label for the row at the bottom of the list. When this row is tapped, the app's search settings screen appears. */
-"UnifiedSearch.SearchEngineSelection.AccessibilityLabels.SearchSettings.Label.v133" = "Hľadať v nastaveniach";
+"UnifiedSearch.SearchEngineSelection.AccessibilityLabels.SearchSettings.Label.v133" = "Nastavenia vyhľadávania";
 
 /* When the user taps the search engine icon in the toolbar, a sheet with a list of alternative search engines appears. This is the accessibility label for the title of that sheet. */
 "UnifiedSearch.SearchEngineSelection.AccessibilityLabels.TopTitle.Label.v133" = "Tentokrát hľadať v:";

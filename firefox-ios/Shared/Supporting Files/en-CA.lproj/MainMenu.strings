@@ -323,10 +323,10 @@
 "MainMenu.TabsSection.AccessibilityLabels.MainMenu.v132" = "Main Menu";
 
 /* On the main menu, the accessibility label for the action that will create a new private tab. */
-"MainMenu.TabsSection.AccessibilityLabels.NewPrivateTab.v132" = "New Private Tab";
+"MainMenu.TabsSection.AccessibilityLabels.NewPrivateTab.v132" = "New private tab";
 
 /* On the main menu, the accessibility label for the action that will create a new, non-private, tab. */
-"MainMenu.TabsSection.AccessibilityLabels.NewTab.v132" = "New Tab";
+"MainMenu.TabsSection.AccessibilityLabels.NewTab.v132" = "New tab";
 
 /* On the main menu, the title for the action that will create a new private tab. */
 "MainMenu.TabsSection.NewPrivateTab.Title.v131" = "New Private Tab";
