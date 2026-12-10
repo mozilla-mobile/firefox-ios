@@ -10,7 +10,11 @@ import WebDataTransfer
 @MainActor
 protocol BrowserDataImporting {
     func requestImport() async
-    func importData(token: UUID, bookmarkStorage: BrowserDataBookmarkImportStorage) async -> BrowserTransferResult?
+    func importData(
+        token: UUID,
+        bookmarkStorage: BrowserDataBookmarkImportStorage,
+        historyStorage: BrowserDataHistoryImportStorage
+    ) async -> BrowserTransferResult?
 }
 
 @available(iOS 26.4, *)
@@ -78,12 +82,18 @@ final class BrowserDataImportHandler {
         }
 
         let bookmarkStorage = PlacesBookmarkImportStorage(places: profile.places)
+        let historyStorage = PlacesHistoryImportStorage(places: profile.places)
         let backgroundActivity = BrowserDataTransferBackgroundActivity(places: profile.places)
         backgroundActivity.begin()
         return Task {
-            let result = await importer.importData(token: token, bookmarkStorage: bookmarkStorage)
+            let result = await importer.importData(
+                token: token,
+                bookmarkStorage: bookmarkStorage,
+                historyStorage: historyStorage
+            )
             backgroundActivity.end()
             NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
+            NotificationCenter.default.post(name: .TopSitesUpdated, object: nil)
             guard let result else { return }
             record(result)
             present(BrowserDataImportAlert.make(for: result))

@@ -46,6 +46,30 @@ final class BrowserDataImporterMappingTests: XCTestCase {
         XCTAssertEqual(item.sourceBrowserName, "Safari")
     }
 
+    func testItem_historyVisit_keepsOneVisitAtItsDate() throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let url = try XCTUnwrap(URL(string: "https://example.com/page"))
+        let date = Date(timeIntervalSince1970: 1_700_000_000.25)
+        let record = BEBrowserDataHistoryVisit(
+            url: url,
+            dateOfLastVisit: date,
+            title: "Page",
+            loadedSuccessfully: true,
+            httpGet: true,
+            redirectSourceURL: nil,
+            redirectSourceDateOfVisit: nil,
+            redirectDestinationURL: nil,
+            redirectDestinationDateOfVisit: nil,
+            visitCount: 12
+        )
+
+        guard case .historyVisit(let visit) = BrowserDataImporter.item(for: record).payload else {
+            return XCTFail("Expected a history visit")
+        }
+
+        XCTAssertEqual(visit, BrowserTransferHistoryVisit(url: url, title: "Page", visitDate: date))
+    }
+
     func testItem_extension_isSkipped() throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
         let record = BEBrowserDataExtension(
@@ -100,7 +124,8 @@ final class BrowserDataImporterMappingTests: XCTestCase {
 
         let imported = await BrowserDataImporter.importData(
             from: records,
-            bookmarkStorage: RecordingBookmarkStorage()
+            bookmarkStorage: RecordingBookmarkStorage(),
+            historyStorage: RecordingHistoryStorage()
         )
         let result = try XCTUnwrap(imported)
 
