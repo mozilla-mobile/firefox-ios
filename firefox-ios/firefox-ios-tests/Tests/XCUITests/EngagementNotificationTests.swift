@@ -6,6 +6,7 @@ import XCTest
 
 class EngagementNotificationTests: BaseTestCase {
     var notificationsSettingsScreen: NotificationsSettingsScreen!
+    var settingScreen: SettingScreen!
     var springboardScreen: SpringboardScreen!
 
     override func setUp() async throws {
@@ -18,6 +19,7 @@ class EngagementNotificationTests: BaseTestCase {
         try await super.setUp()
 
         notificationsSettingsScreen = NotificationsSettingsScreen(app: app)
+        settingScreen = SettingScreen(app: app)
         springboardScreen = SpringboardScreen()
     }
 
@@ -35,7 +37,7 @@ class EngagementNotificationTests: BaseTestCase {
         launchIntoSettings()
         // Navigate to "Tips and Features"
         // Toggle on switch position
-        navigator.goto(NotificationsSettings)
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertTipsAndFeaturesSwitchExists()
         notificationsSettingsScreen.tapTipsAndFeaturesSwitch()
         // Validate pop-up
@@ -47,8 +49,8 @@ class EngagementNotificationTests: BaseTestCase {
         // Validate You turned off all Firefox notifications message
         // Workaround to validate message due to https://github.com/mozilla-mobile/firefox-ios/issues/13790
         notificationsSettingsScreen.assertSystemNotificationsDisabledMessageNotExists()
-        navigator.goto(SettingsScreen)
-        navigator.goto(NotificationsSettings)
+        settingScreen.tapBackToSettings()
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertSystemNotificationsDisabledMessageExists()
     }
 
@@ -61,7 +63,7 @@ class EngagementNotificationTests: BaseTestCase {
         launchIntoSettings()
         // Navigate to "Tips and Features"
         // Toggle on switch position
-        navigator.goto(NotificationsSettings)
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertTipsAndFeaturesSwitchExists()
         notificationsSettingsScreen.tapTipsAndFeaturesSwitch()
         // Validate pop-up
@@ -73,8 +75,8 @@ class EngagementNotificationTests: BaseTestCase {
         // Notifications are granted, so the system notifications disabled message is not displayed
         notificationsSettingsScreen.assertSystemNotificationsDisabledMessageNotExists()
         // The preference is persisted, so the toggle is still on when the screen is reopened
-        navigator.goto(SettingsScreen)
-        navigator.goto(NotificationsSettings)
+        settingScreen.tapBackToSettings()
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertTipsAndFeaturesSwitchIsOn()
     }
 }

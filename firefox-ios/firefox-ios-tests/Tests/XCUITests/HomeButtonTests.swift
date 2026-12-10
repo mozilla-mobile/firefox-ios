@@ -27,7 +27,7 @@ class HomeButtonTests: BaseTestCase {
         toolbarScreen.tapOnNewTabButton()
         waitForTabsButton()
         if !iPad() {
-            XCTAssertEqual(app.buttons[AccessibilityIdentifiers.Toolbar.searchButton].label, "Search")
+            toolbarScreen.assertSearchButtonLabel("Search")
         }
         browserScreen.navigateToURL(path(forTestPage: TestPages.mozillaOrg))
         waitUntilPageLoad()
@@ -60,10 +60,10 @@ class HomeButtonTests: BaseTestCase {
     private func validateHomePageAndKeyboardRaisedUp(showKeyboard: Bool = false) {
         // The home page is loaded. The keyboard is not raised up
         waitForTabsButton()
-        if !showKeyboard {
-            XCTAssertFalse(app.keyboards.element.isVisible(), "The keyboard is shown")
+        if showKeyboard {
+            browserScreen.assertAddressBarFocusedWithKeyboard()
         } else {
-            XCTAssertTrue(app.keyboards.element.isVisible(), "The keyboard is not shown")
+            browserScreen.assertAddressBarUnfocusedWithoutKeyboard()
         }
     }
 }

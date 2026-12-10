@@ -89,6 +89,12 @@ final class ToolbarScreen {
         BaseTestCase().mozWaitForElementToExist(newTabButton)
     }
 
+    func assertSearchButtonLabel(_ label: String, timeout: TimeInterval = TIMEOUT) {
+        let searchButton = sel.SEARCH_BUTTON.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(searchButton, timeout: timeout)
+        XCTAssertEqual(searchButton.label, label)
+    }
+
     /// Polls before failing, as the counter settles asynchronously after a tab is added or restored.
     func assertTabsButtonValue(expectedCount: String, message: String? = nil) {
         BaseTestCase().mozWaitForElementToExist(tabsButton)

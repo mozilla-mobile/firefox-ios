@@ -238,6 +238,10 @@ final class SettingScreen {
         sel.HOMEPAGE_CELL.element(in: app).waitAndTap()
     }
 
+    func openNotificationsSettings() {
+        sel.NOTIFICATIONS_CELL.element(in: app).waitAndTap()
+    }
+
     func navigateToToolbarSettings() {
         BaseTestCase().mozWaitForElementToExist(toolbarCell)
         toolbarCell.waitAndTap()
@@ -286,6 +290,10 @@ final class SettingScreen {
     func assertAppearanceScreenIsShown() {
         let navBar = sel.APPEARANCE_NAVIGATION_BAR.element(in: app)
         BaseTestCase().mozWaitForElementToExist(navBar)
+    }
+
+    func assertDarkModeToggleExists(timeout: TimeInterval = TIMEOUT) {
+        BaseTestCase().mozWaitForElementToExist(sel.DARK_MODE_TOGGLE.element(in: app), timeout: timeout)
     }
 
     func assertAutomaticThemeSelected(_ selected: Bool = true) {
