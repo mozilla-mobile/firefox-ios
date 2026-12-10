@@ -1138,7 +1138,21 @@ class BrowserViewController: UIViewController,
 
         dismissModalsIfStartAtHome()
 
+        // Center Search: Update address bar visibility
         updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
+
+        // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
+        if state.homepageSearchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
+                // TODO: FXIOS-16914 After animation completes, fire this action.
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap,
+                    forWindowUUID: self.windowUUID
+                )
+            })
+        }
     }
 
     /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within

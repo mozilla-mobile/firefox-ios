@@ -55,7 +55,7 @@ struct BrowserViewControllerLens: StateLens {
 
     init(browserViewControllerState: BrowserViewControllerState,
          homepageSearchBarState: SearchBarState,
-         isAddressBarMinimized: Bool = false,
+         isAddressBarMinimized: Bool,
          isCenterSearchEmbeddedInHomepage: Bool) {
         self.browserViewControllerState = browserViewControllerState
         self.homepageSearchBarState = homepageSearchBarState

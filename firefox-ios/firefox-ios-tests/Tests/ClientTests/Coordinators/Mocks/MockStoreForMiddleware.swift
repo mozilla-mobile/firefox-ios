@@ -24,6 +24,7 @@ class MockStoreForMiddleware<State: StateType>: DefaultDispatchStore {
     /// Called every time an action is dispatched to the mock store. Used to confirm that a dispatched action completed. This
     /// is useful when the middleware is making an asynchronous call and we want to wait for an expectation to be fulfilled.
     var dispatchCalled: (() -> Void)?
+    var dispatchCalledWith: ((Redux.ModernAction) -> Void)?
 
     /// Called when subscriber calls subscribe to the mock store.
     var subscribeCallCount = 0
@@ -69,5 +70,6 @@ class MockStoreForMiddleware<State: StateType>: DefaultDispatchStore {
         defer { lock.unlock() }
         dispatchedModernActions.append(action)
         dispatchCalled?()
+        dispatchCalledWith?(action)
     }
 }
