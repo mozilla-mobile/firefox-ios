@@ -256,16 +256,64 @@ final class BrowserDataImportSessionTests: XCTestCase {
         XCTAssertEqual(result.recordCount, 0)
     }
 
+    func testRun_readingListItems_countOnlyNewItemsAndSkipDuplicatesWithoutFailing() async throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/article"))
+        let saved = BrowserTransferReadingListItem(url: url, title: "Article", lastVisitDate: nil)
+        let duplicate = BrowserTransferReadingListItem(url: url, title: "Article again", lastVisitDate: nil)
+        let storage = RecordingReadingListStorage()
+
+        let result = try await run(
+            stream([item(nil, .readingListItem(saved)), item(nil, .readingListItem(duplicate))]),
+            session: makeSession(readingListStorage: storage)
+        )
+
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 1)
+        let items = await storage.items
+        XCTAssertEqual(items, [saved])
+    }
+
+    func testRun_readingListStorageFailure_withNothingSaved_failsImport() async throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/article"))
+        let storage = RecordingReadingListStorage(fails: true)
+
+        let result = try await run(
+            stream([item(nil, .readingListItem(BrowserTransferReadingListItem(url: url, title: "A", lastVisitDate: nil)))]),
+            session: makeSession(readingListStorage: storage)
+        )
+
+        XCTAssertTrue(result.apiCompleted)
+        XCTAssertEqual(result.outcome, .failure(.savingFailed))
+        XCTAssertEqual(result.recordCount, 0)
+    }
+
+    func testRun_readingListStorageFailure_withOtherRecordsSaved_succeeds() async throws {
+        let url = try XCTUnwrap(URL(string: "https://example.com/article"))
+
+        let result = try await run(
+            stream([
+                item(nil, .readingListItem(BrowserTransferReadingListItem(url: url, title: "A", lastVisitDate: nil))),
+                item(nil, .bookmark(link("a", parent: nil)))
+            ]),
+            session: makeSession(readingListStorage: RecordingReadingListStorage(fails: true))
+        )
+
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(result.recordCount, 1)
+    }
+
     // MARK: - Helpers
 
     private func makeSession(
         storage: RecordingBookmarkStorage = RecordingBookmarkStorage(),
         historyStorage: RecordingHistoryStorage = RecordingHistoryStorage(),
+        readingListStorage: RecordingReadingListStorage = RecordingReadingListStorage(),
         maximumBookmarkCount: Int = 100_000
     ) -> BrowserDataImportSession {
         return BrowserDataImportSession(
             bookmarkStorage: storage,
             historyStorage: historyStorage,
+            readingListStorage: readingListStorage,
             maximumBookmarkCount: maximumBookmarkCount
         )
     }
@@ -311,5 +359,24 @@ actor RecordingHistoryStorage: BrowserDataHistoryImportStorage {
     func addVisit(_ visit: BrowserTransferHistoryVisit) async throws {
         if let title = visit.title, failingTitles.contains(title) { throw StorageError() }
         visits.append(visit)
+    }
+}
+
+/// Keeps the first item per URL, like Firefox's reading list import.
+actor RecordingReadingListStorage: BrowserDataReadingListImportStorage {
+    struct StorageError: Error {}
+
+    private(set) var items: [BrowserTransferReadingListItem] = []
+    private let fails: Bool
+
+    init(fails: Bool = false) {
+        self.fails = fails
+    }
+
+    func addItem(_ item: BrowserTransferReadingListItem) async throws -> Bool {
+        guard !fails else { throw StorageError() }
+        guard !items.contains(where: { $0.url == item.url }) else { return false }
+        items.append(item)
+        return true
     }
 }

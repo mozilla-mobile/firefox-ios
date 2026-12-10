@@ -219,7 +219,8 @@ private final class MockBrowserDataImporter: BrowserDataImporting {
     func importData(
         token: UUID,
         bookmarkStorage: BrowserDataBookmarkImportStorage,
-        historyStorage: BrowserDataHistoryImportStorage
+        historyStorage: BrowserDataHistoryImportStorage,
+        readingListStorage: BrowserDataReadingListImportStorage
     ) async -> BrowserTransferResult? {
         receivedTokens.append(token)
         return result

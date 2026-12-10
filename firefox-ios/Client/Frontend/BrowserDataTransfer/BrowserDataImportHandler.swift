@@ -13,7 +13,8 @@ protocol BrowserDataImporting {
     func importData(
         token: UUID,
         bookmarkStorage: BrowserDataBookmarkImportStorage,
-        historyStorage: BrowserDataHistoryImportStorage
+        historyStorage: BrowserDataHistoryImportStorage,
+        readingListStorage: BrowserDataReadingListImportStorage
     ) async -> BrowserTransferResult?
 }
 
@@ -83,13 +84,18 @@ final class BrowserDataImportHandler {
 
         let bookmarkStorage = PlacesBookmarkImportStorage(places: profile.places)
         let historyStorage = PlacesHistoryImportStorage(places: profile.places)
+        let readingListStorage = ReadingListImportStorage(
+            readingList: profile.readingList,
+            deviceName: UIDevice.current.name
+        )
         let backgroundActivity = BrowserDataTransferBackgroundActivity(places: profile.places)
         backgroundActivity.begin()
         return Task {
             let result = await importer.importData(
                 token: token,
                 bookmarkStorage: bookmarkStorage,
-                historyStorage: historyStorage
+                historyStorage: historyStorage,
+                readingListStorage: readingListStorage
             )
             backgroundActivity.end()
             NotificationCenter.default.post(name: .BookmarksUpdated, object: nil)
