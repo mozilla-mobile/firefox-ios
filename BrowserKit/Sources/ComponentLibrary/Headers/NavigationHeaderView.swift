@@ -115,6 +115,10 @@ public final class NavigationHeaderView: UIView {
         backButton.setTitle(backButtonText, for: .normal)
     }
 
+    public func setBackButtonHidden(_ isHidden: Bool) {
+        backButton.isHidden = isHidden
+    }
+
     public func adjustLayout() {
         let isAccessibilityCategory = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
         backButton.titleLabel?.font = FXFontStyles.Regular.body.scaledFont()
