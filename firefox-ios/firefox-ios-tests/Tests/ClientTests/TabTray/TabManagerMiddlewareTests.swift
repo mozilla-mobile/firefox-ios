@@ -946,6 +946,27 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         )
     }
 
+    func testAddNewTab_dispatchesDismissWithShowOverlayOnDismiss_whenTabTrayUIExperimentsEnabled() throws {
+        setFeatureFlag(.tabTrayUIExperiments, isEnabled: true)
+
+        let addNewTabAction = TabPanelViewModernAction.addNewTab(ofType: .normal)
+        let subject = createSubject()
+        let expectation = XCTestExpectation(description: "dismissTabTray action dispatched")
+        mockStore.dispatchCalled = {
+            expectation.fulfill()
+        }
+
+        subject.modernProvider(appState, addNewTabAction, .XCTestDefaultUUID)
+        wait(for: [expectation])
+
+        let dismissAction = try XCTUnwrap(
+            mockStore.dispatchedActions.first(where: {
+                ($0.actionType as? TabTrayActionType) == .dismissTabTray
+            }) as? TabTrayAction
+        )
+        XCTAssertEqual(dismissAction.showOverlayOnDismiss, true)
+    }
+
     func testAddNewTab_dispatchShowOverlayAction_whenTabTrayUIExperimentsDisabled() throws {
         setFeatureFlag(.tabTrayUIExperiments, isEnabled: false)
 

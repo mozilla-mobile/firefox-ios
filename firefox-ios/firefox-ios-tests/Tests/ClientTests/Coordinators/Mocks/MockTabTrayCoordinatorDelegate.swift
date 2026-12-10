@@ -7,8 +7,10 @@ import Foundation
 
 class MockTabTrayCoordinatorDelegate: TabTrayCoordinatorDelegate {
     var didDismissWasCalled = 0
+    var lastShouldShowOverlay: Bool?
 
-    func didDismissTabTray(from coordinator: TabTrayCoordinator) {
+    func didDismissTabTray(from coordinator: TabTrayCoordinator, shouldShowOverlay: Bool) {
         didDismissWasCalled += 1
+        lastShouldShowOverlay = shouldShowOverlay
     }
 }

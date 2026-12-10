@@ -5,8 +5,16 @@
 import Common
 
 protocol TabTrayCoordinatorDelegate: AnyObject {
+    /// - Parameter shouldShowOverlay: whether the address bar overlay should be shown once the tab tray is dismissed
     @MainActor
-    func didDismissTabTray(from coordinator: TabTrayCoordinator)
+    func didDismissTabTray(from coordinator: TabTrayCoordinator, shouldShowOverlay: Bool)
+}
+
+extension TabTrayCoordinatorDelegate {
+    @MainActor
+    func didDismissTabTray(from coordinator: TabTrayCoordinator) {
+        didDismissTabTray(from: coordinator, shouldShowOverlay: false)
+    }
 }
 
 protocol TabTrayNavigationHandler: AnyObject {
@@ -137,7 +145,7 @@ final class TabTrayCoordinator: BaseCoordinator,
     }
 
     // MARK: - TabTrayViewControllerDelegate
-    func didFinish() {
-        parentCoordinator?.didDismissTabTray(from: self)
+    func didFinish(shouldShowOverlay: Bool) {
+        parentCoordinator?.didDismissTabTray(from: self, shouldShowOverlay: shouldShowOverlay)
     }
 }

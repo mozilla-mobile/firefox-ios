@@ -184,5 +184,5 @@ final class TabTrayViewControllerTests: XCTestCase {
 
 // MARK: MockTabTrayViewControllerDelegate
 class MockTabTrayViewControllerDelegate: TabTrayViewControllerDelegate {
-    func didFinish() {}
+    func didFinish(shouldShowOverlay: Bool) {}
 }

@@ -21,6 +21,7 @@ struct TabTrayState: ScreenState, Equatable {
     var privateTabsCount: String
     var hasSyncableAccount: Bool
     var shouldDismiss: Bool
+    var shouldShowOverlayOnDismiss: Bool
     var toastType: ToastType?
     var showCloseConfirmation: Bool
     var enableDeleteTabsButton: Bool?
@@ -54,6 +55,7 @@ struct TabTrayState: ScreenState, Equatable {
                   privateTabsCount: panelState.privateTabsCount,
                   hasSyncableAccount: panelState.hasSyncableAccount,
                   shouldDismiss: panelState.shouldDismiss,
+                  shouldShowOverlayOnDismiss: panelState.shouldShowOverlayOnDismiss,
                   toastType: panelState.toastType,
                   showCloseConfirmation: panelState.showCloseConfirmation,
                   enableDeleteTabsButton: panelState.enableDeleteTabsButton)
@@ -92,6 +94,7 @@ struct TabTrayState: ScreenState, Equatable {
          privateTabsCount: String,
          hasSyncableAccount: Bool,
          shouldDismiss: Bool,
+         shouldShowOverlayOnDismiss: Bool = false,
          toastType: ToastType?,
          showCloseConfirmation: Bool,
          enableDeleteTabsButton: Bool?) {
@@ -102,6 +105,7 @@ struct TabTrayState: ScreenState, Equatable {
         self.privateTabsCount = privateTabsCount
         self.hasSyncableAccount = hasSyncableAccount
         self.shouldDismiss = shouldDismiss
+        self.shouldShowOverlayOnDismiss = shouldShowOverlayOnDismiss
         self.toastType = toastType
         self.showCloseConfirmation = showCloseConfirmation
         self.enableDeleteTabsButton = enableDeleteTabsButton
@@ -157,6 +161,7 @@ struct TabTrayState: ScreenState, Equatable {
             return state
                 .resetTransientState()
                 .copy(shouldDismiss: true)
+                .copy(shouldShowOverlayOnDismiss: action.showOverlayOnDismiss ?? false)
 
         case TabTrayActionType.firefoxAccountChanged:
             guard let isSyncAccountEnabled = action.hasSyncableAccount else { return defaultState(from: state) }

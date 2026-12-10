@@ -1864,8 +1864,13 @@ final class BrowserCoordinator: BaseCoordinator,
 
     // MARK: - TabTrayCoordinatorDelegate
 
-    func didDismissTabTray(from coordinator: TabTrayCoordinator) {
-        router.dismiss(animated: true, completion: nil)
+    func didDismissTabTray(from coordinator: TabTrayCoordinator, shouldShowOverlay: Bool) {
+        router.dismiss(animated: true) { [weak self] in
+            guard let self, shouldShowOverlay else { return }
+            store.dispatch(GeneralBrowserAction(showOverlay: true,
+                                                windowUUID: windowUUID,
+                                                actionType: GeneralBrowserActionType.showOverlay))
+        }
         // [FXIOS-10482] Initial bandaid for memory leaking during tab tray open/close. Needs further investigation.
         coordinator.dismissChildTabTrayPanels()
         remove(child: coordinator)

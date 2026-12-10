@@ -868,6 +868,37 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertTrue(subject.childCoordinators.isEmpty)
     }
 
+    func testDismissTabTray_withShowOverlay_dispatchesShowOverlayAfterDismissCompletes() throws {
+        let subject = createSubject()
+        subject.showTabTray(selectedPanel: .tabs)
+        let tabTrayCoordinator = try XCTUnwrap(subject.childCoordinators[0] as? TabTrayCoordinator)
+
+        subject.didDismissTabTray(from: tabTrayCoordinator, shouldShowOverlay: true)
+
+        XCTAssertNil(showOverlayAction())
+        mockRouter.savedCompletion?()
+
+        let action = try XCTUnwrap(showOverlayAction())
+        XCTAssertEqual(action.showOverlay, true)
+    }
+
+    func testDismissTabTray_withoutShowOverlay_doesNotDispatchShowOverlay() throws {
+        let subject = createSubject()
+        subject.showTabTray(selectedPanel: .tabs)
+        let tabTrayCoordinator = try XCTUnwrap(subject.childCoordinators[0] as? TabTrayCoordinator)
+
+        subject.didDismissTabTray(from: tabTrayCoordinator, shouldShowOverlay: false)
+        mockRouter.savedCompletion?()
+
+        XCTAssertNil(showOverlayAction())
+    }
+
+    private func showOverlayAction() -> GeneralBrowserAction? {
+        return mockStore.dispatchedActions.first(where: {
+            ($0.actionType as? GeneralBrowserActionType) == .showOverlay
+        }) as? GeneralBrowserAction
+    }
+
     func testShowPasswordGenerator_presentsPasswordGeneratorBottomSheet() {
         let subject = createSubject()
         let mockTab = Tab(profile: profile, windowUUID: windowUUID)

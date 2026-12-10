@@ -91,6 +91,16 @@ final class TabTrayCoordinatorTests: XCTestCase {
         subject.didFinish()
 
         XCTAssertEqual(parentCoordinator.didDismissWasCalled, 1)
+        XCTAssertEqual(parentCoordinator.lastShouldShowOverlay, false)
+    }
+
+    func testDidFinish_withShowOverlay_forwardsShowOverlayToParent() {
+        let subject = createSubject()
+        subject.start(panelType: .tabs, navigationController: UINavigationController())
+        subject.didFinish(shouldShowOverlay: true)
+
+        XCTAssertEqual(parentCoordinator.didDismissWasCalled, 1)
+        XCTAssertEqual(parentCoordinator.lastShouldShowOverlay, true)
     }
 
     // MARK: - Preloading before presentation
