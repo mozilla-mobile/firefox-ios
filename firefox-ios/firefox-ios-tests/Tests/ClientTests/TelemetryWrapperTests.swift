@@ -656,25 +656,6 @@ class TelemetryWrapperTests: XCTestCase {
         try testEventMetricRecordingSuccess(metric: GleanMetrics.AppErrors.hangException)
     }
 
-    // MARK: - RecordSearch
-    func test_RecordSearch_GleanIsCalledSearchSuggestion() {
-        let extras = [TelemetryWrapper.EventExtraKey.recordSearchLocation.rawValue: "suggestion",
-                      TelemetryWrapper.EventExtraKey.recordSearchEngineID.rawValue: "default"] as [String: Any]
-        TelemetryWrapper.gleanRecordEvent(category: .action,
-                                          method: .tap,
-                                          object: .recordSearch,
-                                          extras: extras)
-    }
-
-    func test_RecordSearch_GleanIsCalledSearchQuickSearch() {
-        let extras = [TelemetryWrapper.EventExtraKey.recordSearchLocation.rawValue: "quickSearch",
-                      TelemetryWrapper.EventExtraKey.recordSearchEngineID.rawValue: "default"] as [String: Any]
-        TelemetryWrapper.gleanRecordEvent(category: .action,
-                                          method: .tap,
-                                          object: .recordSearch,
-                                          extras: extras)
-    }
-
     // MARK: - Webview
 
     func testRecordWebviewWhenDidFailThenGleanIsCalled() throws {

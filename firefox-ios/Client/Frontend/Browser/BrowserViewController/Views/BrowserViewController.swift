@@ -3437,10 +3437,7 @@ class BrowserViewController: UIViewController,
 
         Experiments.events.recordEvent(BehavioralTargetingEvent.performedSearch)
 
-        let engineTelemetryID: String = engine.telemetryID(for: accessPoint)
-        GleanMetrics.Search
-            .counts["\(engineTelemetryID).\(SearchLocation.actionBar.rawValue)"]
-            .add()
+        searchTelemetry.recordSearchCount(engineTelemetryID: engine.telemetryID(for: accessPoint), location: .actionBar)
         searchTelemetry.shouldSetUrlTypeSearch = true
 
         finishEditingAndSubmit(searchURL, visitType: VisitType.typed, forTab: tab)

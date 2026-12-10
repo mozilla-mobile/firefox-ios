@@ -348,3 +348,31 @@ extension SearchTelemetryTests {
         XCTAssertEqual(mockGleanWrapper.savedLabel as? String, label, file: file, line: line)
     }
 }
+
+// MARK: - search.counts
+
+extension SearchTelemetryTests {
+    func test_recordSearchCount_actionBar_incrementsCountsWithEngineAndLocation() throws {
+        let subject = createSubject()
+
+        subject.recordSearchCount(engineTelemetryID: "google-ios-main", location: .actionBar)
+
+        try assertLabeledCounter(GleanMetrics.Search.counts, label: "google-ios-main.actionbar")
+    }
+
+    func test_recordSearchCount_quickSearch_incrementsCountsWithEngineAndLocation() throws {
+        let subject = createSubject()
+
+        subject.recordSearchCount(engineTelemetryID: "ddg", location: .quickSearch)
+
+        try assertLabeledCounter(GleanMetrics.Search.counts, label: "ddg.quicksearch")
+    }
+
+    func test_recordSearchCount_suggestion_incrementsCountsWithEngineAndLocation() throws {
+        let subject = createSubject()
+
+        subject.recordSearchCount(engineTelemetryID: "google-ios-widget", location: .suggestion)
+
+        try assertLabeledCounter(GleanMetrics.Search.counts, label: "google-ios-widget.suggestion")
+    }
+}
