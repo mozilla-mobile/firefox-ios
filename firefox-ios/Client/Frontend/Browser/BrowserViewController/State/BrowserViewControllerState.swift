@@ -184,8 +184,6 @@ struct BrowserViewControllerState: ScreenState {
             return reduceStateForNavigationBrowserAction(action: action, state: state)
         } else if let action = action as? StartAtHomeAction {
             return reduceStateForStartAtHomeAction(action: action, state: state)
-        } else if let action = action as? ToolbarAction {
-            return reduceStateForToolbarAction(action: action, state: state)
         } else if let action = action as? SummarizeAction {
             return reduceStateForSummarizeAction(action: action, state: state)
         } else {

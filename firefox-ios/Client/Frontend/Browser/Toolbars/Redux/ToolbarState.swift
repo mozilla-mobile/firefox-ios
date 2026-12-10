@@ -203,8 +203,8 @@ struct ToolbarState: ScreenState, Sendable {
             // and tab swipes.
             return state
                 .copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
-                                                                           action,
-                                                                           actionWindowUUID))
+                                                                            action,
+                                                                            actionWindowUUID))
                 .copy(isAddressBarMinimized: false)
                 .copy(shouldAnimate: true)
 
