@@ -276,6 +276,9 @@ final class NativeErrorPageAdvancedView: UIView, ThemeApplicable {
         chevronView.image = UIImage(named: isExpanded ? StandardImageIdentifiers.Large.chevronDown
                                                       : StandardImageIdentifiers.Large.chevronRight)?
             .imageFlippedForRightToLeftLayoutDirection()
+        headerStackView.accessibilityValue = isExpanded
+            ? .NativeErrorPage.Security.Advanced.ExpandedValue
+            : .NativeErrorPage.Security.Advanced.CollapsedValue
     }
 
     private func makeButton(title: String?) -> UIButton {
