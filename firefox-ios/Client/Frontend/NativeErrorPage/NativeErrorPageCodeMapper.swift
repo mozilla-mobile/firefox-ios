@@ -5,7 +5,7 @@
 enum NativeErrorPageCodeMapper {
     static func name(for errorPage: NativeErrorPageURL) -> String {
         switch errorPage.type {
-        // There cert errors we classify ourselves so name them by page type
+        // These are cert errors we classify ourselves so name them by page type
         case .certBadDomain:
             return "SSL_ERROR_BAD_CERT_DOMAIN"
         case .certUnknownIssuer:
