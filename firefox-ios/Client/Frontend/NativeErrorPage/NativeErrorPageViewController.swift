@@ -19,7 +19,9 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         static let backgroundGradientLocations: [NSNumber] = [0, 0.55, 1]
         static let backgroundGradientCenter = CGPoint(x: 0.2, y: 0)
         static let backgroundGradientEdge = CGPoint(x: 1.4, y: 0.7)
-        static let backgroundGradientOrangeOpacity: CGFloat = 0.15
+        static let backgroundGradientVioletOpacity: CGFloat = 0.6
+        static let backgroundGradientMiddleOpacity: CGFloat = 0.15
+        static let backgroundGradientOrangeOpacity: CGFloat = 0.2
     }
 
     var themeManager: ThemeManager
@@ -356,8 +358,8 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
         backgroundView.configure(
             gradient: Gradient(colors: [
-                violet,
-                theme.colors.layer1,
+                violet.withAlphaComponent(UX.backgroundGradientVioletOpacity),
+                violet.withAlphaComponent(UX.backgroundGradientMiddleOpacity),
                 orange.withAlphaComponent(UX.backgroundGradientOrangeOpacity)
             ]),
             startPoint: UX.backgroundGradientCenter,
