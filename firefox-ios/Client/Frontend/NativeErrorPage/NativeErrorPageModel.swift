@@ -15,12 +15,13 @@ struct NativeErrorPageModel {
         let summary: String
         let details: [String]
         let proceedTitle: String?
+        let date: String
     }
 
     let imageName: String
     let title: String
     let description: String
-    let errorCode: Int
+    let errorCode: String
     let primaryButton: Button
     let advanced: Advanced?
 }
@@ -38,11 +39,11 @@ extension NativeErrorPageModel {
         case .vpn:
             self = Self.vpnPage(errorPage: errorPage)
         case .badCert:
-            self = Self.badCertPage(errorPage: errorPage)
+            self = Self.badCertPage(errorPage: errorPage, now: now)
         case .certBadDomain:
-            self = Self.certBadDomainPage(errorPage: errorPage, appName: appName, host: host)
+            self = Self.certBadDomainPage(errorPage: errorPage, appName: appName, host: host, now: now)
         case .certUnknownIssuer:
-            self = Self.certUnknownIssuerPage(errorPage: errorPage, host: host)
+            self = Self.certUnknownIssuerPage(errorPage: errorPage, host: host, now: now)
         case .certExpired:
             self = Self.certExpiredPage(errorPage: errorPage, appName: appName, now: now)
         case .certNotYetValid:
@@ -58,7 +59,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.NoInternet.TitleLabel,
             description: .NativeErrorPage.NoInternet.Description,
-            errorCode: errorPage.errorCode,
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -69,7 +70,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.NoResponse.TitleLabel,
             description: String(format: .NativeErrorPage.NoResponse.Description, host),
-            errorCode: errorPage.errorCode,
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -80,7 +81,7 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .VPN.ErrorPage.Title,
             description: .VPN.ErrorPage.Body,
-            errorCode: errorPage.errorCode,
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
             primaryButton: .tryAgain,
             advanced: nil
         )
@@ -95,15 +96,16 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.Generic.TitleLabel,
             description: String(format: .NativeErrorPage.Generic.Description, appName, host),
-            errorCode: errorPage.errorCode,
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
             primaryButton: .tryAgain,
             advanced: nil
         )
     }
 
-    private static func badCertPage(errorPage: NativeErrorPageURL) -> NativeErrorPageModel {
+    private static func badCertPage(errorPage: NativeErrorPageURL, now: Date) -> NativeErrorPageModel {
         return securityPage(
             errorPage: errorPage,
+            now: now,
             description: .NativeErrorPage.Security.BadCert.Description,
             summary: .NativeErrorPage.Security.Advanced.Summary,
             details: [.NativeErrorPage.Security.BadCert.NetworkTip]
@@ -113,10 +115,12 @@ extension NativeErrorPageModel {
     private static func certBadDomainPage(
         errorPage: NativeErrorPageURL,
         appName: String,
-        host: String
+        host: String,
+        now: Date
     ) -> NativeErrorPageModel {
         return securityPage(
             errorPage: errorPage,
+            now: now,
             description: .NativeErrorPage.Security.BadCert.BadDomain.Description,
             summary: .NativeErrorPage.Security.Advanced.Summary,
             details: [
@@ -126,9 +130,14 @@ extension NativeErrorPageModel {
         )
     }
 
-    private static func certUnknownIssuerPage(errorPage: NativeErrorPageURL, host: String) -> NativeErrorPageModel {
+    private static func certUnknownIssuerPage(
+        errorPage: NativeErrorPageURL,
+        host: String,
+        now: Date
+    ) -> NativeErrorPageModel {
         return securityPage(
             errorPage: errorPage,
+            now: now,
             description: .NativeErrorPage.Security.BadCert.Description,
             summary: String(format: .NativeErrorPage.Security.BadCert.InvalidCertificate.Summary, host),
             details: [.NativeErrorPage.Security.BadCert.NetworkTip]
@@ -154,6 +163,7 @@ extension NativeErrorPageModel {
 
         return securityPage(
             errorPage: errorPage,
+            now: now,
             description: .NativeErrorPage.Security.BadCert.Description,
             summary: summary,
             details: [
@@ -185,6 +195,7 @@ extension NativeErrorPageModel {
 
         return securityPage(
             errorPage: errorPage,
+            now: now,
             description: .NativeErrorPage.Security.BadCert.Description,
             summary: summary,
             details: [
@@ -199,6 +210,7 @@ extension NativeErrorPageModel {
 
     private static func securityPage(
         errorPage: NativeErrorPageURL,
+        now: Date,
         description: String,
         summary: String,
         details: [String]
@@ -207,14 +219,15 @@ extension NativeErrorPageModel {
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.Security.TitleLabel,
             description: description,
-            errorCode: errorPage.errorCode,
+            errorCode: String(format: .NativeErrorPage.ErrorCodeLabel, String(errorPage.errorCode)),
             primaryButton: .goBack,
             advanced: Advanced(
                 summary: summary,
                 details: details,
                 proceedTitle: errorPage.certificateData == nil
                     ? nil
-                    : .NativeErrorPage.Security.Advanced.ProceedButton
+                    : .NativeErrorPage.Security.Advanced.ProceedButton,
+                date: DateFormatter.localizedString(from: now, dateStyle: .medium, timeStyle: .long)
             )
         )
     }

@@ -109,7 +109,7 @@ final class NativeErrorPageModelTests: XCTestCase {
     func testErrorCode_isPassedThrough() throws {
         let subject = try createSubject(type: .generic, errorCode: NSURLErrorCannotFindHost)
 
-        XCTAssertEqual(subject.errorCode, NSURLErrorCannotFindHost)
+        XCTAssertEqual(subject.errorCode, String(format: .NativeErrorPage.ErrorCodeLabel, String(NSURLErrorCannotFindHost)))
     }
 
     // MARK: - Helpers
