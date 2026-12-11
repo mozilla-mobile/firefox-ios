@@ -45,11 +45,6 @@ class AddressAutofillCoordinator: BaseCoordinator {
     /// Shows the address autofill functionality within a bottom sheet.
     /// - Parameter frame: The WKFrameInfo object representing the web view frame.
     func showAddressAutofill(frame: WKFrameInfo?) {
-        let bottomSheetViewModel = BottomSheetViewModel(
-            closeButtonA11yLabel: .CloseButtonTitle,
-            closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.addressCloseButton
-        )
-
         let viewModel = AddressListViewModel(
             windowUUID: tabManager.windowUUID,
             addressProvider: profile.autofill
@@ -58,6 +53,7 @@ class AddressAutofillCoordinator: BaseCoordinator {
         viewModel.addressSelectionCallback = { [weak self] selectedAddress in
             // Perform actions with the selected address, such as injecting it into the form
             guard let self = self else { return }
+            router.dismiss(animated: true)
             guard let currentTab = self.tabManager.selectedTab else {
                 self.parentCoordinator?.didFinish(from: self)
                 return
@@ -81,25 +77,24 @@ class AddressAutofillCoordinator: BaseCoordinator {
             parentCoordinator?.show(settings: .addresses, onDismiss: {})
             parentCoordinator?.didFinish(from: self)
         }
-        let bottomSheetView = AddressAutoFillBottomSheetView(windowUUID: tabManager.windowUUID,
-                                                             addressListViewModel: viewModel)
-        let hostingController = SelfSizingHostingController(rootView: bottomSheetView)
-        hostingController.controllerWillDismiss = {
-            TelemetryWrapper.recordEvent(
-                category: .action,
-                method: .close,
-                object: .addressAutofillPromptDismissed
-            )
-        }
-        let bottomSheetVC = BottomSheetViewController(
-            viewModel: bottomSheetViewModel,
-            childViewController: hostingController,
-            windowUUID: tabManager.windowUUID)
         TelemetryWrapper.recordEvent(
             category: .action,
             method: .tap,
             object: .addressAutofillPromptExpanded
         )
-        router.present(bottomSheetVC)
+        AutofillBottomSheet.present(
+            model: viewModel,
+            title: .SettingsAddressAutofill,
+            closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.addressCloseButton,
+            windowUUID: tabManager.windowUUID,
+            router: router,
+            onDismiss: {
+                TelemetryWrapper.recordEvent(
+                    category: .action,
+                    method: .close,
+                    object: .addressAutofillPromptDismissed
+                )
+            }
+        )
     }
 }

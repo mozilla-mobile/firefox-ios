@@ -112,4 +112,66 @@ class LoginListViewModelTests: XCTestCase {
 
         XCTAssertTrue(didTapManageInfo)
     }
+
+    @MainActor
+    func testListItems_showsOriginAndUsername_andTapCallsOnLoginCellTap() throws {
+        var tappedLogin: Login?
+        let viewModel = createListSubject(onLoginCellTap: { tappedLogin = $0 })
+        let login = makeLogin(username: "test")
+        viewModel.logins = [login]
+
+        let item = try XCTUnwrap(viewModel.listItems.first)
+        item.action?()
+
+        XCTAssertEqual(viewModel.listItems.count, 1)
+        XCTAssertEqual(item.title, login.origin)
+        XCTAssertEqual(item.description, "test")
+        XCTAssertEqual(item.a11yIdentifier, "loginCell_0")
+        XCTAssertEqual(tappedLogin?.username, "test")
+    }
+
+    @MainActor
+    func testListItems_withEmptyUsername_showsNoUsernamePlaceholder() throws {
+        let viewModel = createListSubject()
+        viewModel.logins = [makeLogin(username: "")]
+
+        let item = try XCTUnwrap(viewModel.listItems.first)
+
+        XCTAssertEqual(item.description, .PasswordAutofill.LoginListCellNoUsername)
+    }
+
+    @MainActor
+    func testFooterItems_isManagePasswordsLink() throws {
+        var didTapManageInfo = false
+        let viewModel = createListSubject(manageLoginInfoAction: { didTapManageInfo = true })
+
+        guard case let .link(title, _, action) = try XCTUnwrap(viewModel.footerItems.first) else {
+            return XCTFail("Expected a link")
+        }
+        action()
+
+        XCTAssertEqual(viewModel.footerItems.count, 1)
+        XCTAssertEqual(title, .PasswordAutofill.ManagePasswordsButton)
+        XCTAssertTrue(didTapManageInfo)
+    }
+
+    @MainActor
+    private func createListSubject(onLoginCellTap: @escaping (Login) -> Void = { _ in },
+                                   manageLoginInfoAction: @escaping () -> Void = {}) -> LoginListViewModel {
+        LoginListViewModel(
+            tabURL: URL(string: "https://example.com")!,
+            field: FocusFieldType.password,
+            loginStorage: MockLoginStorage(),
+            logger: MockLogger(),
+            onLoginCellTap: onLoginCellTap,
+            manageLoginInfoAction: manageLoginInfoAction
+        )
+    }
+
+    private func makeLogin(username: String) -> Login {
+        Login(
+            credentials: URLCredential(user: username, password: "doubletest", persistence: .permanent),
+            protectionSpace: URLProtectionSpace.fromOrigin("https://example.com")
+        )
+    }
 }

@@ -61,22 +61,16 @@ enum CreditCardBottomSheetState: String, Equatable, CaseIterable {
 }
 
 @MainActor
-final class CreditCardBottomSheetViewModel {
+final class CreditCardBottomSheetViewModel: ObservableObject {
     private var logger: Logger
     let autofill: CreditCardProvider
-    var creditCard: CreditCard? {
-        didSet {
-            didUpdateCreditCard?()
-        }
-    }
+    @Published var creditCard: CreditCard?
+    @Published var creditCards: [CreditCard]?
 
-    var creditCards: [CreditCard]? {
-        didSet {
-            didUpdateCreditCard?()
-        }
-    }
-
-    var didUpdateCreditCard: (() -> Void)?
+    /// Called after the card was saved or updated, with the error if that failed.
+    var didTapYesClosure: ((Error?) -> Void)?
+    var didTapManageCardsClosure: (() -> Void)?
+    var didSelectCreditCardToFill: ((UnencryptedCreditCardFields) -> Void)?
     var decryptedCreditCard: UnencryptedCreditCardFields?
     var storedCreditCards = [CreditCard]()
     var state: CreditCardBottomSheetState
@@ -348,5 +342,71 @@ final class CreditCardBottomSheetViewModel {
         dateFormatter.timeStyle = .none
         dateFormatter.locale = Locale.current
         return dateFormatter.string(from: date)
+    }
+}
+
+extension CreditCardBottomSheetViewModel: AutofillSheetModel {
+    private var numberOfCards: Int {
+        switch state {
+        case .save, .update:
+            return 1
+        case .selectSavedCard:
+            return creditCards?.count ?? 1
+        }
+    }
+
+    /// The cards shown as list rows. Only `selectSavedCard` rows can be tapped, to fill the selected card.
+    var listItems: [AutofillListItem] {
+        return (0..<numberOfCards).compactMap { row in
+            guard let creditCard = getConvertedCreditCardValues(bottomSheetState: state, row: row) else { return nil }
+            let action: (() -> Void)? = state == .selectSavedCard
+                ? { [weak self] in self?.handleCreditCardSelection(row: row) }
+                : nil
+            return AutofillListItem(
+                iconName: StandardImageIdentifiers.Large.creditCard,
+                title: creditCard.ccName,
+                description: "\(creditCard.ccType.uppercased()) ••••\(creditCard.ccNumberLast4)"
+                    + "\n\(String.CreditCard.DisplayCard.ExpiresLabel) "
+                    + "\(creditCard.ccExpMonth)/\(creditCard.ccExpYear % 100)",
+                a11yLabel: a11yLabel(for: creditCard).string,
+                a11yIdentifier: "creditCardCell_\(row)",
+                action: action
+            )
+        }
+    }
+
+    var footerItems: [AutofillSheetFooterItem] {
+        var items = [AutofillSheetFooterItem]()
+        if state != .save {
+            items.append(.link(title: .CreditCard.UpdateCreditCard.ManageCardsButtonTitle,
+                               a11yIdentifier: AccessibilityIdentifiers.RememberCreditCard.manageCardsButton,
+                               action: { [weak self] in self?.didTapManageCardsClosure?() }))
+        }
+        if state != .selectSavedCard {
+            items.append(.primaryButton(title: .CreditCard.RememberCreditCard.MainButtonTitle,
+                                        a11yIdentifier: AccessibilityIdentifiers.RememberCreditCard.yesButton,
+                                        action: { [weak self] in self?.didTapYes() }))
+        }
+        return items
+    }
+
+    private func didTapYes() {
+        didTapMainButton { [weak self] error in
+            DispatchQueue.main.async { [weak self] in
+                self?.didTapYesClosure?(error)
+            }
+        }
+    }
+
+    func handleCreditCardSelection(row: Int) {
+        guard let plainTextCreditCard = getPlainCreditCardValues(bottomSheetState: .selectSavedCard, row: row) else {
+            // A nil means the card couldn't be decrypted. The Keychain key is unavailable.
+            logger.log("Credit card autofill selection failed: unable to decrypt selected card.",
+                       level: .warning,
+                       category: .autofill)
+            TelemetryWrapper.recordEvent(category: .action, method: .tap, object: .creditCardAutofillFailed)
+            return
+        }
+        didSelectCreditCardToFill?(plainTextCreditCard)
     }
 }

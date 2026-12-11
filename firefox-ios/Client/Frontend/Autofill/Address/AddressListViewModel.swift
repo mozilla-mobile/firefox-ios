@@ -357,3 +357,30 @@ final class AddressListViewModel: ObservableObject, FeatureFlaggable {
         return jsonString.replacingOccurrences(of: "\\", with: "\\\\")
     }
 }
+
+extension AddressListViewModel: AutofillSheetModel {
+    var listItems: [AutofillListItem] {
+        addresses.map { address in
+            let title = address.name.isEmpty ? address.streetAddress : address.name
+            let descriptionLines = [address.name.isEmpty ? "" : address.streetAddress, address.addressCityStateZipcode]
+                .filter { !$0.isEmpty }
+            return AutofillListItem(
+                iconName: StandardImageIdentifiers.Large.location,
+                title: title,
+                description: descriptionLines.isEmpty ? nil : descriptionLines.joined(separator: "\n"),
+                a11yLabel: address.a11ySettingsRow,
+                a11yIdentifier: AccessibilityIdentifiers.Settings.Address.Addresses.addressCell,
+                action: { [weak self] in self?.handleAddressSelection(address) }
+            )
+        }
+    }
+
+    var footerItems: [AutofillSheetFooterItem] {
+        [.link(title: .Addresses.BottomSheet.ManageAddressesButton,
+               action: { [weak self] in self?.manageAddressesInfoAction?() })]
+    }
+
+    func load() async {
+        fetchAddresses()
+    }
+}

@@ -115,6 +115,14 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
         XCTAssertTrue(subject.state.title == .CreditCard.UpdateCreditCard.MainTitle)
     }
 
+    @MainActor
+    func testViewSetupForSelectSavedCard() {
+        let subject = createSubject()
+
+        subject.state = .selectSavedCard
+        XCTAssertEqual(subject.state.title, .SettingsAutofillCreditCard)
+    }
+
     // Update the test to also account for save and selected card flow
     // Ticket: FXIOS-6719
     @MainActor
@@ -454,13 +462,102 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
 
     // MARK: Helper methods
 
+
+    // MARK: - Sheet content
+
     @MainActor
-    private func createSubject() -> CreditCardBottomSheetViewModel {
+    func testListItems_withSelectSavedCard_returnsOneTappableRowPerCard() {
+        let secondCreditCard = CreditCard(guid: "2",
+                                          ccName: "Jane Smith",
+                                          ccNumber: "5555555555554444",
+                                          ccNumberLast4: "4444",
+                                          ccExpMonth: 12,
+                                          ccExpYear: 2040,
+                                          ccType: "MasterCard",
+                                          timeCreated: 1234678,
+                                          timeLastUsed: nil,
+                                          timeLastModified: 123123,
+                                          timesUsed: 123123)
+        let subject = createSubject(state: .selectSavedCard, preloadedCreditCards: [sampleCreditCard, secondCreditCard])
+
+        let items = subject.listItems
+
+        XCTAssertEqual(items.map(\.title), ["Allen Burges", "Jane Smith"])
+        XCTAssertTrue(items.allSatisfy { $0.action != nil })
+    }
+
+    @MainActor
+    func testListItems_withSaveState_returnsOneRowThatCannotBeTapped() {
+        let subject = createSubject()
+
+        let items = subject.listItems
+
+        XCTAssertEqual(items.count, 1)
+        XCTAssertEqual(items.first?.title, "Allen Burges")
+        XCTAssertNil(items.first?.action)
+    }
+
+    @MainActor
+    func testListItems_tappingSavedCard_callsDidSelectCreditCardToFill() {
+        let subject = createSubject(state: .selectSavedCard, preloadedCreditCards: [sampleCreditCard])
+        var selectedCard: UnencryptedCreditCardFields?
+        subject.didSelectCreditCardToFill = { selectedCard = $0 }
+
+        subject.listItems.first?.action?()
+
+        XCTAssertEqual(selectedCard?.ccNumber, sampleCreditCard.ccNumber)
+    }
+
+    @MainActor
+    func testFooterItems_withSaveState_isOnlySaveButton() {
+        let subject = createSubject()
+
+        XCTAssertEqual(footerIdentifiers(of: subject), [AccessibilityIdentifiers.RememberCreditCard.yesButton])
+    }
+
+    @MainActor
+    func testFooterItems_withUpdateState_isManageCardsLinkAndSaveButton() {
+        let subject = createSubject(state: .update)
+
+        XCTAssertEqual(footerIdentifiers(of: subject), [AccessibilityIdentifiers.RememberCreditCard.manageCardsButton,
+                                                       AccessibilityIdentifiers.RememberCreditCard.yesButton])
+    }
+
+    @MainActor
+    func testFooterItems_withSelectSavedCard_isOnlyManageCardsLink() {
+        let subject = createSubject(state: .selectSavedCard, preloadedCreditCards: [sampleCreditCard])
+        var didTapManageCards = false
+        subject.didTapManageCardsClosure = { didTapManageCards = true }
+
+        guard case let .link(_, a11yIdentifier, action) = subject.footerItems.first else {
+            return XCTFail("Expected a link")
+        }
+        action()
+
+        XCTAssertEqual(subject.footerItems.count, 1)
+        XCTAssertEqual(a11yIdentifier, AccessibilityIdentifiers.RememberCreditCard.manageCardsButton)
+        XCTAssertTrue(didTapManageCards)
+    }
+
+    @MainActor
+    private func footerIdentifiers(of subject: CreditCardBottomSheetViewModel) -> [String] {
+        subject.footerItems.map { item in
+            switch item {
+            case let .link(_, a11yIdentifier, _), let .primaryButton(_, a11yIdentifier, _):
+                return a11yIdentifier
+            }
+        }
+    }
+
+    @MainActor
+    private func createSubject(state: CreditCardBottomSheetState = .save,
+                               preloadedCreditCards: [CreditCard]? = nil) -> CreditCardBottomSheetViewModel {
         let subject = CreditCardBottomSheetViewModel(
             creditCardProvider: autofill,
-            creditCard: sampleCreditCard,
-            decryptedCreditCard: samplePlainTextCard,
-            state: CreditCardBottomSheetState.save
+            creditCard: state == .selectSavedCard ? nil : sampleCreditCard,
+            decryptedCreditCard: state == .selectSavedCard ? nil : samplePlainTextCard,
+            preloadedCreditCards: preloadedCreditCards,
+            state: state
         )
         trackForMemoryLeaks(subject)
         return subject

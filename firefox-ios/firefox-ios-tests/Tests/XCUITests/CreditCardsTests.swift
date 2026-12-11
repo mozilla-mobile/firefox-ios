@@ -275,8 +275,8 @@ class CreditCardsTests: BaseTestCase {
             }
             app.buttons[useSavedCard].waitAndTap()
             unlockLoginsView()
-            mozWaitForElementToExist(app.staticTexts["Use saved card"])
-            app.scrollViews.otherElements.tables.cells["creditCardCell_1"].waitAndTap()
+            mozWaitForElementToExist(app.staticTexts["Payment Methods"])
+            app.buttons["creditCardCell_1"].waitAndTap()
             validateAutofillCardInfo(cardNr: "4111111111111111", expYear: "2040", expMonth: "06", name: "Test2")
             if #available(iOS 18, *) {
                 app.textFields["Name:"].waitAndTap()
@@ -295,8 +295,8 @@ class CreditCardsTests: BaseTestCase {
             }
             app.buttons[useSavedCard].waitAndTap()
             unlockLoginsView()
-            mozWaitForElementToExist(app.staticTexts["Use saved card"])
-            let creditCardCell2 = app.scrollViews.otherElements.tables.cells["creditCardCell_2"]
+            mozWaitForElementToExist(app.staticTexts["Payment Methods"])
+            let creditCardCell2 = app.buttons["creditCardCell_2"]
             mozWaitForElementToExist(creditCardCell2)
             creditCardCell2.swipeUp()
             creditCardCell2.waitAndTap()
@@ -487,7 +487,7 @@ class CreditCardsTests: BaseTestCase {
         // Expand the saved card prompt
         app.buttons[useSavedCard].waitAndTap()
         unlockLoginsView()
-        mozWaitForElementToExist(app.staticTexts["Use saved card"])
+        mozWaitForElementToExist(app.staticTexts["Payment Methods"])
         // Select the saved credit card
         selectCreditCardOnFormWebsite()
         // Modify the card details
@@ -641,7 +641,7 @@ class CreditCardsTests: BaseTestCase {
         }
         app.buttons[useSavedCard].waitAndTap()
         unlockLoginsView()
-        mozWaitForElementToExist(app.staticTexts["Use saved card"])
+        mozWaitForElementToExist(app.staticTexts["Payment Methods"])
     }
 
     private func addCreditCardAndReachAutofillWebsite() {
@@ -675,7 +675,7 @@ class CreditCardsTests: BaseTestCase {
         unlockLoginsView()
         waitForElementsToExist(
             [
-                app.staticTexts["Use saved card"],
+                app.staticTexts["Payment Methods"],
                 app.buttons[manageCards]
             ]
         )

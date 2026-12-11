@@ -17,6 +17,7 @@ class MockRouter: NSObject, Router {
 
     var presentedViewController: UIViewController?
     var presentCalled = 0
+    var presentedAnimated: Bool?
     var presentCalledWithAnimation = 0
     var dismissCalled = 0
     var pushedViewController: UIViewController?
@@ -37,6 +38,7 @@ class MockRouter: NSObject, Router {
     func present(_ viewController: UIViewController, animated: Bool, completion: (() -> Void)?) {
         savedCompletion = completion
         presentedViewController = viewController
+        presentedAnimated = animated
         presentCalled += 1
         onPresent?()
     }

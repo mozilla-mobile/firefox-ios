@@ -64,6 +64,30 @@ class LoginListViewModel: ObservableObject {
     }
 }
 
+extension LoginListViewModel: AutofillSheetModel {
+    var listItems: [AutofillListItem] {
+        logins.enumerated().map { index, login in
+            let username = login.username.isEmpty ? String.PasswordAutofill.LoginListCellNoUsername : login.username
+            return AutofillListItem(
+                iconName: StandardImageIdentifiers.Large.login,
+                title: login.origin,
+                description: username,
+                a11yLabel: "\(login.origin), \(username)",
+                a11yIdentifier: "loginCell_\(index)",
+                action: { [onLoginCellTap] in onLoginCellTap(login) }
+            )
+        }
+    }
+
+    var footerItems: [AutofillSheetFooterItem] {
+        [.link(title: .PasswordAutofill.ManagePasswordsButton, action: manageLoginInfoAction)]
+    }
+
+    func load() async {
+        await fetchLogins()
+    }
+}
+
 class MockLoginLogger: Logger, @unchecked Sendable {
     var crashedLastLaunch = false
     var savedMessage: String?

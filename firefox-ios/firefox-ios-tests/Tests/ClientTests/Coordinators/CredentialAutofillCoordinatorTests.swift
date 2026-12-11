@@ -58,9 +58,56 @@ final class CredentialAutofillCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(creditCardProvider.listCreditCardsCalledCount, 0)
         XCTAssertEqual(router.presentCalled, 1)
-        let bottomSheetViewController = router.presentedViewController as? BottomSheetViewController
-        XCTAssertNotNil(bottomSheetViewController)
-        XCTAssertEqual(bottomSheetViewController?.viewModel.animatesPresentation, true)
+        let bottomSheet = (router.presentedViewController as? UINavigationController)?.viewControllers.first
+            as? AutofillBottomSheetViewController
+        XCTAssertNotNil(bottomSheet)
+        XCTAssertEqual(bottomSheet?.navigationItem.leftBarButtonItem?.accessibilityIdentifier,
+                       AccessibilityIdentifiers.Autofill.creditCardCloseButton)
+        XCTAssertEqual(router.presentedAnimated, true)
+    }
+
+    func testShowCreditCardAutofill_withUpdateState_presentsFixedSheetWithoutGrabber() throws {
+        let subject = createSubject()
+
+        subject.showCreditCardAutofill(
+            creditCard: nil,
+            decryptedCard: nil,
+            viewType: .update,
+            frame: nil,
+            viewController: UIViewController(),
+            alertContainer: UIView()
+        )
+
+        let navigationController = try XCTUnwrap(router.presentedViewController as? UINavigationController)
+        let bottomSheet = try XCTUnwrap(navigationController.viewControllers.first as? AutofillBottomSheetViewController)
+        let sheet = try XCTUnwrap(navigationController.sheetPresentationController)
+        XCTAssertFalse(bottomSheet.isResizable)
+        XCTAssertFalse(sheet.prefersGrabberVisible)
+        XCTAssertEqual(sheet.detents.count, 1)
+    }
+
+    func testShowCreditCardAutofill_withSaveState_presentsResizableSheetWithoutLargeDetentUntilContentOverflows() throws {
+        let subject = createSubject()
+
+        subject.showCreditCardAutofill(
+            creditCard: nil,
+            decryptedCard: nil,
+            viewType: .save,
+            frame: nil,
+            viewController: UIViewController(),
+            alertContainer: UIView()
+        )
+
+        let navigationController = try XCTUnwrap(router.presentedViewController as? UINavigationController)
+        let bottomSheet = try XCTUnwrap(navigationController.viewControllers.first as? AutofillBottomSheetViewController)
+        let sheet = try XCTUnwrap(navigationController.sheetPresentationController)
+        XCTAssertTrue(bottomSheet.isResizable)
+        if #available(iOS 16.0, *) {
+            XCTAssertFalse(sheet.prefersGrabberVisible)
+            XCTAssertFalse(sheet.detents.contains { $0.identifier == .large })
+        } else {
+            XCTAssertTrue(sheet.prefersGrabberVisible)
+        }
     }
 
     func testShowCreditCardAutofill_withSelectSavedCard_prefetchesCardsBeforePresenting() {
@@ -87,9 +134,9 @@ final class CredentialAutofillCoordinatorTests: XCTestCase {
 
         wait(for: [presentExpectation], timeout: 1.0)
         XCTAssertEqual(router.presentCalled, 1)
-        let bottomSheetViewController = router.presentedViewController as? BottomSheetViewController
-        XCTAssertNotNil(bottomSheetViewController)
-        XCTAssertEqual(bottomSheetViewController?.viewModel.animatesPresentation, false)
+        XCTAssertTrue((router.presentedViewController as? UINavigationController)?.viewControllers.first
+            is AutofillBottomSheetViewController)
+        XCTAssertEqual(router.presentedAnimated, false)
     }
 
     func testShowCreditCardAutofill_withSelectSavedCardAndNoCards_finishesWithoutPresenting() {
@@ -170,12 +217,12 @@ final class CredentialAutofillCoordinatorTests: XCTestCase {
         login: MozillaAppServices.Login
     ) throws {
         subject.showSavedLoginAutofill(tabURL: capturedTabURL, currentRequestId: "req-1", field: .username)
-        let bottomSheet = try XCTUnwrap(router.presentedViewController as? BottomSheetViewController)
-        bottomSheet.loadViewIfNeeded()
+        let navigationController = try XCTUnwrap(router.presentedViewController as? UINavigationController)
+        let bottomSheet = try XCTUnwrap(navigationController.viewControllers.first as? AutofillBottomSheetViewController)
         let hostingController = try XCTUnwrap(
-            bottomSheet.children.first as? SelfSizingHostingController<LoginAutofillView>
+            bottomSheet.child as? SelfSizingHostingController<AutofillSheetView<LoginListViewModel>>
         )
-        hostingController.rootView.viewModel.onLoginCellTap(login)
+        hostingController.rootView.model.onLoginCellTap(login)
     }
 
     private func tearDownLoginAutofillTelemetry() {

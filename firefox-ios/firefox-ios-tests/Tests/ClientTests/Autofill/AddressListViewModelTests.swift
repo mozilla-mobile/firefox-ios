@@ -5,6 +5,7 @@
 import Combine
 import Common
 import MozillaAppServices
+import Storage
 import TestKit
 import XCTest
 
@@ -271,6 +272,35 @@ final class AddressListViewModelTests: XCTestCase {
 
         viewModel.removeConfirmationButtonTap()
         XCTAssertTrue(mockAutofill.deleteAddressesCalled)
+    }
+
+    func testListItems_showsNameAndAddress_andTapSelectsAddress() throws {
+        var selectedAddress: UnencryptedAddressFields?
+        viewModel.addressSelectionCallback = { selectedAddress = $0 }
+        let address = dummyAddresses[0]
+        viewModel.addresses = [address]
+
+        let item = try XCTUnwrap(viewModel.listItems.first)
+        item.action?()
+
+        XCTAssertEqual(viewModel.listItems.count, 1)
+        XCTAssertEqual(item.title, "John Doe")
+        XCTAssertEqual(item.description, "123 Main St\n\(address.addressCityStateZipcode)")
+        XCTAssertEqual(selectedAddress?.name, "John Doe")
+    }
+
+    func testFooterItems_isManageAddressesLink() throws {
+        var didTapManageAddresses = false
+        viewModel.manageAddressesInfoAction = { didTapManageAddresses = true }
+
+        guard case let .link(title, _, action) = try XCTUnwrap(viewModel.footerItems.first) else {
+            return XCTFail("Expected a link")
+        }
+        action()
+
+        XCTAssertEqual(viewModel.footerItems.count, 1)
+        XCTAssertEqual(title, .Addresses.BottomSheet.ManageAddressesButton)
+        XCTAssertTrue(didTapManageAddresses)
     }
 }
 

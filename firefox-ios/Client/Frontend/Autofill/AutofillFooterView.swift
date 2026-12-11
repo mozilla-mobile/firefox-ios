@@ -20,15 +20,18 @@ struct AutofillFooterView: View {
     @State private var actionPrimary: Color = .clear
 
     private let actionButtonTitle: String
+    private let a11yIdentifier: String
     private let primaryAction: () -> Void
 
     init(
         windowUUID: WindowUUID,
         title: String,
+        a11yIdentifier: String = AccessibilityIdentifiers.Autofill.footerPrimaryAction,
         primaryAction: @escaping () -> Void
     ) {
         self.windowUUID = windowUUID
         self.actionButtonTitle = title
+        self.a11yIdentifier = a11yIdentifier
         self.primaryAction = primaryAction
     }
 
@@ -41,7 +44,7 @@ struct AutofillFooterView: View {
                     .foregroundColor(actionPrimary)
             }
             .padding([.leading, .trailing], UX.actionButtonLeadingSpace)
-            .accessibility(identifier: AccessibilityIdentifiers.Autofill.footerPrimaryAction)
+            .accessibility(identifier: a11yIdentifier)
         }
         .onAppear {
             applyTheme(theme: themeManager.getCurrentTheme(for: windowUUID))

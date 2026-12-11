@@ -34,7 +34,7 @@ struct AddCreditCardSelectors: AddCreditCardSelectorsSet {
         static let save = AccessibilityIdentifiers.Settings.CreditCards.AddCreditCard.save
         static let invalidCardNumberMessage = "Enter a valid card number"
         static let invalidExpirationDateMessage = "Enter a valid expiration date"
-        static let usedSavedCardLabel = "Use saved card"
+        static let usedSavedCardLabel = "Payment Methods"
         static let manageCard = "Manage cards"
     }
 

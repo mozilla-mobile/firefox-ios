@@ -465,7 +465,8 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(subject.childCoordinators.count, 1)
         XCTAssertTrue(subject.childCoordinators.first is CredentialAutofillCoordinator)
         XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(mockRouter.presentedViewController is BottomSheetViewController)
+        XCTAssertTrue((mockRouter.presentedViewController as? UINavigationController)?.viewControllers.first
+            is AutofillBottomSheetViewController)
     }
 
     func testShowSavedLoginAutofill_addsCredentialAutofillCoordinator() {
@@ -478,7 +479,8 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(subject.childCoordinators.count, 1)
         XCTAssertTrue(subject.childCoordinators.first is CredentialAutofillCoordinator)
         XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(mockRouter.presentedViewController is BottomSheetViewController)
+        XCTAssertTrue((mockRouter.presentedViewController as? UINavigationController)?.viewControllers.first
+            is AutofillBottomSheetViewController)
     }
 
     func testShowRequiredPassCode_addsCredentialAutofillCoordinator() {
@@ -1951,7 +1953,8 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(subject.childCoordinators.count, 1)
         XCTAssertTrue(subject.childCoordinators.first is AddressAutofillCoordinator)
         XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(mockRouter.presentedViewController is BottomSheetViewController)
+        XCTAssertTrue((mockRouter.presentedViewController as? UINavigationController)?.viewControllers.first
+            is AutofillBottomSheetViewController)
     }
 
     // MARK: - Menu

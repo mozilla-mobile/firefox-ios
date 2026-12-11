@@ -107,10 +107,9 @@ class CredentialAutofillCoordinator: BaseCoordinator {
                                                                            decryptedCreditCard: decryptedCard,
                                                                            preloadedCreditCards: preloadedCreditCards,
                                                                            state: state)
-        let bottomSheetViewController = CreditCardBottomSheetViewController(viewModel: creditCardControllerViewModel,
-                                                                            windowUUID: windowUUID)
-        bottomSheetViewController.didTapYesClosure = { [weak self] error in
+        creditCardControllerViewModel.didTapYesClosure = { [weak self] error in
             guard let self = self else { return }
+            router.dismiss(animated: true)
             if let error = error {
                 logger.log("Error fetching credit cards",
                            level: .warning,
@@ -134,14 +133,15 @@ class CredentialAutofillCoordinator: BaseCoordinator {
             }
         }
 
-        bottomSheetViewController.didTapManageCardsClosure = { [weak self] in
+        creditCardControllerViewModel.didTapManageCardsClosure = { [weak self] in
             guard let self = self else { return }
             self.parentCoordinator?.show(settings: .creditCard)
             self.parentCoordinator?.didFinish(from: self)
         }
 
-        bottomSheetViewController.didSelectCreditCardToFill = { [weak self] plainTextCard in
+        creditCardControllerViewModel.didSelectCreditCardToFill = { [weak self] plainTextCard in
             guard let self = self else { return }
+            router.dismiss(animated: true)
             guard let currentTab = self.tabManager.selectedTab else {
                 self.parentCoordinator?.didFinish(from: self)
                 return
@@ -166,19 +166,19 @@ class CredentialAutofillCoordinator: BaseCoordinator {
             }
         }
 
-        let bottomSheetViewModel = BottomSheetViewModel(
-            animatesPresentation: state != .selectSavedCard,
-            shouldDismissForTapOutside: false,
-            closeButtonA11yLabel: .CloseButtonTitle,
-            closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.creditCardCloseButton
+        AutofillBottomSheet.present(
+            model: creditCardControllerViewModel,
+            title: state.title,
+            closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.creditCardCloseButton,
+            isResizable: state != .update,
+            windowUUID: windowUUID,
+            router: router,
+            animated: state != .selectSavedCard,
+            onDismiss: { [weak self] in
+                guard state == .selectSavedCard else { return }
+                self?.sendCreditCardAutofillPromptDismissedTelemetry()
+            }
         )
-
-        let bottomSheetVC = BottomSheetViewController(
-            viewModel: bottomSheetViewModel,
-            childViewController: bottomSheetViewController,
-            windowUUID: windowUUID
-        )
-        router.present(bottomSheetVC)
         if state == .save {
             sendCreditCardSavePromptShownTelemetry()
         } else if state == .selectSavedCard {
@@ -236,32 +236,22 @@ class CredentialAutofillCoordinator: BaseCoordinator {
                 parentCoordinator?.didFinish(from: self)
             }
         )
-        let loginAutofillView = LoginAutofillView(windowUUID: windowUUID, viewModel: viewModel)
-
-        let viewController = SelfSizingHostingController(rootView: loginAutofillView)
-
-        viewController.controllerWillDismiss = { [weak self] in
-            guard let currentTab = self?.tabManager.selectedTab else { return }
-            LoginsHelper.yieldFocusBackToField(with: currentTab)
-            TelemetryWrapper.recordEvent(
-                category: .action,
-                method: .close,
-                object: .loginsAutofillPromptDismissed
-            )
-        }
-
-        let bottomSheetViewModel = BottomSheetViewModel(
-            shouldDismissForTapOutside: false,
-            closeButtonA11yLabel: .CloseButtonTitle,
-            closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.loginCloseButton
+        AutofillBottomSheet.present(
+            model: viewModel,
+            title: .Settings.Passwords.Title,
+            closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.loginCloseButton,
+            windowUUID: windowUUID,
+            router: router,
+            onDismiss: { [weak self] in
+                guard let currentTab = self?.tabManager.selectedTab else { return }
+                LoginsHelper.yieldFocusBackToField(with: currentTab)
+                TelemetryWrapper.recordEvent(
+                    category: .action,
+                    method: .close,
+                    object: .loginsAutofillPromptDismissed
+                )
+            }
         )
-
-        let bottomSheetVC = BottomSheetViewController(
-            viewModel: bottomSheetViewModel,
-            childViewController: viewController,
-            windowUUID: windowUUID
-        )
-        router.present(bottomSheetVC)
         TelemetryWrapper.recordEvent(
             category: .action,
             method: .tap,
@@ -294,6 +284,12 @@ class CredentialAutofillCoordinator: BaseCoordinator {
         TelemetryWrapper.recordEvent(category: .action,
                                      method: .tap,
                                      object: .creditCardSavePromptUpdate)
+    }
+
+    private func sendCreditCardAutofillPromptDismissedTelemetry() {
+        TelemetryWrapper.recordEvent(category: .action,
+                                     method: .close,
+                                     object: .creditCardAutofillPromptDismissed)
     }
 
     private func sendCreditCardAutofillPromptExpandedTelemetry() {
