@@ -4,6 +4,11 @@
 
 import XCTest
 
+/// The Library panels, in the order of the segmented control.
+enum LibrarySegment: Int {
+    case bookmarks, history, downloads, readingList
+}
+
 @MainActor
 final class LibraryScreen {
     private let app: XCUIApplication
@@ -35,6 +40,22 @@ final class LibraryScreen {
             bookmarksTable,
             bookmarksTable.staticTexts[name]
         ], timeout: timeout)
+    }
+
+    func selectPanel(_ panel: LibrarySegment) {
+        let segmentedControl = sel.SEGMENTED_CONTROL.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(segmentedControl)
+        segmentedControl.buttons.element(boundBy: panel.rawValue).waitAndTap()
+    }
+
+    func assertPanelDisplayed(_ panel: LibrarySegment) {
+        let table = switch panel {
+        case .bookmarks: sel.BOOKMARKS_LIST.element(in: app)
+        case .history: HistorySelectors().HISTORY_TABLE.element(in: app)
+        case .downloads: DownloadsSelectors().DOWNLOADS_TABLE.element(in: app)
+        case .readingList: ReadingListSelectors().READING_TABLE.element(in: app)
+        }
+        BaseTestCase().mozWaitForElementToExist(table)
     }
 
     func assertBookmarkList() {
