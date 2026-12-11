@@ -262,6 +262,18 @@ final class TabScrollHandlerTests: XCTestCase {
         XCTAssertEqual(delegate.hideCount, 0)
     }
 
+    func test_keyboardShowing_preventsUIUpdates() {
+        let subject = createSubject()
+        delegate.isKeyboardShowing = true
+
+        subject.handleScroll(for: CGPoint(x: 0, y: -80))
+        XCTAssertTrue(delegate.updateCalls.isEmpty)
+
+        subject.handleEndScrolling(for: CGPoint(x: 0, y: -80), velocity: .zero)
+        XCTAssertEqual(delegate.showCount, 0)
+        XCTAssertEqual(delegate.hideCount, 0)
+    }
+
     // MARK: - hasScrollableContent
 
     func test_hasScrollableContent_contentTallerThanViewportPlusToolbars_isTrue() {

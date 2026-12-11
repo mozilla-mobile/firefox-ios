@@ -805,6 +805,10 @@ class BrowserViewController: UIViewController,
         updateStatusBarVisibility()
     }
 
+    var isKeyboardShowing: Bool {
+        return keyboardState != nil
+    }
+
     func updateStatusBarVisibility() {
         UIView.animate(withDuration: 0.2) {
             self.setNeedsStatusBarAppearanceUpdate()

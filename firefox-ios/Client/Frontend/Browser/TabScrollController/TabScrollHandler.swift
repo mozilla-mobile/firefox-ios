@@ -38,6 +38,8 @@ final class TabScrollHandler: NSObject,
         func showToolbar()
         @MainActor
         func hideToolbar()
+        @MainActor
+        var isKeyboardShowing: Bool { get }
     }
 
     private enum UX {
@@ -112,10 +114,11 @@ final class TabScrollHandler: NSObject,
     }
 
     /// Returns true when the scrollview contentSize height is bigger than viewport height plus delta
-    /// and voice over is turned off
+    /// and voice over is turned off and the keyboard is hidden
     var shouldUpdateUIWhenScrolling: Bool {
         let voiceOverOff = !UIAccessibility.isVoiceOverRunning
-        return hasScrollableContent && voiceOverOff
+        let isKeyboardShowing = delegate?.isKeyboardShowing ?? false
+        return hasScrollableContent && voiceOverOff && !isKeyboardShowing
     }
 
     // If scrollview contentSize is bigger than scrollview height scroll is enabled
