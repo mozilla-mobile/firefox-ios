@@ -115,13 +115,37 @@ class AppSettingsTableViewControllerTests: XCTestCase {
                        URL(string: "fennec://deep-link?url=/action/show-intro-onboarding")!)
     }
 
-    func testShowExperiments_openExperiments() {
+    func testDebugMenu_isHiddenUntilFiveVersionTaps() {
         let subject = createSubject()
-        subject.parentCoordinator = delegate
+        for _ in 0..<4 { subject.pressedVersion() }
 
-        subject.pressedExperiments()
+        XCTAssertFalse(subject.generateSettings().flatMap(\.children).contains { $0 is DebugMenuSetting })
 
-        XCTAssertEqual(delegate.showExperimentsCalled, 1)
+        subject.pressedVersion()
+        let rows = subject.generateSettings().flatMap(\.children)
+        let debugIndex = rows.firstIndex { $0 is DebugMenuSetting }
+        let reviewIndex = rows.firstIndex { $0 is AppStoreReviewSetting }
+        XCTAssertNotNil(debugIndex)
+        XCTAssertEqual(debugIndex.map { $0 + 1 }, reviewIndex)
+        XCTAssertFalse(rows.first is DebugMenuSetting)
+        XCTAssertFalse(rows.contains { $0 is ForceCrashSetting })
+    }
+
+    func testDebugMenu_isHiddenAfterFiveMoreVersionTaps() {
+        let subject = createSubject()
+        for _ in 0..<10 { subject.pressedVersion() }
+
+        XCTAssertFalse(subject.generateSettings().flatMap(\.children).contains { $0 is DebugMenuSetting })
+    }
+
+    func testDebugMenu_opensThroughCoordinator() {
+        let subject = createSubject()
+        for _ in 0..<5 { subject.pressedVersion() }
+        let setting = subject.generateSettings().flatMap(\.children).first { $0 is DebugMenuSetting }
+
+        setting?.onClick(nil)
+
+        XCTAssertEqual(mockParentCoordinator.showDebugSettingsCalled, 1)
     }
 
     func testDelegatesAreSet() {
