@@ -118,9 +118,15 @@ protocol VPNClientTelemetry {
 
 struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
     private let gleanWrapper: GleanWrapper
+    /// Records Nimbus behavioral targeting events, used by experiment and messaging targeting.
+    private let recordTargetingEvent: @Sendable (String) -> Void
 
-    init(gleanWrapper: GleanWrapper = DefaultGleanWrapper()) {
+    init(
+        gleanWrapper: GleanWrapper = DefaultGleanWrapper(),
+        recordTargetingEvent: @escaping @Sendable (String) -> Void = { Experiments.events.recordEvent($0) }
+    ) {
         self.gleanWrapper = gleanWrapper
+        self.recordTargetingEvent = recordTargetingEvent
     }
 
     func record(_ event: VPNTelemetryEvent) {
@@ -162,6 +168,9 @@ struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
             to: String(isEnabled),
             from: String(!isEnabled)
         )
+        if isEnabled {
+            recordTargetingEvent(BehavioralTargetingEvent.vpnEnabledByUser)
+        }
     }
 
     func recordLocationSelected(countryCode: String, isVPNConnected: Bool, isUsingFallback: Bool?) {
@@ -183,18 +192,22 @@ struct DefaultVPNTelemetry: VPNTelemetry, VPNClientTelemetry {
 
     func recordOnboardingShown() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingShown)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingShown)
     }
 
     func recordOnboardingCancelled() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingCancelled)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingDismissed)
     }
 
     func recordOnboardingPrimaryButtonTapped() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingPrimaryButtonTapped)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingPrimaryButtonTapped)
     }
 
     func recordOnboardingLearnMoreLinkTapped() {
         gleanWrapper.recordEvent(for: GleanMetrics.Vpn.onboardingLearnMoreLinkTapped)
+        recordTargetingEvent(BehavioralTargetingEvent.vpnOnboardingLearnMoreTapped)
     }
 
     func recordLeakGuardToastShown(blockedAPI: VPNLeakGuardBlockedAPI) {

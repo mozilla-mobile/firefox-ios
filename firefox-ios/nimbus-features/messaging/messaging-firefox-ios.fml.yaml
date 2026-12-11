@@ -40,6 +40,8 @@ import:
 
               # Behavioral Targeting Events
               SECOND_HOMEPAGE_VIEW:  "'homepage_viewed'|eventSum('Years', 4, 0) >= 2"
+              HAS_SEEN_VPN_ONBOARDING: "'vpn.onboarding_shown'|eventSum('Years', 4, 0) >= 1"
+              HAS_USED_VPN:            "'vpn.enabled_by_user'|eventSum('Years', 4, 0) >= 1"
 
             actions:
               OPEN_SETTINGS:                      ://deep-link?url=settings/general
