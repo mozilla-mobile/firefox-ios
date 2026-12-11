@@ -15,7 +15,7 @@ import WebKit
 final class TabGroupsTabActionsTests: TabManagerTestsBase {
     override func setUp() async throws {
         try await super.setUp()
-        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: false) }
     }
 
     override func tearDown() async throws {
@@ -600,6 +600,95 @@ final class TabGroupsTabActionsTests: TabManagerTestsBase {
         TabGroupsTabActions(controller: controller, tabManager: manager).openGroup(nil)
 
         XCTAssertEqual(manager.selectedTab?.tabUUID, ids[2])
+    }
+
+    @MainActor
+    func testOpeningGroupInAnotherWindow_withMultiWindow_showsItThereAndActivatesThatWindow() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let tabs = generateTabs(count: 2)
+        let (manager, _) = try await createInMemoryManager(tabs: tabs)
+        let controller = try XCTUnwrap(TabGroupsSessionStore.controller(for: manager.windowUUID, tabManager: manager))
+        defer { TabGroupsSessionStore.removeController(for: manager.windowUUID) }
+        let id = try XCTUnwrap(controller.createGroup(name: "Work",
+                                                      tabIDs: [tabs[0].tabUUID],
+                                                      normalTabIDs: tabs.map(\.tabUUID)))
+        controller.selectGroup(id: nil)
+        registerWindow(manager)
+        let other = openOtherWindow(tabs: [makeTab(groupID: nil)])
+        let otherController = TabGroupsController(groupManager: try XCTUnwrap(other.tabGroupManager),
+                                                  windowUUID: other.windowUUID,
+                                                  tabManager: other)
+        let activator = RecordingWindowActivator()
+
+        TabGroupsTabActions(controller: otherController, tabManager: other, windowActivator: activator)
+            .openGroup(id)
+
+        XCTAssertEqual(activator.activatedWindows, [manager.windowUUID])
+        XCTAssertEqual(controller.state.selectedGroupID, id)
+        XCTAssertEqual(manager.selectedTab?.tabUUID, tabs[0].tabUUID)
+        XCTAssertNil(otherController.state.selectedGroupID)
+        XCTAssertEqual(other.normalTabs.count, 1)
+    }
+
+    @MainActor
+    func testOpeningGroupInAnotherWindow_whileThatWindowIsPrivate_keepsItsPrivateTabs() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let tabs = generateTabs(count: 2)
+        let (manager, _) = try await createInMemoryManager(tabs: tabs)
+        let controller = try XCTUnwrap(TabGroupsSessionStore.controller(for: manager.windowUUID, tabManager: manager))
+        defer { TabGroupsSessionStore.removeController(for: manager.windowUUID) }
+        let id = try XCTUnwrap(controller.createGroup(name: "Work",
+                                                      tabIDs: [tabs[0].tabUUID],
+                                                      normalTabIDs: tabs.map(\.tabUUID)))
+        controller.selectGroup(id: nil)
+        let privateTab = manager.addTab(zombie: true, isPrivate: true)
+        manager.selectTab(privateTab)
+        registerWindow(manager)
+        let other = openOtherWindow(tabs: [makeTab(groupID: nil)])
+        let otherController = TabGroupsController(groupManager: try XCTUnwrap(other.tabGroupManager),
+                                                  windowUUID: other.windowUUID,
+                                                  tabManager: other)
+        let activator = RecordingWindowActivator()
+
+        TabGroupsTabActions(controller: otherController, tabManager: other, windowActivator: activator)
+            .openGroup(id)
+
+        XCTAssertEqual(activator.activatedWindows, [manager.windowUUID])
+        XCTAssertTrue(manager.selectedTab === privateTab)
+        XCTAssertEqual(manager.privateTabs.map(\.tabUUID), [privateTab.tabUUID])
+        XCTAssertNil(controller.state.selectedGroupID)
+    }
+
+    @MainActor
+    func testOpeningGroupFromAnotherWindow_withoutMultiWindow_staysInThisWindow() async throws {
+        let tabs = generateTabs(count: 2)
+        let (manager, groups) = try await createInMemoryManager(tabs: tabs)
+        let controller = TabGroupsController(groupManager: groups, windowUUID: manager.windowUUID, tabManager: manager)
+        let id = try XCTUnwrap(controller.createGroup(name: "Work",
+                                                      tabIDs: [tabs[0].tabUUID],
+                                                      normalTabIDs: tabs.map(\.tabUUID)))
+        registerWindow(manager)
+        let other = openOtherWindow(tabs: [makeTab(groupID: nil)])
+        let otherController = TabGroupsController(groupManager: try XCTUnwrap(other.tabGroupManager),
+                                                  windowUUID: other.windowUUID,
+                                                  tabManager: other)
+        let activator = RecordingWindowActivator()
+
+        TabGroupsTabActions(controller: otherController, tabManager: other, windowActivator: activator)
+            .openGroup(id)
+
+        XCTAssertTrue(activator.activatedWindows.isEmpty)
+        XCTAssertNil(otherController.state.selectedGroupID)
+        XCTAssertEqual(other.normalTabs.count, 1)
+    }
+}
+
+@MainActor
+final class RecordingWindowActivator: TabGroupsWindowActivating {
+    private(set) var activatedWindows: [WindowUUID] = []
+
+    func activateWindow(_ windowUUID: WindowUUID) {
+        activatedWindows.append(windowUUID)
     }
 }
 

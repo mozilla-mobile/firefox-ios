@@ -4,16 +4,56 @@
 
 import Foundation
 import Common
+import UIKit
+
+/// Brings another app window to the foreground.
+@MainActor
+protocol TabGroupsWindowActivating {
+    func activateWindow(_ windowUUID: WindowUUID)
+}
+
+@MainActor
+struct SceneTabGroupsWindowActivator: TabGroupsWindowActivating {
+    func activateWindow(_ windowUUID: WindowUUID) {
+        guard let scene = UIApplication.shared.connectedScenes.first(where: {
+            ($0.delegate as? SceneDelegate)?.sceneCoordinator?.windowUUID == windowUUID
+        }) else { return }
+        UIApplication.shared.requestSceneSessionActivation(scene.session, userActivity: nil, options: nil) { error in
+            DefaultLogger.shared.log("Could not activate tab group window: \(error)", level: .warning, category: .tabs)
+        }
+    }
+}
 
 @MainActor
 struct TabGroupsTabActions {
     let controller: TabGroupsController
     let tabManager: TabManager
+    var windowActivator: TabGroupsWindowActivating = SceneTabGroupsWindowActivator()
 
+    /// Shows the group in this window. With multi-window Tab Groups, a group held by another open
+    /// window is shown there instead, and that window comes to the foreground.
     func openGroup(_ groupID: TabGroupID?, selectingTab: Bool = true) {
         guard TabGroupsFeatureFlag.isEnabled else { return }
+        if let groupID, let host = controller.otherWindowHolding(groupID) {
+            openGroup(groupID, inWindow: host)
+            return
+        }
         controller.selectGroup(id: groupID)
         if selectingTab { selectVisibleTab() }
+    }
+
+    private func openGroup(_ groupID: TabGroupID, inWindow host: WindowUUID) {
+        let windows: WindowManager = AppContainer.shared.resolve()
+        guard let hostManager = windows.windows[host]?.tabManager,
+              let hostController = TabGroupsSessionStore.controller(for: host, tabManager: hostManager) else { return }
+        // Switching a window out of private browsing can close its private tabs, so that window only comes forward.
+        if hostManager.selectedTab?.isPrivate != true {
+            let hostActions = TabGroupsTabActions(controller: hostController,
+                                                  tabManager: hostManager,
+                                                  windowActivator: windowActivator)
+            hostActions.openGroup(groupID)
+        }
+        windowActivator.activateWindow(host)
     }
 
     func closeTabs(_ tabs: [Tab]) {
