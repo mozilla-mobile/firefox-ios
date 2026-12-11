@@ -106,7 +106,8 @@ final class TopSitesScreen {
     }
 
     func tapOnSite(named name: String) {
-        collectionView.links.staticTexts[name].waitAndTap()
+        let site = sel.COLLECTION_VIEW.element(in: app).links.staticTexts[name]
+        site.waitAndTap()
     }
 
     // Taps on a pinned top site.
