@@ -690,11 +690,19 @@ final class BrowserScreen {
 
     // MARK: - Web page text selection menu
 
-    /// Long presses a word on the web page, which selects it and shows the system edit menu.
-    func longPressWebPageWord(_ word: String, duration: TimeInterval = 3.0) {
-        let wordElement = sel.webPageElement(with: word).element(in: app)
-        BaseTestCase().mozWaitForElementToExist(wordElement)
-        wordElement.press(forDuration: duration)
+    /// Long presses the first web page text containing `text`, which selects a word and shows the system edit menu.
+    /// Presses the middle of the element unless `offset` is given. Pass an offset to select a known word, such as
+    /// the first one, as inline words can't be targeted on their own on iOS 27.
+    func longPressWebPageText(containing text: String, at offset: CGPoint? = nil, duration: TimeInterval = 3.0) {
+        let element = sel.webPageTextContaining(text).element(in: app)
+        BaseTestCase().mozWaitForElementToExist(element)
+        let point = offset ?? CGPoint(x: element.frame.width / 2, y: element.frame.height / 2)
+        element.pressAtPoint(point, forDuration: duration)
+    }
+
+    /// Taps the page to clear a text selection left from a previous long press.
+    func tapToClearTextSelection() {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
     }
 
     func assertTextSelectionMenuShown(timeout: TimeInterval = TIMEOUT) {
@@ -707,6 +715,14 @@ final class BrowserScreen {
 
     func tapTextSelectionMenuShare() {
         tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_SHARE)
+    }
+
+    func tapTextSelectionMenuSearchWithFirefox() {
+        tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX)
+    }
+
+    func tapTextSelectionMenuFindInPage() {
+        tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_FIND_IN_PAGE)
     }
 
     /// The edit menu only fits a few items, so page forward until the item is shown.

@@ -22,6 +22,7 @@ class SearchTests: FeatureFlaggedTestBase {
     var searchSettingsScreen: SearchSettingsScreen!
     var settingsScreen: SettingScreen!
     var tabTrayScreen: TabTrayScreen!
+    var topSitesScreen: TopSitesScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -31,6 +32,7 @@ class SearchTests: FeatureFlaggedTestBase {
         searchSettingsScreen = SearchSettingsScreen(app: app)
         searchScreen = SearchScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
+        topSitesScreen = TopSitesScreen(app: app)
     }
 
     override func tearDown() async throws {
@@ -249,48 +251,12 @@ class SearchTests: FeatureFlaggedTestBase {
         // The engine is verified through the host shown in the address bar
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOff", featureName: "toolbar-refactor-feature")
         app.launch()
+        navigator.nowAt(BrowserTab)
         navigator.openURL(path(forTestPage: TestPages.mozillaBook))
         waitUntilPageLoad()
-        mozWaitForElementToExist(app.webViews.staticTexts["cloud"])
         // Select some text and long press to find the option
-        app.webViews.staticTexts["cloud"].press(forDuration: 1)
-        // Click on the > button to get to that option only on iPhone
-        if #available(iOS 26, *) {
-            while !app.collectionViews.buttons["Search with Firefox"].exists {
-                app.buttons["Forward"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.buttons["Forward"].firstMatch,
-                        app.collectionViews.buttons.firstMatch
-                    ]
-                )
-            }
-        } else if #available(iOS 16, *) {
-            while !app.collectionViews.menuItems["Search with Firefox"].exists {
-                app.buttons["Forward"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.collectionViews.menuItems.firstMatch,
-                        app.buttons["Forward"]
-                    ]
-                )
-            }
-        } else {
-            while !app.menuItems["Search with Firefox"].exists {
-                app.menuItems["Show more items"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.menuItems.firstMatch,
-                        app.menuItems["Show more items"]
-                    ]
-                )
-            }
-        }
-        if #available(iOS 26, *) {
-            app.buttons["Search with Firefox"].waitAndTap()
-        } else {
-            app.menuItems["Search with Firefox"].waitAndTap()
-        }
+        browserScreen.longPressWebPageText(containing: "from", duration: 1)
+        browserScreen.tapTextSelectionMenuSearchWithFirefox()
         waitUntilPageLoad()
         let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
         mozWaitForValueContains(url, value: "google")
