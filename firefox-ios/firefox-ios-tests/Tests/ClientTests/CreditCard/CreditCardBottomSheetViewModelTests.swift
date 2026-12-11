@@ -519,8 +519,10 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
     func testFooterItems_withUpdateState_isManageCardsLinkAndSaveButton() {
         let subject = createSubject(state: .update)
 
-        XCTAssertEqual(footerIdentifiers(of: subject), [AccessibilityIdentifiers.RememberCreditCard.manageCardsButton,
-                                                       AccessibilityIdentifiers.RememberCreditCard.yesButton])
+        XCTAssertEqual(footerIdentifiers(of: subject), [
+            AccessibilityIdentifiers.RememberCreditCard.manageCardsButton,
+            AccessibilityIdentifiers.RememberCreditCard.yesButton
+        ])
     }
 
     @MainActor

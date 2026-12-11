@@ -17,7 +17,7 @@ struct AutofillListItem {
 
 /// An island style list following the Acorn iOS list component, as tall as its rows.
 struct AutofillList: View {
-    private struct UX {
+    private enum UX {
         static let iconSize: CGFloat = 24
         static let iconTitleSpacing: CGFloat = 16
         static let horizontalPadding: CGFloat = 16
