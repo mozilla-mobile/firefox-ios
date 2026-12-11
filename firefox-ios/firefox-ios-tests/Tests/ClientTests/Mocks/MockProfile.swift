@@ -29,6 +29,7 @@ open class ClientSyncManagerSpy: ClientSyncManager, @unchecked Sendable {
                                                         failures: [:],
                                                         persistedState: "",
                                                         declined: nil,
+                                                        accountEngineChoices: nil,
                                                         nextSyncAllowedAt: nil,
                                                         telemetryJson: nil))
 

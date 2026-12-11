@@ -534,6 +534,80 @@ fileprivate struct FfiConverterString: FfiConverter {
 
 
 /**
+ * The account-wide engine choices, as recorded in `meta/global`,
+ * so apps using per-device choices can adopt them when desired.
+ */
+public struct AccountEngineChoices: Equatable, Hashable {
+    /**
+     * The engines in `meta/global`'s engines. Only engines this library
+     * supports are included, so apps can declare them as their choices.
+     */
+    public var enabled: [String]
+    /**
+     * The engines in `meta/global`'s declined, which are also limited to the
+     * engines this library supports.
+     */
+    public var declined: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The engines in `meta/global`'s engines. Only engines this library
+         * supports are included, so apps can declare them as their choices.
+         */enabled: [String], 
+        /**
+         * The engines in `meta/global`'s declined, which are also limited to the
+         * engines this library supports.
+         */declined: [String]) {
+        self.enabled = enabled
+        self.declined = declined
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension AccountEngineChoices: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeAccountEngineChoices: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> AccountEngineChoices {
+        return
+            try AccountEngineChoices(
+                enabled: FfiConverterSequenceString.read(from: &buf), 
+                declined: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: AccountEngineChoices, into buf: inout [UInt8]) {
+        FfiConverterSequenceString.write(value.enabled, into: &buf)
+        FfiConverterSequenceString.write(value.declined, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAccountEngineChoices_lift(_ buf: RustBuffer) throws -> AccountEngineChoices {
+    return try FfiConverterTypeAccountEngineChoices.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeAccountEngineChoices_lower(_ value: AccountEngineChoices) -> RustBuffer {
+    return FfiConverterTypeAccountEngineChoices.lower(value)
+}
+
+
+/**
  * Enumeration for the different types of device.
  *
  * Firefox Accounts and the broader Sync universe separates devices into broad categories for
@@ -737,6 +811,31 @@ public func FfiConverterTypeEngineChoicesModel_lower(_ value: EngineChoicesModel
     return FfiConverterTypeEngineChoicesModel.lower(value)
 }
 
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String]
+
+    public static func write(_ value: [String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterString.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [String]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterString.read(from: &buf))
+        }
+        return seq
+    }
+}
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
