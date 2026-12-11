@@ -223,6 +223,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .tabGroups:
             return checkTabGroupsFeature()
 
+        case .tabGroupsMultiWindow:
+            return checkTabGroupsMultiWindowFeature()
+
         case .tabScrollRefactorFeature:
             return checkTabScrollRefactorFeature()
 
@@ -330,6 +333,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkTabGroupsFeature() -> Bool {
         return nimbus.features.tabGroupsFeature.value().enabled
+    }
+
+    private func checkTabGroupsMultiWindowFeature() -> Bool {
+        return nimbus.features.tabGroupsFeature.value().multiWindowEnabled
     }
 
     private func checkTabScrollRefactorFeature() -> Bool {

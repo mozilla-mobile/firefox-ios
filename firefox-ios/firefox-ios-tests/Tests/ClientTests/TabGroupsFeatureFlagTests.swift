@@ -36,9 +36,24 @@ final class TabGroupsFeatureFlagTests: XCTestCase {
         XCTAssertFalse(TabGroupsFeatureFlag.isEnabled)
     }
 
-    private func setupNimbusTabGroupsTesting(isEnabled: Bool) {
+    func testMultiWindowDefaultIsDisabled() {
+        XCTAssertFalse(TabGroupsFeature().multiWindowEnabled)
+    }
+
+    func testMultiWindowRequiresTabGroups() {
+        setupNimbusTabGroupsTesting(isEnabled: false, isMultiWindowEnabled: true)
+        XCTAssertFalse(TabGroupsFeatureFlag.isMultiWindowEnabled)
+
+        setupNimbusTabGroupsTesting(isEnabled: true, isMultiWindowEnabled: false)
+        XCTAssertFalse(TabGroupsFeatureFlag.isMultiWindowEnabled)
+
+        setupNimbusTabGroupsTesting(isEnabled: true, isMultiWindowEnabled: true)
+        XCTAssertTrue(TabGroupsFeatureFlag.isMultiWindowEnabled)
+    }
+
+    private func setupNimbusTabGroupsTesting(isEnabled: Bool, isMultiWindowEnabled: Bool = false) {
         FxNimbus.shared.features.tabGroupsFeature.with { _ in
-            return TabGroupsFeature(enabled: isEnabled)
+            return TabGroupsFeature(enabled: isEnabled, multiWindowEnabled: isMultiWindowEnabled)
         }
     }
 }
