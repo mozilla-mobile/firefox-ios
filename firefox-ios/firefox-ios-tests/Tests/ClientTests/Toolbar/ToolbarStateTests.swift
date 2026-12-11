@@ -155,6 +155,27 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(newState.isAddressBarMinimized)
     }
 
+    func test_userDidScrollAction_whileEditing_doesNotMinimizeAddressBar() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let editingState = reducer.legacyReducer(
+            initialState,
+            ToolbarAction(
+                windowUUID: windowUUID,
+                actionType: ToolbarActionType.didStartEditingUrl)
+        )
+        XCTAssertTrue(editingState.addressToolbar.isEditing)
+
+        let newState = reducer.modernReducer(
+            editingState,
+            ToolbarModernAction.userDidScroll(minimizeAddressBar: true),
+            windowUUID
+        )
+
+        XCTAssertFalse(newState.isAddressBarMinimized)
+    }
+
     func test_cancelEditAction_returnsExpectedState() {
         let initialState = createSubject()
         let reducer = toolbarReducer()
