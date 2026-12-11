@@ -120,7 +120,7 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
         let subject = createSubject()
 
         subject.state = .selectSavedCard
-        XCTAssertEqual(subject.state.title, .SettingsAutofillCreditCard)
+        XCTAssertEqual(subject.state.title, .CreditCard.SelectCreditCard.MainTitle)
     }
 
     // Update the test to also account for save and selected card flow
@@ -460,9 +460,6 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
         wait(for: [expectation], timeout: 1.0)
     }
 
-    // MARK: Helper methods
-
-
     // MARK: - Sheet content
 
     @MainActor
@@ -540,6 +537,8 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
         XCTAssertEqual(a11yIdentifier, AccessibilityIdentifiers.RememberCreditCard.manageCardsButton)
         XCTAssertTrue(didTapManageCards)
     }
+
+    // MARK: Helper methods
 
     @MainActor
     private func footerIdentifiers(of subject: CreditCardBottomSheetViewModel) -> [String] {
