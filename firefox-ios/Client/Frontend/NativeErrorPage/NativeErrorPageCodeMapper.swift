@@ -35,11 +35,11 @@ enum NativeErrorPageCodeMapper {
         case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
             return "NS_ERROR_UNKNOWN_HOST"
         case NSURLErrorZeroByteResource:
-            return "NS_ERROR_NET_EMPTY_RESPONSE"
+            return "NS_ERROR_NET_RESET"
         case NSURLErrorBadServerResponse:
             return "NS_ERROR_CORRUPTED_CONTENT"
         case NSURLErrorNetworkConnectionLost:
-            return "NS_ERROR_NET_RESET"
+            return "NS_ERROR_NET_INTERRUPT"
         case NSURLErrorHTTPTooManyRedirects:
             return "NS_ERROR_REDIRECT_LOOP"
         case NSURLErrorBadURL:
@@ -48,8 +48,6 @@ enum NativeErrorPageCodeMapper {
             return "NS_ERROR_UNKNOWN_PROTOCOL"
         case NSURLErrorCannotLoadFromNetwork:
             return "NS_ERROR_DOCUMENT_NOT_CACHED"
-        case NSURLErrorSecureConnectionFailed:
-            return "SSL_ERROR_NO_CYPHER_OVERLAP"
         // No Gecko equivalent show Apple's code
         default:
             return String(code)
