@@ -201,6 +201,11 @@ struct ToolbarState: ScreenState, Sendable {
         case .numberOfTabsChanged(let count):
             return state.copy(numberOfTabs: count)
 
+        case .navigationMiddleButtonDidChange:
+            return state.copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
+                                                                                          action,
+                                                                                          actionWindowUUID))
+
         case .toolbarPositionChanged(let position):
             return state.copy(toolbarPosition: addressToolbarPositionFromSearchBarPosition(position))
 
@@ -239,7 +244,6 @@ struct ToolbarState: ScreenState, Sendable {
         case ToolbarActionType.urlDidChange,
             ToolbarMiddlewareActionType.googleLensAvailabilityDidChange,
             ToolbarActionType.didStartTyping,
-            ToolbarActionType.navigationMiddleButtonDidChange,
             TranslationsActionType.didStartTranslatingPage,
             TranslationsActionType.translationCompleted,
             TranslationsActionType.receivedTranslationLanguage,

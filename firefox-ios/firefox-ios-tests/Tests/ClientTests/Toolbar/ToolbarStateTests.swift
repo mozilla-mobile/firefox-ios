@@ -581,17 +581,27 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                middleButton: .home,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.navigationMiddleButtonDidChange
-            )
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
         )
 
         XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
-        XCTAssertNotEqual(newState.navigationToolbar, initialState.navigationToolbar)
+        XCTAssertEqual(newState.navigationToolbar.middleButton, .home)
+    }
+
+    func test_navigationMiddleButtonDidChangeAction_forDifferentWindow_returnsUnchangedState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            WindowUUID()
+        )
+
+        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
     func test_backForwardButtonStateChangedAction_returnsExpectedState() {
