@@ -262,9 +262,9 @@ final class TabScrollHandlerTests: XCTestCase {
         XCTAssertEqual(delegate.hideCount, 0)
     }
 
-    func test_keyboardShowing_preventsUIUpdates() {
+    func test_keyboardShowingWithBottomBar_preventsUIUpdates() {
         let subject = createSubject()
-        delegate.isKeyboardShowing = true
+        delegate.isKeyboardShowingWithBottomAddressBar = true
 
         subject.handleScroll(for: CGPoint(x: 0, y: -80))
         XCTAssertTrue(delegate.updateCalls.isEmpty)

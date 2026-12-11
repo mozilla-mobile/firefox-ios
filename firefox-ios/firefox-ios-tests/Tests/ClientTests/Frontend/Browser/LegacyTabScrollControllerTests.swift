@@ -109,9 +109,9 @@ final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(subject.isToolbarStateCollapsed)
     }
 
-    func testScrollDidEndDragging_ScrollingDown_whileKeyboardShowing_keepsToolbarVisible() {
+    func testScrollDidEndDragging_ScrollingDown_whileKeyboardShowingWithBottomBar_keepsToolbarVisible() {
         let delegate = MockLegacyTabScrollControllerDelegate()
-        delegate.isKeyboardShowing = true
+        delegate.isKeyboardShowingWithBottomAddressBar = true
         let subject = createSubject(delegate: delegate)
         setupTabScroll(with: subject)
 
@@ -122,12 +122,12 @@ final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(subject.isToolbarStateCollapsed)
     }
 
-    func testScrollDidEndDragging_ScrollingUp_whileKeyboardShowing_keepsToolbarCollapsed() {
+    func testScrollDidEndDragging_ScrollingUp_whileKeyboardShowingWithBottomBar_keepsToolbarCollapsed() {
         let delegate = MockLegacyTabScrollControllerDelegate()
         let subject = createSubject(delegate: delegate)
         setupTabScroll(with: subject)
         subject.hideToolbars(animated: false)
-        delegate.isKeyboardShowing = true
+        delegate.isKeyboardShowingWithBottomAddressBar = true
 
         mockGesture.gestureTranslation = CGPoint(x: 0, y: 100)
         subject.handlePan(mockGesture)
@@ -468,7 +468,7 @@ final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
 }
 
 private final class MockLegacyTabScrollControllerDelegate: LegacyTabScrollController.Delegate {
-    var isKeyboardShowing = false
+    var isKeyboardShowingWithBottomAddressBar = false
 
     func toolbarDisplayStateDidChange() {}
 }

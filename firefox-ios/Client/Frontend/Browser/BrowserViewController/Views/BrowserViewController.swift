@@ -805,8 +805,9 @@ class BrowserViewController: UIViewController,
         updateStatusBarVisibility()
     }
 
-    var isKeyboardShowing: Bool {
-        return keyboardState != nil
+    /// Uses the laid out position, not the user preference: landscape and the expanded Duo move a bottom bar to the top.
+    var isKeyboardShowingWithBottomAddressBar: Bool {
+        return keyboardState != nil && isBottomSearchBar
     }
 
     func updateStatusBarVisibility() {

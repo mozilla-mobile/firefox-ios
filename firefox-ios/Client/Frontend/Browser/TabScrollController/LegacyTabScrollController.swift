@@ -45,7 +45,7 @@ final class LegacyTabScrollController: NSObject,
         @MainActor
         func toolbarDisplayStateDidChange()
         @MainActor
-        var isKeyboardShowing: Bool { get }
+        var isKeyboardShowingWithBottomAddressBar: Bool { get }
     }
 
     enum ScrollDirection {
@@ -242,11 +242,11 @@ final class LegacyTabScrollController: NSObject,
     }
 
     /// Returns true when the scrollview contentSize height is bigger than viewport height plus delta
-    /// and voice over is turned off and the keyboard is hidden.
+    /// and voice over is turned off and, with a bottom address bar, the keyboard is hidden.
     var shouldUpdateUIWhenScrolling: Bool {
         let voiceOverOff = !UIAccessibility.isVoiceOverRunning
-        let isKeyboardShowing = delegate?.isKeyboardShowing ?? false
-        return hasScrollableContent && voiceOverOff && !isKeyboardShowing
+        let isKeyboardShowingWithBottomAddressBar = delegate?.isKeyboardShowingWithBottomAddressBar ?? false
+        return hasScrollableContent && voiceOverOff && !isKeyboardShowingWithBottomAddressBar
     }
 
     // If scrollview contentSize is bigger than scrollview height scroll is enabled

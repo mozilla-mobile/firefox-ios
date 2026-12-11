@@ -12,7 +12,7 @@ final class MockTabScrollHandlerDelegate: TabScrollHandler.Delegate {
     var updateCalls: [TransitionCall] = []
     var showCount = 0
     var hideCount = 0
-    var isKeyboardShowing = false
+    var isKeyboardShowingWithBottomAddressBar = false
 
     func updateToolbarTransition(progress: CGFloat, towards state: TabScrollHandler.ToolbarDisplayState) {
         updateCalls.append(.init(progress: progress, towards: state))
