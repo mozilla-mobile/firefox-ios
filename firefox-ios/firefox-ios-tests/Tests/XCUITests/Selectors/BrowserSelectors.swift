@@ -40,6 +40,7 @@ protocol BrowserSelectorsSet {
     var SEARCH_SETTINGS_BUTTON: Selector { get }
     var SPONSORED_LABEL: Selector { get }
     var FIREFOX_SUGGEST_HEADER: Selector { get }
+    var KEYBOARD_GO_BUTTON: Selector { get }
     var PASTE_BUTTON: Selector { get }
     var OPEN_DESIGNATED_URL_BUTTON: Selector { get }
     var ADDRESS_BAR_CONTEXT_MENU: Selector { get }
@@ -95,6 +96,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
         static let searchSettingsButton = "Search Settings"
         static let sponsoredLabel = "Sponsored"
         static let firefoxSuggestHeader = "Firefox Suggest"
+        static let keyboardGoButton = "Go"
         // In-page button of the test-window-open-on-tap fixture
         static let openDesignatedURLButton = "Open designated URL"
         static let contextMenuPasteAndGo = AccessibilityIdentifiers.Photon.pasteAndGoAction
@@ -288,6 +290,12 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "search"]
     )
 
+    let KEYBOARD_GO_BUTTON = Selector.buttonByLabel(
+        IDs.keyboardGoButton,
+        description: "'Go' return key on the keyboard while editing the address bar",
+        groups: ["browser", "keyboard"]
+    )
+
     let OPEN_DESIGNATED_URL_BUTTON = Selector.buttonByLabel(
         IDs.openDesignatedURLButton,
         description: "In-page button that opens the designated URL in a new tab",
@@ -439,7 +447,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            SAVE_BUTTON, CLIPBOARD_TOAST, PRIVATE_MODE_HOMEPAGE_TITLE,
                            PRIVATE_MODE_HOMEPAGE_BODY, PRIVATE_MODE_HOMEPAGE_LINK,
                            PASTE_BUTTON, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
-                           OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
+                           KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
                            TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,

@@ -498,6 +498,10 @@ final class BrowserScreen {
         addressBar.typeText(text)
     }
 
+    func tapKeyboardGoButton() {
+        sel.KEYBOARD_GO_BUTTON.element(in: app).waitAndTap()
+    }
+
     /// Re-submits the address bar's current URL, which reloads the page.
     func submitAddressBar() {
         XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar never got keyboard focus")

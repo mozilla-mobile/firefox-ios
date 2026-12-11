@@ -148,6 +148,10 @@ final class SearchSettingsScreen {
         assertSwitch(sel.SHOW_SEARCH_SUGGESTIONS_SWITCH, isOn: true)
     }
 
+    func tapOnShowSearchSuggestionsSwitch() {
+        tapOnSwitch(sel.SHOW_SEARCH_SUGGESTIONS_SWITCH)
+    }
+
     func assertShowInPrivateSessionsSwitchIsOff() {
         assertSwitch(sel.SHOW_IN_PRIVATE_SESSIONS_SWITCH, isOn: false)
     }
