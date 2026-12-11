@@ -53,6 +53,8 @@ protocol ToolbarHelperInterface {
     var novaToolbarGlassEffectAlpha: CGFloat { get }
 
     func shouldShowNavigationToolbar(for traitCollection: UITraitCollection) -> Bool
+    func effectiveSearchBarPosition(for userPosition: SearchBarPosition,
+                                    traitCollection: UITraitCollection) -> SearchBarPosition
     func shouldShowTabStrip(for traitCollection: UITraitCollection) -> Bool
 
     @MainActor
@@ -92,9 +94,33 @@ final class ToolbarHelper: ToolbarHelperInterface, FeatureFlaggable {
         return shouldBlur() ? UX.novaToolbarBackgroundAlphaForBlur : glassEffectAlpha
     }
 
+    /// Whether the navigation toolbar is shown at the bottom, separate from the address toolbar.
+    /// Despite the name, this also decides if the address toolbar is allowed to be at the bottom.
+    ///
+    /// This depends only on the size classes, it does not take into account the address bar position selected
+    /// by the user in the settings. See `effectiveSearchBarPosition(for:traitCollection:)` for that.
+    ///
+    /// When `true` (iPhone in portrait) there are two possible layouts, depending on the user's setting:
+    /// - Address bar position is bottom: both toolbars are at the bottom.
+    /// - Address bar position is top: the address toolbar is at the top and the navigation toolbar at the bottom.
+    ///
+    /// When `false` the navigation toolbar is hidden and the navigation buttons are merged into the address
+    /// toolbar, which is always at the top regardless of the user's setting:
+    /// - The vertical size class is compact (iPhone in landscape).
+    /// - The horizontal size class is regular (iPad, or iPhone Duo expanded).
     func shouldShowNavigationToolbar(for traitCollection: UITraitCollection) -> Bool {
         return traitCollection.verticalSizeClass != .compact
                && traitCollection.horizontalSizeClass != .regular
+    }
+
+    /// The position where the address toolbar can actually be displayed. The position selected by the user in
+    /// the settings is only honored when the bottom navigation toolbar is shown, otherwise the address
+    /// toolbar is always at the top (iPhone in landscape or iPhone Duo expanded).
+    func effectiveSearchBarPosition(for userPosition: SearchBarPosition,
+                                    traitCollection: UITraitCollection) -> SearchBarPosition {
+        guard shouldShowNavigationToolbar(for: traitCollection) else { return .top }
+
+        return userPosition
     }
 
     func shouldShowTabStrip(for traitCollection: UITraitCollection) -> Bool {

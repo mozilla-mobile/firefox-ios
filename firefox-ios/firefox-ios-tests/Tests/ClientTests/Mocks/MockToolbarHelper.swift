@@ -42,6 +42,11 @@ class MockToolbarHelper: ToolbarHelperInterface, FeatureFlaggable {
         return shouldShowNavigationToolbar
     }
 
+    func effectiveSearchBarPosition(for userPosition: SearchBarPosition,
+                                    traitCollection: UITraitCollection) -> SearchBarPosition {
+        return shouldShowNavigationToolbar ? userPosition : .top
+    }
+
     func shouldShowTabStrip(for traitCollection: UITraitCollection) -> Bool {
         return shouldShowTabStrip
     }
