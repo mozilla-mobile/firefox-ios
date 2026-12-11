@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import TabDataStore
 import XCTest
 @testable import Client
 
@@ -44,5 +45,23 @@ final class TabGroupIconTests: XCTestCase {
         let subject = TabGroup(title: "Work")
 
         XCTAssertEqual(subject.icon, .sfSymbol("rectangle.portrait.on.rectangle.portrait.angled.fill"))
+    }
+
+    func testTabGroupData_roundTripsGroup() {
+        let group = TabGroup(title: "Work",
+                             color: CodableColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 0.4),
+                             icon: .sfSymbol("star"))
+
+        XCTAssertEqual(TabGroup(data: group.data), group)
+    }
+
+    func testInitFromTabGroupData_withUnknownIconStyle_usesDefaultIcon() {
+        let data = TabGroupData(id: UUID(),
+                                title: "Work",
+                                lightColor: TabGroupData.Color(red: 0.1, green: 0.2, blue: 0.3, alpha: 1),
+                                darkColor: nil,
+                                icon: TabGroupData.Icon(style: "futureStyle", name: "star"))
+
+        XCTAssertEqual(TabGroup(data: data).icon, TabGroup.defaultIcon)
     }
 }
