@@ -4861,7 +4861,6 @@ extension BrowserViewController: SearchViewControllerDelegate {
         didHighlightText text: String,
         search: Bool
     ) {
-        searchViewController.searchTelemetry?.interactionType = .refined
         setLocationView(text: text, search: search)
     }
 
