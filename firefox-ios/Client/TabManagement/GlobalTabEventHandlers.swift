@@ -15,12 +15,12 @@ enum GlobalTabEventHandlers {
     /// For anything that needs to react to tab events notifications (see `TabEventLabel`), the
     /// pattern is to implement a handler and specify which events to observe.
     @MainActor
-    static func configure(with profile: Profile) {
+    static func configure(with profile: Profile, windowManager: WindowManager) {
         guard globalHandlers.isEmpty else { return }
         globalHandlers = [
             UserActivityHandler(),
             MetadataParserHelper(),
-            AccountSyncHandler(with: profile)
+            AccountSyncHandler(with: profile, windowManager: windowManager)
         ]
     }
 }

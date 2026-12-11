@@ -496,7 +496,7 @@ class Tab: NSObject,
          logger: Logger = DefaultLogger.shared,
          documentLogger: DocumentLogger = AppContainer.shared.resolve(),
          dispatchQueue: DispatchQueueInterface = DispatchQueue.global(qos: .background)) {
-        self.groupID = groupID
+        self.groupID = isPrivate ? nil : groupID
         self.nightMode = false
         self.windowUUID = windowUUID
         self.noImageMode = false

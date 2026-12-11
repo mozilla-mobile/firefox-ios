@@ -13,6 +13,7 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
     var saveWindowDataForcedValue = false
     var fetchTabWindowData: WindowData?
     var saveWindowData: WindowData?
+    var onSave: (@Sendable (WindowData) -> Void)?
     var clearAllWindowsDataCalled = 0
     var removeWindowDataCalled = 0
     var removedWindowDataUUIDs: [WindowUUID] = []
@@ -31,6 +32,7 @@ final class MockTabDataStore: TabDataStore, @unchecked Sendable {
         saveWindowDataCalledCount += 1
         saveWindowDataForcedValue = forced
         saveWindowData = window
+        onSave?(window)
     }
 
     func clearAllWindowsData() async {

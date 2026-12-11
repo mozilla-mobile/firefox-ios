@@ -141,6 +141,25 @@ final class TabRestorerTests: XCTestCase {
         XCTAssertNil(result.selectedTabUUID)
     }
 
+    func testRestoreTabs_returnsWindowTabGroups() async {
+        let group = TabGroupData(id: UUID(),
+                                 title: "Work",
+                                 lightColor: TabGroupData.Color(red: 0.2, green: 0.4, blue: 0.9, alpha: 1),
+                                 darkColor: nil,
+                                 icon: TabGroupData.Icon(style: "sfSymbol", name: "star"))
+        mockDataStore.fetchTabWindowData = WindowData(
+            id: UUID(),
+            activeTabId: UUID(),
+            tabData: [makeTabData()],
+            tabGroupData: [group]
+        )
+        let subject = createSubject()
+
+        let result = await subject.restoreTabs(for: .XCTestDefaultUUID)
+
+        XCTAssertEqual(result.tabGroupData, [group])
+    }
+
     func testRestoreTabs_preservesOrderOfPersistedTabs() async {
         let firstId = UUID()
         let secondId = UUID()
