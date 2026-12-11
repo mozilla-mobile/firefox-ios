@@ -69,7 +69,7 @@ extension LoginListViewModel: AutofillSheetModel {
         logins.enumerated().map { index, login in
             let username = login.username.isEmpty ? String.PasswordAutofill.LoginListCellNoUsername : login.username
             return AutofillListItem(
-                iconName: StandardImageIdentifiers.Large.login,
+                icon: .symbol(StandardImageIdentifiers.Large.login),
                 title: login.origin,
                 description: username,
                 a11yLabel: "\(login.origin), \(username)",

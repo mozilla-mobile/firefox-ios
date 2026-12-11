@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import Foundation
 import MozillaAppServices
 import Storage
@@ -124,6 +125,7 @@ class LoginListViewModelTests: XCTestCase {
         item.action?()
 
         XCTAssertEqual(viewModel.listItems.count, 1)
+        XCTAssertEqual(item.icon, .symbol(StandardImageIdentifiers.Large.login))
         XCTAssertEqual(item.title, login.origin)
         XCTAssertEqual(item.description, "test")
         XCTAssertEqual(item.a11yIdentifier, "loginCell_0")

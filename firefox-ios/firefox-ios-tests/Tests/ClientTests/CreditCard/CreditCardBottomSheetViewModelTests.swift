@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import MozillaAppServices
 import Shared
 import Storage
@@ -481,6 +482,40 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
 
         XCTAssertEqual(items.map(\.title), ["Allen Burges", "Jane Smith"])
         XCTAssertTrue(items.allSatisfy { $0.action != nil })
+    }
+
+    @MainActor
+    func testListItems_showVendorLogo_orGenericIconForUnknownVendor() {
+        let mastercard = CreditCard(guid: "2",
+                                    ccName: "Jane Smith",
+                                    ccNumber: "5555555555554444",
+                                    ccNumberLast4: "4444",
+                                    ccExpMonth: 12,
+                                    ccExpYear: 2040,
+                                    ccType: "MasterCard",
+                                    timeCreated: 1234678,
+                                    timeLastUsed: nil,
+                                    timeLastModified: 123123,
+                                    timesUsed: 123123)
+        let unknownVendor = CreditCard(guid: "3",
+                                       ccName: "Sam Lee",
+                                       ccNumber: "1234567890123456",
+                                       ccNumberLast4: "3456",
+                                       ccExpMonth: 1,
+                                       ccExpYear: 2041,
+                                       ccType: "Unknown",
+                                       timeCreated: 1234678,
+                                       timeLastUsed: nil,
+                                       timeLastModified: 123123,
+                                       timesUsed: 123123)
+        let subject = createSubject(state: .selectSavedCard,
+                                    preloadedCreditCards: [sampleCreditCard, mastercard, unknownVendor])
+
+        XCTAssertEqual(subject.listItems.map(\.icon), [
+            .logo(ImageIdentifiers.logoVisa),
+            .logo(ImageIdentifiers.logoMastercard),
+            .symbol(StandardImageIdentifiers.Large.creditCard)
+        ])
     }
 
     @MainActor

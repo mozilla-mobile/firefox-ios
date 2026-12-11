@@ -365,7 +365,7 @@ extension AddressListViewModel: AutofillSheetModel {
             let descriptionLines = [address.name.isEmpty ? "" : address.streetAddress, address.addressCityStateZipcode]
                 .filter { !$0.isEmpty }
             return AutofillListItem(
-                iconName: StandardImageIdentifiers.Large.location,
+                icon: .symbol(StandardImageIdentifiers.Large.location),
                 title: title,
                 description: descriptionLines.isEmpty ? nil : descriptionLines.joined(separator: "\n"),
                 a11yLabel: address.a11ySettingsRow,

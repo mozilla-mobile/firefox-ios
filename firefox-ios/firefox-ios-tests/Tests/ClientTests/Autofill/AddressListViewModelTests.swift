@@ -284,6 +284,7 @@ final class AddressListViewModelTests: XCTestCase {
         item.action?()
 
         XCTAssertEqual(viewModel.listItems.count, 1)
+        XCTAssertEqual(item.icon, .symbol(StandardImageIdentifiers.Large.location))
         XCTAssertEqual(item.title, "John Doe")
         XCTAssertEqual(item.description, "123 Main St\n\(address.addressCityStateZipcode)")
         XCTAssertEqual(selectedAddress?.name, "John Doe")

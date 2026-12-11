@@ -363,7 +363,7 @@ extension CreditCardBottomSheetViewModel: AutofillSheetModel {
                 ? { [weak self] in self?.handleCreditCardSelection(row: row) }
                 : nil
             return AutofillListItem(
-                iconName: StandardImageIdentifiers.Large.creditCard,
+                icon: icon(for: creditCard),
                 title: creditCard.ccName,
                 description: "\(creditCard.ccType.uppercased()) ••••\(creditCard.ccNumberLast4)"
                     + "\n\(String.CreditCard.DisplayCard.ExpiresLabel) "
@@ -373,6 +373,14 @@ extension CreditCardBottomSheetViewModel: AutofillSheetModel {
                 action: action
             )
         }
+    }
+
+    /// The card vendor's logo, or a generic card icon for unknown vendors.
+    private func icon(for creditCard: CreditCard) -> AutofillListIcon {
+        guard let logo = CreditCardType(rawValue: creditCard.ccType.uppercased())?.imageName else {
+            return .symbol(StandardImageIdentifiers.Large.creditCard)
+        }
+        return .logo(logo)
     }
 
     var footerItems: [AutofillSheetFooterItem] {

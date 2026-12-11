@@ -5,9 +5,17 @@
 import SwiftUI
 import Common
 
+/// The leading image of an `AutofillListItem`.
+enum AutofillListIcon: Equatable {
+    /// A single colour icon, tinted with the theme's primary icon colour.
+    case symbol(String)
+    /// A full colour image such as a card vendor logo, shown in a larger slot.
+    case logo(String)
+}
+
 /// A row of an `AutofillList`. Rows without an `action` can't be tapped.
 struct AutofillListItem {
-    let iconName: String
+    let icon: AutofillListIcon
     let title: String
     let description: String?
     let a11yLabel: String
@@ -19,6 +27,7 @@ struct AutofillListItem {
 struct AutofillList: View {
     private enum UX {
         static let iconSize: CGFloat = 24
+        static let logoSize: CGFloat = 40
         static let iconTitleSpacing: CGFloat = 16
         static let horizontalPadding: CGFloat = 16
         static let verticalPadding: CGFloat = 12
@@ -36,6 +45,15 @@ struct AutofillList: View {
     var themeManager
     @State private var theme: Theme?
 
+    /// Every row uses the same icon slot so titles line up, sized for logos if any row shows one.
+    private var iconSlotSize: CGFloat {
+        let hasLogo = items.contains {
+            if case .logo = $0.icon { return true }
+            return false
+        }
+        return hasLogo ? UX.logoSize : UX.iconSize
+    }
+
     private var colors: ThemeColourPalette {
         (theme ?? themeManager.getCurrentTheme(for: windowUUID)).colors
     }
@@ -46,7 +64,7 @@ struct AutofillList: View {
                 if index > 0 {
                     Color(colors.borderPrimary)
                         .frame(height: UX.dividerHeight)
-                        .padding(.leading, UX.horizontalPadding + UX.iconSize + UX.iconTitleSpacing)
+                        .padding(.leading, UX.horizontalPadding + iconSlotSize + UX.iconTitleSpacing)
                 }
                 row(for: item)
             }
@@ -62,17 +80,31 @@ struct AutofillList: View {
         }
     }
 
+    @ViewBuilder
+    private func iconView(for icon: AutofillListIcon) -> some View {
+        switch icon {
+        case .symbol(let name):
+            Image(decorative: name)
+                .renderingMode(.template)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: UX.iconSize, height: UX.iconSize)
+                .foregroundColor(Color(colors.iconPrimary))
+        case .logo(let name):
+            Image(decorative: name)
+                .renderingMode(.original)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        }
+    }
+
     private func row(for item: AutofillListItem) -> some View {
         Button {
             item.action?()
         } label: {
             HStack(spacing: UX.iconTitleSpacing) {
-                Image(item.iconName)
-                    .renderingMode(.template)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: UX.iconSize, height: UX.iconSize)
-                    .foregroundColor(Color(colors.iconPrimary))
+                iconView(for: item.icon)
+                    .frame(width: iconSlotSize, height: iconSlotSize)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: UX.textSpacing) {
                     Text(item.title)
