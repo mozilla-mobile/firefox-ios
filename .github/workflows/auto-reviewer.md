@@ -53,7 +53,6 @@ To leave someone out of rotation (e.g. on leave), remove them from the list.
 
 ## Interaction with other workflows
 
-`assign-tech-lead-review.yml` also requests a tech lead on large PRs. Tech leads are members of
-`fxios-general-owners`, so if a tech lead is already requested this workflow skips that team.
-If this workflow runs first, a large PR can end up with two reviewers: the random member and the
-tech lead. That's intended.
+`assign-tech-lead-review.yml` also requests a tech lead on large PRs, so a large PR can end up with
+two reviewers: the random member and the tech lead. That's accepted for now. A requested tech lead
+only covers the team if they're listed under `fxios-general-owners` in `TEAM_MEMBERS`.
