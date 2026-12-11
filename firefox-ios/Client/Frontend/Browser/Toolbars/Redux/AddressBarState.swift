@@ -140,6 +140,8 @@ struct AddressBarState: StateType, Sendable, Equatable {
             return handleSearchTermDidChangeAction(state: state, isEmpty: isEmpty)
         case .searchTermDidClear:
             return handleSearchTermDidClearAction(state: state)
+        case .didStartEditingUrl(let searchTerm):
+            return handleDidStartEditingUrlAction(state: state, searchTerm: searchTerm)
         case .websiteLoadingStateDidChange(let isLoading):
             return state.copy(isLoading: isLoading)
         case .canSummarizeDidChange(let canSummarize):
@@ -172,9 +174,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
 
         case ToolbarActionType.urlDidChange:
             return handleUrlDidChangeAction(state: state, action: action)
-
-        case ToolbarActionType.didStartEditingUrl:
-            return handleDidStartEditingUrlAction(state: state, action: action)
 
         case ToolbarActionType.didStartTyping:
             return handleDidStartTypingAction(state: state, action: action)
@@ -270,19 +269,17 @@ struct AddressBarState: StateType, Sendable, Equatable {
     }
 
     @MainActor
-    private static func handleDidStartEditingUrlAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction else { return defaultState(from: state) }
-
-        let searchTerm = toolbarAction.searchTerm ?? state.searchTerm
+    private static func handleDidStartEditingUrlAction(state: Self, searchTerm actionSearchTerm: String?) -> Self {
+        // A nil `searchTerm` means the dispatcher has no search term, so keep the one in state and fall back
+        // to the URL otherwise. For example, after Paste `searchTermDidSet` seeds the term and the text field then
+        // begins editing, which dispatches this action with nil.
+        let searchTerm = actionSearchTerm ?? state.searchTerm
         let locationText = searchTerm ?? state.url?.absoluteString
         let isEmptySearch = locationText == nil || locationText?.isEmpty == true
-        // This action always puts the address bar into editing mode.
-        // Declared once and reused so the actions computed here can never drift out of sync
-        let isEditing = true
 
         return state
             .copy(searchTerm: searchTerm)
-            .copy(isEditing: isEditing)
+            .copy(isEditing: true)
             .copy(shouldShowKeyboard: true)
             .copy(shouldSelectSearchTerm: true)
             .copy(didStartTyping: false)

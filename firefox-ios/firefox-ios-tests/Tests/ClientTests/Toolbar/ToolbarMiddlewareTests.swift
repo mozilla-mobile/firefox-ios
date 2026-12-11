@@ -747,11 +747,13 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
+        let actionCalled = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
 
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.didStartEditingUrl)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        guard case .didStartEditingUrl(let searchTerm) = actionCalled else {
+            return XCTFail("Expected didStartEditingUrl, got \(actionCalled)")
+        }
+        XCTAssertNil(searchTerm)
 
         let savedMetric = try XCTUnwrap(
             mockGleanWrapper.savedEvents.first as? EventMetricType<GleanMetrics.Toolbar.SearchButtonTappedExtra>

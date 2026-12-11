@@ -322,8 +322,7 @@ final class ToolbarMiddleware {
 
         case .search:
             toolbarTelemetry.searchButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = ToolbarAction(windowUUID: action.windowUUID, actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: nil), forWindowUUID: action.windowUUID)
 
         case .summarizer:
             Task { @MainActor in

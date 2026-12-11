@@ -500,6 +500,39 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(newState.navigationDestination?.url, nil)
     }
 
+    func test_didStartEditingUrl_withToolbarModernAction_navigatesToZeroSearch() {
+        let initialState = createSubject()
+        let reducer = browserViewControllerReducer()
+
+        XCTAssertNil(initialState.navigationDestination)
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            .XCTestDefaultUUID
+        )
+
+        switch newState.navigationDestination?.destination {
+        case .zeroSearch:
+            break
+        default:
+            XCTFail("destination is not the right type")
+        }
+    }
+
+    func test_didStartEditingUrl_fromAnotherWindow_doesNotNavigateToZeroSearch() {
+        let initialState = createSubject()
+        let reducer = browserViewControllerReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            WindowUUID()
+        )
+
+        XCTAssertNil(newState.navigationDestination)
+    }
+
     func test_didTapButtonToolbarAction_withHomepageSearch_andNoButtonType_navigateToZeroSearch() {
         setupStoreForSearchBar(isCenterSearchEnabled: true)
         let initialState = createSubject()
