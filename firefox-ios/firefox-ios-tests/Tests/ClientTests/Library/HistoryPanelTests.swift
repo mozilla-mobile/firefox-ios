@@ -52,6 +52,23 @@ class HistoryPanelTests: XCTestCase {
         XCTAssertEqual(toolbarItems.count, 4, "Expected Edit button and flexibleSpace")
     }
 
+    func testHistorySearch_ForCancelButton_ExitsSearch() {
+        let panel = createSubject()
+
+        panel.updatePanelState(newState: .history(state: .mainView))
+        panel.startSearchState()
+        panel.searchbar.text = "moz"
+        panel.viewModel.isSearchInProgress = true
+
+        panel.searchBarCancelButtonClicked(panel.searchbar)
+
+        XCTAssertEqual(panel.state, .history(state: .mainView))
+        XCTAssertTrue(panel.shouldDismissOnDone())
+        XCTAssertFalse(panel.viewModel.isSearchInProgress)
+        XCTAssertEqual(panel.searchbar.text, "")
+        XCTAssertTrue(panel.bottomStackView.isHidden)
+    }
+
     func testHistoryInFolder() {
         let panel = createSubject()
 
