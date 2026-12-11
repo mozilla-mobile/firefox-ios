@@ -147,6 +147,86 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(textField.text, "youtube.com")
     }
 
+    func testAutocompleteSuggestion_whenNextKeyUsesEarlierInsertionPoint_completesUpdatedPrefix() throws {
+        makeTextFieldEditing()
+        textField.text = "n"
+        let insertion = try XCTUnwrap(textField.textRange(from: textField.endOfDocument, to: textField.endOfDocument))
+        let queried = expectation(description: "Autocomplete receives the updated prefix")
+        let delegate = QueryDelegate { query in
+            XCTAssertEqual(query, "ny")
+            queried.fulfill()
+        }
+        textField.autocompleteDelegate = delegate
+
+        textField.setAutocompleteSuggestion("nytimes.com")
+        XCTAssertEqual(textField.text, "nytimes.com")
+        textField.replace(insertion, withText: "y")
+        XCTAssertEqual(textField.text, "ny")
+
+        withExtendedLifetime(delegate) { wait(for: [queried], timeout: 2) }
+        textField.setAutocompleteSuggestion("nytimes.com")
+        let suffix = try XCTUnwrap(textField.markedTextRange)
+        XCTAssertEqual(textField.text(in: suffix), "times.com")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "nytimes.com")
+    }
+
+    func testAutocompleteSuggestion_whenQueuedEditChangesTypedPrefix_dropsSuggestion() throws {
+        makeTextFieldEditing()
+        textField.text = "no"
+        let start = textField.beginningOfDocument
+        let afterN = try XCTUnwrap(textField.position(from: start, offset: 1))
+        let firstLetter = try XCTUnwrap(textField.textRange(from: start, to: afterN))
+
+        textField.setAutocompleteSuggestion("notion.so")
+        textField.replace(firstLetter, withText: "g")
+        _ = textField.textFieldShouldReturn(textField)
+
+        XCTAssertEqual(textField.text, "go")
+    }
+
+    func testAutocompleteSuggestion_whenKeyboardProposesInsertionBeforeSuffix_dropsSuggestion() {
+        makeTextFieldEditing()
+        textField.text = "n"
+        textField.setAutocompleteSuggestion("notion.so")
+
+        let insertion = NSRange(location: 1, length: 0)
+        XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "b"))
+        XCTAssertEqual(textField.text, "n")
+        XCTAssertNil(textField.markedTextRange)
+    }
+
+    func testKeyboardComposition_whenKeyboardProposesInsertionBeforeMarkedText_preservesComposition() throws {
+        makeTextFieldEditing()
+        textField.text = "n"
+        textField.setAutocompleteSuggestion("nytimes.com")
+        textField.setMarkedText("かな", selectedRange: NSRange())
+
+        let insertion = NSRange(location: 1, length: 0)
+        XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "か"))
+        let composition = try XCTUnwrap(textField.markedTextRange)
+        XCTAssertEqual(textField.text(in: composition), "かな")
+    }
+
+    func testAutocompleteSuggestion_whenArrivingBeforeApprovedKeystrokeIsApplied_isDropped() {
+        makeTextFieldEditing()
+        textField.text = "r"
+
+        // UIKit approved "e" but has not inserted it yet when the suggestion for "r" arrives.
+        let insertion = NSRange(location: 1, length: 0)
+        XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "e"))
+        textField.setAutocompleteSuggestion("reddit.com")
+        XCTAssertNil(textField.markedTextRange)
+        XCTAssertEqual(textField.text, "r")
+
+        // Once the keystroke lands, the suggestion for the new prefix applies normally.
+        textField.text = "re"
+        textField.sendActions(for: .editingChanged)
+        textField.setAutocompleteSuggestion("reddit.com")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "reddit.com")
+    }
+
     func testApplyTheme_refreshesMarkedText() {
         textField.text = "github"
         // Move cursor to end of text before setting marked text
@@ -164,4 +244,21 @@ final class LocationTextFieldTests: XCTestCase {
 
         XCTAssertEqual(textField.text, "github.com")
     }
+}
+
+private final class QueryDelegate: LocationTextFieldDelegate {
+    private let didEnterText: (String) -> Void
+
+    init(didEnterText: @escaping (String) -> Void) {
+        self.didEnterText = didEnterText
+    }
+
+    func locationTextFieldDidEnterText(_ text: String) { didEnterText(text) }
+    func locationTextFieldShouldReturn(_ textField: LocationTextField) -> Bool { true }
+    func locationTextFieldShouldClear() -> Bool { true }
+    func locationTextFieldDidBeginEditing(_ textField: UITextField) {}
+    func locationTextFieldDidEndEditing() {}
+    func locationTextFieldNeedsSearchReset() {}
+    func locationTextFieldDidDisplayEditingAccessoryButton(_ button: UIButton, contextualHintType: String) {}
+    func locationTextFieldDidHideEditingAccessoryButton() {}
 }

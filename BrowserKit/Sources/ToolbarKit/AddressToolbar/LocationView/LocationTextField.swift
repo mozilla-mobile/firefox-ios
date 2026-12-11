@@ -50,6 +50,11 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     private var hideCursor = false
     private var isSettingMarkedText = false
     private var lastMarkedText = ""
+    // The autocomplete suffix shown as marked text, used to tell it apart from keyboard (IME) composition.
+    private var autocompleteSuffix: String?
+    // The text expected once the edit approved in `shouldChangeCharactersIn` is applied.
+    // UIKit can apply the edit a run loop turn later, so a suggestion arriving in between is stale.
+    private var pendingKeyboardEditText: String?
     var clearButton: UIButton? {
         return value(forKey: "_clearButton") as? UIButton
     }
@@ -170,10 +175,16 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         isSettingMarkedText = false
     }
 
+    override func replace(_ range: UITextRange, withText text: String) {
+        removeCompletionIfEditPrecedesIt(editEnd: offset(from: beginningOfDocument, to: range.end))
+        super.replace(range, withText: text)
+    }
+
     func setAutocompleteSuggestion(_ suggestion: String?) {
         let searchText = text ?? ""
 
-        guard let suggestion, isEditing && markedTextRange == nil else {
+        if pendingKeyboardEditText == searchText { pendingKeyboardEditText = nil }
+        guard let suggestion, isEditing && markedTextRange == nil && pendingKeyboardEditText == nil else {
             cancelPendingCompletion()
             return
         }
@@ -187,6 +198,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         let suggestionText = String(suggestion.dropFirst(normalized.count))
         selectedTextRange = textRange(from: endOfDocument, to: endOfDocument)
         setMarkedText(suggestionText, selectedRange: NSRange())
+        autocompleteSuffix = suggestionText
         hideCursor = true
     }
 
@@ -240,6 +252,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         // in this case we don't need to
         guard !isSettingMarkedText else { return }
 
+        pendingKeyboardEditText = nil
         hideCursor = markedTextRange != nil
 
         let isKeyboardReplacingText = lastReplacement != nil
@@ -306,6 +319,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
     @objc
     @discardableResult
     private func removeCompletion() -> Bool {
+        autocompleteSuffix = nil
         guard markedTextRange != nil else { return false }
 
         text = textWithoutSuggestion()
@@ -367,6 +381,7 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
 
     public func textFieldDidEndEditing(_ textField: UITextField) {
         lastReplacement = nil
+        pendingKeyboardEditText = nil
         textField.selectedTextRange = nil
         updateRightView()
         autocompleteDelegate?.locationTextFieldDidEndEditing()
@@ -390,7 +405,26 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         }
 
         lastReplacement = string
+        removeCompletionIfEditPrecedesIt(editEnd: NSMaxRange(range))
+        if let currentText = text as NSString?, NSMaxRange(range) <= currentText.length {
+            pendingKeyboardEditText = currentText.replacingCharacters(in: range, with: string)
+        }
         return true
+    }
+
+    /// A keystroke queued before the suggestion arrived can target the typed prefix instead of the marked
+    /// suggestion. UIKit would then keep the suggestion after the new character, so drop it first.
+    private func removeCompletionIfEditPrecedesIt(editEnd: Int) {
+        guard let markedTextRange,
+              let autocompleteSuffix,
+              text(in: markedTextRange) == autocompleteSuffix,
+              editEnd <= offset(from: beginningOfDocument, to: markedTextRange.start)
+        else { return }
+
+        removeCompletion()
+        lastMarkedText = ""
+        hideCursor = false
+        notifyTextChanged?()
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
