@@ -11,14 +11,17 @@ import XCTest
 
 final class DefaultVPNTelemetryTests: XCTestCase {
     var gleanWrapper: MockGleanWrapper!
+    var targetingEvents: TargetingEventRecorder!
 
     override func setUp() {
         super.setUp()
         gleanWrapper = MockGleanWrapper()
+        targetingEvents = TargetingEventRecorder()
     }
 
     override func tearDown() {
         gleanWrapper = nil
+        targetingEvents = nil
         super.tearDown()
     }
 
@@ -221,7 +224,72 @@ final class DefaultVPNTelemetryTests: XCTestCase {
         }
     }
 
+    func test_recordConnectionSucceeded_doesNotRecordTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordConnectionSucceeded(source: .launchDefault, countryCode: "DE", isUsingFallback: false)
+
+        XCTAssertTrue(targetingEvents.events.isEmpty)
+    }
+
+    func test_recordVPNSettingChanged_enabled_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordVPNSettingChanged(isEnabled: true)
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnEnabledByUser])
+    }
+
+    func test_recordVPNSettingChanged_disabled_doesNotRecordTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordVPNSettingChanged(isEnabled: false)
+
+        XCTAssertTrue(targetingEvents.events.isEmpty)
+    }
+
+    func test_recordOnboardingShown_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingShown()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingShown])
+    }
+
+    func test_recordOnboardingCancelled_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingCancelled()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingDismissed])
+    }
+
+    func test_recordOnboardingPrimaryButtonTapped_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingPrimaryButtonTapped()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingPrimaryButtonTapped])
+    }
+
+    func test_recordOnboardingLearnMoreLinkTapped_recordsTargetingEvent() {
+        let subject = createSubject()
+
+        subject.recordOnboardingLearnMoreLinkTapped()
+
+        XCTAssertEqual(targetingEvents.events, [BehavioralTargetingEvent.vpnOnboardingLearnMoreTapped])
+    }
+
     private func createSubject() -> DefaultVPNTelemetry {
-        return DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
+        let recorder = targetingEvents!
+        return DefaultVPNTelemetry(gleanWrapper: gleanWrapper, recordTargetingEvent: { recorder.record($0) })
+    }
+}
+
+final class TargetingEventRecorder: @unchecked Sendable {
+    private(set) var events: [String] = []
+
+    func record(_ event: String) {
+        events.append(event)
     }
 }
