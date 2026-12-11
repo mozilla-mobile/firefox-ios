@@ -241,6 +241,38 @@ final class TabManagerImplementation: NSObject,
         if didChange { preserveTabs() }
     }
 
+    func deleteTabGroup(_ groupID: TabGroupID) throws {
+        let tabGroupManager = try tabGroupManager(containing: groupID)
+        removeTabs(inGroup: groupID)
+        try tabGroupManager.deleteGroup(groupID)
+    }
+
+    func ungroupTabGroup(_ groupID: TabGroupID) throws {
+        let tabGroupManager = try tabGroupManager(containing: groupID)
+        normalTabs.filter { $0.groupID == groupID }.forEach { $0.groupID = nil }
+        try tabGroupManager.deleteGroup(groupID)
+    }
+
+    private func removeTabs(inGroup groupID: TabGroupID) {
+        let members = normalTabs.filter { $0.groupID == groupID }
+        guard !members.isEmpty else { return }
+        let previous = selectedTab
+        removeTabs(members)
+        // Keep the selected tab if it survived; otherwise select the most recent ungrouped tab, or a new one.
+        if let previous, tabs.contains(where: { $0 === previous }) {
+            if selectedTab !== previous { selectTab(previous, previous: previous) }
+        } else {
+            let ungroupedTabs = normalTabs.filter { $0.groupID == nil }
+            selectTab(mostRecentTab(inTabs: ungroupedTabs) ?? addTab(), previous: previous)
+        }
+    }
+
+    private func tabGroupManager(containing groupID: TabGroupID) throws -> any TabGroupManaging {
+        guard let tabGroupManager, tabGroupManager.isLoaded else { throw TabGroupManager.GroupError.notLoaded }
+        guard tabGroupManager.containsGroup(groupID) else { throw TabGroupManager.GroupError.unknownGroup }
+        return tabGroupManager
+    }
+
     // MARK: - Remove Tab
     func removeTab(_ tabUUID: TabUUID) {
         guard let index = tabs.firstIndex(where: { $0.tabUUID == tabUUID }) else { return }
