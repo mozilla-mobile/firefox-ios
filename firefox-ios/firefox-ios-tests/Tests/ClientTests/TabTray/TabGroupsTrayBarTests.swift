@@ -361,6 +361,19 @@ final class TabGroupsTrayBarTests: XCTestCase {
     }
 
     @MainActor
+    func testRender_selectedTabsSheet() {
+        let model = makeViewModel(isGroupSelected: true, groupColor: .orange)
+        let view = render(TabGroupsSelectedTabsSheet(selectedTabCount: 2,
+                                                     colors: model.colors,
+                                                     tint: model.activeTint,
+                                                     onDone: {}) {
+            Text("Tabs")
+        })
+
+        XCTAssertFalse(view.subviews.isEmpty)
+    }
+
+    @MainActor
     @available(iOS 26.0, *)
     private func accessibleButtons(in row: TabGroupsTrayNativeToolbar.GlassRow) throws -> [UIButton] {
         let containers = try XCTUnwrap(row.accessibilityElements as? [UIView])
