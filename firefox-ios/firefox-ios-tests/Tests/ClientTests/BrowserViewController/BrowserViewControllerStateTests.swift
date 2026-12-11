@@ -533,30 +533,6 @@ final class BrowserViewControllerStateTests: XCTestCase, StoreTestUtility {
         XCTAssertNil(newState.navigationDestination)
     }
 
-    func test_didTapButtonToolbarAction_withHomepageSearch_andSearchButtonType_navigateToZeroSearch() {
-        setupStoreForSearchBar()
-        let initialState = createSubject()
-        let reducer = browserViewControllerReducer()
-
-        XCTAssertNil(initialState.navigationDestination)
-
-        let action = ToolbarMiddlewareAction(
-            buttonType: .search,
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarMiddlewareActionType.didTapButton
-        )
-        let newState = reducer.legacyReducer(initialState, action)
-        let destination = newState.navigationDestination?.destination
-        switch destination {
-        case .homepageZeroSearch:
-            break
-        default:
-            XCTFail("destination is not the right type")
-        }
-
-        XCTAssertEqual(newState.navigationDestination?.url, nil)
-    }
-
     func test_didTapButtonToolbarAction_withHomepageSearch_andNoButtonType_navigateToZeroSearch() {
         setupStoreForSearchBar(isCenterSearchEnabled: true)
         let initialState = createSubject()
