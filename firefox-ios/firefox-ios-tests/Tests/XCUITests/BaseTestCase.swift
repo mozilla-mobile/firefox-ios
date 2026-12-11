@@ -932,7 +932,7 @@ enum Deeplink {
     case openURL(String, isPrivate: Bool?)
     /// `glean?sendPing=<name>`: Glean debug option that submits the ping right away instead of waiting for
     /// its regular schedule, e.g. the `events` ping that otherwise waits for 500 events or for backgrounding.
-    case gleanSendPing(String)
+    case gleanSendPing(GleanPingName)
 
     func url(scheme: String) -> URL {
         URL(string: "\(scheme)://\(hostAndQuery)")!
@@ -952,7 +952,7 @@ enum Deeplink {
             let privateItem = isPrivate.map { "private=\($0)&" } ?? ""
             return "open-url?\(privateItem)url=\(encodedTarget)"
         case .gleanSendPing(let ping):
-            return "glean?sendPing=\(ping)"
+            return "glean?sendPing=\(ping.rawValue)"
         }
     }
 }
