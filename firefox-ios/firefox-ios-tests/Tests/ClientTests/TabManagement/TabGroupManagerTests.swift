@@ -55,7 +55,10 @@ final class TabGroupManagerTests: XCTestCase {
 
         XCTAssertFalse(subject.isLoaded)
         XCTAssertThrowsError(try subject.createGroup(title: "Too early"))
-        XCTAssertThrowsError(try subject.updateGroup(UUID(), title: "Too early", color: TabGroup.defaultColor))
+        XCTAssertThrowsError(try subject.updateGroup(UUID(),
+                                                     title: "Too early",
+                                                     color: TabGroup.defaultColor,
+                                                     icon: TabGroup.defaultIcon))
         XCTAssertThrowsError(try subject.deleteGroup(UUID()))
         XCTAssertTrue(subject.groups.isEmpty)
         XCTAssertEqual(changeCount, 0)
@@ -75,18 +78,35 @@ final class TabGroupManagerTests: XCTestCase {
         XCTAssertEqual(changeCount, 2)
     }
 
-    func testUpdateGroup_changesTitleAndColorAndKeepsIdentity() throws {
+    func testUpdateGroup_changesTitleColorAndIconAndKeepsIdentity() throws {
         let subject = createSubject()
         let groupID = try subject.createGroup(title: "Before")
         let color = CodableColor(red: 0.1, green: 0.8, blue: 0.3)
 
-        try subject.updateGroup(groupID, title: "After", color: color)
+        try subject.updateGroup(groupID, title: "After", color: color, icon: .sfSymbol("bag.fill"))
 
         let group = try XCTUnwrap(subject.group(withID: groupID))
         XCTAssertEqual(group.title, "After")
         XCTAssertEqual(group.color, color)
+        XCTAssertEqual(group.icon, .sfSymbol("bag.fill"))
         XCTAssertEqual(subject.groups, [group])
         XCTAssertEqual(changeCount, 2)
+    }
+
+    func testChanges_postDidChangeForThisManager() throws {
+        let subject = createSubject(savedGroups: nil)
+        let other = createSubject()
+        let changed = expectation(forNotification: TabGroupManager.didChange, object: subject)
+        changed.expectedFulfillmentCount = 4
+        let otherChanged = expectation(forNotification: TabGroupManager.didChange, object: other)
+        otherChanged.isInverted = true
+
+        subject.load([])
+        let groupID = try subject.createGroup(title: "Work", color: TabGroup.defaultColor, icon: .sfSymbol("bag.fill"))
+        try subject.updateGroup(groupID, title: "Home", color: TabGroup.defaultColor, icon: TabGroup.defaultIcon)
+        try subject.deleteGroup(groupID)
+
+        wait(for: [changed, otherChanged], timeout: 0.5)
     }
 
     func testDeleteGroup_removesOnlyThatGroup() throws {
@@ -105,7 +125,10 @@ final class TabGroupManagerTests: XCTestCase {
     func testUnknownGroup_isRejectedWithoutReportingAChange() {
         let subject = createSubject()
 
-        XCTAssertThrowsError(try subject.updateGroup(UUID(), title: "Missing", color: TabGroup.defaultColor))
+        XCTAssertThrowsError(try subject.updateGroup(UUID(),
+                                                     title: "Missing",
+                                                     color: TabGroup.defaultColor,
+                                                     icon: TabGroup.defaultIcon))
         XCTAssertThrowsError(try subject.deleteGroup(UUID()))
 
         XCTAssertEqual(changeCount, 0)

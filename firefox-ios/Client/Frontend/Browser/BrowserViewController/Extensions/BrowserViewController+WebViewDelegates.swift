@@ -199,7 +199,7 @@ extension BrowserViewController: WKUIDelegate {
                 // Need to wait here in case we're waiting for a pending `window.open()`.
                 try? await Task.sleep(nanoseconds: NSEC_PER_MSEC * 100)
                 tabsPanelTelemetry.tabClosed(mode: tab.isPrivate ? .private : .normal)
-                tabManager.removeTab(tab.tabUUID)
+                TabGroupsSessionStore.closeTab(tab, in: tabManager)
             }
         }
     }
@@ -391,7 +391,8 @@ extension BrowserViewController: WKUIDelegate {
         let tab = tabManager.addTab(
             URLRequest(url: rURL as URL),
             afterTab: currentTab,
-            isPrivate: isPrivate
+            isPrivate: isPrivate,
+            groupID: isPrivate ? nil : TabGroupsSessionStore.groupIDForNewBrowserTab(in: tabManager, parentTab: currentTab)
         )
 
         if setAddTabAdSearchParam {
@@ -851,11 +852,11 @@ extension BrowserViewController: WKNavigationDelegate {
                     UIApplication.shared.open(url, options: [:])
                 }
                 // If a new window was opened for this URL, close it
-                if let currentTab = self?.tabManager.selectedTab,
+                if let self, let currentTab = self.tabManager.selectedTab,
                    currentTab.historyList.count == 1,
-                   self?.isStoreURL(currentTab.historyList[0]) ?? false {
-                    self?.tabsPanelTelemetry.tabClosed(mode: currentTab.isPrivate ? .private : .normal)
-                    self?.tabManager.removeTab(currentTab.tabUUID)
+                   self.isStoreURL(currentTab.historyList[0]) {
+                    self.tabsPanelTelemetry.tabClosed(mode: currentTab.isPrivate ? .private : .normal)
+                    TabGroupsSessionStore.closeTab(currentTab, in: self.tabManager)
                 }
             }
         }
