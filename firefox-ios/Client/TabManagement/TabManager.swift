@@ -33,6 +33,8 @@ protocol TabManager: AnyObject {
     subscript(webView: WKWebView) -> Tab? { get }
 
     // MARK: - Tab Groups
+    /// The groups other open windows hold, with the window holding each.
+    func tabGroupsInOtherWindows() -> [HostedTabGroup]
     /// Closes this window's tabs in the group, then removes the group.
     func deleteTabGroup(_ groupID: TabGroupID) throws
     /// Moves this window's tabs in the group to All Tabs, then removes the group.

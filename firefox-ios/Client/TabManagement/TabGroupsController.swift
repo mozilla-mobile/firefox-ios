@@ -11,7 +11,8 @@ struct TabGroupsWindowState: Equatable {
 }
 
 /// Tracks which group a window shows and changes the membership of that window's live tabs.
-/// A window lists the groups its own tabs belong to.
+/// A window lists the groups its own tabs belong to. With multi-window Tab Groups it also lists
+/// the groups of other open windows, but only the window holding a group's tabs can show it.
 @MainActor
 final class TabGroupsController: NSObject, TabManagerDelegate {
     private enum Constants {
@@ -38,7 +39,7 @@ final class TabGroupsController: NSObject, TabManagerDelegate {
         let selected = selectedGroupID.flatMap { canMoveTabs(to: $0) ? $0 : nil }
         let localGroupIDs = Set(groupIDsByTab().values)
         let groups = groupManager.groups.filter { localGroupIDs.contains($0.id) || $0.id == selected }
-        return TabGroupsWindowState(groups: groups, selectedGroupID: selected)
+        return TabGroupsWindowState(groups: groups + groupsInOtherWindows().map(\.group), selectedGroupID: selected)
     }
 
     init(groupManager: any TabGroupManaging, windowUUID: WindowUUID, tabManager: TabManager? = nil) {
@@ -47,9 +48,9 @@ final class TabGroupsController: NSObject, TabManagerDelegate {
         self.tabManager = tabManager
         super.init()
         NotificationCenter.default.addObserver(self,
-                                               selector: #selector(groupsChanged),
+                                               selector: #selector(groupsChanged(_:)),
                                                name: TabGroupManager.didChange,
-                                               object: groupManager)
+                                               object: nil)
         observeTabManager()
     }
 
@@ -82,8 +83,11 @@ final class TabGroupsController: NSObject, TabManagerDelegate {
         recordSelectedTab(followedNormalTabID, normalTabIDs: tabManager?.normalTabs.map(\.tabUUID) ?? [])
     }
 
-    @objc private func groupsChanged() {
-        guard TabGroupsFeatureFlag.isEnabled, !isUpdating else { return }
+    /// Follows this window's groups, and with multi-window Tab Groups the other windows' groups too.
+    @objc private func groupsChanged(_ notification: Notification) {
+        guard TabGroupsFeatureFlag.isEnabled, !isUpdating,
+              notification.object as AnyObject? === groupManager || TabGroupsFeatureFlag.isMultiWindowEnabled
+        else { return }
         refreshFollowedGroup()
         onChange?(state)
     }
@@ -164,6 +168,16 @@ final class TabGroupsController: NSObject, TabManagerDelegate {
     func canMoveTabs(to groupID: TabGroupID?) -> Bool {
         guard let groupID else { return true }
         return groupManager.containsGroup(groupID)
+    }
+
+    /// The other open window holding the group. Always nil without multi-window Tab Groups.
+    func otherWindowHolding(_ groupID: TabGroupID) -> WindowUUID? {
+        groupsInOtherWindows().first { $0.group.id == groupID }?.windowUUID
+    }
+
+    private func groupsInOtherWindows() -> [HostedTabGroup] {
+        guard TabGroupsFeatureFlag.isMultiWindowEnabled, let tabManager else { return [] }
+        return tabManager.tabGroupsInOtherWindows().filter { !groupManager.containsGroup($0.group.id) }
     }
 
     func assignTab(_ tabID: TabUUID, to groupID: TabGroupID?, normalTabIDs: [TabUUID]) {

@@ -11,7 +11,7 @@ import XCTest
 final class TabGroupsTabCardMenuTests: TabManagerTestsBase {
     override func setUp() async throws {
         try await super.setUp()
-        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: false) }
     }
 
     override func tearDown() async throws {
@@ -170,6 +170,23 @@ final class TabGroupsTabCardMenuTests: TabManagerTestsBase {
         XCTAssertTrue(titles.contains("Local"))
         XCTAssertFalse(titles.contains("Other Window"))
         XCTAssertFalse(titles.contains("Empty"))
+        withExtendedLifetime(other) {}
+    }
+
+    @MainActor
+    func testMoveAction_withMultiWindow_disablesGroupsHeldByAnotherWindow() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let (manager, controller) = try await makeFixture()
+        let ids = manager.normalTabs.map(\.tabUUID)
+        _ = try XCTUnwrap(controller.createGroup(name: "Local", tabIDs: [ids[0]], normalTabIDs: ids))
+        let foreign = TabGroup(title: "Other Window")
+        let other = openOtherWindow(groups: [foreign], tabs: [makeTab(groupID: foreign.id)])
+        let subject = createSubject(controller: controller)
+
+        let actions = try destinationActions(subject, for: ids[1])
+
+        XCTAssertEqual(actions.first { $0.title == "Local" }?.attributes, [])
+        XCTAssertEqual(actions.first { $0.title == "Other Window" }?.attributes, .disabled)
         withExtendedLifetime(other) {}
     }
 

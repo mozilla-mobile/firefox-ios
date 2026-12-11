@@ -65,7 +65,8 @@ final class TabGroupsControllerTests: TabManagerTestsBase {
     }
 
     @MainActor
-    func testAssigningTabs_leavesOtherWindowsGroupsAlone() async throws {
+    func testAssigningTabs_withoutMultiWindow_leavesOtherWindowsGroupsAlone() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: false) }
         let (manager, controller) = try await fixture()
         let groups = try XCTUnwrap(manager.tabGroupManager)
         let ids = manager.normalTabs.map(\.tabUUID)
@@ -84,6 +85,31 @@ final class TabGroupsControllerTests: TabManagerTestsBase {
         XCTAssertEqual(controller.state.groups.map(\.id), [group])
         XCTAssertTrue(otherController.state.groups.isEmpty)
         XCTAssertFalse(otherGroups.containsGroup(group))
+    }
+
+    @MainActor
+    func testMultiWindow_listsOtherWindowsGroupsButOnlyTheirWindowCanShowThem() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let (manager, controller) = try await fixture()
+        let ids = manager.normalTabs.map(\.tabUUID)
+        registerWindow(manager)
+        let other = openOtherWindow(tabs: [])
+        let otherController = TabGroupsController(groupManager: try XCTUnwrap(other.tabGroupManager),
+                                                  windowUUID: other.windowUUID,
+                                                  tabManager: other)
+        var otherUpdates = 0
+        otherController.onChange = { _ in otherUpdates += 1 }
+        let group = try XCTUnwrap(controller.createGroup(name: "Work", tabIDs: [ids[0]], normalTabIDs: ids))
+
+        otherController.selectGroup(id: group)
+
+        XCTAssertGreaterThan(otherUpdates, 0)
+        XCTAssertEqual(otherController.state.groups.map(\.id), [group])
+        XCTAssertEqual(otherController.otherWindowHolding(group), manager.windowUUID)
+        XCTAssertFalse(otherController.canMoveTabs(to: group))
+        XCTAssertNil(otherController.state.selectedGroupID)
+        XCTAssertNil(controller.otherWindowHolding(group))
+        XCTAssertTrue(controller.canMoveTabs(to: group))
     }
 
     @MainActor
