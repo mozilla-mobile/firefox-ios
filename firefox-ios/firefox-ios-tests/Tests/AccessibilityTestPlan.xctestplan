@@ -188,7 +188,7 @@
         "HomeButtonTests",
         "HomeButtonTests\/testAppLaunchKeyboardNotRaisedUp()",
         "HomeButtonTests\/testGoHome()",
-        "HomeButtonTests\/testSwitchHomepageKeyboardRaisedUp()",
+        "HomeButtonTests\/testSwitchHomepageKeyboardNotRaisedUp()",
         "HomePageSettingsUITests",
         "HomePageSettingsUITests\/testChangeHomeSettingsLabel()",
         "HomePageSettingsUITests\/testCheckHomeSettingsByDefault()",
