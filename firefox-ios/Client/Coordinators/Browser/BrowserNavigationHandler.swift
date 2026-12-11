@@ -78,6 +78,9 @@ protocol BrowserNavigationHandler: AnyObject, QRCodeNavigationHandler {
     @MainActor
     func showTabTray(selectedPanel: TabTrayPanelType)
 
+    @MainActor
+    func showNewTabGroupEditor(movingTabID: TabUUID?)
+
     /// Shows the Back Forward List View Controller.
     @MainActor
     func showBackForwardList()

@@ -283,6 +283,163 @@ final class BrowserCoordinatorTests: XCTestCase,
 
     // MARK: - BrowserNavigationHandler
 
+    func testShowNewTabGroupEditor_presentsLargePageSheet() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject()
+
+        subject.showNewTabGroupEditor()
+
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+        XCTAssertEqual(host.modalPresentationStyle, .pageSheet)
+        let sheet = try XCTUnwrap(host.sheetPresentationController)
+        XCTAssertEqual(sheet.detents.count, 1)
+        if #available(iOS 16.0, *) {
+            XCTAssertEqual(sheet.detents.map(\.identifier), [.large])
+        }
+        XCTAssertTrue(subject.childCoordinators.isEmpty)
+        XCTAssertTrue(groups.groups.isEmpty)
+        XCTAssertTrue(tabManager.addedTabs.isEmpty)
+    }
+
+    func testShowNewTabGroupEditor_whenFeatureDisabled_doesNotPresentOrSave() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject()
+        featureFlags.enabledFlags.remove(.tabGroups)
+
+        subject.showNewTabGroupEditor()
+
+        XCTAssertEqual(mockRouter.presentCalled, 0)
+        featureFlags.enabledFlags.insert(.tabGroups)
+        subject.showNewTabGroupEditor()
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+        featureFlags.enabledFlags.remove(.tabGroups)
+
+        host.rootView.onSave("Work", TabGroup.defaultIcon, TabGroupColorPalette.defaultColor)
+
+        XCTAssertTrue(groups.groups.isEmpty)
+        XCTAssertTrue(tabManager.addedTabs.isEmpty)
+        XCTAssertEqual(mockRouter.dismissCalled, 0)
+    }
+
+    func testShowNewTabGroupEditor_withPrivateTab_doesNotPresent() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject(isPrivate: true)
+
+        subject.showNewTabGroupEditor()
+
+        XCTAssertEqual(mockRouter.presentCalled, 0)
+        XCTAssertTrue(groups.groups.isEmpty)
+        XCTAssertTrue(tabManager.addedTabs.isEmpty)
+    }
+
+    func testShowNewTabGroupEditor_withExistingPresentation_doesNotReplaceIt() async throws {
+        let (subject, _) = try await createTabGroupEditorSubject()
+        let existing = UIViewController()
+        browserViewController.viewControllerToPresent = existing
+
+        subject.showNewTabGroupEditor()
+
+        XCTAssertEqual(mockRouter.presentCalled, 0)
+        XCTAssertTrue(browserViewController.presentedViewController === existing)
+        browserViewController.viewControllerToPresent = nil
+        mockRouter.present(existing, animated: false, completion: nil)
+
+        subject.showNewTabGroupEditor()
+
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+        XCTAssertTrue(mockRouter.presentedViewController === existing)
+    }
+
+    func testShowNewTabGroupEditor_onCancel_dismissesWithoutCreatingGroup() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject()
+        let selectedTab = tabManager.selectedTab
+        subject.showNewTabGroupEditor()
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+
+        host.rootView.onCancel()
+
+        XCTAssertEqual(mockRouter.dismissCalled, 1)
+        XCTAssertTrue(groups.groups.isEmpty)
+        XCTAssertTrue(tabManager.addedTabs.isEmpty)
+        XCTAssertTrue(tabManager.selectedTab === selectedTab)
+    }
+
+    func testShowNewTabGroupEditor_onSave_createsGroupAndSelectsNewTab() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject()
+        subject.showNewTabGroupEditor()
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+        let icon = TabGroupIcon.sfSymbol("house.fill")
+        let color = try XCTUnwrap(TabGroupColorPalette.options.first {
+            $0.id != TabGroupColorPalette.defaultID
+        }?.color)
+
+        host.rootView.onSave(" Work ", icon, color)
+
+        let group = try XCTUnwrap(groups.groups.first)
+        let addedTab = try XCTUnwrap(tabManager.addedTabs.first)
+        XCTAssertEqual(groups.groups.count, 1)
+        XCTAssertEqual(group.title, "Work")
+        XCTAssertEqual(group.icon, icon)
+        XCTAssertEqual(group.color, color)
+        XCTAssertEqual(tabManager.addedTabs.count, 1)
+        XCTAssertEqual(addedTab.groupID, group.id)
+        XCTAssertFalse(addedTab.isPrivate)
+        XCTAssertTrue(tabManager.selectedTab === addedTab)
+        XCTAssertEqual(mockRouter.dismissCalled, 1)
+    }
+
+    func testShowNewTabGroupEditor_onSave_movesExistingTabWithoutAddingTab() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject()
+        let movedTab = try XCTUnwrap(tabManager.selectedTab)
+        subject.showNewTabGroupEditor(movingTabID: movedTab.tabUUID)
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+
+        host.rootView.onSave("Work", TabGroup.defaultIcon, TabGroupColorPalette.defaultColor)
+
+        let group = try XCTUnwrap(groups.groups.first)
+        XCTAssertEqual(tabManager.memberIDs(of: group.id), [movedTab.tabUUID])
+        XCTAssertEqual(movedTab.groupID, group.id)
+        XCTAssertTrue(tabManager.addedTabs.isEmpty)
+        XCTAssertTrue(tabManager.selectedTab === movedTab)
+        XCTAssertEqual(mockRouter.dismissCalled, 1)
+    }
+
+    func testShowNewTabGroupEditor_withUnloadedGroups_keepsSheetOpenWithoutAddingTab() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject(shouldRestoreGroups: false)
+        subject.showNewTabGroupEditor()
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+
+        host.rootView.onSave("Work", TabGroup.defaultIcon, TabGroupColorPalette.defaultColor)
+
+        XCTAssertTrue(groups.groups.isEmpty)
+        XCTAssertTrue(tabManager.addedTabs.isEmpty)
+        XCTAssertEqual(mockRouter.dismissCalled, 0)
+        XCTAssertTrue(mockRouter.presentedViewController === host)
+    }
+
+    func testShowNewTabGroupEditor_rejectsMissingOrPrivateMovingTab() async throws {
+        let (subject, groups) = try await createTabGroupEditorSubject()
+        let movedTab = try XCTUnwrap(tabManager.selectedTab)
+        subject.showNewTabGroupEditor(movingTabID: movedTab.tabUUID)
+        let host = try XCTUnwrap(mockRouter.presentedViewController as? UIHostingController<TabGroupEditorView>)
+        let privateTab = MockTab(profile: profile, isPrivate: true, windowUUID: windowUUID)
+        for (index, invalidTab) in [nil, privateTab].enumerated() {
+            tabManager.tabsByUUID[movedTab.tabUUID] = invalidTab
+
+            host.rootView.onSave("Work", TabGroup.defaultIcon, TabGroupColorPalette.defaultColor)
+
+            XCTAssertTrue(groups.groups.isEmpty)
+            XCTAssertTrue(tabManager.addedTabs.isEmpty)
+            XCTAssertEqual(mockRouter.dismissCalled, index + 1)
+        }
+    }
+
+    func testShowSettingsWithoutDismissHandler_forwardsToFullRequirement() {
+        let handler = MockBrowserCoordinator()
+
+        handler.show(settings: .general)
+
+        XCTAssertEqual(handler.showSettingsCalled, 1)
+    }
+
     func testShowSettings() throws {
         let subject = createSubject()
         subject.show(settings: .general)
@@ -2299,6 +2456,35 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     // MARK: - Helpers
+    private func createTabGroupEditorSubject(isPrivate: Bool = false,
+                                             shouldRestoreGroups: Bool = true,
+                                             file: StaticString = #filePath,
+                                             line: UInt = #line) async throws -> (BrowserCoordinator, TabGroupManager) {
+        featureFlags.enabledFlags.insert(.tabGroups)
+        let groups = TabGroupManager()
+        if shouldRestoreGroups {
+            groups.load([])
+        }
+        tabManager.tabGroupManager = groups
+        let tab = MockTab(profile: profile, isPrivate: isPrivate, windowUUID: windowUUID)
+        tabManager.tabs = [tab]
+        tabManager.normalTabs = isPrivate ? [] : [tab]
+        tabManager.privateTabs = isPrivate ? [tab] : []
+        tabManager.tabsByUUID[tab.tabUUID] = tab
+        tabManager.selectedTab = tab
+        trackForMemoryLeaks(groups, file: file, line: line)
+        let fixtureWindow = tabManager.windowUUID
+        addTeardownBlock { @MainActor [weak tabManager, weak featureFlags, weak mockRouter] in
+            mockRouter?.presentedViewController = nil
+            TabGroupsSessionStore.removeController(for: fixtureWindow)
+            tabManager?.tabGroupManager = nil
+            featureFlags?.enabledFlags.remove(.tabGroups)
+        }
+        let subject = createSubject(file: file, line: line)
+        subject.browserViewController = browserViewController
+        return (subject, groups)
+    }
+
     private func createSubject(googleLensService: GoogleLensServicing = GoogleLensService(),
                                isCameraAvailable: @escaping @MainActor () -> Bool = { true },
                                file: StaticString = #filePath,
