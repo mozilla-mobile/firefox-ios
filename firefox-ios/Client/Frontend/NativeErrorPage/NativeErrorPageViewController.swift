@@ -317,7 +317,7 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
         tab.profile.certStore.addCertificate(certificate, forOrigin: "\(host):\(errorPage.originalURL.port ?? 443)")
 
-        tab.webView?.replaceLocation(with: errorPage.originalURL)
+        store.dispatch(GeneralBrowserAction(windowUUID: windowUUID, actionType: GeneralBrowserActionType.reloadWebsite))
     }
 
     private func showCertificate() {
