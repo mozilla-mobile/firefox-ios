@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import X509
+
 struct NativeErrorPageClassifier {
     private let noInternetErrorCodes = [
         NSURLErrorNotConnectedToInternet
@@ -67,9 +69,12 @@ struct NativeErrorPageClassifier {
         switch OSStatus(truncatingIfNeeded: CFErrorGetCode(error)) {
         case errSecHostNameMismatch:
             return .certBadDomain
-        case errSecCertificateExpired:
-            return .certExpired
-        case errSecCertificateNotValidYet:
+        case errSecCertificateExpired, errSecCertificateNotValidYet:
+            // iOS can report a certificate that isn't valid yet as expired, so check its start date ourselves
+            guard let leaf = certificateChain.first,
+                  let certificate = try? Certificate(derEncoded: Array(SecCertificateCopyData(leaf) as Data)),
+                  Date() < certificate.notValidBefore
+            else { return .certExpired }
             return .certNotYetValid
         case errSecNotTrusted, errSecCreateChainFailed:
             return .certUnknownIssuer
