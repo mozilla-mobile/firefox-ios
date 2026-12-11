@@ -89,6 +89,10 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
         // has been started.
         initializeExperiments()
 
+        // Read once per launch, after Nimbus is ready and before any sync, so the sync model can't change mid-session
+        let perDeviceSyncEnabled = featureFlagsProvider.isEnabled(.perDeviceSync)
+        profile.prefs.setBool(perDeviceSyncEnabled, forKey: PrefsKeys.PerDeviceSyncEnabled)
+
         // Should be done post nimbus initialization in case of experiment
         migrateTopSitesRowNumbers()
 
