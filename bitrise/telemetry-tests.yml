@@ -22,7 +22,7 @@ workflows:
       by their `// Telemetry` label and run under FullFunctionalTestPlan, which provides their launch configuration.
     envs:
     - SLACK_TITLE: Telemetry Tests build
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     before_run:
     - 1_git_clone_and_post_clone
     - 2_certificate_and_profile
@@ -102,14 +102,14 @@ workflows:
   firefox_telemetry_tests_iphone:
     envs:
     - SLACK_TITLE: Telemetry Tests iPhone
-    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2
     after_run:
     - _firefox_telemetry_tests_run
 
   firefox_telemetry_tests_ipad:
     envs:
     - SLACK_TITLE: Telemetry Tests iPad
-    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.2
     after_run:
     - _firefox_telemetry_tests_run
 
