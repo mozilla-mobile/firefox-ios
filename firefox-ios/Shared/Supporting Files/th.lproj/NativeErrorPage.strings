@@ -46,6 +46,9 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "ข้อมูลเซลลูลาร์ปิดอยู่สำหรับ %@";
 
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "ดูเหมือนว่าไซต์นี้จะมีปัญหา";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "เจ้าของ %@ ไม่ได้ตั้งค่าให้ถูกต้อง และไม่สามารถสร้างการเชื่อมต่อแบบปลอดภัยได้";
 
@@ -67,11 +70,44 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "ย้อนกลับ (แนะนำ)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "ย้อนกลับ (แนะนำ)";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "ลองเชื่อมต่อบนอุปกรณ์อื่น ตรวจสอบโมเด็มหรือเราเตอร์ของคุณ ตัดการเชื่อมต่อและเชื่อมต่อกับ Wi-Fi อีกครั้ง";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "ดูเหมือนว่ามีปัญหาเกี่ยวกับการเชื่อมต่ออินเทอร์เน็ตของคุณ";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "ลองเชื่อมต่อบนอุปกรณ์อื่น ตรวจสอบโมเด็มหรือเราเตอร์ของคุณ ตัดการเชื่อมต่อและเชื่อมต่อกับ Wi-Fi อีกครั้ง";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "ดูเหมือนว่ามีปัญหาเกี่ยวกับการเชื่อมต่ออินเทอร์เน็ตของคุณ";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "ดูเหมือนว่าไซต์นี้จะมีปัญหา";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "เรียนรู้เพิ่มเติม…";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "ไซต์นี้ไม่อนุญาตการเชื่อมต่อที่ไม่ปลอดภัย";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "ขั้นสูง";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "ผู้ที่แอบอ้างเป็นไซต์อาจพยายามขโมยข้อมูลส่วนตัวของคุณ และการตั้งค่าการเชื่อมต่อของคุณก็อาจไม่ถูกต้อง";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "เว็บไซต์นี้ต้องการการเชื่อมต่อที่ปลอดภัย และคุณไม่สามารถเพิ่มข้อยกเว้นเพื่อเข้าชมได้";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "ผู้ที่แอบอ้างเป็นไซต์อาจพยายามขโมยข้อมูลต่าง ๆ เช่น ชื่อผู้ใช้ รหัสผ่าน หรืออีเมลของคุณ";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "ลองอีกครั้ง";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "กำลังค้นหาสำเนาที่บันทึกไว้…";

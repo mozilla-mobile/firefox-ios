@@ -1,3 +1,12 @@
+/* Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick an image from their library to use as a custom wallpaper. */
+"Wallpapers.AddPhoto.A11yLabel.v162" = "Přidat obrázek";
+
+/* Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none. */
+"Wallpapers.DeleteCustomWallpaper.v162" = "Smazat";
+
+/* Custom wallpaper editor: Accessibility label of the checkmark button that confirms the positioned photo as the wallpaper. */
+"Wallpapers.Editor.Confirm.A11yLabel.v162" = "Nastavit tapetu";
+
 /* New wallpapers bottom banner: Primary button - tapping it opens the wallpaper settings screen. */
 "Wallpapers.EngagementSheet.Button.v161" = "Prozkoumejte tapety";
 

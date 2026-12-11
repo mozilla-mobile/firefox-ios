@@ -8,7 +8,7 @@
 "QuickAnswers.ContentView.AboutYourPrivacy.v158" = "Acerca de tu privacidad";
 
 /* Loading label shown in the Quick Answers view while an answer is being fetched. */
-"QuickAnswers.ContentView.Answering.v158" = "Respondiendo…";
+"QuickAnswers.ContentView.Answering.v158" = "Formulando respuesta…";
 
 /* Button shown below a Quick Answers result that the user taps to ask a follow-up question about the answer. */
 "QuickAnswers.ContentView.FollowUpButton.v160" = "Hacer pregunta relacionada";
@@ -32,7 +32,7 @@
 "QuickAnswers.ContentView.ResultHeader.v160" = "RESPUESTA RÁPIDA";
 
 /* Loading label shown in the Quick Answers view while the feature searches for sources to construct an answer. */
-"QuickAnswers.ContentView.SearchingSources.v158" = "Buscando fuentes…";
+"QuickAnswers.ContentView.SearchingSources.v158" = "Recopilando fuentes…";
 
 /* Header label for the sources section shown below a Quick Answers result. */
 "QuickAnswers.ContentView.Sources.v158" = "Fuentes";

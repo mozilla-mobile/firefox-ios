@@ -10,6 +10,15 @@
 /* When tapping on a link, on a website in order to download a file and that file is a calendar file, an alert comes up asking to confirm if you want to add the event to the device calendar. This is the title for the alert. */
 "Alerts.AddToCalendar.Title.v134" = "දින දසුනට දමන්නද?";
 
+/* Secondary Button in dialogue window. If tapped, cancels the download and closes the window. */
+"Alerts.ConfigurationProfile.Button.Cancel.v160.1" = "අවලංගු";
+
+/* Primary Button in dialogue window. If tapped, confirms the user wants to download the configuration profile and the download starts. */
+"Alerts.ConfigurationProfile.Button.Continue.v160.1" = "ඉදිරියට";
+
+/* Title of dialogue window. Prompts the user to confirm they want to download a configuration profile that can be installed in device settings. */
+"Alerts.ConfigurationProfile.Title.v160.1" = "වින්‍යාස පැතිකඩ බාගන්නද?";
+
 /* When tapping the fire icon in private mode, an alert comes up asking to confirm if you want to delete all browsing data and end your private session. This is the body text for the alert. */
 "Alerts.FeltDeletion.Body.v122" = "පෞද්ගලික පටිති සියල්ල වසා ඉතිහාසය, දත්තකඩ සහ අනෙකුත් සියලුම අඩවි දත්ත මකන්න.";
 

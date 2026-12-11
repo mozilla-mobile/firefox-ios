@@ -8,5 +8,5 @@
 "ExternalLink.ExternalOpenMessage.v136" = "Открыть";
 
 /* Question shown to user when tapping an SMS link that opens the external app for those. */
-"ExternalLink.ExternalSmsLinkConfirmation.v136" = "Открывать SMS в другом приложении?";
+"ExternalLink.ExternalSmsLinkConfirmation.v136" = "Открывать СМС в другом приложении?";
 
