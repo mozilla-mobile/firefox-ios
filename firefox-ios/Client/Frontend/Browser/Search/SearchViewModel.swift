@@ -291,7 +291,6 @@ class SearchViewModel: FeatureFlaggable,
                 self.searchTabs(for: self.searchQuery)
                 self.searchRemoteTabs(for: self.searchQuery)
                 self.savedQuery = tempSearchQuery
-                self.searchTelemetry.savedQuery = tempSearchQuery
                 self.delegate?.reloadTableView()
             }
         })

@@ -376,3 +376,38 @@ extension SearchTelemetryTests {
         try assertLabeledCounter(GleanMetrics.Search.counts, label: "google-ios-widget.suggestion")
     }
 }
+
+// MARK: - Interaction type
+
+extension SearchTelemetryTests {
+    func test_determineInteractionType_typingOneCharacterAtATime_staysTyped() {
+        let subject = createSubject()
+
+        for query in ["f", "fo", "foo", "food"] {
+            subject.searchQuery = query
+            subject.determineInteractionType()
+            XCTAssertEqual(subject.interactionType, .typed, "Unexpected interaction after \"\(query)\"")
+        }
+    }
+
+    func test_determineInteractionType_addingSeveralCharactersAtOnce_isPasted() {
+        let subject = createSubject()
+
+        subject.searchQuery = "food near me"
+        subject.determineInteractionType()
+
+        XCTAssertEqual(subject.interactionType, .pasted)
+    }
+
+    func test_determineInteractionType_deletingCharacters_keepsPreviousInteraction() {
+        let subject = createSubject()
+        subject.searchQuery = "f"
+        subject.determineInteractionType()
+
+        subject.searchQuery = ""
+        subject.determineInteractionType()
+
+        XCTAssertEqual(subject.interactionType, .typed)
+        XCTAssertEqual(subject.savedQuery, "")
+    }
+}
