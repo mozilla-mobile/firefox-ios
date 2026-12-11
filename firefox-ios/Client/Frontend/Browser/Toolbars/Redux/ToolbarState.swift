@@ -12,7 +12,8 @@ struct ToolbarState: ScreenState, Sendable {
     var windowUUID: WindowUUID
     /// The position of the address toolbar. The reducer only copies the value it receives, it does not resolve it.
     /// The UI layer (`BrowserViewController.searchBarPositionDidChange`) overrides the position selected by the
-    /// user in settings when the layout can't show the bottom toolbar (iPhone landscape), and dispatches `toolbarPositionChanged` with that effective position.
+    /// user in settings when the layout can't show the bottom toolbar (iPhone landscape),
+    /// and dispatches `toolbarPositionChanged` with that effective position.
     /// Note: `didLoadToolbars` is dispatched with the user's selected position, before this override.
     /// TODO: Move this logic into the reducer/middleware, so Redux owns the user preference and the effective position.
     var toolbarPosition: AddressToolbarPosition
