@@ -10,6 +10,12 @@ import XCTest
 @testable import Client
 
 final class TabGroupsTrayBarTests: XCTestCase {
+    func testTopPadding_onlyAddsSpaceInCompactHeight() {
+        XCTAssertEqual(TabGroupsTrayBarMetrics.topPadding(for: UITraitCollection(verticalSizeClass: .compact)),
+                       TabGroupsTrayBarMetrics.compactHeightTopPadding)
+        XCTAssertEqual(TabGroupsTrayBarMetrics.topPadding(for: UITraitCollection(verticalSizeClass: .regular)), 0)
+    }
+
     func testSelectionLabels_withNoSelection_promptAndSelectAll() {
         let model = makeViewModel(selectedTabCount: 0)
 
@@ -226,6 +232,46 @@ final class TabGroupsTrayBarTests: XCTestCase {
             XCTAssertNil(item.customView)
             XCTAssertFalse(item.hidesSharedBackground)
         }
+    }
+
+    @MainActor
+    func testNativeToolbar_syncActionUsesLeadingSlotAndRestoresAddTab() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Native glass toolbars require iOS 26.") }
+        var receivedAction: TabGroupsTrayBarAction?
+        let toolbar = TabGroupsTrayNativeToolbar { receivedAction = $0 }
+        let model = makeViewModel(selectedPanel: .syncedTabs)
+        toolbar.update(viewModel: model, usesGlassButtons: true, syncTabsTitle: "Refresh")
+        let syncItem = try XCTUnwrap(toolbar.items.first)
+        let leadingButton = try glassButton(in: syncItem)
+
+        XCTAssertEqual(toolbar.makeHostedItems().count, 3)
+        XCTAssertEqual(leadingButton.accessibilityIdentifier, AccessibilityIdentifiers.TabTray.syncTabsButton)
+        XCTAssertEqual(leadingButton.accessibilityLabel, "Refresh")
+        leadingButton.sendActions(for: .touchUpInside)
+        XCTAssertEqual(receivedAction, .syncTabs)
+
+        let tabsModel = makeViewModel()
+        toolbar.update(viewModel: tabsModel, usesGlassButtons: true)
+        let addItem = try XCTUnwrap(toolbar.items.first)
+        let addButton = try glassButton(in: addItem)
+
+        XCTAssertEqual(addButton.accessibilityIdentifier, "tabGroupsTray.addTab")
+        XCTAssertEqual(addButton.accessibilityLabel, tabsModel.addTabAccessibilityLabel)
+        addButton.sendActions(for: .touchUpInside)
+        XCTAssertEqual(receivedAction, .addTab)
+    }
+
+    @MainActor
+    func testNativeToolbar_plainSyncActionUsesLeadingSlot() throws {
+        let toolbar = TabGroupsTrayNativeToolbar { _ in }
+        toolbar.update(viewModel: makeViewModel(selectedPanel: .syncedTabs),
+                       usesGlassButtons: false,
+                       syncTabsTitle: "Refresh")
+
+        let item = try XCTUnwrap(toolbar.items.first)
+        XCTAssertEqual(item.accessibilityIdentifier, AccessibilityIdentifiers.TabTray.syncTabsButton)
+        XCTAssertEqual(item.accessibilityLabel, "Refresh")
+        XCTAssertNil(item.customView)
     }
 
     @MainActor

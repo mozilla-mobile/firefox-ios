@@ -13,6 +13,12 @@ enum TabGroupsTrayBarMetrics {
     static let bottomBarSpacing: CGFloat = 12
     static let bottomBarInset: CGFloat = 16
     static let contentSpacing: CGFloat = 8
+    static let compactHeightTopPadding: CGFloat = 10
+
+    /// Space above the top bar, which only phones in landscape need since they have no top safe area there.
+    static func topPadding(for traits: UITraitCollection) -> CGFloat {
+        traits.verticalSizeClass == .compact ? compactHeightTopPadding : 0
+    }
 }
 
 struct TabGroupsTrayBarViewModel: Equatable {
@@ -73,6 +79,7 @@ struct TabGroupsTrayBarViewModel: Equatable {
 
 enum TabGroupsTrayBarAction: Equatable {
     case addTab
+    case syncTabs
     case finishSelection
     case toggleSelectAll
     case showSelections

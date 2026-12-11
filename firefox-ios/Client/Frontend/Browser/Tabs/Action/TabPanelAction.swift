@@ -9,6 +9,14 @@ struct MoveTabData {
     let originIndex: Int
     let destinationIndex: Int
     let isPrivate: Bool
+    let orderedTabIDs: [TabUUID]?
+
+    init(originIndex: Int, destinationIndex: Int, isPrivate: Bool, orderedTabIDs: [TabUUID]? = nil) {
+        self.originIndex = originIndex
+        self.destinationIndex = destinationIndex
+        self.isPrivate = isPrivate
+        self.orderedTabIDs = orderedTabIDs
+    }
 }
 
 struct TabPanelViewAction: Action {
@@ -111,6 +119,7 @@ enum ScreenshotActionType: ActionType {
 // MARK: Modernizing actions
 enum TabPanelViewModernAction: ModernAction {
     case addNewTab(ofType: TabsDisplayViewPanelType)
+    case refreshTabs
 }
 
 // MARK: ModernAction Payload Types

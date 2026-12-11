@@ -66,6 +66,12 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                 tabsPanelTelemetry.newTabButtonTapped(mode: type.modeForTelemetry)
                 addNewTab(withRequest: nil, isPrivate: type == .private, showOverlay: true, for: windowUUID)
                 dispatchRecentlyAccessedTabsAction(forWindowUUID: windowUUID)
+            case .refreshTabs:
+                guard TabGroupsFeatureFlag.isEnabled,
+                      let tabsState = state.componentState(TabsPanelState.self,
+                                                           for: .tabsPanel,
+                                                           window: windowUUID) else { return }
+                triggerRefresh(uuid: windowUUID, isPrivate: tabsState.isPrivateMode)
             }
         }
     }
@@ -422,9 +428,15 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                                      method: .drop,
                                      object: .tab,
                                      value: .tabTray)
-        tabManager?.reorderTabs(isPrivate: moveTabData.isPrivate,
-                                fromIndex: moveTabData.originIndex,
-                                toIndex: moveTabData.destinationIndex)
+        if let orderedTabIDs = moveTabData.orderedTabIDs {
+            if TabGroupsFeatureFlag.isEnabled, !moveTabData.isPrivate {
+                tabManager?.reorderTabs(orderedTabIDs)
+            }
+        } else {
+            tabManager?.reorderTabs(isPrivate: moveTabData.isPrivate,
+                                    fromIndex: moveTabData.originIndex,
+                                    toIndex: moveTabData.destinationIndex)
+        }
 
         let model = getTabsDisplayModel(for: moveTabData.isPrivate, uuid: uuid)
         let action = TabPanelMiddlewareAction(tabDisplayModel: model,

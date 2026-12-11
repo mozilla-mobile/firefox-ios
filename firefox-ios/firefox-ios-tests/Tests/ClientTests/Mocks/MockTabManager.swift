@@ -52,6 +52,7 @@ class MockTabManager: TabManager {
 
     var removeTabsByURLCalled = 0
     var removeTabCalledWith: [TabUUID] = []
+    var removeTabsCalledWith: [[Tab]] = []
     var removeAllTabsCalledWith: [Bool] = []
 
     var addedTabs: [Tab] = []
@@ -102,7 +103,9 @@ class MockTabManager: TabManager {
 
     func reAddTabs(tabsToAdd: [Tab], previousTabUUID: String) {}
 
-    func removeTabs(_ tabs: [Tab]) {}
+    func removeTabs(_ tabs: [Tab]) {
+        removeTabsCalledWith.append(tabs)
+    }
 
     func removeTab(_ tabUUID: TabUUID) {
         removeTabCalledWith.append(tabUUID)
@@ -126,7 +129,16 @@ class MockTabManager: TabManager {
 
     func willSwitchTabMode(leavingPBM: Bool) {}
 
-    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {}
+    var reorderTabsCalledWith: [MoveTabData] = []
+    var reorderTabIDsCalledWith: [[TabUUID]] = []
+    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {
+        reorderTabsCalledWith.append(MoveTabData(originIndex: visibleFromIndex,
+                                                 destinationIndex: visibleToIndex,
+                                                 isPrivate: privateMode))
+    }
+    func reorderTabs(_ orderedTabIDs: [TabUUID]) {
+        reorderTabIDsCalledWith.append(orderedTabIDs)
+    }
 
     func preserveTabs(immediate: Bool) {}
 
