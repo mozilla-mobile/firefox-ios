@@ -105,6 +105,10 @@ final class TopSitesScreen {
         BaseTestCase().mozWaitForElementToNotExist(pinnedSite, timeout: timeout)
     }
 
+    func tapOnSite(named name: String) {
+        collectionView.links.staticTexts[name].waitAndTap()
+    }
+
     // Taps on a pinned top site.
     func tapOnPinnedSite(named name: String) {
         let pinnedSite = sel.COLLECTION_VIEW.element(in: app)

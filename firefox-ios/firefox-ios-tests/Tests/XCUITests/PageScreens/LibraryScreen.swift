@@ -52,6 +52,19 @@ final class LibraryScreen {
         XCTAssertEqual(bookmarksTable.cells.count, numberOfEntries)
     }
 
+    /// Counts the cells from a single snapshot, avoiding slow per-cell queries on large lists.
+    func assertBookmarkListSnapshotCellCount(_ expected: Int) {
+        // firstMatch avoids traversing the entire { Window, Window } element tree
+        let bookmarksTable = sel.BOOKMARKS_LIST.element(in: app).firstMatch
+        BaseTestCase().mozWaitForElementToExist(bookmarksTable)
+        do {
+            let cells = try bookmarksTable.snapshot().children.filter { $0.elementType == .cell }
+            XCTAssertEqual(cells.count, expected, "There should be \(expected) entries in the bookmarks list")
+        } catch {
+            XCTFail("Failed to take snapshot: \(error)")
+        }
+    }
+
     func swipeBookmarkListEntry(entryName: String) {
         let bookmarksTable = sel.BOOKMARKS_LIST.element(in: app)
         bookmarksTable.cells.staticTexts[entryName].swipeLeft()
