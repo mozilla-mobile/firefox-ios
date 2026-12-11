@@ -58,8 +58,8 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
                 // Trigger editing in the toolbar once the embedded search bar has completed its animation to the top
                 // address bar area.
-                let action = ToolbarAction(windowUUID: actionWindowUUID, actionType: ToolbarActionType.didStartEditingUrl)
-                store.dispatch(action)
+                let action = ToolbarModernAction.didStartEditingUrl(searchTerm: nil)
+                store.dispatch(action, forWindowUUID: actionWindowUUID)
 
             default:
                 break
