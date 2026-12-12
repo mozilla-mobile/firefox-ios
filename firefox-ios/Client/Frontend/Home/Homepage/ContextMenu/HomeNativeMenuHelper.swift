@@ -36,6 +36,16 @@ final class HomeNativeMenuHelper {
         return items.isEmpty ? nil : UIMenu(children: items)
     }
 
+    func shortcutsLibraryMenu(for item: ShortcutsLibraryItem, sourceView: UIView?) -> UIMenu? {
+        switch item {
+        case .shortcut(let config):
+            let items = getTopSitesActions(for: config, menuType: .shortcut, sourceView: sourceView)
+            return items.isEmpty ? nil : UIMenu(children: items)
+        case .addShortcutTile:
+            return nil
+        }
+    }
+
     func emptySpaceMenu() -> UIMenu {
         return UIMenu(children: [getChangeWallpaperAction()])
     }
@@ -43,7 +53,7 @@ final class HomeNativeMenuHelper {
     private func menuItems(for item: HomepageItem, sourceView: UIView?) -> [UIMenuElement] {
         switch item {
         case .topSite(let config, _):
-            return getTopSitesActions(for: config, sourceView: sourceView)
+            return getTopSitesActions(for: config, menuType: .topSite, sourceView: sourceView)
         case .jumpBackIn(let config):
             return getJumpBackInActions(for: config, sourceView: sourceView)
         case .bookmark(let config):
@@ -57,14 +67,16 @@ final class HomeNativeMenuHelper {
 
     // MARK: - Menus
 
-    private func getTopSitesActions(for item: TopSiteConfiguration, sourceView: UIView?) -> [UIMenuElement] {
+    private func getTopSitesActions(for item: TopSiteConfiguration,
+                                    menuType: MenuType,
+                                    sourceView: UIView?) -> [UIMenuElement] {
         let site = item.site
         guard let siteURL = site.url.asURL else { return [] }
 
         let openInNewTab = getOpenInNewTabAction(url: siteURL,
                                                  accessibilityIdentifier: TopSitesA11y.openInNewTab)
         let openInPrivateTab = getOpenInPrivateTabAction(url: siteURL,
-                                                         menuType: .topSite,
+                                                         menuType: menuType,
                                                          accessibilityIdentifier: TopSitesA11y.openInPrivateTab)
         let share = getShareAction(url: siteURL,
                                    sourceView: sourceView,
