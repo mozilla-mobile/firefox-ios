@@ -1106,6 +1106,8 @@ enum AccessibilityIdentifiers {
     enum Alert {
         static let cancelDownloadResume = "cancelDownloadAlert.resume"
         static let cancelDownloadCancel = "cancelDownloadAlert.cancel"
+        static let downloadNow = "downloadAlert.downloadNow"
+        static let downloadCancel = "downloadAlert.cancel"
     }
 
     enum ZoomPageBar {
