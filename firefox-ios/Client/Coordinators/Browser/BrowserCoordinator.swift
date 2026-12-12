@@ -190,7 +190,8 @@ final class BrowserCoordinator: BaseCoordinator,
             homepageTabStateStore: homepageTabStateStore,
             overlayManager: overlayManager,
             statusBarScrollDelegate: statusBarScrollDelegate,
-            toastContainer: toastContainer
+            toastContainer: toastContainer,
+            bookmarksHandlerDelegate: browserViewController
         )
         browserViewController.dispatchAvailableContentHeightChangedAction()
         homepageController.termsOfUseDelegate = self
