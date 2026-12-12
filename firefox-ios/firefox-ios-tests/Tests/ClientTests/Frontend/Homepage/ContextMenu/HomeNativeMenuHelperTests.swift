@@ -237,6 +237,29 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertNil(subject.menu(for: merinoItem(url: nil), sourceView: nil))
     }
 
+    // MARK: - Shortcuts Library
+
+    func test_shortcutsLibraryMenu_forShortcut_returnsTopSiteActions() {
+        let subject = createSubject()
+        let site = Site.createBasicSite(url: "https://www.mozilla.org", title: "Mozilla")
+
+        let menu = subject.shortcutsLibraryMenu(for: .shortcut(TopSiteConfiguration(site: site)), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .PinTopsiteActionTitle2,
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .RemoveContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_shortcutsLibraryMenu_forAddShortcutTile_returnsNil() {
+        let subject = createSubject()
+
+        XCTAssertNil(subject.shortcutsLibraryMenu(for: .addShortcutTile, sourceView: nil))
+    }
+
     // MARK: - Other items
 
     func test_menu_forItemWithoutMenu_returnsNil() {
