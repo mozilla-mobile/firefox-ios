@@ -10,6 +10,7 @@ import Storage
 final class HomeNativeMenuHelper {
     private typealias TopSitesA11y = AccessibilityIdentifiers.FirefoxHomepage.TopSites.ContextMenu
     private typealias JumpBackInA11y = AccessibilityIdentifiers.FirefoxHomepage.JumpBackIn.ContextMenu
+    private typealias BookmarksA11y = AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.ContextMenu
 
     private let windowUUID: WindowUUID
     private let toastContainer: UIView
@@ -44,6 +45,8 @@ final class HomeNativeMenuHelper {
             return getTopSitesActions(for: config, sourceView: sourceView)
         case .jumpBackIn(let config):
             return getJumpBackInActions(for: config, sourceView: sourceView)
+        case .bookmark(let config):
+            return getBookmarksActions(for: config, sourceView: sourceView)
         default:
             return []
         }
@@ -105,6 +108,22 @@ final class HomeNativeMenuHelper {
                               addAccessibilityIdentifier: JumpBackInA11y.bookmark,
                               removeAccessibilityIdentifier: JumpBackInA11y.removeBookmark),
             getShareAction(url: url, sourceView: sourceView, accessibilityIdentifier: JumpBackInA11y.share)
+        ]
+    }
+
+    private func getBookmarksActions(for config: BookmarkConfiguration, sourceView: UIView?) -> [UIMenuElement] {
+        guard let url = config.site.url.asURL else { return [] }
+        let site = Site.createBasicSite(url: config.site.url, title: config.site.title)
+
+        return [
+            getOpenInNewTabAction(url: url, accessibilityIdentifier: BookmarksA11y.openInNewTab),
+            getOpenInPrivateTabAction(url: url,
+                                      menuType: .bookmark,
+                                      accessibilityIdentifier: BookmarksA11y.openInPrivateTab),
+            getBookmarkAction(site: site,
+                              addAccessibilityIdentifier: BookmarksA11y.bookmark,
+                              removeAccessibilityIdentifier: BookmarksA11y.removeBookmark),
+            getShareAction(url: url, sourceView: sourceView, accessibilityIdentifier: BookmarksA11y.share)
         ]
     }
 
