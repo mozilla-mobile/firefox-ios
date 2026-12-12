@@ -11,6 +11,7 @@ final class HomeNativeMenuHelper {
     private typealias TopSitesA11y = AccessibilityIdentifiers.FirefoxHomepage.TopSites.ContextMenu
     private typealias JumpBackInA11y = AccessibilityIdentifiers.FirefoxHomepage.JumpBackIn.ContextMenu
     private typealias BookmarksA11y = AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.ContextMenu
+    private typealias PocketA11y = AccessibilityIdentifiers.FirefoxHomepage.Pocket.ContextMenu
 
     private let windowUUID: WindowUUID
     private let toastContainer: UIView
@@ -47,6 +48,8 @@ final class HomeNativeMenuHelper {
             return getJumpBackInActions(for: config, sourceView: sourceView)
         case .bookmark(let config):
             return getBookmarksActions(for: config, sourceView: sourceView)
+        case .merino(let config, _):
+            return getPocketActions(for: config, sourceView: sourceView)
         default:
             return []
         }
@@ -124,6 +127,22 @@ final class HomeNativeMenuHelper {
                               addAccessibilityIdentifier: BookmarksA11y.bookmark,
                               removeAccessibilityIdentifier: BookmarksA11y.removeBookmark),
             getShareAction(url: url, sourceView: sourceView, accessibilityIdentifier: BookmarksA11y.share)
+        ]
+    }
+
+    private func getPocketActions(for config: MerinoStoryConfiguration, sourceView: UIView?) -> [UIMenuElement] {
+        guard let url = config.url else { return [] }
+        let site = Site.createBasicSite(url: url.absoluteString, title: config.title)
+
+        return [
+            getOpenInNewTabAction(url: url, accessibilityIdentifier: PocketA11y.openInNewTab),
+            getOpenInPrivateTabAction(url: url,
+                                      menuType: .merino,
+                                      accessibilityIdentifier: PocketA11y.openInPrivateTab),
+            getBookmarkAction(site: site,
+                              addAccessibilityIdentifier: PocketA11y.bookmark,
+                              removeAccessibilityIdentifier: PocketA11y.removeBookmark),
+            getShareAction(url: url, sourceView: sourceView, accessibilityIdentifier: PocketA11y.share)
         ]
     }
 

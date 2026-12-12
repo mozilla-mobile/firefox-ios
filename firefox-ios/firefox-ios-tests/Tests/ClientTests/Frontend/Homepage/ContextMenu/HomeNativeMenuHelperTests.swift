@@ -166,6 +166,63 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertNil(subject.menu(for: bookmarkItem(url: ""), sourceView: nil))
     }
 
+    // MARK: - Stories
+
+    func test_menu_forMerinoItem_returnsExpectedActions() throws {
+        let subject = createSubject()
+        let url = try XCTUnwrap(URL(string: "https://www.mozilla.org"))
+
+        let menu = subject.menu(for: merinoItem(url: url), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .BookmarkContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_menu_forBookmarkedMerinoItem_showsRemoveBookmark() throws {
+        let profile = makeProfile()
+        let url = try XCTUnwrap(URL(string: "https://www.mozilla.org"))
+        let bookmarkGUID = profile.places.createBookmark(parentGUID: BookmarkRoots.MobileFolderGUID,
+                                                         url: url.absoluteString,
+                                                         title: "Mozilla",
+                                                         position: 0).value.successValue
+        XCTAssertNotNil(bookmarkGUID)
+        let subject = createSubject(profile: profile)
+
+        let menu = subject.menu(for: merinoItem(url: url), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .RemoveBookmarkContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_menu_forMerinoItem_usesPocketAccessibilityIdentifiers() throws {
+        let subject = createSubject()
+        let url = try XCTUnwrap(URL(string: "https://www.mozilla.org"))
+
+        let menu = try XCTUnwrap(subject.menu(for: merinoItem(url: url), sourceView: nil))
+
+        typealias PocketA11y = AccessibilityIdentifiers.FirefoxHomepage.Pocket.ContextMenu
+        XCTAssertEqual(identifiers(of: menu), [
+            PocketA11y.openInNewTab,
+            PocketA11y.openInPrivateTab,
+            PocketA11y.bookmark,
+            PocketA11y.share
+        ])
+    }
+
+    func test_menu_forMerinoItemWithoutURL_returnsNil() {
+        let subject = createSubject()
+
+        XCTAssertNil(subject.menu(for: merinoItem(url: nil), sourceView: nil))
+    }
+
     // MARK: - Other items
 
     func test_menu_forItemWithoutMenu_returnsNil() {
@@ -209,6 +266,24 @@ final class HomeNativeMenuHelperTests: XCTestCase {
 
     private func bookmarkItem(url: String) -> HomepageItem {
         .bookmark(BookmarkConfiguration(site: Site.createBasicSite(url: url, title: "Mozilla")))
+    }
+
+    private func merinoItem(url: URL?) -> HomepageItem {
+        let story = MerinoStory(
+            corpusItemId: "id",
+            scheduledCorpusItemId: "id",
+            url: url,
+            title: "Mozilla",
+            excerpt: "Excerpt",
+            topic: nil,
+            publisher: "Publisher",
+            isTimeSensitive: false,
+            imageURL: nil,
+            iconURL: nil,
+            tileId: nil,
+            receivedRank: 0
+        )
+        return .merino(MerinoStoryConfiguration(story: story), nil)
     }
 
     private func titles(of menu: UIMenu?) -> [String] {
