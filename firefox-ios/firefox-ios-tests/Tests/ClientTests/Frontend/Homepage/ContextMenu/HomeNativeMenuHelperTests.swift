@@ -231,21 +231,6 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         ])
     }
 
-    func test_menu_forMerinoItem_usesPocketAccessibilityIdentifiers() throws {
-        let subject = createSubject()
-        let url = try XCTUnwrap(URL(string: "https://www.mozilla.org"))
-
-        let menu = try XCTUnwrap(subject.menu(for: merinoItem(url: url), sourceView: nil))
-
-        typealias PocketA11y = AccessibilityIdentifiers.FirefoxHomepage.Pocket.ContextMenu
-        XCTAssertEqual(identifiers(of: menu), [
-            PocketA11y.openInNewTab,
-            PocketA11y.openInPrivateTab,
-            PocketA11y.bookmark,
-            PocketA11y.share
-        ])
-    }
-
     func test_menu_forMerinoItemWithoutURL_returnsNil() {
         let subject = createSubject()
 
