@@ -343,6 +343,14 @@ enum AccessibilityIdentifiers {
             static let category = "Category"
             static let itemCell = "PocketCell"
             static let footerLearnMoreLabel = "Pocket.footerLearnMoreLabel"
+
+            enum ContextMenu {
+                static let openInNewTab = "Pocket.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "Pocket.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "Pocket.ContextMenu.Bookmark"
+                static let removeBookmark = "Pocket.ContextMenu.RemoveBookmark"
+                static let share = "Pocket.ContextMenu.Share"
+            }
         }
 
         enum JumpBackIn {
