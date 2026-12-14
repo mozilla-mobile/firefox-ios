@@ -1737,28 +1737,6 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(mockRouter.presentCalled, 1)
     }
 
-    // MARK: - VPNOnboardingCoordinatorDelegate
-
-    func testVPNOnboardingDidTapCTA_removesChildAndPresentsVPNSettings() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("VPN settings require iOS 17") }
-        let subject = createSubject()
-        let vpnOnboardingCoordinator = VPNOnboardingCoordinator(
-            router: mockRouter,
-            windowUUID: windowUUID,
-            tabManager: tabManager,
-            prefs: profile.prefs,
-            onOpenURL: { _ in }
-        )
-        subject.add(child: vpnOnboardingCoordinator)
-
-        subject.vpnOnboardingDidTapCTA(from: vpnOnboardingCoordinator)
-
-        XCTAssertTrue(subject.childCoordinators.isEmpty)
-        XCTAssertEqual(mockRouter.presentCalled, 1)
-        let navigationController = try XCTUnwrap(mockRouter.presentedViewController as? UINavigationController)
-        XCTAssertTrue(navigationController.viewControllers.first is VPNSettingsViewController)
-    }
-
     // MARK: - Report broken site
 
     func testPresentReportBrokenSite_startsTheReportCoordinator() {

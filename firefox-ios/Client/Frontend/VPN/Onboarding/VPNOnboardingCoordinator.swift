@@ -4,13 +4,9 @@
 
 import Common
 import ComponentLibrary
+import Observation
 import Shared
 import UIKit
-
-@MainActor
-protocol VPNOnboardingCoordinatorDelegate: AnyObject {
-    func vpnOnboardingDidTapCTA(from coordinator: Coordinator)
-}
 
 @available(iOS 17.0, *)
 @MainActor
@@ -23,13 +19,14 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     static let sheetDetentIdentifier = UISheetPresentationController.Detent.Identifier("vpnOnboardingSheet")
 
     weak var parentCoordinator: ParentCoordinatorDelegate?
-    weak var delegate: VPNOnboardingCoordinatorDelegate?
+    private weak var sheet: OnboardingSheetViewController?
 
     override var isDismissible: Bool { false }
 
     private let windowUUID: WindowUUID
     private let tabManager: TabManager
     private let prefs: Prefs
+    private let vpnManager: VPNRunnable
     private let telemetry: VPNClientTelemetry
     private let themeManager: ThemeManager
     private let featureFlagsProvider: FeatureFlagProviding
@@ -41,6 +38,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         windowUUID: WindowUUID,
         tabManager: TabManager,
         prefs: Prefs,
+        vpnManager: VPNRunnable = AppContainer.shared.resolve(),
         telemetry: VPNClientTelemetry = DefaultVPNTelemetry(),
         themeManager: ThemeManager = AppContainer.shared.resolve(),
         featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
@@ -50,6 +48,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         self.windowUUID = windowUUID
         self.tabManager = tabManager
         self.prefs = prefs
+        self.vpnManager = vpnManager
         self.telemetry = telemetry
         self.themeManager = themeManager
         self.featureFlagsProvider = featureFlagsProvider
@@ -88,6 +87,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
                 self?.didTapClose()
             }
         )
+        sheet = controller
         controller.modalPresentationStyle = .formSheet
         if traitCollectionProvider().horizontalSizeClass != .regular {
             controller.sheetPresentationController?.detents = [
@@ -108,10 +108,26 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
 
     private func didTapCTA() {
         telemetry.recordOnboardingPrimaryButtonTapped()
-        router.dismiss(animated: true) { [weak self] in
-            guard let self else { return }
-            self.delegate?.vpnOnboardingDidTapCTA(from: self)
+        sheet?.isLoading = true
+        observeConnection()
+        store.dispatch(VPNModernAction.start, forWindowUUID: windowUUID)
+    }
+
+    private func observeConnection() {
+        withObservationTracking {
+            _ = vpnManager.isConnecting
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.connectionDidChange() }
         }
+    }
+
+    /// Keeps the sheet open on failure or fallback, so the VPN alert shows on top of it.
+    private func connectionDidChange() {
+        guard !vpnManager.isConnecting else { return observeConnection() }
+        sheet?.isLoading = false
+        guard sheet != nil, vpnManager.isRunning, !vpnManager.isUsingFallback else { return }
+        router.dismiss(animated: true)
+        finish()
     }
 
     private func didTapLearnMore() {

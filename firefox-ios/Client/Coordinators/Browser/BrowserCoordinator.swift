@@ -40,7 +40,6 @@ final class BrowserCoordinator: BaseCoordinator,
                           WebCompatReportCoordinatorNavigationDelegate,
                           BrowsingSettingsDelegate,
                           WallpaperEngagementCoordinatorDelegate,
-                          VPNOnboardingCoordinatorDelegate,
                           FeatureFlaggable {
     private enum UX {
         static let searchEnginePopoverSize = CGSize(width: 250, height: 536)
@@ -216,7 +215,6 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
-        coordinator.delegate = self
         add(child: coordinator)
         browserViewController.view.endEditing(true)
         DispatchQueue.main.async {
@@ -241,7 +239,6 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
-        coordinator.delegate = self
         add(child: coordinator)
         browserViewController.view.endEditing(true)
         DispatchQueue.main.async {
@@ -1846,13 +1843,6 @@ final class BrowserCoordinator: BaseCoordinator,
     func wallpaperEngagementDidTapCTA(from coordinator: WallpaperEngagementCoordinator) {
         remove(child: coordinator)
         show(settings: .wallpaper)
-    }
-
-    // MARK: - VPNOnboardingCoordinatorDelegate
-
-    func vpnOnboardingDidTapCTA(from coordinator: Coordinator) {
-        remove(child: coordinator)
-        presentVPNSettings()
     }
 
     // MARK: - ParentCoordinatorDelegate
