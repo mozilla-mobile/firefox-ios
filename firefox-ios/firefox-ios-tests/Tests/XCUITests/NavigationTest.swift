@@ -190,7 +190,7 @@ class NavigationTest: FeatureFlaggedTestSuite {
         launchOpening(path(forTestPage: TestPages.mozillaBook))
 
         // Long tap a word, copy it and paste it into the URL bar of a new tab
-        browserScreen.longPressWebPageText(containing: "from", at: CGPoint(x: 10, y: 5))
+        browserScreen.longPressWebPageText(containing: "from The Book of Mozilla, 12:10", at: CGPoint(x: 10, y: 5))
         browserScreen.assertTextSelectionMenuShown()
         browserScreen.tapTextSelectionMenuCopy()
         navigator.performAction(Action.OpenNewTabFromTabTray)

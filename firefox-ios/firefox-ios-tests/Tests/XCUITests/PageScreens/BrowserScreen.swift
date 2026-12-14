@@ -522,15 +522,14 @@ final class BrowserScreen {
 
     func navigateToURL(_ url: String) {
         tapOnAddressBar()
-        addressBar.typeText(url)
+        typeURLIntoEmptiedAddressBar(url)
         addressBar.typeText("\r")
     }
 
     /// Unlike `navigateToURL`, clears the field first, so typing over a loaded page cannot append to its URL.
     func openURL(_ url: String) {
         tapOnAddressBar()
-        clearAddressBarText()
-        addressBar.tapAndTypeTextWhenFocused(url)
+        typeURLIntoEmptiedAddressBar(url)
         addressBar.typeText("\r")
     }
 
@@ -960,6 +959,17 @@ final class BrowserScreen {
 
     /// Fails rather than returning with text still in the field, so a retry cannot append to the
     /// previous term and search for "amazonamazon" instead.
+    /// Empties the address bar, then types `url` and checks it. If the field was not emptied or a keystroke
+    /// was swallowed, it is emptied again and the URL retyped.
+    private func typeURLIntoEmptiedAddressBar(_ url: String) {
+        clearAddressBarText()
+        guard addressBar.tapUntilKeyboardFocused() else { return }
+        addressBar.typeTextVerified(url) { [self] in
+            clearAddressBarText()
+            addressBar.tapUntilKeyboardFocused()
+        }
+    }
+
     private func clearAddressBarText() {
         guard clearButton.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) else { return }
         clearButton.waitAndTap()

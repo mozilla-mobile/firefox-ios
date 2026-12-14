@@ -48,6 +48,13 @@ class FindInPageTests: BaseTestCase {
         }
     }
 
+    /// The system find bar fills in the match count a moment after the search field appears, and more slowly
+    /// on large documents, so wait for it instead of reading the label right away.
+    private func assertMatchCount(_ countLabel: XCUIElement, _ expected: String) {
+        countLabel.waitFor(NSPredicate(format: "label == %@", expected))
+        XCTAssertEqual(countLabel.label, expected, "The book word count does match")
+    }
+
     // https://mozilla.testrail.io/index.php?/cases/view/2323463
     // Regression
     func testFindInLargeDoc() {
@@ -61,11 +68,11 @@ class FindInPageTests: BaseTestCase {
         if #available(iOS 16, *) {
             app.searchFields["find.searchField"].typeText("Book")
             mozWaitForElementToExist(app.searchFields["Book"])
-            XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
+            assertMatchCount(app.staticTexts["find.resultLabel"], "1 of 1,000")
         } else {
             app.textFields["FindInPage.searchField"].typeText("Book")
             mozWaitForElementToExist(app.textFields["Book"])
-            XCTAssertEqual(app.staticTexts["FindInPage.matchCount"].label, "1/500+", "The book word count does match")
+            assertMatchCount(app.staticTexts["FindInPage.matchCount"], "1/500+")
         }
     }
 
@@ -150,11 +157,11 @@ class FindInPageTests: BaseTestCase {
         if #available(iOS 16, *) {
             app.searchFields["find.searchField"].typeText("The Book of")
             mozWaitForElementToExist(app.searchFields["The Book of"])
-            XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
+            assertMatchCount(app.staticTexts["find.resultLabel"], "1 of 1,000")
         } else {
             app.textFields["FindInPage.searchField"].typeText("The Book of")
             mozWaitForElementToExist(app.textFields["The Book of"])
-            XCTAssertEqual(app.staticTexts["FindInPage.matchCount"].label, "1/500+", "The book word count does match")
+            assertMatchCount(app.staticTexts["FindInPage.matchCount"], "1/500+")
         }
     }
 

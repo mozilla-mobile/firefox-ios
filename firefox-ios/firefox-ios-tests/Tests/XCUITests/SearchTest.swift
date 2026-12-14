@@ -43,7 +43,9 @@ class SearchTests: FeatureFlaggedTestBase {
     private func typeOnSearchBar(text: String) {
         browserScreen.tapOnAddressBar()
         browserScreen.tapClearButtonIfExists()
-        browserScreen.getAddressBarElement().tapAndTypeText(text)
+        let addressBar = browserScreen.getAddressBarElement()
+        addressBar.tap()
+        addressBar.typeTextVerified(text)
     }
 
     private func enterTextOnSearchBar(text: String) {
@@ -250,19 +252,20 @@ class SearchTests: FeatureFlaggedTestBase {
     func testSearchWithFirefoxOption() {
         // The engine is verified through the host shown in the address bar
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOff", featureName: "toolbar-refactor-feature")
-        app.launch()
-        navigator.nowAt(BrowserTab)
-        navigator.openURL(path(forTestPage: TestPages.mozillaBook))
-        waitUntilPageLoad()
+        launchOpening(path(forTestPage: TestPages.mozillaBook))
         // Select some text and long press to find the option
-        browserScreen.longPressWebPageText(containing: "from", duration: 1)
+        browserScreen.longPressWebPageText(
+            containing: "from The Book of Mozilla, 12:10",
+            at: CGPoint(x: 10, y: 5),
+            duration: 1
+        )
         browserScreen.tapTextSelectionMenuSearchWithFirefox()
         waitUntilPageLoad()
         let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
         mozWaitForValueContains(url, value: "google")
-        // Now there should be two tabs open
+        // Now there should be three tabs open (start page, the page and the search)
         let numTab = app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].value as? String
-        XCTAssertEqual("2", numTab)
+        XCTAssertEqual("3", numTab)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2436092

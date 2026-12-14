@@ -42,7 +42,9 @@ func registerUrlBarNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppli
             app.buttons["Clear text"].tapIfExists(timeout: 1.5)
             // On CI the field is occasionally focus-less after tapping, which makes typeText abort;
             // wait for keyboard focus (re-tapping if needed) before typing.
-            searchTextField.tapAndTypeTextWhenFocused(url)
+            if searchTextField.tapUntilKeyboardFocused() {
+                searchTextField.typeTextVerified(url)
+            }
             searchTextField.typeText("\r")
         }
 
