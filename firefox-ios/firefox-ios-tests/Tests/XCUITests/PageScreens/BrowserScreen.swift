@@ -35,6 +35,11 @@ final class BrowserScreen {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    func assertAddressBarDoesNotContain(_ value: String) {
+        let current = getAddressBarElement().value as? String ?? ""
+        XCTAssertFalse(current.contains(value), "The address bar should not contain '\(value)', found '\(current)'")
+    }
+
     /// Exact-match variant of `assertAddressBarContains`. Needed when the point of the assertion is
     /// that the toolbar shows *only* the domain: a substring check on the domain also passes when
     /// the full URL is displayed, so it could never catch the difference.
@@ -802,6 +807,40 @@ final class BrowserScreen {
                 base.mozWaitForElementToNotExist(element, timeout: timeout)
             }
         }
+    }
+
+    enum WebViewElement {
+        case text(String)
+        case button(String)
+        case textField(String)
+        case secureTextField(String)
+        case other(String)
+        case image
+    }
+
+    private func element(for webViewElement: WebViewElement) -> XCUIElement {
+        switch webViewElement {
+        case .text(let text): return sel.webViewText(text).element(in: app)
+        case .button(let label): return sel.webViewElement(.button, labeled: label).element(in: app)
+        case .textField(let label): return sel.webViewElement(.textField, labeled: label).element(in: app)
+        case .secureTextField(let label): return sel.webViewElement(.secureTextField, labeled: label).element(in: app)
+        case .other(let label): return sel.webViewElement(.other, labeled: label).element(in: app)
+        case .image: return sel.WEB_VIEW_IMAGE.element(in: app)
+        }
+    }
+
+    func assertWebViewElements(
+        _ elements: [WebViewElement],
+        shouldExist: Bool = true,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
+        for webViewElement in elements {
+            assertWebElements(shouldExist: shouldExist, element(for: webViewElement), timeout: timeout)
+        }
+    }
+
+    func isPageLoading() -> Bool {
+        sel.PROGRESS_INDICATOR.element(in: app).exists
     }
 
     enum SuggestKind {
