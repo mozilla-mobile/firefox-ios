@@ -567,7 +567,7 @@ final class BrowserScreen {
     }
 
     func scrollPageUp() {
-        let webView = app.webViews.firstMatch
+        let webView = sel.WEB_VIEW.element(in: app)
         BaseTestCase().mozWaitForElementToExist(webView)
         webView.swipeDown()
         webView.swipeDown()
