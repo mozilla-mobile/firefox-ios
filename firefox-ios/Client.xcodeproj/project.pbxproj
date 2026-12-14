@@ -2447,10 +2447,10 @@
 		EDADF77C2D70C58200C39295 /* SettingsTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF77B2D70C58200C39295 /* SettingsTelemetry.swift */; };
 		EDADF77F2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF77E2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift */; };
 		EDADF7842D70DAF800C39295 /* SettingsTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */; };
-		EDB948BE30C3521200CA894E /* CenterSearchEmbedBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */; };
-		EDB948C030C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
 		EDB9435030C2263F00CA894E /* InstallationFlowPreparer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9434F30C2263F00CA894E /* InstallationFlowPreparer.swift */; };
 		EDB9435230C22F3500CA894E /* InstallationFlowPreparerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9435130C22F3500CA894E /* InstallationFlowPreparerTests.swift */; };
+		EDB948BE30C3521200CA894E /* CenterSearchEmbedBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */; };
+		EDB948C030C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
 		EDB9BAC32F5F5BBD002168F0 /* AppComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9BAC22F5F5BBD002168F0 /* AppComponent.swift */; };
 		EDBC10DC30B4F464004B366E /* BrowserViewControllerLensTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBC10DB30B4F464004B366E /* BrowserViewControllerLensTests.swift */; };
 		EDBD5C1C2DFA248E0050A59A /* HistoryTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBD5C1B2DFA248B0050A59A /* HistoryTelemetry.swift */; };
@@ -12838,10 +12838,10 @@
 		EDADF77B2D70C58200C39295 /* SettingsTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTelemetry.swift; sourceTree = "<group>"; };
 		EDADF77E2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconSelectionTelemetryTests.swift; sourceTree = "<group>"; };
 		EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTelemetryTests.swift; sourceTree = "<group>"; };
-		EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilder.swift; sourceTree = "<group>"; };
-		EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilderTests.swift; sourceTree = "<group>"; };
 		EDB9434F30C2263F00CA894E /* InstallationFlowPreparer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallationFlowPreparer.swift; sourceTree = "<group>"; };
 		EDB9435130C22F3500CA894E /* InstallationFlowPreparerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallationFlowPreparerTests.swift; sourceTree = "<group>"; };
+		EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilder.swift; sourceTree = "<group>"; };
+		EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilderTests.swift; sourceTree = "<group>"; };
 		EDB94DDC89DE1F2C624C9841 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		EDB9BAC22F5F5BBD002168F0 /* AppComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppComponent.swift; sourceTree = "<group>"; };
 		EDBC10DB30B4F464004B366E /* BrowserViewControllerLensTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserViewControllerLensTests.swift; sourceTree = "<group>"; };

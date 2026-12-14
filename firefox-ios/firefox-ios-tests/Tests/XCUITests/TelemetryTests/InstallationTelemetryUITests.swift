@@ -79,7 +79,7 @@ class InstallationTelemetryUITests: TelemetryTestCase {
         launchApp(installationFlow: nil)
         onboardingScreen.handleTermsOfService()
 
-        telemetry.assertPingNotSent(GleanPingName.installation, since: relaunchMark, within: 5)
+        telemetry.assertPingNotSent(GleanPingName.installation, since: relaunchMark)
     }
 
     /// Launches the app, or relaunches it if it's already running.
