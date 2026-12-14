@@ -3696,12 +3696,8 @@ class BrowserViewController: UIViewController,
             // This let's the user spam the Cmd+T button without lots of responder changes.
             guard let self, tab == self.tabManager.selectedTab else { return }
 
-            store.dispatch(ToolbarModernAction.animationStateChanged(shouldAnimate: true),
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
                            forWindowUUID: self.windowUUID)
-            let action = ToolbarAction(searchTerm: searchText,
-                                       windowUUID: self.windowUUID,
-                                       actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
         }
     }
 

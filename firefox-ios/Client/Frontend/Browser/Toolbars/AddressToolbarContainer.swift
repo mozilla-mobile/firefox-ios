@@ -778,11 +778,7 @@ final class AddressToolbarContainer: UIView,
 
             delegate?.openSuggestions(searchTerm: locationText ?? "")
         } else {
-            store.dispatch(ToolbarModernAction.animationStateChanged(shouldAnimate: true), forWindowUUID: windowUUID)
-            let action = ToolbarAction(searchTerm: locationText,
-                                       windowUUID: windowUUID,
-                                       actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: locationText), forWindowUUID: windowUUID)
         }
     }
 
