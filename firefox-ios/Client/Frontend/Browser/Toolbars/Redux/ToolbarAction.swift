@@ -9,10 +9,6 @@ import ToolbarKit
 struct ToolbarAction: Action {
     let windowUUID: WindowUUID
     let actionType: ActionType
-    let toolbarPosition: SearchBarPosition?
-    let toolbarLayout: ToolbarLayoutStyle?
-    let tabTrayButtonStyle: TabTrayButtonStyle?
-    let isTranslucent: Bool?
     let url: URL?
     let searchTerm: String?
     let isPrivate: Bool?
@@ -22,16 +18,10 @@ struct ToolbarAction: Action {
     let hasOnlySecureContent: Bool?
     let isWebsiteMode: Bool?
     let safeListedURLImageName: String?
-    let middleButton: NavigationBarMiddleButtonType?
     let isTranslationsEnabled: Bool?
     let translationConfiguration: TranslationConfiguration?
-    let isNovaDesignEnabled: Bool?
 
-    init(toolbarPosition: SearchBarPosition? = nil,
-         toolbarLayout: ToolbarLayoutStyle? = nil,
-         tabTrayButtonStyle: TabTrayButtonStyle? = nil,
-         isTranslucent: Bool? = nil,
-         url: URL? = nil,
+    init(url: URL? = nil,
          searchTerm: String? = nil,
          isPrivate: Bool? = nil,
          isShowingNavigationToolbar: Bool? = nil,
@@ -41,18 +31,12 @@ struct ToolbarAction: Action {
          isWebsiteMode: Bool? = nil,
          safeListedURLImageName: String? = nil,
          shouldShowKeyboard: Bool? = nil,
-         middleButton: NavigationBarMiddleButtonType? = nil,
          isTranslationsEnabled: Bool? = nil,
          translationConfiguration: TranslationConfiguration? = nil,
-         isNovaDesignEnabled: Bool? = nil,
          windowUUID: WindowUUID,
          actionType: ActionType) {
         self.windowUUID = windowUUID
         self.actionType = actionType
-        self.toolbarPosition = toolbarPosition
-        self.toolbarLayout = toolbarLayout
-        self.tabTrayButtonStyle = tabTrayButtonStyle
-        self.isTranslucent = isTranslucent
         self.url = url
         self.searchTerm = searchTerm
         self.isPrivate = isPrivate
@@ -62,10 +46,8 @@ struct ToolbarAction: Action {
         self.hasOnlySecureContent = hasOnlySecureContent
         self.isWebsiteMode = isWebsiteMode
         self.safeListedURLImageName = safeListedURLImageName
-        self.middleButton = middleButton
         self.isTranslationsEnabled = isTranslationsEnabled
         self.translationConfiguration = translationConfiguration
-        self.isNovaDesignEnabled = isNovaDesignEnabled
     }
 }
 
