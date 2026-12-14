@@ -37,6 +37,7 @@ class InstallationTelemetryUITests: TelemetryTestCase {
         try await super.tearDown()
     }
 
+    // Telemetry
     func testInstallationPing_recordsInstallCounterFirstInstall_recordsInstallCounterAndDateOnReinstall() throws {
         let firstInstallStart = Date()
 
@@ -66,6 +67,7 @@ class InstallationTelemetryUITests: TelemetryTestCase {
         XCTAssertLessThanOrEqual(lastSeenDate, Date(), "Last seen date is in the future")
     }
 
+    // Telemetry
     func testInstallationPingNotSent_ForPreviouslyProcessedInstallations() {
         // Simulate first-ever install this device
         launchApp(installationFlow: LaunchArguments.ResetInstallationHistory)
