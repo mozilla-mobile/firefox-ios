@@ -160,7 +160,6 @@ enum ToolbarModernAction: ModernAction {
 }
 
 enum ToolbarActionType: ActionType {
-    case didLoadToolbars
     case urlDidChange
     case didStartTyping
 }
@@ -200,4 +199,20 @@ enum ToolbarMiddlewareActionType: ActionType {
     case didStartDragInteraction
     case didSwipeToOpenTabTray
     case loadSummaryState
+}
+
+enum ToolbarMiddlewareModernAction: ModernAction {
+    /// The browser finished loading. Carries the initial configuration used to set up the toolbar state.
+    case didLoadToolbars(configuration: ToolbarLoadConfiguration)
+}
+
+// MARK: ModernAction Payload Types
+struct ToolbarLoadConfiguration {
+    let toolbarPosition: SearchBarPosition
+    let toolbarLayout: ToolbarLayoutStyle
+    let tabTrayButtonStyle: TabTrayButtonStyle
+    let isTranslucent: Bool
+    let middleButton: NavigationBarMiddleButtonType
+    let isTranslationsEnabled: Bool
+    let isNovaDesignEnabled: Bool
 }
