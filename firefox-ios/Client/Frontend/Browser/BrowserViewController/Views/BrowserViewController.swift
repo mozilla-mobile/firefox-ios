@@ -149,7 +149,7 @@ class BrowserViewController: UIViewController,
     private var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter?
 
     /// Set on background if the VPN is running
-    private var shouldShowVPNStatusPill = false
+    private var vpnStatusPillBackgroundDate: Date?
     private lazy var vpnStatusPillPresenter = VPNStatusPillPresenter(topAnchorView: header) { [weak self] in
         self?.navigationHandler?.presentVPNSettings()
     }
@@ -908,7 +908,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
-        shouldShowVPNStatusPill = vpnStatusPillPresenter.isVPNRunning
+        vpnStatusPillBackgroundDate = vpnStatusPillPresenter.isVPNRunning ? Date() : nil
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -2199,13 +2199,15 @@ class BrowserViewController: UIViewController,
 
     // MARK: - VPN status pill
 
-    /// Only shows the pill when the app returns from the background, if the VPN was on when it left.
+    // shows the pill when the app returns from background after the inactivity threshold,
+    // only if vpn was on at background time
     private func showVPNStatusPillIfNeeded() {
-        guard shouldShowVPNStatusPill,
+        guard let backgroundDate = vpnStatusPillBackgroundDate,
+              VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnStatusPill)
         else { return }
-        shouldShowVPNStatusPill = false
+        vpnStatusPillBackgroundDate = nil
         vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
