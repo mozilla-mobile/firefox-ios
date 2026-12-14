@@ -64,7 +64,8 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     }
 
     private func isEligible() -> Bool {
-        guard let selectedTab = tabManager.selectedTab, !selectedTab.isFxHomeTab else { return false }
+        guard let selectedTab = tabManager.selectedTab, !selectedTab.isFxHomeTab,
+              !vpnManager.isRunning, !vpnManager.isConnecting else { return false }
         return prefs.boolForKey(PrefsKeys.VPNSettings.onboardingSheetShown) != true
     }
 
@@ -121,11 +122,11 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         }
     }
 
-    /// Keeps the sheet open on failure or fallback, so the VPN alert shows on top of it.
+    /// Keeps the sheet open on failure, so the VPN alert shows on top of it.
     private func connectionDidChange() {
         guard !vpnManager.isConnecting else { return observeConnection() }
         sheet?.isLoading = false
-        guard sheet != nil, vpnManager.isRunning, !vpnManager.isUsingFallback else { return }
+        guard sheet != nil, vpnManager.isRunning else { return }
         router.dismiss(animated: true)
         finish()
     }
