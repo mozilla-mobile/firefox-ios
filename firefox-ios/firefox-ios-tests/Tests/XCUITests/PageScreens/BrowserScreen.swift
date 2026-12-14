@@ -566,6 +566,13 @@ final class BrowserScreen {
         webView.swipeUp()
     }
 
+    func scrollPageUp() {
+        let webView = app.webViews.firstMatch
+        BaseTestCase().mozWaitForElementToExist(webView)
+        webView.swipeDown()
+        webView.swipeDown()
+    }
+
     func assertPrivateBrowsingLabelExist() {
         let privateBrowsing = sel.PRIVATE_BROWSING.element(in: app)
         BaseTestCase().mozWaitForElementToExist(privateBrowsing)

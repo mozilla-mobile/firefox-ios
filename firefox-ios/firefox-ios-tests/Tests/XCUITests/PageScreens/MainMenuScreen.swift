@@ -120,6 +120,10 @@ final class MainMenuScreen {
         expandTabMenuIfNeeded(in: app)
     }
 
+    func tapPageZoom() {
+        sel.PAGE_ZOOM.element(in: app).waitAndTap()
+    }
+
     func tapFindInPage() {
         sel.FIND_IN_PAGE.element(in: app).waitAndTap()
     }
