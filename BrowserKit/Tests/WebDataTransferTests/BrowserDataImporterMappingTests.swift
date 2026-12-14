@@ -70,6 +70,24 @@ final class BrowserDataImporterMappingTests: XCTestCase {
         XCTAssertEqual(visit, BrowserTransferHistoryVisit(url: url, title: "Page", visitDate: date))
     }
 
+    func testItem_readingListItem_keepsOptionalLastVisitDate() throws {
+        guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
+        let url = try XCTUnwrap(URL(string: "https://example.com/article"))
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+
+        let visitedRecord = BEBrowserDataReadingListItem(title: "A", url: url, dateOfLastVisit: date)
+        let unvisitedRecord = BEBrowserDataReadingListItem(title: "B", url: url, dateOfLastVisit: nil)
+        let visited = BrowserDataImporter.item(for: visitedRecord)
+        let unvisited = BrowserDataImporter.item(for: unvisitedRecord)
+
+        guard case .readingListItem(let visitedItem) = visited.payload,
+              case .readingListItem(let unvisitedItem) = unvisited.payload else {
+            return XCTFail("Expected reading list items")
+        }
+        XCTAssertEqual(visitedItem, BrowserTransferReadingListItem(url: url, title: "A", lastVisitDate: date))
+        XCTAssertNil(unvisitedItem.lastVisitDate)
+    }
+
     func testItem_extension_isSkipped() throws {
         guard #available(iOS 26.4, *) else { throw XCTSkip("Requires iOS 26.4") }
         let record = BEBrowserDataExtension(
@@ -125,7 +143,8 @@ final class BrowserDataImporterMappingTests: XCTestCase {
         let imported = await BrowserDataImporter.importData(
             from: records,
             bookmarkStorage: RecordingBookmarkStorage(),
-            historyStorage: RecordingHistoryStorage()
+            historyStorage: RecordingHistoryStorage(),
+            readingListStorage: RecordingReadingListStorage()
         )
         let result = try XCTUnwrap(imported)
 
