@@ -154,13 +154,15 @@ enum ToolbarModernAction: ModernAction {
 
     /// The reader mode state of the selected tab changed.
     case readerModeStateDidChange(readerModeState: ReaderModeState)
+
+    /// The user picked a different middle button for the navigation toolbar in the address bar settings.
+    case navigationMiddleButtonDidChange(middleButton: NavigationBarMiddleButtonType)
 }
 
 enum ToolbarActionType: ActionType {
     case didLoadToolbars
     case urlDidChange
     case didStartTyping
-    case navigationMiddleButtonDidChange
 }
 
 struct ToolbarMiddlewareAction: Action {

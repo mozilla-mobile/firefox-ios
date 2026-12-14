@@ -90,6 +90,8 @@ final class ToolbarMiddleware {
                     actionType: SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine
                 )
             )
+        case .navigationMiddleButtonDidChange(let middleButton):
+            toolbarTelemetry.middleButtonType(middleButton)
         default:
             break
         }
@@ -189,11 +191,6 @@ final class ToolbarMiddleware {
         switch action.actionType {
         case ToolbarActionType.urlDidChange:
             updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: action.windowUUID, state: state)
-
-        case ToolbarActionType.navigationMiddleButtonDidChange:
-            guard let middleButton = action.middleButton else { return }
-            toolbarTelemetry.middleButtonType(middleButton)
-
         default:
             break
         }
