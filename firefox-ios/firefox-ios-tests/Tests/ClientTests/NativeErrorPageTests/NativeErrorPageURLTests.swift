@@ -10,7 +10,7 @@ import Shared
 final class NativeErrorPageURLTests: XCTestCase {
     private let originalURL = URL(string: "https://example.com")!
 
-    func testMake_readsBackSameValues() throws {
+    func testInitFromParts_readsBackSameValues() throws {
         let subject = try XCTUnwrap(NativeErrorPageURL(type: .noInternet,
                                                        originalURL: originalURL,
                                                        errorCode: NSURLErrorNotConnectedToInternet))
@@ -21,7 +21,7 @@ final class NativeErrorPageURLTests: XCTestCase {
         XCTAssertNil(subject.certificateData)
     }
 
-    func testMake_withCertificateData_readsBackCertificateData() throws {
+    func testInitFromParts_withCertificateData_readsBackCertificateData() throws {
         let certificateData = Data("certificate".utf8)
         let subject = try XCTUnwrap(NativeErrorPageURL(type: .badCert,
                                                        originalURL: originalURL,
@@ -31,24 +31,24 @@ final class NativeErrorPageURLTests: XCTestCase {
         XCTAssertEqual(subject.certificateData, certificateData)
     }
 
-    func testMake_createsErrorPageInternalURL() throws {
+    func testInitFromParts_createsErrorPageInternalURL() throws {
         let subject = try XCTUnwrap(NativeErrorPageURL(type: .generic, originalURL: originalURL, errorCode: -1))
 
         XCTAssertTrue(subject.internalURL.isErrorPage)
         XCTAssertEqual(subject.internalURL.originalURLFromErrorPage, originalURL)
     }
 
-    func testInit_notErrorPage_returnsNil() throws {
+    func testInitFromInternalURL_notErrorPage_returnsNil() throws {
         let internalURL = try XCTUnwrap(InternalURL(URL(string: "internal://local/about/home")))
         XCTAssertNil(NativeErrorPageURL(internalURL: internalURL))
     }
 
-    func testInit_missingCode_returnsNil() throws {
+    func testInitFromInternalURL_missingCode_returnsNil() throws {
         let internalURL = try XCTUnwrap(InternalURL(URL(string: "internal://local/errorpage?url=https://example.com")))
         XCTAssertNil(NativeErrorPageURL(internalURL: internalURL))
     }
 
-    func testInit_missingType_defaultsToGeneric() throws {
+    func testInitFromInternalURL_missingType_defaultsToGeneric() throws {
         let url = URL(string: "internal://local/errorpage?url=https://example.com&code=-1009")
         let internalURL = try XCTUnwrap(InternalURL(url))
         let subject = try XCTUnwrap(NativeErrorPageURL(internalURL: internalURL))
@@ -56,12 +56,22 @@ final class NativeErrorPageURLTests: XCTestCase {
         XCTAssertEqual(subject.type, .generic)
     }
 
-    func testInit_unknownType_defaultsToGeneric() throws {
+    func testInitFromInternalURL_unknownType_defaultsToGeneric() throws {
         let url = URL(string: "internal://local/errorpage?url=https://example.com&code=-1009&type=unknown")
         let internalURL = try XCTUnwrap(InternalURL(url))
         let subject = try XCTUnwrap(NativeErrorPageURL(internalURL: internalURL))
 
         XCTAssertEqual(subject.type, .generic)
+    }
+
+    func testInitFromError_usesErrorCodeAndType() throws {
+        let error = NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut)
+        let subject = try XCTUnwrap(NativeErrorPageURL(error: error, type: .generic, originalURL: originalURL))
+
+        XCTAssertEqual(subject.type, .generic)
+        XCTAssertEqual(subject.errorCode, NSURLErrorTimedOut)
+        XCTAssertEqual(subject.originalURL, originalURL)
+        XCTAssertNil(subject.certificateData)
     }
 
     func testEquality_ignoresAuthorization() throws {

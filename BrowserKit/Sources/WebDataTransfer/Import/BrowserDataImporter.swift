@@ -26,21 +26,28 @@ public final class BrowserDataImporter {
     public func importData(
         token: UUID,
         bookmarkStorage: BrowserDataBookmarkImportStorage,
-        historyStorage: BrowserDataHistoryImportStorage
+        historyStorage: BrowserDataHistoryImportStorage,
+        readingListStorage: BrowserDataReadingListImportStorage
     ) async -> BrowserTransferResult? {
         return await Self.importData(
             from: manager.importBrowserData(token: token),
             bookmarkStorage: bookmarkStorage,
-            historyStorage: historyStorage
+            historyStorage: historyStorage,
+            readingListStorage: readingListStorage
         )
     }
 
     static func importData(
         from records: AsyncThrowingStream<BEBrowserData, Error>,
         bookmarkStorage: BrowserDataBookmarkImportStorage,
-        historyStorage: BrowserDataHistoryImportStorage
+        historyStorage: BrowserDataHistoryImportStorage,
+        readingListStorage: BrowserDataReadingListImportStorage
     ) async -> BrowserTransferResult? {
-        let session = BrowserDataImportSession(bookmarkStorage: bookmarkStorage, historyStorage: historyStorage)
+        let session = BrowserDataImportSession(
+            bookmarkStorage: bookmarkStorage,
+            historyStorage: historyStorage,
+            readingListStorage: readingListStorage
+        )
         return await session.run(records.map(Self.item(for:)))
     }
 
@@ -60,6 +67,12 @@ public final class BrowserDataImporter {
                 url: visit.url,
                 title: visit.title,
                 visitDate: visit.dateOfLastVisit
+            ))
+        case let readingListItem as BEBrowserDataReadingListItem:
+            payload = .readingListItem(BrowserTransferReadingListItem(
+                url: readingListItem.url,
+                title: readingListItem.title,
+                lastVisitDate: readingListItem.dateOfLastVisit
             ))
         default:
             payload = .unsupported

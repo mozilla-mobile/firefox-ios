@@ -17,6 +17,8 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
     weak var parentCoordinator: ParentCoordinatorDelegate?
     weak var delegate: WallpaperEngagementCoordinatorDelegate?
 
+    override var isDismissible: Bool { false }
+
     private let windowUUID: WindowUUID
     private let tabManager: TabManager
     private let featureFlagsProvider: FeatureFlagProviding
