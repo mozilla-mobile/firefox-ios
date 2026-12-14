@@ -154,6 +154,8 @@ class BrowserViewController: UIViewController,
         self?.navigationHandler?.presentVPNSettings()
     }
 
+    private var isRevealingAddressToolbarForCenterSearch = false
+
     private var quickAnswersReturnPillLayoutContext: QuickAnswersReturnPillPresenter.LayoutContext {
         let isMinimized = store.state.componentState(
             ToolbarState.self,
@@ -1133,17 +1135,19 @@ class BrowserViewController: UIViewController,
         // Center Search: Update address bar visibility
         updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
 
+        if state.homepageSearchBarState.embeddedSearchBarTranslation == .toTop {
+            makeRoomForAddressToolbar()
+        }
+
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
-        if state.homepageSearchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
-            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                // TODO: FXIOS-16914 After animation completes, fire this action.
-                store.dispatch(
-                    HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap,
-                    forWindowUUID: self.windowUUID
-                )
-            })
+        switch state.homepageSearchBarState.addressBarSwap {
+        case .toTop:
+            animateAddressToolbarIn()
+        case .backDown:
+            animateAddressToolbarOut()
+        case nil:
+            break
         }
     }
 
@@ -1166,14 +1170,91 @@ class BrowserViewController: UIViewController,
         // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
         let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
 
+        if !isCenterSearchEmbeddedInHomepage {
+            isRevealingAddressToolbarForCenterSearch = false
+        }
+
         let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
                                    && isDisplayingHomepage
                                    && isOrientationCompatible
+                                   && !isRevealingAddressToolbarForCenterSearch
 
         guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
 
         addressToolbarContainer.isHidden = shouldHideAddressBar
         addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
+    }
+
+    private func makeRoomForAddressToolbar() {
+        guard addressToolbarContainer.isHidden, !UIAccessibility.isReduceMotionEnabled else { return }
+
+        isRevealingAddressToolbarForCenterSearch = true
+        addressToolbarContainer.alpha = 0
+        addressToolbarContainer.isHidden = false
+
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0
+        ) {
+            self.view.layoutIfNeeded()
+        }
+    }
+
+    private func animateAddressToolbarIn() {
+        let didFinish = { [weak self] in
+            guard let self else { return }
+            store.dispatch(
+                HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .toTop),
+                forWindowUUID: windowUUID
+            )
+        }
+
+//        if addressToolbarContainer.isHidden {
+//            addressToolbarContainer.alpha = 0
+//        }
+        addressToolbarContainer.isHidden = false
+        addressToolbarContainer.accessibilityElementsHidden = false
+
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            addressToolbarContainer.alpha = 1
+            didFinish()
+            return
+        }
+
+        UIView.animate(withDuration: HomepageUX.centerSearchBarSwapDuration) {
+//            self.view.layoutIfNeeded()
+            self.addressToolbarContainer.alpha = 1
+        }
+        didFinish()
+    }
+
+    private func animateAddressToolbarOut() {
+        guard addressToolbarContainer.isHidden else { return }
+
+        let didFinish = { [weak self] in
+            guard let self else { return }
+            store.dispatch(
+                HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .backDown),
+                forWindowUUID: windowUUID
+            )
+        }
+
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            didFinish()
+            return
+        }
+
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0
+        ) {
+            self.view.layoutIfNeeded()
+        }
+        didFinish()
     }
 
     private func showToastType(toast: ToastType) {

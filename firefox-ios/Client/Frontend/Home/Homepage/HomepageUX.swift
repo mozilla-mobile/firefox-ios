@@ -18,4 +18,9 @@ enum HomepageUX {
     static let topSiteIconSize = CGSize(width: 36, height: 36)
     static let imageBackgroundSize = CGSize(width: 60, height: 60)
     static let fallbackFaviconSize = CGSize(width: 36, height: 36)
+
+    // Center search bar animation
+    static let centerSearchBarTapAnimationDuration: TimeInterval = 0.25
+    static let centerSearchBarSpringDamping: CGFloat = 0.9
+    static let centerSearchBarSwapDuration: TimeInterval = 0.1
 }

@@ -8,6 +8,13 @@ import Foundation
 import Redux
 import Shared
 
+/// Which way the Center Search bar animation plays: up to the real address bar when editing starts, or back down into
+/// the homepage when editing ends.
+enum CenterSearchBarAnimationDirection: Equatable, Sendable {
+    case toTop
+    case backDown
+}
+
 /// State for the Center Search bar that is embedded in the homepage when the Center Search feature is enabled.
 @Copyable
 struct SearchBarState: StateType, Equatable {
@@ -16,34 +23,32 @@ struct SearchBarState: StateType, Equatable {
     /// Whether the embedded center search bar feature is enabled on the homepage
     let isCenterSearchEnabled: Bool
 
-    // TODO: FXIOS-16914 You may need 2 new transient one-shot properties to coordinate the animations in reverse...
-    // TODO: FXIOS-16914 Probably we make these enums so we play the animation forward/backward
-    /// One-shot trigger for part one of the animation to swap the proxy and real address bars (translation).
-    let startAnimatingEmbeddedSearchBarToTop: Bool
+    /// One shot trigger for the translation part of the animation between the proxy bar's homepage position and the top
+    /// of the screen.
+    let embeddedSearchBarTranslation: CenterSearchBarAnimationDirection?
 
-    // TODO: FXIOS-16914 Probably we make these enums so we play the animation forward/backward
-    /// One-shot trigger for part two of the animation to swap the proxy and real address bars (cross fade).
-    let startAnimatingEmbeddedToRealAddressBarSwap: Bool
+    /// One shot trigger for the cross fade part of the animation between the proxy bar and the real address bar.
+    let addressBarSwap: CenterSearchBarAnimationDirection?
 
     init(windowUUID: WindowUUID) {
         self.init(
             windowUUID: windowUUID,
             isCenterSearchEnabled: false,
-            startAnimatingEmbeddedSearchBarToTop: false,
-            startAnimatingEmbeddedToRealAddressBarSwap: false
+            embeddedSearchBarTranslation: nil,
+            addressBarSwap: nil
         )
     }
 
     init(
         windowUUID: WindowUUID,
         isCenterSearchEnabled: Bool,
-        startAnimatingEmbeddedSearchBarToTop: Bool,
-        startAnimatingEmbeddedToRealAddressBarSwap: Bool
+        embeddedSearchBarTranslation: CenterSearchBarAnimationDirection?,
+        addressBarSwap: CenterSearchBarAnimationDirection?
     ) {
         self.windowUUID = windowUUID
         self.isCenterSearchEnabled = isCenterSearchEnabled
-        self.startAnimatingEmbeddedSearchBarToTop = startAnimatingEmbeddedSearchBarToTop
-        self.startAnimatingEmbeddedToRealAddressBarSwap = startAnimatingEmbeddedToRealAddressBarSwap
+        self.embeddedSearchBarTranslation = embeddedSearchBarTranslation
+        self.addressBarSwap = addressBarSwap
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -56,6 +61,8 @@ struct SearchBarState: StateType, Equatable {
             return handle(homepageMiddlewareAction: action, forWindowUUID: actionWindowUUID, forState: state)
         } else if let action = action as? HomepageModernAction {
             return handle(homepageAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else if let action = action as? ToolbarModernAction {
+            return handle(toolbarAction: action, forWindowUUID: actionWindowUUID, forState: state)
         } else {
             return defaultState(from: state)
         }
@@ -90,13 +97,35 @@ struct SearchBarState: StateType, Equatable {
         case .didTapEmbeddedCenterSearchBar:
             return state
                 .resetTransientState()
-                .copy(startAnimatingEmbeddedSearchBarToTop: true)
+                .copy(embeddedSearchBarTranslation: .toTop)
 
-        case .didFinishTranslatingEmbeddedCenterSearchBarToTop:
+        case .didFinishTranslatingEmbeddedCenterSearchBar(let direction):
+            guard direction == .toTop else { return defaultState(from: state) }
             return state
                 .resetTransientState()
-                .copy(startAnimatingEmbeddedToRealAddressBarSwap: true)
+                .copy(addressBarSwap: .toTop)
 
+        case .didFinishAnimatingEmbeddedToRealAddressBarSwap(let direction):
+            guard direction == .backDown else { return defaultState(from: state) }
+            return state
+                .resetTransientState()
+                .copy(embeddedSearchBarTranslation: .backDown)
+
+        default:
+            return defaultState(from: state)
+        }
+    }
+
+    private static func handle(
+        toolbarAction action: ToolbarModernAction,
+        forWindowUUID windowUUID: WindowUUID,
+        forState state: Self
+    ) -> Self {
+        switch action {
+        case .cancelEdit:
+            return state
+                .resetTransientState()
+                .copy(addressBarSwap: .backDown)
         default:
             return defaultState(from: state)
         }
@@ -106,8 +135,8 @@ struct SearchBarState: StateType, Equatable {
         return SearchBarState(
             windowUUID: state.windowUUID,
             isCenterSearchEnabled: state.isCenterSearchEnabled,
-            startAnimatingEmbeddedSearchBarToTop: false,
-            startAnimatingEmbeddedToRealAddressBarSwap: false
+            embeddedSearchBarTranslation: nil,
+            addressBarSwap: nil
         )
     }
 }

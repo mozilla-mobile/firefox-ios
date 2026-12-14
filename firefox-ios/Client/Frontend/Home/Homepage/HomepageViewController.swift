@@ -59,6 +59,8 @@ final class HomepageViewController: UIViewController,
     private var didFinishFirstLayout = false
     private var wallpaperTopConstraint: NSLayoutConstraint?
     private var wallpaperHeightConstraint: NSLayoutConstraint?
+    private var centerSearchBarSnapshot: UIView?
+    private var isCenterSearchBarMovingToTop = false
     private lazy var embeddedAddressBarView: EmbeddedAddressBarView = .build { view in
         view.isHidden = true
         view.isUserInteractionEnabled = false
@@ -458,23 +460,49 @@ final class HomepageViewController: UIViewController,
         // Center Search: Update the embedded search bar's visibility, if needed
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
+        if !state.shouldEmbedCenterSearch {
+            isCenterSearchBarMovingToTop = false
+        }
+
         // Center Search: Start part one of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen.
-        if state.homepageState.searchBarState.startAnimatingEmbeddedSearchBarToTop {
-            // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                // TODO: FXIOS-16914 After animation completes, fire this action.
+        switch state.homepageState.searchBarState.embeddedSearchBarTranslation {
+        case .toTop:
+            let isAnimatingCellRemoval = !UIAccessibility.isReduceMotionEnabled && !embeddedAddressBarView.isHidden
+            animateCenterSearchBarToTop { [weak self] in
+                guard let self else { return }
                 store.dispatch(
-                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,
-                    forWindowUUID: self.windowUUID
+                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBar(direction: .toTop),
+                    forWindowUUID: windowUUID
                 )
-            })
+            }
+
+            if isAnimatingCellRemoval {
+                isCenterSearchBarMovingToTop = true
+                UIView.animate(
+                    withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+                    delay: 0,
+                    usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+                    initialSpringVelocity: 0
+                ) {
+                    self.refreshHomepageDataSourceSnapshot()
+                }
+            }
+
+        case .backDown:
+            animateCenterSearchBarBackDown()
+            store.dispatch(
+                HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBar(direction: .backDown),
+                forWindowUUID: windowUUID
+            )
+        case nil:
+            break
         }
 
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation corresponds with a symmetric animation in the BVC.
-        if state.homepageState.searchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
-            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
+        if state.homepageState.searchBarState.addressBarSwap != nil {
+            fadeOutCenterSearchBarSnapshot()
             // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
             // two animations should be the same duration, but if not, whichever animation is longest should fire the
             // completed event.
@@ -490,11 +518,27 @@ final class HomepageViewController: UIViewController,
             let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
                                        == homepageLens.homepageState.wallpaperState.availableContentHeight
 
-            refreshHomepageDataSourceSnapshot(
-                animatingDifferences: animatingDifferences
-            ) { [weak self] in
-                self?.collectionView?.layoutIfNeeded()
-                self?.updateNewsTransitionHeaderProgress()
+            let refreshSnapshot = { [weak self] in
+                self?.refreshHomepageDataSourceSnapshot(
+                    animatingDifferences: animatingDifferences
+                ) { [weak self] in
+                    self?.collectionView?.layoutIfNeeded()
+                    self?.updateNewsTransitionHeaderProgress()
+                }
+            }
+
+            let isCenterSearchVisibilityChanging = previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch
+            if isCenterSearchVisibilityChanging && !UIAccessibility.isReduceMotionEnabled {
+                UIView.animate(
+                    withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+                    delay: 0,
+                    usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+                    initialSpringVelocity: 0
+                ) {
+                    refreshSnapshot()
+                }
+            } else {
+                refreshSnapshot()
             }
             updateWallpaperConstraints(availableWallpaperHeight: state.homepageState.wallpaperState.availableWallpaperHeight)
         }
@@ -545,6 +589,66 @@ final class HomepageViewController: UIViewController,
         view.sendSubviewToBack(wallpaperView)
     }
 
+    private func animateCenterSearchBarToTop(completion: @escaping () -> Void) {
+        guard !embeddedAddressBarView.isHidden,
+              !UIAccessibility.isReduceMotionEnabled,
+              let window = view.window,
+              let snapshot = embeddedAddressBarView.snapshotView(afterScreenUpdates: false)
+        else {
+            completion()
+            return
+        }
+
+        centerSearchBarSnapshot?.removeFromSuperview()
+        snapshot.frame = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: window)
+        window.addSubview(snapshot)
+        centerSearchBarSnapshot = snapshot
+        embeddedAddressBarView.alpha = 0
+
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0
+        ) {
+            snapshot.frame.origin.y = window.safeAreaInsets.top
+        } completion: { _ in
+            completion()
+        }
+    }
+
+    private func fadeOutCenterSearchBarSnapshot() {
+        guard let snapshot = centerSearchBarSnapshot else { return }
+        centerSearchBarSnapshot = nil
+
+        UIView.animate(withDuration: HomepageUX.centerSearchBarSwapDuration) {
+            snapshot.alpha = 0
+        } completion: { _ in
+            snapshot.removeFromSuperview()
+        }
+    }
+
+    private func animateCenterSearchBarBackDown() {
+        guard !embeddedAddressBarView.isHidden,
+              !UIAccessibility.isReduceMotionEnabled,
+              let window = view.window else { return }
+
+        let frameInWindow = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: window)
+        embeddedAddressBarView.transform = CGAffineTransform(
+            translationX: 0,
+            y: window.safeAreaInsets.top - frameInWindow.minY
+        )
+
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0
+        ) {
+            self.embeddedAddressBarView.transform = .identity
+        }
+    }
+
     func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
         let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
 
@@ -557,6 +661,10 @@ final class HomepageViewController: UIViewController,
 
         embeddedAddressBarView.isHidden = !isShowingCenterSearch
         embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
+
+        if !isShowingCenterSearch {
+            embeddedAddressBarView.alpha = 1
+        }
     }
 
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {
@@ -1350,7 +1458,7 @@ final class HomepageViewController: UIViewController,
 
         dataSource?.updateSnapshot(
             lens: homepageLens,
-            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
+            isOrientationCompatibleWithCenterSearch: isOrientationCompatible && !isCenterSearchBarMovingToTop,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
