@@ -754,10 +754,9 @@ class Tab: NSObject,
         if cancelTemporaryDocumentDownload() {
             return
         }
-        // If the current page is an error page, and the reload button is tapped, load the original URL
+        // If the current page is an error page, replace it with the original URL so retrying doesn't add entries
         if let url = webView?.url, let internalUrl = InternalURL(url), let page = internalUrl.originalURLFromErrorPage {
-            let request = URLRequest(url: page, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
-            webView?.load(request)
+            webView?.replaceLocation(with: page)
             return
         }
 
