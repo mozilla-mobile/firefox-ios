@@ -54,13 +54,16 @@ class NightModeTests: BaseTestCase {
         // Go to a webpage, and select night mode on and off, check it's applied or not
         browserScreen.navigateToURL(path(forTestPage: TestPages.exampleHTML))
         waitUntilPageLoad()
+        browserScreen.assertWebContentIs(dark: false)
         // turn on the night mode
         openExpandedMainMenu()
         mainMenuScreen.tapWebsiteDarkMode()
+        browserScreen.assertWebContentIs(dark: true)
         // checking night mode is on, then turn it off
         openExpandedMainMenu()
         mainMenuScreen.assertWebsiteDarkModeIs(on: true)
         mainMenuScreen.tapWebsiteDarkMode()
+        browserScreen.assertWebContentIs(dark: false)
         // checking night mode is off
         openExpandedMainMenu()
         mainMenuScreen.assertWebsiteDarkModeIs(on: false)
