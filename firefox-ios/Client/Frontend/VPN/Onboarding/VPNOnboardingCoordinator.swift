@@ -25,6 +25,8 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     weak var parentCoordinator: ParentCoordinatorDelegate?
     weak var delegate: VPNOnboardingCoordinatorDelegate?
 
+    override var isDismissible: Bool { false }
+
     private let windowUUID: WindowUUID
     private let tabManager: TabManager
     private let prefs: Prefs
@@ -147,7 +149,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
                 )
             ],
             learnMoreTitle: .VPN.Settings.LearnMore,
-            ctaTitle: .Onboarding.DefaultBrowserPopup.ButtonTitle,
+            ctaTitle: .VPN.Onboarding.TurnOnVPNButton,
             closeAccessibilityLabel: .CloseButtonTitle,
             ctaAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.ctaButton,
             learnMoreAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.learnMoreButton,
