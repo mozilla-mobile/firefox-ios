@@ -54,16 +54,25 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let configuration = ToolbarLoadConfiguration(
+            toolbarPosition: .top,
+            toolbarLayout: .version1,
+            tabTrayButtonStyle: .number,
+            isTranslucent: false,
+            middleButton: .newTab,
+            isTranslationsEnabled: true,
+            isNovaDesignEnabled: true
+        )
+
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didLoadToolbars
-            )
+            ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
 
+        XCTAssertTrue(newState.isNovaDesignEnabled)
         XCTAssertNil(newState.url)
         XCTAssertNil(newState.searchTerm)
         XCTAssertNil(newState.hasOnlySecureContent)
