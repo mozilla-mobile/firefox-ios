@@ -798,7 +798,11 @@ final class BrowserScreen {
         app.webViews.buttons[buttonText].waitAndTap()
     }
 
-    func assertWebElements(shouldExist: Bool = true, _ elements: XCUIElement..., timeout: TimeInterval = TIMEOUT_LONG) {
+    private func assertWebElements(
+        shouldExist: Bool = true,
+        _ elements: XCUIElement...,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
         let base = BaseTestCase()
         for element in elements {
             if shouldExist {
@@ -809,38 +813,27 @@ final class BrowserScreen {
         }
     }
 
-    enum WebViewElement {
-        case text(String)
-        case button(String)
-        case textField(String)
-        case secureTextField(String)
-        case other(String)
-        case image
-    }
-
-    private func element(for webViewElement: WebViewElement) -> XCUIElement {
-        switch webViewElement {
-        case .text(let text): return sel.webViewText(text).element(in: app)
-        case .button(let label): return sel.webViewElement(.button, labeled: label).element(in: app)
-        case .textField(let label): return sel.webViewElement(.textField, labeled: label).element(in: app)
-        case .secureTextField(let label): return sel.webViewElement(.secureTextField, labeled: label).element(in: app)
-        case .other(let label): return sel.webViewElement(.other, labeled: label).element(in: app)
-        case .image: return sel.WEB_VIEW_IMAGE.element(in: app)
-        }
-    }
+    /// An element in the web view, matched by its type and its label, identifier or placeholder.
+    typealias WebViewElement = (type: XCUIElement.ElementType, label: String)
 
     func assertWebViewElements(
         _ elements: [WebViewElement],
         shouldExist: Bool = true,
         timeout: TimeInterval = TIMEOUT_LONG
     ) {
-        for webViewElement in elements {
-            assertWebElements(shouldExist: shouldExist, element(for: webViewElement), timeout: timeout)
+        for (type, label) in elements {
+            let element = sel.webViewElement(type, labeled: label).element(in: app)
+            assertWebElements(shouldExist: shouldExist, element, timeout: timeout)
         }
     }
 
-    func isPageLoading() -> Bool {
-        sel.PROGRESS_INDICATOR.element(in: app).exists
+    func assertWebViewImageExists(timeout: TimeInterval = TIMEOUT_LONG) {
+        assertWebElements(sel.WEB_VIEW_IMAGE.element(in: app), timeout: timeout)
+    }
+
+    /// Non-failing wait for the progress indicator to disappear; returns whether it did within `timeout`.
+    func pageFinishesLoading(within timeout: TimeInterval) -> Bool {
+        sel.PROGRESS_INDICATOR.element(in: app).mozWaitForElementToNotExist(timeout: timeout, failOnTimeout: false)
     }
 
     enum SuggestKind {

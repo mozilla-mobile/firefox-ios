@@ -9,7 +9,7 @@ class SecurityTests: BaseTestCase {
     private var browserScreen: BrowserScreen!
 
     override func setUp() async throws {
-        // Checked here because the test itself has to stay synchronous for RunLoop.run(until:)
+        // Checked here so the test itself can stay synchronous
         if name.contains("testXssAccountTakeover") {
             try await skipIfSiteIsDown(WebStrings.uxssPocURL)
         }
@@ -59,10 +59,10 @@ class SecurityTests: BaseTestCase {
     // Regression
     func testLoadSpoofingHtmlReturnURL() {
         let googleSignInElements: [BrowserScreen.WebViewElement] = [
-            .text(WebStrings.signInToMozillaText),
-            .text(WebStrings.toContinueText),
-            .secureTextField(WebStrings.passwordField),
-            .button(WebStrings.signInButton)
+            (.staticText, WebStrings.signInToMozillaText),
+            (.staticText, WebStrings.toContinueText),
+            (.secureTextField, WebStrings.passwordField),
+            (.button, WebStrings.signInButton)
         ]
         browserScreen.openURL(WebStrings.pocHtml)
         waitUntilPageLoad()
@@ -119,10 +119,10 @@ class SecurityTests: BaseTestCase {
             validateURLAndPageContent(URL: WebStrings.aboutBlank, elementsShouldExists: false)
             waitUntilPageLoad()
             browserScreen.assertAddressBarContains(value: WebStrings.expectedURL204Alt)
-            browserScreen.assertWebViewElements([.text(WebStrings.demoText)])
+            browserScreen.assertWebViewElements([(.staticText, WebStrings.demoText)])
             browserScreen.assertAddressBar_LockIconExist()
             browserScreen.assertWebViewElements(
-                [.textField(WebStrings.usernameField), .secureTextField(WebStrings.passwordField2)],
+                [(.textField, WebStrings.usernameField), (.secureTextField, WebStrings.passwordField2)],
                 shouldExist: false
             )
         } else {
@@ -141,9 +141,10 @@ class SecurityTests: BaseTestCase {
             validateURLAndPageContent(URL: WebStrings.aboutBlank, elementsShouldExists: false)
             waitUntilPageLoad()
             browserScreen.assertAddressBarContains(value: WebStrings.aboutBlank)
-            browserScreen.assertWebViewElements([.text(WebStrings.demoText), .image])
+            browserScreen.assertWebViewElements([(.staticText, WebStrings.demoText)])
+            browserScreen.assertWebViewImageExists()
             browserScreen.assertWebViewElements(
-                [.textField(WebStrings.usernameField), .secureTextField(WebStrings.passwordField2)],
+                [(.textField, WebStrings.usernameField), (.secureTextField, WebStrings.passwordField2)],
                 shouldExist: false
             )
         } else {
@@ -158,7 +159,7 @@ class SecurityTests: BaseTestCase {
         waitUntilPageLoad()
         browserScreen.tapWebViewButton(buttonText: WebStrings.submitButton)
         browserScreen.assertAddressBarContains(value: WebStrings.aboutBlank)
-        browserScreen.assertWebViewElements([.text(WebStrings.fakeHomePageText)])
+        browserScreen.assertWebViewElements([(.staticText, WebStrings.fakeHomePageText)])
         browserScreen.assertAddressBar_LockIconOffExist()
     }
 
@@ -168,18 +169,17 @@ class SecurityTests: BaseTestCase {
         let endTime = Date().addingTimeInterval(TIMEOUT)
         browserScreen.openURL(WebStrings.netifly1121Reloaded)
         waitUntilPageLoad()
-        while browserScreen.isPageLoading() && Date() < endTime {
+        repeat {
             browserScreen.assertAddressBarContains(value: WebStrings.expected1121ReloadedURL)
             browserScreen.assertAddressBar_LockIconExist()
             browserScreen.assertWebViewElements(
-                [.text(WebStrings.fakeContentText), .text(WebStrings.inputAppleIdText)]
+                [(.staticText, WebStrings.fakeContentText), (.staticText, WebStrings.inputAppleIdText)]
             )
-            RunLoop.current.run(until: (Date().addingTimeInterval(2.5)))
-        }
+        } while !browserScreen.pageFinishesLoading(within: 2.5) && Date() < endTime
         waitUntilPageLoad()
         if browserScreen.isAddressBarLockIconOffPresent() {
             browserScreen.assertAddressBarContains(value: WebStrings.appleDotCom)
-            browserScreen.assertWebViewElements([.text(WebStrings.errorDomain)])
+            browserScreen.assertWebViewElements([(.staticText, WebStrings.errorDomain)])
         }
     }
 
@@ -197,12 +197,12 @@ class SecurityTests: BaseTestCase {
     // Regression
     func testXssAccountTakeover() {
         let endTime = Date().addingTimeInterval(TIMEOUT)
-        let pocHeading: [BrowserScreen.WebViewElement] = [.other(WebStrings.uxssPocHeading)]
+        let pocHeading: [BrowserScreen.WebViewElement] = [(.other, WebStrings.uxssPocHeading)]
         browserScreen.openURL(WebStrings.uxssPocURL)
         browserScreen.assertWebViewLoaded()
 
         browserScreen.assertWebViewElements(pocHeading)
-        browserScreen.assertWebViewElements(["Google", "X", "YouTube", "Reddit"].map { .button($0) })
+        browserScreen.assertWebViewElements(["Google", "X", "YouTube", "Reddit"].map { (.button, $0) })
 
         for _ in 0...5 {
             browserScreen.tapWebViewButton(buttonText: "X")
@@ -218,10 +218,9 @@ class SecurityTests: BaseTestCase {
         browserScreen.assertAddressBarContains(value: "google.com")
         browserScreen.assertWebViewHasContent()
         waitUntilPageLoad()
-        while browserScreen.isPageLoading() && Date() < endTime {
+        repeat {
             browserScreen.assertWebPageText(with: "Redirecting you to https://qrshaka.fun/poc/b.php?redirect=1")
-            RunLoop.current.run(until: (Date().addingTimeInterval(2.5)))
-        }
+        } while !browserScreen.pageFinishesLoading(within: 2.5) && Date() < endTime
         waitUntilPageLoad()
         browserScreen.assertAddressBarContains(value: "google.com")
     }
@@ -244,7 +243,11 @@ class SecurityTests: BaseTestCase {
     private func validateURLAndPageContent(URL: String, elementsShouldExists: Bool) {
         browserScreen.assertAddressBarContains(value: URL)
         browserScreen.assertWebViewElements(
-            [.text(WebStrings.demoText), .text(WebStrings.usernameField), .text(WebStrings.passwordField2)],
+            [
+                (.staticText, WebStrings.demoText),
+                (.staticText, WebStrings.usernameField),
+                (.staticText, WebStrings.passwordField2)
+            ],
             shouldExist: elementsShouldExists
         )
     }
