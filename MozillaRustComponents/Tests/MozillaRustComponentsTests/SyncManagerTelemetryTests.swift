@@ -339,4 +339,24 @@ class SyncManagerTelemetryTests: XCTestCase {
         XCTAssertEqual("bookmarks,tabs", events[0].extra!["enabled_engines"])
         XCTAssertEqual("logins", events[0].extra!["disabled_engines"])
     }
+
+    func testReceivesEngineToggledSyncSettingsTelemetry() {
+        SyncManagerComponent.reportEngineToggledSyncSettingsTelemetry(engine: "bookmarks", enabled: false, enabledCount: 4)
+        let events = GleanMetrics.SyncSettings.engineToggled.testGetValue()!
+        XCTAssertEqual(1, events.count)
+        XCTAssertEqual("sync_settings", events[0].category)
+        XCTAssertEqual("engine_toggled", events[0].name)
+        XCTAssertEqual("bookmarks", events[0].extra!["engine"])
+        XCTAssertEqual("false", events[0].extra!["enabled"])
+        XCTAssertEqual("4", events[0].extra!["enabled_count"])
+    }
+
+    func testReceivesEngineToggledSyncSettingsTelemetry_withoutEnabledCount() {
+        SyncManagerComponent.reportEngineToggledSyncSettingsTelemetry(engine: "tabs", enabled: true, enabledCount: nil)
+        let events = GleanMetrics.SyncSettings.engineToggled.testGetValue()!
+        XCTAssertEqual(1, events.count)
+        XCTAssertEqual("tabs", events[0].extra!["engine"])
+        XCTAssertEqual("true", events[0].extra!["enabled"])
+        XCTAssertNil(events[0].extra!["enabled_count"])
+    }
 }
