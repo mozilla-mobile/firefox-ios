@@ -26,9 +26,8 @@ struct GleanPing: Sendable {
         }
 
         let pingNameString = String(components[2])
-        guard let pingName = GleanPingName(rawValue: pingNameString) else {
-            throw GleanPingParseError.unrecognizedPing(pingNameString)
-        }
+
+        let pingName = GleanPingName(rawValue: pingNameString) ?? .unhandled
 
         let payload: Payload
         do {
@@ -92,7 +91,6 @@ struct GleanPing: Sendable {
 enum GleanPingParseError: Error, CustomStringConvertible {
     case unexpectedPath
     case invalidJSON(String)
-    case unrecognizedPing(String)
 
     var description: String {
         switch self {
@@ -100,8 +98,6 @@ enum GleanPingParseError: Error, CustomStringConvertible {
             return "path isn't /submit/<app>/<ping>/<version>/<id>"
         case .invalidJSON(let detail):
             return "invalid ping JSON: \(detail)"
-        case .unrecognizedPing(let detail):
-            return "unrecognized ping name: \(detail)"
         }
     }
 }

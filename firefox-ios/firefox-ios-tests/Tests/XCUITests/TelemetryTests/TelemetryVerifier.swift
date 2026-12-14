@@ -161,7 +161,7 @@ final class TelemetryVerifier {
         )
     }
 
-    // MARK: Public Helpers
+    // MARK: Private Helpers
 
     nonisolated private static func pings(from server: GleanPingServer, since startIndex: Int) -> [GleanPing] {
         Array(server.pings.dropFirst(startIndex))
@@ -174,8 +174,6 @@ final class TelemetryVerifier {
     nonisolated private static func metrics(in pings: [GleanPing], pingName: GleanPingName) -> [GleanMetrics] {
         pings.filter { $0.name == pingName }.compactMap(\.metrics)
     }
-
-    // MARK: Private Helpers
 
     private func rejectedNote(_ rejected: [RejectedRequest]) -> String {
         rejected.isEmpty ? "" : ". Requests not read as Glean pings: \(rejected.map(\.description))"

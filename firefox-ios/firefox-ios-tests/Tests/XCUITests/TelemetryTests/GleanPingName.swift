@@ -11,6 +11,7 @@ enum GleanPingName: String {
     case metrics = "metrics"
     case events = "events"
     case deletionRequest = "deletion-request"
+    case health = "health"
 
     // Defined in `Client/Glean/pings.yaml`
     case topsitesImpression = "topsites-impression"
@@ -25,4 +26,22 @@ enum GleanPingName: String {
     case nimbus = "nimbus"
     case onboarding = "onboarding"
     case brokenSiteReport = "broken-site-report"
+
+    // Built into Sync
+    case addressesSync = "addresses-sync"
+    case bookmarksSync = "bookmarks-sync"
+    case creditCardsSync = "creditcards-sync"
+    case historySync = "history-sync"
+    case loginsSync = "logins-sync"
+    case sync = "sync"
+    case tabsSync = "tabs-sync"
+
+    // Built into Nimbus
+    case nimbusTargetingContext = "nimbus-targeting-context"
+
+    // Built into MozillaRustComponents
+    case rustComponentError = "rust-component-errors"
+
+    // New or unhandled pings.
+    case unhandled
 }
