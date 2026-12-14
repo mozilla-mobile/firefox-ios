@@ -53,6 +53,7 @@ enum FeatureFlagID: String, CaseIterable {
     case newBookmarkFolderTree
     case novaDesign
     case novaPrivateThemeOverride
+    case perDeviceSync
     case privacyDashboard
     case quickAnswers
     case quickAnswersOptInRedesign
@@ -71,7 +72,6 @@ enum FeatureFlagID: String, CaseIterable {
     case summarizerAppAttestAuth
     case summarizerLanguageExpansion
     case summarizerPermissiveGuardrails
-    case syncStringUpdates
     case tabGroups
     case tabScrollRefactorFeature
     case tabTrayiPadUIExperiments
@@ -156,6 +156,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .nativeErrorPage,
                 .newBookmarkFolderTree,
                 .novaPrivateThemeOverride,
+                .perDeviceSync,
                 .privacyDashboard,
                 .quickAnswers,
                 .quickAnswersOptInRedesign,
@@ -170,7 +171,6 @@ enum FeatureFlagID: String, CaseIterable {
                 .summarizerAppAttestAuth,
                 .summarizerLanguageExpansion,
                 .summarizerPermissiveGuardrails,
-                .syncStringUpdates,
                 .tabGroups,
                 .tabScrollRefactorFeature,
                 .tabTrayScreenshotButtonStyle,
