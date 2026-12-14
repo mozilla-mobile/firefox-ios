@@ -23,6 +23,9 @@ final class VPNStatusPillPresenter {
     private var pill: VPNStatusPillView?
     private var dismissTask: Task<Void, Error>?
 
+    // DEBUG: shows the pill on the next foreground regardless of the inactivity threshold when true
+    static var skipNextInactivityThreshold = false
+
     var isVPNRunning: Bool {
         return vpnManager?.isRunning == true
     }

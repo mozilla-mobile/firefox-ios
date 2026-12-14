@@ -2203,11 +2203,13 @@ class BrowserViewController: UIViewController,
     // only if vpn was on at background time
     private func showVPNStatusPillIfNeeded() {
         guard let backgroundDate = vpnStatusPillBackgroundDate,
-              VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
+              VPNStatusPillPresenter.skipNextInactivityThreshold
+                || VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnStatusPill)
         else { return }
         vpnStatusPillBackgroundDate = nil
+        VPNStatusPillPresenter.skipNextInactivityThreshold = false // for debug setting
         vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
