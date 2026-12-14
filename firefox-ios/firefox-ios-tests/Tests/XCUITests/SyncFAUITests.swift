@@ -48,6 +48,11 @@ class SyncUITests: BaseTestCase {
         mozWaitForElementToExist(app.webViews.buttons[AccessibilityIdentifiers.Settings.FirefoxAccount.continueButton])
     }
 
+    // The password rule icons are the images labelled "failed" or "passed"; the page also has a header logo image
+    private var firstPasswordRuleIcon: XCUIElement {
+        app.webViews.images.matching(NSPredicate(format: "label IN %@", ["failed", "passed"])).firstMatch
+    }
+
     // https://mozilla.testrail.io/index.php?/cases/view/2448874
     func testTypeOnGivenFields() {
         waitForTabsButton()
@@ -77,7 +82,7 @@ class SyncUITests: BaseTestCase {
         mozWaitForElementToExist(app.secureTextFields.element(boundBy: 0))
         navigator.performAction(Action.FxATypePasswordNewAccount)
         mozWaitForElementToExist(app.webViews.staticTexts["At least 8 characters"])
-        XCTAssertEqual(app.webViews.images.element(boundBy: 0).label,
+        XCTAssertEqual(firstPasswordRuleIcon.label,
                        "failed",
                        "The password validation image should be failed")
 
@@ -88,7 +93,7 @@ class SyncUITests: BaseTestCase {
         app.buttons["Done"].tapIfExists()
         app.webViews.secureTextFields.element(boundBy: 0).waitAndTap()
         mozWaitForElementToExist(app.webViews.staticTexts["At least 8 characters"])
-        XCTAssertEqual(app.webViews.images.element(boundBy: 0).label,
+        XCTAssertEqual(firstPasswordRuleIcon.label,
                        "passed",
                        "The password validation image should be passed")
     }
