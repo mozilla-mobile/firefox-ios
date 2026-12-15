@@ -7,21 +7,25 @@ import Foundation
 import Glean
 import Shared
 import Common
+import WebEngine
 
 final class RouteBuilder {
     private var isPrivate = false
     private var prefs: Prefs?
     private let actionExtensionTelemetry: ActionExtensionTelemetry
     private let shareExtensionTelemetry: ShareExtensionTelemetry
+    private let urlFormatter: URLFormatter
     private var siriOpenTabThrottleIsActive = false
     private(set) var siriOpenTabThrottleResetTask: Task<Void, Never>?
 
     init(
         actionExtensionTelemetry: ActionExtensionTelemetry = ActionExtensionTelemetry(),
-        shareExtensionTelemetry: ShareExtensionTelemetry = ShareExtensionTelemetry()
+        shareExtensionTelemetry: ShareExtensionTelemetry = ShareExtensionTelemetry(),
+        urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.actionExtensionTelemetry = actionExtensionTelemetry
         self.shareExtensionTelemetry = shareExtensionTelemetry
+        self.urlFormatter = urlFormatter
     }
 
     func configure(isPrivate: Bool,
@@ -154,7 +158,7 @@ final class RouteBuilder {
 
     private func makeOpenTextRoute(urlScanner: URLScanner, isPrivate: Bool) -> Route? {
         let queryValue = urlScanner.value(query: "text") ?? ""
-        let queryURL = URIFixup.getURL(queryValue)
+        let queryURL = urlFormatter.getURL(entry: queryValue)
         let safeQuery = queryURL != nil ? queryValue.replacingOccurrences(of: "://", with: "%3A%2F%2F") : queryValue
         let isOpeningWithFirefoxExtension = Bool(urlScanner.value(query: "openWithFirefox") ?? "") ?? false
         if isOpeningWithFirefoxExtension {

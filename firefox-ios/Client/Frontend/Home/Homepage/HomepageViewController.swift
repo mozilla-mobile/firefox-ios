@@ -7,6 +7,7 @@ import Common
 import Redux
 import Shared
 import Storage
+import WebEngine
 
 final class HomepageViewController: UIViewController,
                                     UICollectionViewDelegate,
@@ -95,6 +96,7 @@ final class HomepageViewController: UIViewController,
     private var alreadyTrackedSections = Set<HomepageSection>()
     private var alreadyTrackedTopSites = Set<HomepageItem>()
     private let trackingImpressionsThrottler: MainThreadThrottlerProtocol
+    private let urlFormatter: URLFormatter
 
     // MARK: - Initializers
     init(windowUUID: WindowUUID,
@@ -107,7 +109,8 @@ final class HomepageViewController: UIViewController,
          toastContainer: UIView,
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          logger: Logger = DefaultLogger.shared,
-         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5)
+         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5),
+         urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.windowUUID = windowUUID
         self.themeManager = themeManager
@@ -120,6 +123,7 @@ final class HomepageViewController: UIViewController,
         self.toastContainer = toastContainer
         self.logger = logger
         self.trackingImpressionsThrottler = throttler
+        self.urlFormatter = urlFormatter
 
         // FXIOS-11490: This should be refactored when we refactor CFR to adhere to Redux
         let jumpBackInContextualViewProvider = ContextualHintViewProvider(
@@ -1499,7 +1503,7 @@ final class HomepageViewController: UIViewController,
             dispatchDidSelectCardItemAction(with: item)
             let destination = NavigationDestination(
                 .link,
-                url: URIFixup.getURL(config.site.url),
+                url: urlFormatter.getURL(entry: config.site.url),
                 isGoogleTopSite: false,
                 visitType: .bookmark
             )
