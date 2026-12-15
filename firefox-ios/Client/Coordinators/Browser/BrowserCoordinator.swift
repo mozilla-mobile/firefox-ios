@@ -217,7 +217,11 @@ final class BrowserCoordinator: BaseCoordinator,
         coordinator.parentCoordinator = self
         add(child: coordinator)
         browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
+        // Waits a run loop so the keyboard dismissal and content embedding settle before presenting,
+        // then checks again since something else may have been presented meanwhile.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            guard !router.isPresenting else { return remove(child: coordinator) }
             coordinator.start()
         }
     }
