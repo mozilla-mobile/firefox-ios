@@ -30,6 +30,11 @@ features:
           Briefly shows the VPN status below the top bar when returning to the app.
         type: Boolean
         default: false
+      reload-after-expired-pass:
+        description: >
+          Reloads the selected tab if it shows a VPN connection error after an expired proxy pass is rotated on resume.
+        type: Boolean
+        default: false
     defaults:
       - channel: beta
         value:
@@ -38,6 +43,7 @@ features:
           leak-guard-toast: true
           reconnect-at-launch: false
           status-pill: true
+          reload-after-expired-pass: true
       - channel: developer
         value:
           enabled: true
@@ -45,3 +51,4 @@ features:
           leak-guard-toast: true
           reconnect-at-launch: true
           status-pill: true
+          reload-after-expired-pass: true

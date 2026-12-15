@@ -90,6 +90,7 @@ enum FeatureFlagID: String, CaseIterable {
     case vpnLeakGuardToast
     case vpnOnboardingSheet
     case vpnReconnectAtLaunch
+    case vpnReloadAfterExpiredPass
     case vpnStatusPill
     case wallpaperEngagementSheet
     case waybackMachine
@@ -184,6 +185,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .vpnLeakGuardToast,
                 .vpnOnboardingSheet,
                 .vpnReconnectAtLaunch,
+                .vpnReloadAfterExpiredPass,
                 .vpnStatusPill,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:

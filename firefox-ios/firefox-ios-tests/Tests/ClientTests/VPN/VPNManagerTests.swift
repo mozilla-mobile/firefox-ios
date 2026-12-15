@@ -21,6 +21,7 @@ final class VPNManagerTests: XCTestCase {
     private var mockProxyConfigurator: MockProxyConfigurator!
     private var mockAuthCreator: MockVPNAuthCreator!
     private var leakNoticeTracker: ProxyLeakGuardNoticeTracker!
+    private var mockFeatureFlags: MockNimbusFeatureFlags!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -37,6 +38,8 @@ final class VPNManagerTests: XCTestCase {
         mockProxyConfigurator = MockProxyConfigurator()
         mockAuthCreator = MockVPNAuthCreator()
         leakNoticeTracker = ProxyLeakGuardNoticeTracker()
+        mockFeatureFlags = MockNimbusFeatureFlags()
+        mockFeatureFlags.enabledFlags = [.vpnReloadAfterExpiredPass]
         DependencyHelperMock().bootstrapDependencies(
             injectedProfile: mockProfile,
             injectedWindowManager: mockWindowManager
@@ -54,6 +57,7 @@ final class VPNManagerTests: XCTestCase {
         mockProxyConfigurator = nil
         mockAuthCreator = nil
         leakNoticeTracker = nil
+        mockFeatureFlags = nil
         try await super.tearDown()
     }
 
@@ -372,6 +376,17 @@ final class VPNManagerTests: XCTestCase {
         XCTAssertTrue(mockTabManager.reloadSelectedTabIfShowingErrorCodes.isEmpty)
     }
 
+    func testResumeRotation_withExpiredPass_whenFlagDisabled_doesNotReloadTabs() async throws {
+        mockFeatureFlags.enabledFlags = []
+        mockGuardian.passResult = .success(makePass(token: "expired-token", expiresAt: Date().addingTimeInterval(-60)))
+        let subject = createSubject()
+        try await startAndResumeRotation(subject)
+
+        try await yieldResumedRotation(count: 1)
+
+        XCTAssertTrue(mockTabManager.reloadSelectedTabIfShowingErrorCodes.isEmpty)
+    }
+
     func testRotationAfterStart_withExpiredPass_doesNotReloadTabs() async throws {
         mockGuardian.passResult = .success(makePass(token: "expired-token", expiresAt: Date().addingTimeInterval(-60)))
         let subject = createSubject()
@@ -530,7 +545,8 @@ final class VPNManagerTests: XCTestCase {
             authCreator: mockAuthCreator,
             serverManager: mockServerManager,
             proxyApplier: mockProxyConfigurator,
-            leakNoticeTracker: leakNoticeTracker
+            leakNoticeTracker: leakNoticeTracker,
+            featureFlagsProvider: mockFeatureFlags
         )
         trackForMemoryLeaks(subject)
         return subject

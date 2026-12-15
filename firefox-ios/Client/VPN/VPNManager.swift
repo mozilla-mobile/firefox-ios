@@ -91,6 +91,7 @@ final class VPNManager: VPNRunnable {
     private let proxyApplier: ProxyConfigurator
     private let prefs: Prefs
     private let leakNoticeTracker: ProxyLeakGuardNoticeTracker
+    private let featureFlagsProvider: FeatureFlagProviding
     private let eventsContinuation: AsyncStream<VPNEvent>.Continuation
     let events: AsyncStream<VPNEvent>
 
@@ -152,7 +153,8 @@ final class VPNManager: VPNRunnable {
         authCreator: VPNAuthCreating = VPNAuthCreator(telemetry: DefaultVPNTelemetry()),
         serverManager: VPNServerManaging? = nil,
         proxyApplier: ProxyConfigurator = DefaultProxyConfigurator(),
-        leakNoticeTracker: ProxyLeakGuardNoticeTracker = .shared
+        leakNoticeTracker: ProxyLeakGuardNoticeTracker = .shared,
+        featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve()
     ) {
         self.logger = logger
         self.environment = VPNEnvironment(prefs: profile.prefs)
@@ -165,6 +167,7 @@ final class VPNManager: VPNRunnable {
         self.proxyApplier = proxyApplier
         self.prefs = profile.prefs
         self.leakNoticeTracker = leakNoticeTracker
+        self.featureFlagsProvider = featureFlagsProvider
         let (events, eventsContinuation) = AsyncStream<VPNEvent>.makeStream()
         self.events = events
         self.eventsContinuation = eventsContinuation
@@ -302,7 +305,8 @@ final class VPNManager: VPNRunnable {
     func resumeRotation() {
         isRotationPaused = false
         guard rotationTask == nil, isRunning, let latestPass else { return }
-        shouldReloadAfterFreshPass = latestPass.expiresAt <= Date()
+        shouldReloadAfterFreshPass = featureFlagsProvider.isEnabled(.vpnReloadAfterExpiredPass)
+            && latestPass.expiresAt <= Date()
         startPassRotation(after: latestPass)
     }
 
