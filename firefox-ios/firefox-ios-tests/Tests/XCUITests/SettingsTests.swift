@@ -20,6 +20,41 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    func testDebugMenuNavigationAndSearch() {
+        launchIntoSettings()
+        navigator.performAction(Action.OpenSecretSettings)
+        let debugMenu = app.cells[AccessibilityIdentifiers.Settings.Debug.menu]
+        let review = app.cells[AccessibilityIdentifiers.Settings.RateOnAppStore.title]
+        XCTAssertTrue(debugMenu.isAbove(element: review))
+
+        navigator.goto(DebugSettingsScreen)
+        let searchField = app.searchFields[AccessibilityIdentifiers.Settings.Debug.search]
+        searchField.waitAndTap()
+        searchField.typeText("remote settings")
+        mozWaitForElementToExist(app.cells["Remote Settings Server"])
+        XCTAssertFalse(app.cells["Experiments"].exists)
+
+        app.cells["Remote Settings Server"].waitAndTap()
+        let alert = app.alerts["Remote Settings Server"]
+        mozWaitForElementToExist(alert)
+        alert.buttons["Production"].waitAndTap()
+
+        searchField.waitAndTap()
+        searchField.typeText(" no match")
+        mozWaitForElementToExist(app.staticTexts["No results"])
+        app.buttons["Clear text"].waitAndTap()
+        mozWaitForElementToExist(app.cells["Experiments"])
+
+        navigator.goto(SettingsScreen)
+        mozWaitForElementToExist(debugMenu)
+
+        navigator.goto(DebugSettingsScreen)
+        searchField.waitAndTap()
+        searchField.typeText("experiments")
+        navigator.goto(ExperimentsScreen)
+        mozWaitForElementToExist(app.navigationBars["Experiments"])
+    }
+
     private func checkShowImages(showImages: Bool = true) {
         let noImageStatusMode = app.otherElements.tables.cells.switches["NoImageModeStatus"]
         mozWaitForElementToExist(noImageStatusMode)

@@ -7,8 +7,6 @@ import UIKit
 import Shared
 import Glean
 
-import struct MozillaAppServices.VisitObservation
-
 // MARK: - Settings Flow Delegate Protocol
 
 /// Supports decision making from VC to parent coordinator
@@ -23,6 +21,9 @@ protocol SettingsFlowDelegate: AnyObject,
 
     @MainActor
     func showCreditCardSettings()
+
+    @MainActor
+    func showDebugSettings()
 
     @MainActor
     func showExperiments()
@@ -60,7 +61,7 @@ protocol AppSettingsScreen: UIViewController {
 class AppSettingsTableViewController: SettingsTableViewController,
                                       AppSettingsScreen,
                                       FeatureFlaggable,
-                                      DebugSettingsDelegate,
+                                      AppSettingsDebugDelegate,
                                       SearchBarLocationProvider,
                                       SharedSettingsDelegate {
     // MARK: - Properties
@@ -336,10 +337,6 @@ class AppSettingsTableViewController: SettingsTableViewController,
         settings += getSupportSettings()
         settings += getAboutSettings()
 
-        if showDebugSettings {
-            settings += getDebugSettings()
-        }
-
         return settings
     }
 
@@ -517,7 +514,11 @@ class AppSettingsTableViewController: SettingsTableViewController,
     }
 
     private func getAboutSettings() -> [SettingSection] {
-        let aboutSettings = [
+        var aboutSettings: [Setting] = []
+        if showDebugSettings {
+            aboutSettings.append(DebugMenuSetting(settingsDelegate: parentCoordinator))
+        }
+        aboutSettings += [
             AppStoreReviewSetting(settingsDelegate: parentCoordinator),
             VersionSetting(settingsDelegate: self),
             LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator),
@@ -528,76 +529,7 @@ class AppSettingsTableViewController: SettingsTableViewController,
                                children: aboutSettings)]
     }
 
-    private func getDebugSettings() -> [SettingSection] {
-        var hiddenDebugOptions = [
-            ExperimentsSettings(settings: self, settingsDelegate: self),
-            ExportLogDataSetting(settings: self),
-            ExportBrowserDataSetting(settings: self),
-            AppDataUsageReportSetting(settings: self),
-            DeleteExportedDataSetting(settings: self),
-            ForceCrashSetting(settings: self),
-            ForceRSSyncSetting(settings: self),
-            ChangeToChinaSetting(settings: self),
-            AppReviewPromptSetting(settings: self, settingsDelegate: self),
-            ResetContextualHints(settings: self),
-            ResetTermsOfServiceAcceptancePage(settings: self, settingsDelegate: self),
-            ResetSearchEnginePrefsSetting(settings: self),
-            SentryIDSetting(settings: self, settingsDelegate: self),
-            TermsOfUseTimeout(settings: self, settingsDelegate: self),
-            OpenFiftyTabsDebugOption(settings: self, settingsDelegate: self),
-            OffloadBackgroundWebViewsSetting(settings: self, settingsDelegate: self),
-            FirefoxSuggestSettings(settings: self, settingsDelegate: self),
-            ScreenshotSetting(settings: self),
-            LaunchPairingFromURLSetting(settings: self),
-            DeleteLoginsKeysSetting(settings: self),
-            DeleteAutofillKeysSetting(settings: self),
-            ChangeRSServerSetting(settings: self),
-            PopupHTMLSetting(settings: self),
-            AddShortcutsSetting(settings: self, settingsDelegate: self),
-            MerinoTestDataSetting(settings: self, settingsDelegate: self)
-        ]
-
-        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
-        hiddenDebugOptions.append(ResetTipsSetting(settings: self))
-        hiddenDebugOptions.append(ChangeMLPAEndpointSetting(settings: self))
-        hiddenDebugOptions.append(QuickAnswersModelSetting(settings: self))
-        hiddenDebugOptions.append(ChangeVPNEndpointSetting(settings: self))
-        hiddenDebugOptions.append(TriggerVPNAttestationSetting(settings: self))
-        hiddenDebugOptions.append(RefreshVPNSessionSetting(settings: self))
-        hiddenDebugOptions.append(FetchVPNProxyTokenSetting(settings: self))
-        hiddenDebugOptions.append(ClearVPNSessionSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNFailureAlertSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNDataLimitAlertSetting(settings: self))
-        // TODO: FXIOS-17399 Remove simulateQuotaExceeded debug hook after testing
-        hiddenDebugOptions.append(SimulateVPNQuotaExceededSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNLocationUnavailableAlertSetting(settings: self))
-        hiddenDebugOptions.append(ShowVPNConnectionFailedAlertSetting(settings: self))
-        // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
-        hiddenDebugOptions.append(SimulateVPNConnectionFailureSetting(settings: self))
-        hiddenDebugOptions.append(SimulateVPNLocationFallbackSetting(settings: self))
-        hiddenDebugOptions.append(DeleteAppAttestKeySetting(settings: self))
-        hiddenDebugOptions.append(InstallationDetailsSetting(settings: self))
-        hiddenDebugOptions.append(ResetInstallationHistorySetting(settings: self))
-        hiddenDebugOptions.append(PrivacyNoticeUpdate(settings: self))
-        if featureFlagsProvider.isEnabled(.multiDayOnboarding) {
-            hiddenDebugOptions.append(AdvanceOnboardingDripSetting(settings: self, settingsDelegate: self))
-            hiddenDebugOptions.append(ResetOnboardingDripSetting(settings: self, settingsDelegate: self))
-            for day in OnboardingCardSchedule.cardsByDay.keys.sorted() {
-                hiddenDebugOptions.append(
-                    JumpToOnboardingDripDaySetting(settings: self, settingsDelegate: self, day: day)
-                )
-            }
-        }
-        hiddenDebugOptions.append(FeatureFlagsSettings(settings: self, settingsDelegate: self))
-        hiddenDebugOptions.append(MockBreachAlertsSetting(settings: self, settingsDelegate: self))
-        #endif
-
-        hiddenDebugOptions.append(SafeAreaGuidesSetting(settings: self))
-
-        return [SettingSection(title: NSAttributedString(string: "Debug"), children: hiddenDebugOptions)]
-    }
-
-    // MARK: - DebugSettingsDelegate
+    // MARK: - AppSettingsDebugDelegate
 
     func pressedVersion() {
         debugSettingsClickCount += 1
@@ -609,59 +541,12 @@ class AppSettingsTableViewController: SettingsTableViewController,
         }
     }
 
-    func pressedExperiments() {
-        parentCoordinator?.showExperiments()
-    }
-
     func pressedShowTour() {
         parentCoordinator?.didFinishShowingSettings()
 
         let urlString = URL.mozInternalScheme + "://deep-link?url=/action/show-intro-onboarding"
         guard let url = URL(string: urlString) else { return }
         applicationHelper.open(url, inWindow: windowUUID)
-    }
-
-    func pressedFirefoxSuggest() {
-        parentCoordinator?.showFirefoxSuggest()
-    }
-
-    func pressedOpenFiftyTabs() {
-        parentCoordinator?.openDebugTestTabs(count: 50)
-    }
-
-    func pressedOffloadBackgroundWebViews() {
-        Task {
-            await tabManager?.offloadBackgroundWebViews()
-        }
-    }
-
-    /// Adds 20 random shortcuts to the top sites / shortcuts library
-    func pressedAddShortcuts() {
-        guard let filePath = Bundle.main.path(forResource: "topdomains", ofType: "txt"),
-              let fileContents = try? String(contentsOfFile: filePath, encoding: .utf8) else { return }
-
-        let allDomains = Array(Set(
-            fileContents
-                .components(separatedBy: .newlines)
-                .filter { !$0.isEmpty && $0.filter { $0 == "." }.count < 2 }
-        ))
-
-        let randomDomains = Array(allDomains.shuffled().prefix(20))
-
-        let sites = Dictionary(uniqueKeysWithValues: randomDomains.map { domain in
-            let title = domain.components(separatedBy: ".").first ?? domain
-            let url = "https://\(domain)"
-            return (title, url)
-        })
-
-        for site in sites {
-            let visitObservation = VisitObservation(url: site.value, title: site.key, visitType: .link)
-            _ = profile?.places.applyObservation(visitObservation: visitObservation)
-        }
-    }
-
-    func pressedDebugFeatureFlags() {
-        parentCoordinator?.showDebugFeatureFlags()
     }
 
     // MARK: SharedSettingsDelegate

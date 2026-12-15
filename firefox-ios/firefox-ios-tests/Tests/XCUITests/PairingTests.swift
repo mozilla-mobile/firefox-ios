@@ -135,7 +135,7 @@ class PairingTests: BaseTestCase {
 
     // MARK: - Helpers
 
-    /// Reveal the hidden Debug settings section and tap "Launch pairing from URL".
+    /// Open the hidden Debug menu and tap "Launch pairing from URL".
     private func launchPairingFromDebugSetting() {
         revealDebugPairingCell().waitAndTap()
 
@@ -145,7 +145,7 @@ class PairingTests: BaseTestCase {
         launchButton.tap()
     }
 
-    /// Navigate to Settings, reveal the hidden Debug section (tap the version
+    /// Navigate to Settings, reveal and open the Debug menu (tap the version
     /// cell 5 times), and scroll the "Launch pairing from URL" cell into view.
     private func revealDebugPairingCell() -> XCUIElement {
         navigator.nowAt(NewTabScreen)
@@ -157,6 +157,7 @@ class PairingTests: BaseTestCase {
             versionCell.tap()
         }
 
+        app.cells[AccessibilityIdentifiers.Settings.Debug.menu].waitAndTap()
         let launchPairing = app.cells["LaunchPairingFromURL.Setting"]
         scrollToElement(launchPairing)
         return launchPairing
