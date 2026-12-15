@@ -1618,6 +1618,34 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertNotNil(subject.childCoordinators[0] as? SettingsCoordinator)
     }
 
+    func testSettingsRoute_vpnAvailable_presentsVPNSettingsSheet() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("VPN requires iOS 17") }
+        featureFlags.enabledFlags = [.vpnFeature]
+        let subject = createSubject()
+        subject.browserHasLoaded()
+
+        let result = testCanHandleAndHandle(subject, route: .settings(section: .vpn))
+
+        XCTAssertTrue(result)
+        XCTAssertTrue(subject.childCoordinators.isEmpty)
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+        let navigationController = mockRouter.presentedViewController as? DismissableNavigationViewController
+        XCTAssertTrue(navigationController?.viewControllers.first is VPNSettingsViewController)
+    }
+
+    func testSettingsRoute_vpnUnavailable_doesNotShowSettings() {
+        featureFlags.enabledFlags = []
+        let subject = createSubject()
+        subject.browserHasLoaded()
+
+        let result = testCanHandleAndHandle(subject, route: .settings(section: .vpn))
+
+        XCTAssertTrue(result)
+        XCTAssertTrue(subject.childCoordinators.isEmpty)
+        XCTAssertEqual(mockRouter.presentCalled, 0)
+        XCTAssertNil(subject.savedRoute)
+    }
+
     func testSettingsRoute_addSettingsCoordinatorOnlyOnce() {
         let subject = createSubject()
         subject.browserHasLoaded()
