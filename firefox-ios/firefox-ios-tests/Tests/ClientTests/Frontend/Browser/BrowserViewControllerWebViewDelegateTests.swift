@@ -976,6 +976,16 @@ class BrowserViewControllerWebViewDelegateTests: XCTestCase {
     }
 
     @MainActor
+    func testLinkPreviewConfiguration_keepsTabPopupSetting() {
+        let tabWebView = createTabWebViewAllowingInlineMedia()
+        tabWebView.configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
+
+        let configuration = BrowserViewController.linkPreviewConfiguration(from: tabWebView)
+
+        XCTAssertTrue(configuration.preferences.javaScriptCanOpenWindowsAutomatically)
+    }
+
+    @MainActor
     func testLinkPreviewConfiguration_disablesMediaPlayback() {
         let tabWebView = createTabWebViewAllowingInlineMedia()
 

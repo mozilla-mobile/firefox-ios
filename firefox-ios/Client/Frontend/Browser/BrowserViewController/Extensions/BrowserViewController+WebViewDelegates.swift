@@ -372,8 +372,10 @@ extension BrowserViewController: WKUIDelegate {
     static func linkPreviewConfiguration(from webView: WKWebView) -> WKWebViewConfiguration {
         let configuration = webView.configuration
         // WebKit writes the media settings below into the shared preferences when creating a web view,
-        // which would leak them into every tab using the same preferences.
-        configuration.preferences = WKPreferences()
+        // which would leak them into every tab using the same preferences. The new preferences must keep
+        // the tabs' restrictions, notably WebTransport being off, since it bypasses the VPN relay proxy.
+        let blockPopups = !configuration.preferences.javaScriptCanOpenWindowsAutomatically
+        configuration.preferences = DefaultWKEngineConfigurationProvider().makePreferences(blockPopups: blockPopups)
         // Ensures the preview doesn't autoplay media [FXIOS-15375]
         configuration.allowsInlineMediaPlayback = false
         configuration.allowsPictureInPictureMediaPlayback = false
