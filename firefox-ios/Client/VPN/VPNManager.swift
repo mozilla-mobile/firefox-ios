@@ -141,6 +141,8 @@ final class VPNManager: VPNRunnable {
     /// Most recently applied pass, used to resume rotation when returning to the foreground.
     private var latestPass: VPNProxyPass?
     private var isRotationPaused = false
+    /// Set when the app resumed with an expired pass, so loads made before the next rotation failed.
+    private var shouldReloadAfterFreshPass = false
 
     init(
         logger: Logger = DefaultLogger.shared,
@@ -291,6 +293,7 @@ final class VPNManager: VPNRunnable {
     /// `VPNGuardian.rotationTimeout` and fails the rotation on resume, so rotation only runs in the foreground.
     func pauseRotation() {
         isRotationPaused = true
+        shouldReloadAfterFreshPass = false
         rotationTask?.cancel()
         rotationTask = nil
     }
@@ -299,6 +302,7 @@ final class VPNManager: VPNRunnable {
     func resumeRotation() {
         isRotationPaused = false
         guard rotationTask == nil, isRunning, let latestPass else { return }
+        shouldReloadAfterFreshPass = latestPass.expiresAt <= Date()
         startPassRotation(after: latestPass)
     }
 
@@ -356,6 +360,10 @@ final class VPNManager: VPNRunnable {
                         level: .info,
                         category: .vpn
                     )
+                    if self.shouldReloadAfterFreshPass {
+                        self.shouldReloadAfterFreshPass = false
+                        self.reloadTabsShowingVPNConnectionError()
+                    }
                 }
             } catch VPNAuthError.quotaExceeded(let usage) {
                 self?.logger.log("Pass rotation stopped: quota exceeded", level: .warning, category: .vpn)
@@ -395,6 +403,13 @@ final class VPNManager: VPNRunnable {
     private func restoreSelectedTabs() {
         for tabManager in windowManager.allWindowTabManagers() {
             tabManager.restoreSelectedTabForProxyChange()
+        }
+    }
+
+    /// Retries selected tabs whose load failed with the expired pass.
+    private func reloadTabsShowingVPNConnectionError() {
+        for tabManager in windowManager.allWindowTabManagers() {
+            tabManager.reloadSelectedTabIfShowingError(code: NSURLErrorCannotConnectToHost)
         }
     }
 

@@ -341,6 +341,50 @@ final class VPNManagerTests: XCTestCase {
         XCTAssertEqual(event, .rotationFailed)
     }
 
+    // MARK: - resumeRotation
+
+    func testResumeRotation_withExpiredPass_reloadsTabsShowingConnectionErrorAfterRotation() async throws {
+        mockGuardian.passResult = .success(makePass(token: "expired-token", expiresAt: Date().addingTimeInterval(-60)))
+        let subject = createSubject()
+        try await startAndResumeRotation(subject)
+
+        try await yieldResumedRotation(count: 1)
+
+        XCTAssertEqual(mockTabManager.reloadSelectedTabIfShowingErrorCodes, [NSURLErrorCannotConnectToHost])
+    }
+
+    func testResumeRotation_withExpiredPass_reloadsOnlyAfterFirstRotation() async throws {
+        mockGuardian.passResult = .success(makePass(token: "expired-token", expiresAt: Date().addingTimeInterval(-60)))
+        let subject = createSubject()
+        try await startAndResumeRotation(subject)
+
+        try await yieldResumedRotation(count: 2)
+
+        XCTAssertEqual(mockTabManager.reloadSelectedTabIfShowingErrorCodes, [NSURLErrorCannotConnectToHost])
+    }
+
+    func testResumeRotation_withValidPass_doesNotReloadTabs() async throws {
+        let subject = createSubject()
+        try await startAndResumeRotation(subject)
+
+        try await yieldResumedRotation(count: 1)
+
+        XCTAssertTrue(mockTabManager.reloadSelectedTabIfShowingErrorCodes.isEmpty)
+    }
+
+    func testRotationAfterStart_withExpiredPass_doesNotReloadTabs() async throws {
+        mockGuardian.passResult = .success(makePass(token: "expired-token", expiresAt: Date().addingTimeInterval(-60)))
+        let subject = createSubject()
+        try await subject.start(countryCode: nil)
+        let rotationApplied = expectation(description: "Rotated pass applied")
+        mockProxyConfigurator.onApply = { rotationApplied.fulfill() }
+
+        mockGuardian.rotation.continuation.yield(makePass(token: "rotated-token"))
+        await fulfillment(of: [rotationApplied], timeout: 1)
+
+        XCTAssertTrue(mockTabManager.reloadSelectedTabIfShowingErrorCodes.isEmpty)
+    }
+
     // MARK: - stop
 
     func testStart_whenServerSelectionFellBack_setsIsUsingFallback() async throws {
@@ -492,6 +536,32 @@ final class VPNManagerTests: XCTestCase {
         return subject
     }
 
+    /// Starts the VPN, then simulates a background/foreground cycle so rotation resumes on a new stream.
+    private func startAndResumeRotation(_ subject: VPNManager) async throws {
+        let rotationStarted = expectation(description: "Pass rotation started")
+        mockGuardian.onPassRotation = { rotationStarted.fulfill() }
+        try await subject.start(countryCode: nil)
+        await fulfillment(of: [rotationStarted], timeout: 1)
+
+        let rotationResumed = expectation(description: "Pass rotation resumed")
+        mockGuardian.onPassRotation = { rotationResumed.fulfill() }
+        subject.pauseRotation()
+        subject.resumeRotation()
+        await fulfillment(of: [rotationResumed], timeout: 1)
+    }
+
+    private func yieldResumedRotation(count: Int) async throws {
+        let continuation = try XCTUnwrap(mockGuardian.laterRotations.last)
+        let rotationsApplied = expectation(description: "Rotated passes applied")
+        rotationsApplied.expectedFulfillmentCount = count
+        mockProxyConfigurator.onApply = { rotationsApplied.fulfill() }
+
+        for index in 0..<count {
+            continuation.yield(makePass(token: "rotated-token-\(index)"))
+        }
+        await fulfillment(of: [rotationsApplied], timeout: 1)
+    }
+
     private func assertStartThrows(_ subject: VPNManager,
                                    file: StaticString = #filePath,
                                    line: UInt = #line) async {
@@ -506,11 +576,11 @@ final class VPNManagerTests: XCTestCase {
         return VPNProxyUsage(max: maxGB * bytesPerGB, remaining: remainingGB * bytesPerGB, reset: reset, unlimited: false)
     }
 
-    private func makePass(token: String) -> VPNProxyPass {
+    private func makePass(token: String, expiresAt: Date = Date().addingTimeInterval(3600)) -> VPNProxyPass {
         return VPNProxyPass(
             bearerToken: token,
             notBefore: Date(),
-            expiresAt: Date().addingTimeInterval(3600),
+            expiresAt: expiresAt,
             usage: VPNProxyUsage(max: 1_000, remaining: 1_000, reset: .distantFuture, unlimited: false)
         )
     }

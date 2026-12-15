@@ -158,6 +158,9 @@ protocol TabManager: AnyObject {
     /// back/forward list across the change.
     func restoreSelectedTabForProxyChange()
 
+    /// Reloads the selected tab if it's showing an error page with the given error code.
+    func reloadSelectedTabIfShowingError(code: Int)
+
     /// ADR 0008: load `tab`'s screenshot from disk if it isn't already in memory. Intended for
     /// just-in-time loading driven by the tab tray's prefetch data source. No-op if the tab
     /// already has a screenshot.
