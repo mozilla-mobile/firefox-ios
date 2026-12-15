@@ -166,6 +166,18 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }
 
+    // MARK: - dismiss
+
+    func test_dismiss_dismissesSheetAndNotifiesParent() {
+        let subject = createSubject()
+        subject.start()
+
+        subject.dismiss()
+
+        XCTAssertEqual(router.dismissCalled, 1)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
     // MARK: - Helpers
 
     private func createSubject() -> VPNOnboardingCoordinator {

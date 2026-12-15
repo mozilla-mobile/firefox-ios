@@ -122,11 +122,15 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         }
     }
 
-    /// Keeps the sheet open on failure, so the VPN alert shows on top of it.
+    /// Keeps observing while the sheet is open, so a retry from the VPN alert shows the loading state again.
     private func connectionDidChange() {
-        guard !vpnManager.isConnecting else { return observeConnection() }
-        sheet?.isLoading = false
-        guard sheet != nil, vpnManager.isRunning else { return }
+        guard let sheet else { return }
+        guard vpnManager.isConnecting || !vpnManager.isRunning else { return dismiss() }
+        sheet.isLoading = vpnManager.isConnecting
+        observeConnection()
+    }
+
+    func dismiss() {
         router.dismiss(animated: true)
         finish()
     }
@@ -136,14 +140,12 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         if let url = VPNSettingsViewController.learnMoreURL {
             onOpenURL(url)
         }
-        router.dismiss(animated: true)
-        finish()
+        dismiss()
     }
 
     private func didTapClose() {
         telemetry.recordOnboardingCancelled()
-        router.dismiss(animated: true)
-        finish()
+        dismiss()
     }
 
     private func makeConfiguration() -> OnboardingSheetConfiguration {

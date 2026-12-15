@@ -1558,7 +1558,9 @@ final class BrowserCoordinator: BaseCoordinator,
             message: .VPN.ErrorConnectingPopup.Body,
             preferredStyle: .alert
         )
-        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default)
+        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default) { [weak self] _ in
+            self?.dismissVPNOnboarding()
+        }
         alert.addAction(closeAction)
         alert.preferredAction = closeAction
         addVPNAlertAction(to: alert, title: .VPN.ErrorConnectingPopup.RetryButtonText, action: .start)
@@ -1598,6 +1600,11 @@ final class BrowserCoordinator: BaseCoordinator,
             guard let self else { return }
             store.dispatch(action, forWindowUUID: self.windowUUID)
         })
+    }
+
+    private func dismissVPNOnboarding() {
+        guard #available(iOS 17.0, *) else { return }
+        childCoordinators.lazy.compactMap { $0 as? VPNOnboardingCoordinator }.first?.dismiss()
     }
 
     private func presentVPNAlert(_ alert: UIAlertController) {
