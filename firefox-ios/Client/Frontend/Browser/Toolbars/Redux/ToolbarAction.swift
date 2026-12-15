@@ -136,6 +136,11 @@ enum ToolbarModernAction: ModernAction {
     /// `isEmpty` differs from the current state, not on every keystroke.
     case searchTermDidChange(isEmpty: Bool)
 
+    /// The user started editing the address bar, for example by tapping it or the search button, or when a new
+    /// tab focuses it. `searchTerm` sets the text, and for nil the current search term or URL is used. Restores a
+    /// minimized address bar, re-enables address bar animations and hides the homepage search bar.
+    case didStartEditingUrl(searchTerm: String?)
+
     /// The user tapped the address bar's clear button. Clears the stored search term and leaves the
     /// address bar editing with an empty search.
     case searchTermDidClear
@@ -149,14 +154,15 @@ enum ToolbarModernAction: ModernAction {
 
     /// The reader mode state of the selected tab changed.
     case readerModeStateDidChange(readerModeState: ReaderModeState)
+
+    /// The user picked a different middle button for the navigation toolbar in the address bar settings.
+    case navigationMiddleButtonDidChange(middleButton: NavigationBarMiddleButtonType)
 }
 
 enum ToolbarActionType: ActionType {
     case didLoadToolbars
     case urlDidChange
-    case didStartEditingUrl
     case didStartTyping
-    case navigationMiddleButtonDidChange
 }
 
 struct ToolbarMiddlewareAction: Action {

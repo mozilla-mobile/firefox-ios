@@ -222,6 +222,9 @@ final class HomepageViewController: UIViewController,
         )
         stopCFRsTimer()
         saveVerticalScrollOffset()
+        // Close an open context menu while its cell is still in the window, so the dismissal animation
+        // doesn't target a view that is no longer in the hierarchy.
+        collectionView?.contextMenuInteraction?.dismissMenu()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -1537,6 +1540,8 @@ final class HomepageViewController: UIViewController,
         }
 
         let view = topSiteCell.rootContainer
+        // `UITargetedPreview(view:)` throws if the view isn't in a window.
+        guard view.window != nil else { return nil }
         let parameters = UIPreviewParameters()
         parameters.visiblePath = topSiteCell.contextMenuPreviewPath
         return UITargetedPreview(view: view, parameters: parameters)

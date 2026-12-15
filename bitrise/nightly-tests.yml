@@ -156,6 +156,11 @@ workflows:
         is_always_run: true
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
+    - xcode-start-simulator@0:
+        title: Start simulator
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Run all smoke tests
         timeout: 3000
@@ -255,6 +260,12 @@ workflows:
         - content: |-
             bitrise/scripts/copy-xctestruns.sh Focus_SmokeTest Focus-SmokeTest iPhone iPad ${DUO_DESTINATION:+Duo}
             bitrise/scripts/copy-xctestruns.sh Focus_FullFunctionalTests Focus-FullFunctionalTest iPhone iPad ${DUO_DESTINATION:+Duo}
+    - xcode-start-simulator@0:
+        title: Start iPhone simulator
+        is_always_run: true
+        inputs:
+        - destination: $IPHONE_DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone
         is_always_run: true
@@ -271,6 +282,12 @@ workflows:
         - destination: $IPHONE_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPhone.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - xcode-start-simulator@0:
+        title: Start iPad simulator
+        is_always_run: true
+        inputs:
+        - destination: $IPAD_DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPad
         is_always_run: true
@@ -287,6 +304,13 @@ workflows:
         - destination: $IPAD_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPad.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - xcode-start-simulator@0:
+        title: Start iPhone Duo simulator
+        is_always_run: true
+        run_if: '{{getenv "DUO_DESTINATION" | ne ""}}'
+        inputs:
+        - destination: $DUO_DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone Duo
         is_always_run: true
@@ -435,6 +459,11 @@ workflows:
         title: Copy xctestrun per device
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
+    - xcode-start-simulator@0:
+        title: Start simulator
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Run smoke tests
         inputs:
@@ -454,6 +483,11 @@ workflows:
         title: Copy xctestrun per shard
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_FullFunctionalTestPlan Firefox-FullFunctionalTest ${DEVICE_NAME}-${BITRISE_IO_PARALLEL_INDEX}
+    - xcode-start-simulator@0:
+        title: Start simulator
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Run full functional tests shard
         timeout: 7200

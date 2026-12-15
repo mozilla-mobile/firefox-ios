@@ -122,15 +122,49 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl)
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
 
         XCTAssertNotEqual(newState.addressToolbar, initialState.addressToolbar)
+        XCTAssertTrue(newState.addressToolbar.isEditing)
         XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
+    }
+
+    func test_didStartEditingUrlAction_fromAnotherWindow_doesNotChangeState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            WindowUUID()
+        )
+
+        XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
+        XCTAssertEqual(newState.shouldAnimate, initialState.shouldAnimate)
+    }
+
+    func test_didStartEditingUrlAction_whenAnimationsDisabled_reenablesAnimations() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let animationsDisabledState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.animationStateChanged(shouldAnimate: false),
+            windowUUID
+        )
+        XCTAssertFalse(animationsDisabledState.shouldAnimate)
+
+        let newState = reducer.modernReducer(
+            animationsDisabledState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+
+        XCTAssertTrue(newState.shouldAnimate)
     }
 
     func test_didStartEditingUrlAction_whenAddressBarMinimized_restoresAddressBar() {
@@ -144,14 +178,33 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         )
         XCTAssertTrue(minimizedState.isAddressBarMinimized)
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             minimizedState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl)
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
 
         XCTAssertTrue(newState.addressToolbar.isEditing)
+        XCTAssertFalse(newState.isAddressBarMinimized)
+    }
+
+    func test_userDidScrollAction_whileEditing_doesNotMinimizeAddressBar() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let editingState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+        XCTAssertTrue(editingState.addressToolbar.isEditing)
+
+        let newState = reducer.modernReducer(
+            editingState,
+            ToolbarModernAction.userDidScroll(minimizeAddressBar: true),
+            windowUUID
+        )
+
         XCTAssertFalse(newState.isAddressBarMinimized)
     }
 
@@ -581,17 +634,27 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                middleButton: .home,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.navigationMiddleButtonDidChange
-            )
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
         )
 
         XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
-        XCTAssertNotEqual(newState.navigationToolbar, initialState.navigationToolbar)
+        XCTAssertEqual(newState.navigationToolbar.middleButton, .home)
+    }
+
+    func test_navigationMiddleButtonDidChangeAction_forDifferentWindow_returnsUnchangedState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            WindowUUID()
+        )
+
+        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
     func test_backForwardButtonStateChangedAction_returnsExpectedState() {

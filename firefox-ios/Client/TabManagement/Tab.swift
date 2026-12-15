@@ -736,6 +736,7 @@ class Tab: NSObject,
                 lastRequest = readerModeRequest
                 return webView.load(readerModeRequest)
             }
+            let request = requestInCurrentAppContainer(request)
             lastRequest = request
             if let url = request.url, url.isFileURL, request.isPrivileged {
                 return webView.loadFileURL(url, allowingReadAccessTo: url)
@@ -743,6 +744,23 @@ class Tab: NSObject,
             return webView.load(request)
         }
         return nil
+    }
+
+    /// A file URL saved before an app update, like a bookmark to a file in Downloads, still has the old
+    /// app container in its path. When that file is gone but the same file exists in the current container,
+    /// load it from there.
+    private func requestInCurrentAppContainer(_ request: URLRequest) -> URLRequest {
+        let homeDirectory = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+        guard let url = request.url,
+              url.isFileURL,
+              !fileManager.fileExists(atPath: url.path),
+              let relocatedURL = AppContainerFileHelper.relocatedURL(for: url, inAppContainer: homeDirectory),
+              fileManager.fileExists(atPath: relocatedURL.path)
+        else { return request }
+
+        var relocatedRequest = request
+        relocatedRequest.url = relocatedURL
+        return relocatedRequest
     }
 
     func stop() {
@@ -754,10 +772,9 @@ class Tab: NSObject,
         if cancelTemporaryDocumentDownload() {
             return
         }
-        // If the current page is an error page, and the reload button is tapped, load the original URL
+        // If the current page is an error page, replace it with the original URL so retrying doesn't add entries
         if let url = webView?.url, let internalUrl = InternalURL(url), let page = internalUrl.originalURLFromErrorPage {
-            let request = URLRequest(url: page, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
-            webView?.load(request)
+            webView?.replaceLocation(with: page)
             return
         }
 

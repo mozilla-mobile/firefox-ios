@@ -163,6 +163,8 @@ struct BrowserViewControllerState: ScreenState {
             case .showLaunchReconnectFailedAlert:
                 return state.resetTransientState().copy(displayView: .vpnLaunchReconnectFailedAlert)
             }
+        } else if let action = action as? ToolbarModernAction {
+            return reduceStateForToolbarAction(action: action, state: state, actionWindowUUID: actionWindowUUID)
         } else {
             return defaultState(from: state)
         }
@@ -182,8 +184,6 @@ struct BrowserViewControllerState: ScreenState {
             return reduceStateForNavigationBrowserAction(action: action, state: state)
         } else if let action = action as? StartAtHomeAction {
             return reduceStateForStartAtHomeAction(action: action, state: state)
-        } else if let action = action as? ToolbarAction {
-            return reduceStateForToolbarAction(action: action, state: state)
         } else if let action = action as? SummarizeAction {
             return reduceStateForSummarizeAction(action: action, state: state)
         } else {
@@ -277,29 +277,23 @@ struct BrowserViewControllerState: ScreenState {
     /// Navigate to zero search that shows trending / recent searches state
     /// after tapping on search button on navigation toolbar
     @MainActor
-    static func reduceStateForToolbarAction(
-        action: ToolbarAction,
-        state: BrowserViewControllerState
+    private static func reduceStateForToolbarAction(
+        action: ToolbarModernAction,
+        state: BrowserViewControllerState,
+        actionWindowUUID: WindowUUID
     ) -> BrowserViewControllerState {
-        switch action.actionType {
-        case ToolbarActionType.didStartEditingUrl:
-            return stateForToolbarAction(action, state)
+        switch action {
+        case .didStartEditingUrl:
+            return state
+                .resetTransientState()
+                .copy(navigationDestination: NavigationDestination(.zeroSearch))
+                .copy(microsurveyState: MicrosurveyPromptState.reducer
+                    .modernReducer(state.microsurveyState, action, actionWindowUUID))
+                .copy(autoTranslatePromptState: AutoTranslatePromptState.reducer
+                    .modernReducer(state.autoTranslatePromptState, action, actionWindowUUID))
         default:
-            return passthroughState(from: state, action: action)
+            return defaultState(from: state)
         }
-    }
-
-    @MainActor
-    private static func stateForToolbarAction(
-        _ action: ToolbarAction,
-        _ state: BrowserViewControllerState
-    ) -> BrowserViewControllerState {
-        return state
-            .resetTransientState()
-            .copy(navigationDestination: NavigationDestination(.zeroSearch))
-            .copy(microsurveyState: MicrosurveyPromptState.reducer.legacyReducer(state.microsurveyState, action))
-            .copy(autoTranslatePromptState: AutoTranslatePromptState.reducer
-                .legacyReducer(state.autoTranslatePromptState, action))
     }
 
     @MainActor

@@ -302,6 +302,7 @@ final class SettingScreen {
         let value = button.value as? String
         let expected = selected ? "1" : "0"
         XCTAssertEqual(value, expected, "Expected 'Automatic Theme' button selected=\(selected), but got \(String(describing: value))")
+        XCTAssertEqual(button.isSelected, selected, "Expected 'Automatic Theme' button isSelected=\(selected)")
     }
 
     func assertLightThemeSelected(_ selected: Bool = true) {
@@ -310,6 +311,7 @@ final class SettingScreen {
         let value = button.value as? String
         let expected = selected ? "1" : "0"
         XCTAssertEqual(value, expected, "Expected 'Light Theme' button selected=\(selected), but got \(String(describing: value))")
+        XCTAssertEqual(button.isSelected, selected, "Expected 'Light Theme' button isSelected=\(selected)")
     }
 
     func assertDarkThemeSelected(_ selected: Bool = true) {
@@ -318,6 +320,7 @@ final class SettingScreen {
         let value = button.value as? String
         let expected = selected ? "1" : "0"
         XCTAssertEqual(value, expected, "Expected 'Dark Theme' button selected=\(selected), but got \(String(describing: value))")
+        XCTAssertEqual(button.isSelected, selected, "Expected 'Dark Theme' button isSelected=\(selected)")
     }
 
     func selectDarkTheme() {

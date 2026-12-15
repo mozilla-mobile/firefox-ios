@@ -109,6 +109,33 @@ final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(subject.isToolbarStateCollapsed)
     }
 
+    func testScrollDidEndDragging_ScrollingDown_whileKeyboardShowingWithBottomBar_keepsToolbarVisible() {
+        let delegate = MockLegacyTabScrollControllerDelegate()
+        delegate.isKeyboardShowingWithBottomAddressBar = true
+        let subject = createSubject(delegate: delegate)
+        setupTabScroll(with: subject)
+
+        mockGesture.gestureTranslation = CGPoint(x: 0, y: -100)
+        subject.handlePan(mockGesture)
+        subject.scrollViewDidEndDragging(tab.webView!.scrollView, willDecelerate: true)
+
+        XCTAssertFalse(subject.isToolbarStateCollapsed)
+    }
+
+    func testScrollDidEndDragging_ScrollingUp_whileKeyboardShowingWithBottomBar_keepsToolbarCollapsed() {
+        let delegate = MockLegacyTabScrollControllerDelegate()
+        let subject = createSubject(delegate: delegate)
+        setupTabScroll(with: subject)
+        subject.hideToolbars(animated: false)
+        delegate.isKeyboardShowingWithBottomAddressBar = true
+
+        mockGesture.gestureTranslation = CGPoint(x: 0, y: 100)
+        subject.handlePan(mockGesture)
+        subject.scrollViewDidEndDragging(tab.webView!.scrollView, willDecelerate: true)
+
+        XCTAssertTrue(subject.isToolbarStateCollapsed)
+    }
+
     func testDidSetTab_addsPullRefreshViewToScrollView() {
         let subject = createSubject()
         setupTabScroll(with: subject)
@@ -413,8 +440,8 @@ final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
         subject.tab = tab
     }
 
-    private func createSubject() -> LegacyTabScrollController {
-        let subject = LegacyTabScrollController(windowUUID: .XCTestDefaultUUID)
+    private func createSubject(delegate: LegacyTabScrollController.Delegate? = nil) -> LegacyTabScrollController {
+        let subject = LegacyTabScrollController(windowUUID: .XCTestDefaultUUID, delegate: delegate)
         setupToolbarViews(with: subject, overKeyboardContainer: overKeyboardContainer)
         trackForMemoryLeaks(subject)
         return subject
@@ -438,4 +465,10 @@ final class LegacyTabScrollControllerTests: XCTestCase, StoreTestUtility {
         mockStore = nil
         StoreTestUtilityHelper.resetStore()
     }
+}
+
+private final class MockLegacyTabScrollControllerDelegate: LegacyTabScrollController.Delegate {
+    var isKeyboardShowingWithBottomAddressBar = false
+
+    func toolbarDisplayStateDidChange() {}
 }

@@ -29,6 +29,10 @@ struct GenericSelectableItemCellView: View {
         return Color(theme?.colors.layer5 ?? UIColor.clear)
     }
 
+    var selectionTraits: AccessibilityTraits {
+        isSelected ? .isSelected : []
+    }
+
     var body: some View {
         HStack {
             Text(title)
@@ -51,6 +55,7 @@ struct GenericSelectableItemCellView: View {
         .accessibilityLabel(title)
         .accessibilityValue(isSelected ? "1" : "0")
         .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(selectionTraits)
         .onTapGesture {
             onTap()
         }

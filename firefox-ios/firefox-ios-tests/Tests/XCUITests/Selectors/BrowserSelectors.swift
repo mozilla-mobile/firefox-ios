@@ -53,6 +53,8 @@ protocol BrowserSelectorsSet {
     var ADDRESS_BAR_LEADING_SKELETON: Selector { get }
     var ADDRESS_BAR_TRAILING_SKELETON: Selector { get }
     var WEB_VIEW: Selector { get }
+    var WEB_VIEW_IMAGE: Selector { get }
+    var PROGRESS_INDICATOR: Selector { get }
     func linkElement(named name: String) -> Selector
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
@@ -60,6 +62,7 @@ protocol BrowserSelectorsSet {
     func suggestResultTitle(beginningWith prefix: String) -> Selector
     func suggestResultRow(titleBeginningWith prefix: String) -> Selector
     func webViewText(_ text: String) -> Selector
+    func webViewElement(_ type: XCUIElement.ElementType, labeled label: String) -> Selector
     var all: [Selector] { get }
 }
 
@@ -379,6 +382,22 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser"]
     )
 
+    var WEB_VIEW_IMAGE: Selector {
+        Selector.element(
+            .image,
+            in: WEB_VIEW,
+            value: "image",
+            description: "Image in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    let PROGRESS_INDICATOR = Selector.elementType(
+        .progressIndicator,
+        description: "Page load progress indicator",
+        groups: ["browser"]
+    )
+
     func linkElement(named name: String) -> Selector {
         Selector.linkById(
             name,
@@ -409,6 +428,19 @@ struct BrowserSelectors: BrowserSelectorsSet {
             text,
             in: WEB_VIEW,
             description: "Text '\(text)' in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    /// Matches an element of `type` inside the web view by its label, identifier or placeholder,
+    /// as web form fields often have no label and are only named by their placeholder.
+    func webViewElement(_ type: XCUIElement.ElementType, labeled label: String) -> Selector {
+        Selector.element(
+            type,
+            in: WEB_VIEW,
+            matching: NSPredicate(format: "label == %@ OR identifier == %@ OR placeholderValue == %@", label, label, label),
+            value: label,
+            description: "\(type) '\(label)' in the web view",
             groups: ["browser", "webview"]
         )
     }
@@ -451,7 +483,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
                            TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
-                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW,
+                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW, WEB_VIEW_IMAGE, PROGRESS_INDICATOR,
                            COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }
 }

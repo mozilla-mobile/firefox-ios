@@ -149,7 +149,7 @@ class BrowserViewController: UIViewController,
     private var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter?
 
     /// Set on background if the VPN is running
-    private var shouldShowVPNStatusPill = false
+    private var vpnStatusPillBackgroundDate: Date?
     private lazy var vpnStatusPillPresenter = VPNStatusPillPresenter(topAnchorView: header) { [weak self] in
         self?.navigationHandler?.presentVPNSettings()
     }
@@ -797,6 +797,11 @@ class BrowserViewController: UIViewController,
         updateStatusBarVisibility()
     }
 
+    /// Uses the laid out position, not the user preference: landscape and the expanded Duo move a bottom bar to the top.
+    var isKeyboardShowingWithBottomAddressBar: Bool {
+        return keyboardState != nil && isBottomSearchBar
+    }
+
     func updateStatusBarVisibility() {
         UIView.animate(withDuration: 0.2) {
             self.setNeedsStatusBarAppearanceUpdate()
@@ -908,7 +913,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
-        shouldShowVPNStatusPill = vpnStatusPillPresenter.isVPNRunning
+        vpnStatusPillBackgroundDate = vpnStatusPillPresenter.isVPNRunning ? Date() : nil
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -2199,13 +2204,17 @@ class BrowserViewController: UIViewController,
 
     // MARK: - VPN status pill
 
-    /// Only shows the pill when the app returns from the background, if the VPN was on when it left.
+    // shows the pill when the app returns from background after the inactivity threshold,
+    // only if vpn was on at background time
     private func showVPNStatusPillIfNeeded() {
-        guard shouldShowVPNStatusPill,
+        guard let backgroundDate = vpnStatusPillBackgroundDate,
+              VPNStatusPillPresenter.skipNextInactivityThreshold
+                || VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnStatusPill)
         else { return }
-        shouldShowVPNStatusPill = false
+        vpnStatusPillBackgroundDate = nil
+        VPNStatusPillPresenter.skipNextInactivityThreshold = false // for debug setting
         vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
@@ -3696,12 +3705,8 @@ class BrowserViewController: UIViewController,
             // This let's the user spam the Cmd+T button without lots of responder changes.
             guard let self, tab == self.tabManager.selectedTab else { return }
 
-            store.dispatch(ToolbarModernAction.animationStateChanged(shouldAnimate: true),
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
                            forWindowUUID: self.windowUUID)
-            let action = ToolbarAction(searchTerm: searchText,
-                                       windowUUID: self.windowUUID,
-                                       actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
         }
     }
 

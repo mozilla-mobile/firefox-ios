@@ -37,6 +37,10 @@ struct GenericImageOption: View, FeatureFlaggable {
         return Color(theme.colors.iconAccent)
     }
 
+    var selectionTraits: AccessibilityTraits {
+        isSelected ? .isSelected : []
+    }
+
     var body: some View {
         VStack(spacing: UX.spacing) {
             selectableOptionVisual
@@ -51,6 +55,7 @@ struct GenericImageOption: View, FeatureFlaggable {
         .accessibilityLabel("\(label)")
         .accessibilityValue("\(isSelected ? 1 : 0)")
         .accessibilityAddTraits([.isButton])
+        .accessibilityAddTraits(selectionTraits)
         .accessibilityAction {
             onSelected?()
         }

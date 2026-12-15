@@ -747,11 +747,13 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
+        let actionCalled = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
 
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.didStartEditingUrl)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        guard case .didStartEditingUrl(let searchTerm) = actionCalled else {
+            return XCTFail("Expected didStartEditingUrl, got \(actionCalled)")
+        }
+        XCTAssertNil(searchTerm)
 
         let savedMetric = try XCTUnwrap(
             mockGleanWrapper.savedEvents.first as? EventMetricType<GleanMetrics.Toolbar.SearchButtonTappedExtra>
@@ -928,6 +930,24 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
         XCTAssertEqual(actionType, SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine)
+    }
+
+    func testNavigationMiddleButtonDidChange_recordsMiddleButtonTypeTelemetry() throws {
+        let subject = createSubject()
+
+        subject.toolbarProvider.modernMiddleware(
+            mockStore.state,
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
+        )
+
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? StringMetricType)
+        let savedValue = try XCTUnwrap(mockGleanWrapper.savedValues.first as? String)
+
+        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 1)
+        XCTAssertTrue(savedMetric === GleanMetrics.UserToolbar.middleButtonType)
+        XCTAssertEqual(savedValue, NavigationBarMiddleButtonType.home.rawValue)
+        XCTAssertEqual(mockStore.dispatchedActions.count, 0)
     }
 
     // MARK: - RecentSearchModernAction

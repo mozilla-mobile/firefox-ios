@@ -292,13 +292,10 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                searchTerm: nil,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl
-            )
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
@@ -317,13 +314,10 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let reducer = addressBarReducer()
 
         let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             urlDidChangeState,
-            ToolbarAction(
-                searchTerm: nil,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl
-            )
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
@@ -334,6 +328,53 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(newState.shouldSelectSearchTerm)
         XCTAssertFalse(newState.didStartTyping)
         XCTAssertFalse(newState.isEmptySearch)
+    }
+
+    func test_didStartEditingUrlAction_withSearchTerm_usesSearchTerm() {
+        setupStore()
+        let initialState = createSubject()
+        let reducer = addressBarReducer()
+
+        let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
+        let newState = reducer.modernReducer(
+            urlDidChangeState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: "pizza"),
+            windowUUID
+        )
+
+        XCTAssertEqual(newState.searchTerm, "pizza")
+        XCTAssertTrue(newState.isEditing)
+        XCTAssertFalse(newState.isEmptySearch)
+    }
+
+    func test_didStartEditingUrlAction_withoutSearchTerm_keepsStateSearchTerm() {
+        setupStore()
+        let initialState = createSubject().copy(searchTerm: "existing term")
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+
+        XCTAssertEqual(newState.searchTerm, "existing term")
+        XCTAssertFalse(newState.isEmptySearch)
+    }
+
+    func test_didStartEditingUrlAction_afterTyping_resetsDidStartTyping() {
+        setupStore()
+        let initialState = createSubject().copy(isEditing: true).copy(didStartTyping: true)
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+
+        XCTAssertFalse(newState.didStartTyping)
+        XCTAssertTrue(newState.shouldSelectSearchTerm)
     }
 
     func test_lockIconChangedAction_returnsExpectedState() {
@@ -558,13 +599,10 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let reducer = addressBarReducer()
 
         let urlDidChangeState = loadWebsiteAction(state: initialState, reducer: reducer)
-        let editingState = reducer.legacyReducer(
+        let editingState = reducer.modernReducer(
             urlDidChangeState,
-            ToolbarAction(
-                searchTerm: nil,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl
-            )
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
         XCTAssertTrue(editingState.isEditing)
         XCTAssertTrue(editingState.shouldShowKeyboard)

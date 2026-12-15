@@ -57,13 +57,10 @@ final class NavigationBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = navigationBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                middleButton: .home,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.navigationMiddleButtonDidChange
-            )
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)

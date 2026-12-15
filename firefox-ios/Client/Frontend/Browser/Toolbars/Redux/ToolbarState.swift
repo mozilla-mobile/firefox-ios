@@ -155,7 +155,8 @@ struct ToolbarState: ScreenState, Sendable {
 
         switch action {
         case .userDidScroll(let minimizeAddressBar):
-            return state.copy(isAddressBarMinimized: minimizeAddressBar)
+            // Don't minimize while editing: minimizing disables interaction on the focused URL text field.
+            return state.copy(isAddressBarMinimized: minimizeAddressBar && !state.addressToolbar.isEditing)
 
         case .accessoryViewVisibilityChanged(let isVisible):
             // Don't force-minimize while the user is editing the address bar — editing shows its
@@ -198,8 +199,23 @@ struct ToolbarState: ScreenState, Sendable {
             return state.copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
                                                                                     action,
                                                                                     actionWindowUUID))
+        case .didStartEditingUrl:
+            // Editing restores a minimized address bar and re-enables the animations disabled by the tab tray
+            // and tab swipes.
+            return state
+                .copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
+                                                                            action,
+                                                                            actionWindowUUID))
+                .copy(isAddressBarMinimized: false)
+                .copy(shouldAnimate: true)
+
         case .numberOfTabsChanged(let count):
             return state.copy(numberOfTabs: count)
+
+        case .navigationMiddleButtonDidChange:
+            return state.copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
+                                                                                          action,
+                                                                                          actionWindowUUID))
 
         case .toolbarPositionChanged(let position):
             return state.copy(toolbarPosition: addressToolbarPositionFromSearchBarPosition(position))
@@ -233,13 +249,9 @@ struct ToolbarState: ScreenState, Sendable {
         case ToolbarActionType.didLoadToolbars:
             return handleDidLoadToolbars(state: state, action: action)
 
-        case ToolbarActionType.didStartEditingUrl:
-            return handleDidStartEditingUrl(state: state, action: action)
-
         case ToolbarActionType.urlDidChange,
             ToolbarMiddlewareActionType.googleLensAvailabilityDidChange,
             ToolbarActionType.didStartTyping,
-            ToolbarActionType.navigationMiddleButtonDidChange,
             TranslationsActionType.didStartTranslatingPage,
             TranslationsActionType.translationCompleted,
             TranslationsActionType.receivedTranslationLanguage,
@@ -310,12 +322,6 @@ struct ToolbarState: ScreenState, Sendable {
             .copy(canGoBack: toolbarAction?.canGoBack ?? state.canGoBack)
             .copy(canGoForward: toolbarAction?.canGoForward ?? state.canGoForward)
             .copy(isTranslationsEnabled: actionIsTranslationsEnabled ?? state.isTranslationsEnabled)
-    }
-
-    @MainActor
-    private static func handleDidStartEditingUrl(state: Self, action: Action) -> ToolbarState {
-        return handleToolbarUpdates(state: state, action: action)
-            .copy(isAddressBarMinimized: false)
     }
 
     @MainActor

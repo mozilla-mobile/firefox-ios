@@ -39,6 +39,7 @@ struct OnboardingSheetView: ThemeableView {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @AccessibilityFocusState private var isTitleFocused: Bool
     @State var theme: Theme
+    @ObservedObject private var state: OnboardingSheetState
     let windowUUID: WindowUUID
     let themeManager: ThemeManager
     private let configuration: OnboardingSheetConfiguration
@@ -58,6 +59,7 @@ struct OnboardingSheetView: ThemeableView {
         windowUUID: WindowUUID,
         themeManager: ThemeManager,
         configuration: OnboardingSheetConfiguration,
+        state: OnboardingSheetState,
         onCTA: @escaping () -> Void,
         onLearnMore: @escaping () -> Void,
         onDismiss: @escaping () -> Void
@@ -65,6 +67,7 @@ struct OnboardingSheetView: ThemeableView {
         self.windowUUID = windowUUID
         self.themeManager = themeManager
         self.configuration = configuration
+        self.state = state
         self.onCTA = onCTA
         self.onLearnMore = onLearnMore
         self.onDismiss = onDismiss
@@ -236,10 +239,19 @@ struct OnboardingSheetView: ThemeableView {
     }
 
     private var ctaButton: some View {
-        Button(configuration.ctaTitle, action: onCTA)
-            .primaryButtonStyle(theme: theme)
-            .frame(maxWidth: UX.ctaButtonMaxWidth)
-            .accessibilityIdentifier(configuration.ctaAccessibilityIdentifier)
+        Button(action: onCTA) {
+            Text(configuration.ctaTitle)
+                .opacity(state.isLoading ? 0 : 1)
+                .overlay {
+                    if state.isLoading {
+                        ProgressView().tint(theme.colors.textSecondary.color)
+                    }
+                }
+        }
+        .primaryButtonStyle(theme: theme)
+        .disabled(state.isLoading)
+        .frame(maxWidth: UX.ctaButtonMaxWidth)
+        .accessibilityIdentifier(configuration.ctaAccessibilityIdentifier)
     }
 }
 
