@@ -55,7 +55,7 @@ pipelines:
         - firefox_fullfunctional_shard
         should_always_run: workflow
 
-  pipeline_firefox_test_ios_17:
+  pipeline_firefox_tests_ios17:
     workflows:
       firefox_tests_ios17: {}
       firefox_smoketest_run:
@@ -443,12 +443,25 @@ workflows:
     - restore-spm-cache@3:
         is_always_run: true
     - activate-build-cache-for-xcode@0: {}
+    - &restore_firefox_simulator_runtime_cache
+      restore-cache@2:
+        title: Restore the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - &install_firefox_simulator_runtime
       script@1:
         title: Install the simulator runtime missing from the stack
         run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
         inputs:
-        - content: bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$DESTINATION"
+        - content: SIMULATOR_RUNTIME_CACHE_DIR="$BITRISE_SOURCE_DIR/simulator-runtime-cache" bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$DESTINATION"
+    - save-cache@1:
+        title: Save the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - xcode-build-for-test@3:
         title: Build Firefox iOS
         inputs:
@@ -488,6 +501,7 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - *restore_firefox_simulator_runtime_cache
     - *install_firefox_simulator_runtime
     - script@1:
         title: Copy xctestrun per device
@@ -513,6 +527,7 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - *restore_firefox_simulator_runtime_cache
     - *install_firefox_simulator_runtime
     - script@1:
         title: Copy xctestrun per shard
