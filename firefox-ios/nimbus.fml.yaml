@@ -43,6 +43,7 @@ include:
   - nimbus-features/multiDayOnboardingFeature.yaml
   - nimbus-features/nativeErrorPageFeature.yaml
   - nimbus-features/newBookmarkFolderTreeFeature.yaml
+  - nimbus-features/nimbusL10nValidationFeature.yaml
   - nimbus-features/novaDesignFeature.yaml
   - nimbus-features/onboardingFrameworkFeature.yaml
   - nimbus-features/privacyDashboardFeature.yaml
