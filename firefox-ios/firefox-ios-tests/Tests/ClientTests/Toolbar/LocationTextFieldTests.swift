@@ -193,7 +193,7 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(textField.text, "go")
     }
 
-    func testGoDiscardsUnmarkedSuffixAfterUIKitEditsInsidePrefix() throws {
+    func testGoPreservesPlainTextEndingInFormerSuggestionSuffix() throws {
         makeTextFieldEditing()
         let delegate = QueryDelegate { _ in }
         textField.autocompleteDelegate = delegate
@@ -202,13 +202,12 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(textField.text, "notion.so")
         textField.unmarkText()
 
-        // Simulate the state UIKit delivers after replacing the first letter.
-        textField.text = "gotion.so"
+        textField.text = "motion.so"
         let caret = try XCTUnwrap(textField.position(from: textField.beginningOfDocument, offset: 1))
         textField.selectedTextRange = textField.textRange(from: caret, to: caret)
         _ = textField.textFieldShouldReturn(textField)
 
-        XCTAssertEqual(delegate.submittedText, "go")
+        XCTAssertEqual(delegate.submittedText, "motion.so")
     }
 
     func testGoPreservesFullReplacementEndingInFormerSuggestionSuffix() throws {
@@ -228,7 +227,7 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(delegate.submittedText, "motion.so")
     }
 
-    func testTypingOverSelectedPrefixPreservesUnselectedLetters() throws {
+    func testTypingOverNewSelectionPreservesUnselectedText() throws {
         makeTextFieldEditing()
         textField.text = "no"
         textField.setAutocompleteSuggestion("notion.so")
@@ -237,9 +236,9 @@ final class LocationTextFieldTests: XCTestCase {
         let afterN = try XCTUnwrap(textField.position(from: start, offset: 1))
         textField.selectedTextRange = textField.textRange(from: start, to: afterN)
 
-        textField.insertText("g")
+        textField.insertText("m")
 
-        XCTAssertEqual(textField.text, "go")
+        XCTAssertEqual(textField.text, "motion.so")
     }
 
     func testTypingTwoNsWithAttributedInputIgnoresStaleHistorySuggestion() throws {
@@ -255,6 +254,17 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(delegate.submittedText, "nn")
     }
 
+    func testQueuedEditPreservesMatchingSelectionInDifferentAddress() throws {
+        let insertion = try showSuggestionAfterFirstN("nytimes.com")
+        textField.unmarkText()
+        textField.text = "mytimes.com"
+        textField.selectedTextRange = textField.textRange(from: insertion.start, to: textField.endOfDocument)
+
+        textField.replace(insertion, withText: "a")
+
+        XCTAssertEqual(textField.text, "maytimes.com")
+    }
+
     func testQueuedEditAfterKeyboardUnmarksCompletion() throws {
         let insertion = try showSuggestionAfterFirstN("notion.so")
         textField.unmarkText()
@@ -262,6 +272,15 @@ final class LocationTextFieldTests: XCTestCase {
         textField.replace(insertion, withText: "b")
         _ = textField.textFieldShouldReturn(textField)
         XCTAssertEqual(textField.text, "nb")
+    }
+
+    func testQueuedEditAfterThemeChangeStillReplacesSuggestion() throws {
+        let insertion = try showSuggestionAfterFirstN("nytimes.com")
+        textField.applyTheme(theme: themeManager.getCurrentTheme(for: .XCTestDefaultUUID))
+
+        textField.replace(insertion, withText: "y")
+
+        XCTAssertEqual(textField.text, "ny")
     }
 
     func testQueuedEditAfterKeyboardSwitchReplacesSelectedCompletion() throws {
@@ -323,18 +342,17 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertEqual(textField.text, "nn")
     }
 
-    func testLayoutDropsStaleSuffixBeforeEditingChangedIsDelivered() throws {
+    func testLayoutPreservesPlainTextEndingInFormerSuggestionSuffix() throws {
         _ = try showSuggestionAfterFirstN("nytimes.com")
         textField.unmarkText()
 
-        // UIKit has inserted the next key and moved the caret ahead of the old suffix.
-        textField.text = "nnytimes.com"
+        textField.text = "mytimes.com"
         let caret = try XCTUnwrap(textField.position(from: textField.beginningOfDocument, offset: 2))
         textField.selectedTextRange = textField.textRange(from: caret, to: caret)
         textField.setNeedsLayout()
         textField.layoutIfNeeded()
 
-        XCTAssertEqual(textField.text, "nn")
+        XCTAssertEqual(textField.text, "mytimes.com")
     }
 
     func testKeyboardCanUpdateItsOwnMarkedTextInTheMiddleOfAQuery() throws {
@@ -383,6 +401,25 @@ final class LocationTextFieldTests: XCTestCase {
         XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "か"))
         let composition = try XCTUnwrap(textField.markedTextRange)
         XCTAssertEqual(textField.text(in: composition), "かな")
+    }
+
+    func testAutocompleteSuggestion_whenArrivingBeforeApprovedKeystrokeIsApplied_isDropped() {
+        makeTextFieldEditing()
+        textField.text = "r"
+
+        // UIKit approved "e" but has not inserted it yet when the suggestion for "r" arrives.
+        let insertion = NSRange(location: 1, length: 0)
+        XCTAssertTrue(textField.textField(textField, shouldChangeCharactersIn: insertion, replacementString: "e"))
+        textField.setAutocompleteSuggestion("reddit.com")
+        XCTAssertNil(textField.markedTextRange)
+        XCTAssertEqual(textField.text, "r")
+
+        // Once the keystroke lands, the suggestion for the new prefix applies normally.
+        textField.text = "re"
+        textField.sendActions(for: .editingChanged)
+        textField.setAutocompleteSuggestion("reddit.com")
+        _ = textField.textFieldShouldReturn(textField)
+        XCTAssertEqual(textField.text, "reddit.com")
     }
 
     func testApplyTheme_refreshesMarkedText() {
