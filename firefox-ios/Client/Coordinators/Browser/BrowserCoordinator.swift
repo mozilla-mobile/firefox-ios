@@ -40,7 +40,6 @@ final class BrowserCoordinator: BaseCoordinator,
                           WebCompatReportCoordinatorNavigationDelegate,
                           BrowsingSettingsDelegate,
                           WallpaperEngagementCoordinatorDelegate,
-                          VPNOnboardingCoordinatorDelegate,
                           FeatureFlaggable {
     private enum UX {
         static let searchEnginePopoverSize = CGSize(width: 250, height: 536)
@@ -75,11 +74,14 @@ final class BrowserCoordinator: BaseCoordinator,
     private var pendingOnboardingCardAction: OnboardingCardButtonAction = .none
     private let quickAnswersSessionStorage: QuickAnswersSessionStorage
     private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
+    private let wallpaperManager: WallpaperManagerInterface
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
             if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
-            return child is TermsOfUseCoordinator || child is WallpaperEngagementCoordinator
+            return child is TermsOfUseCoordinator
+                || child is WallpaperEngagementCoordinator
+                || child is TabTrayCoordinator
         }
     }
 
@@ -99,6 +101,7 @@ final class BrowserCoordinator: BaseCoordinator,
          googleLensService: GoogleLensServicing = GoogleLensService(),
          quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
          quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
+         wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -119,6 +122,7 @@ final class BrowserCoordinator: BaseCoordinator,
         self.googleLensService = googleLensService
         self.quickAnswersSessionStorage = quickAnswersSessionStorage
         self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
+        self.wallpaperManager = wallpaperManager
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -212,16 +216,13 @@ final class BrowserCoordinator: BaseCoordinator,
             router: router,
             windowUUID: windowUUID,
             tabManager: tabManager,
-            prefs: profile.prefs
+            prefs: profile.prefs,
+            wallpaperManager: wallpaperManager
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
         coordinator.delegate = self
-        add(child: coordinator)
-        browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
-            coordinator.start()
-        }
+        startBlockingSheet(coordinator) { coordinator.start() }
     }
 
     private func showVPNOnboardingIfNeeded() {
@@ -241,11 +242,18 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
-        coordinator.delegate = self
+        startBlockingSheet(coordinator) { coordinator.start() }
+    }
+
+    private func startBlockingSheet(_ coordinator: Coordinator, start: @escaping () -> Void) {
         add(child: coordinator)
         browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
-            coordinator.start()
+        // Waits a run loop so the keyboard dismissal and content embedding settle before presenting,
+        // then checks again since something else may have been presented meanwhile.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            guard !router.isPresenting else { return remove(child: coordinator) }
+            start()
         }
     }
 
@@ -1561,7 +1569,9 @@ final class BrowserCoordinator: BaseCoordinator,
             message: .VPN.ErrorConnectingPopup.Body,
             preferredStyle: .alert
         )
-        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default)
+        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default) { [weak self] _ in
+            self?.dismissVPNOnboarding()
+        }
         alert.addAction(closeAction)
         alert.preferredAction = closeAction
         addVPNAlertAction(to: alert, title: .VPN.ErrorConnectingPopup.RetryButtonText, action: .start)
@@ -1601,6 +1611,11 @@ final class BrowserCoordinator: BaseCoordinator,
             guard let self else { return }
             store.dispatch(action, forWindowUUID: self.windowUUID)
         })
+    }
+
+    private func dismissVPNOnboarding() {
+        guard #available(iOS 17.0, *) else { return }
+        childCoordinators.lazy.compactMap { $0 as? VPNOnboardingCoordinator }.first?.dismiss()
     }
 
     private func presentVPNAlert(_ alert: UIAlertController) {
@@ -1846,13 +1861,6 @@ final class BrowserCoordinator: BaseCoordinator,
     func wallpaperEngagementDidTapCTA(from coordinator: WallpaperEngagementCoordinator) {
         remove(child: coordinator)
         show(settings: .wallpaper)
-    }
-
-    // MARK: - VPNOnboardingCoordinatorDelegate
-
-    func vpnOnboardingDidTapCTA(from coordinator: Coordinator) {
-        remove(child: coordinator)
-        presentVPNSettings()
     }
 
     // MARK: - ParentCoordinatorDelegate

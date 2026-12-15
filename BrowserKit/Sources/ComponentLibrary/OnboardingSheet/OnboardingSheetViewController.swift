@@ -10,6 +10,7 @@ import UIKit
 /// the presenter owns the presentation style and the dismissal.
 public final class OnboardingSheetViewController: UIViewController {
     private let hostingController: UIHostingController<OnboardingSheetView>
+    private let state = OnboardingSheetState()
     private let onCTA: () -> Void
     private let onLearnMore: () -> Void
     private let onDismiss: () -> Void
@@ -29,11 +30,18 @@ public final class OnboardingSheetViewController: UIViewController {
             windowUUID: windowUUID,
             themeManager: themeManager,
             configuration: configuration,
+            state: state,
             onCTA: onCTA,
             onLearnMore: onLearnMore,
             onDismiss: onDismiss
         ))
         super.init(nibName: nil, bundle: nil)
+    }
+
+    /// Shows a spinner in the CTA and disables it.
+    public var isLoading: Bool {
+        get { state.isLoading }
+        set { state.isLoading = newValue }
     }
 
     required init?(coder: NSCoder) {
@@ -47,4 +55,8 @@ public final class OnboardingSheetViewController: UIViewController {
         hostingController.view.pinToSuperview()
         hostingController.didMove(toParent: self)
     }
+}
+
+final class OnboardingSheetState: ObservableObject {
+    @Published var isLoading = false
 }
