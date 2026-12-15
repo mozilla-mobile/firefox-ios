@@ -52,7 +52,22 @@ struct NavigationBarState: StateType, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? ToolbarModernAction else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
+
+        if let action = action as? ToolbarMiddlewareModernAction {
+            return handleToolbarMiddlewareModern(state: state, action: action)
+        } else if let action = action as? ToolbarModernAction {
+            return handleToolbarModernAction(state: state, action: action)
+        } else {
+            return defaultState(from: state)
+        }
+    }
+
+    // MARK: Specific ModernAction type handlers
+
+    private static func handleToolbarModernAction(state: Self, action: ToolbarModernAction) -> Self {
         switch action {
         case .navigationMiddleButtonDidChange(let middleButton):
             return state.copy(middleButton: middleButton)
@@ -61,31 +76,18 @@ struct NavigationBarState: StateType, Equatable {
         }
     }
 
-    static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
-        guard action.windowUUID == .unavailable || action.windowUUID == state.windowUUID
-        else {
-            return defaultState(from: state)
-        }
-
-        switch action.actionType {
-        case ToolbarActionType.didLoadToolbars:
-            return handleDidLoadToolbarsAction(state: state, action: action)
-
-        default:
-            return defaultState(from: state)
+    private static func handleToolbarMiddlewareModern(state: Self, action: ToolbarMiddlewareModernAction) -> Self {
+        switch action {
+        case .didLoadToolbars(let configuration):
+            return state
+                .copy(middleButton: configuration.middleButton)
+                .copy(isNovaDesignEnabled: configuration.isNovaDesignEnabled)
         }
     }
 
-    private static func handleDidLoadToolbarsAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction,
-              let middleButton = toolbarAction.middleButton
-        else {
-            return defaultState(from: state)
-        }
-
-        return state
-            .copy(middleButton: middleButton)
-            .copy(isNovaDesignEnabled: toolbarAction.isNovaDesignEnabled ?? state.isNovaDesignEnabled)
+    static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
+        // This state does not handle any legacy actions.
+        return defaultState(from: state)
     }
 
     static func defaultState(from state: NavigationBarState) -> NavigationBarState {

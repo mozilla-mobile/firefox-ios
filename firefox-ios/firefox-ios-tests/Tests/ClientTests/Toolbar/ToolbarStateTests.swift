@@ -51,17 +51,31 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let configuration = ToolbarLoadConfiguration(
+            toolbarPosition: .top,
+            toolbarLayout: .version2,
+            tabTrayButtonStyle: .screenshot,
+            isTranslucent: true,
+            middleButton: .home,
+            isTranslationsEnabled: false,
+            isNovaDesignEnabled: true
+        )
+
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                toolbarPosition: .top,
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didLoadToolbars)
+            ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
         XCTAssertEqual(newState.toolbarPosition, .top)
+        XCTAssertEqual(newState.toolbarLayout, .version2)
+        XCTAssertEqual(newState.tabTrayButtonStyle, .screenshot)
+        XCTAssertTrue(newState.isTranslucent)
+        XCTAssertFalse(newState.isTranslationsEnabled)
+        XCTAssertEqual(newState.navigationToolbar.middleButton, .home)
+        XCTAssertTrue(newState.navigationToolbar.isNovaDesignEnabled)
+        XCTAssertTrue(newState.addressToolbar.isNovaDesignEnabled)
         XCTAssertFalse(newState.isPrivateMode)
         XCTAssertTrue(newState.isShowingNavigationToolbar)
         XCTAssertFalse(newState.isShowingTopTabs)

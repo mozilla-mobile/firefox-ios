@@ -153,12 +153,28 @@ struct ToolbarState: ScreenState, Sendable {
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
-    // swiftlint:disable:next closure_body_length
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? ToolbarModernAction,
-              actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID
-        else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
 
+        if let action = action as? ToolbarMiddlewareModernAction {
+            return handleToolbarMiddlewareModern(toolbarMiddlewareAction: action,
+                                                 forWindowUUID: actionWindowUUID,
+                                                 forState: state)
+        } else if let action = action as? ToolbarModernAction {
+            return handleToolbarModernAction(toolbarAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else {
+            return defaultState(from: state)
+        }
+    }
+
+    // MARK: Specific ModernAction type handlers
+
+    @MainActor
+    private static func handleToolbarModernAction(toolbarAction action: ToolbarModernAction,
+                                                  forWindowUUID actionWindowUUID: WindowUUID,
+                                                  forState state: Self) -> ToolbarState {
         switch action {
         case .userDidScroll(let minimizeAddressBar):
             // Don't minimize while editing: minimizing disables interaction on the focused URL text field.
@@ -233,6 +249,19 @@ struct ToolbarState: ScreenState, Sendable {
         }
     }
 
+    @MainActor
+    private static func handleToolbarMiddlewareModern(toolbarMiddlewareAction action: ToolbarMiddlewareModernAction,
+                                                      forWindowUUID actionWindowUUID: WindowUUID,
+                                                      forState state: Self) -> ToolbarState {
+        switch action {
+        case .didLoadToolbars(let configuration):
+            return handleDidLoadToolbars(state: state,
+                                         action: action,
+                                         configuration: configuration,
+                                         windowUUID: actionWindowUUID)
+        }
+    }
+
     private static func handleDidSetTabScreenshot(state: Self, previous: UIImage?, next: UIImage?) -> ToolbarState {
         return state
             .copy(previousTabScreenshot: previous)
@@ -252,9 +281,6 @@ struct ToolbarState: ScreenState, Sendable {
         }
 
         switch action.actionType {
-        case ToolbarActionType.didLoadToolbars:
-            return handleDidLoadToolbars(state: state, action: action)
-
         case ToolbarActionType.urlDidChange,
             ToolbarMiddlewareActionType.googleLensAvailabilityDidChange,
             ToolbarActionType.didStartTyping,
@@ -282,23 +308,24 @@ struct ToolbarState: ScreenState, Sendable {
     }
 
     @MainActor
-    private static func handleDidLoadToolbars(state: Self, action: Action) -> ToolbarState {
-        guard let toolbarAction = action as? ToolbarAction,
-              let toolbarPosition = toolbarAction.toolbarPosition,
-              let toolbarLayout = toolbarAction.toolbarLayout,
-              let tabTrayButtonStyle = toolbarAction.tabTrayButtonStyle,
-              let isTranslucent = toolbarAction.isTranslucent
-        else { return defaultState(from: state) }
+    private static func handleDidLoadToolbars(state: Self,
+                                              action: ToolbarMiddlewareModernAction,
+                                              configuration: ToolbarLoadConfiguration,
+                                              windowUUID: WindowUUID) -> ToolbarState {
+        let position = addressToolbarPositionFromSearchBarPosition(configuration.toolbarPosition)
 
-        let position = addressToolbarPositionFromSearchBarPosition(toolbarPosition)
         return state
             .copy(toolbarPosition: position)
-            .copy(toolbarLayout: toolbarLayout)
-            .copy(tabTrayButtonStyle: tabTrayButtonStyle)
-            .copy(addressToolbar: AddressBarState.reducer.legacyReducer(state.addressToolbar, toolbarAction))
-            .copy(navigationToolbar: NavigationBarState.reducer.legacyReducer(state.navigationToolbar, toolbarAction))
-            .copy(isTranslucent: isTranslucent)
-            .copy(isTranslationsEnabled: toolbarAction.isTranslationsEnabled ?? state.isTranslationsEnabled)
+            .copy(toolbarLayout: configuration.toolbarLayout)
+            .copy(tabTrayButtonStyle: configuration.tabTrayButtonStyle)
+            .copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
+                                                                        action,
+                                                                        windowUUID))
+            .copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
+                                                                              action,
+                                                                              windowUUID))
+            .copy(isTranslucent: configuration.isTranslucent)
+            .copy(isTranslationsEnabled: configuration.isTranslationsEnabled)
     }
 
     // Both actions carry the page's scroll offset; only whether it is past the top matters.
