@@ -149,7 +149,7 @@ class BrowserViewController: UIViewController,
     private var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter?
 
     /// Set on background if the VPN is running
-    private var shouldShowVPNStatusPill = false
+    private var vpnStatusPillBackgroundDate: Date?
     private lazy var vpnStatusPillPresenter = VPNStatusPillPresenter(topAnchorView: header) { [weak self] in
         self?.navigationHandler?.presentVPNSettings()
     }
@@ -666,9 +666,11 @@ class BrowserViewController: UIViewController,
 
     func searchBarPositionDidChange(newSearchBarPosition: SearchBarPosition?) {
         guard let newSearchBarPosition else { return }
-        // iPhone Duo edge case: Changing top bar mode to bottom from the app settings should not
-        // update the UI to bottom bar when in expanded mode.
-        let effectiveSearchBarPosition: SearchBarPosition = traitCollection.duoExpanded ? .top : newSearchBarPosition
+        // The position selected in settings is not applied when the layout can't show the bottom toolbar
+        // (iPhone landscape, iPhone Duo expanded). It's kept as the user preference and applied once the
+        // layout allows it, see `updateAddressToolbarContainerPosition`.
+        let effectiveSearchBarPosition = toolbarHelper.effectiveSearchBarPosition(for: newSearchBarPosition,
+                                                                                  traitCollection: traitCollection)
 
         isBottomSearchBar = effectiveSearchBarPosition == .bottom
         tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
@@ -913,7 +915,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
-        shouldShowVPNStatusPill = vpnStatusPillPresenter.isVPNRunning
+        vpnStatusPillBackgroundDate = vpnStatusPillPresenter.isVPNRunning ? Date() : nil
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -2204,13 +2206,17 @@ class BrowserViewController: UIViewController,
 
     // MARK: - VPN status pill
 
-    /// Only shows the pill when the app returns from the background, if the VPN was on when it left.
+    // shows the pill when the app returns from background after the inactivity threshold,
+    // only if vpn was on at background time
     private func showVPNStatusPillIfNeeded() {
-        guard shouldShowVPNStatusPill,
+        guard let backgroundDate = vpnStatusPillBackgroundDate,
+              VPNStatusPillPresenter.skipNextInactivityThreshold
+                || VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnStatusPill)
         else { return }
-        shouldShowVPNStatusPill = false
+        vpnStatusPillBackgroundDate = nil
+        VPNStatusPillPresenter.skipNextInactivityThreshold = false // for debug setting
         vpnStatusPillPresenter.show(theme: currentTheme())
     }
 

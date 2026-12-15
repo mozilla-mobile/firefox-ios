@@ -192,11 +192,10 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let editingState = reducer.legacyReducer(
+        let editingState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl)
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
         XCTAssertTrue(editingState.addressToolbar.isEditing)
 

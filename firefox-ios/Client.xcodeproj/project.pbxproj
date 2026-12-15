@@ -378,6 +378,7 @@
 		21A44804304AFCE70054DF7C /* TrailingPageActionsBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A44803304AFCE70054DF7C /* TrailingPageActionsBuilder.swift */; };
 		21A44806304B48400054DF7C /* TrailingPageActionsBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A44805304B48400054DF7C /* TrailingPageActionsBuilderTests.swift */; };
 		21A44808304B54BB0054DF7C /* LeadingPageActionsBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A44807304B54BB0054DF7C /* LeadingPageActionsBuilderTests.swift */; };
+		21A8B60D30CC57220035FD5B /* ToolbarHelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A8B60C30CC57220035FD5B /* ToolbarHelperTests.swift */; };
 		21AFCFEE2AE80B700027E9CE /* TabsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AFCFED2AE80B700027E9CE /* TabsCoordinator.swift */; };
 		21AFCFF02AE80D370027E9CE /* RemoteTabsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21AFCFEF2AE80D370027E9CE /* RemoteTabsCoordinator.swift */; };
 		21B337BB29B67E4100E4F806 /* BrowserViewControllerWebViewDelegateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21B337BA29B67E4100E4F806 /* BrowserViewControllerWebViewDelegateTests.swift */; };
@@ -2174,6 +2175,7 @@
 		DACDE996225E537900C8F37F /* VersionSettingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DACDE995225E537900C8F37F /* VersionSettingTests.swift */; };
 		DAE6DF1B29AD78DA0094BD1B /* BrowserViewController+ZoomPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE6DF1A29AD78DA0094BD1B /* BrowserViewController+ZoomPage.swift */; };
 		DB0742673526460E9FE2477D /* GoogleLensInterstitialViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F41CA5F8C8245DABEED0E7D /* GoogleLensInterstitialViewController.swift */; };
+		DB5811000000000000000012 /* GenericImageOptionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB5811000000000000000011 /* GenericImageOptionTests.swift */; };
 		DB58110000000000000002 /* GenericSelectableItemCellViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB58110000000000000001 /* GenericSelectableItemCellViewTests.swift */; };
 		DB58110000000000000004 /* NavigationBarMiddleButtonSelectionViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB58110000000000000003 /* NavigationBarMiddleButtonSelectionViewTests.swift */; };
 		DB58110000000000000006 /* SwiftUIViewTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB58110000000000000005 /* SwiftUIViewTestHelpers.swift */; };
@@ -2447,6 +2449,8 @@
 		EDADF77C2D70C58200C39295 /* SettingsTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF77B2D70C58200C39295 /* SettingsTelemetry.swift */; };
 		EDADF77F2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF77E2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift */; };
 		EDADF7842D70DAF800C39295 /* SettingsTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */; };
+		EDB9435030C2263F00CA894E /* InstallationFlowPreparer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9434F30C2263F00CA894E /* InstallationFlowPreparer.swift */; };
+		EDB9435230C22F3500CA894E /* InstallationFlowPreparerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9435130C22F3500CA894E /* InstallationFlowPreparerTests.swift */; };
 		EDB948BE30C3521200CA894E /* CenterSearchEmbedBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */; };
 		EDB948C030C3524700CA894E /* CenterSearchEmbedBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */; };
 		EDB9BAC32F5F5BBD002168F0 /* AppComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB9BAC22F5F5BBD002168F0 /* AppComponent.swift */; };
@@ -3460,6 +3464,7 @@
 		21A44803304AFCE70054DF7C /* TrailingPageActionsBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingPageActionsBuilder.swift; sourceTree = "<group>"; };
 		21A44805304B48400054DF7C /* TrailingPageActionsBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingPageActionsBuilderTests.swift; sourceTree = "<group>"; };
 		21A44807304B54BB0054DF7C /* LeadingPageActionsBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeadingPageActionsBuilderTests.swift; sourceTree = "<group>"; };
+		21A8B60C30CC57220035FD5B /* ToolbarHelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarHelperTests.swift; sourceTree = "<group>"; };
 		21AFCFED2AE80B700027E9CE /* TabsCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabsCoordinator.swift; sourceTree = "<group>"; };
 		21AFCFEF2AE80D370027E9CE /* RemoteTabsCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteTabsCoordinator.swift; sourceTree = "<group>"; };
 		21B337BA29B67E4100E4F806 /* BrowserViewControllerWebViewDelegateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserViewControllerWebViewDelegateTests.swift; sourceTree = "<group>"; };
@@ -12436,6 +12441,7 @@
 		DAD46F3324A1606C001B3967 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		DAD46F3524A1606C001B3967 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		DAE6DF1A29AD78DA0094BD1B /* BrowserViewController+ZoomPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BrowserViewController+ZoomPage.swift"; sourceTree = "<group>"; };
+		DB5811000000000000000011 /* GenericImageOptionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericImageOptionTests.swift; sourceTree = "<group>"; };
 		DB58110000000000000001 /* GenericSelectableItemCellViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenericSelectableItemCellViewTests.swift; sourceTree = "<group>"; };
 		DB58110000000000000003 /* NavigationBarMiddleButtonSelectionViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationBarMiddleButtonSelectionViewTests.swift; sourceTree = "<group>"; };
 		DB58110000000000000005 /* SwiftUIViewTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIViewTestHelpers.swift; sourceTree = "<group>"; };
@@ -12836,6 +12842,8 @@
 		EDADF77B2D70C58200C39295 /* SettingsTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTelemetry.swift; sourceTree = "<group>"; };
 		EDADF77E2D70D35B00C39295 /* AppIconSelectionTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconSelectionTelemetryTests.swift; sourceTree = "<group>"; };
 		EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTelemetryTests.swift; sourceTree = "<group>"; };
+		EDB9434F30C2263F00CA894E /* InstallationFlowPreparer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallationFlowPreparer.swift; sourceTree = "<group>"; };
+		EDB9435130C22F3500CA894E /* InstallationFlowPreparerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallationFlowPreparerTests.swift; sourceTree = "<group>"; };
 		EDB948BD30C3521200CA894E /* CenterSearchEmbedBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilder.swift; sourceTree = "<group>"; };
 		EDB948BF30C3524700CA894E /* CenterSearchEmbedBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CenterSearchEmbedBuilderTests.swift; sourceTree = "<group>"; };
 		EDB94DDC89DE1F2C624C9841 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -14704,6 +14712,7 @@
 			isa = PBXGroup;
 			children = (
 				43E90256F9C140259BE2D396 /* InstallationHistoryStore.swift */,
+				EDB9434F30C2263F00CA894E /* InstallationFlowPreparer.swift */,
 				A8372AC9FB424B628EBF88C4 /* InstallationTelemetryService.swift */,
 			);
 			path = Redownloads;
@@ -15480,6 +15489,7 @@
 				EDADF7832D70DAF800C39295 /* SettingsTelemetryTests.swift */,
 				DACDE995225E537900C8F37F /* VersionSettingTests.swift */,
 				DB58110000000000000001 /* GenericSelectableItemCellViewTests.swift */,
+				DB5811000000000000000011 /* GenericImageOptionTests.swift */,
 				DB58110000000000000003 /* NavigationBarMiddleButtonSelectionViewTests.swift */,
 				FBADD1700000000000000001 /* LaunchPairingFromURLSettingTests.swift */,
 				C2FA00322FFF000100AD1FBD /* ResetTipsSettingTests.swift */,
@@ -15926,6 +15936,7 @@
 				B23192B2250C11D976E97558 /* DefaultVPNTelemetryTests.swift */,
 				A1B2C3D40000000000000003 /* GoogleLensTelemetryTests.swift */,
 				BC719121FA324FF09EDF9A8E /* InstallationHistoryStoreTests.swift */,
+				EDB9435130C22F3500CA894E /* InstallationFlowPreparerTests.swift */,
 				9265DC73B6F84B12B461E19B /* InstallationTelemetryServiceTests.swift */,
 				804500B94A2E44F9A4D703D9 /* InstallationTelemetryTests.swift */,
 				C0D3CA000000000000000003 /* SystemCameraTelemetryTests.swift */,
@@ -17781,6 +17792,7 @@
 		E16941B22C4E498600FF5F4E /* Toolbar */ = {
 			isa = PBXGroup;
 			children = (
+				21A8B60C30CC57220035FD5B /* ToolbarHelperTests.swift */,
 				21A44807304B54BB0054DF7C /* LeadingPageActionsBuilderTests.swift */,
 				01A634864799839312CA5C49 /* AddressToolbarContainerLensTests.swift */,
 				21A44805304B48400054DF7C /* TrailingPageActionsBuilderTests.swift */,
@@ -20962,6 +20974,7 @@
 				EB9A179D20E69A7F00B12184 /* PrivateModeUI.swift in Sources */,
 				8A2DAD4B2CC02AA00067ECD0 /* LabelButtonHeaderView.swift in Sources */,
 				8A2DAD4D2CC02AA10067ECD0 /* LabelButtonHeaderCell.swift in Sources */,
+				EDB9435030C2263F00CA894E /* InstallationFlowPreparer.swift in Sources */,
 				8A9B7A8A2F1A120100ABCDEF /* NewsAffordanceHeaderView.swift in Sources */,
 				EEB965112FBCCDFC00D6C232 /* PageRoute.swift in Sources */,
 				EEB965122FBCCDFC00D6C232 /* ReaderModeSchemeHandler.swift in Sources */,
@@ -22246,6 +22259,7 @@
 				8AA6ADB52742B567004EEE23 /* TelemetryWrapperTests.swift in Sources */,
 				21534904288201E300FADB4D /* GleanPlumbMessageManagerTests.swift in Sources */,
 				630EBE4D301109A30046E9BC /* GradientProgressBarTests.swift in Sources */,
+				EDB9435230C22F3500CA894E /* InstallationFlowPreparerTests.swift in Sources */,
 				C27484E42F55C4B600920313 /* MockSummarizerConfigFactory.swift in Sources */,
 				E1EAA5F32D4A705500D3039C /* ToolbarMiddlewareTests.swift in Sources */,
 				B0B0C0DE2F00000100A1B2C3 /* ToolbarBorderBehaviorTests.swift in Sources */,
@@ -22350,6 +22364,7 @@
 				8A94418A2CE3E190007FF4E5 /* MockSearchEngineManager.swift in Sources */,
 				DACDE996225E537900C8F37F /* VersionSettingTests.swift in Sources */,
 				DB58110000000000000002 /* GenericSelectableItemCellViewTests.swift in Sources */,
+				DB5811000000000000000012 /* GenericImageOptionTests.swift in Sources */,
 				DB58110000000000000004 /* NavigationBarMiddleButtonSelectionViewTests.swift in Sources */,
 				FBADD1700000000000000002 /* LaunchPairingFromURLSettingTests.swift in Sources */,
 				C2FA00332FFF000100AD1FBD /* ResetTipsSettingTests.swift in Sources */,
@@ -22554,6 +22569,7 @@
 				8A9D31622D13545A00171502 /* EditFolderViewModelTests.swift in Sources */,
 				ED6C23102DFB4F39005EDE1D /* UserTelemetryTests.swift in Sources */,
 				638201093038D86C003C51C5 /* SectionHeaderConfigurationTests.swift in Sources */,
+				21A8B60D30CC57220035FD5B /* ToolbarHelperTests.swift in Sources */,
 				2FDB10931A9FBEC5006CF312 /* PrefsTests.swift in Sources */,
 				ED33221630A3D007000C1AE7 /* TabLossTelemetryTests.swift in Sources */,
 				21FB441A2E7B3AE500A8818D /* MockRecordVisitObservationManager.swift in Sources */,

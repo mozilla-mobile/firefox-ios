@@ -49,6 +49,18 @@ final class GenericSelectableItemCellViewTests: XCTestCase {
         XCTAssertNotNil(render(subject))
     }
 
+    func testSelectionTraitsWhenSelected() {
+        let subject = createSubject(isSelected: true)
+
+        XCTAssertEqual(subject.selectionTraits, .isSelected)
+    }
+
+    func testSelectionTraitsWhenNotSelected() {
+        let subject = createSubject(isSelected: false)
+
+        XCTAssertTrue(subject.selectionTraits.isEmpty)
+    }
+
     private func createSubject(isSelected: Bool,
                                theme: Theme? = LightTheme(),
                                onTap: @escaping () -> Void = {}) -> GenericSelectableItemCellView {

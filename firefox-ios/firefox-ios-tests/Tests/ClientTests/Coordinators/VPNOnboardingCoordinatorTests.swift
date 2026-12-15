@@ -19,6 +19,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
     private var telemetry: MockVPNClientTelemetry!
     private var parentCoordinator: MockParentCoordinator!
     private var tabManager: MockTabManager!
+    private var vpnManager: MockVPNManager!
     private var horizontalSizeClass: UIUserInterfaceSizeClass = .compact
 
     override func setUp() async throws {
@@ -32,6 +33,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         parentCoordinator = MockParentCoordinator()
         tabManager = MockTabManager()
         tabManager.selectedTab = makeTab()
+        vpnManager = MockVPNManager()
     }
 
     override func tearDown() async throws {
@@ -41,6 +43,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         telemetry = nil
         parentCoordinator = nil
         tabManager = nil
+        vpnManager = nil
         horizontalSizeClass = .compact
         DependencyHelperMock().reset()
         try await super.tearDown()
@@ -91,6 +94,20 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
 
     func test_shouldShow_whenSheetAlreadyShown_returnsFalse() {
         prefs.setBool(true, forKey: PrefsKeys.VPNSettings.onboardingSheetShown)
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.shouldShow())
+    }
+
+    func test_shouldShow_whenVPNIsRunning_returnsFalse() {
+        vpnManager.isRunning = true
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.shouldShow())
+    }
+
+    func test_shouldShow_whenVPNIsConnecting_returnsFalse() {
+        vpnManager.isConnecting = true
         let subject = createSubject()
 
         XCTAssertFalse(subject.shouldShow())
@@ -149,6 +166,18 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }
 
+    // MARK: - dismiss
+
+    func test_dismiss_dismissesSheetAndNotifiesParent() {
+        let subject = createSubject()
+        subject.start()
+
+        subject.dismiss()
+
+        XCTAssertEqual(router.dismissCalled, 1)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
     // MARK: - Helpers
 
     private func createSubject() -> VPNOnboardingCoordinator {
@@ -157,6 +186,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
             windowUUID: .XCTestDefaultUUID,
             tabManager: tabManager,
             prefs: prefs,
+            vpnManager: vpnManager,
             telemetry: telemetry,
             featureFlagsProvider: featureFlagsProvider,
             traitCollectionProvider: { [horizontalSizeClass] in
