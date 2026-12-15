@@ -5321,9 +5321,9 @@ extension String {
 extension String {
     public enum TabGroups {
         public static let UngroupedTabsTitle = MZLocalizedString(
-            key: "TabGroups.UngroupedTabsTitle.v163",
+            key: "TabGroups.UngroupedTabsCountTitle.v163",
             tableName: "TabGroups",
-            value: "All Tabs (%@)",
+            value: "Tabs (%@)",
             comment: "Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count.")
         public static let NewTabGroupTitle = MZLocalizedString(
             key: "TabGroups.NewTabGroupTitle.v163",
@@ -5481,9 +5481,9 @@ extension String {
             value: "Move",
             comment: "Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu.")
         public static let ShowSelections = MZLocalizedString(
-            key: "TabGroups.ShowSelections.v163",
+            key: "TabGroups.ShowSelectedTabs.v163",
             tableName: "TabGroups",
-            value: "Show Selections (%@)",
+            value: "Show Selected (%@)",
             comment: "Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1.")
         public static let SelectedTabsTitle = MZLocalizedString(
             key: "TabGroups.SelectedTabsTitle.v163",
