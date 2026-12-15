@@ -1,0 +1,9 @@
+/* Primary button in the card deletion confirmation dialog. Tapping it deletes the saved credit card. */
+"CreditCard.Alert.DeleteCard.Button.Title.v162" = "Izdzēst";
+
+/* Message in the card deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the card also deletes it from the user's synced devices. */
+"CreditCard.Alert.DeleteCard.Message.v162" = "Tas izdzēsīs karti no %@ visām vienādotajām ierīcēm.";
+
+/* Title of the confirmation dialog shown when the user deletes a saved credit card. */
+"CreditCard.Alert.DeleteCard.Title.v162" = "Izdzēst karti?";
+

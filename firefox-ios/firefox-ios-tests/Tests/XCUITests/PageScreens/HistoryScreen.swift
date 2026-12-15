@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import XCTest
+
 @MainActor
 final class HistoryScreen {
     private let app: XCUIApplication
@@ -23,14 +25,51 @@ final class HistoryScreen {
         historyEntryExample.firstMatch.swipeLeft()
     }
 
+    func longPressMozillaEntry() {
+        let entry = sel.HISTORY_ENTRY_MOZILLA.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(entry)
+        entry.press(forDuration: 1.0)
+    }
+
     func tapDeleteButton() {
         let delete = sel.DELETE_BUTTON.element(in: app)
         BaseTestCase().mozWaitForElementToExist(delete)
         delete.waitAndTap()
     }
 
+    func tapShareOption() {
+        selectContextMenuOption(sel.SHARE_OPTION)
+    }
+
+    func tapRecentlyClosedOpenInNewTabOption() {
+        selectContextMenuOption(sel.RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION)
+    }
+
+    func tapRecentlyClosedOpenInPrivateTabOption() {
+        selectContextMenuOption(sel.RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION)
+    }
+
+    func assertRecentlyClosedContextMenuOptionsExist() {
+        BaseTestCase().waitForElementsToExist([
+            sel.RECENTLY_CLOSED_OPEN_IN_NEW_TAB_OPTION.element(in: app),
+            sel.RECENTLY_CLOSED_OPEN_IN_PRIVATE_TAB_OPTION.element(in: app)
+        ])
+    }
+
     func assertExampleEntryRemoved() {
         BaseTestCase().mozWaitForElementToNotExist(historyEntryExample)
+    }
+
+    /// Counts the table's children from a single snapshot, avoiding slow per-element queries.
+    func assertHistoryListSnapshotChildCount(_ expected: Int) {
+        let historyTable = sel.HISTORY_TABLE.element(in: app).firstMatch
+        BaseTestCase().mozWaitForElementToExist(historyTable)
+        do {
+            let count = try historyTable.snapshot().children.count
+            XCTAssertEqual(count, expected, "There should be \(expected) entries in the history list")
+        } catch {
+            XCTFail("Failed to take snapshot: \(error)")
+        }
     }
 
     func assertEmptyMessageVisible() {
@@ -64,5 +103,11 @@ final class HistoryScreen {
         } else {
             BaseTestCase().mozWaitForElementToNotExist(element, timeout: timeout)
         }
+    }
+
+    private func selectContextMenuOption(_ selector: Selector) {
+        let button = selector.element(in: app)
+        button.waitAndTap()
+        BaseTestCase().mozWaitForElementToNotExist(button)
     }
 }

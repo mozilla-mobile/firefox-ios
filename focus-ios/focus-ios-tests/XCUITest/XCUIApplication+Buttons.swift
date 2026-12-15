@@ -38,10 +38,6 @@ extension XCUIApplication {
         return self.buttons["SettingsViewController.doneButton"]
     }
 
-    var settingsBackButton: XCUIElement {
-        return self.navigationBars.buttons["Settings"]
-    }
-
     var settingsDoneButton: XCUIElement {
         return self.buttons["SettingsViewController.doneButton"]
     }

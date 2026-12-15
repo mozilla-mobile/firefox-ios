@@ -150,19 +150,29 @@ extension XCUIElement {
         XCTAssertEqual(result, .completed, "Element did not become hittable in time.")
     }
 
+    /// Polls for the element to exist. Returns `true` once it exists, or `false` on timeout.
+    /// When `failOnTimeout` is `true` (default) a timeout records a test failure, with the poll
+    /// figures, the web view state and the host load, and attaches the hierarchy.
     @discardableResult
     func mozWaitForElementToExist(timeout: TimeInterval? = TIMEOUT, failOnTimeout: Bool = true) -> Bool {
-        let startTime = Date()
-        while !exists {
-            if let timeout = timeout, Date().timeIntervalSince(startTime) > timeout {
-                if failOnTimeout {
-                    XCTFail("Timed out waiting for element \(self) to exist in \(timeout) seconds")
-                }
-                return false
-            }
-            usleep(10000)
+        let outcome = pollUntil(timeout: timeout) { exists }
+        if !outcome.satisfied, failOnTimeout, let timeout = timeout {
+            XCTFail("Timed out waiting for element \(self) to exist in \(timeout) seconds "
+                    + "(\(timeoutDiagnostics(outcome.stats)))")
         }
-        return true
+        return outcome.satisfied
+    }
+
+    /// Polls for the element to stop existing. Returns `true` once it no longer exists, or `false`
+    /// on timeout; with `failOnTimeout` (default) a timeout records a test failure.
+    @discardableResult
+    func mozWaitForElementToNotExist(timeout: TimeInterval? = TIMEOUT, failOnTimeout: Bool = true) -> Bool {
+        let outcome = pollUntil(timeout: timeout) { !exists }
+        if !outcome.satisfied, failOnTimeout {
+            XCTFail("Timed out waiting for element \(self) to not exist "
+                    + "(\(timeoutDiagnostics(outcome.stats)))")
+        }
+        return outcome.satisfied
     }
 
     /// Waits for the UI element and then taps if it exists.
@@ -342,17 +352,39 @@ extension XCUIElement {
     /// Share of the element's on-screen pixels whose HSV saturation is above `threshold`, from 0 to 1.
     /// Near 0 means the element is drawn in grays or pale tints only.
     func saturatedPixelRatio(threshold: Double = 0.3) -> Double {
+        shareOfPixels { _, saturation in saturation > threshold }
+    }
+
+    /// Share of the element's on-screen pixels, from 0 to 1, whose HSV hue in degrees falls in `hueRange`
+    /// and whose saturation is above `minimumSaturation`.
+    func shareOfPixels(inHueRange hueRange: ClosedRange<Double>, minimumSaturation: Double = 0.2) -> Double {
+        shareOfPixels { hue, saturation in saturation > minimumSaturation && hueRange.contains(hue) }
+    }
+
+    /// Share of the sampled pixels for which `matches(hue, saturation)` holds; black pixels never match.
+    private func shareOfPixels(matching matches: (Double, Double) -> Bool) -> Double {
         let pixels = sampledRGBAPixels()
         guard !pixels.isEmpty else { return 0 }
-        var saturated = 0
+        var matching = 0
         for offset in stride(from: 0, to: pixels.count, by: 4) {
-            let channels = pixels[offset..<offset + 3].map { Double($0) }
-            guard let maximum = channels.max(), let minimum = channels.min(), maximum > 0 else { continue }
-            if (maximum - minimum) / maximum > threshold {
-                saturated += 1
+            let red = Double(pixels[offset]), green = Double(pixels[offset + 1]), blue = Double(pixels[offset + 2])
+            let maximum = max(red, green, blue), minimum = min(red, green, blue)
+            guard maximum > 0 else { continue }
+            let delta = maximum - minimum
+            var hue = 0.0
+            if delta > 0 {
+                if maximum == red {
+                    hue = 60 * ((green - blue) / delta)
+                } else if maximum == green {
+                    hue = 60 * ((blue - red) / delta + 2)
+                } else {
+                    hue = 60 * ((red - green) / delta + 4)
+                }
+                if hue < 0 { hue += 360 }
             }
+            if matches(hue, delta / maximum) { matching += 1 }
         }
-        return Double(saturated) / Double(pixels.count / 4)
+        return Double(matching) / Double(pixels.count / 4)
     }
 
     /// The element's screenshot scaled down to `side` x `side` RGBA bytes, or empty if it can't be drawn.
@@ -381,5 +413,185 @@ extension XCUIElement {
         let predicate = NSPredicate { _, _ in condition(self.averageLuminance()) }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Waits for the label to start with `prefix` and returns the whole number right after it, ignoring
+    /// grouping separators ("5,305"). Returns nil on timeout or when no number follows the prefix.
+    func wholeNumberInLabel(after prefix: String = "", timeout: TimeInterval = TIMEOUT) -> Int? {
+        // BEGINSWITH never matches an empty string, so with no prefix any non-empty label will do
+        let hasPrefix = prefix.isEmpty
+            ? NSPredicate(format: "label != ''")
+            : NSPredicate(format: "label BEGINSWITH %@", prefix)
+        let expectation = XCTNSPredicateExpectation(predicate: hasPrefix, object: self)
+        guard XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed else { return nil }
+        let number = label.dropFirst(prefix.count).prefix { $0.isNumber || $0.isPunctuation || $0.isWhitespace }
+        return Int(String(number.filter(\.isNumber)))
+    }
+}
+
+// MARK: - Polling with the figures a timeout message needs
+
+/// Figures from one polling loop, for timeout messages.
+struct PollStats {
+    var polls = 0
+    var elapsed: TimeInterval = 0
+    var slowestPoll: TimeInterval = 0
+    var totalPollTime: TimeInterval = 0
+
+    var summary: String {
+        let mean = polls == 0 ? 0 : totalPollTime / Double(polls)
+        return String(
+            format: "%d polls in %.1f s, each %.0f ms on average and %.0f ms at worst",
+            polls,
+            elapsed,
+            mean * 1000,
+            slowestPoll * 1000
+        )
+    }
+}
+
+/// Polls `condition` every 10 ms until it holds or `timeout` elapses (never, when `timeout` is nil),
+/// timing each call.
+func pollUntil(timeout: TimeInterval?, _ condition: () -> Bool) -> (satisfied: Bool, stats: PollStats) {
+    var stats = PollStats()
+    let start = Date()
+    while true {
+        let pollStart = Date()
+        let satisfied = condition()
+        let pollTime = Date().timeIntervalSince(pollStart)
+        stats.polls += 1
+        stats.totalPollTime += pollTime
+        stats.slowestPoll = max(stats.slowestPoll, pollTime)
+        stats.elapsed = Date().timeIntervalSince(start)
+        if satisfied { return (true, stats) }
+        if let timeout = timeout, stats.elapsed > timeout { return (false, stats) }
+        usleep(10000)
+    }
+}
+
+/// A poll longer than this ran into XCTest's own 30 s query timeout: the automation session is not answering.
+let pollTimeThatMeansTheSessionIsNotAnswering: TimeInterval = 20
+
+/// Poll figures, web view state and host load for a timeout message, with the hierarchy attached;
+/// skips the snapshots when the session is not answering.
+@MainActor
+func timeoutDiagnostics(_ stats: PollStats, in app: XCUIApplication = XCUIApplication()) -> String {
+    guard stats.slowestPoll < pollTimeThatMeansTheSessionIsNotAnswering else {
+        return "\(stats.summary); hierarchy and web view not inspected because a poll took "
+            + String(format: "%.0f s: the automation session is not answering; ", stats.slowestPoll)
+            + hostLoadSummary()
+    }
+    attachHierarchyAtTimeout(of: app)
+    return "\(stats.summary); \(webContentSummary(in: app)); \(hostLoadSummary())"
+}
+
+/// Whether a web view is on screen and how many accessibility elements it exposes. Costs two snapshots.
+@MainActor
+func webContentSummary(in app: XCUIApplication = XCUIApplication()) -> String {
+    let webView = app.webViews.firstMatch
+    guard webView.exists else { return "no web view on screen" }
+    let count = webView.descendants(matching: .any).count
+    return "web view on screen exposing \(count) accessibility element\(count == 1 ? "" : "s")"
+}
+
+struct HostLoad {
+    let oneMinute: Double
+    let fiveMinutes: Double
+    let fifteenMinutes: Double
+}
+
+/// The Mac's load averages (the runner is a host process); nil if the call fails.
+func hostLoadAverages() -> HostLoad? {
+    var loads = [Double](repeating: 0, count: 3)
+    guard getloadavg(&loads, 3) == 3 else { return nil }
+    return HostLoad(oneMinute: loads[0], fiveMinutes: loads[1], fifteenMinutes: loads[2])
+}
+
+/// One line with the host's load averages and core count.
+func hostLoadSummary() -> String {
+    let cores = ProcessInfo.processInfo.activeProcessorCount
+    guard let loads = hostLoadAverages() else { return "host load unavailable" }
+    return String(
+        format: "host load %.1f/%.1f/%.1f on %d cores",
+        loads.oneMinute,
+        loads.fiveMinutes,
+        loads.fifteenMinutes,
+        cores
+    )
+}
+
+/// Attaches the hierarchy XCTest was seeing when a wait gave up, next to the automatic screenshot.
+/// When the app is not in the foreground (widget and Springboard tests) its description holds no
+/// snapshot, so the Springboard hierarchy is attached instead, which is what was on screen.
+@MainActor
+func attachHierarchyAtTimeout(of app: XCUIApplication = XCUIApplication()) {
+    let inForeground = app.state == .runningForeground
+    let source = inForeground ? app : XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let name = inForeground ? "Hierarchy at timeout" : "Hierarchy at timeout (app state \(app.state.rawValue), Springboard shown)"
+    XCTContext.runActivity(named: name) { activity in
+        let attachment = XCTAttachment(string: source.debugDescription)
+        attachment.name = "hierarchy at timeout"
+        attachment.lifetime = .keepAlways
+        activity.add(attachment)
+    }
+}
+
+extension XCUIApplication {
+    /// Fails unless more than 1% of the pixels in `area` (in points) differ from its dominant color.
+    func assertImageRendered(in area: CGRect, name: String) {
+        guard area.width > 0, area.height > 0, let screenshot = self.screenshot().image.cgImage else {
+            XCTFail("\(name) has no room for an image (area: \(area))")
+            return
+        }
+        let scale = CGFloat(screenshot.width) / frame.width
+        let pixelArea = CGRect(
+            x: area.minX * scale,
+            y: area.minY * scale,
+            width: area.width * scale,
+            height: area.height * scale
+        ).integral
+        guard let crop = screenshot.cropping(to: pixelArea) else {
+            XCTFail("Could not crop the screenshot for \(name) (area: \(area))")
+            return
+        }
+
+        let ratio = nonBackgroundPixelRatio(in: crop)
+        XCTAssertGreaterThan(ratio, 0.01, "\(name) should show an image (non-background ratio: \(ratio))")
+    }
+
+    /// Fraction of pixels whose color differs noticeably from the most common color, used as the background.
+    private func nonBackgroundPixelRatio(in image: CGImage) -> Double {
+        let width = image.width
+        let height = image.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn, width * height > 0 else { return 0 }
+
+        var colorCounts: [Int: Int] = [:]
+        for offset in stride(from: 0, to: pixels.count, by: 4) {
+            let key = Int(pixels[offset]) << 16 | Int(pixels[offset + 1]) << 8 | Int(pixels[offset + 2])
+            colorCounts[key, default: 0] += 1
+        }
+        let dominant = colorCounts.max { $0.value < $1.value }?.key ?? 0
+        let background = [dominant >> 16 & 0xFF, dominant >> 8 & 0xFF, dominant & 0xFF]
+
+        var differing = 0
+        for offset in stride(from: 0, to: pixels.count, by: 4) {
+            let delta = (0..<3).map { abs(Int(pixels[offset + $0]) - background[$0]) }.max() ?? 0
+            if delta > 40 { differing += 1 }
+        }
+        return Double(differing) / Double(width * height)
     }
 }

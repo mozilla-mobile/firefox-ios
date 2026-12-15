@@ -16,6 +16,7 @@ struct HomepageTelemetry {
         case bookmarkShowAll = "bookmarks_show_all_button"
         case story = "story"
         case quickAnswersEntryPoint = "quick_answers_entry_point"
+        case foxDash = "fox_dash"
 
         var sectionName: String {
             switch self {
@@ -27,7 +28,7 @@ struct HomepageTelemetry {
                 return "bookmarks"
             case .story:
                 return "stories"
-            case .quickAnswersEntryPoint:
+            case .quickAnswersEntryPoint, .foxDash:
                 return "header"
             }
         }
@@ -68,8 +69,19 @@ struct HomepageTelemetry {
         gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Homepage.sectionViewed, label: itemType.sectionName)
     }
 
+    enum ContextMenuOption: String {
+        case changeWallpaper = "change_wallpaper"
+    }
+
+    func sendContextMenuOptionSelectedEvent(option: ContextMenuOption) {
+        gleanWrapper.recordEvent(
+            for: GleanMetrics.HomepageContextMenu.optionSelected,
+            extras: GleanMetrics.HomepageContextMenu.OptionSelectedExtra(option: option.rawValue)
+        )
+    }
+
     // MARK: - Top Sites
-    enum ContextMenuTelemetryActionType: String {
+    enum TopSitesContextMenuTelemetryActionType: String {
         case remove, unpin, pin, settings, sponsoredSupport
     }
 
@@ -77,7 +89,7 @@ struct HomepageTelemetry {
         gleanWrapper.recordEvent(for: GleanMetrics.TopSites.openInPrivateTab)
     }
 
-    func sendContextMenuOpenedEventForTopSites(for type: ContextMenuTelemetryActionType) {
+    func sendContextMenuOpenedEventForTopSites(for type: TopSitesContextMenuTelemetryActionType) {
         gleanWrapper.recordEvent(
             for: GleanMetrics.TopSites.contextualMenu,
             extras: GleanMetrics.TopSites.ContextualMenuExtra(type: type.rawValue)

@@ -1,6 +1,8 @@
 # The configuration for the webViewDocumentFetchRefactorFeature feature
 features:
   web-view-document-fetch-refactor-feature:
+    contacts:
+      - mreagan@mozilla.com
     description: >
       Determines whether we read PDF and document data for sharing directly from the authenticated WebView, rather than re-downloading via URLSession.
     variables:
@@ -8,11 +10,11 @@ features:
         description: >
           Whether or not this feature is enabled
         type: Boolean
-        default: false
+        default: true
     defaults:
       - channel: beta
         value:
-          enabled: false
+          enabled: true
       - channel: developer
         value:
           enabled: true

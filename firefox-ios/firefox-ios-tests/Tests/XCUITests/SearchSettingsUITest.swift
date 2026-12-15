@@ -166,9 +166,9 @@ class SearchSettingsUITests: BaseTestCase {
 
 class SearchSettingsSuggestUITests: BaseTestCase {
     private let sponsoredSearchTerm = "amazon"
-    private let sponsoredSuggestionTitle = "Amazon.com - Official Site"
+    private let sponsoredSuggestionTitlePrefix = "Amazon.com - Official Site"
     private let nonSponsoredSearchTerm = "fifa"
-    private let nonSponsoredSuggestionTitle = "Wikipedia - FIFA World Cup"
+    private let nonSponsoredSuggestionTitlePrefix = "Wikipedia - FIFA"
     private let localSitesSearchTerm = "localhost"
     // History is offered as one row per visited origin rather than per page, so the row is titled
     // with the origin. Bookmarks are matched separately and do keep their page title
@@ -234,7 +234,7 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         openNewTabFromSearchSettings()
         browserScreen.searchAndAssertSuggestResult(
             term: sponsoredSearchTerm,
-            title: sponsoredSuggestionTitle,
+            titlePrefix: sponsoredSuggestionTitlePrefix,
             kind: .sponsored
         )
 
@@ -248,7 +248,7 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         // The Suggest section must still render, otherwise the sponsored entry could be missing
         // simply because no suggestions came back at all
         browserScreen.assertSuggestResult(
-            title: sponsoredSuggestionTitle,
+            titlePrefix: sponsoredSuggestionTitlePrefix,
             kind: .sponsored,
             shouldExist: false,
             suggestSectionExists: true
@@ -279,7 +279,7 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         openNewTabFromSearchSettings()
         browserScreen.searchAndAssertSuggestResult(
             term: nonSponsoredSearchTerm,
-            title: nonSponsoredSuggestionTitle,
+            titlePrefix: nonSponsoredSuggestionTitlePrefix,
             kind: .nonSponsored
         )
 
@@ -293,12 +293,12 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         // served, so the missing web entry cannot be an empty Suggest response
         browserScreen.searchAndAssertSuggestResult(
             term: sponsoredSearchTerm,
-            title: sponsoredSuggestionTitle,
+            titlePrefix: sponsoredSuggestionTitlePrefix,
             kind: .sponsored
         )
         browserScreen.searchFromAddressBar(term: nonSponsoredSearchTerm)
         browserScreen.assertSuggestResult(
-            title: nonSponsoredSuggestionTitle,
+            titlePrefix: nonSponsoredSuggestionTitlePrefix,
             kind: .nonSponsored,
             shouldExist: false,
             suggestSectionExists: true

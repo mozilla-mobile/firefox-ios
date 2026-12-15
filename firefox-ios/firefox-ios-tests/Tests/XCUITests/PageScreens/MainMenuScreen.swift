@@ -41,12 +41,21 @@ final class MainMenuScreen {
 		BaseTestCase().waitForElementsToExist(elements)
 	}
 
-	func dismissMenu() {
-		app.otherElements["PopoverDismissRegion"].firstMatch.tap()
-	}
+    // issue 28625: iOS 15 may not open the menu fully.
+    func expandMenuOnIOS15IfNeeded() {
+        if #unavailable(iOS 16) {
+            app.swipeUp()
+        }
+    }
 
-    /// Unlike dismissMenu(), never lands on a menu row: below iOS 26 the dismiss region's center
-    /// sits over the sheet.
+    /// Taps outside the menu. Needed on the homepage, whose menu has no header and so no close button.
+    func dismissMenu() {
+        sel.DISMISS_REGION.element(in: app).waitAndTap()
+        assertMenuIsDismissed()
+    }
+
+    /// Prefer this over dismissMenu() on websites: below iOS 26 the dismiss region's center sits over
+    /// the taller website menu.
     func closeMenu() {
         sel.CLOSE_BUTTON.element(in: app).waitAndTap()
         assertMenuIsDismissed()
@@ -60,6 +69,38 @@ final class MainMenuScreen {
     func assertMainMenuSettingsExist() {
         let settings = sel.SETTINGS_CELL.element(in: app)
         BaseTestCase().mozWaitForElementToExist(settings)
+    }
+
+    /// The badge icon is a green checkmark when Block Ads is on, a yellow to orange cross when off.
+    /// Green and yellow pixels are compared since the background can be saturated (purple in private mode).
+    func assertAdBlockerBadgeIsOn(timeout: TimeInterval = TIMEOUT) {
+        assertAdBlockerBadge(isOn: true, timeout: timeout)
+    }
+
+    func assertAdBlockerBadgeIsOff(timeout: TimeInterval = TIMEOUT) {
+        assertAdBlockerBadge(isOn: false, timeout: timeout)
+    }
+
+    private func assertAdBlockerBadge(isOn: Bool, timeout: TimeInterval) {
+        let badge = sel.AD_BLOCKER_BADGE.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(badge, timeout: timeout)
+        let greenHues = 100.0...200.0
+        let yellowHues = 15.0...70.0
+        let minimumIconShare = 0.005
+        let predicate = NSPredicate { _, _ in
+            let green = badge.shareOfPixels(inHueRange: greenHues)
+            let yellow = badge.shareOfPixels(inHueRange: yellowHues)
+            let (expected, other) = isOn ? (green, yellow) : (yellow, green)
+            return expected > minimumIconShare && expected > other
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        guard XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed else {
+            let green = String(format: "%.3f", badge.shareOfPixels(inHueRange: greenHues))
+            let yellow = String(format: "%.3f", badge.shareOfPixels(inHueRange: yellowHues))
+            let state = isOn ? "green (ON)" : "yellow (OFF)"
+            XCTFail("Expected the Ad Blocker badge icon to be \(state), green share \(green), yellow share \(yellow)")
+            return
+        }
     }
 
     func tapSettings() {
@@ -77,6 +118,10 @@ final class MainMenuScreen {
     /// Taps "More" to show the expanded options; iOS 16 reopens the menu already expanded.
     func expandMenuIfNeeded() {
         expandTabMenuIfNeeded(in: app)
+    }
+
+    func tapPageZoom() {
+        sel.PAGE_ZOOM.element(in: app).waitAndTap()
     }
 
     func tapFindInPage() {

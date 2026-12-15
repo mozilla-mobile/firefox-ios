@@ -1119,6 +1119,13 @@ public protocol StoreProtocol: AnyObject, Sendable {
     
     func getCreditCard(guid: String) throws  -> CreditCard
     
+    /**
+     * A single stored credit card without its encrypted fields. Like
+     * `list_credit_card_candidates` this never touches the key; use
+     * `get_credit_card` when the number or CVV is needed.
+     */
+    func getCreditCardCandidate(guid: String) throws  -> CreditCardCandidate
+    
     func getPassport(guid: String) throws  -> Passport
     
     /**
@@ -1481,6 +1488,21 @@ open func getCreditCard(guid: String)throws  -> CreditCard  {
     return try  FfiConverterTypeCreditCard_lift(try rustCallWithError(FfiConverterTypeAutofillApiError_lift) {
         uniffiCallStatus in
     uniffi_autofill_fn_method_store_get_credit_card(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(guid),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A single stored credit card without its encrypted fields. Like
+     * `list_credit_card_candidates` this never touches the key; use
+     * `get_credit_card` when the number or CVV is needed.
+     */
+open func getCreditCardCandidate(guid: String)throws  -> CreditCardCandidate  {
+    return try  FfiConverterTypeCreditCardCandidate_lift(try rustCallWithError(FfiConverterTypeAutofillApiError_lift) {
+        uniffiCallStatus in
+    uniffi_autofill_fn_method_store_get_credit_card_candidate(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(guid),uniffiCallStatus
     )
@@ -1944,6 +1966,7 @@ public struct CreditCard: Equatable, Hashable {
     public var ccName: String
     public var ccNumber: String
     public var ccCvv: String?
+    public var ccLabel: String?
     public var ccNumberLast4: String
     public var ccExpMonth: Int64
     public var ccExpYear: Int64
@@ -1955,11 +1978,12 @@ public struct CreditCard: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(guid: String, ccName: String, ccNumber: String, ccCvv: String? = nil, ccNumberLast4: String, ccExpMonth: Int64, ccExpYear: Int64, ccType: String, timeCreated: Int64, timeLastUsed: Int64?, timeLastModified: Int64, timesUsed: Int64) {
+    public init(guid: String, ccName: String, ccNumber: String, ccCvv: String? = nil, ccLabel: String? = nil, ccNumberLast4: String, ccExpMonth: Int64, ccExpYear: Int64, ccType: String, timeCreated: Int64, timeLastUsed: Int64?, timeLastModified: Int64, timesUsed: Int64) {
         self.guid = guid
         self.ccName = ccName
         self.ccNumber = ccNumber
         self.ccCvv = ccCvv
+        self.ccLabel = ccLabel
         self.ccNumberLast4 = ccNumberLast4
         self.ccExpMonth = ccExpMonth
         self.ccExpYear = ccExpYear
@@ -1990,6 +2014,7 @@ public struct FfiConverterTypeCreditCard: FfiConverterRustBuffer {
                 ccName: FfiConverterString.read(from: &buf), 
                 ccNumber: FfiConverterString.read(from: &buf), 
                 ccCvv: FfiConverterOptionString.read(from: &buf), 
+                ccLabel: FfiConverterOptionString.read(from: &buf), 
                 ccNumberLast4: FfiConverterString.read(from: &buf), 
                 ccExpMonth: FfiConverterInt64.read(from: &buf), 
                 ccExpYear: FfiConverterInt64.read(from: &buf), 
@@ -2006,6 +2031,7 @@ public struct FfiConverterTypeCreditCard: FfiConverterRustBuffer {
         FfiConverterString.write(value.ccName, into: &buf)
         FfiConverterString.write(value.ccNumber, into: &buf)
         FfiConverterOptionString.write(value.ccCvv, into: &buf)
+        FfiConverterOptionString.write(value.ccLabel, into: &buf)
         FfiConverterString.write(value.ccNumberLast4, into: &buf)
         FfiConverterInt64.write(value.ccExpMonth, into: &buf)
         FfiConverterInt64.write(value.ccExpYear, into: &buf)
@@ -2045,6 +2071,7 @@ public struct CreditCardCandidate: Equatable, Hashable {
     public var ccName: String
     public var ccNumberLast4: String
     public var hasCvv: Bool
+    public var ccLabel: String?
     public var ccExpMonth: Int64
     public var ccExpYear: Int64
     public var ccType: String
@@ -2055,11 +2082,12 @@ public struct CreditCardCandidate: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(guid: String, ccName: String, ccNumberLast4: String, hasCvv: Bool, ccExpMonth: Int64, ccExpYear: Int64, ccType: String, timeCreated: Int64, timeLastUsed: Int64?, timeLastModified: Int64, timesUsed: Int64) {
+    public init(guid: String, ccName: String, ccNumberLast4: String, hasCvv: Bool, ccLabel: String? = nil, ccExpMonth: Int64, ccExpYear: Int64, ccType: String, timeCreated: Int64, timeLastUsed: Int64?, timeLastModified: Int64, timesUsed: Int64) {
         self.guid = guid
         self.ccName = ccName
         self.ccNumberLast4 = ccNumberLast4
         self.hasCvv = hasCvv
+        self.ccLabel = ccLabel
         self.ccExpMonth = ccExpMonth
         self.ccExpYear = ccExpYear
         self.ccType = ccType
@@ -2089,6 +2117,7 @@ public struct FfiConverterTypeCreditCardCandidate: FfiConverterRustBuffer {
                 ccName: FfiConverterString.read(from: &buf), 
                 ccNumberLast4: FfiConverterString.read(from: &buf), 
                 hasCvv: FfiConverterBool.read(from: &buf), 
+                ccLabel: FfiConverterOptionString.read(from: &buf), 
                 ccExpMonth: FfiConverterInt64.read(from: &buf), 
                 ccExpYear: FfiConverterInt64.read(from: &buf), 
                 ccType: FfiConverterString.read(from: &buf), 
@@ -2104,6 +2133,7 @@ public struct FfiConverterTypeCreditCardCandidate: FfiConverterRustBuffer {
         FfiConverterString.write(value.ccName, into: &buf)
         FfiConverterString.write(value.ccNumberLast4, into: &buf)
         FfiConverterBool.write(value.hasCvv, into: &buf)
+        FfiConverterOptionString.write(value.ccLabel, into: &buf)
         FfiConverterInt64.write(value.ccExpMonth, into: &buf)
         FfiConverterInt64.write(value.ccExpYear, into: &buf)
         FfiConverterString.write(value.ccType, into: &buf)
@@ -2573,23 +2603,25 @@ public func FfiConverterTypeUpdatableAddressFieldsWithMeta_lower(_ value: Updata
 /**
  * What you pass to create or update a credit-card. The number is given in
  * cleartext; the store encrypts it and derives the last-4 digits itself.
- * On update, a null `cc_cvv` keeps the stored CVV and an empty one clears
- * it.
+ * On update, a null `cc_cvv` or `cc_label` keeps the stored value and an
+ * empty one clears it.
  */
 public struct UpdatableCreditCardFields: Equatable, Hashable {
     public var ccName: String
     public var ccNumber: String
     public var ccCvv: String?
+    public var ccLabel: String?
     public var ccExpMonth: Int64
     public var ccExpYear: Int64
     public var ccType: String
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(ccName: String, ccNumber: String, ccCvv: String? = nil, ccExpMonth: Int64, ccExpYear: Int64, ccType: String) {
+    public init(ccName: String, ccNumber: String, ccCvv: String? = nil, ccLabel: String? = nil, ccExpMonth: Int64, ccExpYear: Int64, ccType: String) {
         self.ccName = ccName
         self.ccNumber = ccNumber
         self.ccCvv = ccCvv
+        self.ccLabel = ccLabel
         self.ccExpMonth = ccExpMonth
         self.ccExpYear = ccExpYear
         self.ccType = ccType
@@ -2614,6 +2646,7 @@ public struct FfiConverterTypeUpdatableCreditCardFields: FfiConverterRustBuffer 
                 ccName: FfiConverterString.read(from: &buf), 
                 ccNumber: FfiConverterString.read(from: &buf), 
                 ccCvv: FfiConverterOptionString.read(from: &buf), 
+                ccLabel: FfiConverterOptionString.read(from: &buf), 
                 ccExpMonth: FfiConverterInt64.read(from: &buf), 
                 ccExpYear: FfiConverterInt64.read(from: &buf), 
                 ccType: FfiConverterString.read(from: &buf)
@@ -2624,6 +2657,7 @@ public struct FfiConverterTypeUpdatableCreditCardFields: FfiConverterRustBuffer 
         FfiConverterString.write(value.ccName, into: &buf)
         FfiConverterString.write(value.ccNumber, into: &buf)
         FfiConverterOptionString.write(value.ccCvv, into: &buf)
+        FfiConverterOptionString.write(value.ccLabel, into: &buf)
         FfiConverterInt64.write(value.ccExpMonth, into: &buf)
         FfiConverterInt64.write(value.ccExpYear, into: &buf)
         FfiConverterString.write(value.ccType, into: &buf)
@@ -3752,6 +3786,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_autofill_checksum_method_store_get_credit_card() != 31148) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_autofill_checksum_method_store_get_credit_card_candidate() != 53000) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_autofill_checksum_method_store_get_passport() != 57057) {

@@ -10,7 +10,6 @@ import Shared
 
 @MainActor
 final class ToolbarMiddleware {
-    private let manager: ToolbarManager
     private let toolbarHelper: ToolbarHelperInterface
     private let windowManager: WindowManager
     private let logger: Logger
@@ -32,8 +31,7 @@ final class ToolbarMiddleware {
         return summarizerNimbusUtils.isHostedSummarizerEnabled()
     }
 
-    init(manager: ToolbarManager = DefaultToolbarManager(),
-         toolbarHelper: ToolbarHelperInterface = ToolbarHelper(),
+    init(toolbarHelper: ToolbarHelperInterface = ToolbarHelper(),
          toolbarTelemetry: ToolbarTelemetry = ToolbarTelemetry(),
          profile: Profile = AppContainer.shared.resolve(),
          summarizerNimbusUtils: SummarizerNimbusUtils = DefaultSummarizerNimbusUtils(),
@@ -49,7 +47,6 @@ final class ToolbarMiddleware {
         self.featureFlagsProvider = featureFlagsProvider
         self.userPreferences = userPreferences
         self.searchEnginesManager = searchEnginesManager
-        self.manager = manager
         self.toolbarHelper = toolbarHelper
         self.toolbarTelemetry = toolbarTelemetry
         self.prefs = profile.prefs
@@ -61,16 +58,21 @@ final class ToolbarMiddleware {
     lazy var toolbarProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
-        // Does not test any modern actions
+        switch action {
+        case let action as ToolbarModernAction:
+            handleToolbarModernAction(action, windowUUID: windowUUID)
+        case let action as SearchSettingsModernAction:
+            handleSearchSettingsAction(action, windowUUID: windowUUID)
+        case let action as RecentSearchModernAction:
+            handleRecentSearchAction(action)
+        default:
+            break
+        }
     }
 
     lazy var legacyProvider: LegacyMiddlewareClosure<AppState> = { [self] state, action in
         if let action = action as? GeneralBrowserMiddlewareAction {
-            self.resolveGeneralBrowserMiddlewareActions(action: action, state: state)
-        } else if let action = action as? MicrosurveyPromptMiddlewareAction {
-            self.resolveMicrosurveyActions(windowUUID: action.windowUUID, actionType: action.actionType, state: state)
-        } else if let action = action as? MicrosurveyPromptAction {
-            self.resolveMicrosurveyActions(windowUUID: action.windowUUID, actionType: action.actionType, state: state)
+            self.resolveGeneralBrowserMiddlewareActions(action: action)
         } else if let action = action as? ToolbarMiddlewareAction {
             self.resolveToolbarMiddlewareActions(action: action, state: state)
         } else if let action = action as? ToolbarAction {
@@ -78,8 +80,41 @@ final class ToolbarMiddleware {
         }
     }
 
+    private func handleToolbarModernAction(_ action: ToolbarModernAction, windowUUID: WindowUUID) {
+        switch action {
+        case .cancelEdit:
+            // When editing ends, we need to also clear the address bar's search engine selection (if not default)
+            store.dispatch(
+                SearchEngineSelectionAction(
+                    windowUUID: windowUUID,
+                    actionType: SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine
+                )
+            )
+        case .navigationMiddleButtonDidChange(let middleButton):
+            toolbarTelemetry.middleButtonType(middleButton)
+        default:
+            break
+        }
+    }
+
+    private func handleRecentSearchAction(_ action: RecentSearchModernAction) {
+        switch action {
+        case .didSubmitSearchTerm(let searchURL, let searchTerm, let isPrivateMode):
+            // Recent searches are only recorded in normal mode, since they are not available in private mode.
+            guard !isPrivateMode else { return }
+            recentSearchProvider.addRecentSearch(searchTerm, url: searchURL.absoluteString)
+        }
+    }
+
+    private func handleSearchSettingsAction(_ action: SearchSettingsModernAction, windowUUID: WindowUUID) {
+        switch action {
+        case .searchEngineDidChange, .googleLensSettingDidChange:
+            dispatchGoogleLensAvailability(for: windowUUID)
+        }
+    }
+
     @MainActor
-    private func resolveGeneralBrowserMiddlewareActions(action: GeneralBrowserMiddlewareAction, state: AppState) {
+    private func resolveGeneralBrowserMiddlewareActions(action: GeneralBrowserMiddlewareAction) {
         let uuid = action.windowUUID
 
         switch action.actionType {
@@ -92,9 +127,6 @@ final class ToolbarMiddleware {
             let tabTrayButtonStyle: TabTrayButtonStyle = featureFlagsProvider.isEnabled(.tabTrayScreenshotButtonStyle)
                 ? .screenshot
                 : .number
-            let position = addressToolbarPositionFromSearchBarPosition(toolbarPosition)
-            let borderPosition = getAddressBorderPosition(toolbarPosition: position)
-            let displayBorder = shouldDisplayNavigationToolbarBorder(toolbarPosition: position)
 
             let middleButton = if let rawValue = prefs.stringForKey(PrefsKeys.Settings.navigationToolbarMiddleButton),
                                   let selectedButton = NavigationBarMiddleButtonType(rawValue: rawValue) {
@@ -110,8 +142,6 @@ final class ToolbarMiddleware {
                 toolbarLayout: toolbarLayout,
                 tabTrayButtonStyle: tabTrayButtonStyle,
                 isTranslucent: toolbarHelper.shouldBlur(),
-                addressBorderPosition: borderPosition,
-                displayNavBorder: displayBorder,
                 middleButton: middleButton,
                 isTranslationsEnabled: prefs.boolForKey(PrefsKeys.Settings.translationsFeature) ?? true,
                 isNovaDesignEnabled: featureFlagsProvider.isEnabled(.novaDesign),
@@ -120,24 +150,6 @@ final class ToolbarMiddleware {
             store.dispatch(action)
             dispatchGoogleLensAvailability(for: uuid)
 
-        case GeneralBrowserMiddlewareActionType.websiteDidScroll:
-            guard let scrollOffset = action.scrollOffset else { return }
-            updateTopAddressBorderPosition(scrollOffset: scrollOffset, windowUUID: action.windowUUID, state: state)
-
-        case GeneralBrowserMiddlewareActionType.toolbarPositionChanged:
-            updateToolbarPosition(action: action, state: state)
-
-        default:
-            break
-        }
-    }
-
-    private func resolveMicrosurveyActions(windowUUID: WindowUUID, actionType: ActionType, state: AppState) {
-        switch actionType {
-        case MicrosurveyPromptMiddlewareActionType.initialize:
-            updateToolbarBorders(windowUUID: windowUUID, state: state, isMicrosurveyShown: true)
-        case MicrosurveyPromptActionType.closePrompt:
-            updateToolbarBorders(windowUUID: windowUUID, state: state, isMicrosurveyShown: false)
         default:
             break
         }
@@ -151,10 +163,6 @@ final class ToolbarMiddleware {
 
         case ToolbarMiddlewareActionType.didTapButton:
             resolveToolbarMiddlewareButtonTapActions(action: action, state: state)
-
-        case ToolbarMiddlewareActionType.urlDidChange:
-            guard let scrollOffset = action.scrollOffset else { return }
-            updateTopAddressBorderPosition(scrollOffset: scrollOffset, windowUUID: action.windowUUID, state: state)
 
         case ToolbarMiddlewareActionType.didClearSearch:
             guard let toolbarState = state.componentState(ToolbarState.self, for: .toolbar, window: action.windowUUID)
@@ -181,38 +189,8 @@ final class ToolbarMiddleware {
 
     private func resolveToolbarActions(action: ToolbarAction, state: AppState) {
         switch action.actionType {
-        case ToolbarActionType.cancelEdit:
-            // When editing ends, we need to also clear the address bar's search engine selection (if not default)
-            let action = SearchEngineSelectionAction(
-                windowUUID: action.windowUUID,
-                actionType: SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine
-            )
-            store.dispatch(action)
-
-        case ToolbarActionType.searchEngineDidChange, ToolbarActionType.googleLensSettingDidChange:
-            dispatchGoogleLensAvailability(for: action.windowUUID)
-
         case ToolbarActionType.urlDidChange:
             updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: action.windowUUID, state: state)
-
-        case ToolbarActionType.didSubmitSearchTerm:
-            // After a user submits a search term, we want to record it in our history storage via recent search provider.
-            // We only want to record when in normal mode since recent searches is not available for private mode.
-            guard let toolbarState = state.componentState(
-                ToolbarState.self,
-                for: .toolbar,
-                window: action.windowUUID
-            ) else {
-                return
-            }
-
-            guard let url = action.url, let searchTerm = action.searchTerm, !toolbarState.isPrivateMode else { return }
-            recentSearchProvider.addRecentSearch(searchTerm, url: url.absoluteString)
-
-        case ToolbarActionType.navigationMiddleButtonDidChange:
-            guard let middleButton = action.middleButton else { return }
-            toolbarTelemetry.middleButtonType(middleButton)
-
         default:
             break
         }
@@ -341,8 +319,7 @@ final class ToolbarMiddleware {
 
         case .search:
             toolbarTelemetry.searchButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = ToolbarAction(windowUUID: action.windowUUID, actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: nil), forWindowUUID: action.windowUUID)
 
         case .summarizer:
             Task { @MainActor in
@@ -408,111 +385,18 @@ final class ToolbarMiddleware {
         }
     }
 
-    // MARK: - Border
-    // For the top placement of the address bar, the border is only visible on scroll. This is due to a design choice.
-    private func updateTopAddressBorderPosition(scrollOffset: CGPoint, windowUUID: WindowUUID, state: AppState) {
-        guard let toolbarState = state.componentState(ToolbarState.self,
-                                                      for: .toolbar,
-                                                      window: windowUUID),
-              toolbarState.toolbarPosition == .top
-        else { return }
-
-        let addressBorderPosition = getAddressBorderPosition(
-            toolbarPosition: toolbarState.toolbarPosition,
-            isPrivate: toolbarState.isPrivateMode,
-            scrollY: scrollOffset.y
-        )
-
-        let toolbarAction = ToolbarAction(
-            addressBorderPosition: addressBorderPosition,
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.borderPositionChanged
-        )
-        store.dispatch(toolbarAction)
-    }
-
-    private func isMicrosurveyShown(action: GeneralBrowserMiddlewareAction, state: AppState) -> Bool {
-        let bvcState = state.componentState(
-            BrowserViewControllerState.self,
-            for: .browserViewController,
-            window: action.windowUUID
-        )
-        return bvcState?.microsurveyState.showPrompt ?? false
-    }
-
-    // Update border to hide for bottom toolbars when microsurvey is shown,
-    // so that it appears to belong to the app and harder to spoof
-    //
-    // Border Requirement:
-    //  - When survey is shown and address bar is at top, hide border in between survey and nav toolbar
-    //  - When survey is shown and address bar is at bottom, hide borders for address and nav toolbar
-    //  - When survey is dismissed, show border as expected based on the toolbar requirements
-    private func updateToolbarBorders(windowUUID: WindowUUID, state: AppState, isMicrosurveyShown: Bool) {
-        guard let toolbarState = state.componentState(ToolbarState.self,
-                                                      for: .toolbar,
-                                                      window: windowUUID) else { return }
-
-        if toolbarState.toolbarPosition == .top {
-            let toolbarAction = ToolbarAction(displayNavBorder: !isMicrosurveyShown,
-                                              windowUUID: windowUUID,
-                                              actionType: ToolbarActionType.borderPositionChanged)
-            store.dispatch(toolbarAction)
-        } else {
-            let toolbarAction = ToolbarAction(addressBorderPosition: isMicrosurveyShown ? .none : .top,
-                                              displayNavBorder: false,
-                                              windowUUID: windowUUID,
-                                              actionType: ToolbarActionType.borderPositionChanged)
-            store.dispatch(toolbarAction)
-        }
-    }
-
-    private func updateToolbarPosition(action: GeneralBrowserMiddlewareAction, state: AppState) {
-        guard let searchBarPosition = action.toolbarPosition,
-              let scrollOffset = action.scrollOffset,
-              let toolbarState = state.componentState(ToolbarState.self,
-                                                      for: .toolbar,
-                                                      window: action.windowUUID)
-        else { return }
-
-        let addressToolbarPosition = addressToolbarPositionFromSearchBarPosition(searchBarPosition)
-        var addressBorderPosition = getAddressBorderPosition(toolbarPosition: addressToolbarPosition,
-                                                             isPrivate: toolbarState.isPrivateMode,
-                                                             scrollY: scrollOffset.y)
-        var displayNavToolbarBorder = shouldDisplayNavigationToolbarBorder(toolbarPosition: addressToolbarPosition)
-
-        // If a microsurvey is shown, then we only want to show the top border for the microsurvey
-        // and the toolbars should have no borders if they are stacked underneath the microsurvey.
-        // This is to avoid spoofing. In the case where the address bar is on top, then the microsurvey
-        // should not affect its address border position.
-        if isMicrosurveyShown(action: action, state: state) {
-            displayNavToolbarBorder = false
-            let isAddressToolbarOnBottom = addressToolbarPosition == .bottom
-            addressBorderPosition = isAddressToolbarOnBottom ? .none : addressBorderPosition
-        }
-
-        let toolbarAction = ToolbarAction(toolbarPosition: searchBarPosition,
-                                          addressBorderPosition: addressBorderPosition,
-                                          displayNavBorder: displayNavToolbarBorder,
-                                          windowUUID: action.windowUUID,
-                                          actionType: ToolbarActionType.toolbarPositionChanged)
-        store.dispatch(toolbarAction)
-    }
-
     @MainActor
     private func checkPageCanSummarize(action: ToolbarMiddlewareAction) {
         guard let webView = windowManager.tabManager(for: action.windowUUID)?.selectedTab?.webView,
               isSummarizerOn
         else { return }
 
+        let windowUUID = action.windowUUID
         Task { @MainActor in
             let canSummarize = await summarizerConfigFactory.makeConfiguration(from: webView) != nil
             store.dispatch(
-                ToolbarAction(
-                    canSummarize: canSummarize,
-                    readerModeState: action.readerModeState,
-                    windowUUID: action.windowUUID,
-                    actionType: ToolbarActionType.readerModeStateChanged
-                )
+                ToolbarModernAction.canSummarizeDidChange(canSummarize: canSummarize),
+                forWindowUUID: windowUUID
             )
         }
     }
@@ -524,30 +408,12 @@ final class ToolbarMiddleware {
         if let currentURL = url {
             url = (currentURL.isWebPage() && !currentURL.isReaderModeURL) ? url : nil
         }
-        let action = ToolbarAction(url: url, windowUUID: windowUUID, actionType: ToolbarActionType.cancelEdit)
-        store.dispatch(action)
+        store.dispatch(ToolbarModernAction.cancelEdit(url: url), forWindowUUID: windowUUID)
 
         let browserAction = GeneralBrowserAction(showOverlay: false,
                                                  windowUUID: windowUUID,
                                                  actionType: GeneralBrowserActionType.leaveOverlay)
         store.dispatch(browserAction)
-    }
-
-    private func addressToolbarPositionFromSearchBarPosition(_ position: SearchBarPosition) -> AddressToolbarPosition {
-        switch position {
-        case .top: return .top
-        case .bottom: return .bottom
-        }
-    }
-
-    private func getAddressBorderPosition(toolbarPosition: AddressToolbarPosition,
-                                          isPrivate: Bool = false,
-                                          scrollY: CGFloat = 0) -> AddressToolbarBorderPosition {
-        return manager.getAddressBorderPosition(for: toolbarPosition, isPrivate: isPrivate, scrollY: scrollY)
-    }
-
-    private func shouldDisplayNavigationToolbarBorder(toolbarPosition: AddressToolbarPosition) -> Bool {
-        return manager.shouldDisplayNavigationBorder(toolbarPosition: toolbarPosition)
     }
 
     private func recordReaderModeTelemetry(state: AppState, windowUUID: WindowUUID, hasSummarizer: Bool) {

@@ -13,7 +13,6 @@ final class CertificatesViewModelTests: XCTestCase {
     override func setUp() {
         super.setUp()
         model = CertificatesModel(topLevelDomain: "topLevelDomainTest.com",
-                                  title: "TitleTest",
                                   URL: "https://google.com",
                                   certificates: [])
     }

@@ -12,6 +12,7 @@ protocol NotificationManagerProtocol: Sendable {
     func requestAuthorization() async throws -> Bool
     func getNotificationSettings(sendTelemetry: Bool) async -> UNNotificationSettings
     func hasPermission() async -> Bool
+    func hasNoPermissionAndCanAsk() async -> Bool
     func schedule(title: String,
                   body: String,
                   id: String,
@@ -32,13 +33,50 @@ extension NotificationManagerProtocol {
         requestAuthorization { granted, error in
             guard error == nil, granted else { return }
 
-            if userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil {
-                userDefaults.set(true, forKey: PrefsKeys.Notifications.SyncNotifications)
-            }
-            if userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil {
-                userDefaults.set(true, forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
-            }
-            notificationCenter.post(name: .RegisterForPushNotifications)
+            enableNotificationPrefs(userDefaults: userDefaults, notificationCenter: notificationCenter)
+        }
+    }
+
+    /// Turns on the notification prefs the user hasn't set yet and registers for push notifications.
+    func enableNotificationPrefs(
+        userDefaults: UserDefaultsInterface = UserDefaults.standard,
+        notificationCenter: NotificationProtocol = NotificationCenter.default
+    ) {
+        if userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil {
+            userDefaults.set(true, forKey: PrefsKeys.Notifications.SyncNotifications)
+        }
+        if userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil {
+            userDefaults.set(true, forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
+        }
+        notificationCenter.post(name: .RegisterForPushNotifications)
+    }
+
+    /// Enables the unset notification prefs when the user has granted notification permission
+    /// outside of our prompts, e.g. from the system settings.
+    @MainActor
+    func enableNotificationPrefsIfAuthorized(
+        userDefaults: UserDefaultsInterface = UserDefaults.standard,
+        notificationCenter: NotificationProtocol = NotificationCenter.default
+    ) async {
+        let hasUnsetPrefs = userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil
+            || userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil
+        guard hasUnsetPrefs, await hasPermission() else { return }
+
+        enableNotificationPrefs(userDefaults: userDefaults, notificationCenter: notificationCenter)
+    }
+
+    /// Requests notification authorization if the user hasn't been asked yet. Otherwise opens the app's
+    /// notification settings, since the system prompt can't be shown more than once.
+    @MainActor
+    func enableNotificationsOrOpenSettings(
+        applicationHelper: ApplicationHelper = DefaultApplicationHelper(),
+        userDefaults: UserDefaultsInterface = UserDefaults.standard,
+        notificationCenter: NotificationProtocol = NotificationCenter.default
+    ) async {
+        if await hasNoPermissionAndCanAsk() {
+            enableNotifications(userDefaults: userDefaults, notificationCenter: notificationCenter)
+        } else {
+            applicationHelper.openNotificationSettings()
         }
     }
 }
@@ -94,6 +132,22 @@ final class NotificationManager: NotificationManagerProtocol, @unchecked Sendabl
         case .authorized, .ephemeral, .provisional:
             hasPermission = true
         case .notDetermined, .denied:
+            fallthrough
+        @unknown default:
+            hasPermission = false
+        }
+        return hasPermission
+    }
+
+    // Determines if the user has not allowed permissions
+    // and they have not explicitly denied notifications
+    func hasNoPermissionAndCanAsk() async -> Bool {
+        let settings = await getNotificationSettings()
+        var hasPermission = false
+        switch settings.authorizationStatus {
+        case .notDetermined:
+            hasPermission = true
+        case .authorized, .ephemeral, .provisional, .denied:
             fallthrough
         @unknown default:
             hasPermission = false

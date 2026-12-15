@@ -1013,7 +1013,7 @@
 "Search.SuggestSectionTitle.v102" = "Firefox-forslag";
 
 /* The message that asks the user to Add the search provider explaining where the search engine will appear */
-"Search.ThirdPartyEngines.AddMessage" = "Den nye søgetjeneste vil blive vist i linjen \"Hurtig søgning\"";
+"Search.ThirdPartyEngines.AddMessage" = "Den nye søgetjeneste vil blive vist i linjen \"Hurtig søgning\".";
 
 /* The success message that appears after a user sucessfully adds a new search engine */
 "Search.ThirdPartyEngines.AddSuccess" = "Tilføjet søgetjeneste";
@@ -1555,6 +1555,9 @@
 /* Footer information for tracker protection level. */
 "Settings.TrackingProtection.ProtectionLevel.Footer.Lock" = "Hvis et websted ikke fungerer som forventet, så klik på låsen i adressefeltet og deaktiver Udvidet beskyttelse mod sporing for webstedet.";
 
+/* Footer information for tracker protection level. */
+"Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161" = "Hvis et websted ikke fungerer, åbn menuen og prøve at slå Udvidet beskyttelse mod sporing fra.";
+
 /* Description for standard level tracker protection */
 "Settings.TrackingProtection.ProtectionLevelStandard.Description" = "Tillader noget sporing fra reklamer, så websteder fungerer korrekt.";
 
@@ -1742,7 +1745,7 @@
 "Toolbar.Menu.CloseAllTabs" = "Luk alle faneblade";
 
 /* Button shown in editing mode to remove this site from the top sites panel. %@ is the title of the site. */
-"TopSites.RemovePage.Button" = "Fjern siden - %@";
+"TopSites.RemovePage.Button" = "Fjern siden – %@";
 
 /* Button to disallow the page to be translated to the user locale language */
 "TranslationToastHandler.PromptTranslate.Cancel" = "Nej";

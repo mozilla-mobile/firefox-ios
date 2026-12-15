@@ -57,6 +57,16 @@ final class SummarizationCheckerTests: XCTestCase {
         XCTAssertEqual(result.wordCount, 9001)
     }
 
+    /// JS stub for a page whose content is gated.
+    func testSummarizationCheckerCanSummarizeFalseContentGated() throws {
+        let subject = createSubject()
+        let result = try subject.parse(
+            jsStubBuilder(canSummarize: false, reason: "contentGated", wordCount: 0))
+        XCTAssertFalse(result.canSummarize)
+        XCTAssertEqual(result.reason, .contentGated)
+        XCTAssertEqual(result.wordCount, 0)
+    }
+
     /// When a required key is missing, decoding should throw `.decodingFailed`.
     func testSummarizationCheckerMissingField() {
         let subject = createSubject()

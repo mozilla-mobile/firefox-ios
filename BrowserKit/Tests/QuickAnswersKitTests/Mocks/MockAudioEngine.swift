@@ -45,7 +45,7 @@ final class MockAudioInputNode: AudioInputNodeProvider, @unchecked Sendable {
         onBus bus: AVAudioNodeBus,
         bufferSize: AVAudioFrameCount,
         format: AVAudioFormat?,
-        block: @escaping @Sendable AVAudioNodeTapBlock
+        block: @escaping AVAudioNodeTapBlock
     ) {
         installTapCallCount += 1
         tapHandler = block

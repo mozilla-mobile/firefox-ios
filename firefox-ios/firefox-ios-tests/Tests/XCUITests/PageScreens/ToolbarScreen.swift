@@ -43,6 +43,12 @@ final class ToolbarScreen {
         settingsButton.waitAndTap()
     }
 
+    /// Opens Settings from the toolbar menu.
+    func openSettingsFromMenu() {
+        tapSettingsMenuButton()
+        MainMenuScreen(app: app).tapSettings()
+    }
+
     func assertTabsButtonExists(timeout: TimeInterval = TIMEOUT) {
         BaseTestCase().mozWaitForElementToExist(tabsButton)
     }
@@ -81,6 +87,12 @@ final class ToolbarScreen {
 
     func assertNewTabButtonExists() {
         BaseTestCase().mozWaitForElementToExist(newTabButton)
+    }
+
+    func assertSearchButtonLabel(_ label: String, timeout: TimeInterval = TIMEOUT) {
+        let searchButton = sel.SEARCH_BUTTON.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(searchButton, timeout: timeout)
+        XCTAssertEqual(searchButton.label, label)
     }
 
     /// Polls before failing, as the counter settles asynchronously after a tab is added or restored.
@@ -187,20 +199,23 @@ final class ToolbarScreen {
         BaseTestCase().mozWaitForElementToExist(menuItem)
     }
 
+    func assertMenuButtonIsBetweenForwardAndTabsButtons() {
+        let menuButton = sel.SETTINGS_MENU_BUTTON.element(in: app)
+        BaseTestCase().waitForElementsToExist([forwardButton, menuButton, tabsButton])
+        XCTAssertTrue(
+            menuButton.isRightOf(rightElement: forwardButton),
+            "The menu button is not right of the forward button"
+        )
+        XCTAssertTrue(
+            menuButton.isLeftOf(rightElement: tabsButton),
+            "The menu button is not left of the tabs button"
+        )
+    }
+
     func getToolbarSettingsMenuButtonElement() -> XCUIElement {
         let settingMenuButton = sel.SETTINGS_MENU_BUTTON.element(in: app)
         BaseTestCase().mozWaitForElementToExist(settingMenuButton, timeout: TIMEOUT)
         return settingMenuButton
-    }
-
-    func getTabsButtonElement() -> XCUIElement {
-        BaseTestCase().mozWaitForElementToExist(tabsButton)
-        return tabsButton
-    }
-
-    func getForwardButtonElement() -> XCUIElement {
-        BaseTestCase().mozWaitForElementToExist(forwardButton)
-        return forwardButton
     }
 
     func tapShareButton() {
@@ -263,16 +278,23 @@ final class ToolbarScreen {
     /// Returns whether the tip was dismissed.
     @discardableResult
     func dismissGoogleLensTipIfPresented() -> Bool {
-        guard googleLensTipTitle.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) else {
+        return dismissTipIfPresented(titled: googleLensTipTitle)
+    }
+
+    /// Closes the TipKit tip whose title is `title` with its "x", if it shows within a short probe.
+    /// Returns whether the tip was dismissed.
+    @discardableResult
+    func dismissTipIfPresented(titled title: XCUIElement) -> Bool {
+        guard title.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) else {
             return false
         }
         // The iPad popover ignores taps on its "x", so fall back to tapping outside the tip
-        closeButton(nextTo: googleLensTipTitle)?.tap()
-        if !BaseTestCase().mozWaitForElementToNotExist(googleLensTipTitle,
+        closeButton(nextTo: title)?.tap()
+        if !BaseTestCase().mozWaitForElementToNotExist(title,
                                                        timeout: TIMEOUT_PICKER_PROBE,
                                                        failOnTimeout: false) {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
-            BaseTestCase().mozWaitForElementToNotExist(googleLensTipTitle)
+            BaseTestCase().mozWaitForElementToNotExist(title)
         }
         return true
     }

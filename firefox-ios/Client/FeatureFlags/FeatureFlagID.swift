@@ -24,10 +24,12 @@ enum FeatureFlagID: String, CaseIterable {
     case checkForReinstalls
     case configurationProfile
     case customReaderModeScheme
+    case customWallpapers
     case deeplinkOptimizationRefactor
     case downloadLiveActivities
     case firefoxJpGuideDefaultSite
     case firefoxSuggestFeature
+    case foxDash
     case googleLens
     case googleLensSearchInterstitial
     case hntSponsoredShortcuts
@@ -55,6 +57,7 @@ enum FeatureFlagID: String, CaseIterable {
     case quickAnswers
     case quickAnswersOptInRedesign
     case quickAnswersFollowUp
+    case quickAnswersReturnToAnswer
     case recentSearches
     case relayIntegration
     case reportBrokenSite
@@ -68,6 +71,7 @@ enum FeatureFlagID: String, CaseIterable {
     case summarizerAppAttestAuth
     case summarizerLanguageExpansion
     case summarizerPermissiveGuardrails
+    case syncStringUpdates
     case tabGroups
     case tabScrollRefactorFeature
     case tabTrayiPadUIExperiments
@@ -76,12 +80,17 @@ enum FeatureFlagID: String, CaseIterable {
     case tabTrayUIExperiments
     case tosFeature
     case touFeature
+    case touNotificationRedesign
     case translation
     case translationLanguagePicker
     case trendingSearches
     case unifiedSearch
     case videoIntroOnboarding
     case vpnFeature
+    case vpnLeakGuardToast
+    case vpnOnboardingSheet
+    case vpnReconnectAtLaunch
+    case vpnStatusPill
     case wallpaperEngagementSheet
     case waybackMachine
     case webViewDocumentFetchRefactor
@@ -127,8 +136,10 @@ enum FeatureFlagID: String, CaseIterable {
                 .checkForReinstalls,
                 .configurationProfile,
                 .customReaderModeScheme,
+                .customWallpapers,
                 .deeplinkOptimizationRefactor,
                 .downloadLiveActivities,
+                .foxDash,
                 .googleLens,
                 .googleLensSearchInterstitial,
                 .homepageAddShortcutTile,
@@ -149,6 +160,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .quickAnswers,
                 .quickAnswersOptInRedesign,
                 .quickAnswersFollowUp,
+                .quickAnswersReturnToAnswer,
                 .recentSearches,
                 .relayIntegration,
                 .reportBrokenSite,
@@ -158,6 +170,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .summarizerAppAttestAuth,
                 .summarizerLanguageExpansion,
                 .summarizerPermissiveGuardrails,
+                .syncStringUpdates,
                 .tabGroups,
                 .tabScrollRefactorFeature,
                 .tabTrayScreenshotButtonStyle,
@@ -168,6 +181,10 @@ enum FeatureFlagID: String, CaseIterable {
                 .trendingSearches,
                 .unifiedSearch,
                 .vpnFeature,
+                .vpnLeakGuardToast,
+                .vpnOnboardingSheet,
+                .vpnReconnectAtLaunch,
+                .vpnStatusPill,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:
             return rawValue + PrefsKeys.FeatureFlags.DebugSuffixKey

@@ -42,10 +42,14 @@ extension UIImage {
 
     // Percentage of pixels in an image that are completely transparent
     public var percentTransparent: CGFloat? {
-        guard let cgImage = cgImage else { return nil }
+        guard let cgImage, cgImage.width > 0, cgImage.height > 0 else { return nil }
 
-        let imageWidth = cgImage.width
-        let imageHeight = cgImage.height
+        // Sample a downscaled copy so large images don't require allocating
+        // a full-resolution pixel buffer, which can fail and abort the app.
+        let maxSampleDimension = 64
+        let scale = min(1, CGFloat(maxSampleDimension) / CGFloat(max(cgImage.width, cgImage.height)))
+        let imageWidth = max(1, Int((CGFloat(cgImage.width) * scale).rounded()))
+        let imageHeight = max(1, Int((CGFloat(cgImage.height) * scale).rounded()))
         let imageSize = CGSize(width: imageWidth, height: imageHeight)
 
         let bytesPerPixel = 4 // 1 byte for each channel in a pixel
@@ -67,6 +71,8 @@ extension UIImage {
             return nil
         }
 
+        // Nearest-neighbor sampling keeps fully transparent pixels at alpha 0 instead of blending them.
+        context.interpolationQuality = .none
         context.draw(cgImage, in: CGRect(origin: .zero, size: imageSize))
 
         var transparentPixelCount = 0

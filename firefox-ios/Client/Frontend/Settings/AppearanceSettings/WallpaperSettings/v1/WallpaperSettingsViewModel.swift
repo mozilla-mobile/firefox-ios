@@ -49,17 +49,27 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
     private var wallpaperManager: WallpaperManagerInterface
     private var wallpaperCollections = [WallpaperCollection]()
     private let windowUUID: WindowUUID
+    private let featureFlagsProvider: FeatureFlagProviding
+    private let customWallpaperTelemetry: CustomWallpaperTelemetryProtocol
+
+    var isCustomWallpaperEnabled: Bool {
+        featureFlagsProvider.isEnabled(.customWallpapers)
+    }
 
     init(
         wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
         tabManager: TabManager,
         theme: Theme,
-        windowUUID: WindowUUID
+        windowUUID: WindowUUID,
+        featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
+        customWallpaperTelemetry: CustomWallpaperTelemetryProtocol = CustomWallpaperTelemetry()
     ) {
         self.wallpaperManager = wallpaperManager
         self.tabManager = tabManager
         self.theme = theme
         self.windowUUID = windowUUID
+        self.featureFlagsProvider = featureFlagsProvider
+        self.customWallpaperTelemetry = customWallpaperTelemetry
         setupWallpapers()
     }
 
@@ -145,8 +155,42 @@ final class WallpaperSettingsViewModel: @unchecked Sendable {
         }
     }
 
+    func canDeleteWallpaper(at indexPath: IndexPath) -> Bool {
+        guard isCustomWallpaperEnabled else { return false }
+        let wallpaper = wallpaperCollections[safe: indexPath.section]?.wallpapers[safe: indexPath.row]
+        return wallpaper?.id == CustomWallpaperEditorViewModel.wallpaperID
+    }
+
+    func deleteCustomWallpaper(completion: @escaping @Sendable (Result<Void, Error>) -> Void) {
+        guard isCustomWallpaperEnabled else { return }
+        let baseWallpaper = Wallpaper.baseWallpaper
+        wallpaperManager.setCurrentWallpaper(to: baseWallpaper) { [weak self] result in
+            if case .success = result {
+                self?.wallpaperManager.removeUnusedAssets()
+                self?.setupWallpapers()
+                self?.dispatchWallpaperSelected(baseWallpaper)
+            }
+            completion(result)
+        }
+    }
+
     func removeAssetsOnDismiss() {
         wallpaperManager.removeUnusedAssets()
+    }
+
+    func setupWallpapers() {
+        let currentWallpaper = wallpaperManager.currentWallpaper
+        if isCustomWallpaperEnabled, currentWallpaper.id == CustomWallpaperEditorViewModel.wallpaperID {
+            wallpaperCollections = collections(wallpaperManager.availableCollections,
+                                               insertingInClassic: currentWallpaper)
+        } else {
+            wallpaperCollections = wallpaperManager.availableCollections
+        }
+        selectedIndexPath = initialSelectedIndexPath
+    }
+
+    func addPhotoButtonTapped() {
+        customWallpaperTelemetry.addPhotoButtonTapped()
     }
 
     @MainActor
@@ -185,9 +229,23 @@ private extension WallpaperSettingsViewModel {
         return nil
     }
 
-    func setupWallpapers() {
-        wallpaperCollections = wallpaperManager.availableCollections
-        selectedIndexPath = initialSelectedIndexPath
+    func collections(_ collections: [WallpaperCollection],
+                     insertingInClassic wallpaper: Wallpaper) -> [WallpaperCollection] {
+        guard let index = collections.firstIndex(where: { $0.id == WallpaperCollection.classicFirefoxID }) else {
+            return collections
+        }
+        let classic = collections[index]
+        var wallpapers = classic.wallpapers
+        wallpapers.insert(wallpaper, at: min(1, wallpapers.count))
+        var updated = collections
+        updated[index] = WallpaperCollection(id: classic.id,
+                                             learnMoreURL: classic.learnMoreUrl?.absoluteString,
+                                             availableLocales: classic.availableLocales,
+                                             availability: classic.availability,
+                                             wallpapers: wallpapers,
+                                             description: classic.description,
+                                             heading: classic.heading)
+        return updated
     }
 
     /// How a collection names itself in the settings UI. Both the section header and the
@@ -245,21 +303,24 @@ private extension WallpaperSettingsViewModel {
                                          object: .wallpaperSettings,
                                          value: .wallpaperSelected,
                                          extras: self.telemetryMetadata(for: wallpaper, in: collection))
-
-            // TODO: FXIOS-11486 Move interface for setting wallpaper into Wallpaper middleware
-            let wallpaperConfig = WallpaperConfiguration(wallpaper: wallpaper)
-            // We are passing the wallpaperConfiguration here even though right now it is not being used
-            // by the middleware that is responding to this action. It will be as soon as we move the wallpaper
-            // manager logic to the middleware.
-            ensureMainThread {
-                let action = WallpaperAction(
-                    wallpaperConfiguration: wallpaperConfig,
-                    windowUUID: self.windowUUID,
-                    actionType: WallpaperActionType.wallpaperSelected
-                )
-                store.dispatch(action)
-            }
+            self.dispatchWallpaperSelected(wallpaper)
             completion(result)
+        }
+    }
+
+    func dispatchWallpaperSelected(_ wallpaper: Wallpaper) {
+        // TODO: FXIOS-11486 Move interface for setting wallpaper into Wallpaper middleware
+        let wallpaperConfig = WallpaperConfiguration(wallpaper: wallpaper)
+        // We are passing the wallpaperConfiguration here even though right now it is not being used
+        // by the middleware that is responding to this action. It will be as soon as we move the wallpaper
+        // manager logic to the middleware.
+        ensureMainThread {
+            let action = WallpaperAction(
+                wallpaperConfiguration: wallpaperConfig,
+                windowUUID: self.windowUUID,
+                actionType: WallpaperActionType.wallpaperSelected
+            )
+            store.dispatch(action)
         }
     }
 
@@ -270,6 +331,8 @@ private extension WallpaperSettingsViewModel {
 
         let wallpaperTypeKey = TelemetryWrapper.EventExtraKey.wallpaperType.rawValue
         switch (wallpaper.type, collection.type) {
+        case _ where wallpaper.id == CustomWallpaperEditorViewModel.wallpaperID:
+            metadata[wallpaperTypeKey] = "custom"
         case (.none, _):
             metadata[wallpaperTypeKey] = "default"
         case (.other, .classic):

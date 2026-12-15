@@ -13,6 +13,7 @@ class JumpBackInTests: FeatureFlaggedTestBase {
     private var contextMenuScreen: ContextMenuScreen!
     private var firefoxHomePageScreen: FirefoxHomePageScreen!
     private var homepageSettingsScreen: HomepageSettingsScreen!
+    private var settingScreen: SettingScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -23,6 +24,7 @@ class JumpBackInTests: FeatureFlaggedTestBase {
         contextMenuScreen = ContextMenuScreen(app: app)
         firefoxHomePageScreen = FirefoxHomePageScreen(app: app)
         homepageSettingsScreen = HomepageSettingsScreen(app: app)
+        settingScreen = SettingScreen(app: app)
     }
 
     func prepareTest() {
@@ -58,110 +60,10 @@ class JumpBackInTests: FeatureFlaggedTestBase {
         jumpBackInScreen.assertSectionNotExists()
 
         // The toggle is still offered in Settings, switched off
-        navigator.nowAt(NewTabScreen)
-        navigator.goto(HomeSettings)
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.openHomepageSettings()
         homepageSettingsScreen.assertJumpBackInToggleExists()
         homepageSettingsScreen.assertJumpBackInToggleIsDisabled()
-    }
-
-    // https://mozilla.testrail.io/index.php?/cases/view/2306920
-    func testPrivateTab() throws {
-        throw XCTSkip("Moved out of the full functional test suite")
-        /*
-        prepareTest()
-        // Visit https://www.wikipedia.org
-        browserScreen.navigateToURL("https://www.wikipedia.org")
-        waitUntilPageLoad()
-
-        // Open a new tab and check the "Jump Back In" section
-        openNewTabFromTabTray()
-        // The experiment is not opening the keyboard on a new tab
-        waitForTabsButton()
-
-        // Twitter tab is visible in the "Jump Back In" section
-        jumpBackInScreen.scrollToJumpBackInSection()
-        jumpBackInScreen.assertSectionExists()
-        jumpBackInScreen.assertItemExists(title: "Wikipedia")
-
-        // Open private browsing
-        waitForTabsButton()
-        toolbarScreen.tapOnTabsButton()
-        tabTrayScreen.switchToPrivateBrowsing()
-
-        // Visit YouTube in private browsing
-        tabTrayScreen.assertNewTabButtonExist()
-        tabTrayScreen.tapOnNewTabButton()
-        browserScreen.navigateToURL("https://www.youtube.com")
-        waitUntilPageLoad()
-
-        // Open a new tab in normal browsing and check the "Jump Back In" section
-        waitForTabsButton()
-        toolbarScreen.tapOnTabsButton()
-        tabTrayScreen.switchToRegularBrowsing()
-        tabTrayScreen.assertNewTabButtonExist()
-        tabTrayScreen.tapOnNewTabButton()
-        // The experiment is not opening the keyboard on a new tab
-        waitForTabsButton()
-
-        // Twitter should be in "Jump Back In"
-        jumpBackInScreen.scrollToJumpBackInSection()
-        jumpBackInScreen.assertSectionExists()
-        jumpBackInScreen.assertItemExists(title: "Wikipedia")
-        jumpBackInScreen.assertItemNotExists(title: "YouTube")
-
-        // Visit "mozilla.org" and check the "Jump Back In" section
-        browserScreen.navigateToURL("http://localhost:\(serverPort)/test-fixture/test-example.html")
-        waitUntilPageLoad()
-
-        openNewTabFromTabTray()
-        // The experiment is not opening the keyboard on a new tab
-        waitForTabsButton()
-        browserScreen.tapCancelButtonIfExist()
-
-        // Amazon and Twitter are visible in the "Jump Back In" section
-        jumpBackInScreen.scrollToJumpBackInSection()
-        jumpBackInScreen.assertSectionExists()
-        jumpBackInScreen.assertItemExists(title: TestLabels.exampleDomain)
-        jumpBackInScreen.assertItemExists(title: "Wikipedia")
-        jumpBackInScreen.assertItemNotExists(title: "YouTube")
-
-        // Tap on Twitter from "Jump Back In"
-        jumpBackInScreen.tapItem(title: "Wikipedia")
-
-        // The view is switched to the twitter tab
-        browserScreen.assertAddressBarContains(value: "wikipedia.org")
-
-        // Open a new tab in normal browsing
-        openNewTabFromTabTray()
-        // The experiment is not opening the keyboard on a new tab
-        waitForTabsButton()
-
-        // Check the "Jump Back In Section"
-        jumpBackInScreen.scrollToJumpBackInSection()
-        jumpBackInScreen.assertSectionExists()
-
-        // Amazon is visible in "Jump Back In"
-        jumpBackInScreen.assertItemExists(title: TestLabels.exampleDomain)
-
-        // Close the amazon tab
-        waitForTabsButton()
-        toolbarScreen.tapOnTabsButton()
-        tabTrayScreen.closeTab(title: TestLabels.exampleDomain)
-
-        // Revisit the "Jump Back In" section
-        tabTrayScreen.assertNewTabButtonExist()
-        tabTrayScreen.tapOnNewTabButton()
-        // The experiment is not opening the keyboard on a new tab
-        waitForTabsButton()
-
-        // The "Jump Back In" section is still here with twitter listed
-        jumpBackInScreen.scrollToJumpBackInSection()
-        jumpBackInScreen.assertSectionExists()
-        // FXIOS-5448 - Amazon should not be listed because we've closed the Amazon tab
-        // mozWaitForElementToNotExist(app.cells["JumpBackInCell"].staticTexts["Example Domain"])
-        jumpBackInScreen.assertItemExists(title: "Wikipedia")
-        jumpBackInScreen.assertItemNotExists(title: "YouTube")
-        */
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2445811
@@ -170,7 +72,6 @@ class JumpBackInTests: FeatureFlaggedTestBase {
         // On homepage, go to the "Jump back in" section and long tap on one of the links
         browserScreen.navigateToURL(path(forTestPage: TestPages.exampleHTML))
         browserScreen.longPressLink(named: website_2["link"]!, duration: 2)
-        mozWaitForElementToExist(app.otherElements.collectionViews.element(boundBy: 0))
         contextMenuScreen.tapOpenInNewTab()
         waitUntilPageLoad()
         openNewTabFromTabTray()

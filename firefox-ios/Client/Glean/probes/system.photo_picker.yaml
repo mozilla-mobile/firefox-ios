@@ -30,7 +30,8 @@ system.photo_picker:
         type: string
         description: |
           The reason associated with the system photo picker interaction.
-          Options are listed in the PhotoPickerReason enumeration.
+          Options are listed in the PhotoPickerReason enumeration
+          (googleLens, wallpaper).
       photo_selected:
         type: boolean
         description: |

@@ -81,6 +81,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .customReaderModeScheme:
             return checkCustomReaderModeSchemeFeature()
 
+        case .customWallpapers:
+            return checkCustomWallpapersFeature()
+
         case .deeplinkOptimizationRefactor:
             return checkDeeplinkOptimizationRefactorFeature()
 
@@ -92,6 +95,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .firefoxSuggestFeature:
             return checkFirefoxSuggestFeature()
+
+        case .foxDash:
+            return checkFoxDashFeature()
 
         case .googleLens:
             return checkGoogleLensFeature()
@@ -169,6 +175,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .quickAnswersFollowUp:
             return checkQuickAnswersFollowUpFeature()
 
+        case .quickAnswersReturnToAnswer:
+            return checkQuickAnswersReturnToAnswerFeature()
+
         case .recentSearches:
             return checkRecentSearchesFeature()
 
@@ -208,6 +217,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .summarizerPermissiveGuardrails:
             return checkSummarizerPermissiveGuardrailsFeature()
 
+        case .syncStringUpdates:
+            return checkSyncStringUpdatesFeature()
+
         case .tabGroups:
             return checkTabGroupsFeature()
 
@@ -232,6 +244,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .touFeature:
             return checkTouFeature()
 
+        case .touNotificationRedesign:
+            return checkTouNotificationRedesign()
+
         case .translation:
             return checkTranslationFeature()
 
@@ -249,6 +264,18 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .vpnFeature:
             return checkVPNFeature()
+
+        case .vpnLeakGuardToast:
+            return checkVPNLeakGuardToastFeature()
+
+        case .vpnOnboardingSheet:
+            return checkVPNOnboardingSheetFeature()
+
+        case .vpnReconnectAtLaunch:
+            return checkVPNReconnectAtLaunchFeature()
+
+        case .vpnStatusPill:
+            return checkVPNStatusPillFeature()
 
         case .wallpaperEngagementSheet:
             return checkWallpaperEngagementSheetFeature()
@@ -350,7 +377,15 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         return nimbus.features.touFeature.value().status
     }
 
+    private func checkTouNotificationRedesign() -> Bool {
+        let config = nimbus.features.touFeature.value()
+        return config.enableNotificationRedesign
+    }
+
     private func checkTranslationFeature() -> Bool {
+        // This guard should be kept when removing the feature flag since translations are not
+        // eligible on older iOS versions due to Bergamot using WASM SIMD instructions.
+        guard #available(iOS 16.4, *) else { return false }
         return nimbus.features.translationsFeature.value().enabled
     }
 
@@ -372,6 +407,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkQuickAnswersFollowUpFeature() -> Bool {
         return nimbus.features.quickAnswersFeature.value().followUpEnabled
+    }
+
+    private func checkQuickAnswersReturnToAnswerFeature() -> Bool {
+        return nimbus.features.quickAnswersFeature.value().returnToAnswerEnabled
     }
 
     private func checkStartAtHomeFeature(for featureID: FeatureFlagID) -> StartAtHome {
@@ -406,6 +445,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkFirefoxJpGuideDefaultSiteFeature() -> Bool {
         return nimbus.features.firefoxJpGuideDefaultSite.value().enabled
+    }
+
+    private func checkFoxDashFeature() -> Bool {
+        return nimbus.features.foxDashFeature.value().enabled
     }
 
     private func checkFirefoxSuggestFeature() -> Bool {
@@ -470,6 +513,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkSummarizerPermissiveGuardrailsFeature() -> Bool {
         return nimbus.features.summarizerPermissiveGuardrailsFeature.value().enabled
+    }
+
+    private func checkSyncStringUpdatesFeature() -> Bool {
+        return nimbus.features.syncStringUpdatesFeature.value().enabled
     }
 
     private func checkMondernOnboardingUIFeature() -> Bool {
@@ -566,8 +613,28 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         return nimbus.features.vpnFeature.value().enabled
     }
 
+    private func checkVPNLeakGuardToastFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().leakGuardToast
+    }
+
+    private func checkVPNOnboardingSheetFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().onboardingSheet
+    }
+
+    private func checkVPNReconnectAtLaunchFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().reconnectAtLaunch
+    }
+
+    private func checkVPNStatusPillFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().statusPill
+    }
+
     private func checkWallpaperEngagementSheetFeature() -> Bool {
         return nimbus.features.wallpaperEngagementSheetFeature.value().enabled
+    }
+
+    private func checkCustomWallpapersFeature() -> Bool {
+        return nimbus.features.wallpapersImprovementsFeature.value().customWallpapersEnabled
     }
 
     private func checkPrivacyDashboardFeature() -> Bool {

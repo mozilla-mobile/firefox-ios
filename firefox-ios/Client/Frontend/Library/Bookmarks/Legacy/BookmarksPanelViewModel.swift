@@ -29,11 +29,11 @@ protocol BookmarksPanelViewModelProtocol: Sendable, CanRemoveQuickActionBookmark
     func remove(bookmark: FxBookmarkNode, afterAsyncRemoval completion: @escaping @MainActor () -> Void)
     func getSiteDetails(for bookmark: FxBookmarkNode, completion: @escaping @MainActor (Site?) -> Void)
     func moveRow(at sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath)
-    func createPinUnpinAction(
-        for site: Site,
+    func pinUnpinSite(
+        _ site: Site,
         isPinned: Bool,
         successHandler: @escaping @MainActor (String) -> Void
-    ) -> PhotonRowActions
+    )
 }
 
 let LocalizedRootBookmarkFolderStrings = [
@@ -181,36 +181,30 @@ final class BookmarksPanelViewModel: BookmarksPanelViewModelProtocol, FeatureFla
         }
     }
 
-    func createPinUnpinAction(
-        for site: Site,
+    func pinUnpinSite(
+        _ site: Site,
         isPinned: Bool,
         successHandler: @escaping @MainActor (String) -> Void
-    ) -> PhotonRowActions {
-        return SingleActionViewModel(
-            title: isPinned ? .Bookmarks.Menu.RemoveFromShortcutsTitle : .AddToShortcutsActionTitle,
-            iconString: isPinned ? StandardImageIdentifiers.Large.pinSlash : StandardImageIdentifiers.Large.pin,
-            tapHandler: { [weak self] _ in
-                guard let profile = self?.profile, let logger = self?.logger else { return }
-                let action = isPinned
-                ? profile.pinnedSites.removeFromPinnedTopSites(site)
-                : profile.pinnedSites.addPinnedTopSite(site)
+    ) {
+        let logger = self.logger
+        let action = isPinned
+        ? profile.pinnedSites.removeFromPinnedTopSites(site)
+        : profile.pinnedSites.addPinnedTopSite(site)
 
-                action.uponQueue(.main) { result in
-                    // FXIOS-13228 It should be safe to assumeIsolated here because of `.main` queue above
-                    MainActor.assumeIsolated {
-                        if result.isSuccess {
-                            let message: String = isPinned
-                            ? .LegacyAppMenu.RemovePinFromShortcutsConfirmMessage
-                            : .LegacyAppMenu.AddPinToShortcutsConfirmMessage
-                            successHandler(message)
-                        } else {
-                            let logMessage = isPinned ? "Could not remove pinned site" : "Could not add pinne site"
-                            logger.log(logMessage, level: .debug, category: .library)
-                        }
-                    }
+        action.uponQueue(.main) { result in
+            // FXIOS-13228 It should be safe to assumeIsolated here because of `.main` queue above
+            MainActor.assumeIsolated {
+                if result.isSuccess {
+                    let message: String = isPinned
+                    ? .LegacyAppMenu.RemovePinFromShortcutsConfirmMessage
+                    : .LegacyAppMenu.AddPinToShortcutsConfirmMessage
+                    successHandler(message)
+                } else {
+                    let logMessage = isPinned ? "Could not remove pinned site" : "Could not add pinned site"
+                    logger.log(logMessage, level: .debug, category: .library)
                 }
             }
-        ).items
+        }
     }
 
     // MARK: - Search

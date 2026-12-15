@@ -39,5 +39,9 @@ final class WallpaperManagerMock: WallpaperManagerInterface, @unchecked Sendable
         completion(fetchResult)
     }
 
-    func removeUnusedAssets() {}
+    var removeUnusedAssetsCallCount = 0
+
+    func removeUnusedAssets() {
+        removeUnusedAssetsCallCount += 1
+    }
 }

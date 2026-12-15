@@ -8,7 +8,7 @@
 "Settings.AppIconSelection.Accessibility.AppIconUnselectedLabel.v136" = "Знято вибір";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the name of the Firefox icon with a blue background. */
-"Settings.AppIconSelection.AppIconNames.Blue.Title.v136" = "Блакитна";
+"Settings.AppIconSelection.AppIconNames.Blue.Title.v136" = "Синя";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the name of the Firefox for iOS app icon with a background gradient of blue fading to purple. */
 "Settings.AppIconSelection.AppIconNames.BlueHour.Title.v137" = "Блакитна година";
@@ -62,13 +62,13 @@
 "Settings.AppIconSelection.AppIconNames.Pink.Title.v136" = "Рожева";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the name of a pixelated version of the regular Firefox for iOS app icon. */
-"Settings.AppIconSelection.AppIconNames.Pixelated.Title.v136" = "Піксельний";
+"Settings.AppIconSelection.AppIconNames.Pixelated.Title.v136" = "Піксельна";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the name of a LGBT+ pride fox logo. */
 "Settings.AppIconSelection.AppIconNames.Pride.Title.v136" = "Прайд";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the name of the Firefox icon with a purple background. */
-"Settings.AppIconSelection.AppIconNames.Purple.Title.v137" = "Бузкова";
+"Settings.AppIconSelection.AppIconNames.Purple.Title.v137" = "Пурпурова";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the name of the Firefox icon with a red background. */
 "Settings.AppIconSelection.AppIconNames.Red.Title.v137" = "Червона";

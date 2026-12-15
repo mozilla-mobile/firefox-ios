@@ -65,7 +65,7 @@
 "MainMenu.DesktopSiteOn.Title.v142" = "Włączone";
 
 /* On the main menu, at the top, subtitle for the banner which suggest user can set Firefox as default browser. */
-"MainMenu.HeaderBanner.Subtitle.v142" = "Zajmie to kilka sekund. Możesz cofnąć w każdej chwili.";
+"MainMenu.HeaderBanner.Subtitle.v142" = "Zajmie to kilka sekund. Możesz zmienić w każdej chwili.";
 
 /* On the main menu, at the top, title for the banner which suggest user can set Firefox as default browser. %@ is the app name */
 "MainMenu.HeaderBanner.Title.v142" = "Ustaw przeglądarkę %@ jako domyślną";
@@ -124,6 +124,9 @@
 /* On the main menu, at the top, title for a button that open site protection settings. State of the button indicate that the connection is not secure. */
 "MainMenu.SiteProtection.ConnectionNotSecure.Title.v141" = "Połączenie nie jest zabezpieczone";
 
+/* On the main menu, this is the subtitle shown under the site title when the current page is displayed in Reader Mode. */
+"MainMenu.SiteProtection.Protections.ReaderModeSubtitle.v162" = "Poprawiona czytelność";
+
 /* On the main menu, at the top, title for a badge that opens site protection settings. */
 "MainMenu.SiteProtection.Protections.Title.v153" = "Ochrona";
 
@@ -132,6 +135,9 @@
 
 /* On the main menu, at the top, title for a button that open site protection settings. State of the button indicate that the protections are ON. */
 "MainMenu.SiteProtection.ProtectionsOn.Title.v141" = "Ochrona jest włączona";
+
+/* On the main menu, at the top, title for a badge next to Protections that opens the VPN settings. */
+"MainMenu.SiteProtection.VPN.Title.v162" = "VPN";
 
 /* On the main menu, a string below the Save submenu accessibility label, indicating what kind of tools are available in that menu. This string is for the Add to Home screen tool for iOS Home screen. */
 "MainMenu.Submenus.Save.AccessibilityLabels.AddToHomeScreen.Subtitle.v132" = "Ekran główny";
@@ -362,7 +368,7 @@
 "MainMenu.ToolsSection.AccessibilityLabels.Save.v132" = "Zapisz";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Save submenu in the menu. In the main menu, there is an option called Save that is taking the user to the Save submenu where user can share, bookmark the page and so on. */
-"MainMenu.ToolsSection.AccessibilityLabels.Save.v133" = "Podmenu Zachowaj";
+"MainMenu.ToolsSection.AccessibilityLabels.Save.v133" = "Podmenu Zapisz";
 
 /* On the main menu, the accessibility label for the action that will summarize the content of the webpage. */
 "MainMenu.ToolsSection.AccessibilityLabels.SummarizePage.v142" = "Streść stronę";

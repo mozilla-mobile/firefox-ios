@@ -56,10 +56,15 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
     var popToBVCCalled = 0
     var openLearnMoreFromNativeErrorPageCalled = 0
     var showQuickAnswersCalled = 0
+    var showFoxDashCalled = 0
     var showGoogleLensPhotoPickerCalled = 0
     var showGoogleLensCameraCalled = 0
     var showVPNFailureAlertCalled = 0
     var showVPNDataLimitAlertCalled = 0
+    var showVPNLocationUnavailableAlertCalled = 0
+    var showVPNConnectionFailedAlertCalled = 0
+    var showVPNLaunchReconnectFailedAlertCalled = 0
+    var presentVPNSettingsCalled = 0
     var searchGoogleLensCalled = 0
     var searchGoogleLensSource: GoogleLensTelemetry.Source?
     var searchGoogleLensTimerId: GleanTimerId?
@@ -182,7 +187,7 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
         showTermsOfUseCalled += 1
     }
 
-    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String) {
+    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL) {
         showCertificatesFromErrorPageCalled += 1
     }
 
@@ -192,6 +197,10 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
 
     func showQuickAnswers(transitionType: QuickAnswersTransitionType) {
         showQuickAnswersCalled += 1
+    }
+
+    func showFoxDash() {
+        showFoxDashCalled += 1
     }
 
     func showGoogleLensPhotoPicker() {
@@ -208,6 +217,22 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
 
     func showVPNDataLimitAlert(dataLimitBytes: Int64) {
         showVPNDataLimitAlertCalled += 1
+    }
+
+    func showVPNLocationUnavailableAlert() {
+        showVPNLocationUnavailableAlertCalled += 1
+    }
+
+    func showVPNConnectionFailedAlert() {
+        showVPNConnectionFailedAlertCalled += 1
+    }
+
+    func showVPNLaunchReconnectFailedAlert() {
+        showVPNLaunchReconnectFailedAlertCalled += 1
+    }
+
+    func presentVPNSettings() {
+        presentVPNSettingsCalled += 1
     }
 
     func searchGoogleLens(with image: UIImage,
@@ -245,7 +270,7 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
         browserHasLoadedCalled += 1
     }
 
-    func showNativeErrorPage(overlayManager: any Client.OverlayModeManager) {
+    func showNativeErrorPage(_ errorPage: NativeErrorPageURL) {
         showNativeErrorPageCalled += 1
     }
 

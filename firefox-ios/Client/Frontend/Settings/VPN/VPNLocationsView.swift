@@ -12,9 +12,6 @@ struct VPNLocationsView: ThemeableView {
         static let outerPadding: CGFloat = 16
         static let sectionSpacing: CGFloat = 16
         static let rowTextSpacing: CGFloat = 4
-        // TODO: FXIOS-16876 Replace the simulated delay and sample list
-        static let simulatedLoadingNanoseconds: UInt64 = 2_000_000_000
-        static let sampleCountryCodes = ["CA", "DE", "FR", "GB", "JP", "NL", "SE", "US"]
     }
 
     @State var theme: Theme
@@ -55,6 +52,7 @@ struct VPNLocationsView: ThemeableView {
         .background(theme.colors.layer1.color)
         .navigationTitle(String.VPN.Settings.LocationTitle)
         .listenToThemeChanges(theme: $theme, manager: themeManager, windowUUID: windowUUID)
+        .onAppear { viewModel.openedLocationList() }
         .task { await loadLocations() }
     }
 
@@ -90,11 +88,18 @@ struct VPNLocationsView: ThemeableView {
                     }
                 }
                 Spacer()
-                Image(StandardImageIdentifiers.Large.checkmark)
-                    .renderingMode(.template)
-                    .foregroundStyle(theme.colors.iconAccent.color)
-                    .opacity(isSelected ? 1 : 0)
-                    .accessibilityHidden(true)
+                ZStack {
+                    // These two are in a ZStack so that row size is always constant
+                    ProgressView()
+                        .opacity(
+                            (viewModel.isVPNConnecting) ? 1 : 0)
+                    Image(StandardImageIdentifiers.Large.checkmark)
+                        .renderingMode(.template)
+                        .foregroundStyle(theme.colors.iconAccent.color)
+                        .opacity(viewModel.isVPNConnecting ? 0 : 1)
+                }
+                .opacity(isSelected ? 1 : 0)
+                .accessibilityHidden(true)
             }
             .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
             .padding(.vertical, VPNHelpers.UX.rowVerticalPadding)
@@ -109,13 +114,10 @@ struct VPNLocationsView: ThemeableView {
 
     private func loadLocations() async {
         guard isLoadingCountries else { return }
-        do {
-            try await Task.sleep(nanoseconds: UX.simulatedLoadingNanoseconds)
-        } catch {
-            return
-        }
+        let loadedCountryCodes = await viewModel.loadCountryCodes()
+        guard !Task.isCancelled else { return }
         withAnimation {
-            countryCodes = viewModel.sortedByName(UX.sampleCountryCodes)
+            countryCodes = loadedCountryCodes
             isLoadingCountries = false
         }
     }

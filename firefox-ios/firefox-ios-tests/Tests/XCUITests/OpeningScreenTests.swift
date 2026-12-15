@@ -9,6 +9,7 @@ import XCTest
 class OpeningScreenTests: BaseTestCase {
     private var browserScreen: BrowserScreen!
     private var homePageScreen: HomePageScreen!
+    private var settingScreen: SettingScreen!
     private var settingsHomepageScreen: SettingsHomepageScreen!
     private var tabTrayScreen: TabTrayScreen!
     private var toolbarScreen: ToolbarScreen!
@@ -24,6 +25,7 @@ class OpeningScreenTests: BaseTestCase {
         try await super.setUp()
         browserScreen = BrowserScreen(app: app)
         homePageScreen = HomePageScreen(app: app)
+        settingScreen = SettingScreen(app: app)
         settingsHomepageScreen = SettingsHomepageScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
         toolbarScreen = ToolbarScreen(app: app)
@@ -48,11 +50,11 @@ class OpeningScreenTests: BaseTestCase {
     // Regression
     func testHomepageOnOpeningScreen() {
         // Select Homepage as the opening screen
-        navigator.nowAt(NewTabScreen)
-        navigator.goto(HomeSettings)
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.openHomepageSettings()
         settingsHomepageScreen.selectHomepageAsOpeningScreen()
-        navigator.goto(SettingsScreen)
-        navigator.goto(NewTabScreen)
+        settingScreen.tapBackToSettings()
+        settingScreen.closeSettingsWithDoneButton()
 
         // Open a web page
         browserScreen.navigateToURL(path(forTestPage: TestPages.mozillaOrg))

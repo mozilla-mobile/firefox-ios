@@ -9,14 +9,15 @@ import Storage
 import WebKit
 
 // Handles recording visits to websites, which will be displayed in the History Panel.
+@MainActor
 protocol RecordVisitObserving: AnyObject {
     func recordVisit(visitObservation: VisitObservation, isPrivateTab: Bool)
     func resetRecording()
 }
 
-// TODO: FXIOS-14364: RecordVisitObservationManager should not be @unchecked Sendable
-class RecordVisitObservationManager: RecordVisitObserving, @unchecked Sendable {
-    private var historyHandler: HistoryHandler
+@MainActor
+final class RecordVisitObservationManager: RecordVisitObserving {
+    private let historyHandler: HistoryHandler
     let logger: Logger
     var lastObservationRecorded: VisitObservation?
 
@@ -35,7 +36,11 @@ class RecordVisitObservationManager: RecordVisitObserving, @unchecked Sendable {
         historyHandler.applyObservation(visitObservation: visitObservation) { [weak self] result in
             switch result {
             case .success:
-                self?.lastObservationRecorded = visitObservation
+                // The completion runs on the Places writer queue, while `lastObservationRecorded` is read
+                // on the main thread in `recordVisit`. Write it on main to avoid a data race.
+                ensureMainThread {
+                    self?.lastObservationRecorded = visitObservation
+                }
             case .failure(let error):
                 self?.logger.log(error.localizedDescription,
                                  level: .warning,

@@ -18,6 +18,9 @@ const MainFrameAtDocumentEnd = glob.sync(
 const WebcompatAllFramesAtDocumentStart = glob.sync(
   "./firefox-ios/Client/Frontend/UserContent/UserScripts/AllFrames/WebcompatAtDocumentStart/*.{js,mjs}"
 );
+const ProxyLeakGuardAllFramesAtDocumentStart = glob.sync(
+  "./firefox-ios/Client/Frontend/UserContent/UserScripts/AllFrames/ProxyLeakGuardAtDocumentStart/*.{js,mjs}"
+);
 const AutofillAllFramesAtDocumentStart = glob.sync(
   "./firefox-ios/Client/Frontend/UserContent/UserScripts/AllFrames/AutofillAtDocumentStart/*.{js,mjs}"
 );
@@ -54,11 +57,11 @@ for (let [name, files] of Object.entries(needsFirefoxFile)) {
 }
 
 // Custom plugin used to replace imports used in Desktop code that use uris:
-// resource://... with Assets/...
+// resource://... and moz-src://... with Assets/...
 // This is needed because aliases are not supported for URI imports.
 // See: https://github.com/webpack/webpack/issues/12792
 const CustomResourceURIWebpackPlugin =
-  new webpack.NormalModuleReplacementPlugin(/resource:(.*)/, function (
+  new webpack.NormalModuleReplacementPlugin(/^(?:resource|moz-src):(.*)/, function (
     resource
   ) {
     const issuer = path.basename(resource.contextInfo.issuer);
@@ -78,6 +81,7 @@ module.exports = {
     MainFrameAtDocumentStart,
     MainFrameAtDocumentEnd,
     WebcompatAllFramesAtDocumentStart,
+    ProxyLeakGuardAllFramesAtDocumentStart,
     NightModeAllFramesAtDocumentStart,
     AutofillAllFramesAtDocumentStart,
     AddressFormManager,

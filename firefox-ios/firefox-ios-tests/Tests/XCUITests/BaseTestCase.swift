@@ -250,8 +250,33 @@ class BaseTestCase: XCTestCase {
         try await super.setUp()
         knownFailureNote = nil
         continueAfterFailure = false
+        try recordHostLoadAndFailIfOverloaded()
         setUpApp()
         setUpScreenGraph()
+    }
+
+    /// Records the host load as an activity. With `XCUI_MAX_HOST_LOAD` set in the runner's environment
+    /// (pass it to xcodebuild as `TEST_RUNNER_XCUI_MAX_HOST_LOAD`, or add it to the test plan), a test
+    /// on a host above that 1-minute average fails before launching the app instead of running into
+    /// starvation failures. It fails rather than skips so an overloaded run cannot be reported green.
+    func recordHostLoadAndFailIfOverloaded() throws {
+        let summary = hostLoadSummary()
+        XCTContext.runActivity(named: "Host at setUp: \(summary)") { _ in }
+        if let limit = ProcessInfo.processInfo.environment["XCUI_MAX_HOST_LOAD"].flatMap(Double.init),
+           let load = hostLoadAverages()?.oneMinute, load > limit {
+            throw HostOverloaded(load: load, limit: limit)
+        }
+    }
+
+    /// Thrown from `setUp` so the test is reported as failed, with this text, without running its body.
+    struct HostOverloaded: Error, CustomStringConvertible {
+        let load: Double
+        let limit: Double
+        var description: String {
+            let figures = String(format: "1-minute load average %.1f exceeds XCUI_MAX_HOST_LOAD=%.1f", load, limit)
+            return "Host overloaded: \(figures); the test did not run. "
+                + "Every test in this run fails this way until the load drops."
+        }
     }
 
     /// Skips the current test when a third-party page it depends on is unreachable or answers with a
@@ -335,17 +360,7 @@ class BaseTestCase: XCTestCase {
         timeout: TimeInterval? = TIMEOUT,
         failOnTimeout: Bool = true
     ) -> Bool {
-        let startTime = Date()
-        while !element.exists {
-            if let timeout = timeout, Date().timeIntervalSince(startTime) > timeout {
-                if failOnTimeout {
-                    XCTFail("Timed out waiting for element \(element) to exist in \(timeout) seconds")
-                }
-                return false
-            }
-            usleep(10000)
-        }
-        return true
+        return element.mozWaitForElementToExist(timeout: timeout, failOnTimeout: failOnTimeout)
     }
 
     /// Polls for the element to stop existing. Returns `true` once it no longer exists, or `false`
@@ -357,39 +372,25 @@ class BaseTestCase: XCTestCase {
         timeout: TimeInterval? = TIMEOUT,
         failOnTimeout: Bool = true
     ) -> Bool {
-        let startTime = Date()
-        while element.exists {
-            if let timeout = timeout, Date().timeIntervalSince(startTime) > timeout {
-                if failOnTimeout {
-                    XCTFail("Timed out waiting for element \(element) to not exist")
-                }
-                return false
-            }
-            usleep(10000)
-        }
-        return true
+        return element.mozWaitForElementToNotExist(timeout: timeout, failOnTimeout: failOnTimeout)
     }
 
     func mozWaitForValueContains(_ element: XCUIElement, value: String, timeout: TimeInterval? = TIMEOUT) {
-        let startTime = Date()
-
-        while true {
-            if let elementValue = element.value as? String, elementValue.contains(value) {
-                break
-            } else if let timeout = timeout, Date().timeIntervalSince(startTime) > timeout {
-                XCTFail("Timed out waiting for element \(element) to contain value \(value)")
-                break
-            }
-            usleep(10000) // waits for 0.01 seconds
+        let outcome = pollUntil(timeout: timeout) {
+            (element.value as? String)?.contains(value) ?? false
         }
-    }
-
-    func bookmarkPages() {
-        let listWebsitesToBookmark = [page1, page2]
-        for site in listWebsitesToBookmark {
-            navigator.openURL(site)
-            waitUntilPageLoad()
-            bookmark()
+        if !outcome.satisfied {
+            let sessionAnswering = outcome.stats.slowestPoll < pollTimeThatMeansTheSessionIsNotAnswering
+            let lastValue: String
+            if !sessionAnswering {
+                lastValue = "not read"
+            } else if element.exists {
+                lastValue = element.value as? String ?? "nil"
+            } else {
+                lastValue = "element absent"
+            }
+            XCTFail("Timed out waiting for element \(element) to contain value \(value) "
+                    + "(last value: \(lastValue); \(timeoutDiagnostics(outcome.stats, in: app)))")
         }
     }
 
@@ -443,38 +444,6 @@ class BaseTestCase: XCTestCase {
         app.buttons["Done"].waitAndTap()
     }
 
-    func checkBookmarks() {
-        waitForTabsButton()
-        let numberOfRecentlyVisitedBookmarks = app.scrollViews
-            .cells[AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.itemCell]
-            .otherElements
-            .otherElements
-            .otherElements
-            .otherElements
-            .count
-        let numberOfExpectedRecentlyVisitedBookmarks = 2
-        mozWaitForElementToExist(app.scrollViews
-            .cells[AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.itemCell].firstMatch)
-        XCTAssertEqual(numberOfRecentlyVisitedBookmarks, numberOfExpectedRecentlyVisitedBookmarks)
-    }
-
-    func checkBookmarksUpdated() {
-        waitForTabsButton()
-        let bookmarksCell = app.scrollViews
-            .cells[AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.itemCell]
-        scrollToElement(bookmarksCell)
-        let numberOfRecentlyVisitedBookmarks = bookmarksCell
-            .otherElements
-            .otherElements
-            .otherElements
-            .otherElements
-            .count
-        let numberOfExpectedRecentlyVisitedBookmarks = 1
-        mozWaitForElementToExist(app.scrollViews
-            .cells[AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.itemCell].firstMatch)
-        XCTAssertEqual(numberOfRecentlyVisitedBookmarks, numberOfExpectedRecentlyVisitedBookmarks)
-    }
-
     // TODO: Fine better way to update screen graph when necessary
     func updateScreenGraph() {
         navigator = createScreenGraph(for: self, with: app).navigator()
@@ -499,22 +468,6 @@ class BaseTestCase: XCTestCase {
         app.buttons["Reader View"].waitAndTap()
         mozWaitForElementToExist(app.buttons["Add to Reading List"])
         app.buttons["Add to Reading List"].waitAndTap()
-    }
-
-    func removeContentFromReaderView() {
-        app.segmentedControls["librarySegmentControl"].buttons.element(boundBy: 3).waitAndTap()
-        let savedToReadingList = app.tables["ReadingTable"].cells.staticTexts["The Book of Mozilla"]
-        mozWaitForElementToExist(savedToReadingList)
-
-        // Remove the item from reading list
-        savedToReadingList.swipeLeft()
-        mozWaitForElementToExist(app.buttons["Remove"])
-        app.buttons["Remove"].waitAndTap()
-    }
-
-     func selectOptionFromContextMenu(option: String) {
-       app.tables["Context Menu"].cells.buttons[option].waitAndTap()
-        mozWaitForElementToNotExist(app.tables["Context Menu"])
     }
 
     func loadWebPage(_ url: String, waitForLoadToFinish: Bool = true) {
@@ -563,12 +516,12 @@ class BaseTestCase: XCTestCase {
 
     /// Launches the app straight into a Settings screen by using a deeplink as the launch, which skips
     /// the menu taps. A deeplink sent to an already running app costs more than the taps it replaces,
-    /// so this only pays off as the launch. Falls back to `app.launch()` and the menu below iOS 16.4.
+    /// so this only pays off as the launch. Falls back to `app.launch()` and the menu below iOS 16.4 and on devices.
     /// With `.general` the navigator ends at `SettingsScreen` and can route anywhere from there.
     /// With `.theme` it ends at `DisplaySettings` with no route out: go back with
     /// `SettingScreen.tapBackToSettings()`, then call `settingsRootReachedByDeeplink()`.
     func launchIntoSettings(_ section: SettingsDeeplink = .general) {
-        guard #available(iOS 16.4, *) else {
+        guard #available(iOS 16.4, *), launchesWithDeeplink else {
             app.launch()
             waitForTabsButton()
             navigator.nowAt(NewTabScreen)
@@ -596,9 +549,9 @@ class BaseTestCase: XCTestCase {
 
     /// Launches the app with `url` already loaded through an `open-url` deeplink, instead of launching
     /// and typing it. The URL opens in a new tab next to the start page, so there is one more regular
-    /// tab than when typing it. Below iOS 16.4 it opens a new tab and types the URL, keeping that count.
+    /// tab than when typing it. Below iOS 16.4 and on devices it opens a new tab and types the URL, keeping that count.
     func launchOpening(_ url: String, isPrivate: Bool = false) {
-        guard #available(iOS 16.4, *) else {
+        guard #available(iOS 16.4, *), launchesWithDeeplink else {
             app.launch()
             waitForTabsButton()
             navigator.nowAt(NewTabScreen)
@@ -636,7 +589,7 @@ class BaseTestCase: XCTestCase {
     /// Launches the app straight into the Reading List panel through a deeplink, which skips the menu taps,
     /// and waits for the empty panel that a cleared profile shows.
     func launchIntoReadingList() {
-        guard #available(iOS 16.4, *) else {
+        guard #available(iOS 16.4, *), launchesWithDeeplink else {
             app.launch()
             waitForTabsButton()
             navigator.nowAt(NewTabScreen)
@@ -646,6 +599,16 @@ class BaseTestCase: XCTestCase {
         launchWithDeeplink(.homepanel(.readingList))
         ReadingListScreen(app: app).waitForReadingListsPanel()
         navigator.nowAt(LibraryPanel_ReadingList)
+    }
+
+    /// Deeplink launches are a simulator-only shortcut. On a real device iOS asks to confirm opening the app,
+    /// and the tests follow the taps a user would make, so the helpers above fall back to them there.
+    private var launchesWithDeeplink: Bool {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        return false
+        #endif
     }
 
     /// `deeplink` with the internal scheme of the build under test.
@@ -967,6 +930,9 @@ enum Deeplink {
     /// URL itself, so the target is fully percent-encoded and `private` goes first. `isPrivate: nil` leaves
     /// `private` out, so the app reuses the last browsing mode.
     case openURL(String, isPrivate: Bool?)
+    /// `glean?sendPing=<name>`: Glean debug option that submits the ping right away instead of waiting for
+    /// its regular schedule, e.g. the `events` ping that otherwise waits for 500 events or for backgrounding.
+    case gleanSendPing(String)
 
     func url(scheme: String) -> URL {
         URL(string: "\(scheme)://\(hostAndQuery)")!
@@ -985,6 +951,8 @@ enum Deeplink {
             let encodedTarget = webURL.addingPercentEncoding(withAllowedCharacters: allowed) ?? webURL
             let privateItem = isPrivate.map { "private=\($0)&" } ?? ""
             return "open-url?\(privateItem)url=\(encodedTarget)"
+        case .gleanSendPing(let ping):
+            return "glean?sendPing=\(ping)"
         }
     }
 }

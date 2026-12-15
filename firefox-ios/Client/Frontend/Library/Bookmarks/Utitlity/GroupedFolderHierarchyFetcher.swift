@@ -5,7 +5,7 @@
 import Foundation
 import MozillaAppServices
 
-protocol GroupedFolderHierarchyFetcher {
+protocol GroupedFolderHierarchyFetcher: Sendable {
     func fetchFolders(excludedGuids: [String]) async -> [GroupedFolder]
     func fetchFolders() async -> [GroupedFolder]
 }

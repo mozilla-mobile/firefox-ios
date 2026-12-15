@@ -4,6 +4,11 @@
 
 import XCTest
 
+/// The Library panels, in the order of the segmented control.
+enum LibrarySegment: Int {
+    case bookmarks, history, downloads, readingList
+}
+
 @MainActor
 final class LibraryScreen {
     private let app: XCUIApplication
@@ -25,7 +30,6 @@ final class LibraryScreen {
     private var backButton: XCUIElement { sel.BACK_BUTTON.element(in: app) }
     private var backButtoniOS18: XCUIElement { sel.BACK_BUTTON_iOS18.element(in: app) }
     private var generalBackButton: XCUIElement { sel.GENERAL_BACK_BUTTON.element(in: app) }
-    private var contextMenu: XCUIElement { app.tables["Context Menu"] }
     private var bookmarksNavigationBar: XCUIElement { sel.BOOKMARK_BACK_BUTTON.element(in: app) }
 
     func assertBookmarkExists(named name: String, timeout: TimeInterval = TIMEOUT_LONG) {
@@ -36,6 +40,22 @@ final class LibraryScreen {
             bookmarksTable,
             bookmarksTable.staticTexts[name]
         ], timeout: timeout)
+    }
+
+    func selectPanel(_ panel: LibrarySegment) {
+        let segmentedControl = sel.SEGMENTED_CONTROL.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(segmentedControl)
+        segmentedControl.buttons.element(boundBy: panel.rawValue).waitAndTap()
+    }
+
+    func assertPanelDisplayed(_ panel: LibrarySegment) {
+        let table = switch panel {
+        case .bookmarks: sel.BOOKMARKS_LIST.element(in: app)
+        case .history: HistorySelectors().HISTORY_TABLE.element(in: app)
+        case .downloads: DownloadsSelectors().DOWNLOADS_TABLE.element(in: app)
+        case .readingList: ReadingListSelectors().READING_TABLE.element(in: app)
+        }
+        BaseTestCase().mozWaitForElementToExist(table)
     }
 
     func assertBookmarkList() {
@@ -51,6 +71,19 @@ final class LibraryScreen {
     func assertBookmarkListCount(numberOfEntries: Int) {
         let bookmarksTable = sel.BOOKMARKS_LIST.element(in: app)
         XCTAssertEqual(bookmarksTable.cells.count, numberOfEntries)
+    }
+
+    /// Counts the cells from a single snapshot, avoiding slow per-cell queries on large lists.
+    func assertBookmarkListSnapshotCellCount(_ expected: Int) {
+        // firstMatch avoids traversing the entire { Window, Window } element tree
+        let bookmarksTable = sel.BOOKMARKS_LIST.element(in: app).firstMatch
+        BaseTestCase().mozWaitForElementToExist(bookmarksTable)
+        do {
+            let cells = try bookmarksTable.snapshot().children.filter { $0.elementType == .cell }
+            XCTAssertEqual(cells.count, expected, "There should be \(expected) entries in the bookmarks list")
+        } catch {
+            XCTFail("Failed to take snapshot: \(error)")
+        }
     }
 
     func swipeBookmarkListEntry(entryName: String) {
@@ -126,12 +159,27 @@ final class LibraryScreen {
 
     func longPressBookmarkInList(name: String) {
         let cell = app.tables.cells.staticTexts[name]
-        BaseTestCase().mozWaitForElementToExist(cell)
-        cell.press(forDuration: 1)
+        cell.pressWithRetry(duration: 1.5, element: sel.OPEN_IN_NEW_TAB_OPTION.element(in: app))
     }
 
-    func tapContextMenuOption(option: String) {
-        contextMenu.cells.buttons[option].waitAndTap()
+    func tapOpenInNewTabOption() {
+        selectContextMenuOption(sel.OPEN_IN_NEW_TAB_OPTION)
+    }
+
+    func tapOpenInPrivateTabOption() {
+        selectContextMenuOption(sel.OPEN_IN_PRIVATE_TAB_OPTION)
+    }
+
+    func tapRemoveBookmarkOption() {
+        selectContextMenuOption(sel.REMOVE_BOOKMARK_OPTION)
+    }
+
+    func tapDeleteFolderOption() {
+        selectContextMenuOption(sel.DELETE_FOLDER_OPTION)
+    }
+
+    func tapShareOption() {
+        selectContextMenuOption(sel.SHARE_OPTION)
     }
 
     func tapBookmarkDisclosureButton(at index: Int = 0) {
@@ -140,11 +188,15 @@ final class LibraryScreen {
         app.buttons[id].waitAndTap()
     }
 
-    func assertContextMenuOptions(_ options: [String]) {
-        BaseTestCase().mozWaitForElementToExist(contextMenu)
-        for option in options {
-            BaseTestCase().mozWaitForElementToExist(contextMenu.cells.buttons[option])
-        }
+    func assertBookmarkContextMenuOptionsExist() {
+        BaseTestCase().waitForElementsToExist([
+            sel.OPEN_IN_NEW_TAB_OPTION.element(in: app),
+            sel.OPEN_IN_PRIVATE_TAB_OPTION.element(in: app),
+            sel.EDIT_BOOKMARK_OPTION.element(in: app),
+            sel.ADD_TO_SHORTCUTS_OPTION.element(in: app),
+            sel.REMOVE_BOOKMARK_OPTION.element(in: app),
+            sel.SHARE_OPTION.element(in: app)
+        ])
     }
 
     func assertEditButtonExists() {
@@ -273,9 +325,23 @@ final class LibraryScreen {
         }
     }
 
-    func longPressAndSelectContextMenuOption(option: String) {
-        app.tables.staticTexts.element(boundBy: 0).press(forDuration: 1)
-        BaseTestCase().mozWaitForElementToExist(contextMenu)
-        contextMenu.cells.buttons[option].waitAndTap()
+    func longPressFirstItemInList(expecting option: Selector) {
+        app.tables.staticTexts.element(boundBy: 0).pressWithRetry(duration: 1.5, element: option.element(in: app))
+    }
+
+    func longPressFirstItemAndTapRemoveBookmark() {
+        longPressFirstItemInList(expecting: sel.REMOVE_BOOKMARK_OPTION)
+        tapRemoveBookmarkOption()
+    }
+
+    func longPressFirstItemAndTapDeleteFolder() {
+        longPressFirstItemInList(expecting: sel.DELETE_FOLDER_OPTION)
+        tapDeleteFolderOption()
+    }
+
+    private func selectContextMenuOption(_ selector: Selector) {
+        let button = selector.element(in: app)
+        button.waitAndTap()
+        BaseTestCase().mozWaitForElementToNotExist(button)
     }
 }

@@ -1555,6 +1555,9 @@
 /* Footer information for tracker protection level. */
 "Settings.TrackingProtection.ProtectionLevel.Footer.Lock" = "Εάν ένας ιστότοπος δεν λειτουργεί όπως πρέπει, πατήστε το λουκέτο στη γραμμή διευθύνσεων και απενεργοποιήστε την Ενισχυμένη προστασία από καταγραφή για αυτήν τη σελίδα.";
 
+/* Footer information for tracker protection level. */
+"Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161" = "Εάν κάποιος ιστότοπος δεν λειτουργεί, ανοίξτε το μενού και δοκιμάστε να απενεργοποιήσετε την Ενισχυμένη προστασία από καταγραφή.";
+
 /* Description for standard level tracker protection */
 "Settings.TrackingProtection.ProtectionLevelStandard.Description" = "Επιτρέπει κάποια καταγραφή διαφημίσεων, ώστε να λειτουργούν σωστά οι ιστότοποι.";
 
@@ -1742,7 +1745,7 @@
 "Toolbar.Menu.CloseAllTabs" = "Κλείσιμο όλων των καρτελών";
 
 /* Button shown in editing mode to remove this site from the top sites panel. %@ is the title of the site. */
-"TopSites.RemovePage.Button" = "Αφαίρεση σελίδας - %@";
+"TopSites.RemovePage.Button" = "Αφαίρεση σελίδας — %@";
 
 /* Button to disallow the page to be translated to the user locale language */
 "TranslationToastHandler.PromptTranslate.Cancel" = "Όχι";

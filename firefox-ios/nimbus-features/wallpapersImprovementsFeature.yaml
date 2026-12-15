@@ -1,0 +1,19 @@
+# The configuration for the wallpapersImprovementsFeature feature
+features:
+  wallpapers-improvements-feature:
+    no-lint: [MISSING_CONTACTS]
+    description: >
+      Controls wallpaper improvements, such as setting a custom wallpaper from the photo library.
+    variables:
+      custom-wallpapers-enabled:
+        description: >
+          Whether users can set a custom wallpaper from the photo library.
+        type: Boolean
+        default: false
+    defaults:
+      - channel: beta
+        value:
+          custom-wallpapers-enabled: false
+      - channel: developer
+        value:
+          custom-wallpapers-enabled: false

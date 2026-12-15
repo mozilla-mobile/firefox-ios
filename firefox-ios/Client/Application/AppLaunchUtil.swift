@@ -31,12 +31,6 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
 
     @MainActor
     func setUpPreLaunchDependencies() {
-        // If the 'Save logs to Files app on next launch' toggle
-        // is turned on in the Settings app, copy over old logs.
-        if DebugSettingsBundleOptions.saveLogsToDocuments {
-            logger.copyLogsToDocuments()
-        }
-
         // Tests can force a deterministic default-browser state; skip the system API so it isn't overwritten.
         if !ProcessInfo.processInfo.arguments.contains(LaunchArguments.ResetDefaultBrowserStatus) {
             DefaultBrowserUtility().processUserDefaultState(isFirstRun: introScreenManager.shouldShowIntroScreen)

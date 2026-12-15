@@ -5,11 +5,16 @@
 import XCTest
 
 class FirefoxSuggestTest: BaseTestCase {
+    private var browserScreen: BrowserScreen!
+    private var searchScreen: SearchScreen!
+
     override func setUp() async throws {
         try await super.setUp()
         if !isFennec {
             throw XCTSkip("Skipping FirefoxSuggestTest on Firefox or FirefoxBeta schemas")
         }
+        browserScreen = BrowserScreen(app: app)
+        searchScreen = SearchScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2360075
@@ -17,18 +22,13 @@ class FirefoxSuggestTest: BaseTestCase {
     func testFirefoxSuggestExists() {
         // Firefox Suggest only appears once a search has been performed for the same text,
         // so perform the search first and then search again with the same text.
-        navigator.goto(URLBarOpen)
-        urlBarAddress.typeText("sho\n")
-        navigator.nowAt(BrowserTab)
+        browserScreen.tapOnAddressBar()
+        browserScreen.typeOnSearchBar(text: "sho\n")
 
-        navigator.goto(URLBarOpen)
-        urlBarAddress.typeText("sho")
-        waitForElementsToExist(
-            [
-            app.tables["SiteTable"],
-            app.tables["SiteTable"].staticTexts["Google Search"],
-            app.tables["SiteTable"].staticTexts["Firefox Suggest"]
-            ]
-        )
+        browserScreen.tapOnAddressBar()
+        browserScreen.typeOnSearchBar(text: "sho")
+        searchScreen.assertSearchTableVisible()
+        searchScreen.assertSearchSectionVisible(with: "Google")
+        browserScreen.assertFirefoxSuggestHeader()
     }
 }

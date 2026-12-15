@@ -54,9 +54,11 @@ class SettingTest: BaseTestCase {
             throw XCTSkip("Not supported in iOS 15 and 16")
         }
 
-        // Check the initial state of the switch values
+        // Check the initial state of the switch values. On iPad, Settings comes back from About scrolled
+        // to the middle, with the Safari row (just above About) off-screen
+        app.tables.firstMatch.swipeUp()
         let safariSwitch = app.tables.switches["Safari"]
-        waitForExistence(app.tables.switches["Safari"])
+        waitForHittable(safariSwitch)
 
         XCTAssertEqual(safariSwitch.value as! String, "0")
         safariSwitch.tap()
@@ -299,7 +301,6 @@ class SettingTest: BaseTestCase {
         let settingsButton = app.settingsButton
         let settingsViewControllerAutoCompleteCell = app.tables.cells["SettingsViewController.autocompleteCell"]
         let autoCompleteSwitch = app.switches["toggleAutocompleteSwitch"]
-        let settingsBackButton = app.settingsBackButton
         let settingsDoneButton = app.settingsDoneButton
 
         // Navigate to autocomplete settings
@@ -314,7 +315,7 @@ class SettingTest: BaseTestCase {
         }
 
         // Navigate back to home page
-        mozTap(settingsBackButton)
+        tapBackButton()
         mozTap(settingsDoneButton)
     }
 
@@ -402,9 +403,8 @@ class SettingTest: BaseTestCase {
         urlInput.tap()
         urlInput.typeText("getfirefox.com")
         app.navigationBars.buttons["saveButton"].tap()
-        let manageSitesBackButton = app.navigationBars.buttons["URL Autocomplete"]
-        manageSitesBackButton.tap()
-        app.navigationBars.buttons["Settings"].tap()
+        tapBackButton()
+        tapBackButton()
         app.buttons["SettingsViewController.doneButton"].tap()
 
         // Test auto completing the domain
@@ -434,8 +434,8 @@ class SettingTest: BaseTestCase {
 
         // Finish Editing
         app.navigationBars.buttons["editButton"].tap()
-        manageSitesBackButton.tap()
-        app.navigationBars.buttons["Settings"].tap()
+        tapBackButton()
+        tapBackButton()
         app.buttons["SettingsViewController.doneButton"].tap()
 
         // Verify the URL bar only display what you type

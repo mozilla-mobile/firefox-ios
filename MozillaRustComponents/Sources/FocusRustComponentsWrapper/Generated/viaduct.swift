@@ -1240,9 +1240,16 @@ enum ViaductError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     
     case RequestHeaderError(String
     )
-    case BackendError(String
-    )
     case NetworkError(String
+    )
+    case NetworkTimeoutError
+    /**
+     * Unknown backend error
+     *
+     * If possible, return specific errors like `NetworkError` or `NetworkTimeoutError` rather than
+     * this.
+     */
+    case BackendError(String
     )
     case BackendAlreadyInitialized
     case BackendNotInitialized
@@ -1259,6 +1266,8 @@ enum ViaductError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case OhttpConfigFetchFailed(String
     )
     case OhttpRequestError(String
+    )
+    case OhttpResponseHttpError(status: UInt16
     )
     case OhttpResponseError(String
     )
@@ -1295,32 +1304,36 @@ public struct FfiConverterTypeViaductError: FfiConverterRustBuffer {
         case 1: return .RequestHeaderError(
             try FfiConverterString.read(from: &buf)
             )
-        case 2: return .BackendError(
+        case 2: return .NetworkError(
             try FfiConverterString.read(from: &buf)
             )
-        case 3: return .NetworkError(
+        case 3: return .NetworkTimeoutError
+        case 4: return .BackendError(
             try FfiConverterString.read(from: &buf)
             )
-        case 4: return .BackendAlreadyInitialized
-        case 5: return .BackendNotInitialized
-        case 6: return .SetBackendError
-        case 7: return .UrlError(
+        case 5: return .BackendAlreadyInitialized
+        case 6: return .BackendNotInitialized
+        case 7: return .SetBackendError
+        case 8: return .UrlError(
             try FfiConverterString.read(from: &buf)
             )
-        case 8: return .NonTlsUrl
-        case 9: return .OhttpChannelNotConfigured(
+        case 9: return .NonTlsUrl
+        case 10: return .OhttpChannelNotConfigured(
             try FfiConverterString.read(from: &buf)
             )
-        case 10: return .OhttpConfigFetchFailed(
+        case 11: return .OhttpConfigFetchFailed(
             try FfiConverterString.read(from: &buf)
             )
-        case 11: return .OhttpRequestError(
+        case 12: return .OhttpRequestError(
             try FfiConverterString.read(from: &buf)
             )
-        case 12: return .OhttpResponseError(
+        case 13: return .OhttpResponseHttpError(
+            status: try FfiConverterUInt16.read(from: &buf)
+            )
+        case 14: return .OhttpResponseError(
             try FfiConverterString.read(from: &buf)
             )
-        case 13: return .OhttpNotSupported
+        case 15: return .OhttpNotSupported
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -1338,59 +1351,68 @@ public struct FfiConverterTypeViaductError: FfiConverterRustBuffer {
             FfiConverterString.write(v1, into: &buf)
             
         
-        case let .BackendError(v1):
+        case let .NetworkError(v1):
             writeInt(&buf, Int32(2))
             FfiConverterString.write(v1, into: &buf)
             
         
-        case let .NetworkError(v1):
+        case .NetworkTimeoutError:
             writeInt(&buf, Int32(3))
+        
+        
+        case let .BackendError(v1):
+            writeInt(&buf, Int32(4))
             FfiConverterString.write(v1, into: &buf)
             
         
         case .BackendAlreadyInitialized:
-            writeInt(&buf, Int32(4))
-        
-        
-        case .BackendNotInitialized:
             writeInt(&buf, Int32(5))
         
         
-        case .SetBackendError:
+        case .BackendNotInitialized:
             writeInt(&buf, Int32(6))
         
         
-        case let .UrlError(v1):
+        case .SetBackendError:
             writeInt(&buf, Int32(7))
+        
+        
+        case let .UrlError(v1):
+            writeInt(&buf, Int32(8))
             FfiConverterString.write(v1, into: &buf)
             
         
         case .NonTlsUrl:
-            writeInt(&buf, Int32(8))
+            writeInt(&buf, Int32(9))
         
         
         case let .OhttpChannelNotConfigured(v1):
-            writeInt(&buf, Int32(9))
-            FfiConverterString.write(v1, into: &buf)
-            
-        
-        case let .OhttpConfigFetchFailed(v1):
             writeInt(&buf, Int32(10))
             FfiConverterString.write(v1, into: &buf)
             
         
-        case let .OhttpRequestError(v1):
+        case let .OhttpConfigFetchFailed(v1):
             writeInt(&buf, Int32(11))
             FfiConverterString.write(v1, into: &buf)
             
         
-        case let .OhttpResponseError(v1):
+        case let .OhttpRequestError(v1):
             writeInt(&buf, Int32(12))
             FfiConverterString.write(v1, into: &buf)
             
         
-        case .OhttpNotSupported:
+        case let .OhttpResponseHttpError(status):
             writeInt(&buf, Int32(13))
+            FfiConverterUInt16.write(status, into: &buf)
+            
+        
+        case let .OhttpResponseError(v1):
+            writeInt(&buf, Int32(14))
+            FfiConverterString.write(v1, into: &buf)
+            
+        
+        case .OhttpNotSupported:
+            writeInt(&buf, Int32(15))
         
         }
     }

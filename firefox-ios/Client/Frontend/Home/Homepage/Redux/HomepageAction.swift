@@ -16,7 +16,7 @@ struct HomepageTelemetryExtras {
 struct HomepageAction: Action {
     let windowUUID: WindowUUID
     let actionType: ActionType
-    let isSearchBarEnabled: Bool?
+    let isCenterSearchEnabled: Bool?
     let shouldShowSpacer: Bool?
     let numberOfTopSitesPerRow: Int?
     let telemetryExtras: HomepageTelemetryExtras?
@@ -25,7 +25,7 @@ struct HomepageAction: Action {
     let availableWallpaperHeight: CGFloat?
 
     init(
-        isSearchBarEnabled: Bool? = nil,
+        isCenterSearchEnabled: Bool? = nil,
         shouldShowSpacer: Bool? = nil,
         numberOfTopSitesPerRow: Int? = nil,
         telemetryExtras: HomepageTelemetryExtras? = nil,
@@ -37,7 +37,7 @@ struct HomepageAction: Action {
     ) {
         self.windowUUID = windowUUID
         self.actionType = actionType
-        self.isSearchBarEnabled = isSearchBarEnabled
+        self.isCenterSearchEnabled = isCenterSearchEnabled
         self.shouldShowSpacer = shouldShowSpacer
         self.numberOfTopSitesPerRow = numberOfTopSitesPerRow
         self.telemetryExtras = telemetryExtras
@@ -72,6 +72,26 @@ enum HomepageMiddlewareActionType: ActionType {
     case didBecomeActive
     case didEnterBackground
     case configuredPrivacyNotice
-    case configuredSearchBar
     case configuredNotificationCard
+}
+
+enum HomepageModernAction: ModernAction, Equatable {
+    /// Fired when the user has toggled the feature on/off (likely via the secret debug settings).
+    case didUpdateCenterSearchPreference(isEnabled: Bool)
+
+    /// Fired when the user taps the proxy center search bar embedded within the normal homepage.
+    case didTapEmbeddedCenterSearchBar
+
+    // TODO: FXIOS-16914 Add Bool param to know if firing animation in forward or reverse (starting vs. ending editing)
+    /// Fired when part one of the animation to swap the proxy and real address bars is complete (translation).
+    case didFinishTranslatingEmbeddedCenterSearchBarToTop
+
+    // TODO: FXIOS-16914 Add Bool param to know if firing animation in forward or reverse (starting vs. ending editing)
+    /// Fired when part two of the animation to swap the proxy and real address bars is complete (cross fade).
+    case didFinishAnimatingEmbeddedToRealAddressBarSwap
+}
+
+enum HomepageMiddlewareModernAction: ModernAction, Equatable {
+    /// Fired when the enable state for the Center Search feature is first set (or changed).
+    case didInitializeCenterSearch(isEnabled: Bool)
 }

@@ -9,19 +9,27 @@ class URLValidationTests: BaseTestCase {
                     "www.mozilla.org/en-US", "https://www.mozilla.org/", "https://www.mozilla.org/en", "https://www.mozilla.org/en-US"]
     let urlHttpTypes = ["http://example.com", "http://example.com/"]
     var browserScreen: BrowserScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var settingScreen: SettingScreen!
+    private var searchSettingsScreen: SearchSettingsScreen!
 
     override func setUp() async throws {
         try await super.setUp()
         continueAfterFailure = true
-        navigator.goto(SearchSettings)
-        app.tables.switches["Show Search Suggestions"].waitAndTap()
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        settingScreen = SettingScreen(app: app)
+        searchSettingsScreen = SearchSettingsScreen(app: app)
+
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.navigateToSearchSettings()
+        searchSettingsScreen.tapOnShowSearchSuggestionsSwitch()
         // Skip FirefoxSuggest setting for FirefoxBeta and Firefox
         if isFennec {
-            scrollToElement(app.tables.switches["FirefoxSuggestShowNonSponsoredSuggestions"])
-            app.tables.switches["FirefoxSuggestShowNonSponsoredSuggestions"].waitAndTap()
+            searchSettingsScreen.tapOnSuggestionsFromTheWebSwitch()
         }
-        navigator.goto(NewTabScreen)
-        browserScreen = BrowserScreen(app: app)
+        settingScreen.tapBackToSettings()
+        settingScreen.closeSettingsWithDoneButton()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2460854

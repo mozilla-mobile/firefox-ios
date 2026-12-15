@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Glean
 import XCTest
 
 @testable import Client
@@ -13,10 +14,13 @@ final class SettingsCoordinatorTests: XCTestCase {
     private var wallpaperManager: WallpaperManagerMock!
     private var delegate: MockSettingsCoordinatorDelegate!
     private var mockSettingsVC: MockAppSettingsScreen!
+    private var featureFlags: MockNimbusFeatureFlags!
 
     override func setUp() async throws {
         try await super.setUp()
-        DependencyHelperMock().bootstrapDependencies()
+        self.featureFlags = MockNimbusFeatureFlags()
+        featureFlags.enabledFlags = [.customWallpapers]
+        DependencyHelperMock().bootstrapDependencies(injectedFeatureFlagProvider: featureFlags)
         self.mockRouter = MockRouter(navigationController: MockNavigationController())
         self.wallpaperManager = WallpaperManagerMock()
         self.delegate = MockSettingsCoordinatorDelegate()
@@ -28,6 +32,7 @@ final class SettingsCoordinatorTests: XCTestCase {
         self.wallpaperManager = nil
         self.delegate = nil
         self.mockSettingsVC = nil
+        self.featureFlags = nil
         DependencyHelperMock().reset()
         try await super.tearDown()
     }
@@ -94,6 +99,32 @@ final class SettingsCoordinatorTests: XCTestCase {
         XCTAssertTrue(mockRouter.pushedViewController is ClearPrivateDataTableViewController)
     }
 
+    func testClearPrivateDataEntryPoints_provideOnlyImportTransferAction() throws {
+        let subject = createSubject()
+
+        subject.start(with: .clearPrivateData)
+        let routed = try XCTUnwrap(mockRouter.pushedViewController as? ClearPrivateDataTableViewController)
+        subject.pressedClearPrivateData()
+        let pressed = try XCTUnwrap(mockRouter.pushedViewController as? ClearPrivateDataTableViewController)
+
+        XCTAssertEqual(Set(routed.browserDataTransferActions.keys), [.import])
+        XCTAssertEqual(Set(pressed.browserDataTransferActions.keys), [.import])
+    }
+
+    func testImportAction_recordsOneTapEventWithoutExtras() throws {
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+        subject.start(with: .clearPrivateData)
+        let viewController = try XCTUnwrap(mockRouter.pushedViewController as? ClearPrivateDataTableViewController)
+
+        viewController.browserDataTransferActions[.import]?()
+
+        let savedMetric = try XCTUnwrap(gleanWrapper.savedEvents.first as? EventMetricType<NoExtras>)
+        XCTAssert(savedMetric === GleanMetrics.SettingsBrowserDataTransfer.importButtonTapped)
+        XCTAssertEqual(gleanWrapper.recordEventNoExtraCalled, 1)
+        XCTAssertEqual(gleanWrapper.recordEventCalled, 0)
+    }
+
     func testFxaSettingsRoute_showsFxaSettingsPage() throws {
         let subject = createSubject()
 
@@ -130,6 +161,54 @@ final class SettingsCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(mockRouter.pushCalled, 1)
         XCTAssertTrue(mockRouter.pushedViewController is WallpaperSettingsViewController)
+    }
+
+    func testPressedAddCustomWallpaper_addsCustomWallpaperChild() {
+        let subject = createSubject()
+
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
+
+        XCTAssertEqual(subject.childCoordinators.count, 1)
+        XCTAssertTrue(subject.childCoordinators.first is CustomWallpaperCoordinator)
+    }
+
+    func testPressedAddCustomWallpaper_withCustomWallpapersDisabled_doesNotAddChild() {
+        featureFlags.enabledFlags = []
+        let subject = createSubject()
+
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
+
+        XCTAssertTrue(subject.childCoordinators.isEmpty)
+    }
+
+    func testPressedAddCustomWallpaper_calledTwice_addsSingleChild() {
+        let subject = createSubject()
+
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
+        subject.pressedAddCustomWallpaper(onLoadingFinished: {}, onWallpaperSet: {})
+
+        XCTAssertEqual(subject.childCoordinators.count, 1)
+    }
+
+    func testVPNSettingsRoute_featureEnabled_showsVPNSettingsPage() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("VPN requires iOS 17") }
+        featureFlags.enabledFlags = [.vpnFeature]
+        let subject = createSubject()
+
+        subject.start(with: .vpn)
+
+        XCTAssertEqual(mockRouter.pushCalled, 1)
+        XCTAssertTrue(mockRouter.pushedViewController is VPNSettingsViewController)
+    }
+
+    func testVPNSettingsRoute_featureDisabled_staysOnGeneralSettings() throws {
+        featureFlags.enabledFlags = []
+        let subject = createSubject()
+
+        subject.start(with: .vpn)
+
+        XCTAssertEqual(mockRouter.pushCalled, 0)
+        XCTAssertNil(mockRouter.pushedViewController)
     }
 
     func testContentBlockerSettingsRoute_showsContentBlockerSettingsPage() throws {
@@ -685,7 +764,7 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     // MARK: - Helper
-    func createSubject() -> SettingsCoordinator {
+    func createSubject(gleanWrapper: GleanWrapper = DefaultGleanWrapper()) -> SettingsCoordinator {
         let subject = SettingsCoordinator(
             router: mockRouter,
             wallpaperManager: wallpaperManager,
@@ -693,7 +772,8 @@ final class SettingsCoordinatorTests: XCTestCase {
             relayController: MockRelayController(),
             gleanUsageReportingMetricsService: MockGleanUsageReportingMetricsService(
                 profile: makeProfile()
-            )
+            ),
+            gleanWrapper: gleanWrapper
         )
         trackForMemoryLeaks(subject)
         return subject
@@ -706,8 +786,10 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     private func setLanguagePickerEnabled(_ enabled: Bool) {
-        FxNimbus.shared.features.translationsFeature.with { _ in
-            TranslationsFeature(languagePickerEnabled: enabled)
+        if enabled {
+            featureFlags.enabledFlags.insert(.translationLanguagePicker)
+        } else {
+            featureFlags.enabledFlags.remove(.translationLanguagePicker)
         }
     }
 }

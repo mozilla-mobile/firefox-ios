@@ -1219,23 +1219,8 @@ extension BrowserViewController: WKNavigationDelegate {
         logger.log("Failed to download Document: \(error?.localizedDescription ?? "Unknown error")",
                    level: .warning,
                    category: .webview)
-        guard let error, let webView = tab?.webView else { return }
-        showErrorPage(webView: webView, error: error)
-    }
-
-    private func showErrorPage(webView: WKWebView, error: Error) {
-        guard let url = webView.url else { return }
-        let nsError = error as NSError
-        if featureFlagsProvider.isEnabled(.nativeErrorPage) {
-            store.dispatch(NativeErrorPageAction(
-                networkError: nsError,
-                windowUUID: windowUUID,
-                actionType: NativeErrorPageActionType.receivedError
-            ))
-            webView.load(PrivilegedRequest(url: url) as URLRequest)
-        } else {
-            ErrorPageHelper(certStore: profile.certStore).loadPage(nsError, forUrl: url, inWebView: webView)
-        }
+        guard let error, let webView = tab?.webView, let url = webView.url else { return }
+        showErrorPage(for: error as NSError, url: url, in: webView)
     }
 
     func handleDownloadFiles(downloadHelper: DownloadHelper) {
@@ -1345,39 +1330,38 @@ extension BrowserViewController: WKNavigationDelegate {
             return
         }
 
-        if let url = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL {
-            guard var errorPageURLComponents = URLComponents(
-                string: "\(InternalURL.baseUrl)/\(ErrorPageHandler.path)") else {
-                ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
-                return
-            }
+        guard let url = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL else { return }
+        showErrorPage(for: error, url: url, in: webView)
+    }
 
-            errorPageURLComponents.queryItems = NativeErrorPageHelper.buildErrorPageQueryItems(
-                for: error,
-                url: url
-            )
+   private func showErrorPage(for error: NSError, url: URL, in webView: WKWebView) {
+        guard featureFlagsProvider.isEnabled(.nativeErrorPage) else {
+            ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
+            return
+        }
 
-            if let errorPageURL = errorPageURLComponents.url {
-                let isBadCertError = NativeErrorPageHelper.isBadCertDomainError(error)
+        let classifier = NativeErrorPageClassifier(
+            isWaybackEnabled: featureFlagsProvider.isEnabled(.waybackMachine),
+            isVPNEnabled: userPreferences.getPreferenceFor(.vpnFeature)
+        )
 
-                if featureFlagsProvider.isEnabled(.nativeErrorPage) {
-                    if isBadCertError {
-                        NativeErrorPageHelper.logCertificateErrorDetails(error: error, logger: logger)
-                    }
+        let type = classifier.type(for: error, host: url.host)
 
-                    let action = NativeErrorPageAction(
-                        networkError: error,
-                        windowUUID: windowUUID,
-                        actionType: NativeErrorPageActionType.receivedError
-                    )
-                    store.dispatch(action)
-                    webView.load(PrivilegedRequest(url: errorPageURL) as URLRequest)
-                } else {
-                    ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
-                }
-            } else {
-                ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
-            }
+        guard let errorPage = NativeErrorPageURL(error: error, type: type, originalURL: url) else {
+            logger.log("Failed to build native error page URL (This should NEVER happen)",
+                       level: .warning,
+                       category: .webview)
+            return
+        }
+
+        // Already on an error page for this site so swap it in place instead of adding a new entry
+        if let currentURL = webView.url,
+           InternalURL(currentURL)?.originalURLFromErrorPage == errorPage.originalURL,
+           let authorizedURL = InternalURL.authorize(url: errorPage.url) {
+            webView.replaceLocation(with: authorizedURL)
+        // Not already on an error page for this site so new entry
+        } else {
+            webView.load(PrivilegedRequest(url: errorPage.url) as URLRequest)
         }
     }
 

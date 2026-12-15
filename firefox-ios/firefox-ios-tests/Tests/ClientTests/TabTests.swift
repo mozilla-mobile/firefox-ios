@@ -479,6 +479,54 @@ class TabTests: XCTestCase {
     }
 
     @MainActor
+    func testLoadRequest_whenFileURLIsFromOldAppContainer_loadsFileFromCurrentContainer() throws {
+        let homeDirectory = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+        try XCTSkipUnless(homeDirectory.path.contains("/Containers/Data/Application/"), "Needs an app container")
+        let fileURL = homeDirectory.appendingPathComponent("tmp/\(UUID().uuidString).html")
+        try Data("<p>Saved page</p>".utf8).write(to: fileURL)
+        defer { try? FileManager.default.removeItem(at: fileURL) }
+        let oldHomeDirectory = homeDirectory.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        let bookmarkedURL = oldHomeDirectory.appendingPathComponent("tmp/\(fileURL.lastPathComponent)")
+        let subject = Tab(profile: mockProfile, windowUUID: windowUUID, fileManager: FileManager.default)
+        trackForMemoryLeaks(subject)
+        subject.webView = mockTabWebView
+
+        subject.loadRequest(URLRequest(url: bookmarkedURL))
+        // remove it so in Tab deinit there is no crash for KVO
+        subject.webView = nil
+
+        XCTAssertEqual(mockTabWebView.loadedURL?.path, fileURL.path)
+    }
+
+    @MainActor
+    func testLoadRequest_whenFileExists_loadsFileURLUnchanged() {
+        let fileURL = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/OLD-ID/Documents/Downloads/a.html")
+        mockFileManager.fileExists = true
+        let subject = createSubject()
+        subject.webView = mockTabWebView
+
+        subject.loadRequest(URLRequest(url: fileURL))
+        // remove it so in Tab deinit there is no crash for KVO
+        subject.webView = nil
+
+        XCTAssertEqual(mockTabWebView.loadedURL, fileURL)
+    }
+
+    @MainActor
+    func testLoadRequest_whenFileIsMissingFromBothContainers_loadsFileURLUnchanged() {
+        let fileURL = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/OLD-ID/Documents/Downloads/a.html")
+        mockFileManager.fileExists = false
+        let subject = createSubject()
+        subject.webView = mockTabWebView
+
+        subject.loadRequest(URLRequest(url: fileURL))
+        // remove it so in Tab deinit there is no crash for KVO
+        subject.webView = nil
+
+        XCTAssertEqual(mockTabWebView.loadedURL, fileURL)
+    }
+
+    @MainActor
     func testStop_whenDocumentIsDownloading_cancelDownload() {
         let subject = createSubject()
         let document = MockTemporaryDocument(withFileURL: url)
@@ -710,6 +758,34 @@ class TabTests: XCTestCase {
 
         XCTAssertTrue(didFinishLoading)
         XCTAssertTrue(mockTabWebView.navigationDelegate === previousDelegate)
+    }
+
+    @MainActor
+    func testLoadBlankPage_whenURLChangesDuringLoad_restoresPreviousURL() async throws {
+        let subject = createSubject()
+        let homeURL = try XCTUnwrap(URL(string: "internal://local/about/home"))
+        let navigationSourceWebView = WKWebView(frame: .zero)
+        let navigation = try XCTUnwrap(navigationSourceWebView.loadHTMLString("", baseURL: nil))
+        mockTabWebView.mockNavigation = navigation
+        let loadCalledExpectation = XCTestExpectation(description: "wait for load to be called")
+        mockTabWebView.loadCalledExpectation = loadCalledExpectation
+        subject.webView = mockTabWebView
+        subject.url = homeURL
+
+        let task = Task {
+            await subject.loadBlankPage()
+        }
+
+        await fulfillment(of: [loadCalledExpectation])
+        // Simulates the BVC URL KVO overwriting the tab URL
+        subject.url = URL(string: "about:blank")
+
+        let blankPageDelegate = try XCTUnwrap(mockTabWebView.navigationDelegate as? BlankPageNavigationDelegate)
+        blankPageDelegate.webView(mockTabWebView, didFinish: navigation)
+        await task.value
+        subject.webView = nil
+
+        XCTAssertEqual(subject.url, homeURL)
     }
 
     // MARK: - Helpers

@@ -90,6 +90,34 @@ final class RecordVisitObservationManagerTests: XCTestCase {
         XCTAssertEqual(subject.lastObservationRecorded?.url, observation1.url)
     }
 
+    // Regression test: The Places completion runs on a background queue,
+    // and `lastObservationRecorded` must only be written on the main thread.
+    func testRecordVisitCompletionOffMainThreadWritesLastObservationOnMain() throws {
+        let subject = createSubject()
+        let observation = createObservation()
+        historyHandler.shouldDeferApplyCompletion = true
+
+        subject.recordVisit(visitObservation: observation, isPrivateTab: false)
+        let completion = try XCTUnwrap(historyHandler.pendingApplyCompletion)
+
+        // Call the completion on a worker thread while main is blocked, so a correct implementation can
+        // only enqueue the write. (`global().sync` would run the block on the calling main thread.)
+        let completionCalled = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            completion(.success(()))
+            completionCalled.signal()
+        }
+        completionCalled.wait()
+        XCTAssertNil(subject.lastObservationRecorded, "Must not be written from the background queue.")
+
+        // The main queue is serial, so this runs after the enqueued write.
+        let exp = expectation(description: "Main queue drained.")
+        DispatchQueue.main.async { exp.fulfill() }
+        wait(for: [exp], timeout: 2.0)
+
+        XCTAssertEqual(subject.lastObservationRecorded?.url, observation.url)
+    }
+
     func testRecordVisitPrivateTabDoesNotRecord() {
         let subject = createSubject()
         let observation = createObservation()

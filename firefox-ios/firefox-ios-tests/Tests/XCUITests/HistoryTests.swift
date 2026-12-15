@@ -293,13 +293,7 @@ class HistoryTests: BaseTestCase {
             ]
         )
         app.tables.cells.staticTexts[bookOfMozilla["label"]!].press(forDuration: 1)
-        waitForElementsToExist(
-            [
-                app.tables["Context Menu"],
-                app.tables.buttons[StandardImageIdentifiers.Large.plus],
-                app.tables.buttons[StandardImageIdentifiers.Large.privateMode]
-            ]
-        )
+        historyScreen.assertRecentlyClosedContextMenuOptionsExist()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307484
@@ -323,8 +317,7 @@ class HistoryTests: BaseTestCase {
             XCTAssertEqual(userState.numTabs, 1)
         }
         app.tables.cells.staticTexts[bookOfMozilla["label"]!].press(forDuration: 1)
-        mozWaitForElementToExist(app.tables["Context Menu"])
-        app.tables.buttons[StandardImageIdentifiers.Large.plus].waitAndTap()
+        historyScreen.tapRecentlyClosedOpenInNewTabOption()
 
         // The page is opened on the new tab
         navigator.nowAt(NewTabScreen)
@@ -358,8 +351,7 @@ class HistoryTests: BaseTestCase {
             ]
         )
         app.tables.cells.staticTexts[bookOfMozilla["label"]!].press(forDuration: 1)
-        mozWaitForElementToExist(app.tables["Context Menu"])
-        app.tables.buttons[StandardImageIdentifiers.Large.privateMode].waitAndTap()
+        historyScreen.tapRecentlyClosedOpenInPrivateTabOption()
 
         // The page is opened only on the new private tab
         navigator.nowAt(NewTabScreen)

@@ -21,9 +21,7 @@ final class MockAudioSession: AudioSessionProvider, @unchecked Sendable {
 
     var setCategoryCalls: [CategoryCallParams] = []
     var setActiveCalls: [ActiveCallParams] = []
-    var recordPermission: AVAudioSession.RecordPermission {
-        return micPermission ? .granted : .denied
-    }
+    var isRecordPermissionUndetermined = false
 
     func requestRecordPermission(_ response: @escaping (Bool) -> Void) {
         response(micPermission)

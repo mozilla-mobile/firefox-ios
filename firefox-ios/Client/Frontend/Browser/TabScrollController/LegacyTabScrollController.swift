@@ -44,6 +44,8 @@ final class LegacyTabScrollController: NSObject,
     protocol Delegate: AnyObject {
         @MainActor
         func toolbarDisplayStateDidChange()
+        @MainActor
+        var isKeyboardShowingWithBottomAddressBar: Bool { get }
     }
 
     enum ScrollDirection {
@@ -240,10 +242,11 @@ final class LegacyTabScrollController: NSObject,
     }
 
     /// Returns true when the scrollview contentSize height is bigger than viewport height plus delta
-    /// and voice over is turned off
+    /// and voice over is turned off and, with a bottom address bar, the keyboard is hidden.
     var shouldUpdateUIWhenScrolling: Bool {
         let voiceOverOff = !UIAccessibility.isVoiceOverRunning
-        return hasScrollableContent && voiceOverOff
+        let isKeyboardShowingWithBottomAddressBar = delegate?.isKeyboardShowingWithBottomAddressBar ?? false
+        return hasScrollableContent && voiceOverOff && !isKeyboardShowingWithBottomAddressBar
     }
 
     // If scrollview contentSize is bigger than scrollview height scroll is enabled
@@ -675,7 +678,8 @@ private extension LegacyTabScrollController {
             self.headerTopOffset = headerOffset
             self.bottomContainerOffset = bottomContainerOffset
 
-            if tab?.isFindInPageMode == false && tab?.url?.isReaderModeURL == false {
+            // A tab without a URL yet (new tab still loading) must also sync the minimized state.
+            if tab?.isFindInPageMode == false && tab?.url?.isReaderModeURL != true {
                 let isMinimized = alpha.isZero
                 store.dispatch(ToolbarModernAction.userDidScroll(minimizeAddressBar: isMinimized), forWindowUUID: windowUUID)
             }

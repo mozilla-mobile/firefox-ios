@@ -21,18 +21,30 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         let shouldShowSectionHeader: ShouldShowSectionHeader
     }
 
+    struct CenterSearchBarLayoutConfiguration: Equatable, Hashable {
+        let isShowingCenterSearchBar: Bool
+        let isShowingPrivacyNotice: Bool
+        let isShowingMessageCard: Bool
+
+        var isCenterSearchBarDirectlyBelowHeader: Bool {
+            return isShowingCenterSearchBar
+                && !isShowingPrivacyNotice
+                && !isShowingMessageCard
+        }
+    }
+
     enum HomeSection: Hashable {
         case privacyNotice
-        case header
-        case messageCard
+        case header(CenterSearchBarLayoutConfiguration)
+        case messageCard(CenterSearchBarLayoutConfiguration)
         case topSites(TextColor?, NumberOfTilesPerRow, ShouldShowSectionHeader)
         case notificationCard
-        case searchBar
+        case centerSearchBar(CenterSearchBarLayoutConfiguration)
         case jumpBackIn(TextColor?, JumpBackInSectionLayoutConfiguration)
         case trackerBlockerModule
         case bookmarks(TextColor?)
         case pocket(TextColor?)
-        case spacer
+        case spacer(CenterSearchBarLayoutConfiguration)
 
         var canHandleLongPress: Bool {
             switch self {
@@ -67,6 +79,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         static var cellTypes: [ReusableCell.Type] {
             return [
                 HomepageHeaderCell.self,
+                LegacyPrivacyNoticeCell.self,
                 PrivacyNoticeCell.self,
                 NotificationCardCell.self,
                 HomepageMessageCardCell.self,
@@ -112,13 +125,15 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
     }
 
     func updateSnapshot(
-        state: HomepageState,
+        lens: HomepageLens,
+        isOrientationCompatibleWithCenterSearch: Bool,
         selectedNewsfeedCategoryID: String? = nil,
         jumpBackInDisplayConfig: JumpBackInSectionLayoutConfiguration,
         showiPadSetup: ShowiPadSetup = false,
         animatingDifferences: Bool = true,
         completion: (() -> Void)? = nil
     ) {
+        let state = lens.homepageState
         var snapshot = NSDiffableDataSourceSnapshot<HomeSection, HomeItem>()
 
         let textColor = state.wallpaperState.wallpaperConfiguration.textColor
@@ -126,8 +141,18 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                                          state.wallpaperState.wallpaperConfiguration.logoTextColor,
                                          showiPadSetup)
 
-        snapshot.appendSections([.header])
-        snapshot.appendItems([headerItem], toSection: .header)
+        // Center Search: Configure the visibility of the center search. Unfortunately rotation doesn't live in Redux, but in
+        // imperative code paths. So that is why we check that all embed conditions are met including the portrait
+        // orientation.
+        let centerSearchBarLayoutConfiguration = HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: lens.shouldEmbedCenterSearch && isOrientationCompatibleWithCenterSearch,
+            isShowingPrivacyNotice: state.privacyNoticeState.shouldShowPrivacyNotice,
+            isShowingMessageCard: state.messageState.messageCardConfiguration != nil
+        )
+
+        let headerSection = HomepageSection.header(centerSearchBarLayoutConfiguration)
+        snapshot.appendSections([headerSection])
+        snapshot.appendItems([headerItem], toSection: headerSection)
 
         if state.privacyNoticeState.shouldShowPrivacyNotice {
             snapshot.appendSections([.privacyNotice])
@@ -135,13 +160,15 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         }
 
         if let configuration = state.messageState.messageCardConfiguration {
-            snapshot.appendSections([.messageCard])
-            snapshot.appendItems([.messageCard(configuration)], toSection: .messageCard)
+            let messageCardSection = HomepageSection.messageCard(centerSearchBarLayoutConfiguration)
+            snapshot.appendSections([messageCardSection])
+            snapshot.appendItems([.messageCard(configuration)], toSection: messageCardSection)
         }
 
-        if state.searchBarState.shouldShowSearchBar {
-            snapshot.appendSections([.searchBar])
-            snapshot.appendItems([.searchBar], toSection: .searchBar)
+        if lens.shouldEmbedCenterSearch && isOrientationCompatibleWithCenterSearch {
+            let centerSearchBarSection = HomepageSection.centerSearchBar(centerSearchBarLayoutConfiguration)
+            snapshot.appendSections([centerSearchBarSection])
+            snapshot.appendItems([.searchBar], toSection: centerSearchBarSection)
         }
 
         if let topSitesSnapshotData = getTopSites(with: state.topSitesState, and: textColor) {
@@ -166,7 +193,10 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             )
         }
 
-        if let (tabs, configuration) = getJumpBackInTabs(with: state.jumpBackInState, and: jumpBackInDisplayConfig) {
+        if let (tabs, configuration) = getJumpBackInTabs(
+            with: state.jumpBackInState,
+            and: jumpBackInDisplayConfig
+        ) {
             snapshot.appendSections([.jumpBackIn(textColor, configuration)])
             snapshot.appendItems(tabs, toSection: .jumpBackIn(textColor, configuration))
         }
@@ -176,10 +206,14 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             snapshot.appendItems(bookmarks, toSection: .bookmarks(textColor))
         }
 
-        snapshot.appendSections([.spacer])
-        snapshot.appendItems([.spacer], toSection: .spacer)
+        let spacerSection = HomepageSection.spacer(centerSearchBarLayoutConfiguration)
+        snapshot.appendSections([spacerSection])
+        snapshot.appendItems([.spacer], toSection: spacerSection)
 
-        if let stories = getMerinoStories(with: state.merinoState, selectedNewsfeedCategoryID: selectedNewsfeedCategoryID) {
+        if let stories = getMerinoStories(
+            with: state.merinoState,
+            selectedNewsfeedCategoryID: selectedNewsfeedCategoryID
+        ) {
             let pocketSection = HomeSection.pocket(textColor)
             snapshot.appendSections([pocketSection])
             snapshot.appendItems(stories, toSection: pocketSection)

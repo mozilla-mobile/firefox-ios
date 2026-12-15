@@ -30,7 +30,6 @@ class BrowsingPDFTests: BaseTestCase {
     private var topSites: TopSitesScreen!
     private var browser: BrowserScreen!
     private var pdf: PDFScreen!
-    private var contextMenu: ContextMenuScreen!
     private var library: LibraryScreen!
     private var tabTrayScreen: TabTrayScreen!
 
@@ -38,7 +37,6 @@ class BrowsingPDFTests: BaseTestCase {
         // Test name looks like: "[Class testFunc]", parse out the function name
         try await super.setUp()
         topSites = TopSitesScreen(app: app)
-        contextMenu = ContextMenuScreen(app: app)
         pdf = PDFScreen(app: app)
         browser = BrowserScreen(app: app)
         library = LibraryScreen(app: app)
@@ -106,7 +104,10 @@ class BrowsingPDFTests: BaseTestCase {
         } else {
             mozWaitForElementToExist(app.buttons["Copy"])
         }
-        if #available(iOS 26, *) {
+        if #available(iOS 27, *) {
+            // For iOS 27, only "Copy" and "Open Link" are available.
+            mozWaitForElementToExist(app.menuItems["Open Link"])
+        } else if #available(iOS 26, *) {
             mozWaitForElementToExist(app.menuItems["Share…"])
         } else {
             mozWaitForElementToExist(app.buttons["Share…"])
@@ -167,7 +168,7 @@ class BrowsingPDFTests: BaseTestCase {
         topSites.longPressOnPinnedSite(named: bookmarkLabel)
 
         // Remove the pinned site via the context menu.
-        contextMenu.unpinFromTopSites()
+        topSites.tapUnpin()
 
         // 5. Verify the item has been unpinned.
         topSites.assertTopSiteDoesNotExist(named: bookmarkLabel)

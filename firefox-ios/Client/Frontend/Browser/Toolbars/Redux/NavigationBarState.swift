@@ -32,23 +32,19 @@ enum NavigationBarMiddleButtonType: String, Equatable, CaseIterable {
 @Copyable
 struct NavigationBarState: StateType, Equatable {
     var windowUUID: WindowUUID
-    var displayBorder: Bool
     var middleButton: NavigationBarMiddleButtonType
     var isNovaDesignEnabled: Bool
 
     init(windowUUID: WindowUUID) {
         self.init(windowUUID: windowUUID,
-                  displayBorder: false,
                   middleButton: .newTab,
                   isNovaDesignEnabled: false)
     }
 
     init(windowUUID: WindowUUID,
-         displayBorder: Bool,
          middleButton: NavigationBarMiddleButtonType,
          isNovaDesignEnabled: Bool) {
         self.windowUUID = windowUUID
-        self.displayBorder = displayBorder
         self.middleButton = middleButton
         self.isNovaDesignEnabled = isNovaDesignEnabled
     }
@@ -56,8 +52,13 @@ struct NavigationBarState: StateType, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        // Does not handle any modern actions
-        return defaultState(from: state)
+        guard let action = action as? ToolbarModernAction else { return defaultState(from: state) }
+        switch action {
+        case .navigationMiddleButtonDidChange(let middleButton):
+            return state.copy(middleButton: middleButton)
+        default:
+            return defaultState(from: state)
+        }
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
@@ -70,13 +71,6 @@ struct NavigationBarState: StateType, Equatable {
         case ToolbarActionType.didLoadToolbars:
             return handleDidLoadToolbarsAction(state: state, action: action)
 
-        case ToolbarActionType.borderPositionChanged,
-            ToolbarActionType.toolbarPositionChanged:
-            return handlePositionChangedAction(state: state, action: action)
-
-        case ToolbarActionType.navigationMiddleButtonDidChange:
-            return handleNavigationMiddleButtonDidChange(state: state, action: action)
-
         default:
             return defaultState(from: state)
         }
@@ -84,38 +78,19 @@ struct NavigationBarState: StateType, Equatable {
 
     private static func handleDidLoadToolbarsAction(state: Self, action: Action) -> Self {
         guard let toolbarAction = action as? ToolbarAction,
-              let displayBorder = toolbarAction.displayNavBorder,
               let middleButton = toolbarAction.middleButton
         else {
             return defaultState(from: state)
         }
 
         return state
-            .copy(displayBorder: displayBorder)
             .copy(middleButton: middleButton)
             .copy(isNovaDesignEnabled: toolbarAction.isNovaDesignEnabled ?? state.isNovaDesignEnabled)
-    }
-
-    private static func handlePositionChangedAction(state: Self, action: Action) -> Self {
-        guard let displayBorder = (action as? ToolbarAction)?.displayNavBorder
-        else {
-            return defaultState(from: state)
-        }
-
-        return state.copy(displayBorder: displayBorder)
-    }
-
-    private static func handleNavigationMiddleButtonDidChange(state: Self, action: Action) -> Self {
-        guard let middleButton = (action as? ToolbarAction)?.middleButton
-        else { return defaultState(from: state) }
-
-        return state.copy(middleButton: middleButton)
     }
 
     static func defaultState(from state: NavigationBarState) -> NavigationBarState {
         return NavigationBarState(
             windowUUID: state.windowUUID,
-            displayBorder: state.displayBorder,
             middleButton: state.middleButton,
             isNovaDesignEnabled: state.isNovaDesignEnabled
         )

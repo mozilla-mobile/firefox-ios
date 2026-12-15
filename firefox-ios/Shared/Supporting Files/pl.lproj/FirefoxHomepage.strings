@@ -29,7 +29,7 @@
 "FirefoxHomepage.FeltPrivacyUI.Body.v122" = "%@ usuwa Twoje ciasteczka, historię i dane witryn po zamknięciu wszystkich prywatnych kart.";
 
 /* The link for the card that educates users about how private mode works. The link redirects to an external site for more information. The card shows up on the homepage when in the new privacy mode. */
-"FirefoxHomepage.FeltPrivacyUI.Link.v122" = "Kto może zobaczyć co robię?";
+"FirefoxHomepage.FeltPrivacyUI.Link.v122" = "Kto może zobaczyć, co robię?";
 
 /* The title for the card that educates users about how private mode works. The card shows up on the homepage when in the new privacy mode. */
 "FirefoxHomepage.FeltPrivacyUI.Title.v122" = "Nie zostawiaj śladów na tym urządzeniu";

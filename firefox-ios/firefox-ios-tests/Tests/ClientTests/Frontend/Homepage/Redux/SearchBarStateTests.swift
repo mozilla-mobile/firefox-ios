@@ -13,77 +13,39 @@ final class SearchBarStateTests: XCTestCase {
         let initialState = createSubject()
 
         XCTAssertEqual(initialState.windowUUID, .XCTestDefaultUUID)
-        XCTAssertFalse(initialState.shouldShowSearchBar)
+        XCTAssertFalse(initialState.isCenterSearchEnabled)
     }
 
     @MainActor
-    func test_configuredSearchBarAction_withTrue_returnsExpectedState() {
+    func test_didInitializeCenterSearch_withFeatureEnabled_setsIsCenterSearchEnabledTrue() {
+        let isHomepageCenterSearchEnabled = true
         let initialState = createSubject()
-        let reducer = searchBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = SearchBarState.modernReducer(
             initialState,
-            HomepageAction(
-                isSearchBarEnabled: true,
-                windowUUID: .XCTestDefaultUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
+            HomepageMiddlewareModernAction.didInitializeCenterSearch(
+                isEnabled: isHomepageCenterSearchEnabled
+            ),
+            .XCTestDefaultUUID
         )
 
-        XCTAssertEqual(newState.windowUUID, .XCTestDefaultUUID)
-        XCTAssertTrue(newState.shouldShowSearchBar)
+        XCTAssertTrue(newState.isCenterSearchEnabled)
     }
 
     @MainActor
-    func test_configuredSearchBarAction_withFalse_returnsExpectedState() {
+    func test_didInitializeCenterSearch_withFeatureDisabled_setsIsCenterSearchEnabledFalse() {
+        let isHomepageCenterSearchEnabled = false
         let initialState = createSubject()
-        let reducer = searchBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = SearchBarState.modernReducer(
             initialState,
-            HomepageAction(
-                isSearchBarEnabled: false,
-                windowUUID: .XCTestDefaultUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
+            HomepageMiddlewareModernAction.didInitializeCenterSearch(
+                isEnabled: isHomepageCenterSearchEnabled
+            ),
+            .XCTestDefaultUUID
         )
 
-        XCTAssertEqual(newState.windowUUID, .XCTestDefaultUUID)
-        XCTAssertFalse(newState.shouldShowSearchBar)
-    }
-
-    @MainActor
-    func test_enteredZeroSearchState_withGeneralBrowserAction_returnsExpectedState() {
-        let initialState = createSubject()
-        let reducer = searchBarReducer()
-
-        let newState = reducer.legacyReducer(
-            initialState,
-            GeneralBrowserAction(
-                windowUUID: .XCTestDefaultUUID,
-                actionType: GeneralBrowserActionType.enteredZeroSearchScreen
-            )
-        )
-
-        XCTAssertEqual(newState.windowUUID, .XCTestDefaultUUID)
-        XCTAssertFalse(newState.shouldShowSearchBar)
-    }
-
-    @MainActor
-    func test_didUnhideToolbar_withGeneralBrowserAction_returnsExpectedState() {
-        let initialState = createSubject()
-        let reducer = searchBarReducer()
-
-        let newState = reducer.legacyReducer(
-            initialState,
-            GeneralBrowserAction(
-                windowUUID: .XCTestDefaultUUID,
-                actionType: GeneralBrowserActionType.didUnhideToolbar
-            )
-        )
-
-        XCTAssertEqual(newState.windowUUID, .XCTestDefaultUUID)
-        XCTAssertFalse(newState.shouldShowSearchBar)
+        XCTAssertFalse(newState.isCenterSearchEnabled)
     }
 
     // MARK: - Private

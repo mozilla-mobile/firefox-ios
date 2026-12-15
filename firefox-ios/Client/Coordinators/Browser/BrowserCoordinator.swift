@@ -15,6 +15,7 @@ import Redux
 import PDFKit
 import SummarizeKit
 import QuickAnswersKit
+import X509
 
 import enum MozillaAppServices.VisitType
 import struct MozillaAppServices.CreditCard
@@ -33,13 +34,13 @@ final class BrowserCoordinator: BaseCoordinator,
                           PrivateHomepageDelegate,
                           WindowEventCoordinator,
                           MainMenuCoordinatorDelegate,
-                          ETPCoordinatorSSLStatusDelegate,
                           SearchEngineSelectionCoordinatorDelegate,
                           TermsOfUseDelegate,
                           ShareSheetCoordinatorDelegate,
                           WebCompatReportCoordinatorNavigationDelegate,
                           BrowsingSettingsDelegate,
                           WallpaperEngagementCoordinatorDelegate,
+                          VPNOnboardingCoordinatorDelegate,
                           FeatureFlaggable {
     private enum UX {
         static let searchEnginePopoverSize = CGSize(width: 250, height: 536)
@@ -72,6 +73,15 @@ final class BrowserCoordinator: BaseCoordinator,
         return summarizerNimbusUtils.isSummarizeFeatureToggledOn
     }
     private var pendingOnboardingCardAction: OnboardingCardButtonAction = .none
+    private let quickAnswersSessionStorage: QuickAnswersSessionStorage
+    private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
+    /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
+    private var isShowingBlockingSheet: Bool {
+        return childCoordinators.contains { child in
+            if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
+            return child is TermsOfUseCoordinator || child is WallpaperEngagementCoordinator
+        }
+    }
 
     override var isDismissible: Bool { false }
 
@@ -87,6 +97,8 @@ final class BrowserCoordinator: BaseCoordinator,
          applicationHelper: ApplicationHelper = DefaultApplicationHelper(),
          windowMerger: WindowMerging = MergeWindowsManager(),
          googleLensService: GoogleLensServicing = GoogleLensService(),
+         quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
+         quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -105,6 +117,8 @@ final class BrowserCoordinator: BaseCoordinator,
         self.applicationHelper = applicationHelper
         self.glean = glean
         self.googleLensService = googleLensService
+        self.quickAnswersSessionStorage = quickAnswersSessionStorage
+        self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -191,10 +205,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     private func showWallpaperEngagementIfNeeded() {
-        let hasBlockingChild = childCoordinators.contains {
-            $0 is TermsOfUseCoordinator || $0 is WallpaperEngagementCoordinator
-        }
-        guard !hasBlockingChild,
+        guard !isShowingBlockingSheet,
               !router.isPresenting else { return }
 
         let coordinator = WallpaperEngagementCoordinator(
@@ -202,6 +213,31 @@ final class BrowserCoordinator: BaseCoordinator,
             windowUUID: windowUUID,
             tabManager: tabManager,
             prefs: profile.prefs
+        )
+        guard coordinator.shouldShow() else { return }
+        coordinator.parentCoordinator = self
+        coordinator.delegate = self
+        add(child: coordinator)
+        browserViewController.view.endEditing(true)
+        DispatchQueue.main.async {
+            coordinator.start()
+        }
+    }
+
+    private func showVPNOnboardingIfNeeded() {
+        guard !isShowingBlockingSheet,
+              !router.isPresenting else { return }
+
+        guard #available(iOS 17.0, *) else { return }
+        let coordinator = VPNOnboardingCoordinator(
+            router: router,
+            windowUUID: windowUUID,
+            tabManager: tabManager,
+            prefs: profile.prefs,
+            traitCollectionProvider: { [weak self] in self?.browserViewController.traitCollection ?? .current },
+            onOpenURL: { [weak self] url in
+                self?.navigateFromHomePanel(to: url, visitType: .link, isGoogleTopSite: false)
+            }
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
@@ -308,6 +344,7 @@ final class BrowserCoordinator: BaseCoordinator,
         homepageViewController?.view.accessibilityElementsHidden = true
         UIAccessibility.post(notification: UIAccessibility.Notification.screenChanged, argument: nil)
         screenshotService.screenshotableView = webviewController
+        showVPNOnboardingIfNeeded()
     }
 
     func browserHasLoaded() {
@@ -321,21 +358,35 @@ final class BrowserCoordinator: BaseCoordinator,
             findAndHandle(route: savedRoute)
         }
 
-        presentHardcodedOnboardingDripIfNeeded()
+        Task { @MainActor [weak self] in
+            await self?.presentHardcodedOnboardingDripIfNeeded()
+        }
     }
 
     // Presents the day-based onboarding card over the current tab
-    private func presentHardcodedOnboardingDripIfNeeded() {
+    private func presentHardcodedOnboardingDripIfNeeded() async {
         guard browserViewController.presentedViewController == nil else { return }
 
         let manager = IntroScreenManager(prefs: profile.prefs)
         guard manager.shouldUseContinuousOnboarding, !manager.shouldShowIntroScreen else { return }
 
-        let cards = OnboardingCardScheduler(prefs: profile.prefs).getDueCards()
+        let scheduler = OnboardingCardScheduler(prefs: profile.prefs)
+        let cards = scheduler.getDueCards()
         guard !cards.isEmpty else { return }
 
+        let notificationsEnabled = await NotificationManager().hasPermission()
+        let cardsToShow = cards.filter { card in
+            switch card.cardType {
+            case .notifications: return !notificationsEnabled
+            case .sync: return !profile.hasSyncableAccount()
+            }
+        }
+        guard browserViewController.presentedViewController == nil else { return }
+        scheduler.markDueCardsShown()
+        guard !cardsToShow.isEmpty else { return }
+
         let view = OnboardingFlowView(
-            cards: cards,
+            cards: cardsToShow,
             windowUUID: windowUUID,
             themeManager: themeManager,
             onAction: { [weak self] action in
@@ -357,7 +408,9 @@ final class BrowserCoordinator: BaseCoordinator,
     private func handleOnboardingCardAction(_ action: OnboardingCardButtonAction) {
         switch action {
         case .enableNotifications:
-            NotificationManager().enableNotifications()
+            Task { [applicationHelper] in
+                await NotificationManager().enableNotificationsOrOpenSettings(applicationHelper: applicationHelper)
+            }
         case .declineNotifications:
             profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationsDeclined)
         case .signIn:
@@ -383,12 +436,6 @@ final class BrowserCoordinator: BaseCoordinator,
         default:
             break
         }
-    }
-
-    // MARK: - ETPCoordinatorSSLStatusDelegate
-
-    var showHasOnlySecureContentInTrackingPanel: Bool {
-        return browserViewController.tabManager.selectedTab?.currentWebView()?.hasOnlySecureContent ?? false
     }
 
     // MARK: - Route handling
@@ -429,7 +476,14 @@ final class BrowserCoordinator: BaseCoordinator,
             handle(homepanelSection: section)
 
         case let .settings(section):
-            show(settings: section)
+            guard isSettingsSectionAvailable(section) else { return }
+            // TODO(FXIOS-17636): Settings deep links open the full settings flow, while some menu entry points use a
+            // dedicated sheet. VPN uses the menu sheet to match its UX. We should refactor this ticket above.
+            if section == .vpn {
+                presentVPNSettings()
+            } else {
+                show(settings: section)
+            }
 
         case let .action(routeAction):
             switch routeAction {
@@ -546,6 +600,17 @@ final class BrowserCoordinator: BaseCoordinator,
         )
     }
 
+    /// Deep links to a settings section the user can't access are dropped instead of opening settings.
+    private func isSettingsSectionAvailable(_ section: Route.SettingsSection) -> Bool {
+        switch section {
+        case .vpn:
+            guard #available(iOS 17.0, *) else { return false }
+            return featureFlagsProvider.isEnabled(.vpnFeature)
+        default:
+            return true
+        }
+    }
+
     private func canHandleSettings(with section: Route.SettingsSection) -> Bool {
         guard !childCoordinators.contains(where: { $0 is SettingsCoordinator }) else {
             return false // route is handled with existing child coordinator
@@ -605,8 +670,7 @@ final class BrowserCoordinator: BaseCoordinator,
 
     private func showETPMenu(sourceView: UIView) {
         let enhancedTrackingProtectionCoordinator = EnhancedTrackingProtectionCoordinator(router: router,
-                                                                                          tabManager: tabManager,
-                                                                                          secureConnectionDelegate: self)
+                                                                                          tabManager: tabManager)
         enhancedTrackingProtectionCoordinator.parentCoordinator = self
         add(child: enhancedTrackingProtectionCoordinator)
         enhancedTrackingProtectionCoordinator.start(sourceView: sourceView)
@@ -700,7 +764,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func editBookmarkForCurrentTab() {
-        guard let urlString = tabManager.selectedTab?.url?.absoluteString else { return }
+        guard let urlString = tabManager.selectedTab?.url?.saveableURL.absoluteString else { return }
         browserViewController.openBookmarkEditPanel(urlString: urlString)
     }
 
@@ -762,12 +826,21 @@ final class BrowserCoordinator: BaseCoordinator,
                                                               shouldUsePrivateOverride: false)
         browsingSettings.parentCoordinator = self
         let navigationController = DismissableNavigationViewController(rootViewController: browsingSettings)
-        setupAdBlockerSettingsDetents(for: navigationController)
+        setupSettingsSheetDetents(for: navigationController)
         navigationController.sheetPresentationController?.prefersGrabberVisible = true
         router.present(navigationController, animated: true)
     }
 
-    private func setupAdBlockerSettingsDetents(for controller: UIViewController) {
+    func presentVPNSettings() {
+        guard #available(iOS 17.0, *) else { return }
+        let vpnSettings = VPNSettingsViewController(windowUUID: windowUUID)
+        let navigationController = DismissableNavigationViewController(rootViewController: vpnSettings)
+        setupSettingsSheetDetents(for: navigationController)
+        navigationController.sheetPresentationController?.prefersGrabberVisible = true
+        router.present(navigationController, animated: true)
+    }
+
+    private func setupSettingsSheetDetents(for controller: UIViewController) {
         if #available(iOS 16.0, *) {
             let customDetent = UISheetPresentationController.Detent.custom(
                 identifier: .init("threeQuarter")
@@ -1312,23 +1385,71 @@ final class BrowserCoordinator: BaseCoordinator,
 
     func showQuickAnswers(transitionType: QuickAnswersTransitionType) {
         guard !childCoordinators.contains(where: { $0 is QuickAnswersCoordinator }) else { return }
+        switch transitionType {
+        case .sourceReveal:
+            discardParkedQuickAnswers(reason: .newSession)
+        case .returnToAnswer:
+            browserViewController.hideQuickAnswersReturnPill()
+        }
         let coordinator = QuickAnswersCoordinator(
             parentCoordinatorDelegate: self,
             prefs: profile.prefs,
+            sessionStorage: quickAnswersSessionStorage,
             windowUUID: windowUUID,
             themeManager: themeManager,
             router: router,
             transitionType: transitionType,
-        ) { [weak self] navigationType in
-            switch navigationType {
-            case .url(let url):
-                self?.navigateFromHomePanel(to: url, visitType: .link, isGoogleTopSite: false)
-            case .searchResult(let query):
-                self?.browserViewController.openSearchNewTab(query)
+            onNavigate: { [weak self] navigationType in
+                switch navigationType {
+                case .url(let url):
+                    self?.navigateFromHomePanel(to: url, visitType: .link, isGoogleTopSite: false)
+                case .searchResult(let query):
+                    self?.browserViewController.openSearchNewTab(query)
+                }
+            },
+            onPark: { [weak self] in
+                self?.showQuickAnswersReturnPill()
             }
-        }
+        )
         add(child: coordinator)
         coordinator.start()
+    }
+
+    private func showQuickAnswersReturnPill() {
+        guard let question = quickAnswersSessionStorage.latestSession?.question else { return }
+        quickAnswersPillTelemetry.returnPillShown()
+        browserViewController.showQuickAnswersReturnPill(
+            question: question,
+            onTap: { [weak self] isMinimized in
+                self?.resumeParkedQuickAnswers(isMinimized: isMinimized)
+            },
+            onSwipeAway: { [weak self] in self?.discardParkedQuickAnswers(reason: .swipe) }
+        )
+    }
+
+    private func resumeParkedQuickAnswers(isMinimized: Bool) {
+        guard quickAnswersSessionStorage.latestSession != nil,
+              router.navigationController.presentedViewController == nil else { return }
+        quickAnswersPillTelemetry.returnPillTapped(isMinimized: isMinimized)
+        showQuickAnswers(transitionType: .returnToAnswer)
+    }
+
+    private func discardParkedQuickAnswers(reason: QuickAnswersReturnPillDismissReason) {
+        guard quickAnswersSessionStorage.latestSession != nil else { return }
+        quickAnswersPillTelemetry.returnPillDismissed(reason: reason)
+        quickAnswersSessionStorage.removeAll()
+        browserViewController.hideQuickAnswersReturnPill()
+    }
+
+    func showFoxDash() {
+        let foxDash = FoxDashViewController(
+            windowUUID: windowUUID,
+            bestScoreStore: FoxDashBestScoreStore(prefs: profile.prefs)
+        ) { [weak self] in
+            self?.router.dismiss(animated: true, completion: nil)
+        }
+        router.present(foxDash, animated: true, completion: nil)
+        HomepageTelemetry(gleanWrapper: glean).sendItemTappedTelemetryEvent(for: .foxDash)
     }
 
     func showGoogleLensPhotoPicker() {
@@ -1376,17 +1497,25 @@ final class BrowserCoordinator: BaseCoordinator,
             to: alert,
             title: .VPN.ErrorBrowsingPopup.Continue,
             style: .destructive,
-            action: .continueWithoutVPN
+            action: .continueWithoutVPN(alertType: .sessionError)
         )
-        addVPNAlertAction(to: alert, title: .VPN.ErrorBrowsingPopup.CloseAllTabs, action: .closeAllTabs)
-        addVPNAlertAction(to: alert, title: .VPN.ErrorBrowsingPopup.CloseThisTab, action: .closeThisTab)
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ErrorBrowsingPopup.CloseAllTabs,
+            action: .closeAllTabs(alertType: .sessionError)
+        )
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ErrorBrowsingPopup.CloseThisTab,
+            action: .closeThisTab(alertType: .sessionError)
+        )
         presentVPNAlert(alert)
     }
 
     func showVPNDataLimitAlert(dataLimitBytes: Int64) {
         guard vpnAlert == nil else { return }
         let dataLimitGB = Measurement(value: Double(dataLimitBytes), unit: UnitInformationStorage.bytes)
-            .converted(to: .gigabytes).value
+            .converted(to: .gibibytes).value
         let alert = UIAlertController(
             title: .VPN.ReachedDataLimitPopup.Title,
             message: String(
@@ -1399,10 +1528,66 @@ final class BrowserCoordinator: BaseCoordinator,
             to: alert,
             title: .VPN.ErrorBrowsingPopup.Continue,
             style: .destructive,
-            action: .continueWithoutVPN
+            action: .continueWithoutVPN(alertType: .monthlyLimit)
         )
-        addVPNAlertAction(to: alert, title: .VPN.ReachedDataLimitPopup.CloseAllTabs, action: .closeAllTabs)
-        addVPNAlertAction(to: alert, title: .VPN.ReachedDataLimitPopup.CloseThisTab, action: .closeThisTab)
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ReachedDataLimitPopup.CloseAllTabs,
+            action: .closeAllTabs(alertType: .monthlyLimit)
+        )
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ReachedDataLimitPopup.CloseThisTab,
+            action: .closeThisTab(alertType: .monthlyLimit)
+        )
+        presentVPNAlert(alert)
+    }
+
+    func showVPNLocationUnavailableAlert() {
+        guard vpnAlert == nil else { return }
+        let alert = UIAlertController(
+            title: .VPN.LocationPicker.LocationUnavailableTitle,
+            message: .VPN.LocationPicker.LocationUnavailableBody,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: .VPN.LocationPicker.LocationUnavailableButtonText, style: .default))
+        presentVPNAlert(alert)
+    }
+
+    func showVPNConnectionFailedAlert() {
+        guard vpnAlert == nil else { return }
+        let alert = UIAlertController(
+            title: .VPN.ErrorConnectingPopup.Title,
+            message: .VPN.ErrorConnectingPopup.Body,
+            preferredStyle: .alert
+        )
+        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default)
+        alert.addAction(closeAction)
+        alert.preferredAction = closeAction
+        addVPNAlertAction(to: alert, title: .VPN.ErrorConnectingPopup.RetryButtonText, action: .start)
+        alert.view.tintColor = themeManager.getCurrentTheme(for: windowUUID).colors.actionPrimary
+        presentVPNAlert(alert)
+    }
+
+    /// Reuses the session error strings for now.
+    func showVPNLaunchReconnectFailedAlert() {
+        guard vpnAlert == nil else { return }
+        let alert = UIAlertController(
+            title: .VPN.ErrorBrowsingPopup.Title,
+            message: .VPN.ErrorBrowsingPopup.Body,
+            preferredStyle: .alert
+        )
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ErrorBrowsingPopup.Continue,
+            style: .destructive,
+            action: .launchReconnectContinueWithoutVPN
+        )
+        addVPNAlertAction(
+            to: alert,
+            title: .VPN.ErrorBrowsingPopup.CloseAllTabs,
+            action: .launchReconnectCloseAllTabs
+        )
         presentVPNAlert(alert)
     }
 
@@ -1505,14 +1690,15 @@ final class BrowserCoordinator: BaseCoordinator,
         router.present(navController, animated: true)
     }
 
-    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String) {
-        let certificates = CertificateHelper.certificatesFromErrorURL(errorPageURL, logger: logger)
+    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL) {
+        guard let internalURL = InternalURL(errorPageURL),
+              let certificateData = NativeErrorPageURL(internalURL: internalURL)?.certificateData else { return }
+        let certificates = certificates(from: certificateData)
         guard !certificates.isEmpty else { return }
 
         let topLevelDomain = originalURL.host ?? originalURL.absoluteString
         let model = CertificatesModel(
             topLevelDomain: topLevelDomain,
-            title: title,
             URL: originalURL.absoluteString,
             certificates: certificates
         )
@@ -1520,9 +1706,8 @@ final class BrowserCoordinator: BaseCoordinator,
             with: model,
             windowUUID: windowUUID
         )
-        let navController = UINavigationController(rootViewController: certificatesController)
-        navController.modalPresentationStyle = .pageSheet
-        router.present(navController, animated: true)
+        certificatesController.modalPresentationStyle = .pageSheet
+        router.present(certificatesController, animated: true)
     }
 
     func openLearnMoreFromNativeErrorPage(url: URL) {
@@ -1562,17 +1747,16 @@ final class BrowserCoordinator: BaseCoordinator,
         present(navigationController)
     }
 
-    func showNativeErrorPage(overlayManager: OverlayModeManager) {
-        if nativeErrorPageViewController != nil {
-            // Already showing a native error page, the existing instance will
-            // pick up the new error state via its Redux subscription.
+    func showNativeErrorPage(_ errorPage: NativeErrorPageURL) {
+        if let nativeErrorPageViewController, nativeErrorPageViewController.errorPage == errorPage {
+            nativeErrorPageViewController.refreshContent()
             return
         }
 
         let errorPageController = NativeErrorPageViewController(
+            errorPage: errorPage,
             windowUUID: windowUUID,
-            tabManager: tabManager,
-            overlayManager: overlayManager
+            tabManager: tabManager
         )
         guard browserViewController.embedContent(errorPageController) else {
             logger.log("Unable to embed error page", level: .debug, category: .coordinator)
@@ -1662,6 +1846,13 @@ final class BrowserCoordinator: BaseCoordinator,
     func wallpaperEngagementDidTapCTA(from coordinator: WallpaperEngagementCoordinator) {
         remove(child: coordinator)
         show(settings: .wallpaper)
+    }
+
+    // MARK: - VPNOnboardingCoordinatorDelegate
+
+    func vpnOnboardingDidTapCTA(from coordinator: Coordinator) {
+        remove(child: coordinator)
+        presentVPNSettings()
     }
 
     // MARK: - ParentCoordinatorDelegate
@@ -1855,6 +2046,16 @@ final class BrowserCoordinator: BaseCoordinator,
         let rootVC = (browserPresentedVC as? UINavigationController)?.viewControllers.first
         if rootVC === expectedCoordinator.router.rootViewController {
             action(expectedCoordinator)
+        }
+    }
+
+    private func certificates(from data: Data) -> [Certificate] {
+        do {
+            let certificate = try Certificate(derEncoded: Array(data))
+            return [certificate]
+        } catch {
+            logger.log("Failed to parse certificate from error page", level: .warning, category: .certificate)
+            return []
         }
     }
 }

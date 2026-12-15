@@ -9,6 +9,8 @@ import Foundation
 /// Reference at https://danger.systems/swift/reference.html
 let danger = Danger()
 let standardImageIdentifiersPath = "./BrowserKit/Sources/Common/Constants/StandardImageIdentifiers.swift"
+let stringsPath = "firefox-ios/Shared/Strings.swift"
+let versionPath = "version.txt"
 
 let releaseCheck = ReleaseBranchCheck()
 if releaseCheck.isReleaseBranch {
@@ -20,10 +22,13 @@ if releaseCheck.isReleaseBranch {
     checkForSpecificFileChange()
     checkForGleanFileChange()
     checkForNimbusFeatureChange()
+    StringKeyVersionChecker(stringsPath: stringsPath, versionPath: versionPath).run()
     CodeUsageDetector().checkForCodeUsage()
-    CodeCoverageGate().run()
+    let codeCoverageGate = CodeCoverageGate()
+    codeCoverageGate.run()
     BrowserViewControllerChecker().failsOnAddedExtension()
     checkCodeCoverage()
+    codeCoverageGate.reportFilesWithoutCoverage()
 }
 
 // Add some fun comments in Danger to have positive feedback on PRs
@@ -101,6 +106,8 @@ func checkCodeCoverage() {
 class CodeCoverageGate {
     private let coverageBypassLabel = "ignore-code-coverage"
     private let jsonPath = "coverage.json"
+    /// Gated files missing from coverage.json or with no executable lines, e.g. protocols or enums with only cases
+    private var filesWithoutCoverage: [String] = []
 
     enum CoverageType {
         case newFiles
@@ -161,11 +168,13 @@ class CodeCoverageGate {
 
         var rows: [String] = []
         for file in gated {
-            let entry = coverageMatch(repoPath: file, coverageFiles: coverageFiles)
+            guard let entry = coverageMatch(repoPath: file, coverageFiles: coverageFiles) else {
+                filesWithoutCoverage.append(file)
+                continue
+            }
 
             // Extract percentage (supports 0..1 or 0..100 in lineCoverage)
             let percent: Double = {
-                guard let entry else { return 0 }
                 let raw = lineCoverage(of: entry)
                 return raw <= 1.000001 ? raw * 100.0 : raw
             }()
@@ -279,6 +288,22 @@ class CodeCoverageGate {
         }
     }
 
+    /// Posts a table matching the DangerSwiftCoverage report format, so call it after `checkCodeCoverage()`
+    func reportFilesWithoutCoverage() {
+        guard !filesWithoutCoverage.isEmpty else { return }
+        let rows = filesWithoutCoverage.map {
+            "| \(URL(fileURLWithPath: $0).lastPathComponent) |\n"
+        }.joined()
+        markdown("""
+        ## No coverage
+        No coverage generated for these files, confirm if this is expected
+
+        | File |
+        | --- |
+        \(rows)
+        """)
+    }
+
     /// Maps an input value to a percentage using logarithmic scaling within the given range.
     /// - Parameter x: Input value (must be > 0)
     /// - Parameter range: The output min/max bounds for the scaling
@@ -316,15 +341,21 @@ class CodeCoverageGate {
 
     // Match repo file to coverage entries by absolute path. A file compiled into several targets
     // (e.g. a BrowserKit file in both Client.app and its package test bundle) appears once per
-    // target, so the best-covered entry is used.
+    // target, so the best-covered entry is used. Entries without executable lines are ignored.
     private func coverageMatch(repoPath: String, coverageFiles: [[String: Any]]) -> [String: Any]? {
         coverageFiles
             .filter { ($0["path"] as? String)?.hasSuffix("/\(repoPath)") ?? false }
+            .filter { hasExecutableLines($0) }
             .max { lineCoverage(of: $0) < lineCoverage(of: $1) }
     }
 
     private func lineCoverage(of entry: [String: Any]) -> Double {
         entry["lineCoverage"] as? Double ?? 0
+    }
+
+    private func hasExecutableLines(_ entry: [String: Any]) -> Bool {
+        guard let executableLines = entry["executableLines"] as? Int else { return true }
+        return executableLines > 0
     }
 }
 
@@ -535,6 +566,98 @@ private func saferFileDiff(for file: String) -> Result<FileDiff, Error> {
     case .success(let result): return .success(result)
     case .failure(let error):
         return .failure(error)
+    }
+}
+
+// MARK: - Localized string key version
+// Ensures newly introduced localized string keys in Strings.swift end with the current version from version.txt.
+// Keys are compared by value between the merge base and the PR head, so moved or reformatted keys are not
+// treated as new. Keys inside the body of the `OldStrings` enum are ignored.
+final class StringKeyVersionChecker {
+    private let stringsPath: String
+    private let versionPath: String
+
+    init(stringsPath: String, versionPath: String) {
+        self.stringsPath = stringsPath
+        self.versionPath = versionPath
+    }
+
+    func run() {
+        let isCreated = danger.git.createdFiles.contains(stringsPath)
+        guard isCreated || danger.git.modifiedFiles.contains(stringsPath) else { return }
+
+        do {
+            guard let expectedVersion = try currentMajorVersion() else { return }
+            let headContents = try String(contentsOfFile: stringsPath, encoding: .utf8)
+            let baseContents = isCreated ? "" : try mergeBaseContents()
+
+            let baseKeys = Set(try keys(in: baseContents, excludingOldStrings: false))
+            let newKeys = try keys(in: headContents, excludingOldStrings: true).filter { !baseKeys.contains($0) }
+            let versionMarker = ".v\(expectedVersion)"
+            let invalidKeys = newKeys.filter { key in
+                let versionRange = key.range(of: versionMarker)
+                return versionRange?.upperBound != key.endIndex
+            }
+            reportInvalidKeys(invalidKeys, expectedVersion: expectedVersion)
+        } catch {
+            warn("Failed to check string key versions: \(error)")
+        }
+    }
+
+    private func currentMajorVersion() throws -> String? {
+        let rawVersion = try String(contentsOfFile: versionPath, encoding: .utf8)
+        let trimmedVersion = rawVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedVersion.split(separator: ".").first.map(String.init)
+    }
+
+    /// Contents of the strings file at the point where the PR branched off the base branch.
+    private func mergeBaseContents() throws -> String {
+        let baseSHA = danger.github.pullRequest.base.sha
+        let headSHA = danger.github.pullRequest.head.sha
+        let mergeBase = (try? danger.utils.spawn("git", arguments: ["merge-base", baseSHA, headSHA]))?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? baseSHA
+        return try danger.utils.spawn("git", arguments: ["show", "\(mergeBase):\(stringsPath)"])
+    }
+
+    private func keys(in contents: String, excludingOldStrings: Bool) throws -> [String] {
+        let pattern = #"""
+            (?mx) ^ \h* (?:\w+\h+)* let \h+ \w+
+            (?: \h* : \h* String )? \s* = \s* MZLocalizedString \s* \(
+            (?: \s | // [^\r\n]* )* key \s* : \s* "((?:\\.|[^"\\\r\n])*)"
+            """#
+        let keyRegex = try NSRegularExpression(pattern: pattern)
+        let excludedRange = excludingOldStrings ? try oldStringsRange(in: contents) : nil
+        let fullRange = NSRange(contents.startIndex..., in: contents)
+
+        return keyRegex.matches(in: contents, range: fullRange).compactMap { match in
+            guard let keyRange = Range(match.range(at: 1), in: contents),
+                  excludedRange?.contains(keyRange.lowerBound) != true
+            else { return nil }
+            return String(contents[keyRange])
+        }
+    }
+
+    // Strings.swift aligns the enum's closing brace with its declaration.
+    private func oldStringsRange(in contents: String) throws -> Range<String.Index>? {
+        let pattern = #"(?ms)^([ \t]*)enum[ \t]+OldStrings[ \t]*\{[ \t]*(?:\}|\r?\n.*?^\1\})[ \t]*$"#
+        let regex = try NSRegularExpression(pattern: pattern)
+        let range = NSRange(contents.startIndex..., in: contents)
+        guard let match = regex.firstMatch(in: contents, range: range) else { return nil }
+        return Range(match.range, in: contents)
+    }
+
+    private func reportInvalidKeys(_ keys: [String], expectedVersion: String) {
+        guard !keys.isEmpty else { return }
+
+        let bullets = keys.map { "• `\($0)`" }.joined(separator: "\n")
+        failOrWarn("""
+        ### 🔤 String key has the wrong version!!
+        The following newly added string keys in `Strings.swift` do not end with the current version `v\(expectedVersion)`:
+        \(bullets)
+
+        New strings must end their key with the major version found in `version.txt`, \
+        e.g. `Section.Name.v\(expectedVersion)`. Please update the key(s) listed above.
+        """)
     }
 }
 

@@ -7,11 +7,15 @@ import XCTest
 class HomeButtonTests: BaseTestCase {
     private var browserScreen: BrowserScreen!
     private var toolbarScreen: ToolbarScreen!
+    private var settingScreen: SettingScreen!
+    private var homePageScreen: HomePageScreen!
 
     override func setUp() async throws {
         try await super.setUp()
         browserScreen = BrowserScreen(app: app)
         toolbarScreen = ToolbarScreen(app: app)
+        settingScreen = SettingScreen(app: app)
+        homePageScreen = HomePageScreen(app: app)
     }
 
     override func tearDown() async throws {
@@ -27,7 +31,7 @@ class HomeButtonTests: BaseTestCase {
         toolbarScreen.tapOnNewTabButton()
         waitForTabsButton()
         if !iPad() {
-            XCTAssertEqual(app.buttons[AccessibilityIdentifiers.Toolbar.searchButton].label, "Search")
+            toolbarScreen.assertSearchButtonLabel("Search")
         }
         browserScreen.navigateToURL(path(forTestPage: TestPages.mozillaOrg))
         waitUntilPageLoad()
@@ -39,31 +43,37 @@ class HomeButtonTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306883
     // Regression
-    func testSwitchHomepageKeyboardRaisedUp() {
+    func testSwitchHomepageKeyboardNotRaisedUp() throws {
+        guard !iPad() else {
+            throw XCTSkip("The navigation toolbar middle button cannot be configured on iPad")
+        }
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.navigateToToolbarSettings()
+        settingScreen.selectNavigationToolbarMiddleButton(.home)
+        settingScreen.tapBackToSettings()
+        settingScreen.closeSettingsWithDoneButton()
+
         // Open a new tab and load a web page
         browserScreen.navigateToURL("http://localhost:\(serverPort)/test-fixture/\(TestPages.findInPage)")
         waitUntilPageLoad()
 
-        // Switch to Homepage by taping the new tab button
-        toolbarScreen.tapOnNewTabButton()
+        // Switch to Homepage by tapping the home button
+        toolbarScreen.tapHomeButton()
 
-        validateHomePageAndKeyboardRaisedUp(showKeyboard: true)
+        homePageScreen.assertHomepageIsDisplayed()
+        validateHomePageAndKeyboardNotRaisedUp()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306881
     // Regression
     func testAppLaunchKeyboardNotRaisedUp() {
         toolbarScreen.assertSettingsButtonExists()
-        validateHomePageAndKeyboardRaisedUp()
+        validateHomePageAndKeyboardNotRaisedUp()
     }
 
-    private func validateHomePageAndKeyboardRaisedUp(showKeyboard: Bool = false) {
+    private func validateHomePageAndKeyboardNotRaisedUp() {
         // The home page is loaded. The keyboard is not raised up
         waitForTabsButton()
-        if !showKeyboard {
-            XCTAssertFalse(app.keyboards.element.isVisible(), "The keyboard is shown")
-        } else {
-            XCTAssertTrue(app.keyboards.element.isVisible(), "The keyboard is not shown")
-        }
+        browserScreen.assertAddressBarUnfocusedWithoutKeyboard()
     }
 }

@@ -1,0 +1,208 @@
+format_version: '8'
+
+pipelines:
+  pipeline_firefox_telemetry_tests:
+    description: >-
+      Run only the XCUITests tagged `// Telemetry` on iPhone and iPad, on demand and on any branch.
+      Set TELEMETRY_SCHEME to Fennec (default) or Firefox when starting the build. Both schemes build the Debug
+      configuration, like the nightly pipelines, so only the scheme changes.
+    workflows:
+      firefox_telemetry_tests_build: {}
+      firefox_telemetry_tests_iphone:
+        depends_on:
+        - firefox_telemetry_tests_build
+      firefox_telemetry_tests_ipad:
+        depends_on:
+        - firefox_telemetry_tests_build
+
+workflows:
+  firefox_telemetry_tests_build:
+    description: >-
+      Select the telemetry tests and build the app once for the iPhone and iPad workflows. The tests are selected
+      by their `// Telemetry` label and run under FullFunctionalTestPlan, which provides their launch configuration.
+    envs:
+    - SLACK_TITLE: Telemetry Tests build
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    before_run:
+    - 1_git_clone_and_post_clone
+    - 2_certificate_and_profile
+    - 3_provisioning_and_npm_installation
+    - skip_macro_validation
+    steps:
+    - script@1:
+        title: Select scheme and telemetry tests
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+
+            SCHEME="${TELEMETRY_SCHEME:-Fennec}"
+            if [[ "$SCHEME" != "Fennec" && "$SCHEME" != "Firefox" ]]; then
+              echo "TELEMETRY_SCHEME must be Fennec or Firefox, got '$SCHEME'"
+              exit 1
+            fi
+            envman add --key SCHEME --value "$SCHEME"
+
+            # -only-testing does not override the plan's skippedTests, so a blocked or empty selection would
+            # report green without running anything.
+            SELECTION=$(python3 scripts/ci/find_regression_tests.py --label Telemetry --format json)
+            BLOCKED=$(jq -r '.blockedByPlan | length' <<< "$SELECTION")
+            TESTS=$(jq -r '.runnable[] | "XCUITests/\(.id)"' <<< "$SELECTION")
+            if [[ "$BLOCKED" != "0" || -z "$TESTS" ]]; then
+              echo "No runnable telemetry tests, or some are skipped by FullFunctionalTestPlan"
+              exit 1
+            fi
+            echo "Scheme: $SCHEME"
+            echo "Telemetry tests:"
+            echo "$TESTS"
+
+            TESTS_FILE="$BITRISE_SOURCE_DIR/telemetry-tests.txt"
+            echo "$TESTS" > "$TESTS_FILE"
+            envman add --key TELEMETRY_TESTS_FILE --value "$TESTS_FILE"
+    - restore-spm-cache@3:
+        is_always_run: true
+    - activate-build-cache-for-xcode@0: {}
+    - xcode-build-for-test@3:
+        title: Build Firefox iOS
+        timeout: 3600
+        inputs:
+        - scheme: $SCHEME
+        - configuration: Debug
+        - project_path: /Users/vagrant/git/firefox-ios/Client.xcodeproj
+        - test_plan: FullFunctionalTestPlan
+        - xcodebuild_options: $XCODEBUILD_OPTIONS
+        - destination: $DESTINATION
+    - deploy-to-bitrise-io@2:
+        inputs:
+        - pipeline_intermediate_files: |-
+            BITRISE_TEST_BUNDLE_PATH
+            TELEMETRY_TESTS_FILE
+    - share-pipeline-variable@1:
+        inputs:
+        - variables: SCHEME
+    - slack@4:
+        is_always_run: true
+        run_if: ".IsBuildFailed"
+        inputs:
+        - title: ''
+        - author_name: ''
+        - webhook_url: "$WEBHOOK_SLACK_TOKEN"
+        - footer_icon_on_error: https://emoji.slack-edge.com/T07DB2PSS3W/testops-notify/55edcdb3371320b6.png
+        - footer_on_error: Created by Mobile Test Engineering
+        - pretext_on_error: "*Firefox-iOS* :firefox: *${SLACK_TITLE}* :x:"
+        - message_on_error: ''
+        - color_on_error: danger
+        - timestamp: 'no'
+        - fields: |
+            Branch | ${BITRISE_GIT_BRANCH}
+            Scheme | ${SCHEME}
+        - buttons: |
+            Build Log|${BITRISE_BUILD_URL}
+
+  firefox_telemetry_tests_iphone:
+    envs:
+    - SLACK_TITLE: Telemetry Tests iPhone
+    - DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+    after_run:
+    - _firefox_telemetry_tests_run
+
+  firefox_telemetry_tests_ipad:
+    envs:
+    - SLACK_TITLE: Telemetry Tests iPad
+    - DESTINATION: platform=iOS Simulator,name=iPad (A16),OS=27.0
+    after_run:
+    - _firefox_telemetry_tests_run
+
+  _firefox_telemetry_tests_run:
+    description: Run the telemetry tests from the test bundle built by firefox_telemetry_tests_build.
+    before_run:
+    - 1_git_clone_and_post_clone
+    steps:
+    - pull-intermediate-files@1: {}
+    - script@1:
+        title: Find the test bundle
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -euo pipefail
+
+            XCTESTRUN=$(find "$BITRISE_TEST_BUNDLE_PATH" -name "${SCHEME}_FullFunctionalTestPlan_*.xctestrun" | head -n 1)
+            if [[ -z "$XCTESTRUN" ]]; then
+              echo "No ${SCHEME}_FullFunctionalTestPlan .xctestrun found in $BITRISE_TEST_BUNDLE_PATH"
+              exit 1
+            fi
+            if [[ ! -s "$TELEMETRY_TESTS_FILE" ]]; then
+              echo "The telemetry tests list is missing or empty: $TELEMETRY_TESTS_FILE"
+              exit 1
+            fi
+            echo "Test bundle: $XCTESTRUN"
+            echo "Telemetry tests:"
+            cat "$TELEMETRY_TESTS_FILE"
+            envman add --key TELEMETRY_XCTESTRUN --value "$XCTESTRUN"
+    - script@1:
+        title: Determine device type
+        is_always_run: true
+        inputs:
+        - content: bitrise/scripts/set-destination-label.sh "$DESTINATION"
+    - xcode-test-without-building@1:
+        title: Run telemetry tests
+        timeout: 1800
+        inputs:
+        - xctestrun: $TELEMETRY_XCTESTRUN
+        - only_testing: $TELEMETRY_TESTS_FILE
+        - destination: $DESTINATION
+        - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - script@1:
+        title: Count test results
+        is_always_run: true
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -uo pipefail
+
+            if [[ -z "${BITRISE_XCRESULT_PATH:-}" || ! -d "$BITRISE_XCRESULT_PATH" ]]; then
+              envman add --key TELEMETRY_RESULTS --value "No test results"
+              echo "No result bundle found"
+              exit 1
+            fi
+            SUMMARY=$(xcrun xcresulttool get test-results summary --path "$BITRISE_XCRESULT_PATH")
+            TOTAL=$(jq -r '.totalTestCount' <<< "$SUMMARY")
+            PASSED=$(jq -r '.passedTests' <<< "$SUMMARY")
+            FAILED=$(jq -r '.failedTests' <<< "$SUMMARY")
+            NUMBER='^[0-9]+$'
+            if [[ ! "$TOTAL" =~ $NUMBER || ! "$PASSED" =~ $NUMBER || ! "$FAILED" =~ $NUMBER ]]; then
+              envman add --key TELEMETRY_RESULTS --value "Could not read test results"
+              echo "Could not read the test results summary: $SUMMARY"
+              exit 1
+            fi
+            envman add --key TELEMETRY_RESULTS --value "$PASSED passed, $FAILED failed, $TOTAL total"
+            if [[ "$TOTAL" == "0" ]]; then
+              echo "The test run executed no tests"
+              exit 1
+            fi
+    - deploy-to-bitrise-io@2:
+        is_always_run: true
+    - slack@4:
+        is_always_run: true
+        inputs:
+        - title: ''
+        - author_name: ''
+        - webhook_url: "$WEBHOOK_SLACK_TOKEN"
+        - footer_icon: https://emoji.slack-edge.com/T07DB2PSS3W/testops-notify/55edcdb3371320b6.png
+        - footer: Created by Mobile Test Engineering
+        - footer_icon_on_error: https://emoji.slack-edge.com/T07DB2PSS3W/testops-notify/55edcdb3371320b6.png
+        - footer_on_error: Created by Mobile Test Engineering
+        - pretext_on_error: "*Firefox-iOS* :firefox: *${SLACK_TITLE}* :x:"
+        - message_on_error: ''
+        - color_on_error: danger
+        - pretext: "*Firefox-iOS* :firefox: *${SLACK_TITLE}* :white_check_mark:"
+        - message: ''
+        - timestamp: 'no'
+        - fields: |
+            Branch | ${BITRISE_GIT_BRANCH}
+            Scheme | ${SCHEME}
+            Device | ${DESTINATION_LABEL}
+            Results | ${TELEMETRY_RESULTS}
+        - buttons: |
+            Build Log|${BITRISE_BUILD_URL}
+            Test Report|${BITRISE_BUILD_URL}?tab=tests

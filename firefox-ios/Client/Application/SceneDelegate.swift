@@ -55,7 +55,7 @@ class SceneDelegate: UIResponder,
         self.sceneCoordinator = sceneCoordinator
         self.window = sceneCoordinator.window
         sceneCoordinator.start()
-        handle(connectionOptions: connectionOptions)
+        handle(connectionOptions: connectionOptions, in: scene)
         if !sessionManager.launchSessionProvider.openedFromExternalSource {
             shareTelemetry.cancelOpenURLTimeRecord()
         }
@@ -138,7 +138,7 @@ class SceneDelegate: UIResponder,
 
     /// Use this method to handle Handoff-related data or other activities.
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-        guard !browserDataTransferActivityHandler.handle(userActivity) else { return }
+        guard !browserDataTransferActivityHandler.handle(userActivity, in: scene) else { return }
         guard let route = routeBuilder.makeRoute(userActivity: userActivity) else { return }
         handle(route: route)
     }
@@ -195,14 +195,15 @@ class SceneDelegate: UIResponder,
         return routeBuilder.parseURLHost(url)?.shouldRouteDeeplinkToSpecificIPadWindow ?? false
     }
 
-    private func handle(connectionOptions: UIScene.ConnectionOptions) {
+    private func handle(connectionOptions: UIScene.ConnectionOptions, in scene: UIScene) {
         if let context = connectionOptions.urlContexts.first,
            let route = routeBuilder.makeRoute(url: context.url) {
             handle(route: route)
         }
 
         let routableActivities = browserDataTransferActivityHandler.routableActivities(
-            from: connectionOptions.userActivities
+            from: connectionOptions.userActivities,
+            in: scene
         )
         if let activity = routableActivities.first,
            let route = routeBuilder.makeRoute(userActivity: activity) {
@@ -221,6 +222,15 @@ class SceneDelegate: UIResponder,
         if let notification = connectionOptions.notificationResponse?.notification,
            let userInfo = notification.request.content.userInfo[sentTabsKey] as? [[String: Any]] {
             handleConnectionOptionsSentTabs(userInfo)
+        }
+
+        // Lets UI tests and verification launch straight into a URL. Opening it from outside the app
+        // instead can be interrupted by the system's "Open in" prompt.
+        if let testAppDelegate = UIApplication.shared.delegate as? UITestAppDelegate {
+            for url in testAppDelegate.takeLaunchURLs() {
+                guard let route = routeBuilder.makeRoute(url: url) else { continue }
+                handle(route: route)
+            }
         }
     }
 
@@ -244,8 +254,14 @@ class SceneDelegate: UIResponder,
         logger.log("Scene coordinator will handle a route", level: .info, category: .coordinator)
         sessionManager.launchSessionProvider.openedFromExternalSource = true
 
+        // Deeplinks also wait while the VPN reconnects at launch, so they load through the proxy.
+        // Tabs restore only after the reconnect, so wait for them too or the restored selected tab replaces the deeplink.
+        let vpnReconnectEvents: [AppEvent] = AppEventQueue.activityIsInProgress(.vpnReconnect)
+            ? [.vpnReconnect, .tabRestoration(sceneCoordinator.windowUUID)]
+            : []
+
         if isDeeplinkOptimizationRefactorEnabled {
-            AppEventQueue.wait(for: [.startupFlowComplete]) { [weak self] in
+            AppEventQueue.wait(for: [.startupFlowComplete] + vpnReconnectEvents) { [weak self] in
                 ensureMainThread {
                     self?.logger.log("Start up flow done, will handle route",
                                      level: .info,
@@ -255,7 +271,9 @@ class SceneDelegate: UIResponder,
                 }
             }
         } else {
-            AppEventQueue.wait(for: [.startupFlowComplete, .tabRestoration(sceneCoordinator.windowUUID)]) { [weak self] in
+            AppEventQueue.wait(for: [.startupFlowComplete,
+                                     .tabRestoration(sceneCoordinator.windowUUID)
+                                    ] + vpnReconnectEvents) { [weak self] in
                 ensureMainThread {
                     self?.logger.log("Start up flow and restoration done, will handle route",
                                      level: .info,

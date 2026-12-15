@@ -32,7 +32,8 @@ extension SummarizerError {
         case .unsupportedLanguage,
              .invalidResponse,
              .tooLong,
-             .unableToExtractContent:
+             .unableToExtractContent,
+             .contentGated:
             localizedErrors.summarizationNotAvailableMessage
         case .noContent, .busy:
             localizedErrors.pageStillLoadingMessage

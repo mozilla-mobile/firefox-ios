@@ -34,7 +34,6 @@ class StartAtHomeHelper: UserFeaturePreferenceProvider {
 
     var shouldSkipStartHome: Bool {
         return (isRunningUITest && !isStartAtHomeEnabledForTests) ||
-        DebugSettingsBundleOptions.skipSessionRestore ||
         isRestoringTabs ||
         launchSessionProvider.openedFromExternalSource
     }

@@ -12,8 +12,6 @@ import SiteImageView
 import Common
 import WebEngine
 
-let browsingActivityType = "org.mozilla.ios.firefox.browsing"
-
 // TODO: FXIOS-14175 - SearchableIndex is not thread safe
 nonisolated(unsafe) private let searchableIndex = CSSearchableIndex.default()
 
@@ -50,8 +48,11 @@ class UserActivityHandler {
 
         tab.userActivity?.invalidate()
 
-        let userActivity = NSUserActivity(activityType: browsingActivityType)
+        // `NSUserActivityTypeBrowsingWeb` is what Safari, Firefox desktop, and other browsers advertise.
+        // Declaring it (see Info.plist) and publishing it lets iOS continue the page in the default browser.
+        let userActivity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
         userActivity.webpageURL = url
+        userActivity.isEligibleForHandoff = true
         userActivity.becomeCurrent()
 
         tab.userActivity = userActivity

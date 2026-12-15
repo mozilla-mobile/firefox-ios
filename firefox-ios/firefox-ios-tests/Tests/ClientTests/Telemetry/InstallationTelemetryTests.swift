@@ -21,20 +21,26 @@ final class InstallationTelemetryTests: XCTestCase {
         try await super.tearDown()
     }
 
-    func testRecordAcquisition_recordsPurchaseDateAndVersion() throws {
+    func testRecordAppStoreReceiptExists_whenTrue_recordsTrue() throws {
         let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
-        let date = Date(timeIntervalSince1970: 1_760_000_000)
 
-        subject.recordAcquisition(appAcquisition: AppAcquisition(originalPurchaseDate: date, originalAppVersion: "42"))
+        subject.recordAppStoreReceiptExists(true)
 
-        let dateMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? DatetimeMetricType)
-        let versionMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.last as? StringMetricType)
-        XCTAssert(dateMetric === GleanMetrics.Installation.originalPurchaseDate)
-        XCTAssert(versionMetric === GleanMetrics.Installation.originalAppVersion)
-        XCTAssertEqual(mockGleanWrapper.savedValues.first as? Date, date)
-        XCTAssertEqual(mockGleanWrapper.savedValues.last as? String, "42")
-        XCTAssertEqual(mockGleanWrapper.recordDatetimeCalled, 1)
-        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 1)
+        let metric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? BooleanMetricType)
+        XCTAssert(metric === GleanMetrics.Installation.appStoreReceiptExists)
+        XCTAssertEqual(mockGleanWrapper.savedBooleans, [true])
+        XCTAssertEqual(mockGleanWrapper.setBooleanCalled, 1)
+        XCTAssertEqual(mockGleanWrapper.recordEventCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.recordEventNoExtraCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
+    }
+
+    func testRecordAppStoreReceiptExists_whenFalse_recordsFalse() {
+        let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
+
+        subject.recordAppStoreReceiptExists(false)
+
+        XCTAssertEqual(mockGleanWrapper.savedBooleans, [false])
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
     }
 

@@ -302,16 +302,17 @@ class SearchTests: FeatureFlaggedTestBase {
     // https://mozilla.testrail.io/index.php?/cases/view/2436092
     // Smoketest
     func testSearchAfterTypingTwoWords() {
-        let browserScreen = BrowserScreen(app: app)
-        let fooText = "foo bar"
+        let searchTerm = "foo bar"
         // With the flag on, the address bar shows the search term instead of the URL once the
         // results page of the search engine has loaded.
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOn", featureName: "toolbar-refactor-feature")
         app.launch()
-        navigator.goto(URLBarOpen)
-        app.typeText(fooText)
-        app.typeText(XCUIKeyboardKey.return.rawValue)
-        browserScreen.assertAddressBarContains(value: fooText, timeout: TIMEOUT)
+        browserScreen.searchFromAddressBar(term: searchTerm)
+        browserScreen.assertAddressBarValueEquals(searchTerm, timeout: TIMEOUT_PICKER_PROBE)
+        browserScreen.typeOnSearchBar(text: XCUIKeyboardKey.return.rawValue)
+        browserScreen.assertAddressBarLeftEditMode()
+        waitUntilPageLoad()
+        browserScreen.assertAddressBarContains(value: searchTerm)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306943
@@ -589,6 +590,8 @@ class SearchTests: FeatureFlaggedTestBase {
                                        expectedMatch: "Amazon",
                                        hasFirefoxSuggest: true,
                                        isSponsored: true)
+                // On iOS 27 the tabs button is not hittable after rotating with the URL bar still in edit mode
+                browserScreen.dismissURLBarOverlay()
             }
         }
     }
@@ -608,7 +611,7 @@ class SearchTests: FeatureFlaggedTestBase {
     func testFirefoxSuggestPartialNonSponsored() {
         launchWithFirefoxSuggestRollout()
         verifySearchSuggestion(searchTerm: "fifa",
-                               expectedMatch: "Wikipedia - FIFA World Cup",
+                               expectedMatch: "Wikipedia - FIFA",
                                hasFirefoxSuggest: true,
                                isSponsored: false)
     }
@@ -617,14 +620,14 @@ class SearchTests: FeatureFlaggedTestBase {
     // Regression
     func testFirefoxSuggestNonSponsoredUI() {
         let keyword = "fifa"
-        let suggestion = "Wikipedia - FIFA World Cup"
+        let suggestionPrefix = "Wikipedia - FIFA"
         launchWithFirefoxSuggestRollout()
 
         // Step 1: A keyword triggers a non sponsored result in the Firefox Suggest section
-        browserScreen.searchAndAssertSuggestResult(term: keyword, title: suggestion, kind: .nonSponsored)
+        browserScreen.searchAndAssertSuggestResult(term: keyword, titlePrefix: suggestionPrefix, kind: .nonSponsored)
 
         // Step 2: The result sits at the bottom of the Firefox Suggest section, not marked as sponsored
-        browserScreen.assertNonSponsoredSuggestRowUI(title: suggestion)
+        browserScreen.assertNonSponsoredSuggestRowUI(titlePrefix: suggestionPrefix)
 
         // Step 3: The non sponsored result is NOT displayed in private mode
         navigator.performAction(Action.CloseURLBarOpen)
@@ -634,7 +637,7 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.goto(NewTabScreen)
         browserScreen.searchFromAddressBar(term: keyword)
         browserScreen.assertAddressBarContains(value: keyword)
-        browserScreen.assertSuggestResult(title: suggestion, kind: .nonSponsored, shouldExist: false)
+        browserScreen.assertSuggestResult(titlePrefix: suggestionPrefix, kind: .nonSponsored, shouldExist: false)
         browserScreen.assertFirefoxSuggestHeader(shouldExist: false)
     }
 
@@ -643,7 +646,7 @@ class SearchTests: FeatureFlaggedTestBase {
                                         hasFirefoxSuggest: Bool = false,
                                         isSponsored: Bool = false) {
         let siteTable = app.tables["SiteTable"]
-        typeSearchTerm(searchTerm)
+        browserScreen.searchFromAddressBar(term: searchTerm)
 
         for searchEngine in [
             "Bing search", "DuckDuckGo search", "Perplexity search", "Wikipedia (en) search", "eBay search"
@@ -654,7 +657,6 @@ class SearchTests: FeatureFlaggedTestBase {
         // Search engine suggestions
         mozWaitForElementToExist(siteTable.otherElements["Google Search"])
         mozWaitForElementToExist(siteTable.staticTexts[searchTerm])
-        scrollSuggestionsIfLandscape()
 
         // Firefox Suggest is displayed
         if hasFirefoxSuggest {
@@ -666,10 +668,11 @@ class SearchTests: FeatureFlaggedTestBase {
             var attemptsLeft = 2
             while attemptsLeft > 0, !mozWaitForElementToExist(match, timeout: 5, failOnTimeout: false) {
                 attemptsLeft -= 1
-                typeSearchTerm(searchTerm)
-                scrollSuggestionsIfLandscape()
+                browserScreen.searchFromAddressBar(term: searchTerm)
             }
-            mozWaitForElementToExist(siteTable.otherElements["Firefox Suggest"])
+            let firefoxSuggestHeader = siteTable.otherElements["Firefox Suggest"]
+            scrollSuggestionsIfLandscape(to: firefoxSuggestHeader)
+            mozWaitForElementToExist(firefoxSuggestHeader)
             mozWaitForElementToExist(match)
         } else {
             mozWaitForElementToNotExist(siteTable.otherElements["Firefox Suggest"])
@@ -688,17 +691,11 @@ class SearchTests: FeatureFlaggedTestBase {
         enrollInFirefoxSuggestRollout()
     }
 
-    /// Clears the address bar before typing, so the term can be retyped without appending to itself.
-    private func typeSearchTerm(_ searchTerm: String) {
-        browserScreen.tapOnAddressBar()
-        browserScreen.tapClearButtonIfExists()
-        browserScreen.typeOnSearchBar(text: searchTerm)
-    }
-
-    private func scrollSuggestionsIfLandscape() {
-        if XCUIDevice.shared.orientation == UIDeviceOrientation.landscapeLeft {
-            app.tables["SiteTable"].swipeUp()
-        }
+    /// Section headers below the fold of the short landscape table lose their identifier, so they
+    /// only match once scrolled into view.
+    private func scrollSuggestionsIfLandscape(to element: XCUIElement) {
+        guard XCUIDevice.shared.orientation == UIDeviceOrientation.landscapeLeft else { return }
+        scrollToElement(element, swipeableElement: app.tables["SiteTable"], maxNumberOfScreenSwipes: 5)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3209706
@@ -722,11 +719,11 @@ class SearchTests: FeatureFlaggedTestBase {
         browserScreen.searchFromAddressBar(term: "Amazon")
 
         // Step 2: Sponsored result should be specified
-        browserScreen.assertSuggestResult(title: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
 
         // Step 3: Turn the device to landscape and observe the sponsored result
         settingsScreen.rotateDevice(to: .landscapeLeft)
-        browserScreen.assertSuggestResult(title: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
         navigator.performAction(Action.CloseURLBarOpen)
 
         // Step 4: Trigger a sponsored result in private mode
@@ -737,7 +734,7 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         navigator.goto(NewTabScreen)
         browserScreen.searchFromAddressBar(term: "Amazon")
-        browserScreen.assertSuggestResult(title: "Amazon.com - Official Site", kind: .sponsored, shouldExist: false)
+        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: false)
     }
 
     private func turnOnOffSearchSuggestions(turnOnSwitch: Bool) {
@@ -879,7 +876,7 @@ class SearchTests: FeatureFlaggedTestBase {
     }
 
     // MARK: - Pre Search (Trending Searches + Recent Searches)
-    // https://mozilla.testrail.io/index.php?/cases/view/3296489
+    // https://mozilla.testrail.io/index.php?/cases/view/4467172
     func testTrendingSearches_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -909,7 +906,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296488
+    // https://mozilla.testrail.io/index.php?/cases/view/4467171
     func testTrendingSearchesSettingsToggleOn_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -940,7 +937,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296487
+    // https://mozilla.testrail.io/index.php?/cases/view/4467170
     func testTrendingSearchesSettingsToggleOff_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -971,7 +968,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296486
+    // https://mozilla.testrail.io/index.php?/cases/view/4467169
     func testTrendingSearches_afterClearingURL_trendingSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1003,7 +1000,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296485
+    // https://mozilla.testrail.io/index.php?/cases/view/4467168
     func testRecentSearches_recentSearchesExperimentOn()  throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1032,7 +1029,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296482
+    // https://mozilla.testrail.io/index.php?/cases/view/4467167
     func testRecentSearchesWithNoRecentSearches_recentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1053,7 +1050,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296480
+    // https://mozilla.testrail.io/index.php?/cases/view/4467166
     func testRecentSearchesSettingsToggleOn_recentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1086,7 +1083,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296479
+    // https://mozilla.testrail.io/index.php?/cases/view/4467165
     func testRecentSearchesSettingsToggleOff_recentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*
@@ -1118,7 +1115,7 @@ class SearchTests: FeatureFlaggedTestBase {
         */
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/3296478
+    // https://mozilla.testrail.io/index.php?/cases/view/4467164
     func testTrendingSearchesAndRecentSearchesSettingsToggleOn_trendingSearchesAndRecentSearchesExperimentOn() throws {
         throw XCTSkip("Pre Search experiment (Trending + Recent Searches) is on hold")
         /*

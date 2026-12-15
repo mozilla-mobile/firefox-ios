@@ -42,6 +42,9 @@ final class SceneDelegateTests: XCTestCase, FeatureFlaggable {
     func testContinueUserActivity_browserDataTransferActivity_isNotRouted() throws {
         AppEventQueue.signal(event: .startupFlowComplete)
         let setup = try createSubjectWithCoordinator()
+        setup.delegate.browserDataTransferActivityHandler = BrowserDataTransferActivityHandler(
+            availability: BrowserDataTransferAvailability(isOperatingSystemSupported: false)
+        )
 
         for activityType in ["BEBrowserDataExchangeImportActivity", "BEBrowserDataExchangeExportActivity"] {
             let activity = NSUserActivity(activityType: activityType)
@@ -131,6 +134,52 @@ final class SceneDelegateTests: XCTestCase, FeatureFlaggable {
 
         XCTAssertNotNil(setup.coordinator.savedRoute,
                         "Route should dispatch once tabRestoration is signalled")
+    }
+
+    // MARK: - handle(route:) timing - VPN reconnect at launch
+
+    func testHandleRoute_refactorEnabled_whileVPNReconnecting_waitsForReconnectAndTabRestoration() throws {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        AppEventQueue.signal(event: .startupFlowComplete)
+        AppEventQueue.started(.vpnReconnect)
+        let setup = try createSubjectWithCoordinator()
+
+        setup.delegate.scene(setup.scene, continue: makeSearchActivity())
+        XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the VPN reconnect")
+
+        AppEventQueue.completed(.vpnReconnect)
+        XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the tabs restored after the reconnect")
+
+        AppEventQueue.signal(event: .tabRestoration(setup.coordinator.windowUUID))
+
+        XCTAssertNotNil(setup.coordinator.savedRoute, "Route should dispatch once tabs are restored")
+    }
+
+    func testHandleRoute_refactorDisabled_whileVPNReconnecting_waitsForReconnect() throws {
+        setIsDeeplinkOptimizationRefactorEnabled(false)
+        AppEventQueue.signal(event: .startupFlowComplete)
+        AppEventQueue.started(.vpnReconnect)
+        let setup = try createSubjectWithCoordinator()
+        AppEventQueue.signal(event: .tabRestoration(setup.coordinator.windowUUID))
+
+        setup.delegate.scene(setup.scene, continue: makeSearchActivity())
+        XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the VPN reconnect")
+
+        AppEventQueue.completed(.vpnReconnect)
+
+        XCTAssertNotNil(setup.coordinator.savedRoute, "Route should dispatch once the VPN reconnect completes")
+    }
+
+    func testHandleRoute_afterVPNReconnectCompleted_doesNotWait() throws {
+        setIsDeeplinkOptimizationRefactorEnabled(true)
+        AppEventQueue.signal(event: .startupFlowComplete)
+        AppEventQueue.started(.vpnReconnect)
+        AppEventQueue.completed(.vpnReconnect)
+        let setup = try createSubjectWithCoordinator()
+
+        setup.delegate.scene(setup.scene, continue: makeSearchActivity())
+
+        XCTAssertNotNil(setup.coordinator.savedRoute)
     }
 
     // MARK: - Telemetry

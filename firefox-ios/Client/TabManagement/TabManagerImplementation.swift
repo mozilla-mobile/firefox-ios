@@ -80,6 +80,8 @@ final class TabManagerImplementation: NSObject,
     private let windowManager: WindowManager
     private let themeManager: ThemeManager
     private let windowIsNew: Bool
+    /// Whether tab restore is skipped and the window starts with a single new tab, as UI tests do by default.
+    private let shouldSkipSessionRestore: Bool
     private let profile: Profile
     private weak var navigationDelegate: WKNavigationDelegate?
     private var tabsTelemetry = TabsTelemetry()
@@ -114,7 +116,8 @@ final class TabManagerImplementation: NSObject,
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          windowManager: WindowManager = AppContainer.shared.resolve(),
          themeManager: ThemeManager = AppContainer.shared.resolve(),
-         tabs: [Tab] = []
+         tabs: [Tab] = [],
+         shouldSkipSessionRestore: Bool = AppConstants.isRunningUITests && !AppConstants.isSessionRestoreEnabledForTests
     ) {
         let dataStore =  tabDataStore ?? DefaultTabDataStore(logger: logger, fileManager: DefaultTabFileManager())
         self.tabDataStore = dataStore
@@ -124,6 +127,7 @@ final class TabManagerImplementation: NSObject,
         self.windowManager = windowManager
         self.themeManager = themeManager
         self.windowIsNew = uuid.isNew
+        self.shouldSkipSessionRestore = shouldSkipSessionRestore
         self.windowUUID = uuid.uuid
         self.profile = profile
         self.logger = logger
@@ -455,17 +459,9 @@ final class TabManagerImplementation: NSObject,
                    level: .debug,
                    category: .tabs)
 
-        guard !AppConstants.isRunningUITests || AppConstants.isSessionRestoreEnabledForTests,
-              !DebugSettingsBundleOptions.skipSessionRestore
-        else {
-            ensureAtLeastOneSelectedTab()
-            signalTabRestorationSkipped()
-
-            // swiftlint:disable line_length
-            logger.log("Skipping legacy tab restore; isRunningUITests: \(AppConstants.isRunningUITests), isSessionRestoreEnabledForTests: \(AppConstants.isSessionRestoreEnabledForTests), skipSessionRestore: \(DebugSettingsBundleOptions.skipSessionRestore)",
-                       level: .warning,
-                       category: .tabs)
-            // swiftlint:enable line_length
+        guard !shouldSkipSessionRestore else {
+            finishSkippedRestore()
+            logger.log("Skipping legacy tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests)", level: .warning, category: .tabs)
             return
         }
 
@@ -492,16 +488,11 @@ final class TabManagerImplementation: NSObject,
                    level: .debug,
                    category: .tabs)
 
-        guard !AppConstants.isRunningUITests || AppConstants.isSessionRestoreEnabledForTests,
-              !DebugSettingsBundleOptions.skipSessionRestore
-        else {
-            ensureAtLeastOneSelectedTab()
-            signalTabRestorationSkipped()
+        guard !shouldSkipSessionRestore else {
+            finishSkippedRestore()
 
             // swiftlint:disable line_length
-            logger.log("Skipping tab restore; isRunningUITests: \(AppConstants.isRunningUITests), isSessionRestoreEnabledForTests: \(AppConstants.isSessionRestoreEnabledForTests), skipSessionRestore: \(DebugSettingsBundleOptions.skipSessionRestore)",
-                       level: .warning,
-                       category: .tabs)
+            logger.log("Skipping tab restore; isTest: \(AppConstants.isRunningUITests), launchTest: \(AppConstants.isSessionRestoreEnabledForTests)", level: .warning, category: .tabs)
             // swiftlint:enable line_length
 
             return
@@ -528,6 +519,23 @@ final class TabManagerImplementation: NSObject,
                        level: .debug,
                        category: .tabs)
         }
+    }
+
+    /// Starts the window fresh when restore is skipped. The window must still persist its tabs afterwards,
+    /// otherwise every tab opened in this session is lost on the next launch.
+    private func finishSkippedRestore() {
+        ensureAtLeastOneSelectedTab()
+        tabRestoreHasFinished = true
+        signalTabRestorationSkipped()
+    }
+
+    func skipTabRestore() {
+        assert(Thread.isMainThread)
+        guard !isRestoringTabs, !tabRestoreHasFinished else { return }
+
+        logger.log("Skipping tab restore and clearing saved tabs", level: .info, category: .tabs)
+        finishSkippedRestore()
+        preserveTabs(forced: true)
     }
 
     /// Releases `AppEventQueue` waiters when no restore will run, otherwise deeplink routes are stranded.
@@ -1156,16 +1164,9 @@ final class TabManagerImplementation: NSObject,
 
     private func didSelectTab(_ url: URL?) {
         tabsTelemetry.stopTabSwitchMeasurement()
-        let isNativeErrorPage = featureFlagsProvider.isEnabled(.nativeErrorPage)
-
-        // If app starts with error url, first homepage appears and
-        // then error page is loaded. To directly load error page
-        // isNativeErrorPage flag is added. If native error page flag enabled
-        // then isNativeErrorPage = true.
 
         let action = GeneralBrowserAction(selectedTabURL: url,
                                           isPrivateBrowsing: selectedTab?.isPrivate ?? false,
-                                          isNativeErrorPage: isNativeErrorPage,
                                           windowUUID: windowUUID,
                                           actionType: GeneralBrowserActionType.updateSelectedTab)
         store.dispatch(action)

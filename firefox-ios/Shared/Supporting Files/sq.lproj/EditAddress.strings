@@ -1,6 +1,15 @@
 /* Title for the cancel button in the remove address alert. */
 "Addresses.EditAddress.Alert.CancelButton.v129" = "Anuloje";
 
+/* Primary button in the address deletion confirmation dialog. Tapping it deletes the saved address. */
+"Addresses.EditAddress.Alert.DeleteButton.v162" = "Fshije";
+
+/* Message in the address deletion confirmation dialog when the user has a sync account. %@ is the app name (e.g. Firefox). Deleting the address also deletes it from the user's synced devices. */
+"Addresses.EditAddress.Alert.DeleteMessage.v162" = "Kjo do ta fshijë adresën nga %@ në krejt pajisjet tuaja të njëkohësuara.";
+
+/* Title of the confirmation dialog shown when the user deletes a saved address. */
+"Addresses.EditAddress.Alert.DeleteTitle.v162" = "Të Fshihet Adresa?";
+
 /* Message explaining the consequences of removing an address from all synced devices. */
 "Addresses.EditAddress.Alert.Message.v129" = "Adresa do ta hiqet nga krejt pajisjet tuaja të njëkohësuara.";
 
@@ -69,6 +78,9 @@
 
 /* Label for the postal code field, universally used in address forms to specify the area code for mail sorting. Essential for autofill to ensure mail and services are accurately routed. */
 "Addresses.EditAddress.AutofillAddressPostalCode.v129" = "Kod Postar";
+
+/* Label for the post town field, used primarily in the UK and some other regions for mail sorting. Essential for users in applicable areas to specify for correct mail delivery through autofill. */
+"Addresses.EditAddress.AutofillAddressPostTown.v129" = "Lokalitet postar";
 
 /* Label for the prefecture field, essential for addresses in countries like Japan where prefectures are a major administrative division. Aids in precise location specification for autofill. */
 "Addresses.EditAddress.AutofillAddressPrefecture.v129" = "Prefekturë";

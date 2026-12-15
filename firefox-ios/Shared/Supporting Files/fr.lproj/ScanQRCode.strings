@@ -5,5 +5,5 @@
 "ScanQRCode.ConfirmOpenURL.DenyButton.v129" = "Refuser";
 
 /* Text of the prompt to ask user permission to open a URL from a scanned QR code. %@ is the app name (e.g. Firefox). */
-"ScanQRCode.ConfirmOpenURL.Message.v129" = "Autoriser l’ouverture de %@ ?";
+"ScanQRCode.ConfirmOpenURL.Message.v129" = "Autoriser %@ à ouvrir ce lien ?";
 

@@ -143,6 +143,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .customWallpapers,
+                titleText: format(string: "Custom Wallpapers"),
+                statusText: format(string: "Toggle to enable setting a custom wallpaper from the photo library")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .deeplinkOptimizationRefactor,
                 titleText: format(string: "Deeplink Optimization Refactor"),
                 statusText: format(string: "Toggle to enable deeplink optimization refactor")
@@ -153,6 +160,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .downloadLiveActivities,
                 titleText: format(string: "Download Live Activities"),
                 statusText: format(string: "Toggle to enable download live activities")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .foxDash,
+                titleText: format(string: "Fox Dash"),
+                statusText: format(string: "Toggle to enable the Fox Dash easter egg on the homepage logo")
             ) { [weak self] _ in
                 self?.reloadView()
             },
@@ -188,8 +202,15 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .homepageAnimatedCenterSearchBar,
                 titleText: format(string: "Homepage Animated Center Search Bar"),
                 statusText: format(string: "Toggle to enable homepage animated center search bar for redesign")
-            ) { [weak self] _ in
+            ) { [weak self] enableState in
                 self?.reloadView()
+
+                guard let windowUUID = self?.windowUUID else { return }
+
+                store.dispatch(
+                    HomepageModernAction.didUpdateCenterSearchPreference(isEnabled: enableState),
+                    forWindowUUID: windowUUID
+                )
             },
             FeatureFlagsBoolSetting(
                 with: .homepageStoryCategories,
@@ -292,6 +313,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .quickAnswersReturnToAnswer,
+                titleText: format(string: "Quick Answers Return to Answer"),
+                statusText: format(string: "Toggle to keep Quick Answers alive after tapping a citation")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .relayIntegration,
                 titleText: format(string: "Relay Email Masks"),
                 statusText: format(string: "Toggle to enable Relay mask feature")
@@ -362,6 +390,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .syncStringUpdates,
+                titleText: format(string: "Sync String Updates"),
+                statusText: format(string: "Toggle to enable the updated sync strings")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .tabGroups,
                 titleText: format(string: "Tab Groups"),
                 statusText: format(string: "Toggle to enable Tab Groups")
@@ -428,6 +463,34 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .vpnFeature,
                 titleText: format(string: "VPN"),
                 statusText: format(string: "Toggle to enable the VPN feature")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnLeakGuardToast,
+                titleText: format(string: "VPN Leak Guard Toast"),
+                statusText: format(string: "Toggle to show a toast when the proxy leak guard blocks content")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnOnboardingSheet,
+                titleText: format(string: "VPN Onboarding Sheet"),
+                statusText: format(string: "Toggle to show the VPN onboarding sheet on websites")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnReconnectAtLaunch,
+                titleText: format(string: "VPN Reconnect At Launch"),
+                statusText: format(string: "Toggle to reconnect the VPN at launch if it was on when the app closed")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnStatusPill,
+                titleText: format(string: "VPN Status Pill"),
+                statusText: format(string: "Toggle to show the VPN status when returning to the app")
             ) { [weak self] _ in
                 self?.reloadView()
             },

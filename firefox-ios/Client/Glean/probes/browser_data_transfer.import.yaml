@@ -1,0 +1,42 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# This file defines the metrics that are recorded by the Glean SDK. They are
+# automatically converted to Swift code at build time using the `glean_parser`
+# PyPI package.
+
+# This file is organized (roughly) alphabetically by metric names
+# for easy navigation
+
+---
+$schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
+
+$tags:
+  - BrowserDataTransfer
+
+###############################################################################
+# Documentation
+###############################################################################
+
+# Add your new metrics and/or events here.
+# Browser data import
+
+browser_data_transfer:
+  import_successful:
+    type: event
+    description: |
+      Recorded once when Firefox finishes saving an import successfully,
+      whether Firefox or another browser started the import. Partial imports
+      count as successful: records Firefox cannot save are skipped, and the
+      import only fails when none could be saved. Also recorded when the
+      import contained nothing Firefox imports. Not recorded for failed
+      imports, API errors, cancellation, or when only the system import sheet
+      completes.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17040
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/36931
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never

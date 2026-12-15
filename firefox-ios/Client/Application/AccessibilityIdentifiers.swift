@@ -35,7 +35,24 @@ enum AccessibilityIdentifiers {
         static let topBorder = "TabToolbar.toolbarTopBorderView"
     }
 
+    enum QuickAnswers {
+        enum OptIn {
+            static let continueButton = "QuickAnswers.OptIn.continueButton"
+            static let learnMoreButton = "QuickAnswers.OptIn.learnMoreButton"
+            static let closeButton = "QuickAnswers.OptIn.closeButton"
+        }
+    }
+
     enum Browser {
+        enum QuickAnswers {
+            static let returnPill = "Browser.QuickAnswers.ReturnPill"
+        }
+
+        enum VPN {
+            static let statusPill = "Browser.VPN.StatusPill"
+            static let statusPillSettingsButton = "Browser.VPN.StatusPill.SettingsButton"
+        }
+
         enum TopTabs {
             static let collectionView = "Top Tabs View"
             static let privateModeButton = "TopTabsViewController.privateModeButton"
@@ -260,6 +277,10 @@ enum AccessibilityIdentifiers {
     enum FirefoxHomepage {
         static let collectionView = "FxCollectionView"
 
+        enum ContextMenu {
+            static let changeWallpaper = "Homepage.ContextMenu.ChangeWallpaper"
+        }
+
         enum HomeTabBanner {
             static let titleLabel = "HomeTabBanner.titleLabel"
             static let descriptionLabel = "HomeTabBanner.descriptionLabel"
@@ -295,6 +316,17 @@ enum AccessibilityIdentifiers {
             enum AddShortcutAlert {
                 static let view = "TopSites.AddShortcutAlert"
                 static let urlTextField = "TopSites.AddShortcutAlert.URLTextField"
+            }
+
+            enum ContextMenu {
+                static let pin = "TopSites.ContextMenu.Pin"
+                static let unpin = "TopSites.ContextMenu.Unpin"
+                static let remove = "TopSites.ContextMenu.Remove"
+                static let settings = "TopSites.ContextMenu.Settings"
+                static let sponsoredContent = "TopSites.ContextMenu.SponsoredContent"
+                static let openInNewTab = "TopSites.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "TopSites.ContextMenu.OpenInPrivateTab"
+                static let share = "TopSites.ContextMenu.Share"
             }
         }
 
@@ -346,6 +378,13 @@ enum AccessibilityIdentifiers {
                     return "TrackerBlockerModule.Sheet.categoryRow.\(index)"
                 }
             }
+        }
+
+        enum PrivacyNotice {
+            static let title = "PrivacyNotice.titleLabel"
+            static let description = "PrivacyNotice.descriptionLabel"
+            static let learnMore = "PrivacyNotice.learnMoreButton"
+            static let close = "PrivacyNotice.closeButton"
         }
     }
 
@@ -456,11 +495,38 @@ enum AccessibilityIdentifiers {
             static let bookmarksFolder = "BookmarksDetail.ParentFolderSelector.FolderCell_0"
             static let folderSectionHeader = "BookmarksDetail.ParentFolderSelector.SectionHeader"
             static let changeLocationCell = "BookmarksDetail.ParentFolderSelector.ChangeLocationCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "BookmarksPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "BookmarksPanel.ContextMenu.OpenInPrivateTab"
+                static let editBookmark = "BookmarksPanel.ContextMenu.EditBookmark"
+                static let addToShortcuts = "BookmarksPanel.ContextMenu.AddToShortcuts"
+                static let removeFromShortcuts = "BookmarksPanel.ContextMenu.RemoveFromShortcuts"
+                static let removeBookmark = "BookmarksPanel.ContextMenu.RemoveBookmark"
+                static let share = "BookmarksPanel.ContextMenu.Share"
+                static let editFolder = "BookmarksPanel.ContextMenu.EditFolder"
+                static let deleteFolder = "BookmarksPanel.ContextMenu.DeleteFolder"
+            }
         }
 
         enum HistoryPanel {
             static let tableView = "History List"
             static let recentlyClosedCell = "HistoryPanel.recentlyClosedCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "HistoryPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "HistoryPanel.ContextMenu.OpenInPrivateTab"
+                static let addToShortcuts = "HistoryPanel.ContextMenu.AddToShortcuts"
+                static let deleteFromHistory = "HistoryPanel.ContextMenu.DeleteFromHistory"
+                static let share = "HistoryPanel.ContextMenu.Share"
+            }
+        }
+
+        enum RecentlyClosedTabsPanel {
+            enum ContextMenu {
+                static let openInNewTab = "RecentlyClosedTabsPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "RecentlyClosedTabsPanel.ContextMenu.OpenInPrivateTab"
+            }
         }
 
         enum GroupedList {
@@ -472,11 +538,24 @@ enum AccessibilityIdentifiers {
             static let emptyReadingList1 = "Welcome to your Reading List"
             static let emptyReadingList2 = "Open articles in Reader View by tapping the book icon when it appears in the title bar."
             static let emptyReadingList3 = "Save pages to your Reading List by tapping the book plus icon in the Reader View controls."
+
+            enum ContextMenu {
+                static let openInNewTab = "ReadingListPanel.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "ReadingListPanel.ContextMenu.OpenInPrivateTab"
+                static let remove = "ReadingListPanel.ContextMenu.Remove"
+                static let share = "ReadingListPanel.ContextMenu.Share"
+            }
         }
 
         enum DownloadsPanel {
             static let tableView = "DownloadsTable"
         }
+    }
+
+    enum VPNOnboardingSheet {
+        static let closeButton = "VPNOnboardingSheet.closeButton"
+        static let ctaButton = "VPNOnboardingSheet.ctaButton"
+        static let learnMoreButton = "VPNOnboardingSheet.learnMoreButton"
     }
 
     enum WallpaperEngagementSheet {
@@ -556,6 +635,7 @@ enum AccessibilityIdentifiers {
                 static let collectionDescription = "wallpaperCollectionDescription"
                 static let collectionButton = "wallpaperCollectionButton"
                 static let card = "wallpaperCard"
+                static let addPhotoButton = "wallpaperCustomAddPhotoButton"
             }
 
             static let specificSiteSettings = "SpecificSiteSettings"
@@ -997,6 +1077,7 @@ enum AccessibilityIdentifiers {
         static let foxImage = "NativeErrorPage.foxImage"
         static let titleLabel = "NativeErrorPage.titleLabel"
         static let errorDescriptionLabel = "NativeErrorPage.errorDescriptionLabel"
+        static let errorCodeLabel = "NativeErrorPage.errorCodeLabel"
         static let reloadButton = "NativeErrorPage.reloadButton"
         static let waybackButton = "NativeErrorPage.waybackButton"
         static let waybackErrorCard = "NativeErrorPage.waybackErrorCard"
@@ -1004,7 +1085,11 @@ enum AccessibilityIdentifiers {
         static let waybackErrorButton = "NativeErrorPage.waybackRetryButton"
         static let goBackButton = "NativeErrorPage.goBackButton"
         static let proceedButton = "NativeErrorPage.proceedButton"
+        static let advancedSection = "NativeErrorPage.advancedSection"
         static let advancedSectionHeader = "NativeErrorPage.advancedSectionHeader"
+        static let advancedDetailLabel = "NativeErrorPage.advancedDetailLabel"
+        static let advancedErrorCodeLabel = "NativeErrorPage.advancedErrorCodeLabel"
+        static let advancedDateLabel = "NativeErrorPage.advancedDateLabel"
         static let viewCertificateLink = "NativeErrorPage.viewCertificateLink"
         static let learnMoreLink = "NativeErrorPage.learnMoreLink"
         static let waybackFooterTextView = "NativeErrorPage.waybackFooterTextView"

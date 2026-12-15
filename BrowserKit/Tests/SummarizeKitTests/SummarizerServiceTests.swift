@@ -51,6 +51,28 @@ final class SummarizerServiceTests: XCTestCase {
         }
     }
 
+    func testSummarizerServiceThrowsWhenContentGated() async {
+        let checker = MockSummarizationChecker(
+            canSummarize: false,
+            reason: .contentGated,
+            wordCount: 0,
+            textContent: nil
+        )
+
+        let subject = createSubject(checker: checker)
+
+        await assertAsyncThrows(ofType: SummarizerError.self) {
+            _ = try await subject.summarize(from: self.mockWebView)
+        } verify: { err in
+            guard case .contentGated = err else {
+                XCTFail("Should not have been a different error")
+                return
+            }
+            XCTAssertEqual(err.shouldRetrySummarizing, .close)
+            XCTAssertEqual(err.telemetryDescription, "contentGated")
+        }
+    }
+
     @MainActor
     func testSummarizerServiceReturnsStreamedSummary() async throws {
         let subject = createSubject()

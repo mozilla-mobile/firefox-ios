@@ -4,17 +4,25 @@
 
 import Foundation
 import Shared
+import UIKit
 
 import XCTest
 
 @testable import Client
 
-class MockWallpaperStorageUtility: WallpaperStorageProtocol, WallpaperMetadataTestProvider {
+class MockWallpaperStorageUtility: WallpaperStorageProtocol, WallpaperMetadataTestProvider, @unchecked Sendable {
     var fetchMetadataCalled = 0
+    var storeError: Error?
+    private(set) var storedImages = [String: UIImage]()
 
     func fetchMetadata() throws -> WallpaperMetadata? {
         fetchMetadataCalled += 1
         return getExpectedMetadata(for: .newUpdates)
+    }
+
+    func store(_ image: UIImage, withName name: String) throws {
+        if let storeError { throw storeError }
+        storedImages[name] = image
     }
 }
 

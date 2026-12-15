@@ -398,7 +398,7 @@
 "Settings.setAsDefaultBrowser" = "පෙරනිමි අතිරික්සුව කරන්න";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Description for set as default browser option. */
-"Settings.setAsDefaultBrowserDescription" = "%@ අතිරික්සුවේ ස්වයංක්‍රීයව විවෘත වීමට පණිවිඩ, වි-තැපැල් සහ අඩවිවල සබැඳි සකසන්න.";
+"Settings.setAsDefaultBrowserDescription" = "%@ අතිරික්සුවේ ස්වයංක්‍රියව විවෘත වීමට පණිවිඩ, වි-තැපැල් සහ අඩවිවල සබැඳි සකසන්න.";
 
 /* System value for theme section in settings menu */
 "Settings.systemTheme" = "පද්ධතියේ තේමාව";
@@ -425,7 +425,7 @@
 "Settings.toggleBlockSocial2" = "සමාජ";
 
 /* Label for Crash Reports toggle on settings screen */
-"Settings.toggleCrashReports" = "බිඳවැටුම් වාර්තා ස්වයංක්‍රීයව යවන්න";
+"Settings.toggleCrashReports" = "බිඳවැටුම් වාර්තා ස්වයංක්‍රියව යවන්න";
 
 /* Label for toggle on settings screen */
 "Settings.toggleFaceID" = "යෙදුම අගුළු ඇරීමට මුහුණේ හැඳු.";

@@ -641,6 +641,13 @@ public protocol MozAdsClientProtocol: AnyObject, Sendable {
     func requestTileAds(mozAdRequests: [MozAdsPlacementRequest], options: MozAdsRequestOptions?) throws  -> [String: MozAdsTile]
     
     /**
+     * Sets defaults for request-level options (OHTTP, etc.). These are overridable on a per-request basis.
+     * Each flag is individually overridable- if None is passed in `new_options`, that field will remain unchanged.
+     * (If request options were never set, it would remain as the default).
+     */
+    func setRequestOptions(newOptions: MozAdsRequestOptions) throws 
+    
+    /**
      * Allows the ads-client to unload some references and prepare for a safe shutdown.
      * Other methods should not be called after this one.
      * Currently, we shutdown (with no expected errors).
@@ -819,6 +826,20 @@ open func requestTileAds(mozAdRequests: [MozAdsPlacementRequest], options: MozAd
 }
     
     /**
+     * Sets defaults for request-level options (OHTTP, etc.). These are overridable on a per-request basis.
+     * Each flag is individually overridable- if None is passed in `new_options`, that field will remain unchanged.
+     * (If request options were never set, it would remain as the default).
+     */
+open func setRequestOptions(newOptions: MozAdsRequestOptions)throws   {try rustCallWithError(FfiConverterTypeMozAdsClientApiError_lift) {
+        uniffiCallStatus in
+    uniffi_ads_client_fn_method_mozadsclient_set_request_options(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeMozAdsRequestOptions_lower(newOptions),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Allows the ads-client to unload some references and prepare for a safe shutdown.
      * Other methods should not be called after this one.
      * Currently, we shutdown (with no expected errors).
@@ -894,8 +915,7 @@ public protocol MozAdsClientBuilderProtocol: AnyObject, Sendable {
     func build()  -> MozAdsClient
     
     /**
-     * Enables the HTTP cache with this configuration. Without it, nothing is
-     * cached.
+     * Configures the HTTP cache. Without it, responses are cached in memory.
      */
     func cacheConfig(cacheConfig: MozAdsCacheConfig)  -> MozAdsClientBuilder
     
@@ -903,6 +923,13 @@ public protocol MozAdsClientBuilderProtocol: AnyObject, Sendable {
      * The MARS environment to send requests to. Defaults to production.
      */
     func environment(environment: MozAdsEnvironment)  -> MozAdsClientBuilder
+    
+    /**
+     * Sets defaults for request-level options (OHTTP, etc.). These are overridable on a per-request basis.
+     * Each new request is another patch (eg: calling this repeatedly for each individual setting, or
+     * calling it once with all of them, should result in the same behavior).
+     */
+    func requestOptions(requestOptions: MozAdsRequestOptions)  -> MozAdsClientBuilder
     
     /**
      * Where the client records its metrics. Telemetry is process-wide: see
@@ -960,8 +987,8 @@ open class MozAdsClientBuilder: MozAdsClientBuilderProtocol, @unchecked Sendable
         return try! rustCall { uniffi_ads_client_fn_clone_mozadsclientbuilder(self.handle, $0) }
     }
     /**
-     * A builder with the defaults: the production environment, no cache and
-     * no telemetry.
+     * A builder with the defaults: the production environment, a cache in
+     * memory and no telemetry.
      */
 public convenience init() {
     let handle =
@@ -999,8 +1026,7 @@ open func build() -> MozAdsClient  {
 }
     
     /**
-     * Enables the HTTP cache with this configuration. Without it, nothing is
-     * cached.
+     * Configures the HTTP cache. Without it, responses are cached in memory.
      */
 open func cacheConfig(cacheConfig: MozAdsCacheConfig) -> MozAdsClientBuilder  {
     return try!  FfiConverterTypeMozAdsClientBuilder_lift(try! rustCall() {
@@ -1021,6 +1047,21 @@ open func environment(environment: MozAdsEnvironment) -> MozAdsClientBuilder  {
     uniffi_ads_client_fn_method_mozadsclientbuilder_environment(
             self.uniffiCloneHandle(),
         FfiConverterTypeMozAdsEnvironment_lower(environment),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sets defaults for request-level options (OHTTP, etc.). These are overridable on a per-request basis.
+     * Each new request is another patch (eg: calling this repeatedly for each individual setting, or
+     * calling it once with all of them, should result in the same behavior).
+     */
+open func requestOptions(requestOptions: MozAdsRequestOptions) -> MozAdsClientBuilder  {
+    return try!  FfiConverterTypeMozAdsClientBuilder_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ads_client_fn_method_mozadsclientbuilder_request_options(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeMozAdsRequestOptions_lower(requestOptions),uniffiCallStatus
     )
 })
 }
@@ -1647,15 +1688,15 @@ public func FfiConverterTypeMozAdsPlacementRequestWithCount_lower(_ value: MozAd
  * Options for one ad request. Every field has a default.
  */
 public struct MozAdsRequestOptions: Equatable, Hashable {
-    public var blocks: [String]
+    public var blocks: [String]?
     public var cachePolicy: MozAdsCachePolicy?
-    public var flags: [String: Bool]
-    public var ohttp: Bool
-    public var relevance: [String: Double]
+    public var flags: [String: Bool]?
+    public var ohttp: Bool?
+    public var relevance: [String: Double]?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blocks: [String] = [], cachePolicy: MozAdsCachePolicy? = nil, flags: [String: Bool] = [:], ohttp: Bool = false, relevance: [String: Double] = [:]) {
+    public init(blocks: [String]? = nil, cachePolicy: MozAdsCachePolicy? = nil, flags: [String: Bool]? = nil, ohttp: Bool? = nil, relevance: [String: Double]? = nil) {
         self.blocks = blocks
         self.cachePolicy = cachePolicy
         self.flags = flags
@@ -1679,20 +1720,20 @@ public struct FfiConverterTypeMozAdsRequestOptions: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MozAdsRequestOptions {
         return
             try MozAdsRequestOptions(
-                blocks: FfiConverterSequenceString.read(from: &buf), 
+                blocks: FfiConverterOptionSequenceString.read(from: &buf), 
                 cachePolicy: FfiConverterOptionTypeMozAdsCachePolicy.read(from: &buf), 
-                flags: FfiConverterDictionaryStringBool.read(from: &buf), 
-                ohttp: FfiConverterBool.read(from: &buf), 
-                relevance: FfiConverterDictionaryStringDouble.read(from: &buf)
+                flags: FfiConverterOptionDictionaryStringBool.read(from: &buf), 
+                ohttp: FfiConverterOptionBool.read(from: &buf), 
+                relevance: FfiConverterOptionDictionaryStringDouble.read(from: &buf)
         )
     }
 
     public static func write(_ value: MozAdsRequestOptions, into buf: inout [UInt8]) {
-        FfiConverterSequenceString.write(value.blocks, into: &buf)
+        FfiConverterOptionSequenceString.write(value.blocks, into: &buf)
         FfiConverterOptionTypeMozAdsCachePolicy.write(value.cachePolicy, into: &buf)
-        FfiConverterDictionaryStringBool.write(value.flags, into: &buf)
-        FfiConverterBool.write(value.ohttp, into: &buf)
-        FfiConverterDictionaryStringDouble.write(value.relevance, into: &buf)
+        FfiConverterOptionDictionaryStringBool.write(value.flags, into: &buf)
+        FfiConverterOptionBool.write(value.ohttp, into: &buf)
+        FfiConverterOptionDictionaryStringDouble.write(value.relevance, into: &buf)
     }
 }
 
@@ -2836,6 +2877,30 @@ fileprivate struct FfiConverterOptionUInt64: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionBool: FfiConverterRustBuffer {
+    typealias SwiftType = Bool?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterBool.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterBool.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
     typealias SwiftType = String?
 
@@ -2948,6 +3013,78 @@ fileprivate struct FfiConverterOptionTypeMozAdsRequestOptions: FfiConverterRustB
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeMozAdsRequestOptions.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterSequenceString.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterSequenceString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionDictionaryStringDouble: FfiConverterRustBuffer {
+    typealias SwiftType = [String: Double]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterDictionaryStringDouble.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterDictionaryStringDouble.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionDictionaryStringBool: FfiConverterRustBuffer {
+    typealias SwiftType = [String: Bool]?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterDictionaryStringBool.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterDictionaryStringBool.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -3363,16 +3500,22 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ads_client_checksum_method_mozadsclient_request_tile_ads() != 64774) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_ads_client_checksum_method_mozadsclient_set_request_options() != 45573) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_ads_client_checksum_method_mozadsclient_shutdown() != 44373) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ads_client_checksum_method_mozadsclientbuilder_build() != 21245) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ads_client_checksum_method_mozadsclientbuilder_cache_config() != 64624) {
+    if (uniffi_ads_client_checksum_method_mozadsclientbuilder_cache_config() != 35022) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ads_client_checksum_method_mozadsclientbuilder_environment() != 57301) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ads_client_checksum_method_mozadsclientbuilder_request_options() != 28149) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ads_client_checksum_method_mozadsclientbuilder_telemetry() != 29539) {
@@ -3381,7 +3524,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_ads_client_checksum_method_mozadsclientbuilder_user_agent() != 51123) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_ads_client_checksum_constructor_mozadsclientbuilder_new() != 48831) {
+    if (uniffi_ads_client_checksum_constructor_mozadsclientbuilder_new() != 22737) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ads_client_checksum_method_mozadstelemetry_record_build_cache_error() != 25943) {

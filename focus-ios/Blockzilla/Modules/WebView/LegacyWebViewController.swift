@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+import Common
 import UIKit
 import WebKit
 import PassKit
@@ -505,13 +506,10 @@ extension LegacyWebViewController: WKNavigationDelegate {
             return
         }
 
-        if let httpResponse = response as? HTTPURLResponse,
-           let contentDisposition = httpResponse.allHeaderFields["Content-Disposition"] as? String {
-            if contentDisposition.trimmingCharacters(in: .whitespaces).starts(with: "attachment") {
-                // Bugzilla #1976296
-                decisionHandler(.cancel)
-                return
-            }
+        if ContentDisposition.isAttachment(response) {
+            // Bugzilla #1976296
+            decisionHandler(.cancel)
+            return
         }
 
         guard let responseMimeType = response.mimeType else {

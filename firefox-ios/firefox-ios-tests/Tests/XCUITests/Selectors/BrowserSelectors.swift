@@ -20,6 +20,8 @@ protocol BrowserSelectorsSet {
     var LINK_RESERVED_TLD_NAMES: Selector { get }
     var BOOK_OF_MOZILLA_TEXT: Selector { get }
     var BOOK_OF_MOZILLA_VERSE_TEXT: Selector { get }
+    var COOKIE_STATUS_LOGGED_IN: Selector { get }
+    var COOKIE_STATUS_LOGGED_OUT: Selector { get }
     var ADDRESSTOOLBAR_LOCKICON: Selector { get }
     var ADDRESSTOOLBAR_LOCKICON_OFF: Selector { get }
     var TOPTABS_COLLECTIONVIEW: Selector { get }
@@ -38,6 +40,7 @@ protocol BrowserSelectorsSet {
     var SEARCH_SETTINGS_BUTTON: Selector { get }
     var SPONSORED_LABEL: Selector { get }
     var FIREFOX_SUGGEST_HEADER: Selector { get }
+    var KEYBOARD_GO_BUTTON: Selector { get }
     var PASTE_BUTTON: Selector { get }
     var OPEN_DESIGNATED_URL_BUTTON: Selector { get }
     var ADDRESS_BAR_CONTEXT_MENU: Selector { get }
@@ -50,10 +53,16 @@ protocol BrowserSelectorsSet {
     var ADDRESS_BAR_LEADING_SKELETON: Selector { get }
     var ADDRESS_BAR_TRAILING_SKELETON: Selector { get }
     var WEB_VIEW: Selector { get }
+    var WEB_VIEW_IMAGE: Selector { get }
+    var PROGRESS_INDICATOR: Selector { get }
     func linkElement(named name: String) -> Selector
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
     func suggestionRow(titled title: String) -> Selector
+    func suggestResultTitle(beginningWith prefix: String) -> Selector
+    func suggestResultRow(titleBeginningWith prefix: String) -> Selector
+    func webViewText(_ text: String) -> Selector
+    func webViewElement(_ type: XCUIElement.ElementType, labeled label: String) -> Selector
     var all: [Selector] { get }
 }
 
@@ -85,9 +94,12 @@ struct BrowserSelectors: BrowserSelectorsSet {
             + "history, and site data when you close all your private tabs."
         static let bookOfMozilla = "The Book of Mozilla"
         static let bookOfMozillaVerseText = "And the beast shall come forth"
+        static let cookieStatusLoggedIn = "LOGGED_IN"
+        static let cookieStatusLoggedOut = "LOGGED_OUT"
         static let searchSettingsButton = "Search Settings"
         static let sponsoredLabel = "Sponsored"
         static let firefoxSuggestHeader = "Firefox Suggest"
+        static let keyboardGoButton = "Go"
         // In-page button of the test-window-open-on-tap fixture
         static let openDesignatedURLButton = "Open designated URL"
         static let contextMenuPasteAndGo = AccessibilityIdentifiers.Photon.pasteAndGoAction
@@ -181,6 +193,18 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "webview"]
     )
 
+    let COOKIE_STATUS_LOGGED_IN = Selector.staticTextLabelContains(
+        IDs.cookieStatusLoggedIn,
+        description: "Logged in status on the cookie test page",
+        groups: ["browser", "webview"]
+    )
+
+    let COOKIE_STATUS_LOGGED_OUT = Selector.staticTextLabelContains(
+        IDs.cookieStatusLoggedOut,
+        description: "Logged out status on the cookie test page",
+        groups: ["browser", "webview"]
+    )
+
     let ADDRESSTOOLBAR_LOCKICON = Selector.buttonId(
         IDs.AddressToolbar_LockIcon,
         description: "Lock Icon on the Address toolbar",
@@ -269,6 +293,12 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "search"]
     )
 
+    let KEYBOARD_GO_BUTTON = Selector.buttonByLabel(
+        IDs.keyboardGoButton,
+        description: "'Go' return key on the keyboard while editing the address bar",
+        groups: ["browser", "keyboard"]
+    )
+
     let OPEN_DESIGNATED_URL_BUTTON = Selector.buttonByLabel(
         IDs.openDesignatedURLButton,
         description: "In-page button that opens the designated URL in a new tab",
@@ -352,6 +382,22 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser"]
     )
 
+    var WEB_VIEW_IMAGE: Selector {
+        Selector.element(
+            .image,
+            in: WEB_VIEW,
+            value: "image",
+            description: "Image in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    let PROGRESS_INDICATOR = Selector.elementType(
+        .progressIndicator,
+        description: "Page load progress indicator",
+        groups: ["browser"]
+    )
+
     func linkElement(named name: String) -> Selector {
         Selector.linkById(
             name,
@@ -376,6 +422,46 @@ struct BrowserSelectors: BrowserSelectorsSet {
         )
     }
 
+    /// Unlike `webPageElement(with:)`, only matches inside the web view, as iPad tab titles can repeat page text.
+    func webViewText(_ text: String) -> Selector {
+        Selector.staticTextByExactLabel(
+            text,
+            in: WEB_VIEW,
+            description: "Text '\(text)' in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    /// Matches an element of `type` inside the web view by its label, identifier or placeholder,
+    /// as web form fields often have no label and are only named by their placeholder.
+    func webViewElement(_ type: XCUIElement.ElementType, labeled label: String) -> Selector {
+        Selector.element(
+            type,
+            in: WEB_VIEW,
+            matching: NSPredicate(format: "label == %@ OR identifier == %@ OR placeholderValue == %@", label, label, label),
+            value: label,
+            description: "\(type) '\(label)' in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    func suggestResultTitle(beginningWith prefix: String) -> Selector {
+        Selector.staticTextLabelBeginsWith(
+            prefix,
+            description: "Firefox Suggest result title starting with '\(prefix)'",
+            groups: ["browser", "search"]
+        )
+    }
+
+    func suggestResultRow(titleBeginningWith prefix: String) -> Selector {
+        Selector.cellContainingStaticText(
+            beginningWith: prefix,
+            in: Selector.elementType(.table, description: "Any table"),
+            description: "Firefox Suggest row whose title starts with '\(prefix)'",
+            groups: ["browser", "search"]
+        )
+    }
+
     func suggestionRow(titled title: String) -> Selector {
         Selector.staticTextInTablesByLabel(
             title,
@@ -393,10 +479,11 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            SAVE_BUTTON, CLIPBOARD_TOAST, PRIVATE_MODE_HOMEPAGE_TITLE,
                            PRIVATE_MODE_HOMEPAGE_BODY, PRIVATE_MODE_HOMEPAGE_LINK,
                            PASTE_BUTTON, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
-                           OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
+                           KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
                            TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
-                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW]
+                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW, WEB_VIEW_IMAGE, PROGRESS_INDICATOR,
+                           COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }
 }

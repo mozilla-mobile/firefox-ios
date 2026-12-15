@@ -14,7 +14,6 @@ import XCTest
 final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     let windowUUID: WindowUUID = .XCTestDefaultUUID
     var mockStore: MockStoreForMiddleware<AppState>!
-    var toolbarManager: ToolbarManager!
     var mockGleanWrapper: MockGleanWrapper!
     var mockRecentSearchProvider: MockRecentSearchProvider!
     var windowManager: MockWindowManager!
@@ -33,7 +32,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         windowManager = MockWindowManager(wrappedManager: WindowManagerImplementation(), tabManager: tabManager)
         DependencyHelperMock().bootstrapDependencies(injectedWindowManager: windowManager,
                                                      injectedTabManager: tabManager)
-        toolbarManager = DefaultToolbarManager()
 
         // We must reset the global mock store prior to each test
         setupStore()
@@ -53,7 +51,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
     // MARK: GeneralBrowserMiddlewareAction
     func testBrowserDidLoad_dispatchesDidLoadToolbars() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = GeneralBrowserMiddlewareAction(
             toolbarPosition: .top,
             windowUUID: windowUUID,
@@ -63,14 +61,10 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-        let borderPosition = toolbarManager.getAddressBorderPosition(for: .top, isPrivate: false, scrollY: 0)
-        let displayBorder = toolbarManager.shouldDisplayNavigationBorder(toolbarPosition: .top)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 2)
         XCTAssertEqual(actionType, ToolbarActionType.didLoadToolbars)
         XCTAssertEqual(actionCalled.toolbarPosition, action.toolbarPosition)
-        XCTAssertEqual(actionCalled.addressBorderPosition, borderPosition)
-        XCTAssertEqual(actionCalled.displayNavBorder, displayBorder)
         XCTAssertEqual(actionCalled.middleButton, .newTab)
 
         let lensAction = try XCTUnwrap(mockStore.dispatchedActions.last as? ToolbarMiddlewareAction)
@@ -88,7 +82,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
@@ -111,7 +104,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(searchEngines: [makeSearchEngine(engineID: "bing")])
         )
@@ -132,18 +124,14 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.searchEngineDidChange
-        )
+        let action = SearchSettingsModernAction.searchEngineDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -155,18 +143,14 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: "\(OpenSearchEngine.googleEngineID)-b-1-m")]
             )
         )
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.searchEngineDidChange
-        )
+        let action = SearchSettingsModernAction.searchEngineDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -178,16 +162,12 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(searchEngines: [makeSearchEngine(engineID: "bing")])
         )
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.searchEngineDidChange
-        )
+        let action = SearchSettingsModernAction.searchEngineDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -199,18 +179,14 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID, isCustomEngine: true)]
             )
         )
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.searchEngineDidChange
-        )
+        let action = SearchSettingsModernAction.searchEngineDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -220,17 +196,13 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
     func testDefaultSearchEngineDidChange_withGoogleLensDisabled_dispatchesGoogleLensDisabled() throws {
         let subject = createSubject(
-            manager: toolbarManager,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.searchEngineDidChange
-        )
+        let action = SearchSettingsModernAction.searchEngineDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -242,16 +214,15 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             userPreferences: makeUserPreferences(googleLensEnabled: true),
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.googleLensSettingDidChange)
+        let action = SearchSettingsModernAction.googleLensSettingDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -263,16 +234,15 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             userPreferences: makeUserPreferences(googleLensEnabled: false),
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.googleLensSettingDidChange)
+        let action = SearchSettingsModernAction.googleLensSettingDidChange
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(actionCalled.actionType as? ToolbarMiddlewareActionType,
@@ -285,7 +255,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         featureFlagsProvider.enabledFlags = [.googleLens]
         tabManager.selectedTab = MockTab(profile: profile, isPrivate: true, windowUUID: windowUUID)
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
@@ -308,7 +277,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         let featureFlagsProvider = MockNimbusFeatureFlags()
         featureFlagsProvider.enabledFlags = [.googleLens]
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             userPreferences: makeUserPreferences(googleLensEnabled: false),
             searchEnginesManager: MockSearchEnginesManager(
@@ -334,7 +302,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         featureFlagsProvider.enabledFlags = [.googleLens]
         tabManager.selectedTab = MockTab(profile: profile, isPrivate: true, windowUUID: windowUUID)
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
@@ -359,7 +326,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         featureFlagsProvider.enabledFlags = [.googleLens]
         tabManager.selectedTab = MockTab(profile: profile, isPrivate: false, windowUUID: windowUUID)
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
@@ -384,7 +350,6 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         featureFlagsProvider.enabledFlags = [.googleLens]
         tabManager.selectedTab = MockTab(profile: profile, isPrivate: false, windowUUID: windowUUID)
         let subject = createSubject(
-            manager: toolbarManager,
             featureFlagsProvider: featureFlagsProvider,
             searchEnginesManager: MockSearchEnginesManager(
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
@@ -400,7 +365,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     func testBrowserDidLoad_withHomeCustomMiddleButton_dispatchesDidLoadToolbars() throws {
         profile.prefs.setString(NavigationBarMiddleButtonType.home.rawValue,
                                 forKey: PrefsKeys.Settings.navigationToolbarMiddleButton)
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = GeneralBrowserMiddlewareAction(
             toolbarPosition: .top,
             windowUUID: windowUUID,
@@ -410,87 +375,35 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-        let borderPosition = toolbarManager.getAddressBorderPosition(for: .top, isPrivate: false, scrollY: 0)
-        let displayBorder = toolbarManager.shouldDisplayNavigationBorder(toolbarPosition: .top)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 2)
         XCTAssertEqual(actionType, ToolbarActionType.didLoadToolbars)
         XCTAssertEqual(actionCalled.toolbarPosition, action.toolbarPosition)
-        XCTAssertEqual(actionCalled.addressBorderPosition, borderPosition)
-        XCTAssertEqual(actionCalled.displayNavBorder, displayBorder)
         XCTAssertEqual(actionCalled.middleButton, .home)
-    }
-
-    func testWebsiteDidScroll_dispatchesBorderPositionChanged() throws {
-        let scrollOffset = CGPoint(x: 0, y: 100)
-        let subject = createSubject(manager: toolbarManager)
-        let action = GeneralBrowserMiddlewareAction(
-            scrollOffset: scrollOffset,
-            windowUUID: windowUUID,
-            actionType: GeneralBrowserMiddlewareActionType.websiteDidScroll)
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-        let borderPosition = toolbarManager.getAddressBorderPosition(for: .top,
-                                                                     isPrivate: false,
-                                                                     scrollY: scrollOffset.y)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.borderPositionChanged)
-        XCTAssertEqual(actionCalled.toolbarPosition, action.toolbarPosition)
-        XCTAssertEqual(actionCalled.addressBorderPosition, borderPosition)
-    }
-
-    func testToolbarPositionChanged_dispatchesToolbarPositionChanged() throws {
-        let scrollOffset = CGPoint(x: 0, y: 100)
-        let subject = createSubject(manager: toolbarManager)
-        let action = GeneralBrowserMiddlewareAction(
-            scrollOffset: scrollOffset,
-            toolbarPosition: .bottom,
-            windowUUID: windowUUID,
-            actionType: GeneralBrowserMiddlewareActionType.toolbarPositionChanged)
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-        let borderPosition = toolbarManager.getAddressBorderPosition(for: .bottom,
-                                                                     isPrivate: false,
-                                                                     scrollY: scrollOffset.y)
-        let displayBorder = toolbarManager.shouldDisplayNavigationBorder(toolbarPosition: .bottom)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.toolbarPositionChanged)
-        XCTAssertEqual(actionCalled.toolbarPosition, action.toolbarPosition)
-        XCTAssertEqual(actionCalled.addressBorderPosition, borderPosition)
-        XCTAssertEqual(actionCalled.displayNavBorder, displayBorder)
     }
 
     func testLoadSummary_whenWebViewIsNil_doesntDispatchToolbarAction() {
         setIsHostedSummaryEnabled(true)
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
 
-        let action = ToolbarMiddlewareAction(readerModeState: .active,
-                                             windowUUID: .XCTestDefaultUUID,
+        let action = ToolbarMiddlewareAction(windowUUID: .XCTestDefaultUUID,
                                              actionType: ToolbarMiddlewareActionType.loadSummaryState)
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        XCTAssertNil(mockStore.dispatchedActions.first as? ToolbarAction)
+        XCTAssertTrue(mockStore.dispatchedActions.isEmpty)
+        XCTAssertTrue(mockStore.dispatchedModernActions.isEmpty)
     }
 
-    func testLoadSummary_dispatchesToolbarAction() throws {
+    func testLoadSummary_whenCannotSummarize_dispatchesCanSummarizeFalse() throws {
         setIsHostedSummaryEnabled(true)
         let expectation = XCTestExpectation(description: "Store should dispatch an action")
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let tab = MockTab(profile: makeProfile(), windowUUID: .XCTestDefaultUUID)
         tab.webView = MockTabWebView(tab: tab)
         tabManager.selectedTab = tab
-        summarizerConfigFactory.returnedConfig = .defaultConfig
+        summarizerConfigFactory.returnedConfig = nil
 
-        let action = ToolbarMiddlewareAction(readerModeState: .active,
-                                             windowUUID: .XCTestDefaultUUID,
+        let action = ToolbarMiddlewareAction(windowUUID: .XCTestDefaultUUID,
                                              actionType: ToolbarMiddlewareActionType.loadSummaryState)
         mockStore.dispatchCalled = {
             expectation.fulfill()
@@ -498,83 +411,40 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
         wait(for: [expectation])
 
-        let result = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        XCTAssertTrue(result.canSummarize)
+        let result = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
+        guard case let .canSummarizeDidChange(canSummarize) = result else {
+            return XCTFail("Unexpected action \(result)")
+        }
+        XCTAssertFalse(canSummarize)
     }
 
-    // MARK: - MicrosurveyPromptMiddlewareAction
-    func testMicrosurveyPromptInitialize_withTopToolbar_dispatchesToolbarPositionChanged() throws {
-        let subject = createSubject(manager: toolbarManager)
-        let action = MicrosurveyPromptMiddlewareAction(
-            windowUUID: windowUUID,
-            actionType: MicrosurveyPromptMiddlewareActionType.initialize)
+    func testLoadSummary_whenCanSummarize_dispatchesCanSummarizeTrue() throws {
+        setIsHostedSummaryEnabled(true)
+        let expectation = XCTestExpectation(description: "Store should dispatch an action")
+        let subject = createSubject()
+        let tab = MockTab(profile: makeProfile(), windowUUID: .XCTestDefaultUUID)
+        tab.webView = MockTabWebView(tab: tab)
+        tabManager.selectedTab = tab
+        summarizerConfigFactory.returnedConfig = .defaultConfig
+
+        let action = ToolbarMiddlewareAction(windowUUID: .XCTestDefaultUUID,
+                                             actionType: ToolbarMiddlewareActionType.loadSummaryState)
+        mockStore.dispatchCalled = {
+            expectation.fulfill()
+        }
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        wait(for: [expectation])
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.borderPositionChanged)
-        XCTAssertEqual(actionCalled.displayNavBorder, false)
-    }
-
-    func testMicrosurveyPromptInitialize_withBottomToolbar_dispatchesToolbarPositionChanged() throws {
-        mockStore = MockStoreForMiddleware(state: setupToolbarBottomPositionAppState())
-        StoreTestUtilityHelper.setupStore(with: mockStore)
-
-        let subject = createSubject(manager: toolbarManager)
-        let action = MicrosurveyPromptMiddlewareAction(
-            windowUUID: windowUUID,
-            actionType: MicrosurveyPromptMiddlewareActionType.initialize)
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.borderPositionChanged)
-        XCTAssertEqual(actionCalled.addressBorderPosition, AddressToolbarBorderPosition.none)
-        XCTAssertEqual(actionCalled.displayNavBorder, false)
-    }
-
-    // MARK: - MicrosurveyPromptAction
-    func testMicrosurveyPromptClosePrompt_withTopToolbar_dispatchesToolbarPositionChanged() throws {
-        let subject = createSubject(manager: toolbarManager)
-        let action = MicrosurveyPromptAction(
-            windowUUID: windowUUID,
-            actionType: MicrosurveyPromptActionType.closePrompt)
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.borderPositionChanged)
-        XCTAssertEqual(actionCalled.displayNavBorder, true)
-    }
-
-    func testMicrosurveyPromptClosePrompt_withBottomToolbar_dispatchesToolbarPositionChanged() throws {
-        mockStore = MockStoreForMiddleware(state: setupToolbarBottomPositionAppState())
-        StoreTestUtilityHelper.setupStore(with: mockStore)
-
-        let subject = createSubject(manager: toolbarManager)
-        let action = MicrosurveyPromptAction(
-            windowUUID: windowUUID,
-            actionType: MicrosurveyPromptActionType.closePrompt)
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.borderPositionChanged)
-        XCTAssertEqual(actionCalled.addressBorderPosition, AddressToolbarBorderPosition.top)
-        XCTAssertEqual(actionCalled.displayNavBorder, false)
+        let result = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
+        guard case let .canSummarizeDidChange(canSummarize) = result else {
+            return XCTFail("Unexpected action \(result)")
+        }
+        XCTAssertTrue(canSummarize)
     }
 
     // MARK: - ToolbarMiddlewareAction
     func testCustomA11yAction_dispatchesAddToReadingListLongPressAction() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: .readerMode,
             windowUUID: windowUUID,
@@ -654,7 +524,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidTapButton_tapOnTabsButton_dispatchesShowTabTray() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: .tabs,
             gestureType: .tap,
@@ -663,7 +533,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        try cancelEditMode(dispatchedActionsCount: 3)
+        try cancelEditMode(dispatchedActionsCount: 2)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.last as? GeneralBrowserAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? GeneralBrowserActionType)
@@ -702,7 +572,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidTapButton_tapOnMenuButton_dispatchesShowMenu() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: .menu,
             buttonTapped: UIButton(),
@@ -712,7 +582,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        try cancelEditMode(dispatchedActionsCount: 3)
+        try cancelEditMode(dispatchedActionsCount: 2)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.last as? GeneralBrowserAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? GeneralBrowserActionType)
@@ -733,7 +603,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidTapButton_tapOnCancelEditButton_dispatchesShowMenu() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: .cancelEdit,
             gestureType: .tap,
@@ -742,7 +612,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        try cancelEditMode(dispatchedActionsCount: 2)
+        try cancelEditMode()
     }
 
     func testDidTapButton_tapOnReaderModeButton_dispatchesShowReaderModes() throws {
@@ -818,7 +688,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidTapButton_tapOnGoogleLensButton_recordsButtonTappedTelemetry() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: .googleLens,
             gestureType: .tap,
@@ -868,7 +738,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidTapButton_tapOnSearchButton_dispatchesDidStartEditingUrl() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: .search,
             gestureType: .tap,
@@ -877,11 +747,13 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
+        let actionCalled = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
 
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.didStartEditingUrl)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        guard case .didStartEditingUrl(let searchTerm) = actionCalled else {
+            return XCTFail("Expected didStartEditingUrl, got \(actionCalled)")
+        }
+        XCTAssertNil(searchTerm)
 
         let savedMetric = try XCTUnwrap(
             mockGleanWrapper.savedEvents.first as? EventMetricType<GleanMetrics.Toolbar.SearchButtonTappedExtra>
@@ -966,29 +838,8 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         }
     }
 
-    func testUrlDidChange_dispatchesBorderPositionChanged() throws {
-        let scrollOffset = CGPoint(x: 0, y: 100)
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarMiddlewareAction(
-            scrollOffset: scrollOffset,
-            windowUUID: windowUUID,
-            actionType: ToolbarMiddlewareActionType.urlDidChange)
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
-        let borderPosition = toolbarManager.getAddressBorderPosition(for: .top,
-                                                                     isPrivate: false,
-                                                                     scrollY: scrollOffset.y)
-
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.borderPositionChanged)
-        XCTAssertEqual(actionCalled.addressBorderPosition, borderPosition)
-    }
-
     func testDidClearSearch_dispatchesSearchTermDidClear() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             windowUUID: windowUUID,
             actionType: ToolbarMiddlewareActionType.didClearSearch)
@@ -1015,7 +866,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidStartDragInteraction_recordsTelemetry() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             windowUUID: windowUUID,
             actionType: ToolbarMiddlewareActionType.didStartDragInteraction)
@@ -1033,7 +884,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     func testDidSwipeToOpenTabTray_withTopToolbar_recordsIsAtBottomFalse() throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             windowUUID: windowUUID,
             actionType: ToolbarMiddlewareActionType.didSwipeToOpenTabTray)
@@ -1052,7 +903,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         mockStore = MockStoreForMiddleware(state: setupToolbarBottomPositionAppState())
         StoreTestUtilityHelper.setupStore(with: mockStore)
 
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             windowUUID: windowUUID,
             actionType: ToolbarMiddlewareActionType.didSwipeToOpenTabTray)
@@ -1068,14 +919,11 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssert(savedMetric === event, "Received \(savedMetric) instead of \(event)")
     }
 
-    // MARK: - ToolbarAction
+    // MARK: - ToolbarModernAction
     func testCancelEdit_dispatchesDidClearAlternativeSearchEngine() throws {
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.cancelEdit)
+        let subject = createSubject()
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, ToolbarModernAction.cancelEdit(url: nil), windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? SearchEngineSelectionAction)
         let actionType = try XCTUnwrap(actionCalled.actionType as? SearchEngineSelectionMiddlewareActionType)
@@ -1084,96 +932,58 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionType, SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine)
     }
 
-    func test_didSubmitSearchTerm_withProperPayload_addsRecentSearchToHistoryStorage() {
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
-            url: URL(string: "https://example.com")!,
-            searchTerm: "cookies",
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
+    func testNavigationMiddleButtonDidChange_recordsMiddleButtonTypeTelemetry() throws {
+        let subject = createSubject()
+
+        subject.toolbarProvider.modernMiddleware(
+            mockStore.state,
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
         )
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? StringMetricType)
+        let savedValue = try XCTUnwrap(mockGleanWrapper.savedValues.first as? String)
+
+        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 1)
+        XCTAssertTrue(savedMetric === GleanMetrics.UserToolbar.middleButtonType)
+        XCTAssertEqual(savedValue, NavigationBarMiddleButtonType.home.rawValue)
+        XCTAssertEqual(mockStore.dispatchedActions.count, 0)
+    }
+
+    // MARK: - RecentSearchModernAction
+    func test_didSubmitSearchTerm_inNormalMode_addsRecentSearchToHistoryStorage() {
+        let subject = createSubject()
+        let action = RecentSearchModernAction.didSubmitSearchTerm(
+            searchURL: URL(string: "https://example.com")!,
+            searchTerm: "cookies",
+            isPrivateMode: false
+        )
+
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
+
         XCTAssertEqual(mockRecentSearchProvider.addRecentSearchCalledCount, 1)
     }
 
-    func test_didSubmitSearchTerm_withoutURL_doesNotAddRecentSearchToHistoryStorage() {
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
+    func test_didSubmitSearchTerm_inPrivateMode_doesNotAddRecentSearchToHistoryStorage() {
+        let subject = createSubject()
+        let action = RecentSearchModernAction.didSubmitSearchTerm(
+            searchURL: URL(string: "https://example.com")!,
             searchTerm: "cookies",
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
+            isPrivateMode: true
         )
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-        XCTAssertEqual(mockRecentSearchProvider.addRecentSearchCalledCount, 0)
-    }
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
-    func test_didSubmitSearchTerm_withoutSearchTerm_doesNotAddRecentSearchToHistoryStorage() {
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
-        )
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-        XCTAssertEqual(mockRecentSearchProvider.addRecentSearchCalledCount, 0)
-    }
-
-    func test_didSubmitSearchTerm_forPrivateMode_withProperPayload_addsRecentSearchToHistoryStorage() {
-        mockStore = MockStoreForMiddleware(state: setupPrivateModeAppState())
-        StoreTestUtilityHelper.setupStore(with: mockStore)
-
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
-            url: URL(string: "https://example.com")!,
-            searchTerm: "cookies",
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
-        )
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-        XCTAssertEqual(mockRecentSearchProvider.addRecentSearchCalledCount, 0)
-    }
-
-    func test_didSubmitSearchTerm_forPrivateMode_withoutURL_doesNotAddRecentSearchToHistoryStorage() {
-        mockStore = MockStoreForMiddleware(state: setupPrivateModeAppState())
-        StoreTestUtilityHelper.setupStore(with: mockStore)
-
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
-            searchTerm: "cookies",
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
-        )
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
-        XCTAssertEqual(mockRecentSearchProvider.addRecentSearchCalledCount, 0)
-    }
-
-    func test_didSubmitSearchTerm_forPrivateMode_withoutSearchTerm_doesNotAddRecentSearchToHistoryStorage() {
-        mockStore = MockStoreForMiddleware(state: setupPrivateModeAppState())
-        StoreTestUtilityHelper.setupStore(with: mockStore)
-
-        let subject = createSubject(manager: toolbarManager)
-        let action = ToolbarAction(
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
-        )
-
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
         XCTAssertEqual(mockRecentSearchProvider.addRecentSearchCalledCount, 0)
     }
 
     // MARK: - Helpers
     private func createSubject(
-        manager: ToolbarManager,
         featureFlagsProvider: FeatureFlagProviding = MockNimbusFeatureFlags(),
         userPreferences: UserFeaturePreferring? = nil,
         searchEnginesManager: SearchEnginesManagerProvider = MockSearchEnginesManager()
     ) -> ToolbarMiddleware {
         return ToolbarMiddleware(
-            manager: manager,
             toolbarTelemetry: ToolbarTelemetry(gleanWrapper: mockGleanWrapper),
             profile: profile,
             summarizerConfigFactory: summarizerConfigFactory,
@@ -1206,7 +1016,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     private func didTapButton(buttonType: ToolbarActionConfiguration.ActionType,
                               expectedActionType: GeneralBrowserActionType,
                               expectation: XCTestExpectation? = nil) throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: buttonType,
             gestureType: .tap,
@@ -1234,7 +1044,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
                                     expectedActionType: GeneralBrowserActionType,
                                     expectation: XCTestExpectation? = nil,
                                     assertAction: (GeneralBrowserAction) -> Void = { _ in }) throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: buttonType,
             gestureType: .longPress,
@@ -1262,7 +1072,7 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
     private func didTriggerReaderMode(buttonType: ToolbarActionConfiguration.ActionType,
                                       gestureType: ToolbarButtonGesture,
                                       expectation: XCTestExpectation? = nil) throws {
-        let subject = createSubject(manager: toolbarManager)
+        let subject = createSubject()
         let action = ToolbarMiddlewareAction(
             buttonType: buttonType,
             gestureType: gestureType,
@@ -1287,39 +1097,22 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(actionCalled.navigationDestination.destination, .readerMode)
     }
 
-    private func cancelEditMode(dispatchedActionsCount: Int = 2) throws {
-        let firstActionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let firstActionType = try XCTUnwrap(firstActionCalled.actionType as? ToolbarActionType)
-        let secondActionCalled = try XCTUnwrap(mockStore.dispatchedActions[1] as? GeneralBrowserAction)
-        let secondActionType = try XCTUnwrap(secondActionCalled.actionType as? GeneralBrowserActionType)
+    private func cancelEditMode(dispatchedActionsCount: Int = 1) throws {
+        let modernAction = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
+        let browserAction = try XCTUnwrap(mockStore.dispatchedActions.first as? GeneralBrowserAction)
+        let browserActionType = try XCTUnwrap(browserAction.actionType as? GeneralBrowserActionType)
 
+        guard case .cancelEdit = modernAction else {
+            return XCTFail("Expected cancelEdit, got \(modernAction)")
+        }
         XCTAssertEqual(mockStore.dispatchedActions.count, dispatchedActionsCount)
-        XCTAssertEqual(firstActionType, ToolbarActionType.cancelEdit)
-        XCTAssertEqual(secondActionType, GeneralBrowserActionType.leaveOverlay)
+        XCTAssertEqual(browserActionType, GeneralBrowserActionType.leaveOverlay)
     }
 
     private func setIsHostedSummaryEnabled(_ isEnabled: Bool) {
         return FxNimbus.shared.features.hostedSummarizerFeature.with { _ in
             return HostedSummarizerFeature(enabled: isEnabled)
         }
-    }
-
-    func setupPrivateModeAppState() -> AppState {
-        var toolbarState = ToolbarState(windowUUID: windowUUID)
-        toolbarState.isPrivateMode = true
-
-        return AppState(
-            presentedComponents: PresentedComponentsState(
-                components: [
-                    .browserViewController(
-                        BrowserViewControllerState(
-                            windowUUID: windowUUID
-                        )
-                    ),
-                    .toolbar(toolbarState)
-                ]
-            )
-        )
     }
 
     func setupToolbarBottomPositionAppState() -> AppState {

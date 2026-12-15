@@ -38,7 +38,7 @@ class SearchViewModel: FeatureFlaggable,
     var suggestions: [String]? = []
     static var userAgent: String?
     var searchFeature: FeatureHolder<Search>
-    private var searchTelemetry: SearchTelemetry
+    let searchTelemetry: SearchTelemetry
 
     @MainActor
     var bookmarkSites: [Site] {
@@ -210,6 +210,7 @@ class SearchViewModel: FeatureFlaggable,
         tabManager: TabManager,
         trendingSearchClient: TrendingSearchClientProvider,
         recentSearchProvider: RecentSearchProvider,
+        searchTelemetry: SearchTelemetry,
         logger: Logger = DefaultLogger.shared,
         featureConfig: FeatureHolder<Search> = FxNimbus.shared.features.search
     ) {
@@ -222,7 +223,7 @@ class SearchViewModel: FeatureFlaggable,
         self.recentSearchProvider = recentSearchProvider
         self.logger = logger
         self.searchFeature = featureConfig
-        self.searchTelemetry = SearchTelemetry(tabManager: tabManager)
+        self.searchTelemetry = searchTelemetry
     }
 
     func updateBottomSearchBarState(isBottomSearchBar: Bool) {
@@ -290,7 +291,6 @@ class SearchViewModel: FeatureFlaggable,
                 self.searchTabs(for: self.searchQuery)
                 self.searchRemoteTabs(for: self.searchQuery)
                 self.savedQuery = tempSearchQuery
-                self.searchTelemetry.savedQuery = tempSearchQuery
                 self.delegate?.reloadTableView()
             }
         })

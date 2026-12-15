@@ -25,6 +25,9 @@ class SearchViewControllerTest: XCTestCase {
             files: profile.files,
             engineProvider: mockSearchEngineProvider
         )
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager(),
+                                              gleanWrapper: MockGleanWrapper(),
+                                              searchEnginesManager: MockSearchEnginesManager())
         let viewModel = SearchViewModel(
             isPrivate: false,
             isBottomSearchBar: false,
@@ -32,7 +35,8 @@ class SearchViewControllerTest: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: MockTrendingSearchClient(),
-            recentSearchProvider: MockRecentSearchProvider()
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
         )
 
         searchViewController = SearchViewController(
@@ -48,6 +52,28 @@ class SearchViewControllerTest: XCTestCase {
         DependencyHelperMock().reset()
         profile = nil
         try await super.tearDown()
+    }
+
+    func testSearchTelemetry_isSharedWithViewModel() {
+        XCTAssertTrue(searchViewController.searchTelemetry === searchViewController.viewModel.searchTelemetry)
+    }
+
+    func testSearchTelemetry_usesInjectedInstance() {
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager())
+        let viewModel = SearchViewModel(
+            isPrivate: false,
+            isBottomSearchBar: false,
+            profile: profile,
+            model: searchEnginesManager,
+            tabManager: MockTabManager(),
+            trendingSearchClient: MockTrendingSearchClient(),
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
+        )
+        let subject = SearchViewController(profile: profile, viewModel: viewModel, tabManager: MockTabManager())
+
+        XCTAssertTrue(viewModel.searchTelemetry === searchTelemetry)
+        XCTAssertTrue(subject.searchTelemetry === searchTelemetry)
     }
 
     func testHistoryAndBookmarksAreFilteredWhenShowSponsoredSuggestionsIsTrue() {

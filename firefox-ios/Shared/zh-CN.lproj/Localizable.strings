@@ -737,10 +737,10 @@
 "Menu.Downloads.Label" = "下载";
 
 /* A switch to disable enhanced tracking protection inside the menu. */
-"Menu.EnhancedTrackingProtectionOff.Title" = "已关闭此网站的增强型跟踪保护。";
+"Menu.EnhancedTrackingProtectionOff.Title" = "已对此网站关闭跟踪保护";
 
 /* A switch to enable enhanced tracking protection inside the menu. */
-"Menu.EnhancedTrackingProtectionOn.Title" = "已开启此网站的增强型跟踪保护。";
+"Menu.EnhancedTrackingProtectionOn.Title" = "已对此网站开启跟踪保护";
 
 /* Label for the help button in the menu page. Pressing this button opens the support page https://support.mozilla.org/en-US/products/ios */
 "Menu.Help.v99" = "帮助";

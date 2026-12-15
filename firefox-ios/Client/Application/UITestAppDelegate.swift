@@ -14,6 +14,7 @@ class UITestAppDelegate: AppDelegate {
     nonisolated static let dirForTestProfile = "\(UITestAppDelegate.appRootDir())/profile.testProfile"
 
     private var internalProfile: Profile?
+    private var pendingLaunchURLs = LaunchArguments.openURLs(in: ProcessInfo.processInfo.arguments)
 
     override var profile: Profile {
         get {
@@ -91,6 +92,7 @@ class UITestAppDelegate: AppDelegate {
         // Skip the intro when requested by for example tests or automation
         if launchArguments.contains(LaunchArguments.SkipIntro) {
             IntroScreenManager(prefs: profile.prefs).didSeeIntroScreen()
+            profile.prefs.setBool(true, forKey: PrefsKeys.VPNSettings.onboardingSheetShown)
         }
 
         if launchArguments.contains(LaunchArguments.StageServer) {
@@ -123,6 +125,13 @@ class UITestAppDelegate: AppDelegate {
 
         self.profile = profile
         return profile
+    }
+
+    /// The URLs passed with `LaunchArguments.OpenURL`. Returns them only on the first call, so they're
+    /// routed once even when several scenes connect.
+    func takeLaunchURLs() -> [URL] {
+        defer { pendingLaunchURLs = [] }
+        return pendingLaunchURLs
     }
 
     private func configureWebserverPort(_ arg: String) {

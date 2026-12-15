@@ -104,6 +104,33 @@ class TelemetryWrapper: TelemetryWrapperProtocol,
         return prefs.boolForKey(AppConstants.prefSendDailyUsagePing) ?? AppConstants.defaultSendDailyUsagePing
     }
 
+    /// Nothing listens there, so uploads fail and pings stay on the device.
+    static let unroutableGleanTestServerEndpoint = "http://localhost:1"
+
+    /// UI and performance tests must never upload pings to the production telemetry endpoint.
+    /// - Returns: `nil` outside of UI tests, so Glean keeps its default endpoint. While running UI tests, the
+    ///   `LaunchArguments.GleanTestServerEndpoint` value, or `unroutableGleanTestServerEndpoint` if not provided.
+    static func gleanTestServerEndpoint(arguments: [String], isRunningUITest: Bool) -> String? {
+        guard isRunningUITest else { return nil }
+
+        let prefix = LaunchArguments.GleanTestServerEndpoint
+        guard let argument = arguments.first(where: { $0.hasPrefix(prefix) }),
+              argument.count > prefix.count else {
+            return unroutableGleanTestServerEndpoint
+        }
+        return String(argument.dropFirst(prefix.count))
+    }
+
+    /// Telemetry UI tests get empty Glean storage on every launch, so events left on disk by an earlier test
+    /// can't be uploaded to the current test's server.
+    /// - Returns: A new temporary directory when `LaunchArguments.GleanTestServerEndpoint` is passed to a UI test,
+    ///   otherwise `nil` so Glean keeps its default storage.
+    static func gleanTestDataPath(arguments: [String], isRunningUITest: Bool) -> String? {
+        guard isRunningUITest,
+              arguments.contains(where: { $0.hasPrefix(LaunchArguments.GleanTestServerEndpoint) }) else { return nil }
+        return FileManager.default.temporaryDirectory.appendingPathComponent("glean_data_\(UUID().uuidString)").path
+    }
+
     @MainActor
     func initGlean(
         _ profile: Profile,
@@ -143,17 +170,24 @@ class TelemetryWrapper: TelemetryWrapperProtocol,
         glean.registerPings(NimbusGleanPings.nimbusTargetingContext)
 
         // Initialize Glean telemetry
+        let isRunningUITest = AppConstants.isRunningUITests || AppConstants.isRunningPerfTests
         let gleanConfig: Configuration
-        if let pingUploader = GleanPingUploader() {
+        if isRunningUITest {
+            let arguments = ProcessInfo.processInfo.arguments
+            let pingUploader: PingUploader = GleanPingUploader(isOhttpEnabled: false) ?? HttpPingUploader()
             gleanConfig = Configuration(
                 channel: AppConstants.buildChannel.rawValue,
+                serverEndpoint: TelemetryWrapper.gleanTestServerEndpoint(arguments: arguments, isRunningUITest: true),
+                dataPath: TelemetryWrapper.gleanTestDataPath(arguments: arguments, isRunningUITest: true),
                 logLevel: .off,
                 httpClient: pingUploader
             )
         } else {
+            let pingUploader: PingUploader = GleanPingUploader() ?? HttpPingUploader()
             gleanConfig = Configuration(
                 channel: AppConstants.buildChannel.rawValue,
-                logLevel: .off
+                logLevel: .off,
+                httpClient: pingUploader
             )
         }
         glean.initialize(uploadEnabled: sendUsageData,
@@ -424,7 +458,6 @@ extension TelemetryWrapper {
         case app = "app"
         case bookmark = "bookmark"
         case awesomebarResults = "awesomebar-results"
-        case recordSearch = "record-search"
         case bookmarksPanel = "bookmarks-panel"
         case mobileBookmarks = "has-mobile-bookmarks"
         case download = "download"
@@ -581,9 +614,6 @@ extension TelemetryWrapper {
         case awesomebarLocation = "awesomebar-position"
         case sponsoredShortcuts = "sponsored-shortcuts"
         case webview = "webview"
-        case urlbarImpression = "urlbar-impression"
-        case urlbarEngagement = "urlbar-engagement"
-        case urlbarAbandonment = "urlbar-abandonment"
     }
 
     public enum EventValue: String {
@@ -657,8 +687,6 @@ extension TelemetryWrapper {
         case didComeFromBrowserChoiceScreen = "did-come-from-browser-choice-screen"
 
         case tabsQuantity = "tabsQuantity"
-        case recordSearchLocation = "recordSearchLocation"
-        case recordSearchEngineID = "recordSearchEngineID"
         case windowCount = "windowCount"
 
         case preference = "pref"
@@ -724,23 +752,6 @@ extension TelemetryWrapper {
         // Password Manager
         case loginsQuantity = "loginsQuantity"
         case isLoginSyncEnabled = "sync-enabled"
-
-        // Awesomebar
-        public enum UrlbarTelemetry: String {
-            case nChars = "n_chars"
-            case nResults = "n_results"
-            case nWords = "n_words"
-            case selectedResult = "selected_result"
-            case selectedResultSubtype = "selected_result_subtype"
-            case engagementType = "engagement_type"
-            case provider
-            case reason
-            case sap
-            case interaction
-            case searchMode = "search_mode"
-            case groups
-            case results
-        }
 
         public enum AddressTelemetry: String {
             case count
@@ -987,110 +998,6 @@ extension TelemetryWrapper {
         // MARK: Start Search Button
         case (.action, .tap, .startSearchButton, _, _):
             GleanMetrics.Search.startSearchPressed.add()
-        case(.action, .tap, .recordSearch, _, let extras):
-            if let searchLocation = extras?[EventExtraKey.recordSearchLocation.rawValue]
-                as? SearchLocation,
-               let searchEngineID = extras?[EventExtraKey.recordSearchEngineID.rawValue] as? String? ?? "custom" {
-                GleanMetrics.Search.counts["\(searchEngineID).\(searchLocation.rawValue)"].add()
-            } else {
-                recordUninstrumentedMetrics(
-                    category: category,
-                    method: method,
-                    object: object,
-                    value: value,
-                    extras: extras)
-            }
-
-        // MARK: Awesomebar Search Results
-        case(.information, .view, .urlbarImpression, _, let extras):
-            if let groups = extras?[EventExtraKey.UrlbarTelemetry.groups.rawValue] as? String,
-               let interaction = extras?[EventExtraKey.UrlbarTelemetry.interaction.rawValue] as? String,
-               let nChars = extras?[EventExtraKey.UrlbarTelemetry.nChars.rawValue] as? Int32,
-               let nResults = extras?[EventExtraKey.UrlbarTelemetry.nResults.rawValue] as? Int32,
-               let nWords = extras?[EventExtraKey.UrlbarTelemetry.nWords.rawValue] as? Int32,
-               let reason = extras?[EventExtraKey.UrlbarTelemetry.reason.rawValue] as? String,
-               let results = extras?[EventExtraKey.UrlbarTelemetry.results.rawValue] as? String,
-               let sap = extras?[EventExtraKey.UrlbarTelemetry.sap.rawValue] as? String,
-               let searchMode = extras?[EventExtraKey.UrlbarTelemetry.searchMode.rawValue] as? String {
-                let extraDetails = GleanMetrics.Urlbar.ImpressionExtra(groups: groups,
-                                                                       interaction: interaction,
-                                                                       nChars: nChars,
-                                                                       nResults: nResults,
-                                                                       nWords: nWords,
-                                                                       reason: reason,
-                                                                       results: results,
-                                                                       sap: sap,
-                                                                       searchMode: searchMode)
-                GleanMetrics.Urlbar.impression.record(extraDetails)
-            } else {
-                recordUninstrumentedMetrics(
-                    category: category,
-                    method: method,
-                    object: object,
-                    value: value,
-                    extras: extras)
-            }
-        case(.action, .tap, .urlbarEngagement, _, let extras):
-            if let groups = extras?[EventExtraKey.UrlbarTelemetry.groups.rawValue] as? String,
-               let interaction = extras?[EventExtraKey.UrlbarTelemetry.interaction.rawValue] as? String,
-               let nChars = extras?[EventExtraKey.UrlbarTelemetry.nChars.rawValue] as? Int32,
-               let nResults = extras?[EventExtraKey.UrlbarTelemetry.nResults.rawValue] as? Int32,
-               let nWords = extras?[EventExtraKey.UrlbarTelemetry.nWords.rawValue] as? Int32,
-               let results = extras?[EventExtraKey.UrlbarTelemetry.results.rawValue] as? String,
-               let sap = extras?[EventExtraKey.UrlbarTelemetry.sap.rawValue] as? String,
-               let searchMode = extras?[EventExtraKey.UrlbarTelemetry.searchMode.rawValue] as? String,
-               let engagementType = extras?[EventExtraKey.UrlbarTelemetry.engagementType.rawValue] as? String,
-               let provider = extras?[EventExtraKey.UrlbarTelemetry.provider.rawValue] as? String,
-               let selectedResult = extras?[EventExtraKey.UrlbarTelemetry.selectedResult.rawValue] as? String,
-               let selectedResultSubtype = extras?[EventExtraKey.UrlbarTelemetry.selectedResultSubtype.rawValue] as? String {
-                let extraDetails = GleanMetrics.Urlbar.EngagementExtra(engagementType: engagementType,
-                                                                       groups: groups,
-                                                                       interaction: interaction,
-                                                                       nChars: nChars,
-                                                                       nResults: nResults,
-                                                                       nWords: nWords,
-                                                                       provider: provider,
-                                                                       results: results,
-                                                                       sap: sap,
-                                                                       searchMode: searchMode,
-                                                                       selectedResult: selectedResult,
-                                                                       selectedResultSubtype: selectedResultSubtype)
-                GleanMetrics.Urlbar.engagement.record(extraDetails)
-            } else {
-                recordUninstrumentedMetrics(
-                    category: category,
-                    method: method,
-                    object: object,
-                    value: value,
-                    extras: extras)
-            }
-
-        case(.action, .close, .urlbarAbandonment, _, let extras):
-            if let groups = extras?[EventExtraKey.UrlbarTelemetry.groups.rawValue] as? String,
-               let interaction = extras?[EventExtraKey.UrlbarTelemetry.interaction.rawValue] as? String,
-               let nChars = extras?[EventExtraKey.UrlbarTelemetry.nChars.rawValue] as? Int32,
-               let nResults = extras?[EventExtraKey.UrlbarTelemetry.nResults.rawValue] as? Int32,
-               let nWords = extras?[EventExtraKey.UrlbarTelemetry.nWords.rawValue] as? Int32,
-               let results = extras?[EventExtraKey.UrlbarTelemetry.results.rawValue] as? String,
-               let sap = extras?[EventExtraKey.UrlbarTelemetry.sap.rawValue] as? String,
-               let searchMode = extras?[EventExtraKey.UrlbarTelemetry.searchMode.rawValue] as? String {
-                let extraDetails = GleanMetrics.Urlbar.AbandonmentExtra(groups: groups,
-                                                                        interaction: interaction,
-                                                                        nChars: nChars,
-                                                                        nResults: nResults,
-                                                                        nWords: nWords,
-                                                                        results: results,
-                                                                        sap: sap,
-                                                                        searchMode: searchMode)
-                GleanMetrics.Urlbar.abandonment.record(extraDetails)
-            } else {
-                recordUninstrumentedMetrics(
-                    category: category,
-                    method: method,
-                    object: object,
-                    value: value,
-                    extras: extras)
-            }
         // MARK: Default Browser
         case (.action, .open, .asDefaultBrowser, _, _):
             GleanMetrics.App.openedAsDefaultBrowser.add()

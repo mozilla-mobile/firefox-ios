@@ -48,16 +48,22 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     func test_updateSnapshot_hasCorrectData() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
 
+        let lens = HomepageLens(
+            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID),
+            shouldEmbedCenterSearch: false
+        )
         dataSource.updateSnapshot(
-            state: HomepageState(windowUUID: .XCTestDefaultUUID),
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
+        let config = centerSearchBarLayoutConfiguration()
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfSections, 3)
-        XCTAssertEqual(snapshot.sectionIdentifiers, [.header, placeholderTopSitesSection, .spacer])
-        XCTAssertEqual(snapshot.numberOfItems(inSection: .header), 1)
-        XCTAssertEqual(snapshot.numberOfItems(inSection: .spacer), 1)
+        XCTAssertEqual(snapshot.sectionIdentifiers, [.header(config), placeholderTopSitesSection, .spacer(config)])
+        XCTAssertEqual(snapshot.numberOfItems(inSection: .header(config)), 1)
+        XCTAssertEqual(snapshot.numberOfItems(inSection: .spacer(config)), 1)
     }
 
     @MainActor
@@ -65,7 +71,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         let dataSource = try XCTUnwrap(diffableDataSource)
         let state = HomepageState(windowUUID: .XCTestDefaultUUID)
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: placeholderTopSitesSection)
@@ -89,9 +103,18 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
-        XCTAssertEqual(dataSource.snapshot().sectionIdentifiers, [.header, .spacer])
+        let config = centerSearchBarLayoutConfiguration()
+        XCTAssertEqual(dataSource.snapshot().sectionIdentifiers, [.header(config), .spacer(config)])
     }
 
     @MainActor
@@ -121,21 +144,27 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
+        let lens = HomepageLens(
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
+        )
         dataSource.updateSnapshot(
-            state: updatedState,
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
+        let config = centerSearchBarLayoutConfiguration()
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(
-            snapshot.itemIdentifiers(inSection: .header).first,
+            snapshot.itemIdentifiers(inSection: .header(config)).first,
             HomepageItem.header(updatedState.headerState, .blue, false)
         )
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(.systemCyan)), 20)
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             .topSites(.systemCyan, TopSitesSectionLayoutProvider.UX.minCards, false),
-            .spacer,
+            .spacer(config),
             .pocket(.systemCyan)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
@@ -163,16 +192,25 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let numberOfTilesPerRow = updatedState.topSitesState.numberOfTilesPerRow
         let displayedTopSitesCount = updatedState.topSitesState.numberOfRows * numberOfTilesPerRow
         XCTAssertEqual(snapshot.numberOfItems(inSection: .topSites(nil, numberOfTilesPerRow, true)), displayedTopSitesCount)
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             .topSites(nil, numberOfTilesPerRow, true),
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
@@ -201,15 +239,24 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let numberOfTilesPerRow = updatedState.topSitesState.numberOfTilesPerRow
         XCTAssertEqual(snapshot.numberOfItems(inSection: .topSites(nil, numberOfTilesPerRow, false)), topSitesCount)
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             .topSites(nil, numberOfTilesPerRow, false),
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
@@ -238,7 +285,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let section = HomepageSection.topSites(nil, numberOfTilesPerRow, false)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -274,7 +329,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: updatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: updatedState,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let section = HomepageSection.topSites(nil, numberOfTilesPerRow, true)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -308,7 +371,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let section = HomepageSection.topSites(nil, state.topSitesState.numberOfTilesPerRow, false)
         let items = dataSource.snapshot().itemIdentifiers(inSection: section)
@@ -331,14 +402,23 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             placeholderTopSitesSection,
-            .spacer,
+            .spacer(config),
             .pocket(nil)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
@@ -357,7 +437,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: .pocket(nil))
@@ -379,8 +467,13 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
+        let lens = HomepageLens(
+            homepageState: categorizedState,
+            shouldEmbedCenterSearch: false
+        )
         dataSource.updateSnapshot(
-            state: categorizedState,
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             selectedNewsfeedCategoryID: "technology",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -405,8 +498,13 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
+        let lens = HomepageLens(
+            homepageState: categorizedState,
+            shouldEmbedCenterSearch: false
+        )
         dataSource.updateSnapshot(
-            state: categorizedState,
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
             selectedNewsfeedCategoryID: "missing-category",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -429,7 +527,15 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertFalse(snapshot.sectionIdentifiers.contains(.pocket(nil)))
@@ -456,13 +562,20 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: populatedState, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .pocket(nil)), 20)
     }
 
-    @MainActor
     func test_updateSnapshot_withValidState_returnMessageCard() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
         let configuration = MessageCardConfiguration(
@@ -480,16 +593,28 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
-        XCTAssertEqual(snapshot.numberOfItems(inSection: .messageCard), 1)
-        XCTAssertEqual(snapshot.itemIdentifiers(inSection: .messageCard).first, HomepageItem.messageCard(configuration))
+        let config = centerSearchBarLayoutConfiguration(isShowingMessageCard: true)
+        XCTAssertEqual(snapshot.numberOfItems(inSection: .messageCard(config)), 1)
+        XCTAssertEqual(
+            snapshot.itemIdentifiers(inSection: .messageCard(config)).first,
+            HomepageItem.messageCard(configuration)
+        )
         let expectedSections: [HomepageSection] = [
-            .header,
-            .messageCard,
+            .header(config),
+            .messageCard(config),
             placeholderTopSitesSection,
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
@@ -521,15 +646,24 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                             actionType: BookmarksActionType.toggleShowSectionSetting)
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .bookmarks(nil)), 1)
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             placeholderTopSitesSection,
             .bookmarks(nil),
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
@@ -555,15 +689,24 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                              actionType: JumpBackInActionType.toggleShowSectionSetting)
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .jumpBackIn(nil, mockSectionConfig)), 1)
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             placeholderTopSitesSection,
             .jumpBackIn(nil, mockSectionConfig),
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
@@ -582,16 +725,25 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
         let snapshot = dataSource.snapshot()
         XCTAssertEqual(snapshot.numberOfItems(inSection: .trackerBlockerModule), 1)
         XCTAssertEqual(snapshot.itemIdentifiers(inSection: .trackerBlockerModule).first, .trackerBlockerModule(0))
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             placeholderTopSitesSection,
             .trackerBlockerModule,
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
     }
@@ -633,14 +785,23 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                 actionType: JumpBackInActionType.toggleShowSectionSetting
             )
         )
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
 
+        let config = centerSearchBarLayoutConfiguration()
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             .topSites(nil, state.topSitesState.numberOfTilesPerRow, true),
             .trackerBlockerModule,
             .jumpBackIn(nil, mockSectionConfig),
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(dataSource.snapshot().sectionIdentifiers, expectedSections)
     }
@@ -657,15 +818,125 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        dataSource.updateSnapshot(state: state, jumpBackInDisplayConfig: mockSectionConfig)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
         let snapshot = dataSource.snapshot()
+        let config = centerSearchBarLayoutConfiguration(isShowingPrivacyNotice: true)
         let expectedSections: [HomepageSection] = [
-            .header,
+            .header(config),
             .privacyNotice,
             placeholderTopSitesSection,
-            .spacer
+            .spacer(config)
         ]
         XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
+    }
+
+    @MainActor
+    func test_updateSnapshot_withCenterSearchBarShowing_returnsCenterSearchBarSection() throws {
+        let isCenterSearchEnabled = true
+        let shouldEmbedCenterSearch = true
+        let dataSource = try XCTUnwrap(diffableDataSource)
+
+        let searchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isCenterSearchEnabled)
+        let homepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: searchBarState)
+
+        let visibleState = HomepageState.reducer.legacyReducer(
+            homepageState,
+            HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
+        )
+
+        let lens = HomepageLens(
+            homepageState: visibleState,
+            shouldEmbedCenterSearch: shouldEmbedCenterSearch
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
+
+        let snapshot = dataSource.snapshot()
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: true)
+        let expectedSections: [HomepageSection] = [
+            .header(config),
+            .centerSearchBar(config),
+            placeholderTopSitesSection,
+            .spacer(config)
+        ]
+        XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
+        XCTAssertEqual(snapshot.itemIdentifiers(inSection: .centerSearchBar(config)), [.searchBar])
+    }
+
+    @MainActor
+    func test_updateSnapshot_withCenterSearchBarNotShowing_returnsNoCenterSearchBarSection() throws {
+        let isCenterSearchEnabled = false
+        let shouldEmbedCenterSearch = false
+        let dataSource = try XCTUnwrap(diffableDataSource)
+
+        let searchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isCenterSearchEnabled)
+        let homepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: searchBarState)
+
+        let visibleState = HomepageState.reducer.legacyReducer(
+            homepageState,
+            HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
+        )
+
+        let lens = HomepageLens(
+            homepageState: visibleState,
+            shouldEmbedCenterSearch: shouldEmbedCenterSearch
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
+
+        let snapshot = dataSource.snapshot()
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: isCenterSearchEnabled)
+        let expectedSections: [HomepageSection] = [
+            .header(config),
+            placeholderTopSitesSection,
+            .spacer(config)
+        ]
+        XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
+    }
+
+    // MARK: - CenterSearchBarLayoutConfiguration
+    func test_isCenterSearchBarDirectlyBelowHeader_withOnlyCenterSearchBarShowing_returnsTrue() {
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: true)
+
+        XCTAssertTrue(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
+    func test_isCenterSearchBarDirectlyBelowHeader_withCenterSearchBarHidden_returnsFalse() {
+        let config = centerSearchBarLayoutConfiguration(isShowingCenterSearchBar: false)
+
+        XCTAssertFalse(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
+    func test_isCenterSearchBarDirectlyBelowHeader_withPrivacyNoticeShowing_returnsFalse() {
+        let config = centerSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: true,
+            isShowingPrivacyNotice: true
+        )
+
+        XCTAssertFalse(config.isCenterSearchBarDirectlyBelowHeader)
+    }
+
+    func test_isCenterSearchBarDirectlyBelowHeader_withMessageCardShowing_returnsFalse() {
+        let config = centerSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: true,
+            isShowingMessageCard: true
+        )
+
+        XCTAssertFalse(config.isCenterSearchBarDirectlyBelowHeader)
     }
 
     // MARK: - telemetryItemType
@@ -685,10 +956,26 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         .topSites(nil, TopSitesSectionLayoutProvider.UX.minCards, false)
     }
 
+    private func centerSearchBarLayoutConfiguration(
+        isShowingCenterSearchBar: Bool = false,
+        isShowingPrivacyNotice: Bool = false,
+        isShowingMessageCard: Bool = false
+    ) -> HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration {
+        HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
+            isShowingCenterSearchBar: isShowingCenterSearchBar,
+            isShowingPrivacyNotice: isShowingPrivacyNotice,
+            isShowingMessageCard: isShowingMessageCard
+        )
+    }
+
     private func headerState(showQuickAnswersButton: Bool) -> HeaderState {
         let quickAnswersStore = MockQuickAnswersStore()
         quickAnswersStore.isQuickAnswersEnabled = showQuickAnswersButton
-        return HeaderState(windowUUID: .XCTestDefaultUUID, quickAnswersStore: quickAnswersStore)
+        return HeaderState(
+            windowUUID: .XCTestDefaultUUID,
+            quickAnswersStore: quickAnswersStore,
+            featureFlagsProvider: MockNimbusFeatureFlags()
+        )
     }
 
     private func createSites(count: Int = 30) -> [TopSiteConfiguration] {
