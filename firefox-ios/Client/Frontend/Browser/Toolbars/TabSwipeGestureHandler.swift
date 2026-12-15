@@ -165,7 +165,6 @@ final class TabSwipeGestureHandler: NSObject, UIGestureRecognizerDelegate, Store
     func enablePanGestureOnHomepageIfNeeded() {
         let addressToolbarState = toolbarState?.addressToolbar
         guard addressToolbarState?.isEditing == false,
-              addressToolbarState?.didStartTyping == false,
               addressToolbarState?.url == nil,
               toolbarState?.isShowingNavigationToolbar == true else { return }
         enablePanGestureRecognizer()

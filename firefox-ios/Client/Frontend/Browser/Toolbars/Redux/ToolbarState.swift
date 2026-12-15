@@ -283,7 +283,6 @@ struct ToolbarState: ScreenState, Sendable {
         switch action.actionType {
         case ToolbarActionType.urlDidChange,
             ToolbarMiddlewareActionType.googleLensAvailabilityDidChange,
-            ToolbarActionType.didStartTyping,
             TranslationsActionType.didStartTranslatingPage,
             TranslationsActionType.translationCompleted,
             TranslationsActionType.receivedTranslationLanguage,

@@ -194,9 +194,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
         case ToolbarActionType.urlDidChange:
             return handleUrlDidChangeAction(state: state, action: action)
 
-        case ToolbarActionType.didStartTyping:
-            return handleDidStartTypingAction(state: state, action: action)
-
         case SearchEngineSelectionActionType.didTapSearchEngine:
             return handleDidTapSearchEngine(state: state, action: action)
 
@@ -320,14 +317,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
             .copy(shouldSelectSearchTerm: false)
             .copy(didStartTyping: true)
             .copy(isEmptySearch: isEmpty)
-    }
-
-    private static func handleDidStartTypingAction(state: Self, action: Action) -> Self {
-        guard action is ToolbarAction else { return defaultState(from: state) }
-
-        return state
-            .copy(shouldSelectSearchTerm: false)
-            .copy(didStartTyping: true)
     }
 
     private static func handleDidTapSearchEngine(state: Self, action: Action) -> Self {
