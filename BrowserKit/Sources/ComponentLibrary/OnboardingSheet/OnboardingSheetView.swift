@@ -244,7 +244,7 @@ struct OnboardingSheetView: ThemeableView {
                 .opacity(state.isLoading ? 0 : 1)
                 .overlay {
                     if state.isLoading {
-                        ProgressView().tint(theme.colors.textInverted.color)
+                        ProgressView().tint(theme.colors.textSecondary.color)
                     }
                 }
         }
