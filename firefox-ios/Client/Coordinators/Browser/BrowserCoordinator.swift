@@ -245,9 +245,7 @@ final class BrowserCoordinator: BaseCoordinator,
         coordinator.parentCoordinator = self
         add(child: coordinator)
         browserViewController.view.endEditing(true)
-//        DispatchQueue.main.async {
-            coordinator.start()
-//        }
+        coordinator.start()
     }
 
     private func dispatchActionForEmbeddingHomepage(with isZeroSearch: Bool) {
