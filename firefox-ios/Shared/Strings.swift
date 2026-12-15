@@ -8374,6 +8374,13 @@ extension String {
             value: "Removed from Reading List",
             comment: "Toast displayed to confirm to the user that his reading list item was correctly removed.")
 
+        // Tracking Protection
+        public static let TrackingProtectionLevelFooter = MZLocalizedString(
+            key: "Settings.TrackingProtection.ProtectionLevel.Footer.Lock",
+            tableName: nil,
+            value: "If a site doesn’t work as expected, tap the lock in the address bar and turn off Enhanced Tracking Protection for that page.",
+            comment: "Footer information for tracker protection level.")
+
         // ZoomPageBar
         public static let ZoomPageCloseAccessibilityLabel = MZLocalizedString(
             key: "Menu.ZoomPage.Close.AccessibilityLabel.v113",
@@ -8780,11 +8787,6 @@ extension String {
         tableName: nil,
         value: "Blocks more trackers, ads, and popups. Pages load faster, but some functionality may not work.",
         comment: "Description for strict level tracker protection")
-    public static let TrackingProtectionLevelFooter = MZLocalizedString(
-        key: "Settings.TrackingProtection.ProtectionLevel.Footer.Lock",
-        tableName: nil,
-        value: "If a site doesn’t work as expected, tap the lock in the address bar and turn off Enhanced Tracking Protection for that page.",
-        comment: "Footer information for tracker protection level.")
     public static let TrackingProtectionLevelFooterStrict = MZLocalizedString(
         key: "Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161",
         tableName: nil,
