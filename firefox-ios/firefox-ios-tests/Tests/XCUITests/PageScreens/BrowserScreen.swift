@@ -35,6 +35,11 @@ final class BrowserScreen {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    func assertAddressBarDoesNotContain(_ value: String) {
+        let current = getAddressBarElement().value as? String ?? ""
+        XCTAssertFalse(current.contains(value), "The address bar should not contain '\(value)', found '\(current)'")
+    }
+
     /// Exact-match variant of `assertAddressBarContains`. Needed when the point of the assertion is
     /// that the toolbar shows *only* the domain: a substring check on the domain also passes when
     /// the full URL is displayed, so it could never catch the difference.
@@ -800,7 +805,11 @@ final class BrowserScreen {
         app.webViews.buttons[buttonText].waitAndTap()
     }
 
-    func assertWebElements(shouldExist: Bool = true, _ elements: XCUIElement..., timeout: TimeInterval = TIMEOUT_LONG) {
+    private func assertWebElements(
+        shouldExist: Bool = true,
+        _ elements: XCUIElement...,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
         let base = BaseTestCase()
         for element in elements {
             if shouldExist {
@@ -809,6 +818,29 @@ final class BrowserScreen {
                 base.mozWaitForElementToNotExist(element, timeout: timeout)
             }
         }
+    }
+
+    /// An element in the web view, matched by its type and its label, identifier or placeholder.
+    typealias WebViewElement = (type: XCUIElement.ElementType, label: String)
+
+    func assertWebViewElements(
+        _ elements: [WebViewElement],
+        shouldExist: Bool = true,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
+        for (type, label) in elements {
+            let element = sel.webViewElement(type, labeled: label).element(in: app)
+            assertWebElements(shouldExist: shouldExist, element, timeout: timeout)
+        }
+    }
+
+    func assertWebViewImageExists(timeout: TimeInterval = TIMEOUT_LONG) {
+        assertWebElements(sel.WEB_VIEW_IMAGE.element(in: app), timeout: timeout)
+    }
+
+    /// Non-failing wait for the progress indicator to disappear; returns whether it did within `timeout`.
+    func pageFinishesLoading(within timeout: TimeInterval) -> Bool {
+        sel.PROGRESS_INDICATOR.element(in: app).mozWaitForElementToNotExist(timeout: timeout, failOnTimeout: false)
     }
 
     enum SuggestKind {
