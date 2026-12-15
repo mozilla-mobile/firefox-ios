@@ -417,6 +417,19 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(mockRouter.presentCalled, 1)
     }
 
+    func testShowWebview_whenTabTrayIsShown_doesNotShowVPNOnboarding() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+        subject.showTabTray(selectedPanel: .tabs)
+
+        subject.show(webView: WKWebView())
+
+        XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+    }
+
     // MARK: - BrowserNavigationHandler
 
     func testShowSettings() throws {

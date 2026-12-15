@@ -79,7 +79,9 @@ final class BrowserCoordinator: BaseCoordinator,
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
             if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
-            return child is TermsOfUseCoordinator || child is WallpaperEngagementCoordinator
+            return child is TermsOfUseCoordinator
+                || child is WallpaperEngagementCoordinator
+                || child is TabTrayCoordinator
         }
     }
 
