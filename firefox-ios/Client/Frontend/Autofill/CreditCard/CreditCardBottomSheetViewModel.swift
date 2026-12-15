@@ -26,34 +26,12 @@ enum CreditCardBottomSheetState: String, Equatable, CaseIterable {
         }
     }
 
-    var header: String? {
-        switch self {
-        case .save:
-            return String(
-                format: String.CreditCard.RememberCreditCard.Header,
-                AppName.shortName.rawValue)
-        case .selectSavedCard, .update:
-            return nil
-        }
-    }
-
     var yesButtonTitle: String {
         switch self {
         case .save:
             return .CreditCard.RememberCreditCard.MainButtonTitle
         case .update:
             return .CreditCard.UpdateCreditCard.MainButtonTitle
-        case .selectSavedCard:
-            return ""
-        }
-    }
-
-    var notNowButtonTitle: String {
-        switch self {
-        case .save:
-            return .CreditCard.RememberCreditCard.SecondaryButtonTitle
-        case .update:
-            return .CreditCard.UpdateCreditCard.SecondaryButtonTitle
         case .selectSavedCard:
             return ""
         }
@@ -72,7 +50,6 @@ final class CreditCardBottomSheetViewModel: ObservableObject {
     var didTapManageCardsClosure: (() -> Void)?
     var didSelectCreditCardToFill: ((UnencryptedCreditCardFields) -> Void)?
     var decryptedCreditCard: UnencryptedCreditCardFields?
-    var storedCreditCards = [CreditCard]()
     var state: CreditCardBottomSheetState
 
     init(creditCardProvider: CreditCardProvider,
@@ -310,20 +287,18 @@ final class CreditCardBottomSheetViewModel: ObservableObject {
     }
 
     // MARK: Accessibility
-    func a11yLabel(for creditCard: CreditCard) -> NSAttributedString {
+    /// Describes the card, with the last 4 digits spelled out by VoiceOver.
+    func a11yLabel(for creditCard: CreditCard) -> AttributedString {
         let localizedDate = localizedDate(year: Int(creditCard.ccExpYear), month: Int(creditCard.ccExpMonth)) ?? ""
-        let string = String(format: .CreditCard.Settings.ListItemA11y,
-                            creditCard.ccType,
-                            creditCard.ccName,
-                            creditCard.ccNumberLast4,
-                            localizedDate)
-        let attributedString = NSMutableAttributedString(string: string)
-        if let range = attributedString.string.range(of: creditCard.ccNumberLast4) {
-            attributedString.addAttributes([.accessibilitySpeechSpellOut: true],
-                                           range: NSRange(range, in: attributedString.string))
+        var label = AttributedString(String(format: .CreditCard.Settings.ListItemA11y,
+                                            creditCard.ccType,
+                                            creditCard.ccName,
+                                            creditCard.ccNumberLast4,
+                                            localizedDate))
+        if let range = label.range(of: creditCard.ccNumberLast4) {
+            label[range].accessibilitySpeechSpellsOutCharacters = true
         }
-
-        return attributedString
+        return label
     }
 
     func localizedDate(year: Int, month: Int) -> String? {
@@ -345,7 +320,7 @@ final class CreditCardBottomSheetViewModel: ObservableObject {
     }
 }
 
-extension CreditCardBottomSheetViewModel: AutofillSheetModel {
+extension CreditCardBottomSheetViewModel: AutofillBottomSheetModel {
     private var numberOfCards: Int {
         switch state {
         case .save, .update:
@@ -368,7 +343,7 @@ extension CreditCardBottomSheetViewModel: AutofillSheetModel {
                 description: "\(creditCard.ccType.uppercased()) ••••\(creditCard.ccNumberLast4)"
                     + "\n\(String.CreditCard.DisplayCard.ExpiresLabel) "
                     + "\(creditCard.ccExpMonth)/\(creditCard.ccExpYear % 100)",
-                a11yLabel: a11yLabel(for: creditCard).string,
+                a11yLabel: a11yLabel(for: creditCard),
                 a11yIdentifier: "creditCardCell_\(row)",
                 action: action
             )
@@ -383,19 +358,27 @@ extension CreditCardBottomSheetViewModel: AutofillSheetModel {
         return .logo(logo)
     }
 
-    var footerItems: [AutofillSheetFooterItem] {
-        var items = [AutofillSheetFooterItem]()
-        if state != .save {
-            items.append(.link(title: .CreditCard.UpdateCreditCard.ManageCardsButtonTitle,
-                               a11yIdentifier: AccessibilityIdentifiers.RememberCreditCard.manageCardsButton,
-                               action: { [weak self] in self?.didTapManageCardsClosure?() }))
+    var footerItems: [AutofillBottomSheetFooterItem] {
+        let manageCardsTitle: String = .CreditCard.UpdateCreditCard.ManageCardsButtonTitle
+        let manageCardsA11yIdentifier = AccessibilityIdentifiers.RememberCreditCard.manageCardsButton
+        let manageCards: () -> Void = { [weak self] in self?.didTapManageCardsClosure?() }
+        let yesButton = AutofillBottomSheetFooterItem.primaryButton(
+            title: state.yesButtonTitle,
+            a11yIdentifier: AccessibilityIdentifiers.RememberCreditCard.yesButton,
+            action: { [weak self] in self?.didTapYes() }
+        )
+
+        switch state {
+        case .save:
+            return [yesButton]
+        case .update:
+            return [
+                yesButton,
+                .tertiaryButton(title: manageCardsTitle, a11yIdentifier: manageCardsA11yIdentifier, action: manageCards)
+            ]
+        case .selectSavedCard:
+            return [.link(title: manageCardsTitle, a11yIdentifier: manageCardsA11yIdentifier, action: manageCards)]
         }
-        if state != .selectSavedCard {
-            items.append(.primaryButton(title: .CreditCard.RememberCreditCard.MainButtonTitle,
-                                        a11yIdentifier: AccessibilityIdentifiers.RememberCreditCard.yesButton,
-                                        action: { [weak self] in self?.didTapYes() }))
-        }
-        return items
     }
 
     private func didTapYes() {

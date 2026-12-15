@@ -52,7 +52,7 @@ final class AddressAutofillCoordinatorTests: XCTestCase {
         let navigationController = try XCTUnwrap(router.presentedViewController as? UINavigationController)
         let bottomSheet = try XCTUnwrap(navigationController.viewControllers.first as? AutofillBottomSheetViewController)
         let hostingController = try XCTUnwrap(
-            bottomSheet.child as? SelfSizingHostingController<AutofillSheetView<AddressListViewModel>>
+            bottomSheet.child as? AutofillBottomSheetHostingController<AddressListViewModel>
         )
 
         hostingController.rootView.model.handleAddressSelection(makeAddress())

@@ -8,7 +8,7 @@ import Foundation
 import struct MozillaAppServices.Login
 
 @MainActor
-class LoginListViewModel: ObservableObject {
+final class LoginBottomSheetViewModel: ObservableObject {
     @Published var logins: [Login] = []
 
     private let tabURL: URL
@@ -17,10 +17,6 @@ class LoginListViewModel: ObservableObject {
     private let logger: Logger
     let onLoginCellTap: (Login) -> Void
     let manageLoginInfoAction: () -> Void
-
-    var shortDisplayString: String {
-        tabURL.baseDomain ?? ""
-    }
 
     init(
         tabURL: URL,
@@ -59,12 +55,12 @@ class LoginListViewModel: ObservableObject {
             self.logger.log("Error fetching logins",
                             level: .warning,
                             category: .autofill,
-                            description: "Error fetching addresses: \(error.localizedDescription)")
+                            description: "Error fetching logins: \(error.localizedDescription)")
         }
     }
 }
 
-extension LoginListViewModel: AutofillSheetModel {
+extension LoginBottomSheetViewModel: AutofillBottomSheetModel {
     var listItems: [AutofillListItem] {
         logins.enumerated().map { index, login in
             let username = login.username.isEmpty ? String.PasswordAutofill.LoginListCellNoUsername : login.username
@@ -72,44 +68,18 @@ extension LoginListViewModel: AutofillSheetModel {
                 icon: .symbol(StandardImageIdentifiers.Large.login),
                 title: login.origin,
                 description: username,
-                a11yLabel: "\(login.origin), \(username)",
+                a11yLabel: AttributedString("\(login.origin), \(username)"),
                 a11yIdentifier: "loginCell_\(index)",
                 action: { [onLoginCellTap] in onLoginCellTap(login) }
             )
         }
     }
 
-    var footerItems: [AutofillSheetFooterItem] {
+    var footerItems: [AutofillBottomSheetFooterItem] {
         [.link(title: .PasswordAutofill.ManagePasswordsButton, action: manageLoginInfoAction)]
     }
 
     func load() async {
         await fetchLogins()
-    }
-}
-
-class MockLoginLogger: Logger, @unchecked Sendable {
-    var crashedLastLaunch = false
-    var savedMessage: String?
-    var savedLevel: LoggerLevel?
-    var savedCategory: LoggerCategory?
-
-    func setup(sendCrashReports: Bool) {}
-    func configure(crashManager: Common.CrashManager) {}
-    func copyLogsToDocuments() {}
-    func logCustomError(error: Error) {}
-    func deleteCachedLogFiles() {}
-
-    func log(_ message: String,
-             level: LoggerLevel,
-             category: LoggerCategory,
-             extra: [String: String]? = nil,
-             description: String? = nil,
-             file: String = #filePath,
-             function: String = #function,
-             line: Int = #line) {
-        savedMessage = message
-        savedLevel = level
-        savedCategory = category
     }
 }

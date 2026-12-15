@@ -188,7 +188,7 @@ class CredentialAutofillCoordinator: BaseCoordinator {
 
     @MainActor
     func showSavedLoginAutofill(tabURL: URL, currentRequestId: String, field: FocusFieldType) {
-        let viewModel = LoginListViewModel(
+        let viewModel = LoginBottomSheetViewModel(
             tabURL: tabURL,
             field: field,
             loginStorage: profile.logins,

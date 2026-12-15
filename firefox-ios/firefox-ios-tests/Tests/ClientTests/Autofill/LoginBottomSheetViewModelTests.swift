@@ -11,10 +11,10 @@ import XCTest
 
 @testable import Client
 
-class LoginListViewModelTests: XCTestCase {
+class LoginBottomSheetViewModelTests: XCTestCase {
     @MainActor
     func testInitialization() {
-        let viewModel = LoginListViewModel(
+        let viewModel = LoginBottomSheetViewModel(
             tabURL: URL(string: "https://example.com")!,
             field: FocusFieldType.password,
             loginStorage: MockLoginStorage(),
@@ -31,7 +31,7 @@ class LoginListViewModelTests: XCTestCase {
     func testFetchLoginsSuccess() async {
         let mockLoginStorage = MockLoginStorage()
 
-        let viewModel = LoginListViewModel(
+        let viewModel = LoginBottomSheetViewModel(
             tabURL: URL(string: "https://test.com")!,
             field: FocusFieldType.password,
             loginStorage: mockLoginStorage,
@@ -53,7 +53,7 @@ class LoginListViewModelTests: XCTestCase {
 
         let mockLogger = MockLogger()
 
-        let viewModel = LoginListViewModel(
+        let viewModel = LoginBottomSheetViewModel(
             tabURL: URL(string: "https://example.com")!,
             field: FocusFieldType.password,
             loginStorage: mockLoginStorage,
@@ -73,7 +73,7 @@ class LoginListViewModelTests: XCTestCase {
     func testOnLoginCellTap() {
         var didTapLogin = false
 
-        let viewModel = LoginListViewModel(
+        let viewModel = LoginBottomSheetViewModel(
             tabURL: URL(string: "https://example.com")!,
             field: FocusFieldType.password,
             loginStorage: MockLoginStorage(),
@@ -99,7 +99,7 @@ class LoginListViewModelTests: XCTestCase {
     func testManageLoginInfoAction() {
         var didTapManageInfo = false
 
-        let viewModel = LoginListViewModel(
+        let viewModel = LoginBottomSheetViewModel(
             tabURL: URL(string: "https://example.com")!,
             field: FocusFieldType.password,
             loginStorage: MockLoginStorage(),
@@ -159,8 +159,8 @@ class LoginListViewModelTests: XCTestCase {
 
     @MainActor
     private func createListSubject(onLoginCellTap: @escaping (Login) -> Void = { _ in },
-                                   manageLoginInfoAction: @escaping () -> Void = {}) -> LoginListViewModel {
-        LoginListViewModel(
+                                   manageLoginInfoAction: @escaping () -> Void = {}) -> LoginBottomSheetViewModel {
+        LoginBottomSheetViewModel(
             tabURL: URL(string: "https://example.com")!,
             field: FocusFieldType.password,
             loginStorage: MockLoginStorage(),

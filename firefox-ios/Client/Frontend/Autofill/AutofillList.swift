@@ -18,7 +18,9 @@ struct AutofillListItem {
     let icon: AutofillListIcon
     let title: String
     let description: String?
-    let a11yLabel: String
+    /// Spoken by VoiceOver instead of the title and description. Use accessibility attributes such as
+    /// `accessibilitySpeechSpellsOutCharacters` to fine tune how it's read.
+    let a11yLabel: AttributedString
     let a11yIdentifier: String
     let action: (() -> Void)?
 }
@@ -39,14 +41,15 @@ struct AutofillList: View {
         }
     }
 
-    let windowUUID: WindowUUID
     let items: [AutofillListItem]
-    @Environment(\.themeManager)
-    var themeManager
-    @State private var theme: Theme?
+    let theme: Theme
 
     /// Every row uses the same icon slot so titles line up, sized for logos if any row shows one.
     private var iconSlotSize: CGFloat {
+        Self.iconSlotSize(for: items)
+    }
+
+    private static func iconSlotSize(for items: [AutofillListItem]) -> CGFloat {
         let hasLogo = items.contains {
             if case .logo = $0.icon { return true }
             return false
@@ -54,8 +57,14 @@ struct AutofillList: View {
         return hasLogo ? UX.logoSize : UX.iconSize
     }
 
+    /// The width of the icon column, including the spacing to the titles. Content below the list is indented by
+    /// it to line up with the titles.
+    static func iconColumnWidth(for items: [AutofillListItem]) -> CGFloat {
+        iconSlotSize(for: items) + UX.iconTitleSpacing
+    }
+
     private var colors: ThemeColourPalette {
-        (theme ?? themeManager.getCurrentTheme(for: windowUUID)).colors
+        theme.colors
     }
 
     var body: some View {
@@ -64,20 +73,13 @@ struct AutofillList: View {
                 if index > 0 {
                     Color(colors.borderPrimary)
                         .frame(height: UX.dividerHeight)
-                        .padding(.leading, UX.horizontalPadding + iconSlotSize + UX.iconTitleSpacing)
+                        .padding(.leading, UX.horizontalPadding + Self.iconColumnWidth(for: items))
                 }
                 row(for: item)
             }
         }
         .background(Color(colors.layer2))
         .clipShape(RoundedRectangle(cornerRadius: UX.cornerRadius, style: .continuous))
-        .onAppear {
-            theme = themeManager.getCurrentTheme(for: windowUUID)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .ThemeDidChange)) { notification in
-            guard let uuid = notification.windowUUID, uuid == windowUUID else { return }
-            theme = themeManager.getCurrentTheme(for: windowUUID)
-        }
     }
 
     @ViewBuilder
@@ -126,7 +128,7 @@ struct AutofillList: View {
         .buttonStyle(AutofillListRowButtonStyle(highlightColor: Color(colors.layer5Hover)))
         .disabled(item.action == nil)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.a11yLabel)
+        .accessibilityLabel(Text(item.a11yLabel))
         .accessibilityIdentifier(item.a11yIdentifier)
         .accessibilityAddTraits(item.action == nil ? [] : .isButton)
         .accessibilityRemoveTraits(item.action == nil ? .isButton : [])

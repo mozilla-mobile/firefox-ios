@@ -1047,7 +1047,6 @@ enum AccessibilityIdentifiers {
     }
 
     enum RememberCreditCard {
-        static let rememberCreditCardHeader = "RememberCreditCard.Header"
         static let yesButton = "RememberCreditCard.yesButton"
         static let manageCardsButton = "RememberCreditCard.manageCardsButton"
     }
@@ -1061,15 +1060,12 @@ enum AccessibilityIdentifiers {
 
     enum PasswordGenerator {
         static let closeButton = "PasswordGenerator.closeButton"
-        static let headerLabel = "PasswordGenerator.headerLabel"
         static let usePasswordButton = "PasswordGenerator.usePasswordButton"
-        static let headerImage = "PasswordGenerator.headerImage"
         static let descriptionLabel = "PasswordGenerator.descriptionLabel"
         static let passwordField = "PasswordGenerator.passwordField"
         static let passwordRefreshButton = "PasswordGenerator.passwordRefreshButton"
         static let passwordlabel = "PasswordGenerator.passwordLabel"
         static let content = "PasswordGenerator.content"
-        static let header = "PasswordGenerator.header"
         static let keyboardButton = "PasswordGenerator.keyboardButton"
     }
 

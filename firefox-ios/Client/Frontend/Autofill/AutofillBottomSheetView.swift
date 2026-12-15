@@ -7,29 +7,30 @@ import ComponentLibrary
 import SwiftUI
 
 /// An action shown below the list of an autofill bottom sheet.
-enum AutofillSheetFooterItem {
+enum AutofillBottomSheetFooterItem {
     case link(title: String,
               a11yIdentifier: String = AccessibilityIdentifiers.Autofill.footerPrimaryAction,
               action: () -> Void)
     case primaryButton(title: String, a11yIdentifier: String, action: () -> Void)
+    case tertiaryButton(title: String, a11yIdentifier: String, action: () -> Void)
 }
 
-/// Provides the content of an `AutofillSheetView`: the rows of the list and the actions below it.
+/// Provides the content of an `AutofillBottomSheetView`: the rows of the list and the actions below it.
 @MainActor
-protocol AutofillSheetModel: ObservableObject {
+protocol AutofillBottomSheetModel: ObservableObject {
     var listItems: [AutofillListItem] { get }
-    var footerItems: [AutofillSheetFooterItem] { get }
+    var footerItems: [AutofillBottomSheetFooterItem] { get }
     /// Called when the sheet appears, to fetch the entries.
     func load() async
 }
 
-extension AutofillSheetModel {
+extension AutofillBottomSheetModel {
     func load() async {}
 }
 
 /// The content of an autofill bottom sheet: the entries, followed by the footer items.
 /// It always starts at the top, even when the sheet is taller than the content.
-struct AutofillSheetView<Model: AutofillSheetModel>: View {
+struct AutofillBottomSheetView<Model: AutofillBottomSheetModel>: View {
     let windowUUID: WindowUUID
     @ObservedObject var model: Model
     @Environment(\.themeManager)
@@ -42,7 +43,7 @@ struct AutofillSheetView<Model: AutofillSheetModel>: View {
 
     var body: some View {
         VStack {
-            AutofillList(windowUUID: windowUUID, items: model.listItems)
+            AutofillList(items: model.listItems, theme: currentTheme)
             ForEach(Array(model.footerItems.enumerated()), id: \.offset) { _, item in
                 footer(for: item)
             }
@@ -62,18 +63,24 @@ struct AutofillSheetView<Model: AutofillSheetModel>: View {
     }
 
     @ViewBuilder
-    private func footer(for item: AutofillSheetFooterItem) -> some View {
+    private func footer(for item: AutofillBottomSheetFooterItem) -> some View {
         switch item {
         case let .link(title, a11yIdentifier, action):
-            AutofillFooterView(windowUUID: windowUUID,
-                               title: title,
-                               a11yIdentifier: a11yIdentifier,
-                               primaryAction: action)
+            // `LinkButtonView` has the same horizontal inset as the list rows, so this lines it up with the titles.
+            LinkButtonView(title: title, accessibilityIdentifier: a11yIdentifier, action: action)
+                .tint(Color(currentTheme.colors.textAccent))
+                .padding(.leading, AutofillList.iconColumnWidth(for: model.listItems))
         case let .primaryButton(title, a11yIdentifier, action):
             Button(action: action) {
                 Text(title)
             }
             .primaryButtonStyle(theme: currentTheme)
+            .accessibilityIdentifier(a11yIdentifier)
+        case let .tertiaryButton(title, a11yIdentifier, action):
+            Button(action: action) {
+                Text(title)
+            }
+            .tertiaryButtonStyle(theme: currentTheme)
             .accessibilityIdentifier(a11yIdentifier)
         }
     }

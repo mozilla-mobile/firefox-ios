@@ -11,22 +11,8 @@ import WebKit
 
 class PasswordGeneratorViewController: UIViewController, StoreSubscriber, Themeable, Notifiable {
     private enum UX {
-        static let containerVerticalPadding: CGFloat = 20
-        static let containerHorizontalPaddingSm: CGFloat = 20
-        static let containerHorizontalPaddingMd: CGFloat = 90
-        static let containerHorizontalPaddingLg: CGFloat = 270
-        static let containerElementsVerticalPadding: CGFloat = 16
-        static let headerTrailingPadding: CGFloat = 45
-    }
-
-    private func getContainerHorizontalPadding() -> CGFloat {
-        if UIDevice.current.orientation.isLandscape {
-             return UIDevice.current.userInterfaceIdiom == .pad ? UX.containerHorizontalPaddingLg :
-                UX.containerHorizontalPaddingMd
-        } else {
-             return UIDevice.current.userInterfaceIdiom == .pad ? UX.containerHorizontalPaddingMd :
-                UX.containerHorizontalPaddingSm
-        }
+        static let padding: CGFloat = 16
+        static let spacing: CGFloat = 16
     }
 
     // MARK: - Redux
@@ -44,8 +30,10 @@ class PasswordGeneratorViewController: UIViewController, StoreSubscriber, Themea
 
     // MARK: - Views
 
-    private lazy var contentView: UIView = .build { view in
-        view.accessibilityIdentifier = AccessibilityIdentifiers.PasswordGenerator.content
+    private lazy var contentView: UIStackView = .build { stackView in
+        stackView.axis = .vertical
+        stackView.spacing = UX.spacing
+        stackView.accessibilityIdentifier = AccessibilityIdentifiers.PasswordGenerator.content
     }
 
     private lazy var descriptionLabel: UILabel = .build { label in
@@ -55,8 +43,6 @@ class PasswordGeneratorViewController: UIViewController, StoreSubscriber, Themea
         label.text = .PasswordGenerator.Description
         label.accessibilityIdentifier = AccessibilityIdentifiers.PasswordGenerator.descriptionLabel
     }
-
-    private lazy var header: PasswordGeneratorHeaderView = .build()
 
     private lazy var passwordField: PasswordGeneratorPasswordFieldView = .build { [weak self] view in
         view.refreshPasswordButtonOnClick = { [weak self] in
@@ -70,6 +56,9 @@ class PasswordGeneratorViewController: UIViewController, StoreSubscriber, Themea
     }
 
     private lazy var usePasswordButton: PrimaryRoundedButton = .build()
+
+    /// Dismisses the sheet after the user picked the password. Falls back to `dismiss(animated:)` when `nil`.
+    var onUsePassword: (() -> Void)?
 
     // MARK: - Initializers
 
@@ -118,9 +107,6 @@ class PasswordGeneratorViewController: UIViewController, StoreSubscriber, Themea
         setupView()
         listenForThemeChanges(withNotificationCenter: notificationCenter)
         applyTheme()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            UIAccessibility.post(notification: .screenChanged, argument: self.header)
-        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -129,70 +115,38 @@ class PasswordGeneratorViewController: UIViewController, StoreSubscriber, Themea
     }
 
     private func setupView() {
-        // Adding Subviews
         view.addSubview(contentView)
-        contentView.addSubviews(header, descriptionLabel, passwordField, usePasswordButton)
-
-        // Content View Constraints
-        let containerHorizontalPadding = getContainerHorizontalPadding()
+        contentView.addArrangedSubview(descriptionLabel)
+        contentView.addArrangedSubview(passwordField)
+        contentView.addArrangedSubview(usePasswordButton)
         NSLayoutConstraint.activate([
-            contentView.leadingAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.leadingAnchor,
-                constant: containerHorizontalPadding),
-            contentView.trailingAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.trailingAnchor,
-                constant: -containerHorizontalPadding),
-            contentView.topAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.topAnchor,
-                constant: UX.containerVerticalPadding),
-            contentView.bottomAnchor.constraint(
-                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
-                constant: -UX.containerVerticalPadding)
-        ])
-
-        // Content View Elements Layout
-        NSLayoutConstraint.activate([
-            header.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            header.trailingAnchor.constraint(
-                equalTo: contentView.trailingAnchor,
-                constant: -UX.headerTrailingPadding),
-            header.topAnchor.constraint(equalTo: contentView.topAnchor),
-            descriptionLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            descriptionLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            descriptionLabel.topAnchor.constraint(
-                equalTo: header.bottomAnchor,
-                constant: UX.containerElementsVerticalPadding),
-            passwordField.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            passwordField.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            passwordField.topAnchor.constraint(
-                equalTo: descriptionLabel.bottomAnchor,
-                constant: UX.containerElementsVerticalPadding),
-            usePasswordButton.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            usePasswordButton.trailingAnchor.constraint(
-                equalTo: passwordField.trailingAnchor),
-            usePasswordButton.topAnchor.constraint(
-                equalTo: passwordField.bottomAnchor,
-                constant: UX.containerElementsVerticalPadding),
-            usePasswordButton.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            contentView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: UX.padding),
+            contentView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -UX.padding),
+            contentView.topAnchor.constraint(equalTo: view.topAnchor, constant: UX.padding),
+            contentView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -UX.padding)
         ])
     }
+
     // MARK: - Interaction Handlers
     @objc
     func useButtonOnClick() {
         store.dispatch(PasswordGeneratorAction(windowUUID: windowUUID,
                                                actionType: PasswordGeneratorActionType.userTappedUsePassword,
                                                frameContext: frameContext))
-        dismiss(animated: true)
+        guard let onUsePassword else {
+            dismiss(animated: true)
+            return
+        }
+        onUsePassword()
     }
 
     // MARK: - Themable
     func applyTheme() {
         let theme = themeManager.getCurrentTheme(for: windowUUID)
-        view.backgroundColor = theme.colors.layer3
+        view.backgroundColor = .clear
         descriptionLabel.textColor = theme.colors.textSecondary
         usePasswordButton.applyTheme(theme: theme)
         passwordField.applyTheme(theme: theme)
-        header.applyTheme(theme: theme)
     }
 
     private func configureUsePasswordButton() {

@@ -13,6 +13,7 @@ final class PasswordGeneratorPasswordFieldView: UIView, ThemeApplicable, Notifia
         static let passwordFieldVerticalPadding: CGFloat = 10
         static let passwordLabelAndButtonSpacing: CGFloat = 10
         static let passwordRefreshButtonHeight: CGFloat = 18
+        static let minimumTapSize: CGFloat = 44
         static let passwordHiddenAlpha: CGFloat = 0
         static let passwordVisibleAlpha: CGFloat = 1
     }
@@ -126,6 +127,15 @@ final class PasswordGeneratorPasswordFieldView: UIView, ThemeApplicable, Notifia
         let menuController = UIMenuController.shared
         menuController.menuItems = [copyItem]
         menuController.showMenu(from: passwordLabel, rect: passwordLabel.bounds)
+    }
+
+    /// Extends the touch area of the small refresh button to the minimum recommended tap size.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let inset = min(0, (passwordRefreshButton.bounds.width - UX.minimumTapSize) / 2)
+        if passwordRefreshButton.frame.insetBy(dx: inset, dy: inset).contains(point) {
+            return passwordRefreshButton
+        }
+        return super.hitTest(point, with: event)
     }
 
     override var canBecomeFirstResponder: Bool {

@@ -99,10 +99,6 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
 
         subject.state = .save
         XCTAssertTrue(subject.state.yesButtonTitle == .CreditCard.RememberCreditCard.MainButtonTitle)
-        XCTAssertTrue(subject.state.notNowButtonTitle == .CreditCard.RememberCreditCard.SecondaryButtonTitle)
-        XCTAssertTrue(subject.state.header == String(
-            format: String.CreditCard.RememberCreditCard.Header,
-            AppName.shortName.rawValue))
         XCTAssertTrue(subject.state.title == .CreditCard.RememberCreditCard.MainTitle)
     }
 
@@ -112,7 +108,6 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
 
         subject.state = .update
         XCTAssertTrue(subject.state.yesButtonTitle == .CreditCard.UpdateCreditCard.MainButtonTitle)
-        XCTAssertTrue(subject.state.notNowButtonTitle == .CreditCard.UpdateCreditCard.SecondaryButtonTitle)
         XCTAssertTrue(subject.state.title == .CreditCard.UpdateCreditCard.MainTitle)
     }
 
@@ -548,13 +543,20 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
     }
 
     @MainActor
-    func testFooterItems_withUpdateState_isManageCardsLinkAndSaveButton() {
+    func testFooterItems_withUpdateState_isSaveButtonAboveManageCardsButton() {
         let subject = createSubject(state: .update)
+        var didTapManageCards = false
+        subject.didTapManageCardsClosure = { didTapManageCards = true }
 
         XCTAssertEqual(footerIdentifiers(of: subject), [
-            AccessibilityIdentifiers.RememberCreditCard.manageCardsButton,
-            AccessibilityIdentifiers.RememberCreditCard.yesButton
+            AccessibilityIdentifiers.RememberCreditCard.yesButton,
+            AccessibilityIdentifiers.RememberCreditCard.manageCardsButton
         ])
+        guard case let .tertiaryButton(_, _, action) = subject.footerItems.last else {
+            return XCTFail("Expected a tertiary button")
+        }
+        action()
+        XCTAssertTrue(didTapManageCards)
     }
 
     @MainActor
@@ -573,13 +575,37 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
         XCTAssertTrue(didTapManageCards)
     }
 
+    @MainActor
+    func testFooterItems_primaryButtonTitleMatchesState() {
+        for state in [CreditCardBottomSheetState.save, .update] {
+            let subject = createSubject(state: state)
+
+            guard case let .primaryButton(title, _, _) = subject.footerItems.first else {
+                return XCTFail("Expected a primary button")
+            }
+            XCTAssertEqual(title, state.yesButtonTitle)
+        }
+    }
+
+    @MainActor
+    func testListItems_a11yLabel_spellsOutLastFourDigits() throws {
+        let subject = createSubject(state: .selectSavedCard, preloadedCreditCards: [sampleCreditCard])
+        let label = try XCTUnwrap(subject.listItems.first?.a11yLabel)
+        let range = try XCTUnwrap(label.range(of: sampleCreditCard.ccNumberLast4))
+
+        XCTAssertEqual(label[range].accessibilitySpeechSpellsOutCharacters, true)
+        XCTAssertTrue(String(label.characters).contains(sampleCreditCard.ccName))
+    }
+
     // MARK: Helper methods
 
     @MainActor
     private func footerIdentifiers(of subject: CreditCardBottomSheetViewModel) -> [String] {
         subject.footerItems.map { item in
             switch item {
-            case let .link(_, a11yIdentifier, _), let .primaryButton(_, a11yIdentifier, _):
+            case let .link(_, a11yIdentifier, _),
+                 let .primaryButton(_, a11yIdentifier, _),
+                 let .tertiaryButton(_, a11yIdentifier, _):
                 return a11yIdentifier
             }
         }

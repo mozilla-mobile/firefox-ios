@@ -1809,19 +1809,15 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         store.dispatch(action)
 
-        let bottomSheetVM = BottomSheetViewModel(
-            shouldDismissForTapOutside: true,
-            closeButtonA11yLabel: .PasswordGenerator.CloseButtonA11yLabel,
-            closeButtonA11yIdentifier: AccessibilityIdentifiers.PasswordGenerator.closeButton
-        )
-
-        let bottomSheetVC = BottomSheetViewController(
-            viewModel: bottomSheetVM,
-            childViewController: passwordGenVC,
-            usingDimmedBackground: true,
-            windowUUID: windowUUID
-        )
-        present(bottomSheetVC)
+        passwordGenVC.onUsePassword = { [weak self] in
+            self?.router.dismiss(animated: true)
+        }
+        AutofillBottomSheet.present(child: passwordGenVC,
+                                    title: .PasswordGenerator.Title,
+                                    closeButtonA11yIdentifier: AccessibilityIdentifiers.PasswordGenerator.closeButton,
+                                    isResizable: false,
+                                    windowUUID: windowUUID,
+                                    router: router)
     }
 
     // MARK: - WallpaperEngagementCoordinatorDelegate

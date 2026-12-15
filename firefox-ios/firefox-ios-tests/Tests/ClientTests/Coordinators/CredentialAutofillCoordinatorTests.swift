@@ -220,7 +220,7 @@ final class CredentialAutofillCoordinatorTests: XCTestCase {
         let navigationController = try XCTUnwrap(router.presentedViewController as? UINavigationController)
         let bottomSheet = try XCTUnwrap(navigationController.viewControllers.first as? AutofillBottomSheetViewController)
         let hostingController = try XCTUnwrap(
-            bottomSheet.child as? SelfSizingHostingController<AutofillSheetView<LoginListViewModel>>
+            bottomSheet.child as? AutofillBottomSheetHostingController<LoginBottomSheetViewModel>
         )
         hostingController.rootView.model.onLoginCellTap(login)
     }

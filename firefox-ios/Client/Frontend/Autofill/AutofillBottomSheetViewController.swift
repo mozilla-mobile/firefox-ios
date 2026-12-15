@@ -6,25 +6,25 @@ import Common
 import ComponentLibrary
 import SwiftUI
 
-/// Presents the autofill bottom sheets (passwords, payment methods and addresses) the same way as other
-/// sheets in the app, e.g. the Ad Blocker settings: a navigation controller with a centered title, a grabber
-/// and a trailing close button.
+/// Presents the autofill bottom sheets (passwords, payment methods, addresses and the password generator) the same
+/// way as other sheets in the app, e.g. the Ad Blocker settings: a navigation controller with a centered title, a
+/// grabber and a leading close button.
 @MainActor
 enum AutofillBottomSheet {
-    /// Presents an `AutofillSheetView` showing `model`.
+    /// Presents an `AutofillBottomSheetView` showing `model`.
     /// `onDismiss` is called when the user swipes the sheet away or taps the close button.
-    static func present<Model: AutofillSheetModel>(model: Model,
-                                                   title: String,
-                                                   closeButtonA11yIdentifier: String,
-                                                   isResizable: Bool = true,
-                                                   windowUUID: WindowUUID,
-                                                   router: Router,
-                                                   animated: Bool = true,
-                                                   onDismiss: @escaping () -> Void = {}) {
-        let hostingController = SelfSizingHostingController(
-            rootView: AutofillSheetView(windowUUID: windowUUID, model: model)
+    static func present<Model: AutofillBottomSheetModel>(model: Model,
+                                                         title: String,
+                                                         closeButtonA11yIdentifier: String,
+                                                         isResizable: Bool = true,
+                                                         windowUUID: WindowUUID,
+                                                         router: Router,
+                                                         animated: Bool = true,
+                                                         onDismiss: @escaping () -> Void = {}) {
+        let hostingController = AutofillBottomSheetHostingController(
+            rootView: AutofillBottomSheetView(windowUUID: windowUUID, model: model)
         )
-        hostingController.controllerWillDismiss = onDismiss
+        hostingController.onDismiss = onDismiss
         present(child: hostingController,
                 title: title,
                 closeButtonA11yIdentifier: closeButtonA11yIdentifier,
@@ -233,5 +233,28 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
     // MARK: - Themeable
     func applyTheme() {
         view.backgroundColor = themeManager.getCurrentTheme(for: windowUUID).colors.layer1
+    }
+}
+
+/// Hosts an `AutofillBottomSheetView` and reports its size to the sheet as the content changes.
+final class AutofillBottomSheetHostingController<Model: AutofillBottomSheetModel>:
+    UIHostingController<AutofillBottomSheetView<Model>>, BottomSheetChild {
+    var onDismiss: () -> Void = {}
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .clear
+        if #available(iOS 16.0, *) {
+            sizingOptions = [.preferredContentSize]
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        view.invalidateIntrinsicContentSize()
+    }
+
+    func willDismiss() {
+        onDismiss()
     }
 }

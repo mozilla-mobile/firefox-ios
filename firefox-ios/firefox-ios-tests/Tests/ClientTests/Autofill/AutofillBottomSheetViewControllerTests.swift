@@ -39,4 +39,21 @@ final class AutofillBottomSheetViewControllerTests: XCTestCase {
             maximumDetentValue: 0
         ))
     }
+
+    func testIconColumnWidth_withLogo_isWiderThanWithSymbolsOnly() {
+        let symbolsOnly = [makeItem(icon: .symbol("symbol"))]
+        let withLogo = [makeItem(icon: .symbol("symbol")), makeItem(icon: .logo("logo"))]
+
+        XCTAssertEqual(AutofillList.iconColumnWidth(for: symbolsOnly), 40)
+        XCTAssertEqual(AutofillList.iconColumnWidth(for: withLogo), 56)
+    }
+
+    private func makeItem(icon: AutofillListIcon) -> AutofillListItem {
+        AutofillListItem(icon: icon,
+                         title: "Title",
+                         description: nil,
+                         a11yLabel: AttributedString("Title"),
+                         a11yIdentifier: "item",
+                         action: nil)
+    }
 }

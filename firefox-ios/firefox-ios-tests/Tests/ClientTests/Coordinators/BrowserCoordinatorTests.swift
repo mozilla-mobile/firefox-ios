@@ -881,7 +881,10 @@ final class BrowserCoordinatorTests: XCTestCase,
         subject.showPasswordGenerator(tab: mockTab, frameContext: frameContext)
 
         XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(mockRouter.presentedViewController is BottomSheetViewController)
+        let navigationController = mockRouter.presentedViewController as? UINavigationController
+        let bottomSheet = navigationController?.viewControllers.first as? AutofillBottomSheetViewController
+        XCTAssertEqual(bottomSheet?.title, .PasswordGenerator.Title)
+        XCTAssertTrue(bottomSheet?.child is PasswordGeneratorViewController)
     }
 
     func testShowContextMenu_addsContextMenuCoordinator() {
