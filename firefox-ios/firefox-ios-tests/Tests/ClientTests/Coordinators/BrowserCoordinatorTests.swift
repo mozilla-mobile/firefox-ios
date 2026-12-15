@@ -938,7 +938,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         subject.showTabTray(selectedPanel: .tabs)
         XCTAssertEqual(subject.childCoordinators.count, 1)
         // Simulate another modal being presented before the deferred tab tray presentation runs
-        mockRouter.presentCalled = 1
+        mockRouter.present(UIViewController(), animated: false, completion: nil)
 
         let exp = expectation(description: "deferred presentation ran")
         DispatchQueue.main.async { exp.fulfill() }
