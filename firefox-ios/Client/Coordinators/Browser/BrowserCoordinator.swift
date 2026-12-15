@@ -219,6 +219,7 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
+        coordinator.delegate = self
         startBlockingSheet(coordinator) { coordinator.start() }
     }
 

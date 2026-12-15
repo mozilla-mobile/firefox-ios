@@ -302,6 +302,20 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(mockRouter.presentCalled, 1)
     }
 
+    func testShowHomepage_whenWallpaperEngagementIsEligible_setsSelfAsWallpaperDelegate() throws {
+        enableWallpaperEngagement()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+
+        showHomepage(on: subject)
+
+        let wallpaperCoordinator = try XCTUnwrap(
+            subject.childCoordinators.compactMap { $0 as? WallpaperEngagementCoordinator }.first
+        )
+        XCTAssertTrue(wallpaperCoordinator.delegate === subject)
+    }
+
     func testShowHomepage_whenSomethingIsPresentedBeforeWallpaperStarts_removesWallpaperChild() async {
         enableWallpaperEngagement()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
