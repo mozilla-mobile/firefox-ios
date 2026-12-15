@@ -66,9 +66,11 @@ public final class DefaultURLFormatter: URLFormatter {
         let isHostWithPort = url.host == nil && entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) != nil
         if isHostWithPort { return nil }
 
-        // Check presence of top-level domain if scheme is "http://" or "https://"
+        // Dot-less hosts (e.g. `http://intranet`) are allowed when the scheme is explicit,
+        // as long as they are a single hostname label that isn't only digits
         if entry.hasPrefix("http://") || entry.hasPrefix("https://") {
-            if !entry.contains(".") {
+            guard let host = url.host,
+                  host.contains(".") || isDotlessHostname(host) else {
                 return nil
             }
         }
@@ -80,6 +82,11 @@ public final class DefaultURLFormatter: URLFormatter {
         } else {
             return nil
         }
+    }
+
+    private func isDotlessHostname(_ host: String) -> Bool {
+        return host.contains(where: \.isLetter)
+            && host.allSatisfy { ($0.isASCII && ($0.isLetter || $0.isNumber)) || $0 == "-" }
     }
 
     private func handleURL(with entry: String) -> URL? {

@@ -205,6 +205,51 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, "http://mozilla.org:8080/path")
     }
 
+    func testGetURLGivenHTTPDotlessHostThenValidInitialURL() {
+        let initialUrl = "http://mozilla"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSDotlessHostWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "https://intranet:8443/portal"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPLocalHostWithPortThenValidInitialURL() {
+        let initialUrl = "http://localhost:3000"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSLocalHostWithPathThenValidInitialURL() {
+        let initialUrl = "https://localhost/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPDotlessHostWithPathThenValidInitialURL() {
+        let initialUrl = "http://router/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
     // MARK: - Invalid cases
 
     func testGetURLGivenEmptyURLThenInvalidURL() {
@@ -486,8 +531,8 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testGetURLGivenNoTLDThenInvalidURL() {
-        let initialUrl = "http://mozilla"
+    func testGetURLGivenNoSchemeDotlessHostThenInvalidURL() {
+        let initialUrl = "intranet/path"
         let subject = DefaultURLFormatter()
 
         let result = subject.getURL(entry: initialUrl)
