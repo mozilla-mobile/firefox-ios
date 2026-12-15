@@ -476,7 +476,14 @@ final class BrowserCoordinator: BaseCoordinator,
             handle(homepanelSection: section)
 
         case let .settings(section):
-            show(settings: section)
+            guard isSettingsSectionAvailable(section) else { return }
+            // TODO(FXIOS-17636): Settings deep links open the full settings flow, while some menu entry points use a
+            // dedicated sheet. VPN uses the menu sheet to match its UX. We should refactor this ticket above.
+            if section == .vpn {
+                presentVPNSettings()
+            } else {
+                show(settings: section)
+            }
 
         case let .action(routeAction):
             switch routeAction {
@@ -591,6 +598,17 @@ final class BrowserCoordinator: BaseCoordinator,
             toastContainer: browserViewController.contentContainer,
             popoverArrowDirection: .any
         )
+    }
+
+    /// Deep links to a settings section the user can't access are dropped instead of opening settings.
+    private func isSettingsSectionAvailable(_ section: Route.SettingsSection) -> Bool {
+        switch section {
+        case .vpn:
+            guard #available(iOS 17.0, *) else { return false }
+            return featureFlagsProvider.isEnabled(.vpnFeature)
+        default:
+            return true
+        }
     }
 
     private func canHandleSettings(with section: Route.SettingsSection) -> Bool {
