@@ -666,9 +666,11 @@ class BrowserViewController: UIViewController,
 
     func searchBarPositionDidChange(newSearchBarPosition: SearchBarPosition?) {
         guard let newSearchBarPosition else { return }
-        // iPhone Duo edge case: Changing top bar mode to bottom from the app settings should not
-        // update the UI to bottom bar when in expanded mode.
-        let effectiveSearchBarPosition: SearchBarPosition = traitCollection.duoExpanded ? .top : newSearchBarPosition
+        // The position selected in settings is not applied when the layout can't show the bottom toolbar
+        // (iPhone landscape, iPhone Duo expanded). It's kept as the user preference and applied once the
+        // layout allows it, see `updateAddressToolbarContainerPosition`.
+        let effectiveSearchBarPosition = toolbarHelper.effectiveSearchBarPosition(for: newSearchBarPosition,
+                                                                                  traitCollection: traitCollection)
 
         isBottomSearchBar = effectiveSearchBarPosition == .bottom
         tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
