@@ -7,19 +7,17 @@ import Shared
 
 #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
 final class ResetInstallationHistorySetting: HiddenSetting {
-    enum Flow {
-        case newInstallation
-        case reinstall
-    }
+    private let preparer: InstallationFlowPreparer
 
-    private let historyStore: InstallationHistoryStoring
-    private let installationPrefs: Prefs
-
-    init(settings: SettingsTableViewController,
-         historyStore: InstallationHistoryStoring = InstallationHistoryStore(),
-         installationPrefs: Prefs = NSUserDefaultsPrefs(prefix: "installationTelemetry", userDefaults: .standard)) {
-        self.historyStore = historyStore
-        self.installationPrefs = installationPrefs
+    init(
+        settings: SettingsTableViewController,
+        historyStore: InstallationHistoryStoring = InstallationHistoryStore(),
+        installationPrefs: Prefs = NSUserDefaultsPrefs(
+            prefix: InstallationTelemetryService.installationTelemetryServiceUserDefaultsPrefix,
+            userDefaults: .standard
+        )
+    ) {
+        self.preparer = InstallationFlowPreparer(historyStore: historyStore, installationPrefs: installationPrefs)
         super.init(settings: settings)
     }
 
@@ -46,22 +44,15 @@ final class ResetInstallationHistorySetting: HiddenSetting {
         present(alert)
     }
 
-    func prepare(_ flow: Flow) {
+    func prepare(_ flow: InstallationFlowPreparer.Flow) {
         do {
-            switch flow {
-            case .newInstallation:
-                try historyStore.resetForTesting()
-            case .reinstall:
-                guard case .valid = try historyStore.load() else {
-                    showResult(title: "Installation history needed",
-                               message: "Run the new installation flow first to create history, then test a reinstall.")
-                    return
-                }
-            }
-            installationPrefs.setBool(false, forKey: PrefsKeys.installationProcessedKey)
+            try preparer.prepare(flow)
             showResult(title: flow == .newInstallation ? "New installation ready" : "Reinstall ready",
                        message: "Fully close and reopen Firefox to run the selected flow. " +
                            "Your account, onboarding and privacy settings are unchanged.")
+        } catch InstallationFlowPreparer.PreparationError.historyMissing {
+            showResult(title: "Installation history needed",
+                       message: "Run the new installation flow first to create history, then test a reinstall.")
         } catch {
             showResult(title: "Could not prepare installation flow", message: error.localizedDescription)
         }

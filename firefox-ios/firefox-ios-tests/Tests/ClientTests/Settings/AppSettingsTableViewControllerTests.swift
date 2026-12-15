@@ -228,7 +228,7 @@ class AppSettingsTableViewControllerTests: XCTestCase {
                                                       historyStore: historyStore,
                                                       installationPrefs: profile.prefs)
 
-        for flow in [ResetInstallationHistorySetting.Flow.newInstallation, .reinstall] {
+        for flow in [InstallationFlowPreparer.Flow.newInstallation, .reinstall] {
             subject.prepare(flow)
 
             XCTAssertEqual(profile.prefs.boolForKey(PrefsKeys.installationProcessedKey), true)

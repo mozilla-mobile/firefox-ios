@@ -131,12 +131,13 @@ final class TelemetryVerifier {
         return ping
     }
 
-    /// Waits `duration` seconds and fails if the app sends a ping named `pingName` during that time.
+    /// Always waits exactly `duration` seconds and fails if the app sends a ping named `pingName` during that time.
     /// - Parameter since: Also fail for matching pings received after this mark. Defaults to every ping since app launch.
+    /// NOTE: If UI Telemetry tests are taking too long to execute with this method, we can lower the default `TIMEOUT`.
     func assertPingNotSent(
         _ pingName: GleanPingName,
         since mark: TelemetryMark? = nil,
-        within duration: TimeInterval,
+        within duration: TimeInterval = TIMEOUT,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {

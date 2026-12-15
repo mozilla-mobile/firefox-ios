@@ -45,6 +45,14 @@ public enum LaunchArguments {
     public static let LoadDatabasePrefix = "FIREFOX_LOAD_DB_NAMED:"
     public static let LoadTabsStateArchive = "LOAD_TABS_STATE_ARCHIVE_NAMED:"
 
+    // MARK: iOS Installations
+    /// Clears the installation history kept in the keychain and marks the installation as unprocessed, so the launch counts
+    /// as a first install (NOTE: The keychain survives `ClearProfile` and app reinstalls)
+    public static let ResetInstallationHistory = "FIREFOX_RESET_INSTALLATION_HISTORY"
+    /// Keeps the installation history in the keychain but marks the installation as unprocessed, so the launch counts as a
+    /// reinstall on this device and increments the install counter.
+    public static let SimulateReinstall = "FIREFOX_SIMULATE_REINSTALL"
+
     /// After the colon, put a URL to route once startup finishes, as if the app had been opened with it
     /// (an internal scheme deep link such as `fennec://deep-link?url=settings/theme`).
     /// For web pages, use `fennec://open-url?url=<encoded url>`: a bare http(s) URL is handled as Firefox being
