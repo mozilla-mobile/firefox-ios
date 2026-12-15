@@ -29,6 +29,8 @@ public final class DefaultURLFormatter: URLFormatter {
     }
 
     public func getURL(entry: String) -> URL? {
+        let entry = entry.trimmingCharacters(in: .whitespacesAndNewlines)
+
         // If it's an Internal URL no formatting should happen
         if let url = URL(string: entry), WKInternalURL.isValid(url: url) {
             return URL(string: entry)
@@ -122,22 +124,19 @@ public final class DefaultURLFormatter: URLFormatter {
 
     // Handle the entry if it has no scheme
     private func handleNoScheme(with entry: String) -> URL? {
-        // First trim white spaces
-        let trimmedEntry = entry.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
-
         // Make sure there's at least one "." in the host. This means
         // we'll allow single-word searches (e.g., "foo") at the expense
         // of breaking single-word hosts without a scheme
-        if !trimmedEntry.contains(".") || trimmedEntry.contains(" ") { return nil }
+        if !entry.contains(".") || entry.contains(" ") { return nil }
 
         // If entry is a valid floating point number, don't fixup
-        if Double(trimmedEntry) != nil {
+        if Double(entry) != nil {
             return nil
         }
 
         // If entry doesn't have a valid ending in Public Suffix List
         // and its host is not all digits and dot, stop fix up.
-        if let maybeUrl = URL(string: "http://\(trimmedEntry.lowercased())"),
+        if let maybeUrl = URL(string: "http://\(entry.lowercased())"),
            let host = maybeUrl.host,
            !host.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty,
            maybeUrl.publicSuffix == nil {
@@ -145,7 +144,7 @@ public final class DefaultURLFormatter: URLFormatter {
         }
 
         // Make sure entry only has allowed characters in it
-        guard let escapedURL = trimmedEntry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
+        guard let escapedURL = entry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
             return nil
         }
 

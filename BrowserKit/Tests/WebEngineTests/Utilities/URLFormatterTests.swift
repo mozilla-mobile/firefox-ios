@@ -250,6 +250,42 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, initialUrl)
     }
 
+    func testGetURLGivenURLWithTrailingNewlineThenTrimmedURL() {
+        let initialUrl = "https://mozilla.org\n"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "https://mozilla.org")
+    }
+
+    func testGetURLGivenURLWithSurroundingSpacesThenTrimmedURL() {
+        let initialUrl = "  https://mozilla.org/path  "
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "https://mozilla.org/path")
+    }
+
+    func testGetURLGivenLocalHostWithTrailingSpaceThenTrimmedURL() {
+        let initialUrl = "http://localhost:3000 "
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://localhost:3000")
+    }
+
+    func testGetURLGivenInternalURLWithSurroundingWhitespaceThenTrimmedURL() {
+        let initialUrl = "\tinternal://example.com\n"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "internal://example.com")
+    }
+
     // MARK: - Invalid cases
 
     func testGetURLGivenEmptyURLThenInvalidURL() {
