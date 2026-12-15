@@ -61,7 +61,7 @@ final class ZoomingTests: BaseTestCase {
 
         // Change to portrait and enter in the Tab Tray
         XCUIDevice.shared.orientation = .portrait
-        goToTabTray()
+        toolbarScreen.openTabTray()
 
         // Switch to the private mode and check again the zoom
         tabTrayScreen.switchToPrivateMode()
@@ -106,12 +106,13 @@ final class ZoomingTests: BaseTestCase {
     func testSwitchingZoomedTabs() {
         validateZoomLevelOnSwitchingTabs(inPrivateMode: false)
         // Repeat all steps in private browsing
-        goToTabTray()
+        toolbarScreen.openTabTray()
         tabTrayScreen.switchToPrivateMode()
         validateZoomLevelOnSwitchingTabs(inPrivateMode: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306948
+    // Regression
     func testSwitchingZoomedTabsLandscape() {
         XCUIDevice.shared.orientation = UIDeviceOrientation.landscapeLeft
         waitForRotation(to: .landscapeLeft)
@@ -217,7 +218,7 @@ final class ZoomingTests: BaseTestCase {
     }
 
     private func selectTabTrayWebsites(tab: Int) {
-        goToTabTray()
+        toolbarScreen.openTabTray()
         tabTrayScreen.tapTabAtIndex(index: tab)
         waitUntilPageLoad()
         // Tap on the hamburger menu -> Tap on Zoom
@@ -236,11 +237,5 @@ final class ZoomingTests: BaseTestCase {
             zoomBar.tapZoomOut()
             zoomBar.assertZoomPercent(level)
         }
-    }
-
-    private func goToTabTray() {
-        waitForTabsButton()
-        toolbarScreen.tapOnTabsButton()
-        tabTrayScreen.assertNewTabButtonExist()
     }
 }
