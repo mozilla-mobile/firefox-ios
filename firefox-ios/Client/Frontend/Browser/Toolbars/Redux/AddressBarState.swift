@@ -211,25 +211,11 @@ struct AddressBarState: StateType, Sendable, Equatable {
         }
     }
 
-    @MainActor
+    // The address bar state is created fresh with the toolbar component right before `browserDidLoad`
+    // is dispatched, so every other property is already at its initial value. Only the values that
+    // come from outside of the state need to be applied.
     private static func handleDidLoadToolbarsAction(state: Self, configuration: ToolbarLoadConfiguration) -> Self {
-        return state
-            .copy(editingAccessoryAction: nil)
-            .copy(url: nil)
-            .copy(searchTerm: nil)
-            .copy(hasOnlySecureContent: nil)
-            .copy(isWebsiteMode: false)
-            .copy(safeListedURLImageName: nil)
-            .copy(isEditing: false)
-            .copy(shouldShowKeyboard: false)
-            .copy(shouldSelectSearchTerm: false)
-            .copy(isLoading: false)
-            .copy(readerModeState: nil)
-            .copy(canSummarize: false)
-            .copy(translationConfiguration: nil)
-            .copy(didStartTyping: false)
-            .copy(isEmptySearch: true)
-            .copy(isNovaDesignEnabled: configuration.isNovaDesignEnabled)
+        return state.copy(isNovaDesignEnabled: configuration.isNovaDesignEnabled)
     }
 
     @MainActor

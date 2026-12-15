@@ -71,22 +71,9 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
-
         XCTAssertTrue(newState.isNovaDesignEnabled)
-        XCTAssertNil(newState.url)
-        XCTAssertNil(newState.searchTerm)
-        XCTAssertNil(newState.hasOnlySecureContent)
-        XCTAssertFalse(newState.isWebsiteMode)
-        XCTAssertNil(newState.safeListedURLImageName)
-        XCTAssertFalse(newState.isEditing)
-        XCTAssertFalse(newState.shouldShowKeyboard)
-        XCTAssertFalse(newState.shouldSelectSearchTerm)
-        XCTAssertFalse(newState.isLoading)
-        XCTAssertNil(newState.readerModeState)
-        XCTAssertFalse(newState.didStartTyping)
-        XCTAssertTrue(newState.isEmptySearch)
-        XCTAssertNil(newState.translationConfiguration)
-        XCTAssertNil(newState.editingAccessoryAction)
+        // Only the Nova flag comes from the configuration, everything else keeps its initial value
+        XCTAssertEqual(newState, initialState.copy(isNovaDesignEnabled: true))
     }
 
     func test_googleLensAvailabilityDidChangeAction_withGoogleLensDisabled_removesEditingAccessoryAction() {
