@@ -155,7 +155,8 @@ struct ToolbarState: ScreenState, Sendable {
 
         switch action {
         case .userDidScroll(let minimizeAddressBar):
-            return state.copy(isAddressBarMinimized: minimizeAddressBar)
+            // Don't minimize while editing: minimizing disables interaction on the focused URL text field.
+            return state.copy(isAddressBarMinimized: minimizeAddressBar && !state.addressToolbar.isEditing)
 
         case .accessoryViewVisibilityChanged(let isVisible):
             // Don't force-minimize while the user is editing the address bar — editing shows its
