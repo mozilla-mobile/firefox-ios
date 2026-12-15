@@ -251,11 +251,23 @@ workflows:
     - focus-clone-and-build-dependencies
     - focus-set-default-browser-entitlement
     steps:
+    - restore-cache@2:
+        title: Restore the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - script@1:
         title: Install the simulator runtime missing from the stack
         run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
         inputs:
-        - content: bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$IPHONE_DESTINATION" "$IPAD_DESTINATION"
+        - content: SIMULATOR_RUNTIME_CACHE_DIR="$BITRISE_SOURCE_DIR/simulator-runtime-cache" bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$IPHONE_DESTINATION" "$IPAD_DESTINATION"
+    - save-cache@1:
+        title: Save the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - xcode-build-for-test@3:
         title: Build Focus iOS
         inputs:
