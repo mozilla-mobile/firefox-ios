@@ -129,7 +129,7 @@ class AppDelegate: UIResponder,
         logger.log("didFinishLaunchingWithOptions start",
                    level: .info,
                    category: .lifecycle)
-
+        print("AUTO REVIEWER!!")
         // Fix iOS simulator builds for Fennec after running unit tests locally [FXIOS-10712]
         fixSimulatorDevBuild(application)
 
