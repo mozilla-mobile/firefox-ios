@@ -219,15 +219,7 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
-        add(child: coordinator)
-        browserViewController.view.endEditing(true)
-        // Waits a run loop so the keyboard dismissal and content embedding settle before presenting,
-        // then checks again since something else may have been presented meanwhile.
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            guard !router.isPresenting else { return remove(child: coordinator) }
-            coordinator.start()
-        }
+        startBlockingSheet(coordinator) { coordinator.start() }
     }
 
     private func showVPNOnboardingIfNeeded() {
@@ -247,9 +239,19 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
+        startBlockingSheet(coordinator) { coordinator.start() }
+    }
+
+    private func startBlockingSheet(_ coordinator: Coordinator, start: @escaping () -> Void) {
         add(child: coordinator)
         browserViewController.view.endEditing(true)
-        coordinator.start()
+        // Waits a run loop so the keyboard dismissal and content embedding settle before presenting,
+        // then checks again since something else may have been presented meanwhile.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            guard !router.isPresenting else { return remove(child: coordinator) }
+            start()
+        }
     }
 
     private func dispatchActionForEmbeddingHomepage(with isZeroSearch: Bool) {

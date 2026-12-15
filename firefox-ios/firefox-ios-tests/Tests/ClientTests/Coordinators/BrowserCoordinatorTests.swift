@@ -316,6 +316,21 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(mockRouter.presentCalled, 1)
     }
 
+    func testShowWebview_whenSomethingIsPresentedBeforeVPNOnboardingStarts_removesVPNOnboardingChild() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+
+        subject.show(webView: WKWebView())
+        mockRouter.present(UIViewController(), animated: false, completion: nil)
+        await waitForNextRunLoop()
+
+        XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+    }
+
     func testShowWebview_whenWallpaperSheetIsPending_doesNotShowVPNOnboarding() async throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableWallpaperEngagement()
@@ -364,6 +379,7 @@ final class BrowserCoordinatorTests: XCTestCase,
 
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
         subject.show(webView: WKWebView())
+        await waitForNextRunLoop()
 
         XCTAssertTrue(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
         XCTAssertEqual(mockRouter.presentCalled, 2)
@@ -377,6 +393,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         let subject = createSubject()
         subject.browserViewController = browserViewController
         subject.show(webView: WKWebView())
+        await waitForNextRunLoop()
 
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
         showHomepage(on: subject)
