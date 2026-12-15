@@ -246,7 +246,7 @@ final class SettingsCoordinator: BaseCoordinator,
         case .translation: return translationSettingsViewController()
         case .vpn:
             guard #available(iOS 17.0, *), featureFlagsProvider.isEnabled(.vpnFeature) else {
-                return nil 
+                return nil
             }
             return VPNSettingsViewController(windowUUID: windowUUID)
         case .general, .rateApp:
