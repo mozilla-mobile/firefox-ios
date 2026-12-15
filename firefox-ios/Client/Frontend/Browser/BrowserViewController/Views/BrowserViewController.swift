@@ -481,6 +481,7 @@ class BrowserViewController: UIViewController,
 
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
+    private let urlFormatter: URLFormatter
 
     private let bookmarksSaver: BookmarksSaver
     let bookmarksHandler: BookmarksHandler
@@ -529,7 +530,8 @@ class BrowserViewController: UIViewController,
         appAuthenticator: AppAuthenticationProtocol = AppAuthenticator(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         userInitiatedQueue: DispatchQueueInterface = DispatchQueue.global(qos: .userInitiated),
-        recordVisitManager: RecordVisitObserving? = nil
+        recordVisitManager: RecordVisitObserving? = nil,
+        urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.summarizerNimbusUtils = summarizerNimbusUtils
         self.profile = profile
@@ -554,6 +556,7 @@ class BrowserViewController: UIViewController,
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
         self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
+        self.urlFormatter = urlFormatter
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
         self.swipeGestureFeatureFlagProvider = SwipeGestureFeatureFlagProvider()
@@ -2905,9 +2908,9 @@ class BrowserViewController: UIViewController,
     func didSubmitSearchText(_ text: String) {
         guard let currentTab = tabManager.selectedTab else { return }
 
-        if let fixupURL = URIFixup.getURL(text) {
+        if let url = urlFormatter.getURL(entry: text) {
             // The user entered a URL, so use it.
-            finishEditingAndSubmit(fixupURL, visitType: VisitType.typed, forTab: currentTab)
+            finishEditingAndSubmit(url, visitType: VisitType.typed, forTab: currentTab)
             return
         }
 

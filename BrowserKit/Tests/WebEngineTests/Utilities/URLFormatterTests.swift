@@ -151,6 +151,60 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, initialUrl)
     }
 
+    func testGetURLGivenIPAddressThenValidURL() {
+        let initialUrl = "192.168.1.1"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://192.168.1.1")
+    }
+
+    func testGetURLGivenIPAddressWithPortThenValidURL() {
+        let initialUrl = "192.168.1.1:8080"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://192.168.1.1:8080")
+    }
+
+    func testGetURLGivenDomainWithPortThenValidURL() {
+        let initialUrl = "mozilla.org:8080"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://mozilla.org:8080")
+    }
+
+    func testGetURLGivenHTTPIPAddressWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "http://192.168.178.2:8080/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSDomainWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "https://mozilla.org:8443/path?q=1"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenDomainWithPortAndPathThenValidURL() {
+        let initialUrl = "mozilla.org:8080/path"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://mozilla.org:8080/path")
+    }
+
     // MARK: - Invalid cases
 
     func testGetURLGivenEmptyURLThenInvalidURL() {

@@ -60,11 +60,11 @@ public final class DefaultURLFormatter: URLFormatter {
     // Handle the entry if it has a scheme, make sure it's safe before browsing to it
     private func handleWithScheme(with entry: String) -> URL? {
         // Check if the URL includes a scheme
-        guard let url = handleURL(with: entry),
-              url.scheme != nil,
-              entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) == nil else {
-            return nil
-        }
+        guard let url = handleURL(with: entry), url.scheme != nil else { return nil }
+
+        // A scheme-less entry with a port (e.g. `mozilla.org:8080`) parses with the host as its scheme
+        let isHostWithPort = url.host == nil && entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) != nil
+        if isHostWithPort { return nil }
 
         // Check presence of top-level domain if scheme is "http://" or "https://"
         if entry.hasPrefix("http://") || entry.hasPrefix("https://") {
@@ -129,9 +129,10 @@ public final class DefaultURLFormatter: URLFormatter {
         }
 
         // If entry doesn't have a valid ending in Public Suffix List
-        // and it's not all digits and dot, stop fix up.
-        if !trimmedEntry.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty,
-           let maybeUrl = URL(string: "http://\(trimmedEntry.lowercased())"),
+        // and its host is not all digits and dot, stop fix up.
+        if let maybeUrl = URL(string: "http://\(trimmedEntry.lowercased())"),
+           let host = maybeUrl.host,
+           !host.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty,
            maybeUrl.publicSuffix == nil {
             return nil
         }
