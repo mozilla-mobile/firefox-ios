@@ -35,6 +35,8 @@ final class BrowserCoordinatorTests: XCTestCase,
     var mockStore: MockStoreForMiddleware<AppState>!
     private var homepageTabStateStore: HomepageTabStateStore!
     private var quickAnswersSessionStorage: QuickAnswersSessionStorage!
+    private var wallpaperManager: WallpaperManagerMock!
+    private let wallpaperMarketingSlug = "wallpaper-drop-1"
     let windowUUID: WindowUUID = .XCTestDefaultUUID
 
     override func setUp() async throws {
@@ -57,6 +59,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         browserViewController = MockBrowserViewController(profile: profile, tabManager: tabManager)
         quickAnswersPillTelemetry = MockQuickAnswersReturnPillTelemetry()
         homepageTabStateStore = HomepageTabStateStore()
+        wallpaperManager = WallpaperManagerMock()
         setupStore()
     }
 
@@ -74,6 +77,8 @@ final class BrowserCoordinatorTests: XCTestCase,
         quickAnswersPillTelemetry = nil
         homepageTabStateStore = nil
         quickAnswersSessionStorage = nil
+        wallpaperManager = nil
+        setWallpaperMarketingSlug("")
         resetStore()
         DependencyHelperMock().reset()
         try await super.tearDown()
@@ -279,6 +284,106 @@ final class BrowserCoordinatorTests: XCTestCase,
         subject.show(webView: WKWebView())
 
         XCTAssertTrue(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+    }
+
+    // MARK: - Engagement sheets
+
+    func testShowHomepage_whenWallpaperEngagementIsEligible_presentsWallpaperSheetOnNextRunLoop() async {
+        enableWallpaperEngagement()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+
+        showHomepage(on: subject)
+
+        XCTAssertTrue(subject.childCoordinators.contains { $0 is WallpaperEngagementCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 0)
+        await waitForNextRunLoop()
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+    }
+
+    func testShowHomepage_whenSomethingIsPresentedBeforeWallpaperStarts_removesWallpaperChild() async {
+        enableWallpaperEngagement()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+
+        showHomepage(on: subject)
+        mockRouter.present(UIViewController(), animated: false, completion: nil)
+        await waitForNextRunLoop()
+
+        XCTAssertFalse(subject.childCoordinators.contains { $0 is WallpaperEngagementCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+    }
+
+    func testShowWebview_whenWallpaperSheetIsPending_doesNotShowVPNOnboarding() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableWallpaperEngagement()
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+
+        showHomepage(on: subject)
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        subject.show(webView: WKWebView())
+        await waitForNextRunLoop()
+
+        XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+    }
+
+    func testShowWebview_whenWallpaperSheetIsShown_doesNotShowVPNOnboarding() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableWallpaperEngagement()
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+        showHomepage(on: subject)
+        await waitForNextRunLoop()
+
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        subject.show(webView: WKWebView())
+
+        XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 1)
+    }
+
+    func testShowWebview_afterWallpaperSheetIsDismissed_showsVPNOnboarding() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableWallpaperEngagement()
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+        showHomepage(on: subject)
+        await waitForNextRunLoop()
+        mockRouter.savedCompletion?()
+        mockRouter.dismiss(animated: false, completion: nil)
+
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        subject.show(webView: WKWebView())
+
+        XCTAssertTrue(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 2)
+    }
+
+    func testShowHomepage_whenVPNOnboardingIsShown_doesNotShowWallpaperSheet() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableWallpaperEngagement()
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+        subject.show(webView: WKWebView())
+
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        showHomepage(on: subject)
+        await waitForNextRunLoop()
+
+        XCTAssertFalse(subject.childCoordinators.contains { $0 is WallpaperEngagementCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 1)
     }
 
     // MARK: - BrowserNavigationHandler
@@ -2319,9 +2424,40 @@ final class BrowserCoordinatorTests: XCTestCase,
                                          googleLensService: googleLensService,
                                          quickAnswersSessionStorage: quickAnswersSessionStorage,
                                          quickAnswersPillTelemetry: quickAnswersPillTelemetry,
+                                         wallpaperManager: wallpaperManager,
                                          isCameraAvailable: isCameraAvailable)
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject
+    }
+
+    private func showHomepage(on subject: BrowserCoordinator) {
+        subject.showHomepage(
+            overlayManager: overlayModeManager,
+            isZeroSearch: false,
+            statusBarScrollDelegate: scrollDelegate,
+            toastContainer: UIView()
+        )
+    }
+
+    private func waitForNextRunLoop() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
+    private func enableWallpaperEngagement() {
+        featureFlags.enabledFlags.insert(.wallpaperEngagementSheet)
+        setWallpaperMarketingSlug(wallpaperMarketingSlug)
+    }
+
+    private func enableVPNOnboarding() {
+        featureFlags.enabledFlags.formUnion([.vpnFeature, .vpnOnboardingSheet])
+    }
+
+    private func setWallpaperMarketingSlug(_ slug: String) {
+        FxNimbus.shared.features.wallpaperEngagementSheetFeature.with(initializer: { _ in
+            WallpaperEngagementSheetFeature(enabled: true, marketingSlug: slug)
+        })
     }
 
     private func saveQuickAnswersSession() {

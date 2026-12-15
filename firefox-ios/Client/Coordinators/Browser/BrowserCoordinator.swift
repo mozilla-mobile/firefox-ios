@@ -74,6 +74,7 @@ final class BrowserCoordinator: BaseCoordinator,
     private var pendingOnboardingCardAction: OnboardingCardButtonAction = .none
     private let quickAnswersSessionStorage: QuickAnswersSessionStorage
     private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
+    private let wallpaperManager: WallpaperManagerInterface
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
@@ -98,6 +99,7 @@ final class BrowserCoordinator: BaseCoordinator,
          googleLensService: GoogleLensServicing = GoogleLensService(),
          quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
          quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
+         wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -118,6 +120,7 @@ final class BrowserCoordinator: BaseCoordinator,
         self.googleLensService = googleLensService
         self.quickAnswersSessionStorage = quickAnswersSessionStorage
         self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
+        self.wallpaperManager = wallpaperManager
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -211,7 +214,8 @@ final class BrowserCoordinator: BaseCoordinator,
             router: router,
             windowUUID: windowUUID,
             tabManager: tabManager,
-            prefs: profile.prefs
+            prefs: profile.prefs,
+            wallpaperManager: wallpaperManager
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
