@@ -39,9 +39,7 @@ class NewTabSettingsTest: BaseTestCase {
         navigator.performAction(Action.SelectNewTabAsBlankPage)
         navigator.performAction(Action.OpenNewTabFromTabTray)
 
-        // Keyboard is not focused with the experiment ON on iPhone
-        // For iPad the keyboard is shown
-        browserScreen.assertKeyboardFocusState(isFocusedOniPad: true)
+        browserScreen.assertAddressBarFocusedWithKeyboard()
         // With swiping tabs on, the homepage is cached so it should be having those elements
         topSiteScreen.assertYoutubeTopSitesNotExist()
     }
@@ -131,6 +129,7 @@ class NewTabSettingsTest: BaseTestCase {
         navigator.performAction(Action.OpenNewTabFromTabTray)
 
         browserScreen.assertKeyboardBehaviorOnNewTab()
+        leaveAddressBarEditing()
 
         // Switch to Private Browsing
         navigator.nowAt(NewTabScreen)
