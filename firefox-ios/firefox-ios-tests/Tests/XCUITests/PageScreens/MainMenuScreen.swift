@@ -125,7 +125,10 @@ final class MainMenuScreen {
     }
 
     func tapPrint() {
-        sel.PRINT.element(in: app).waitAndTap()
+        let print = sel.PRINT.element(in: app)
+        print.mozWaitForElementToExist()
+        print.waitForFrameToSettle()
+        print.waitAndTap()
     }
 
     func tapFindInPage() {

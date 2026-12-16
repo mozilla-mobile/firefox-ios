@@ -23,6 +23,7 @@ struct PrintSelectors: PrintSelectorsSet {
         }
 
         static var closeButton: String {
+            if #available(iOS 27, *) { return "Cancel" }
             if #available(iOS 26, *) { return "Close" }
             return "Cancel"
         }
