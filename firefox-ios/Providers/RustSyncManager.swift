@@ -756,18 +756,38 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
         return syncRustEngines(why: why, engines: engines)
     }
 
+    public func reportEngineToggledTelemetry(engine: String,
+                                             enabled: Bool,
+                                             enabledCount: Int32?) {
+        self.syncManagerAPI.reportEngineToggledSyncSettingsTelemetry(engine: engine,
+                                                                     enabled: enabled,
+                                                                     enabledCount: enabledCount)
+    }
+
     /**
      * A specialized version of `syncNamedCollections` for execution after a sync settings change. Allows selective
      * sync of different collections and retries the sync if the initial call is backed off.
      */
-    public func syncPostSyncSettingsChange(why: SyncReason, names: [String]) {
-        let enablements = getEngineEnablementChangesForAccount(withStateChange: false)
-        let enabledEngines = Array(enablements.filter({ $0.value }).keys)
-        let disabledEngines = Array(enablements.filter({ !$0.value }).keys)
-
+    public func syncPostSyncSettingsChange(why: SyncReason,
+                                           names: [String],
+                                           perDeviceSyncEnabled: Bool) {
         // report sync settings telemetry changes
-        self.syncManagerAPI.reportSaveSyncSettingsTelemetry(enabledEngines: enabledEngines,
-                                                            disabledEngines: disabledEngines)
+        if perDeviceSyncEnabled {
+            // Skip reporting until the device's engine choices are seeded, otherwise every engine reads as disabled
+            if let enabledEngines = getEnabledEnginesForDevice() {
+                let disabledEngines = syncManagerAPI.rustTogglableEngines
+                    .map(\.rawValue)
+                    .filter { !enabledEngines.contains($0) }
+                self.syncManagerAPI.reportSaveSyncSettingsTelemetry(enabledEngines: enabledEngines,
+                                                                    disabledEngines: disabledEngines)
+            }
+        } else {
+            let enablements = getEngineEnablementChangesForAccount(withStateChange: false)
+            self.syncManagerAPI.reportSaveSyncSettingsTelemetry(
+                enabledEngines: Array(enablements.filter({ $0.value }).keys),
+                disabledEngines: Array(enablements.filter({ !$0.value }).keys)
+            )
+        }
 
         syncNamedCollections(why: why, names: names).upon { result in
             guard result.isSuccess, let syncResult = result.successValue else {
