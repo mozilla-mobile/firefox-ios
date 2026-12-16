@@ -286,6 +286,51 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, "internal://example.com")
     }
 
+    func testGetURLGivenHTTPIPv6AddressWithDottedPathThenValidInitialURL() {
+        let initialUrl = "http://[2001:db8::1]/index.html"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPUnderscoreHostWithDottedPathThenValidInitialURL() {
+        let initialUrl = "http://my_server/page.html"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPIPv6AddressWithBracketsThenValidInitialURL() {
+        let initialUrl = "http://[2001:db8:85a3::8a2e:370:7334]"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPIPv6AddressWithTrailingSlashThenValidInitialURL() {
+        let initialUrl = "http://[2001:da8::2]/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSIPv6LoopbackWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "https://[::1]:8443/path"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
     // MARK: - Percent encoding before iOS 17
 
     func testPercentEncodedHTTPURLGivenSpaceInPathThenEncodedURL() {
@@ -538,8 +583,8 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testGetURLGivenAddressWithBracketsThenInvalidURL() {
-        let initialUrl = "http://[2001:db8:85a3::8a2e:370:7334]"
+    func testGetURLGivenInvalidIPv6AddressWithBracketsThenInvalidURL() {
+        let initialUrl = "http://[2001:db8::zz]/"
         let subject = DefaultURLFormatter()
 
         let result = subject.getURL(entry: initialUrl)

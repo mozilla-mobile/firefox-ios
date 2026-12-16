@@ -68,13 +68,11 @@ public final class DefaultURLFormatter: URLFormatter {
         let isHostWithPort = url.host == nil && entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) != nil
         if isHostWithPort { return nil }
 
-        // Dot-less hosts (e.g. `http://intranet`) are allowed when the scheme is explicit,
-        // as long as they are a single hostname label that isn't only digits
+        // Entries need a "." somewhere, unless the host is a single hostname label that isn't
+        // only digits (e.g. `http://intranet`) or an IPv6 address (e.g. `http://[::1]`)
         if entry.hasPrefix("http://") || entry.hasPrefix("https://") {
-            guard let host = url.host,
-                  host.contains(".") || isDotlessHostname(host) else {
-                return nil
-            }
+            let isAllowedDotlessHost = url.host.map { isDotlessHostname($0) || isIPv6Address($0) } ?? false
+            guard entry.contains(".") || isAllowedDotlessHost else { return nil }
         }
 
         // Only allow this URL if it's safe
@@ -89,6 +87,11 @@ public final class DefaultURLFormatter: URLFormatter {
     private func isDotlessHostname(_ host: String) -> Bool {
         return host.contains(where: \.isLetter)
             && host.allSatisfy { ($0.isASCII && ($0.isLetter || $0.isNumber)) || $0 == "-" }
+    }
+
+    private func isIPv6Address(_ host: String) -> Bool {
+        var address = in6_addr()
+        return inet_pton(AF_INET6, host, &address) == 1
     }
 
     private func handleURL(with entry: String) -> URL? {
@@ -115,7 +118,7 @@ public final class DefaultURLFormatter: URLFormatter {
     /// authority untouched so entries with an invalid host (e.g. `http:// shouldfail.com`) still fail.
     /// This is only being used before iOS 17, where URL is not capable of doing so itself.
     /// Eventually we should be able to get rid of this function.
-    private func percentEncodedHTTPURL(from entry: String) -> URL? {
+    func percentEncodedHTTPURL(from entry: String) -> URL? {
         guard let schemeEnd = entry.range(of: "://")?.upperBound else { return nil }
         let authorityEnd = entry[schemeEnd...].firstIndex(where: { "/?#".contains($0) }) ?? entry.endIndex
         let rest = entry[authorityEnd...]
