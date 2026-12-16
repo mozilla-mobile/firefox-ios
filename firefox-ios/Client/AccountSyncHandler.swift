@@ -15,9 +15,7 @@ final class AccountSyncHandler: TabEventHandler, Notifiable, Sendable {
     private let loginDebouncer: MainActorDebouncer
     private let profile: Profile
     private let logger: Logger
-    private var windowManager: WindowManager {
-        return AppContainer.shared.resolve()
-    }
+    private let windowManager: WindowManager
     let tabEventWindowResponseType: TabEventHandlerWindowResponseType =
         .allWindows
 
@@ -26,12 +24,14 @@ final class AccountSyncHandler: TabEventHandler, Notifiable, Sendable {
 
     init(
         with profile: Profile,
+        windowManager: WindowManager = AppContainer.shared.resolve(),
         debounceTime: Double = 5.0,
         loginDebounceTime: Double = 0.5,
         logger: Logger = DefaultLogger.shared,
         onSyncCompleted: (@Sendable () -> Void)? = nil
     ) {
         self.profile = profile
+        self.windowManager = windowManager
         self.debouncer = MainActorDebouncer(delay: debounceTime)
         self.loginDebouncer = MainActorDebouncer(delay: loginDebounceTime)
         self.logger = logger
