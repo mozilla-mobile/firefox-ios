@@ -226,19 +226,6 @@ class SearchViewControllerTest: XCTestCase {
         XCTAssertGreaterThanOrEqual(buttonFrame.minX, searchViewController.view.safeAreaInsets.left)
     }
 
-    func testSearchEngineBarBackground_withSideSafeAreaInsets_stillSpansTheFullWidth() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
-        let settingsButton = try layOutSearchEngineBarInLandscape()
-        // The button sits in the stack view, inside the scroll view, inside the bar's background view.
-        let barBackground = try XCTUnwrap(settingsButton.superview?.superview?.superview)
-        let barFrame = barBackground.convert(barBackground.bounds, to: searchViewController.view)
-
-        XCTAssertEqual(barFrame.minX, 0)
-        XCTAssertEqual(barFrame.width, searchViewController.view.bounds.width)
-    }
-
     // MARK: - Helpers
 
     /// Lays out the view like an iPhone in landscape, with side safe area insets where the

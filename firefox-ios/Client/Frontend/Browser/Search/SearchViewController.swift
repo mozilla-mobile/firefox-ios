@@ -194,7 +194,6 @@ final class SearchViewController: SiteTableViewController,
     }
 
     private func setupSearchEngineScrollViewConstraints() {
-        // Keep the buttons inside the safe area so the Dynamic Island does not cover them in landscape.
         let safeArea = searchEngineContainerView.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             searchEngineScrollView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
