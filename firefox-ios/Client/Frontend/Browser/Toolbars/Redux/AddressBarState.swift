@@ -162,6 +162,8 @@ struct AddressBarState: StateType, Sendable, Equatable {
             return state.copy(canSummarize: canSummarize)
         case .readerModeStateDidChange(let readerModeState):
             return state.copy(readerModeState: readerModeState)
+        case .urlDidChange(let configuration):
+            return handleUrlDidChangeAction(state: state, configuration: configuration)
         default:
             return defaultState(from: state)
         }
@@ -190,9 +192,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
             TranslationsActionType.didReceiveErrorTranslating,
             TranslationsActionType.didTranslationSettingsChange:
             return handleLeadingPageTranslationAction(state: state, action: action)
-
-        case ToolbarActionType.urlDidChange:
-            return handleUrlDidChangeAction(state: state, action: action)
 
         case SearchEngineSelectionActionType.didTapSearchEngine:
             return handleDidTapSearchEngine(state: state, action: action)
@@ -227,31 +226,18 @@ struct AddressBarState: StateType, Sendable, Equatable {
     }
 
     @MainActor
-    private static func handleUrlDidChangeAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction else { return defaultState(from: state) }
-
-        let isEmptySearch = toolbarAction.url == nil
-        let translationConfiguration = resolveTranslationConfig(from: toolbarAction,
-                                                                existingConfig: state.translationConfiguration)
-
-        return state
-            .copy(url: toolbarAction.url)
-            .copy(searchTerm: nil)
-            .copy(hasOnlySecureContent: toolbarAction.hasOnlySecureContent ?? state.hasOnlySecureContent)
-            .copy(isWebsiteMode: toolbarAction.isWebsiteMode ?? state.isWebsiteMode)
-            .copy(safeListedURLImageName: toolbarAction.safeListedURLImageName)
-            .copy(translationConfiguration: translationConfiguration)
-            .copy(isEmptySearch: isEmptySearch)
-    }
-
-    private static func resolveTranslationConfig(
-        from action: ToolbarAction,
-        existingConfig: TranslationConfiguration?
-    ) -> TranslationConfiguration? {
-        // The action's config is authoritative — it carries the originating tab's persisted state
-        // (see `Tab.translationConfiguration`). Inheriting the existing Redux state here would leak
+    private static func handleUrlDidChangeAction(state: Self, configuration: URLDidChangeConfiguration) -> Self {
+        // The configuration's translation config is authoritative — it carries the originating tab's persisted
+        // state (see `Tab.translationConfiguration`). Inheriting the existing Redux state here would leak
         // the previous tab's icon onto a new tab whose own state is nil (FXIOS-15606).
-        return action.translationConfiguration ?? existingConfig
+        return state
+            .copy(url: configuration.url)
+            .copy(searchTerm: nil)
+            .copy(hasOnlySecureContent: configuration.hasOnlySecureContent ?? state.hasOnlySecureContent)
+            .copy(isWebsiteMode: configuration.isWebsiteMode ?? state.isWebsiteMode)
+            .copy(safeListedURLImageName: configuration.safeListedURLImageName)
+            .copy(translationConfiguration: configuration.translationConfiguration ?? state.translationConfiguration)
+            .copy(isEmptySearch: configuration.url == nil)
     }
 
     @MainActor

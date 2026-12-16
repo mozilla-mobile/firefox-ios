@@ -139,10 +139,14 @@ enum ToolbarModernAction: ModernAction {
 
     /// The user picked a different middle button for the navigation toolbar in the address bar settings.
     case navigationMiddleButtonDidChange(middleButton: NavigationBarMiddleButtonType)
+
+    /// The URL configuration did change. Clears the search term and updates the
+    /// address bar and navigation state from the tab. Optional values in the configuration are `nil` when they
+    /// did not change, so the state keeps its current value for them.
+    case urlDidChange(configuration: URLDidChangeConfiguration)
 }
 
 enum ToolbarActionType: ActionType {
-    case urlDidChange
 }
 
 struct ToolbarMiddlewareAction: Action {
@@ -174,7 +178,6 @@ struct ToolbarMiddlewareAction: Action {
 enum ToolbarMiddlewareActionType: ActionType {
     case didTapButton
     case customA11yAction
-    case urlDidChange
     case googleLensAvailabilityDidChange
     case didClearSearch
     case didStartDragInteraction
@@ -196,4 +199,41 @@ struct ToolbarLoadConfiguration {
     let middleButton: NavigationBarMiddleButtonType
     let isTranslationsEnabled: Bool
     let isNovaDesignEnabled: Bool
+}
+
+struct URLDidChangeConfiguration {
+    let url: URL?
+    let isPrivate: Bool
+    // Taken from toolbarHelper could be use in middleware?
+    let isShowingNavigationToolbar: Bool?
+    let canGoBack: Bool
+    let canGoForward: Bool
+    let hasOnlySecureContent: Bool?
+    let scrollOffset: CGPoint
+    let safeListedURLImageName: String?
+    let isWebsiteMode: Bool?
+    /// Authoritative when set, since it carries the originating tab's persisted state. Keeps the current value when `nil`.
+    let translationConfiguration: TranslationConfiguration?
+
+    init(url: URL?,
+         isPrivate: Bool,
+         isShowingNavigationToolbar: Bool? = nil,
+         canGoBack: Bool? = nil,
+         canGoForward: Bool? = nil,
+         hasOnlySecureContent: Bool? = nil,
+         scrollOffset: CGPoint,
+         safeListedURLImageName: String? = nil,
+         isWebsiteMode: Bool? = nil,
+         translationConfiguration: TranslationConfiguration? = nil) {
+        self.url = url
+        self.isPrivate = isPrivate
+        self.isShowingNavigationToolbar = isShowingNavigationToolbar
+        self.canGoBack = canGoBack
+        self.canGoForward = canGoForward
+        self.hasOnlySecureContent = hasOnlySecureContent
+        self.scrollOffset = scrollOffset
+        self.safeListedURLImageName = safeListedURLImageName
+        self.isWebsiteMode = isWebsiteMode
+        self.translationConfiguration = translationConfiguration
+    }
 }

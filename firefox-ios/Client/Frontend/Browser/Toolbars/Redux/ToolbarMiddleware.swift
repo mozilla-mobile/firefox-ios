@@ -60,7 +60,7 @@ final class ToolbarMiddleware {
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
         switch action {
         case let action as ToolbarModernAction:
-            handleToolbarModernAction(action, windowUUID: windowUUID)
+            handleToolbarModernAction(action, windowUUID: windowUUID, state: state)
         case let action as SearchSettingsModernAction:
             handleSearchSettingsAction(action, windowUUID: windowUUID)
         case let action as RecentSearchModernAction:
@@ -75,12 +75,10 @@ final class ToolbarMiddleware {
             self.resolveGeneralBrowserMiddlewareActions(action: action)
         } else if let action = action as? ToolbarMiddlewareAction {
             self.resolveToolbarMiddlewareActions(action: action, state: state)
-        } else if let action = action as? ToolbarAction {
-            self.resolveToolbarActions(action: action, state: state)
         }
     }
 
-    private func handleToolbarModernAction(_ action: ToolbarModernAction, windowUUID: WindowUUID) {
+    private func handleToolbarModernAction(_ action: ToolbarModernAction, windowUUID: WindowUUID, state: AppState) {
         switch action {
         case .cancelEdit:
             // When editing ends, we need to also clear the address bar's search engine selection (if not default)
@@ -92,6 +90,8 @@ final class ToolbarMiddleware {
             )
         case .navigationMiddleButtonDidChange(let middleButton):
             toolbarTelemetry.middleButtonType(middleButton)
+        case .urlDidChange:
+            updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: windowUUID, state: state)
         default:
             break
         }
@@ -184,15 +184,6 @@ final class ToolbarMiddleware {
         case ToolbarMiddlewareActionType.loadSummaryState:
             checkPageCanSummarize(action: action)
 
-        default:
-            break
-        }
-    }
-
-    private func resolveToolbarActions(action: ToolbarAction, state: AppState) {
-        switch action.actionType {
-        case ToolbarActionType.urlDidChange:
-            updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: action.windowUUID, state: state)
         default:
             break
         }

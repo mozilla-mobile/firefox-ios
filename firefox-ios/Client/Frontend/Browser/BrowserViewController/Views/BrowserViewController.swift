@@ -2870,37 +2870,28 @@ class BrowserViewController: UIViewController,
             StandardImageIdentifiers.Small.notificationDotFill : nil
         }
 
+        let isShowingNavigationToolbar = toolbarHelper.shouldShowNavigationToolbar(for: traitCollection)
         let hasOnlySecureContent = tab.webView?.hasOnlySecureContent
         let isWebsiteMode = hasOnlySecureContent == nil ? nil : tab.url?.isReaderModeURL == false
 
-        // TODO: Move the lock icon inputs to a modern action once `urlDidChange` migrates
-        let action = ToolbarAction(
-            url: tab.url?.displayURL,
-            isPrivate: tab.isPrivate,
-            isShowingNavigationToolbar: toolbarHelper.shouldShowNavigationToolbar(for: traitCollection),
-            canGoBack: tab.canGoBack,
-            canGoForward: tab.canGoForward,
-            hasOnlySecureContent: hasOnlySecureContent,
-            isWebsiteMode: isWebsiteMode,
-            safeListedURLImageName: safeListedURLImageName,
-            translationConfiguration: tab.translationConfiguration ?? TranslationConfiguration(
-                prefs: profile.prefs,
-                isUserSettingEnabled: store.state.componentState(
-                    ToolbarState.self,
-                    for: .toolbar,
-                    window: windowUUID
-                )?.isTranslationsEnabled ?? true
-            ),
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.urlDidChange)
-        store.dispatch(action)
+        // TODO: Move resolving the default translation configuration to the middleware with other Translation fixes
+        let translationConfiguration = tab.translationConfiguration ?? TranslationConfiguration(
+            prefs: profile.prefs,
+            isUserSettingEnabled: store.state.componentState(ToolbarState.self,
+                                                             for: .toolbar,
+                                                             window: windowUUID)?.isTranslationsEnabled ?? true)
 
-        // update toolbar borders
-        let middlewareAction = ToolbarMiddlewareAction(
-            scrollOffset: scrollController.contentOffset,
-            windowUUID: windowUUID,
-            actionType: ToolbarMiddlewareActionType.urlDidChange)
-        store.dispatch(middlewareAction)
+        let configuration = URLDidChangeConfiguration(url: tab.url?.displayURL,
+                                                      isPrivate: tab.isPrivate,
+                                                      isShowingNavigationToolbar: isShowingNavigationToolbar,
+                                                      canGoBack: tab.canGoBack,
+                                                      canGoForward: tab.canGoForward,
+                                                      hasOnlySecureContent: hasOnlySecureContent,
+                                                      scrollOffset: scrollController.contentOffset,
+                                                      safeListedURLImageName: safeListedURLImageName,
+                                                      isWebsiteMode: isWebsiteMode,
+                                                      translationConfiguration: translationConfiguration)
+        store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
 
         // update the background view to ensure translucency is displayed correctly
         applyTheme()
