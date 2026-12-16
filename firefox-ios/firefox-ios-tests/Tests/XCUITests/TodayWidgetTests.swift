@@ -430,23 +430,10 @@ class TodayWidgetTests: BaseTestCase {
         }
     }
 
-    private func editMenuItem(_ label: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
-    }
-
-    /// The production app shows the VPN onboarding sheet over the browser, which takes the keyboard focus.
-    private func dismissVPNOnboardingSheetIfPresent() {
-        let closeButton = app.buttons[AccessibilityIdentifiers.VPNOnboardingSheet.closeButton]
-        if closeButton.mozWaitForElementToExist(timeout: 3, failOnTimeout: false) {
-            closeButton.tap()
-            mozWaitForElementToNotExist(closeButton)
-        }
-    }
-
     /// Focuses the address bar without failing the test, so the VPN sheet can be dismissed and the tap retried.
     private func focusAddressBar() -> Bool {
-        for _ in 0..<4 {
-            dismissVPNOnboardingSheetIfPresent()
+        for attempt in 0..<4 {
+            if attempt > 0 { browserScreen.dismissVPNOnboardingSheetIfPresent() }
             if urlBarAddress.hasKeyboardFocus { return true }
             if urlBarAddress.exists && urlBarAddress.isHittable {
                 urlBarAddress.tap()
@@ -468,16 +455,14 @@ class TodayWidgetTests: BaseTestCase {
 
     private func copyTextInApp(_ text: String) {
         mozWaitForElementToExist(urlBarAddress, timeout: TIMEOUT)
-        var typed = false
+        browserScreen.dismissVPNOnboardingSheetIfPresent()
         for _ in 0..<3 where focusAddressBar() {
-            typed = urlBarAddress.typeTextVerified(text)
-            if typed { break }
+            if urlBarAddress.typeTextVerified(text) {
+                browserScreen.copyAddressBarText()
+                return
+            }
         }
-        XCTAssertTrue(typed, "Could not type \(text) into the address bar")
-        dismissVPNOnboardingSheetIfPresent()
-        urlBarAddress.press(forDuration: 1.0)
-        editMenuItem("Select All").waitAndTap()
-        editMenuItem("Copy").waitAndTap()
+        XCTFail("Could not type \(text) into the address bar")
     }
 
     /// Verifies a copied-link widget opens the copied URL. The first widget launch cold-starts the
@@ -485,6 +470,10 @@ class TodayWidgetTests: BaseTestCase {
     /// new tab. Dismissing onboarding persists `IntroSeen`, so relaunching from the widget skips
     /// onboarding and honors the deep link.
     private func openCopiedLinkAndVerify(copiedString: String, widgetLabel: String) {
+        if #unavailable(iOS 27) {
+            UIPasteboard.general.string = copiedString
+        }
+        tapOnWidget(widgetType: widgetLabel)
         // First launch: clear the paste alert and complete onboarding so `IntroSeen` is persisted.
         handleAllowPasteIfPresent()
         skipOnboardingIfNeeded(app: app)
@@ -546,7 +535,6 @@ class TodayWidgetTests: BaseTestCase {
         addQuickActionsWidget()
         openQuickActionsPicker()
         selectQuickAction(goToCopiedLink)
-        tapOnWidget(widgetType: "Copied Link")
         openCopiedLinkAndVerify(copiedString: copiedString, widgetLabel: "Copied Link")
     }
 
@@ -625,7 +613,6 @@ class TodayWidgetTests: BaseTestCase {
         _ = app.wait(for: .notRunning, timeout: TIMEOUT)
 
         addFirefoxShortcutsWidget(iPadPressDuration: 5)
-        tapOnWidget(widgetType: "Copied Link")
         openCopiedLinkAndVerify(copiedString: copiedString, widgetLabel: "Copied Link")
     }
 }
