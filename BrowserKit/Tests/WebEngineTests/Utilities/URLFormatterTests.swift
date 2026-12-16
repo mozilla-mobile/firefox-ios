@@ -88,15 +88,6 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
     }
 
-    func testGetURLGivenDotURLThenValidURL() {
-        let initialUrl = "1.2.3"
-        let subject = DefaultURLFormatter()
-
-        let result = subject.getURL(entry: initialUrl)
-
-        XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
-    }
-
     func testGetURLGivenIconicSydneyThenValidURL() {
         let initialUrl = "iconic.sydney"
         let subject = DefaultURLFormatter()
@@ -331,6 +322,51 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, initialUrl)
     }
 
+    func testGetURLGivenHTTPNumericHostThenValidInitialURL() {
+        let initialUrl = "http://0123456789"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPUnderscoreHostThenValidInitialURL() {
+        let initialUrl = "http://my_server/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPShortIPv4ThenValidInitialURL() {
+        let initialUrl = "http://127.1/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenBracketedIPv6WithoutSchemeThenValidURL() {
+        let initialUrl = "[::1]"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
+    }
+
+    func testGetURLGivenBracketedIPv6WithPortAndPathWithoutSchemeThenValidURL() {
+        let initialUrl = "[2001:db8::1]:8080/path"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
+    }
+
     // MARK: - Percent encoding before iOS 17
 
     func testPercentEncodedHTTPURLGivenSpaceInPathThenEncodedURL() {
@@ -538,8 +574,17 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testGetURLGivenURLWithNumbersNoTLDThenInvalidURL() {
-        let initialUrl = "http://0123456789"
+    func testGetURLGivenNumbersWithDotsNotFullIPv4ThenInvalidURL() {
+        let initialUrl = "1.2.3"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertNil(result)
+    }
+
+    func testGetURLGivenBracketedInvalidIPv6WithoutSchemeThenInvalidURL() {
+        let initialUrl = "[not:an:address]"
         let subject = DefaultURLFormatter()
 
         let result = subject.getURL(entry: initialUrl)

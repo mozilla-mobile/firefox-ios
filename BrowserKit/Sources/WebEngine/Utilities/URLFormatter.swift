@@ -68,11 +68,15 @@ public final class DefaultURLFormatter: URLFormatter {
         let isHostWithPort = url.host == nil && entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) != nil
         if isHostWithPort { return nil }
 
-        // Entries need a "." somewhere, unless the host is a single hostname label that isn't
-        // only digits (e.g. `http://intranet`) or an IPv6 address (e.g. `http://[::1]`)
-        if entry.hasPrefix("http://") || entry.hasPrefix("https://") {
-            let isAllowedDotlessHost = url.host.map { isDotlessHostname($0) || isIPv6Address($0) } ?? false
-            guard entry.contains(".") || isAllowedDotlessHost else { return nil }
+        // An explicit http(s) scheme means the user typed a URL, so any host that parses is accepted.
+        // `URL` doesn't validate bracketed hosts, so those must be real IPv6 addresses.
+        if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
+            guard let host = url.host,
+                  !host.isEmpty,
+                  !host.contains(where: \.isWhitespace),
+                  !host.contains(":") || isIPv6Address(host) else {
+                return nil
+            }
         }
 
         // Only allow this URL if it's safe
@@ -84,9 +88,9 @@ public final class DefaultURLFormatter: URLFormatter {
         }
     }
 
-    private func isDotlessHostname(_ host: String) -> Bool {
-        return host.contains(where: \.isLetter)
-            && host.allSatisfy { ($0.isASCII && ($0.isLetter || $0.isNumber)) || $0 == "-" }
+    private func isIPv4Address(_ host: String) -> Bool {
+        var address = in_addr()
+        return inet_pton(AF_INET, host, &address) == 1
     }
 
     private func isIPv6Address(_ host: String) -> Bool {
@@ -138,22 +142,31 @@ public final class DefaultURLFormatter: URLFormatter {
 
     // Handle the entry if it has no scheme
     private func handleNoScheme(with entry: String) -> URL? {
+        if entry.contains(" ") { return nil }
+
+        // A bracketed IPv6 address (e.g. `[::1]:8080/path`) is unambiguous
+        if entry.hasPrefix("["),
+           let url = URL(string: "http://\(entry)"),
+           let host = url.host,
+           isIPv6Address(host) {
+            return url
+        }
+
         // Make sure there's at least one "." in the host. This means
         // we'll allow single-word searches (e.g., "foo") at the expense
         // of breaking single-word hosts without a scheme
-        if !entry.contains(".") || entry.contains(" ") { return nil }
+        if !entry.contains(".") { return nil }
 
         // If entry is a valid floating point number, don't fixup
         if Double(entry) != nil {
             return nil
         }
 
-        // If entry doesn't have a valid ending in Public Suffix List
-        // and its host is not all digits and dot, stop fix up.
-        if let maybeUrl = URL(string: "http://\(entry.lowercased())"),
-           let host = maybeUrl.host,
-           !host.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty,
-           maybeUrl.publicSuffix == nil {
+        // A numeric host must be a full IPv4 address (e.g. not `127.1` or `1.2.3`), any other host
+        // must end with a suffix from the Public Suffix List
+        guard let maybeUrl = URL(string: "http://\(entry.lowercased())"), let host = maybeUrl.host else { return nil }
+        let isNumericHost = host.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty
+        if isNumericHost ? !isIPv4Address(host) : maybeUrl.publicSuffix == nil {
             return nil
         }
 
