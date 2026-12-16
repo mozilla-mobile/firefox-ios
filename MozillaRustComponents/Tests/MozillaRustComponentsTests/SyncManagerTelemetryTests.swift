@@ -27,7 +27,7 @@ class SyncManagerTelemetryTests: XCTestCase {
 
         Glean.shared.resetGlean(clearStores: true)
 
-        now = Int64(Date().timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC
+        now = Int64(Date().timeIntervalSince1970)
     }
 
     func testSendsLoginsHistoryAndGlobalPings() {
@@ -78,8 +78,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(HistoryMetrics.startedAt.testGetValue())
             XCTAssertNotNil(HistoryMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now, Int64(HistoryMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 5, Int64(HistoryMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now, Int64(HistoryMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 5, Int64(HistoryMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertEqual(5, HistoryMetrics.incoming["applied"].testGetValue())
             XCTAssertEqual(7, HistoryMetrics.incoming["failed_to_apply"].testGetValue())
@@ -95,8 +95,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(LoginsMetrics.startedAt.testGetValue())
             XCTAssertNotNil(LoginsMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now, Int64(LoginsMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 5, Int64(LoginsMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now, Int64(LoginsMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 5, Int64(LoginsMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertEqual(5, LoginsMetrics.incoming["applied"].testGetValue())
             XCTAssertEqual(7, LoginsMetrics.incoming["failed_to_apply"].testGetValue())
@@ -140,8 +140,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(HistoryMetrics.startedAt.testGetValue())
             XCTAssertNotNil(HistoryMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now + 10, Int64(HistoryMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 15, Int64(HistoryMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now + 10, Int64(HistoryMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 15, Int64(HistoryMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertNil(HistoryMetrics.incoming["applied"].testGetValue())
             XCTAssertNil(HistoryMetrics.incoming["failed_to_apply"].testGetValue())
@@ -189,8 +189,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(BookmarksMetrics.startedAt.testGetValue())
             XCTAssertNotNil(BookmarksMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now + 25, Int64(BookmarksMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 31, Int64(BookmarksMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now + 25, Int64(BookmarksMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 31, Int64(BookmarksMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertNil(BookmarksMetrics.incoming["applied"].testGetValue())
             XCTAssertNil(BookmarksMetrics.incoming["failed_to_apply"].testGetValue())
@@ -243,8 +243,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(CreditcardsMetrics.startedAt.testGetValue())
             XCTAssertNotNil(CreditcardsMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now + 15, Int64(CreditcardsMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 19, Int64(CreditcardsMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now + 15, Int64(CreditcardsMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 19, Int64(CreditcardsMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertEqual(3, CreditcardsMetrics.incoming["applied"].testGetValue())
             XCTAssertEqual(2, CreditcardsMetrics.incoming["failed_to_apply"].testGetValue())
@@ -260,8 +260,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(TabsMetrics.startedAt.testGetValue())
             XCTAssertNotNil(TabsMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now + 10, Int64(TabsMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 16, Int64(TabsMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now + 10, Int64(TabsMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 16, Int64(TabsMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertNil(TabsMetrics.incoming["applied"].testGetValue())
             XCTAssertNil(TabsMetrics.incoming["failed_to_apply"].testGetValue())
@@ -304,8 +304,8 @@ class SyncManagerTelemetryTests: XCTestCase {
 
             XCTAssertNotNil(AddressesMetrics.startedAt.testGetValue())
             XCTAssertNotNil(AddressesMetrics.finishedAt.testGetValue())
-            XCTAssertEqual(now + 25, Int64(AddressesMetrics.startedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
-            XCTAssertEqual(now + 31, Int64(AddressesMetrics.finishedAt.testGetValue()!.timeIntervalSince1970) / BaseGleanSyncPing.MILLIS_PER_SEC)
+            XCTAssertEqual(now + 25, Int64(AddressesMetrics.startedAt.testGetValue()!.timeIntervalSince1970))
+            XCTAssertEqual(now + 31, Int64(AddressesMetrics.finishedAt.testGetValue()!.timeIntervalSince1970))
 
             XCTAssertNil(AddressesMetrics.incoming["applied"].testGetValue())
             XCTAssertNil(AddressesMetrics.incoming["failed_to_apply"].testGetValue())

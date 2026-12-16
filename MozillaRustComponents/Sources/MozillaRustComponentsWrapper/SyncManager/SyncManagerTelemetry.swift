@@ -404,10 +404,11 @@ class BaseGleanSyncPing {
             let (totalSent, totalFailed) = totals
             return (totalSent + batch.sent, totalFailed + batch.failed)
         }
-        let startedAt = info.at * MILLIS_PER_SEC
+        let startedAt = TimeInterval(info.at)
+        let finishedAt = startedAt + TimeInterval(info.took) / TimeInterval(MILLIS_PER_SEC)
         let ping = BaseGleanSyncPing(uid: uid,
-                                     startedAt: Date(timeIntervalSince1970: TimeInterval(startedAt)),
-                                     finishedAt: Date(timeIntervalSince1970: TimeInterval(startedAt + info.took)),
+                                     startedAt: Date(timeIntervalSince1970: startedAt),
+                                     finishedAt: Date(timeIntervalSince1970: finishedAt),
                                      applied: Int32(info.incoming?.applied ?? 0),
                                      failedToApply: Int32(failedToApply),
                                      reconciled: Int32(info.incoming?.reconciled ?? 0),
