@@ -67,6 +67,10 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
     }
 
     func start() {
+        guard shouldShow() else {
+            finish()
+            return
+        }
         let contentView = WallpaperEngagementView(
             windowUUID: windowUUID,
             hasBottomSafeArea: hasBottomSafeArea
