@@ -138,7 +138,7 @@ final class SceneDelegateTests: XCTestCase, FeatureFlaggable {
 
     // MARK: - handle(route:) timing - VPN reconnect at launch
 
-    func testHandleRoute_refactorEnabled_whileVPNReconnecting_waitsForReconnectAndTabRestoration() throws {
+    func testHandleRoute_refactorEnabled_whileVPNReconnecting_waitsForReconnect() throws {
         setIsDeeplinkOptimizationRefactorEnabled(true)
         AppEventQueue.signal(event: .startupFlowComplete)
         AppEventQueue.started(.vpnReconnect)
@@ -148,11 +148,8 @@ final class SceneDelegateTests: XCTestCase, FeatureFlaggable {
         XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the VPN reconnect")
 
         AppEventQueue.completed(.vpnReconnect)
-        XCTAssertNil(setup.coordinator.savedRoute, "Route should wait for the tabs restored after the reconnect")
 
-        AppEventQueue.signal(event: .tabRestoration(setup.coordinator.windowUUID))
-
-        XCTAssertNotNil(setup.coordinator.savedRoute, "Route should dispatch once tabs are restored")
+        XCTAssertNotNil(setup.coordinator.savedRoute, "Route should dispatch once the VPN reconnect completes")
     }
 
     func testHandleRoute_refactorDisabled_whileVPNReconnecting_waitsForReconnect() throws {

@@ -245,11 +245,8 @@ class SceneDelegate: UIResponder,
         logger.log("Scene coordinator will handle a route", level: .info, category: .coordinator)
         sessionManager.launchSessionProvider.openedFromExternalSource = true
 
-        // Deeplinks also wait while the VPN reconnects at launch, so they load through the proxy.
-        // Tabs restore only after the reconnect, so wait for them too or the restored selected tab replaces the deeplink.
-        let vpnReconnectEvents: [AppEvent] = AppEventQueue.activityIsInProgress(.vpnReconnect)
-            ? [.vpnReconnect, .tabRestoration(sceneCoordinator.windowUUID)]
-            : []
+        // Deeplinks also wait while the VPN reconnects at launch, so they load through the proxy
+        let vpnReconnectEvents: [AppEvent] = AppEventQueue.activityIsInProgress(.vpnReconnect) ? [.vpnReconnect] : []
 
         if isDeeplinkOptimizationRefactorEnabled {
             AppEventQueue.wait(for: [.startupFlowComplete] + vpnReconnectEvents) { [weak self] in
