@@ -72,6 +72,10 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     }
 
     func start() {
+        guard shouldShow() else {
+            finish()
+            return
+        }
         let controller = OnboardingSheetViewController(
             windowUUID: windowUUID,
             themeManager: themeManager,
