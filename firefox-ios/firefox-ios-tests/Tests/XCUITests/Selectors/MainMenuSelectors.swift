@@ -18,6 +18,7 @@ protocol MainMenuSelectorSet {
     var SITE_PROTECTIONS: Selector { get }
     var AD_BLOCKER_BADGE: Selector { get }
     var PAGE_ZOOM: Selector { get }
+    var PRINT: Selector { get }
     var READER_VIEW: Selector { get }
     var MENU_ITEM_STATUS_ON: Selector { get }
     var MENU_ITEM_STATUS_OFF: Selector { get }
@@ -45,6 +46,7 @@ struct MainMenuSelectors: MainMenuSelectorSet {
         static let siteProtections = "Protections"
         static let adBlockerBadge = String.MainMenu.SiteProtection.AdBlocker
         static let pageZoom = AccessibilityIdentifiers.MainMenu.zoom
+        static let print = AccessibilityIdentifiers.MainMenu.print
         static let readerView = AccessibilityIdentifiers.MainMenu.readerView
         // Info-cell statuses (Reader View, Desktop Site, Website Dark Mode) have no identifier, match on label
         static let menuItemStatusOn = "On"
@@ -135,6 +137,12 @@ struct MainMenuSelectors: MainMenuSelectorSet {
         groups: ["MainMenu"]
     )
 
+    let PRINT = Selector.tableCellById(
+        IDs.print,
+        description: "Print cell in the expanded Main Menu",
+        groups: ["MainMenu"]
+    )
+
     let READER_VIEW = Selector.tableCellById(
         IDs.readerView,
         description: "Reader View cell in the expanded Main Menu",
@@ -192,6 +200,6 @@ struct MainMenuSelectors: MainMenuSelectorSet {
     var all: [Selector] { [DESKTOP_SITE, BOOKMARKS_BUTTON, HISTORY_BUTTON, DOWNLOADS_BUTTON,
                            PASSWORDS_BUTTON, SIGN_IN_CELL, SETTINGS_CELL, BOOKMARK_PAGE,
                            ADD_TO_SHORTCUTS, REMOVE_FROM_SHORTCUTS, SITE_PROTECTIONS, AD_BLOCKER_BADGE, PAGE_ZOOM,
-                           READER_VIEW, MENU_ITEM_STATUS_ON, MENU_ITEM_STATUS_OFF, WEBSITE_DARK_MODE,
+                           PRINT, READER_VIEW, MENU_ITEM_STATUS_ON, MENU_ITEM_STATUS_OFF, WEBSITE_DARK_MODE,
                            FIND_IN_PAGE, SUMMARIZE_PAGE, REPORT_BROKEN_SITE, CLOSE_BUTTON, DISMISS_REGION] }
 }

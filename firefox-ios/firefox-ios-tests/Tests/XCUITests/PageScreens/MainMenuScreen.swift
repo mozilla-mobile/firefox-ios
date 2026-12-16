@@ -124,6 +124,13 @@ final class MainMenuScreen {
         sel.PAGE_ZOOM.element(in: app).waitAndTap()
     }
 
+    func tapPrint() {
+        let print = sel.PRINT.element(in: app)
+        print.mozWaitForElementToExist()
+        print.waitForFrameToSettle()
+        print.waitAndTap()
+    }
+
     func tapFindInPage() {
         sel.FIND_IN_PAGE.element(in: app).waitAndTap()
     }
