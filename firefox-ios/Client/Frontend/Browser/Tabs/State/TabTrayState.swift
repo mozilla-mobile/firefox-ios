@@ -225,6 +225,7 @@ struct TabTrayState: ScreenState, Equatable {
                             privateTabsCount: state.privateTabsCount,
                             hasSyncableAccount: state.hasSyncableAccount,
                             shouldDismiss: false,
+                            shouldShowOverlayOnDismiss: false,
                             toastType: nil,
                             showCloseConfirmation: false,
                             enableDeleteTabsButton: nil)
