@@ -1522,14 +1522,16 @@ final class HomepageViewController: UIViewController,
         _ collectionView: UICollectionView,
         previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
     ) -> UITargetedPreview? {
-        return targetedPreview(for: configuration, in: collectionView)
+        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+        return targetedPreview(for: indexPath)
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
     ) -> UITargetedPreview? {
-        return targetedPreview(for: configuration, in: collectionView)
+        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+        return targetedPreview(for: indexPath)
     }
 
     @available(iOS 16.0, *)
@@ -1538,7 +1540,7 @@ final class HomepageViewController: UIViewController,
         contextMenuConfiguration configuration: UIContextMenuConfiguration,
         highlightPreviewForItemAt indexPath: IndexPath
     ) -> UITargetedPreview? {
-        return targetedPreview(for: configuration, in: collectionView)
+        return targetedPreview(for: indexPath)
     }
 
     @available(iOS 16.0, *)
@@ -1547,30 +1549,14 @@ final class HomepageViewController: UIViewController,
         contextMenuConfiguration configuration: UIContextMenuConfiguration,
         dismissalPreviewForItemAt indexPath: IndexPath
     ) -> UITargetedPreview? {
-        return targetedPreview(for: configuration, in: collectionView)
-    }
-
-    private func targetedPreview(for configuration: UIContextMenuConfiguration,
-                                 in collectionView: UICollectionView) -> UITargetedPreview? {
-        if let point = (configuration.identifier as? NSValue)?.cgPointValue {
-            return emptySpacePreview(at: point, in: collectionView)
-        }
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
         return targetedPreview(for: indexPath)
     }
 
-    /// An invisible preview at the long-pressed point, so the spacer cell opens its menu without a lift animation.
-    private func emptySpacePreview(at point: CGPoint, in collectionView: UICollectionView) -> UITargetedPreview {
-        let parameters = UIPreviewParameters()
-        parameters.backgroundColor = .clear
-        return UITargetedPreview(
-            view: UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 1)),
-            parameters: parameters,
-            target: UIPreviewTarget(container: collectionView, center: point)
-        )
-    }
-
     private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
+        if dataSource?.itemIdentifier(for: indexPath) == .spacer {
+            return spacerPreview(for: indexPath)
+        }
+
         guard let topSiteCell = collectionView?.cellForItem(at: indexPath) as? TopSiteCell else {
             return nil
         }
@@ -1581,6 +1567,16 @@ final class HomepageViewController: UIViewController,
         let parameters = UIPreviewParameters()
         parameters.visiblePath = topSiteCell.contextMenuPreviewPath
         return UITargetedPreview(view: view, parameters: parameters)
+    }
+
+    /// An empty preview, so the spacer opens its menu without a lift animation.
+    private func spacerPreview(for indexPath: IndexPath) -> UITargetedPreview? {
+        // `UITargetedPreview(view:)` throws if the view isn't in a window.
+        guard let cell = collectionView?.cellForItem(at: indexPath), cell.window != nil else { return nil }
+        let parameters = UIPreviewParameters()
+        parameters.backgroundColor = .clear
+        parameters.visiblePath = UIBezierPath()
+        return UITargetedPreview(view: cell, parameters: parameters)
     }
 
     func collectionView(_ collectionView: UICollectionView,
@@ -1606,10 +1602,7 @@ final class HomepageViewController: UIViewController,
         guard let indexPath = indexPaths.first, dataSource?.itemIdentifier(for: indexPath) != .spacer else {
             guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
             let menu = nativeMenuHelper.emptySpaceMenu()
-            return UIContextMenuConfiguration(
-                identifier: NSValue(cgPoint: point),
-                previewProvider: nil
-            ) { _ in menu }
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
         }
         return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
     }
