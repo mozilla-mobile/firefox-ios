@@ -62,7 +62,6 @@ struct AutofillFooterView: View {
     }
 }
 
-@available(iOS 17, *)
 #Preview(traits: .sizeThatFitsLayout) {
     AutofillFooterView(
         windowUUID: .XCTestDefaultUUID,

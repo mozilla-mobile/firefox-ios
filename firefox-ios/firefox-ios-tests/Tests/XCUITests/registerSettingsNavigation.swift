@@ -67,11 +67,7 @@ func registerSettingsNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIApp
         screenState.gesture(forAction: Action.RemoveCustomSearchEngine) {userSTate in
             // Screengraph will go back to main Settings screen. Manually tap on settings
             app.navigationBars[AccessibilityIdentifiers.Settings.Search.searchNavigationBar].buttons["Edit"].waitAndTap()
-            if #unavailable(iOS 17) {
-                app.tables.buttons["Delete Mozilla Engine"].waitAndTap()
-            } else {
-                app.tables.buttons[AccessibilityIdentifiers.Settings.Search.deleteMozillaEngine].waitAndTap()
-            }
+            app.tables.buttons[AccessibilityIdentifiers.Settings.Search.deleteMozillaEngine].waitAndTap()
             app.tables.buttons[AccessibilityIdentifiers.Settings.Search.deleteButton].waitAndTap()
         }
     }

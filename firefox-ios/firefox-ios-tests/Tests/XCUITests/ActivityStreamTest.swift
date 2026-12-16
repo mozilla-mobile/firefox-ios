@@ -130,43 +130,18 @@ class ActivityStreamTest: FeatureFlaggedTestBase {
             app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
         }
         let topSitesCells = app.collectionViews.links["TopSitesCell"]
-        if #available(iOS 15, *) {
-            mozWaitForElementToExist(topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!], timeout: TIMEOUT_LONG)
-        } else {
-            mozWaitForElementToExist(
-                topSitesCells.staticTexts["Mozilla — Internet for people, not profit"],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        mozWaitForElementToExist(topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!], timeout: TIMEOUT_LONG)
         checkNumberOfExpectedTopSites(numberOfExpectedTopSites: 5)
-        if #available(iOS 15, *) {
-            topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!].press(forDuration: 1)
-        } else {
-            topSitesCells.staticTexts["Mozilla — Internet for people, not profit"].press(forDuration: 1)
-        }
+        topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!].press(forDuration: 1)
 
         topSites.tapPin()
-        if #available(iOS 15, *) {
-            mozWaitForElementToExist(topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!], timeout: TIMEOUT_LONG)
-        } else {
-            mozWaitForElementToExist(
-                topSitesCells.staticTexts["Mozilla — Internet for people, not profit"],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        mozWaitForElementToExist(topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!], timeout: TIMEOUT_LONG)
         navigator.nowAt(NewTabScreen)
         navigator.goto(SettingsScreen)
         navigator.goto(ClearPrivateDataSettings)
         navigator.performAction(Action.AcceptClearPrivateData)
         navigator.goto(HomePanelsScreen)
-        if #available(iOS 15, *) {
-            mozWaitForElementToExist(topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!], timeout: TIMEOUT_LONG)
-        } else {
-            mozWaitForElementToExist(
-                topSitesCells.staticTexts["Mozilla — Internet for people, not profit"],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        mozWaitForElementToExist(topSitesCells.staticTexts[newTopSite["bookmarkLabel"]!], timeout: TIMEOUT_LONG)
         checkNumberOfExpectedTopSites(numberOfExpectedTopSites: 5)
     }
 
@@ -184,9 +159,6 @@ class ActivityStreamTest: FeatureFlaggedTestBase {
         mozWaitForElementToExist(allTopSites.element(boundBy: 0))
         allTopSites.element(boundBy: 0).press(forDuration: 1)
         topSites.tapRemove()
-        if #unavailable(iOS 16) {
-            mozWaitForElementToNotExist(app.staticTexts[topSiteFirstCell])
-        }
         mozWaitForElementToExist(allTopSites.staticTexts[topSiteSecondCell])
         mozWaitForElementToNotExist(allTopSites.staticTexts[topSiteFirstCell])
         checkNumberOfExpectedTopSites(numberOfExpectedTopSites: 3)

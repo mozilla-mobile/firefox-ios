@@ -559,9 +559,7 @@ class Tab: NSObject,
         webView.allowsLinkPreview = true
 
         // Allow Safari Web Inspector (requires toggle in Settings > Safari > Advanced).
-        if #available(iOS 16.4, *) {
-            webView.isInspectable = true
-        }
+        webView.isInspectable = true
 
         // Turning off masking allows the web content to flow outside of the scrollView's frame
         // which allows the content appear beneath the toolbars in the BrowserViewController
@@ -845,14 +843,10 @@ class Tab: NSObject,
         }
     }
 
-    func setFindInPage(isBottomSearchBar: Bool, doesFindInPageBarExist: Bool) {
-        if #available(iOS 16, *) {
-            guard let webView = self.webView,
-                  let findInteraction = webView.findInteraction else { return }
-            isFindInPageMode = findInteraction.isFindNavigatorVisible && isBottomSearchBar
-        } else {
-            isFindInPageMode = doesFindInPageBarExist && isBottomSearchBar
-        }
+    func setFindInPage(isBottomSearchBar: Bool) {
+        guard let webView = self.webView,
+              let findInteraction = webView.findInteraction else { return }
+        isFindInPageMode = findInteraction.isFindNavigatorVisible && isBottomSearchBar
     }
 
     func setScreenshot(_ screenshot: UIImage?) {

@@ -15,7 +15,7 @@ final class DefaultSiteImageDownloader: ImageDownloader, @unchecked Sendable, Si
         super.init(name: name)
         // Created per fetch, so it picks up the VPN proxy stack active at that time.
         // Only replaced while proxied, since setting it recreates Kingfisher's session.
-        if #available(iOS 17.0, *), VPNProxySessionProvider.shared.isProxyActive {
+        if VPNProxySessionProvider.shared.isProxyActive {
             sessionConfiguration = URLSessionConfiguration.ephemeral.withVPNProxy()
         }
     }

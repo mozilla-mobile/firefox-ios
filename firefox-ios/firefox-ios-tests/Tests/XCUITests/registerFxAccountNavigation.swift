@@ -35,13 +35,7 @@ func registerFxAccountNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAp
         screenState.backAction = navigationControllerBackAction(for: app)
 
         screenState.gesture(forAction: Action.FxATypeEmail) { userState in
-            if #available(iOS 17, *) {
-                app.webViews.textFields.firstMatch.tapAndTypeText(userState.fxaUsername!)
-            } else {
-                app.staticTexts[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField]
-                    .waitAndTap()
-                app.typeText(userState.fxaUsername!)
-            }
+            app.webViews.textFields.firstMatch.tapAndTypeText(userState.fxaUsername!)
         }
         screenState.gesture(forAction: Action.FxATypePasswordNewAccount) { userState in
             app.secureTextFields.element(boundBy: 1).tapAndTypeText(userState.fxaPassword!)

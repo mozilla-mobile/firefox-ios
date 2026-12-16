@@ -33,15 +33,12 @@ class ToolbarMenuTests: BaseTestCase {
         toolbarScreen.assertMenuButtonIsBetweenForwardAndTabsButtons()
         openMainMenu()
 
-        // issue 28629: menu not available in landscape mode (iOS 15 only)
-        if #available(iOS 16, *) {
-            mainMenuScreen.dismissMenu()
-            XCUIDevice.shared.orientation = .landscapeLeft
-            assertToolbarMenusAndAddressBarExist()
-            toolbarScreen.assertMenuButtonIsBetweenForwardAndTabsButtons()
-            openMainMenu()
-            mainMenuScreen.dismissMenu()
-        }
+        mainMenuScreen.dismissMenu()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        assertToolbarMenusAndAddressBarExist()
+        toolbarScreen.assertMenuButtonIsBetweenForwardAndTabsButtons()
+        openMainMenu()
+        mainMenuScreen.dismissMenu()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3167601
@@ -152,7 +149,6 @@ class ToolbarMenuTests: BaseTestCase {
 
     private func openMainMenu() {
         toolbarScreen.tapSettingsMenuButton()
-        mainMenuScreen.expandMenuOnIOS15IfNeeded()
         mainMenuScreen.assertMenuOptionsExist()
     }
 

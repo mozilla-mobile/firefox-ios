@@ -8,7 +8,6 @@ import ActivityKit
 import Common
 import Shared
 
-@available(iOS 17, *)
 @MainActor
 class DownloadLiveActivityWrapper: DownloadProgressDelegate {
     private enum UX {

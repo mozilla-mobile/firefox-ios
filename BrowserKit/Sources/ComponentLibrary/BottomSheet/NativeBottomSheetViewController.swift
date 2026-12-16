@@ -75,14 +75,10 @@ public class NativeBottomSheetViewController: UIViewController,
     }
 
     private func setupDetents() {
-        if #available(iOS 16.0, *) {
-            let customDetent = UISheetPresentationController.Detent.custom { [weak self] context in
-                return self?.lastCalculatedHeight ?? 0.0
-            }
-            sheetPresentationController?.detents = [customDetent]
-        } else {
-            sheetPresentationController?.detents = [.large(), .medium()]
+        let customDetent = UISheetPresentationController.Detent.custom { [weak self] context in
+            return self?.lastCalculatedHeight ?? 0.0
         }
+        sheetPresentationController?.detents = [customDetent]
     }
 
     /// Configure the bottom sheet with the required models and view to show.
@@ -149,7 +145,6 @@ public class NativeBottomSheetViewController: UIViewController,
     }
 
     private func calculateAndUpdateDetentsHeight(child: UIViewController) {
-        guard #available(iOS 16.0, *) else { return }
         let targetSize = CGSize(
             width: view.bounds.width,
             height: UIView.layoutFittingCompressedSize.height

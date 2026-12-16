@@ -28,7 +28,6 @@ final class QuickAnswersPrivacyTipPresenter {
         invalidationTask?.cancel()
     }
 
-    @available(iOS 17.0, *)
     func present(from sourceView: UIView, iconColor: UIColor) {
         guard let presenter else { return }
         let tip = QuickAnswersPrivacyTip(strings: strings, iconColor: iconColor)
@@ -42,7 +41,6 @@ final class QuickAnswersPrivacyTipPresenter {
 
     /// `TipUIPopoverViewController` only invalidates its tip when the close button is tapped, dismissing
     /// the popover is left to the presenter.
-    @available(iOS 17.0, *)
     private func observeInvalidation(of tip: QuickAnswersPrivacyTip) {
         invalidationTask?.cancel()
         invalidationTask = Task { @MainActor [weak self] in

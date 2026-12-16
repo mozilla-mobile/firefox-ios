@@ -167,15 +167,13 @@ class AppDelegate: UIResponder,
 
         startVPNAtLaunch()
 
-        if #available(iOS 17.0, *) {
-            ResetTipsSetting.resetDatastoreIfNeeded(prefs: profile.prefs)
-            do {
-                try Tips.configure()
-            } catch {
-                logger.log("Failed to configure TipKit: \(error.localizedDescription)",
-                           level: .warning,
-                           category: .lifecycle)
-            }
+        ResetTipsSetting.resetDatastoreIfNeeded(prefs: profile.prefs)
+        do {
+            try Tips.configure()
+        } catch {
+            logger.log("Failed to configure TipKit: \(error.localizedDescription)",
+                       level: .warning,
+                       category: .lifecycle)
         }
 
         logger.log("didFinishLaunchingWithOptions end",
@@ -405,8 +403,7 @@ class AppDelegate: UIResponder,
     private func startVPNAtLaunch() {
         let userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()
 
-        guard #available(iOS 17.0, *),
-              featureFlagsProvider.isEnabled(.vpnFeature),
+        guard featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnReconnectAtLaunch),
               userPreferences.getPreferenceFor(.vpnFeature) else {
             dispatchVPNAction(.resetVPNAtLaunch)
@@ -417,14 +414,12 @@ class AppDelegate: UIResponder,
     }
 
     private func dispatchVPNAction(_ action: VPNModernAction) {
-        guard #available(iOS 17.0, *),
-              featureFlagsProvider.isEnabled(.vpnFeature) else { return }
+        guard featureFlagsProvider.isEnabled(.vpnFeature) else { return }
         store.dispatch(action, forWindowUUID: .unavailable)
     }
 
     private func refreshVPNUsageIfResetDue() {
-        guard #available(iOS 17.0, *),
-              featureFlagsProvider.isEnabled(.vpnFeature) else { return }
+        guard featureFlagsProvider.isEnabled(.vpnFeature) else { return }
         store.dispatch(VPNModernAction.refreshUsageIfResetDue, forWindowUUID: .unavailable)
     }
 

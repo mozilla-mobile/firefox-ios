@@ -191,7 +191,6 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     func testVPNSettingsRoute_featureEnabled_showsVPNSettingsPage() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("VPN requires iOS 17") }
         featureFlags.enabledFlags = [.vpnFeature]
         let subject = createSubject()
 
@@ -629,7 +628,6 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     func testPrivacySettingsDelegate_pushedVPN() {
-        guard #available(iOS 17.0, *) else { return }
         let subject = createSubject()
 
         subject.pressedVPN()

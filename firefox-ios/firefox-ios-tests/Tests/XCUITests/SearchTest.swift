@@ -142,9 +142,7 @@ class SearchTests: FeatureFlaggedTestBase {
         mozWaitForElementToExist(app.tables["SiteTable"])
         if !(app.tables["SiteTable"].cells.staticTexts[SuggestedSite4].exists) {
             if !(app.tables["SiteTable"].cells.staticTexts[SuggestedSite5].exists) {
-                if #available(iOS 16, *) {
-                    mozWaitForElementToExist(app.tables["SiteTable"].cells.staticTexts[SuggestedSite6])
-                }
+                mozWaitForElementToExist(app.tables["SiteTable"].cells.staticTexts[SuggestedSite6])
             }
         }
     }
@@ -207,11 +205,6 @@ class SearchTests: FeatureFlaggedTestBase {
         let searchSettingsScreen = SearchSettingsScreen(app: app)
 
         toolbarScreen.assertSettingsButtonExists(timeout: TIMEOUT)
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            navigator.goto(BrowserTabMenu)
-            app.swipeUp()
-        }
         navigator.goto(SettingsScreen)
         navigator.goto(SearchSettings)
         // Open the list of default search engines and select the desired
@@ -265,23 +258,13 @@ class SearchTests: FeatureFlaggedTestBase {
                     ]
                 )
             }
-        } else if #available(iOS 16, *) {
+        } else {
             while !app.collectionViews.menuItems["Search with Firefox"].exists {
                 app.buttons["Forward"].firstMatch.waitAndTap()
                 waitForElementsToExist(
                     [
                         app.collectionViews.menuItems.firstMatch,
                         app.buttons["Forward"]
-                    ]
-                )
-            }
-        } else {
-            while !app.menuItems["Search with Firefox"].exists {
-                app.menuItems["Show more items"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.menuItems.firstMatch,
-                        app.menuItems["Show more items"]
                     ]
                 )
             }
@@ -360,9 +343,6 @@ class SearchTests: FeatureFlaggedTestBase {
     func testOpenTabsInSearchSuggestions() throws {
         let browserScreen = BrowserScreen(app: app)
         let toolbarScreen = ToolbarScreen(app: app)
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Test fails intermittently for iOS 15")
-        }
         // Go to localhost website and check the page displays correctly
         launchOpening("http://localhost:\(serverPort)/test-fixture/\(TestPages.findInPage)")
         // Open new tab
@@ -504,8 +484,6 @@ class SearchTests: FeatureFlaggedTestBase {
     // https://mozilla.testrail.io/index.php?/cases/view/2306942
     // Regression
     func testSearchSuggestions() throws {
-        guard #available(iOS 17.0, *) else { return }
-
         // The engine is verified through the host shown in the address bar
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOff", featureName: "toolbar-refactor-feature")
         // Tap on URL Bar and type "g"

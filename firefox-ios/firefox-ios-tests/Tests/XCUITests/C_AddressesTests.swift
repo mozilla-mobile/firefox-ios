@@ -17,17 +17,15 @@ class O_AddressesTests: BaseTestCase {
     override func setUp() async throws {
         try await super.setUp()
 
-        if #available(iOS 16, *) {
-            if !name.contains("testAddressOptionIsAvailableInSettingsMenu") {
-                navigator.nowAt(NewTabScreen)
-                waitForTabsButton()
-                navigator.goto(AddressesSettings)
-                // Making sure "Save and Fill Addresses" toggle is on
-                if (app.switches.element(boundBy: 1).value as? String) == "0" {
-                    app.switches.element(boundBy: 1).waitAndTap()
-                }
-                navigator.goto(NewTabScreen)
+        if !name.contains("testAddressOptionIsAvailableInSettingsMenu") {
+            navigator.nowAt(NewTabScreen)
+            waitForTabsButton()
+            navigator.goto(AddressesSettings)
+            // Making sure "Save and Fill Addresses" toggle is on
+            if (app.switches.element(boundBy: 1).value as? String) == "0" {
+                app.switches.element(boundBy: 1).waitAndTap()
             }
+            navigator.goto(NewTabScreen)
         }
         addressScreen = AddressScreen(app: app)
         autofillForm = AutofillFormScreen(app: app)
@@ -50,9 +48,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618637
     // Smoketest
     func testAddNewAddressAllFieldsFilled() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         navigateToAddressScreen()
         addressScreen.reachAddNewAddressScreen()
         addressScreen.addNewAddress()
@@ -68,9 +63,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618638
     // Regression
     func testAddNewAddressNameFilled() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typeName(name: "Test")
@@ -82,9 +74,6 @@ class O_AddressesTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618639
     func testAddNewAddressOrganizationFilled()  throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typeOrganization(organization: "organization test")
@@ -96,9 +85,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618640
     // Regression
     func testAddNewAddressStreetAddressFilled() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typeStreetAddress(street: "test address")
@@ -111,9 +97,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618641
     // Regression
     func testAddNewAddressCityFilled() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typeCity(city: "city test")
@@ -126,9 +109,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618642
     // Regression
     func testAddNewAddressPostalCodeFilled() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typeZIP(zip: "123456")
@@ -141,9 +121,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618644
     // Regression
     func testAddNewAddressPhoneFilled() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typePhone(phone: "01234567")
@@ -156,9 +133,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618645
     // Regression
     func testAddNewAddressEmailFilled()  throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Full Name and press save
         typeEmail(email: "test@mozilla.com")
@@ -170,9 +144,6 @@ class O_AddressesTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618643
     func testAddNewAddressCountry() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         // Enter a valid date for Country and press save
         selectCountry(country: "United Kingdom")
@@ -184,9 +155,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618654
     // Regression
     func testUpdateAllAddressFields() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         addNewAddress()
         tapSave()
@@ -197,65 +165,41 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618646
     // Regression
     func testUpdateAddressFieldName() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "Name", newValue: "Test2", isInfoDisplayed: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618647
     func testUpdateAddressFieldOrganization() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "Organization", newValue: "organization test2")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618648
     func testUpdateAddressFieldStreet() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "Street Address", newValue: "test address2", isInfoDisplayed: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618649
     func testUpdateAddressFieldCity() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "City", newValue: "test city2", isInfoDisplayed: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618650
     func testUpdateAddressFieldZIP() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "ZIP Code", newValue: "345678", isInfoDisplayed: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618652
     func testUpdateAddressFieldPhone() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "Phone", newValue: "34567890", isPhoneField: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618653
     func testUpdateAddressFieldEmail() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         updateFieldAndValidate(field: "Email", newValue: "test2@mozilla.com")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618651
     func testUpdateAddressFieldCountry() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         addNewAddress()
         tapSave()
@@ -273,9 +217,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2618655
     // Smoketest
     func testDeleteAddress() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         navigateToAddressScreen()
         addressScreen.reachAddNewAddressScreen()
         addressScreen.addNewAddress()
@@ -290,9 +231,6 @@ class O_AddressesTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2618656
     func testDeleteAllAddresses() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         reachAddNewAddressScreen()
         addNewAddress()
         tapSave()
@@ -311,34 +249,22 @@ class O_AddressesTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2548204
     func testAutofillAddressesByTapingOrganizationField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 1)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2549847
     // Regression
     func testAutofillAddressesByTapingStateField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 4)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2549849
     func testAutofillAddressesByTapingCountryField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 6)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2549850
     func testAutofillAddressesByTapingEmailField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         markKnownFailure(onIOS: [17, 18], issue: "https://github.com/mozilla-mobile/firefox-ios/issues/35942")
         addAddressAndReachAutofillForm(indexField: 7)
     }
@@ -346,18 +272,12 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2549852
     // Regression
     func testAutofillAddressesByTapingPhoneField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 8)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2548189
     // Smoketest
     func testAutofillAddressesByTapingNameField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         navigateToAddressScreen()
         addressScreen.reachAddNewAddressScreen()
         addressScreen.addNewAddress()
@@ -376,46 +296,30 @@ class O_AddressesTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2549845
     func testAutofillAddressesByTapingAddressField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 2)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2549846
     // Regression
     func testAutofillAddressesByTapingCityField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 3)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2549848
     // Regression
     func testAutofillAddressesByTapingPostalCodeField() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         addAddressAndReachAutofillForm(indexField: 5)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2546298
     // Regression
     func testToggleAddressOnOff() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         let toggleLabel = "Save and Fill Addresses, Includes phone numbers and email addresses"
         navigator.nowAt(NewTabScreen)
         waitForTabsButton()
         navigator.goto(AddressesSettings)
         // Switch the "Save and Fill Addresses" toggle OFF
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(app.switches[toggleLabel])
-        } else {
-            mozWaitForElementToExist(app.staticTexts["Save and Fill Addresses"])
-        }
+        mozWaitForElementToExist(app.switches[toggleLabel])
         app.switches.element(boundBy: 1).waitAndTap()
         // The toggle successfully turns OFF
         XCTAssertEqual(app.switches.element(boundBy: 1).value! as? String, "0")
@@ -428,9 +332,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2546293
     // Smoketest
     func testAddressOptionIsAvailableInSettingsMenu() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         // While in Portrait mode check for the options
         toolbar.assertSettingsButtonExists()
         toolbar.tapSettingsMenuButton()
@@ -459,9 +360,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2549853
     // Smoketest
     func testAutofillOptionNotAvailableToggleOFF() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         navigateToAddressScreen()
         addressScreen.reachAddNewAddressScreen()
         addressScreen.addNewAddress()
@@ -480,9 +378,6 @@ class O_AddressesTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2667453
     // Smoketest
     func testRedirectToSettingsByTappingManageAddresses() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Addresses setting is not available for iOS 15")
-        }
         navigateToAddressScreen()
         addressScreen.reachAddNewAddressScreen()
         addressScreen.addNewAddress()

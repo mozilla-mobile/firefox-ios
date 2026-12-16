@@ -6,7 +6,6 @@ import Common
 import Shared
 import SwiftUI
 
-@available(iOS 17.0, *)
 final class VPNSettingsViewController: UIViewController {
     static let learnMoreURL = SupportUtils.URLForTopic("mobile-ios-vpn")
 

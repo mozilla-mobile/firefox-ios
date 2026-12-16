@@ -41,19 +41,9 @@ final class SyncScreen {
     }
 
     func assertEmailFieldPlaceholder(_ expected: String = "Enter your email") {
-        if #available(iOS 17, *) {
-            XCTAssertEqual(sel.FXA_EMAIL_FIELD.element(in: app).label,
-                           expected,
-                           "The mail placeholder does not show the correct value")
-        } else {
-            let placeholder = sel.EMAIL_PLACEHOLDER_TEXT.element(in: app)
-            BaseTestCase().mozWaitForElementToExist(placeholder)
-            if #available(iOS 16, *) {
-                XCTAssertEqual(placeholder.value as? String,
-                               expected,
-                               "The mail placeholder does not show the correct value")
-            }
-        }
+        XCTAssertEqual(sel.FXA_EMAIL_FIELD.element(in: app).label,
+                       expected,
+                       "The mail placeholder does not show the correct value")
     }
 
     /// Taps "Close" in the Firefox Account web view, which dismisses the whole presented sheet.

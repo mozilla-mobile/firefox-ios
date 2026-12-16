@@ -30,7 +30,7 @@ struct FocusWidgetsEntryView: View {
     var entry: Provider.Entry
 
     var body: some View {
-        SearchWidgetView(title: String(format: .searchInAppFormat, String.appNameForBundle), padding: !Bool.isIOS17OrLater, background: false)
+        SearchWidgetView(title: String(format: .searchInAppFormat, String.appNameForBundle), padding: false, background: false)
             .widgetURL(.deepLinkURL)
             .widgetBackground(backgroundView:
                                 LinearGradient(
@@ -92,28 +92,14 @@ fileprivate extension String {
     static let searchInApp = String(format: searchInAppFormat, AppInfo.shortProductName)
 }
 
-fileprivate extension Bool {
-    static var isIOS17OrLater: Bool {
-        if #available(iOS 17, *) {
-            return true
-        } else {
-            return false
-        }
-    }
-}
-
 fileprivate extension URL {
     static let deepLinkURL = URL(string: "firefox-focus://widget")
 }
 
 fileprivate extension View {
     func widgetBackground(backgroundView: some View) -> some View {
-        if #available(watchOS 10.0, iOSApplicationExtension 17.0, iOS 17.0, macOSApplicationExtension 14.0, *) {
-            return containerBackground(for: .widget) {
-                backgroundView
-            }
-        } else {
-            return background(backgroundView)
+        containerBackground(for: .widget) {
+            backgroundView
         }
     }
 }

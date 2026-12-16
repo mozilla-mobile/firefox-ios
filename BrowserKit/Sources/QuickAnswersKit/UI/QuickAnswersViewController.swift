@@ -189,10 +189,8 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
                 self?.titleLabel.text = isTranscriptVisible ? nil : transcript
             }
         }
-        if #available(iOS 17.0, *) {
-            contentView.configurePrivacyLink { [weak self] in
-                self?.presentPrivacyTip()
-            }
+        contentView.configurePrivacyLink { [weak self] in
+            self?.presentPrivacyTip()
         }
         contentView.applyTheme(theme: themeManager.getCurrentTheme(for: windowUUID))
         return contentView
@@ -284,7 +282,6 @@ public final class QuickAnswersViewController: UIViewController, Themeable {
         }
     }
 
-    @available(iOS 17.0, *)
     private func presentPrivacyTip() {
         privacyTipPresenter.present(
             from: contentView.privacyTipSourceView,

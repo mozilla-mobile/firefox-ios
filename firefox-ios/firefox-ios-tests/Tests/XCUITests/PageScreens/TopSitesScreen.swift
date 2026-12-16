@@ -86,14 +86,8 @@ final class TopSitesScreen {
             .links["Pinned: \(name)"]
         BaseTestCase().mozWaitForElementToExist(pinnedSite, timeout: timeout)
         // Verify pin icon is visible (matching legacy test behavior)
-        if #available(iOS 17, *) {
-            let pinIcon = pinnedSite.images[sel.PIN_ICON.value]
-            BaseTestCase().mozWaitForElementToExist(pinIcon, timeout: timeout)
-        } else {
-            // For iOS 16 and below, check for image at index 1
-            let pinIcon = pinnedSite.images.element(boundBy: 1)
-            BaseTestCase().mozWaitForElementToExist(pinIcon, timeout: timeout)
-        }
+        let pinIcon = pinnedSite.images[sel.PIN_ICON.value]
+        BaseTestCase().mozWaitForElementToExist(pinIcon, timeout: timeout)
     }
 
     // Asserts a site is not pinned

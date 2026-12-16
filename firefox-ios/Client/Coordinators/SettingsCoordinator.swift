@@ -245,7 +245,7 @@ final class SettingsCoordinator: BaseCoordinator,
 
         case .translation: return translationSettingsViewController()
         case .vpn:
-            guard #available(iOS 17.0, *), featureFlagsProvider.isEnabled(.vpnFeature) else {
+            guard featureFlagsProvider.isEnabled(.vpnFeature) else {
                 return nil
             }
             return VPNSettingsViewController(windowUUID: windowUUID)
@@ -387,7 +387,6 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedVPN() {
-        guard #available(iOS 17.0, *) else { return }
         let viewController = VPNSettingsViewController(windowUUID: windowUUID)
         router.push(viewController)
         settingsTelemetry.optionSelected(option: .VPN)

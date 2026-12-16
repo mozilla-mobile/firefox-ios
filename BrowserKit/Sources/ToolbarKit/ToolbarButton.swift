@@ -306,9 +306,7 @@ class ToolbarButton: UIButton,
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in
             return menu
         })
-        if #available(iOS 16.0, *) {
-            configuration.preferredMenuElementOrder = .fixed
-        }
+        configuration.preferredMenuElementOrder = .fixed
         return configuration
     }
 

@@ -166,12 +166,9 @@ class ToolbarTests: FeatureFlaggedTestBase {
             // A magnifying glass icon is displayed. A "+" icon is displayed
             validateAddNewTabButtonOnToolbar(isPrivate: false)
             // Repeat steps on private mode
-            // validateAddNewTabButtonOnToolbar() does not work on iOS 15
-            if #available(iOS 16, *) {
-                navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
-                navigator.performAction(Action.OpenNewTabFromTabTray)
-                validateAddNewTabButtonOnToolbar(isPrivate: true)
-            }
+            navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+            navigator.performAction(Action.OpenNewTabFromTabTray)
+            validateAddNewTabButtonOnToolbar(isPrivate: true)
         }
     }
 
@@ -319,33 +316,24 @@ class ToolbarTests: FeatureFlaggedTestBase {
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton])
         restartInBackground()
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton])
-        // Swipe up to close the app does not work on iOS 15.
-        if #available(iOS 16, *) {
-            closeFromAppSwitcherAndRelaunch()
-            mozWaitForElementToExist(app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField])
-            mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton])
-            if !isPrivate {
-                if isStoriesBrokenByLocaleBug {
-                    // News only confirms the homepage scrolled here, and never renders below iOS 17.
-                    // https://github.com/mozilla-mobile/firefox-ios/issues/35618
-                    NewsScreen(app: app).assertNewsSectionIsAbsent()
-                } else {
-                    // News scrolls in after the relaunch and loads async; retry the swipe.
-                    let news = app.otherElements["News"]
-                    var swipes = 3
-                    repeat {
-                        app.partialSwipeUp(distance: 0.2)
-                        swipes -= 1
-                    } while !news.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && swipes > 0
-                    mozWaitForElementToExist(news)
-                }
-            }
-            navigator.nowAt(BrowserTab)
-            mozWaitElementHittable(element: app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton], timeout: TIMEOUT)
-            navigator.goto(TabTray)
-            navigator.performAction(Action.OpenNewTabFromTabTray)
-            mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton])
-            XCTAssertEqual(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].value as? String, "2")
+        closeFromAppSwitcherAndRelaunch()
+        mozWaitForElementToExist(app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField])
+        mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton])
+        if !isPrivate {
+            // News scrolls in after the relaunch and loads async; retry the swipe.
+            let news = app.otherElements["News"]
+            var swipes = 3
+            repeat {
+                app.partialSwipeUp(distance: 0.2)
+                swipes -= 1
+            } while !news.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && swipes > 0
+            mozWaitForElementToExist(news)
         }
+        navigator.nowAt(BrowserTab)
+        mozWaitElementHittable(element: app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton], timeout: TIMEOUT)
+        navigator.goto(TabTray)
+        navigator.performAction(Action.OpenNewTabFromTabTray)
+        mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton])
+        XCTAssertEqual(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].value as? String, "2")
     }
 }

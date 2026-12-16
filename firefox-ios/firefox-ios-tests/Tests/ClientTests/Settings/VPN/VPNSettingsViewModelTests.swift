@@ -8,7 +8,6 @@ import XCTest
 
 @testable import Client
 
-@available(iOS 17.0, *)
 @MainActor
 final class VPNSettingsViewModelTests: XCTestCase, StoreTestUtility {
     var mockStore: MockStoreForMiddleware<AppState>!

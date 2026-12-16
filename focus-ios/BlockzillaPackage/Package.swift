@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "Focus",
-    platforms: [.iOS(.v15)],
+    platforms: [.iOS("17.0")],
     products: [
         .library(
             name: "UIHelpers",

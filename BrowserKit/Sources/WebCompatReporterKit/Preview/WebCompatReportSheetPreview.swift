@@ -143,7 +143,6 @@ private func previewFooterSection() -> WebCompatReportViewModel.Section {
     )
 }
 
-@available(iOS 17.0, *)
 #Preview("Filled") {
     previewSheet(sections: [
         previewURLSection(),
@@ -160,7 +159,6 @@ private func previewFooterSection() -> WebCompatReportViewModel.Section {
     ], isPreviewEnabled: true)
 }
 
-@available(iOS 17.0, *)
 #Preview("Empty / Send disabled") {
     previewSheet(sections: [
         previewURLSection(),
@@ -169,7 +167,6 @@ private func previewFooterSection() -> WebCompatReportViewModel.Section {
     ], isPreviewEnabled: false)
 }
 
-@available(iOS 17.0, *)
 #Preview("Invalid URL") {
     previewSheet(sections: [
         previewURLSection(text: ".com", errorMessage: "Enter a valid URL"),
@@ -178,7 +175,6 @@ private func previewFooterSection() -> WebCompatReportViewModel.Section {
     ], isPreviewEnabled: false)
 }
 
-@available(iOS 17.0, *)
 #Preview("Advanced options off") {
     previewSheet(sections: [
         previewCategorySection(selectedTitle: nil),
@@ -187,7 +183,6 @@ private func previewFooterSection() -> WebCompatReportViewModel.Section {
     ], isPreviewEnabled: false)
 }
 
-@available(iOS 17.0, *)
 #Preview("Learn More footer") {
     previewSheet(sections: [
         previewCategorySection(selectedTitle: "Site is not usable"),

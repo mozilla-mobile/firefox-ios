@@ -43,10 +43,8 @@ public final class BrowserToolbar: UIView {
         let contextMenuButton = UIButton()
         contextMenuButton.setImage(.hamburgerMenu, for: .normal)
         contextMenuButton.tintColor = .primaryText
-        if #available(iOS 14.0, *) {
-            contextMenuButton.showsMenuAsPrimaryAction = true
-            contextMenuButton.menu = UIMenu(children: [])
-        }
+        contextMenuButton.showsMenuAsPrimaryAction = true
+        contextMenuButton.menu = UIMenu(children: [])
         contextMenuButton.accessibilityLabel = UIConstants.strings.browserSettings
         contextMenuButton.accessibilityIdentifier = "HomeView.settingsButton"
         contextMenuButton.contentEdgeInsets = UIConstants.layout.toolbarButtonInsets
@@ -129,13 +127,7 @@ public final class BrowserToolbar: UIView {
             }
             .store(in: &cancellables)
 
-        let event: UIControl.Event
-        if #available(iOS 14.0, *) {
-            event = .menuActionTriggered
-        } else {
-            event = .touchUpInside
-        }
-        contextMenuButton.publisher(event: event)
+        contextMenuButton.publisher(event: .menuActionTriggered)
             .sink { [unowned self] _ in
                 self.viewModel.viewActionSubject.send(.contextMenuTap(anchor: self.contextMenuButton))
             }
