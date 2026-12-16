@@ -93,7 +93,7 @@ class BrowserViewController: UIViewController,
     var zoomManager: ZoomPageManager
     let documentLogger: DocumentLogger
     var downloadHelper: DownloadHelper?
-    private let urlFormatter: URLFormatter
+    let urlFormatter: URLFormatter
 
     // MARK: Optional UI elements
 
