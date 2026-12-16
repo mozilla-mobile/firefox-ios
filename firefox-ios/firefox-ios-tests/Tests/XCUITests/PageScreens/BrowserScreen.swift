@@ -376,15 +376,9 @@ final class BrowserScreen {
         let addressBarElement = addressBar
         BaseTestCase().mozWaitForElementToExist(addressBarElement)
 
-        XCTAssertFalse(addressBarElement.isSelected, "The URL should not have focus when tab is opened.")
-
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            let keyboardVisible = app.keyboards.element.isVisible()
-            XCTAssertTrue(keyboardVisible, "The keyboard should be shown on iPad for a new tab.")
-        } else {
-            let keyboardVisible = app.keyboards.element.isVisible()
-            XCTAssertFalse(keyboardVisible, "The keyboard should not be shown on iPhone for a new tab.")
-        }
+        XCTAssertTrue(addressBarElement.waitForKeyboardFocus(), "The URL should have focus when tab is opened.")
+        BaseTestCase().mozWaitForElementToExist(app.keyboards.element)
+        XCTAssertTrue(app.keyboards.element.isVisible(), "The keyboard should be shown for a new tab.")
     }
 
     func tapAddressBar() {
