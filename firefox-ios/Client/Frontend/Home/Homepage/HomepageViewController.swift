@@ -1561,12 +1561,13 @@ final class HomepageViewController: UIViewController,
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
     }
 
-    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` means empty space was long pressed.
+    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` or the spacer cell means
+    /// empty space was long pressed.
     @available(iOS 16.0, *)
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard let indexPath = indexPaths.first else {
+        guard let indexPath = indexPaths.first, dataSource?.itemIdentifier(for: indexPath) != .spacer else {
             guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
             let menu = nativeMenuHelper.emptySpaceMenu()
             return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }

@@ -722,7 +722,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     @available(iOS 16.0, *)
-    private func emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: Bool) throws -> UIContextMenuConfiguration? {
+    private func emptySpaceContextMenuConfiguration(
+        isCustomWallpapersEnabled: Bool,
+        onSpacer: Bool = false
+    ) throws -> UIContextMenuConfiguration? {
         let featureFlags = MockNimbusFeatureFlags()
         if isCustomWallpapersEnabled {
             featureFlags.enabledFlags = [.customWallpapers]
@@ -732,7 +735,16 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         let sut = createSubject()
         sut.loadViewIfNeeded()
         let collectionView = try getCollectionView(from: sut)
-        return sut.collectionView(collectionView, contextMenuConfigurationForItemsAt: [], point: .zero)
+        let indexPaths = onSpacer ? [IndexPath(item: 0, section: try getSpacerSectionIndex(from: collectionView))] : []
+        return sut.collectionView(collectionView, contextMenuConfigurationForItemsAt: indexPaths, point: .zero)
+    }
+
+    private func getSpacerSectionIndex(from collectionView: UICollectionView) throws -> Int {
+        let dataSource = try XCTUnwrap(collectionView.dataSource as? HomepageDiffableDataSource)
+        return try XCTUnwrap(dataSource.snapshot().sectionIdentifiers.firstIndex(where: { section in
+            if case .spacer = section { return true }
+            return false
+        }))
     }
 
     private func getPopulatedCollectionViewState(from currentState: HomepageState) async -> HomepageState {
@@ -761,6 +773,13 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         let configuration = try emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: false)
 
         XCTAssertNil(configuration)
+    }
+
+    @available(iOS 16.0, *)
+    func test_contextMenuForSpacer_withCustomWallpapersEnabled_returnsMenu() throws {
+        let configuration = try emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: true, onSpacer: true)
+
+        XCTAssertNotNil(configuration)
     }
 
     // MARK: - Embedded address bar visibility
