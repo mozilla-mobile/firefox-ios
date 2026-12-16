@@ -13,6 +13,17 @@ import XCTest
 class MockTabManager: TabManager {
     var tabGroupManager: (any TabGroupManaging)?
 
+    var deletedTabGroupIDs: [TabGroupID] = []
+    var ungroupedTabGroupIDs: [TabGroupID] = []
+
+    func deleteTabGroup(_ groupID: TabGroupID) throws {
+        deletedTabGroupIDs.append(groupID)
+    }
+
+    func ungroupTabGroup(_ groupID: TabGroupID) throws {
+        ungroupedTabGroupIDs.append(groupID)
+    }
+
     let windowUUID: WindowUUID
     var isRestoringTabs = false
     var tabRestoreHasFinished = false
