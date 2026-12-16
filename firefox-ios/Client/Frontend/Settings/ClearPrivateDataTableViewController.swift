@@ -21,7 +21,7 @@ class ClearPrivateDataTableViewController: ThemedTableViewController, FeatureFla
     }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     private let historyClearableIndex = 0

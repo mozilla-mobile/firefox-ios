@@ -75,7 +75,7 @@ final class DisconnectSetting: Setting, FeatureFlaggable {
     override var accessoryType: UITableViewCell.AccessoryType { return .none }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     override var title: NSAttributedString? {

@@ -22,6 +22,15 @@ class RustSyncManagerTests: XCTestCase {
         static let passwordsEnabledPrefKey = "sync.engine.passwords.enabled"
         static let tabsStateChangedPrefKey = "sync.engine.tabs.enabledStateChanged"
         static let tabsEnabledPrefKey = "sync.engine.tabs.enabled"
+
+        static let allEnabledPrefKeys = [
+            tabsEnabledPrefKey,
+            passwordsEnabledPrefKey,
+            bookmarksEnabledPrefKey,
+            historyEnabledPrefKey,
+            creditcardsEnabledPrefKey,
+            addressesEnabledPrefKey
+        ]
     }
 
     private var rustSyncManager: RustSyncManager!
@@ -281,6 +290,252 @@ class RustSyncManagerTests: XCTestCase {
         let key = try XCTUnwrap(profile.prefs.boolForKey(Keys.addressesEnabledPrefKey))
         XCTAssertFalse(key)
         XCTAssertNil(profile.prefs.boolForKey(Keys.addressesStateChangedPrefKey))
+    }
+
+    // MARK: - hasEngineEnablementsSet
+
+    func testHasEngineEnablementsSet_noPrefsSet_returnsFalse() {
+        XCTAssertFalse(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_somePrefsSet_returnsFalse() {
+        profile.prefs.setBool(true, forKey: Keys.tabsEnabledPrefKey)
+        profile.prefs.setBool(false, forKey: Keys.historyEnabledPrefKey)
+
+        XCTAssertFalse(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_allButOnePrefSet_returnsFalse() {
+        Keys.allEnabledPrefKeys
+            .filter { $0 != Keys.addressesEnabledPrefKey }
+            .forEach { profile.prefs.setBool(true, forKey: $0) }
+
+        XCTAssertFalse(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_allPrefsEnabled_returnsTrue() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(true, forKey: $0) }
+
+        XCTAssertTrue(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_allPrefsDisabled_returnsTrue() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(false, forKey: $0) }
+
+        XCTAssertTrue(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_onlyStateChangedPrefsSet_returnsFalse() {
+        profile.prefs.setBool(true, forKey: Keys.tabsStateChangedPrefKey)
+        profile.prefs.setBool(true, forKey: Keys.historyStateChangedPrefKey)
+
+        XCTAssertFalse(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_afterAccountModelUpdate_returnsTrue() {
+        rustSyncManager.updateEnginePrefs(declined: ["bookmarks"])
+
+        XCTAssertTrue(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    func testHasEngineEnablementsSet_afterPerDeviceSeeding_returnsTrue() {
+        rustSyncManager.updateEnginePrefs(declined: ["passwords"], perDeviceSyncEnabled: true)
+
+        XCTAssertTrue(rustSyncManager.hasEngineEnablementsSet())
+    }
+
+    // MARK: - filterEnginesByEnabledEngines
+
+    func testFilterEnginesByEnabledEngines_noDeviceChoices_returnsEmpty() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: ["tabs", "history", "bookmarks"],
+            enabledEngines: nil
+        )
+
+        XCTAssertEqual(result, [])
+    }
+
+    func testFilterEnginesByEnabledEngines_allEnginesEnabled_returnsAllEngines() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: ["tabs", "history", "bookmarks"],
+            enabledEngines: ["tabs", "history", "bookmarks"]
+        )
+
+        XCTAssertEqual(result, ["tabs", "history", "bookmarks"])
+    }
+
+    func testFilterEnginesByEnabledEngines_someEnginesDisabled_returnsOnlyEnabledEngines() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: ["tabs", "history", "bookmarks", "passwords"],
+            enabledEngines: ["tabs", "passwords"]
+        )
+
+        XCTAssertEqual(result, ["tabs", "passwords"])
+    }
+
+    func testFilterEnginesByEnabledEngines_allEnginesDisabled_returnsEmpty() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: ["tabs", "history"],
+            enabledEngines: []
+        )
+
+        XCTAssertEqual(result, [])
+    }
+
+    func testFilterEnginesByEnabledEngines_moreEnginesEnabledThanRequested_returnsOnlyRequested() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: ["tabs"],
+            enabledEngines: ["tabs", "history", "bookmarks"]
+        )
+
+        XCTAssertEqual(result, ["tabs"])
+    }
+
+    func testFilterEnginesByEnabledEngines_keepsRequestedOrder() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: ["history", "tabs", "bookmarks"],
+            enabledEngines: ["bookmarks", "tabs", "history"]
+        )
+
+        XCTAssertEqual(result, ["history", "tabs", "bookmarks"])
+    }
+
+    func testFilterEnginesByEnabledEngines_noEnginesRequested_returnsEmpty() {
+        let result = rustSyncManager.filterEnginesByEnabledEngines(
+            enginesToSync: [],
+            enabledEngines: ["tabs", "history"]
+        )
+
+        XCTAssertEqual(result, [])
+    }
+
+    // MARK: - getEnabledEnginesForDevice
+
+    func testGetEnabledEnginesForDevice_noPrefsSet_returnsNil() {
+        XCTAssertNil(rustSyncManager.getEnabledEnginesForDevice())
+    }
+
+    func testGetEnabledEnginesForDevice_somePrefsSet_returnsNil() {
+        profile.prefs.setBool(true, forKey: Keys.tabsEnabledPrefKey)
+        profile.prefs.setBool(true, forKey: Keys.historyEnabledPrefKey)
+
+        XCTAssertNil(rustSyncManager.getEnabledEnginesForDevice())
+    }
+
+    func testGetEnabledEnginesForDevice_allPrefsEnabled_returnsAllEngines() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(true, forKey: $0) }
+
+        XCTAssertEqual(rustSyncManager.getEnabledEnginesForDevice(),
+                       ["tabs", "passwords", "bookmarks", "history", "creditcards", "addresses"])
+    }
+
+    func testGetEnabledEnginesForDevice_allPrefsDisabled_returnsEmpty() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(false, forKey: $0) }
+
+        XCTAssertEqual(rustSyncManager.getEnabledEnginesForDevice(), [])
+    }
+
+    func testGetEnabledEnginesForDevice_somePrefsDisabled_returnsOnlyEnabledEngines() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(true, forKey: $0) }
+        profile.prefs.setBool(false, forKey: Keys.passwordsEnabledPrefKey)
+        profile.prefs.setBool(false, forKey: Keys.historyEnabledPrefKey)
+
+        XCTAssertEqual(rustSyncManager.getEnabledEnginesForDevice(),
+                       ["tabs", "bookmarks", "creditcards", "addresses"])
+    }
+
+    func testGetEnabledEnginesForDevice_afterPerDeviceSeeding_excludesDeclinedEngines() {
+        rustSyncManager.updateEnginePrefs(declined: ["passwords", "creditcards"], perDeviceSyncEnabled: true)
+
+        XCTAssertEqual(rustSyncManager.getEnabledEnginesForDevice(),
+                       ["tabs", "bookmarks", "history", "addresses"])
+    }
+
+    func testGetEnabledEnginesForDevice_ignoresStateChangedPrefs() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(true, forKey: $0) }
+        profile.prefs.setBool(false, forKey: Keys.tabsStateChangedPrefKey)
+
+        XCTAssertEqual(rustSyncManager.getEnabledEnginesForDevice(),
+                       ["tabs", "passwords", "bookmarks", "history", "creditcards", "addresses"])
+    }
+
+    // MARK: - updateEnginePrefs (per-device)
+
+    func testUpdateEnginePrefs_perDevice_noPrefsSet_seedsFromDeclined() {
+        rustSyncManager.updateEnginePrefs(declined: ["passwords", "creditcards"], perDeviceSyncEnabled: true)
+
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.passwordsEnabledPrefKey), false)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.creditcardsEnabledPrefKey), false)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.tabsEnabledPrefKey), true)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.bookmarksEnabledPrefKey), true)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.historyEnabledPrefKey), true)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.addressesEnabledPrefKey), true)
+    }
+
+    func testUpdateEnginePrefs_perDevice_noneDeclined_enablesAllEngines() {
+        rustSyncManager.updateEnginePrefs(declined: [], perDeviceSyncEnabled: true)
+
+        Keys.allEnabledPrefKeys.forEach {
+            XCTAssertEqual(profile.prefs.boolForKey($0), true, $0)
+        }
+    }
+
+    func testUpdateEnginePrefs_perDevice_somePrefsSet_keepsExistingChoices() {
+        profile.prefs.setBool(false, forKey: Keys.tabsEnabledPrefKey)
+        profile.prefs.setBool(true, forKey: Keys.passwordsEnabledPrefKey)
+
+        rustSyncManager.updateEnginePrefs(declined: ["passwords", "history"], perDeviceSyncEnabled: true)
+
+        // Existing choices win over the account's declined list
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.tabsEnabledPrefKey), false)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.passwordsEnabledPrefKey), true)
+        // Missing prefs are seeded from the declined list
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.historyEnabledPrefKey), false)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.bookmarksEnabledPrefKey), true)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.creditcardsEnabledPrefKey), true)
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.addressesEnabledPrefKey), true)
+    }
+
+    func testUpdateEnginePrefs_perDevice_newEngineMissing_onlySeedsNewEngine() {
+        let existingKeys = Keys.allEnabledPrefKeys.filter { $0 != Keys.addressesEnabledPrefKey }
+        existingKeys.forEach { profile.prefs.setBool(false, forKey: $0) }
+
+        rustSyncManager.updateEnginePrefs(declined: [], perDeviceSyncEnabled: true)
+
+        XCTAssertEqual(profile.prefs.boolForKey(Keys.addressesEnabledPrefKey), true)
+        existingKeys.forEach {
+            XCTAssertEqual(profile.prefs.boolForKey($0), false, $0)
+        }
+    }
+
+    func testUpdateEnginePrefs_perDevice_allPrefsSet_doesNothing() {
+        Keys.allEnabledPrefKeys.forEach { profile.prefs.setBool(true, forKey: $0) }
+        profile.prefs.setBool(true, forKey: Keys.tabsStateChangedPrefKey)
+
+        rustSyncManager.updateEnginePrefs(declined: ["tabs", "passwords"], perDeviceSyncEnabled: true)
+
+        Keys.allEnabledPrefKeys.forEach {
+            XCTAssertEqual(profile.prefs.boolForKey($0), true, $0)
+        }
+        XCTAssertNotNil(profile.prefs.boolForKey(Keys.tabsStateChangedPrefKey))
+    }
+
+    func testUpdateEnginePrefs_perDevice_seeding_clearsStateChangedPrefs() {
+        profile.prefs.setBool(true, forKey: Keys.tabsStateChangedPrefKey)
+        profile.prefs.setBool(false, forKey: Keys.historyStateChangedPrefKey)
+
+        rustSyncManager.updateEnginePrefs(declined: [], perDeviceSyncEnabled: true)
+
+        XCTAssertNil(profile.prefs.boolForKey(Keys.tabsStateChangedPrefKey))
+        XCTAssertNil(profile.prefs.boolForKey(Keys.historyStateChangedPrefKey))
+    }
+
+    func testUpdateEnginePrefs_perDevice_seeding_removesSignUpDeclinedEngines() {
+        UserDefaults.standard.set(["creditcards"], forKey: "fxa.cwts.declinedSyncEngines")
+
+        rustSyncManager.updateEnginePrefs(declined: [], perDeviceSyncEnabled: true)
+
+        XCTAssertNil(UserDefaults.standard.stringArray(forKey: "fxa.cwts.declinedSyncEngines"))
     }
 
     func test_applicationDidBecomeActive_updateSignInPrefs() throws {
