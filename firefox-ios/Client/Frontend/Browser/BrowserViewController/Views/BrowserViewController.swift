@@ -93,6 +93,7 @@ class BrowserViewController: UIViewController,
     var zoomManager: ZoomPageManager
     let documentLogger: DocumentLogger
     var downloadHelper: DownloadHelper?
+    private let urlFormatter: URLFormatter
 
     // MARK: Optional UI elements
 
@@ -478,10 +479,8 @@ class BrowserViewController: UIViewController,
     // This is set when the user taps "Download Link" from the context menu. We then force a
     // download of the next request through the `WKNavigationDelegate` that matches this web view.
     weak var pendingDownloadWebView: WKWebView?
-
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
-    private let urlFormatter: URLFormatter
 
     private let bookmarksSaver: BookmarksSaver
     let bookmarksHandler: BookmarksHandler
@@ -865,7 +864,7 @@ class BrowserViewController: UIViewController,
         updateTopTabs(showTopTabs: showTopTabs)
         updateToolbarDisplay(shouldUpdateBlurViews: shouldUpdateBlurViews)
 
-        // update keyboard's related view constraints if is visible 
+        // update keyboard's related view constraints if is visible
         if keyboardState != nil {
             adjustBottomSearchBarForKeyboard()
         }
@@ -1423,7 +1422,7 @@ class BrowserViewController: UIViewController,
                                                 searchBarPosition: searchBarPosition)
             }
         } else {
-            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread. 
+            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread.
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 performNotificationHandler(notificationName,
