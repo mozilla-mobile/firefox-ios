@@ -114,8 +114,8 @@ enum ToolbarModernAction: ModernAction {
     /// The screenshots of the tabs next to the selected tab were loaded, used for the tab swipe preview.
     case didSetTabScreenshot(previousTabScreenshot: UIImage?, nextTabScreenshot: UIImage?)
 
-    /// The text in the address bar changed between empty and non-empty while editing. Only sent when
-    /// `isEmpty` differs from the current state, not on every keystroke.
+    /// The text in the address bar changed while editing. Sent on the first edit of an editing session and
+    /// whenever `isEmpty` differs from the current state, not on every keystroke.
     case searchTermDidChange(isEmpty: Bool)
 
     /// The user started editing the address bar, for example by tapping it or the search button, or when a new
@@ -143,7 +143,6 @@ enum ToolbarModernAction: ModernAction {
 
 enum ToolbarActionType: ActionType {
     case urlDidChange
-    case didStartTyping
 }
 
 struct ToolbarMiddlewareAction: Action {

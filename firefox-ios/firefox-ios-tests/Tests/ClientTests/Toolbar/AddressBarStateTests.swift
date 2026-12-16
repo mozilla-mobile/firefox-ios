@@ -671,21 +671,21 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(newState.shouldSelectSearchTerm)
     }
 
-    func test_didStartTypingAction_returnsExpectedState() {
+    func test_searchTermDidChangeAction_whenAlreadyTyping_doesNotChangeState() {
         let initialState = createSubject()
+            .copy(isEditing: true)
+            .copy(didStartTyping: true)
+            .copy(shouldSelectSearchTerm: false)
+            .copy(isEmptySearch: false)
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartTyping
-            )
+            ToolbarModernAction.searchTermDidChange(isEmpty: false),
+            windowUUID
         )
 
-        XCTAssertEqual(newState.windowUUID, windowUUID)
-        XCTAssertTrue(newState.didStartTyping)
-        XCTAssertFalse(newState.shouldSelectSearchTerm)
+        XCTAssertEqual(newState, initialState)
     }
 
     // MARK: - Private
