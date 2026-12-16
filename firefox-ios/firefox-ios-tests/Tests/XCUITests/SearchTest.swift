@@ -254,8 +254,9 @@ class SearchTests: FeatureFlaggedTestBase {
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOff", featureName: "toolbar-refactor-feature")
         launchOpening(path(forTestPage: TestPages.mozillaBook))
         // Select some text and long press to find the option
-        browserScreen.longPressWebPageText(
-            containing: "from The Book of Mozilla, 12:10",
+        browserScreen.longPressWebPageWord(
+            "from",
+            inTextContaining: "from The Book of Mozilla, 12:10",
             at: CGPoint(x: 10, y: 5),
             duration: 1
         )

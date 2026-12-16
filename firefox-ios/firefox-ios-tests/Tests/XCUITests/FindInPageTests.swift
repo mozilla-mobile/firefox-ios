@@ -108,7 +108,7 @@ class FindInPageTests: BaseTestCase {
     // Regression
     func testFindInPageFromMenuOption() {
         let searchTerm = "Mammon"
-        browserScreen.navigateToURL(path(forTestPage: TestPages.findInPage))
+        browserScreen.openURL(path(forTestPage: TestPages.findInPage))
         waitUntilPageLoad()
         toolbarScreen.tapSettingsMenuButton()
         mainMenuScreen.tapFindInPage()
@@ -244,17 +244,12 @@ class FindInPageTests: BaseTestCase {
         userState.url = path(forTestPage: TestPages.mozillaBook)
         openFindInPageFromMenu(openSite: userState.url!)
         let textToFind = "from"
-        var elementLabel = textToFind
-        if #available(iOS 27, *) {
-            elementLabel = "from The Book of Mozilla, 12:10"
-        }
-
-        // Long press at the start of the element, where the word to be found is
-        mozWaitForElementToExist(app.webViews.staticTexts[elementLabel])
-        let stringToFind = app.webViews.staticTexts.matching(identifier: elementLabel)
-        let firstStringToFind = stringToFind.element(boundBy: 0)
-        firstStringToFind.pressAtPoint(CGPoint(x: 10, y: 5), forDuration: 3)
-        mozWaitForElementToExist(app.menuItems["Copy"])
+        browserScreen.longPressWebPageWord(
+            textToFind,
+            inTextContaining: "from The Book of Mozilla, 12:10",
+            at: CGPoint(x: 10, y: 5)
+        )
+        browserScreen.assertTextSelectionMenuShown()
         // Find in page is correctly launched, bar with text pre-filled and
         // the buttons to find next and previous
         browserScreen.tapTextSelectionMenuFindInPage()

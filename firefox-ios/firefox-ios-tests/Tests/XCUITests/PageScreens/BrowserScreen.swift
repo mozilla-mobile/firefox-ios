@@ -499,6 +499,16 @@ final class BrowserScreen {
         BaseTestCase().mozWaitForValueContains(addressBar, value: value)
     }
 
+    func pasteFromAddressBarEditMenuAndAssertContains(_ value: String) {
+        XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar did not receive keyboard focus")
+        let paste = app.menuItems["Paste"]
+        if !paste.exists {
+            addressBar.waitAndTap()
+        }
+        paste.waitAndTap()
+        BaseTestCase().mozWaitForValueContains(addressBar, value: value)
+    }
+
     func typeOnSearchBar(text: String) {
         addressBar.typeText(text)
     }
@@ -522,7 +532,7 @@ final class BrowserScreen {
 
     func navigateToURL(_ url: String) {
         tapOnAddressBar()
-        typeURLIntoEmptiedAddressBar(url)
+        addressBar.typeText(url)
         addressBar.typeText("\r")
     }
 
@@ -701,14 +711,21 @@ final class BrowserScreen {
 
     // MARK: - Web page text selection menu
 
-    /// Long presses the first web page text containing `text`, which selects a word and shows the system edit menu.
-    /// Presses the middle of the element unless `offset` is given. Pass an offset to select a known word, such as
-    /// the first one, as inline words can't be targeted on their own on iOS 27.
-    func longPressWebPageText(containing text: String, at offset: CGPoint? = nil, duration: TimeInterval = 3.0) {
-        let element = sel.webPageTextContaining(text).element(in: app)
-        BaseTestCase().mozWaitForElementToExist(element)
-        let point = offset ?? CGPoint(x: element.frame.width / 2, y: element.frame.height / 2)
-        element.pressAtPoint(point, forDuration: duration)
+    /// On iOS 27, `offset` targets the word within the first element containing `text` in document order.
+    /// Use a distinctive phrase because the offset depends on which element matches.
+    func longPressWebPageWord(_ word: String,
+                              inTextContaining text: String,
+                              at offset: CGPoint,
+                              duration: TimeInterval = 3.0) {
+        if #available(iOS 27, *) {
+            let element = sel.webPageTextContaining(text).element(in: app)
+            BaseTestCase().mozWaitForElementToExist(element)
+            element.pressAtPoint(offset, forDuration: duration)
+        } else {
+            let element = sel.webViewText(word).element(in: app)
+            BaseTestCase().mozWaitForElementToExist(element)
+            element.press(forDuration: duration)
+        }
     }
 
     /// Taps the page to clear a text selection left from a previous long press.
@@ -957,8 +974,6 @@ final class BrowserScreen {
         typeOnSearchBar(text: "\r")
     }
 
-    /// Fails rather than returning with text still in the field, so a retry cannot append to the
-    /// previous term and search for "amazonamazon" instead.
     /// Empties the address bar, then types `url` and checks it. If the field was not emptied or a keystroke
     /// was swallowed, it is emptied again and the URL retyped.
     private func typeURLIntoEmptiedAddressBar(_ url: String) {
@@ -970,6 +985,8 @@ final class BrowserScreen {
         }
     }
 
+    /// Fails rather than returning with text still in the field, so a retry cannot append to the
+    /// previous term and search for "amazonamazon" instead.
     private func clearAddressBarText() {
         guard clearButton.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) else { return }
         clearButton.waitAndTap()

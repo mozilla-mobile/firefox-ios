@@ -190,11 +190,19 @@ class NavigationTest: FeatureFlaggedTestSuite {
         launchOpening(path(forTestPage: TestPages.mozillaBook))
 
         // Long tap a word, copy it and paste it into the URL bar of a new tab
-        browserScreen.longPressWebPageText(containing: "from The Book of Mozilla, 12:10", at: CGPoint(x: 10, y: 5))
+        browserScreen.longPressWebPageWord(
+            "from",
+            inTextContaining: "from The Book of Mozilla, 12:10",
+            at: CGPoint(x: 10, y: 5)
+        )
         browserScreen.assertTextSelectionMenuShown()
         browserScreen.tapTextSelectionMenuCopy()
         navigator.performAction(Action.OpenNewTabFromTabTray)
-        browserScreen.pasteAndAssertAddressBarContains("from")
+        if #available(iOS 27, *) {
+            browserScreen.pasteFromAddressBarEditMenuAndAssertContains("from")
+        } else {
+            browserScreen.pasteAndAssertAddressBarContains("from")
+        }
 
         // Go back to the website, long tap another word and share it
         navigator.performAction(Action.CloseURLBarOpen)
@@ -202,8 +210,17 @@ class NavigationTest: FeatureFlaggedTestSuite {
         navigator.goto(TabTray)
         tabTrayScreen.tapOnCell(named: TestLabels.mozillaBook)
         navigator.nowAt(BrowserTab)
-        browserScreen.tapToClearTextSelection()
-        browserScreen.longPressWebPageText(containing: "And the beast shall come forth", at: CGPoint(x: 10, y: 5))
+        if #available(iOS 18, *) {
+            browserScreen.tapToClearTextSelection()
+        } else {
+            toolbarScreen.tapReloadButton()
+            waitUntilPageLoad()
+        }
+        browserScreen.longPressWebPageWord(
+            "legion",
+            inTextContaining: "And the beast shall be made legion",
+            at: CGPoint(x: 10, y: 5)
+        )
         browserScreen.assertTextSelectionMenuShown()
         browserScreen.tapTextSelectionMenuShare()
         photonActionSheetScreen.assertShareSheetExists()
