@@ -99,9 +99,8 @@ public final class DefaultURLFormatter: URLFormatter {
         if #available(iOS 17, *) {
             return URL(string: entry)
         } else {
-            // We only want to do percent encoding on our other schemes
             let hasHTTPScheme = entry.hasPrefix("http://") || entry.hasPrefix("https://")
-            guard !hasHTTPScheme else { return URL(string: entry) }
+            guard !hasHTTPScheme else { return URL(string: entry) ?? percentEncodedHTTPURL(from: entry) }
 
             // FXIOS-14375 - Manually add percent encoding since it's not handled by URL(string:) in < iOS 17
             guard let escapedURL = entry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
@@ -110,6 +109,16 @@ public final class DefaultURLFormatter: URLFormatter {
             guard let finalURL = URL(string: escapedURL), schemeIsValid(for: finalURL) else { return nil }
             return finalURL
         }
+    }
+
+    /// Percent-encodes the path, query and fragment of an http(s) entry, leaving the scheme and
+    /// authority untouched so entries with an invalid host (e.g. `http:// shouldfail.com`) still fail.
+    func percentEncodedHTTPURL(from entry: String) -> URL? {
+        guard let schemeEnd = entry.range(of: "://")?.upperBound else { return nil }
+        let authorityEnd = entry[schemeEnd...].firstIndex(where: { "/?#".contains($0) }) ?? entry.endIndex
+        let rest = entry[authorityEnd...]
+        guard let encodedRest = rest.addingPercentEncoding(withAllowedCharacters: urlAllowed) else { return nil }
+        return URL(string: String(entry[..<authorityEnd]) + encodedRest)
     }
 
     /**
