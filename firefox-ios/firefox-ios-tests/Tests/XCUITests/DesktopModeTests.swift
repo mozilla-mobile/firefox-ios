@@ -243,10 +243,8 @@ class DesktopModeTestsIphone: BaseTestCase {
         navigator.goto(URLBarOpen)
         navigator.openURL(path(forTestPage: "test-user-agent.html"))
         waitUntilPageLoad()
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.webViews.staticTexts["MOBILE_UA"])
-            XCTAssert(app.webViews.staticTexts.matching(identifier: "MOBILE_UA").count > 0)
-        }
+        mozWaitForElementToExist(app.webViews.staticTexts["MOBILE_UA"])
+        XCTAssert(app.webViews.staticTexts.matching(identifier: "MOBILE_UA").count > 0)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306852

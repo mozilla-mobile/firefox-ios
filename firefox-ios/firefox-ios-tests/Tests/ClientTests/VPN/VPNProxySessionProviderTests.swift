@@ -9,7 +9,6 @@ import XCTest
 @testable import Client
 
 @MainActor
-@available(iOS 17.0, *)
 final class VPNProxySessionProviderTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()
@@ -28,7 +27,6 @@ final class VPNProxySessionProviderTests: XCTestCase {
     }
 
     func test_sharedWithVPNProxy_withProxy_returnsProxiedSession() throws {
-        if #unavailable(iOS 17.0) { throw XCTSkip("Requires iOS 17.0") }
         VPNProxySessionProvider.shared.update([makeProxyConfiguration()])
 
         let session = URLSession.sharedWithVPNProxy

@@ -590,11 +590,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         navigator.nowAt(BrowserTab)
         bookmark()
         navigator.nowAt(NewTabScreen)
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            navigator.goto(BrowserTabMenu)
-            app.swipeUp()
-        }
         navigator.goto(HomeSettings)
         homepageSettingsScreen.assertBookmarkToggleExists()
         homepageSettingsScreen.disableBookmarkToggle()
@@ -607,10 +602,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         navigator.performAction(Action.OpenNewTabFromTabTray)
         browserScreen.tapCancelButtonIfExist()
         firefoxHomeScreen.assertBookmarksItemCellToNotExist()
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            app.swipeUp()
-        }
         navigator.goto(HomeSettings)
         homepageSettingsScreen.assertBookmarkToggleExists()
         homepageSettingsScreen.enableBookmarkToggle()
@@ -885,9 +876,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         firefoxHomeScreen.tapBookmarkOpenInPrivateTab()
         // The webpage opens in a new private tab
         switchToTabAndValidate(nrOfTabs: "1", isPrivate: true)
-        if #unavailable(iOS 16) {
-            navigator.performAction(Action.CloseURLBarOpen)
-        }
         waitForTabsButton()
         navigator.goto(TabTray)
         // Tap to "Remove bookmark"

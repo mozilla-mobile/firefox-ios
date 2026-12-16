@@ -38,9 +38,7 @@ final class TranslationsEngine {
         /// Allow Safari Web Inspector only when running in simulator.
         /// Requires to toggle `show features for web developers` in
         /// Safari > Settings > Advanced menu.
-        if #available(iOS 16.4, *) {
-            self.webView.isInspectable = true
-        }
+        self.webView.isInspectable = true
         /// NOTE:  The webview needs to be in the view tree to show up in the safari inspector.
         if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
            let window = windowScene.windows.first {

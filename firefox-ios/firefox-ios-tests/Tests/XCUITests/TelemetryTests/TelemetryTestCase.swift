@@ -13,10 +13,6 @@ class TelemetryTestCase: BaseTestCase {
     var telemetry: TelemetryVerifier!
 
     override func setUp() async throws {
-        guard #available(iOS 16.4, *) else {
-            throw XCTSkip("Telemetry UI tests submit Glean pings through a deeplink, which needs iOS 16.4 or newer")
-        }
-
         pingServer = GleanPingServer()
         let endpoint = try pingServer.start()
         gleanEndpointArgument = "\(LaunchArguments.GleanTestServerEndpoint)\(endpoint)"

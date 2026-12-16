@@ -68,12 +68,7 @@ struct SystemLocaleProvider: LocaleProvider {
     /// - Returns: A region code string (e.g. `"US"`, `"CA"`), or fallback string or `"und"` if the
     ///   region cannot be determined.
     func regionCode(fallback: String?) -> String {
-        let systemRegion: String?
-        if #available(iOS 16, *) {
-            systemRegion = current.region?.identifier
-        } else {
-            systemRegion = current.regionCode
-        }
+        let systemRegion = current.region?.identifier
 
         guard let systemRegion else {
             self.logger.log(
@@ -93,10 +88,6 @@ struct SystemLocaleProvider: LocaleProvider {
     }
 
     func languageCode() -> String? {
-        if #available(iOS 16, *) {
-            return current.language.languageCode?.identifier
-        } else {
-            return current.languageCode
-        }
+        return current.language.languageCode?.identifier
     }
 }

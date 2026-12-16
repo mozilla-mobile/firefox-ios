@@ -8,7 +8,6 @@ import Foundation
 
 import XCTest
 
-@available(iOS 13.4, *)
 @MainActor
 class KeyboardPressesHandlerTests: XCTestCase {
     func testDefaultsPressedAreFalse() {
@@ -234,7 +233,6 @@ class KeyboardPressesHandlerTests: XCTestCase {
 }
 
 // MARK: Helpers
-@available(iOS 13.4, *)
 extension KeyboardPressesHandlerTests {
     func createPress(keyCode: UIKeyboardHIDUsage) -> MockPress {
         let key = MockKey(keyCode: keyCode)
@@ -242,7 +240,6 @@ extension KeyboardPressesHandlerTests {
     }
 }
 
-@available(iOS 13.4, *)
 class MockKey: UIKey {
     let mockKeyCode: UIKeyboardHIDUsage
     override var keyCode: UIKeyboardHIDUsage {
@@ -259,7 +256,6 @@ class MockKey: UIKey {
     }
 }
 
-@available(iOS 13.4, *)
 class MockPress: UIPress {
     let mockKey: MockKey
     override var key: UIKey {

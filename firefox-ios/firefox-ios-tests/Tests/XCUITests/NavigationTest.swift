@@ -117,9 +117,7 @@ class NavigationTest: FeatureFlaggedTestSuite {
         navigator.goto(Intro_FxASignin)
         navigator.performAction(Action.OpenEmailToSignIn)
         mozWaitForElementToExist(app.webViews.firstMatch, timeout: TIMEOUT_LONG)
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(app.webViews.staticTexts["Continue to your ⁨Mozilla account⁩"], timeout: TIMEOUT_LONG)
-        }
+        mozWaitForElementToExist(app.webViews.staticTexts["Continue to your ⁨Mozilla account⁩"], timeout: TIMEOUT_LONG)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2441493
@@ -296,21 +294,13 @@ class NavigationTest: FeatureFlaggedTestSuite {
     // Regression
     func testShareLink() {
         longPressLinkOptions(optionSelected: "Share Link")
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.cells["Copy"])
-        } else {
-            mozWaitForElementToExist(app.buttons["Copy"])
-        }
+        mozWaitForElementToExist(app.cells["Copy"])
         if #unavailable(iOS 18) {
             if !iPad() {
                 mozWaitForElementToExist(app.scrollViews.staticTexts["Messages"])
             }
         }
-        if #unavailable(iOS 17) {
-            mozWaitForElementToExist(app.scrollViews.cells["XCElementSnapshotPrivilegedValuePlaceholder"])
-        } else {
-            mozWaitForElementToExist(app.scrollViews.staticTexts["Reminders"])
-        }
+        mozWaitForElementToExist(app.scrollViews.staticTexts["Reminders"])
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2441500
@@ -318,21 +308,13 @@ class NavigationTest: FeatureFlaggedTestSuite {
         navigator.nowAt(NewTabScreen)
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         longPressLinkOptions(optionSelected: "Share Link")
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.cells["Copy"])
-        } else {
-            mozWaitForElementToExist(app.buttons["Copy"])
-        }
+        mozWaitForElementToExist(app.cells["Copy"])
         if #unavailable(iOS 18) {
             if !iPad() {
                 mozWaitForElementToExist(app.scrollViews.staticTexts["Messages"])
             }
         }
-        if #unavailable(iOS 17) {
-            mozWaitForElementToExist(app.scrollViews.cells["XCElementSnapshotPrivilegedValuePlaceholder"])
-        } else {
-            mozWaitForElementToExist(app.scrollViews.staticTexts["Reminders"])
-        }
+        mozWaitForElementToExist(app.scrollViews.staticTexts["Reminders"])
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2441776
@@ -359,10 +341,6 @@ class NavigationTest: FeatureFlaggedTestSuite {
 
         // Now disable the Browsing -> Block PopUps option
         navigator.goto(BrowserTabMenu)
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            app.swipeUp()
-        }
         navigator.goto(BrowsingSettings)
         settingsScreen.waitForBrowsingLinksSection()
         settingsScreen.tapOnBlockPopupsSwitch()
@@ -549,15 +527,13 @@ class NavigationTest: FeatureFlaggedTestSuite {
         XCTAssertTrue(backButton.isEnabled, "Back button is disabled")
         backButton.waitAndTap()
         waitUntilPageLoad()
-        if #available(iOS 16, *) {
-            let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
-            mozWaitForValueContains(url, value: "localhost")
-            XCTAssertTrue(backButton.isHittable, "Back button is not hittable")
-            XCTAssertTrue(backButton.isEnabled, "Back button is disabled")
-            backButton.waitAndTap()
-            waitUntilPageLoad()
-            mozWaitForElementToExist(app.links[AccessibilityIdentifiers.FirefoxHomepage.TopSites.itemCell])
-        }
+        let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
+        mozWaitForValueContains(url, value: "localhost")
+        XCTAssertTrue(backButton.isHittable, "Back button is not hittable")
+        XCTAssertTrue(backButton.isEnabled, "Back button is disabled")
+        backButton.waitAndTap()
+        waitUntilPageLoad()
+        mozWaitForElementToExist(app.links[AccessibilityIdentifiers.FirefoxHomepage.TopSites.itemCell])
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2721282

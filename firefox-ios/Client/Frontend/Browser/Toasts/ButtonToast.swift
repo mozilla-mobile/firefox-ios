@@ -174,7 +174,6 @@ class ButtonToast: Toast {
     }
 }
 
-@available(iOS 16.0, *)
 class PasteControlToast: ButtonToast {
     private var theme: Theme?
     private var pasteControlTarget: UIViewController?

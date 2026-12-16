@@ -37,11 +37,9 @@ class DragAndDropTests: BaseTestCase {
         waitForTabsButton()
         navigator.goto(TabTray)
         checkTabsOrder(dragAndDropTab: false, firstTab: firstWebsite.tabName, secondTab: secondWebsite.tabName)
-        if #available(iOS 17, *) {
-            tabTrayScreen.dragTab(from: firstWebsite.tabName, to: secondWebsite.tabName)
-            tabTrayScreen.waitForTab(named: firstWebsite.tabName)
-            checkTabsOrder(dragAndDropTab: true, firstTab: secondWebsite.tabName, secondTab: firstWebsite.tabName)
-        }
+        tabTrayScreen.dragTab(from: firstWebsite.tabName, to: secondWebsite.tabName)
+        tabTrayScreen.waitForTab(named: firstWebsite.tabName)
+        checkTabsOrder(dragAndDropTab: true, firstTab: secondWebsite.tabName, secondTab: firstWebsite.tabName)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2390210
@@ -72,17 +70,15 @@ class DragAndDropTests: BaseTestCase {
             inOrder: [firstWebsite.tabName, secondWebsiteUnselected.tabName, homeTabName, TestLabels.exampleDomain]
         )
 
-        if #available(iOS 17, *) {
-            dragAndDrop(
-                dragElement: app.collectionViews.cells[firstWebsite.tabName].firstMatch,
-                dropOnElement: app.collectionViews.cells[thirdWebsite.tabName].firstMatch
-            )
+        dragAndDrop(
+            dragElement: app.collectionViews.cells[firstWebsite.tabName].firstMatch,
+            dropOnElement: app.collectionViews.cells[thirdWebsite.tabName].firstMatch
+        )
 
-            // The dragged tab moves to the end and the others shift left
-            tabTrayScreen.assertTabTitles(
-                inOrder: [secondWebsiteUnselected.tabName, homeTabName, TestLabels.exampleDomain, firstWebsite.tabName]
-            )
-        }
+        // The dragged tab moves to the end and the others shift left
+        tabTrayScreen.assertTabTitles(
+            inOrder: [secondWebsiteUnselected.tabName, homeTabName, TestLabels.exampleDomain, firstWebsite.tabName]
+        )
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2361191
@@ -94,15 +90,13 @@ class DragAndDropTests: BaseTestCase {
         navigator.goto(TabTray)
         checkTabsOrder(dragAndDropTab: false, firstTab: firstWebsite.tabName, secondTab: secondWebsite.tabName)
 
-        if #available(iOS 17, *) {
-            // Rearrange the tabs via drag home tab and drop it on twitter tab
-            dragAndDrop(
-                dragElement: app.collectionViews.cells[firstWebsite.tabName].firstMatch,
-                dropOnElement: app.collectionViews.cells[secondWebsite.tabName].firstMatch
-            )
-            checkTabsOrder(dragAndDropTab: true, firstTab: secondWebsite.tabName, secondTab: firstWebsite.tabName)
-            XCTAssertEqual(app.otherElements[tabsTray].cells.element(boundBy: 0).label, secondWebsite.tabName)
-        }
+        // Rearrange the tabs via drag home tab and drop it on twitter tab
+        dragAndDrop(
+            dragElement: app.collectionViews.cells[firstWebsite.tabName].firstMatch,
+            dropOnElement: app.collectionViews.cells[secondWebsite.tabName].firstMatch
+        )
+        checkTabsOrder(dragAndDropTab: true, firstTab: secondWebsite.tabName, secondTab: firstWebsite.tabName)
+        XCTAssertEqual(app.otherElements[tabsTray].cells.element(boundBy: 0).label, secondWebsite.tabName)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2361192
@@ -114,16 +108,14 @@ class DragAndDropTests: BaseTestCase {
         navigator.goto(TabTray)
         checkTabsOrder(dragAndDropTab: false, firstTab: homeTabName, secondTab: secondWebsite.tabName)
 
-        if #available(iOS 17, *) {
-            // Drag and drop home tab from the first position to the second
-            dragAndDrop(
-                dragElement: app.collectionViews.cells["Homepage"].firstMatch,
-                dropOnElement: app.collectionViews.cells[secondWebsite.tabName].firstMatch
-            )
-            checkTabsOrder(dragAndDropTab: true, firstTab: secondWebsite.tabName, secondTab: homeTabName)
-            // Check that focus is kept on last website open
-            XCTAssertEqual(app.otherElements[tabsTray].cells.element(boundBy: 0).label, secondWebsite.tabName)
-        }
+        // Drag and drop home tab from the first position to the second
+        dragAndDrop(
+            dragElement: app.collectionViews.cells["Homepage"].firstMatch,
+            dropOnElement: app.collectionViews.cells[secondWebsite.tabName].firstMatch
+        )
+        checkTabsOrder(dragAndDropTab: true, firstTab: secondWebsite.tabName, secondTab: homeTabName)
+        // Check that focus is kept on last website open
+        XCTAssertEqual(app.otherElements[tabsTray].cells.element(boundBy: 0).label, secondWebsite.tabName)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2361193
@@ -138,21 +130,19 @@ class DragAndDropTests: BaseTestCase {
             firstTab: firstWebsite.tabName,
             secondTab: secondWebsite.tabName
         )
-        if #available(iOS 17, *) {
-            // Drag first tab on the second one
-            dragAndDrop(
-                dragElement: app.collectionViews.cells[firstWebsite.tabName].firstMatch,
-                dropOnElement: app.collectionViews.cells[secondWebsite.tabName].firstMatch
-            )
-            checkTabsOrder(
-                dragAndDropTab: true,
-                firstTab: secondWebsite.tabName,
-                secondTab: firstWebsite.tabName
-            )
-            // Check that focus is kept on last website open
-            mozWaitForElementToExist(app.collectionViews[tabTrayCollectionView].cells.element(boundBy: 0))
-            XCTAssertEqual(app.collectionViews[tabTrayCollectionView].cells.element(boundBy: 0).label, secondWebsite.tabName)
-        }
+        // Drag first tab on the second one
+        dragAndDrop(
+            dragElement: app.collectionViews.cells[firstWebsite.tabName].firstMatch,
+            dropOnElement: app.collectionViews.cells[secondWebsite.tabName].firstMatch
+        )
+        checkTabsOrder(
+            dragAndDropTab: true,
+            firstTab: secondWebsite.tabName,
+            secondTab: firstWebsite.tabName
+        )
+        // Check that focus is kept on last website open
+        mozWaitForElementToExist(app.collectionViews[tabTrayCollectionView].cells.element(boundBy: 0))
+        XCTAssertEqual(app.collectionViews[tabTrayCollectionView].cells.element(boundBy: 0).label, secondWebsite.tabName)
     }
 }
 

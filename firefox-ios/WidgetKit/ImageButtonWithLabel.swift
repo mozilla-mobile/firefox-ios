@@ -87,18 +87,7 @@ struct ImageButtonWithLabel: View {
 
     @ViewBuilder
     private var background: some View {
-        if #available(iOS 16.0, *) {
-            BackgroundContent(link: link)
-        } else {
-            ContainerRelativeShape()
-                .fill(
-                    LinearGradient(
-                        gradient: link.gradient(for: theme),
-                        startPoint: .bottomLeading,
-                        endPoint: .topTrailing
-                    )
-                )
-        }
+        BackgroundContent(link: link)
     }
 
     private var label: some View {
@@ -151,7 +140,6 @@ struct ImageButtonWithLabel: View {
     }
 }
 
-@available(iOS 16.0, *)
 struct BackgroundContent: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.theme) private var theme

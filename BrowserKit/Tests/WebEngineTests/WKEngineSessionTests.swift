@@ -7,7 +7,6 @@ import XCTest
 import WebKit
 
 @MainActor
-@available(iOS 16.0, *)
 final class WKEngineSessionTests: XCTestCase {
     private var configurationProvider: MockWKEngineConfigurationProvider!
     private var webViewProvider: MockWKWebViewProvider!
@@ -132,7 +131,6 @@ final class WKEngineSessionTests: XCTestCase {
         XCTAssertNil(webViewProvider.webView.findInteraction)
     }
 
-    @available(iOS 16, *)
     func testShowFindInPageGivenFindInteractionThenPresentNavigatorCalledWithEmptySearchText() {
         let findInteraction = MockUIFindInteraction()
         let subject = createSubject()
@@ -145,7 +143,6 @@ final class WKEngineSessionTests: XCTestCase {
         XCTAssertEqual(findInteraction.searchText, "")
     }
 
-    @available(iOS 16, *)
     func testShowFindInPageGivenSearchTextThenPresentNavigatorCalled() {
         let searchText = "SearchTerm"
         let findInteraction = MockUIFindInteraction()

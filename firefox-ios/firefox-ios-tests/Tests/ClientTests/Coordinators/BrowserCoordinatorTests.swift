@@ -275,7 +275,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowWebview_whenVPNOnboardingIsEligible_addsVPNOnboardingChild() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         featureFlags.enabledFlags = [.vpnFeature, .vpnOnboardingSheet]
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
         let subject = createSubject()
@@ -331,7 +330,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowWebview_whenSomethingIsPresentedBeforeVPNOnboardingStarts_removesVPNOnboardingChild() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
         let subject = createSubject()
@@ -346,7 +344,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowWebview_whenWallpaperSheetIsPending_doesNotShowVPNOnboarding() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableWallpaperEngagement()
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
@@ -363,7 +360,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowWebview_whenWallpaperSheetIsShown_doesNotShowVPNOnboarding() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableWallpaperEngagement()
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
@@ -380,7 +376,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowWebview_afterWallpaperSheetIsDismissed_showsVPNOnboarding() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableWallpaperEngagement()
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
@@ -420,7 +415,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowHomepage_whenVPNOnboardingIsShown_doesNotShowWallpaperSheet() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableWallpaperEngagement()
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
@@ -438,7 +432,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowWebview_whenTabTrayIsShown_doesNotShowVPNOnboarding() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
         let subject = createSubject()
@@ -1824,7 +1817,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testSettingsRoute_vpnAvailable_presentsVPNSettingsSheet() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("VPN requires iOS 17") }
         featureFlags.enabledFlags = [.vpnFeature]
         let subject = createSubject()
         subject.browserHasLoaded()

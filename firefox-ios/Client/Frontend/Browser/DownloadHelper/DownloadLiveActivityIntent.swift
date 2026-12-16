@@ -6,7 +6,6 @@ import Foundation
 import AppIntents
 import Common
 
-@available(iOS 17.0, *)
 struct DownloadLiveActivityIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Stop Downloads"
 

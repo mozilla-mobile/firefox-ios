@@ -300,9 +300,6 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
     }
 
     func test_searchBarPositionDidChange_toBottom_whileShowingSearch_extendsSearchUnderStatusBar() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
         // Rotating an iPhone back to portrait moves the address bar to the bottom again.
         let subject = createSubject(isBottomSearchBar: false)
         setDuoClosedTraits(on: subject)
@@ -425,9 +422,6 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
     // MARK: - Search Bar Position Tests
 
     func test_searchBarPositionDidChange_toBottom_whenDuoExpanded_keepsAddressBarInHeader() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
         let subject = createSubject(isBottomSearchBar: false)
         setDuoExpandedTraits(on: subject)
 
@@ -439,9 +433,6 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
     }
 
     func test_searchBarPositionDidChange_toBottom_whenNotDuoExpanded_movesAddressBarToBottom() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
         let subject = createSubject(isBottomSearchBar: false)
         setDuoClosedTraits(on: subject)
 
@@ -476,7 +467,6 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
 
     // MARK: - Helper Methods
 
-    @available(iOS 17.0, *)
     private func setDuoExpandedTraits(on subject: BrowserViewController) {
         subject.traitOverrides.userInterfaceIdiom = .phone
         subject.traitOverrides.horizontalSizeClass = .regular
@@ -484,7 +474,6 @@ final class BrowserViewControllerConstraintTests: BrowserViewControllerConstrain
         subject.updateTraitsIfNeeded()
     }
 
-    @available(iOS 17.0, *)
     private func setDuoClosedTraits(on subject: BrowserViewController) {
         subject.traitOverrides.userInterfaceIdiom = .phone
         subject.traitOverrides.horizontalSizeClass = .compact

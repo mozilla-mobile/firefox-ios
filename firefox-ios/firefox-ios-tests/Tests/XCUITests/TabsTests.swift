@@ -504,15 +504,11 @@ fileprivate extension BaseTestCase {
     func checkNumberOfTabsExpectedToBeOpen(expectedNumberOfTabsOpen: Int) {
         waitForTabsButton()
         navigator.goto(TabTray)
-        if #available(iOS 16, *) {
-            var numTabsOpen = userState.numTabs
-            if iPad() {
-                numTabsOpen = app.collectionViews.firstMatch.cells.count
-            }
-            XCTAssertEqual(numTabsOpen, expectedNumberOfTabsOpen, "The number of tabs open is not correct")
-        } else {
-            // iOS 15 does not update userState.numTabs properly
+        var numTabsOpen = userState.numTabs
+        if iPad() {
+            numTabsOpen = app.collectionViews.firstMatch.cells.count
         }
+        XCTAssertEqual(numTabsOpen, expectedNumberOfTabsOpen, "The number of tabs open is not correct")
     }
 
     func closeTabTrayView(goBackToBrowserTab: String) {

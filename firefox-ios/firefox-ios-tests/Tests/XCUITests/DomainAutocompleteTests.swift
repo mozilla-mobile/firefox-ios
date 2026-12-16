@@ -88,9 +88,7 @@ class DomainAutocompleteTests: BaseTestCase {
         browserScreen.typeOnSearchBar(text: "z")
         browserScreen.assertAddressBarContains(value: "moz")
 
-        if #available(iOS 16, *) {
-            browserScreen.assertAddressBarValueEquals(website["value"]!)
-        }
+        browserScreen.assertAddressBarValueEquals(website["value"]!)
     }
     // Delete the entire string and verify that the home panels are shown again.
     // https://mozilla.testrail.io/index.php?/cases/view/2334648
@@ -111,9 +109,7 @@ class DomainAutocompleteTests: BaseTestCase {
         waitUntilPageLoad()
         browserScreen.tapAddressBar()
         browserScreen.typeOnSearchBar(text: "ex")
-        if #available(iOS 16, *) {
-            browserScreen.assertAddressBarValueEquals("example.com")
-        }
+        browserScreen.assertAddressBarValueEquals("example.com")
     }
 
     // Non-matches.

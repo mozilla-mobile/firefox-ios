@@ -166,9 +166,7 @@ final class LegacyWebViewController: UIViewController, LegacyWebController {
             configuration.applicationNameForUserAgent = "FxiOS/\(AppInfo.majorVersion) Mobile/15E148 Version/26.4"
         }
 
-        if #available(iOS 15.0, *) {
-            configuration.upgradeKnownHostsToHTTPS = true
-        }
+        configuration.upgradeKnownHostsToHTTPS = true
         browserView = WKWebView(frame: .zero, configuration: configuration)
 
         browserView.allowsBackForwardNavigationGestures = true

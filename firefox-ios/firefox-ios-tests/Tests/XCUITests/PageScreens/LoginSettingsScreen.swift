@@ -197,9 +197,4 @@ final class LoginSettingsScreen {
     func assertPasscodePromptShown(timeout: TimeInterval = TIMEOUT_LONG) {
         BaseTestCase().mozWaitForElementToExist(sel.PASSCODE_FIELD.element(in: springboard), timeout: timeout)
     }
-
-    func assertLoginCreatedFirstMatch() {
-        let firstStaticText = sel.LOGIN_LIST.element(in: app).staticTexts.firstMatch
-        BaseTestCase().mozWaitForElementToExist(firstStaticText)
-    }
 }

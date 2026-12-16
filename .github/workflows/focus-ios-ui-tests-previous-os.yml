@@ -1,4 +1,4 @@
-name: Focus iOS 15, 16 & 17 tests
+name: Focus iOS 17 tests
 on:
   workflow_dispatch:
   schedule:
@@ -22,10 +22,6 @@ jobs:
         include:
           - ios_version: 17.5
             ios_simulator: iPhone 15
-          - ios_version: 16.4
-            ios_simulator: iPhone 14
-          - ios_version: 15.5
-            ios_simulator: iPhone 13
     steps:
       - name: Check out source code
         uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7

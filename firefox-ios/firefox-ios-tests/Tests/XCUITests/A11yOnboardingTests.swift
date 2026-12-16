@@ -30,7 +30,7 @@ class A11yOnboardingTests: BaseTestCase {
         // swiftlint:disable large_tuple
         var missingLabels: [A11yUtils.MissingAccessibilityElement] = []
         // swiftlint:enable large_tuple
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         // Complete the first run from first screen to the latest one
         // Check that the first tour screen is shown as well as all it's elements
         onboardingScreen.waitForCurrentScreenElements(checkCloseButton: true, checkPageControl: true)

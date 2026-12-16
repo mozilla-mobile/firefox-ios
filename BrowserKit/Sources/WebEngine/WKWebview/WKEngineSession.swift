@@ -215,7 +215,6 @@ class WKEngineSession: NSObject,
         webView.engineScrollView?.setContentOffset(CGPoint.zero, animated: true)
     }
 
-    @available(iOS 16.0, *)
     func showFindInPage(withSearchText searchText: String?) {
         if let findInteraction = webView.findInteraction {
             logger.log("Will show find in page", level: .debug, category: .webview)

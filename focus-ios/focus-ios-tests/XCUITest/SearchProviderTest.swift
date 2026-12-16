@@ -97,13 +97,8 @@ class SearchProviderTest: BaseTestCase {
 
         // enter edit mode
         app.navigationBars.buttons["edit"].tap()
-        if #available(iOS 17, *) {
-            waitForExistence(app.tables.cells["MDN"].buttons["Remove MDN"])
-            app.tables.cells["MDN"].buttons["Remove MDN"].tap()
-        } else {
-            waitForExistence(app.tables.cells["MDN"].buttons["Delete MDN"])
-            app.tables.cells["MDN"].buttons["Delete MDN"].tap()
-        }
+        waitForExistence(app.tables.cells["MDN"].buttons["Remove MDN"])
+        app.tables.cells["MDN"].buttons["Remove MDN"].tap()
         waitForExistence(app.tables.buttons["Delete"])
         app.tables.buttons["Delete"].tap()
 

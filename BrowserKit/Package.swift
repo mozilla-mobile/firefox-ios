@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "BrowserKit",
     platforms: [
-        .iOS(.v15),
+        .iOS(.v17),
         .macOS(.v12)
     ],
     products: [
