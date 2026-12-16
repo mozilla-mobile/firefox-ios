@@ -1522,16 +1522,52 @@ final class HomepageViewController: UIViewController,
         _ collectionView: UICollectionView,
         previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
     ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
-        return targetedPreview(for: indexPath)
+        return targetedPreview(for: configuration, in: collectionView)
     }
 
     func collectionView(
         _ collectionView: UICollectionView,
         previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
     ) -> UITargetedPreview? {
+        return targetedPreview(for: configuration, in: collectionView)
+    }
+
+    @available(iOS 16.0, *)
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+        highlightPreviewForItemAt indexPath: IndexPath
+    ) -> UITargetedPreview? {
+        return targetedPreview(for: configuration, in: collectionView)
+    }
+
+    @available(iOS 16.0, *)
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+        dismissalPreviewForItemAt indexPath: IndexPath
+    ) -> UITargetedPreview? {
+        return targetedPreview(for: configuration, in: collectionView)
+    }
+
+    private func targetedPreview(for configuration: UIContextMenuConfiguration,
+                                 in collectionView: UICollectionView) -> UITargetedPreview? {
+        if let point = (configuration.identifier as? NSValue)?.cgPointValue {
+            return emptySpacePreview(at: point, in: collectionView)
+        }
         guard let indexPath = configuration.identifier as? IndexPath else { return nil }
         return targetedPreview(for: indexPath)
+    }
+
+    /// An invisible preview at the long-pressed point, so the spacer cell opens its menu without a lift animation.
+    private func emptySpacePreview(at point: CGPoint, in collectionView: UICollectionView) -> UITargetedPreview {
+        let parameters = UIPreviewParameters()
+        parameters.backgroundColor = .clear
+        return UITargetedPreview(
+            view: UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 1)),
+            parameters: parameters,
+            target: UIPreviewTarget(container: collectionView, center: point)
+        )
     }
 
     private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
@@ -1570,7 +1606,10 @@ final class HomepageViewController: UIViewController,
         guard let indexPath = indexPaths.first, dataSource?.itemIdentifier(for: indexPath) != .spacer else {
             guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
             let menu = nativeMenuHelper.emptySpaceMenu()
-            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+            return UIContextMenuConfiguration(
+                identifier: NSValue(cgPoint: point),
+                previewProvider: nil
+            ) { _ in menu }
         }
         return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
     }

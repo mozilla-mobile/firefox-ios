@@ -782,6 +782,25 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertNotNil(configuration)
     }
 
+    @available(iOS 16.0, *)
+    func test_previewForHighlightingContextMenu_forEmptySpace_returnsClearPreviewAtPoint() throws {
+        let featureFlags = MockNimbusFeatureFlags()
+        featureFlags.enabledFlags = [.customWallpapers]
+        DependencyHelperMock().bootstrapDependencies(injectedFeatureFlagProvider: featureFlags)
+        let sut = createSubject()
+        sut.loadViewIfNeeded()
+        let collectionView = try getCollectionView(from: sut)
+        let point = CGPoint(x: 10, y: 20)
+        let configuration = try XCTUnwrap(
+            sut.collectionView(collectionView, contextMenuConfigurationForItemsAt: [], point: point)
+        )
+
+        let preview = sut.collectionView(collectionView, previewForHighlightingContextMenuWithConfiguration: configuration)
+
+        XCTAssertEqual(preview?.parameters.backgroundColor, .clear)
+        XCTAssertEqual(preview?.target.center, point)
+    }
+
     // MARK: - Embedded address bar visibility
     func test_viewDidLoad_withFlagEnabledAndTopPosition_addsEmbeddedAddressBar() {
         let embeddedAddressBar = loadEmbeddedAddressBar(isFlagEnabled: true, position: .top)
