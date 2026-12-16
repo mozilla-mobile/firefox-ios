@@ -11,7 +11,7 @@ class ClearPrivateDataTableViewController: ThemedTableViewController, FeatureFla
     override var shouldUsePrivateOverride: Bool { return true }
     override var shouldBeInPrivateTheme: Bool { return false }
 
-    private var clearButton: UITableViewCell?
+    private var clearButton: ThemedCenteredTableViewCell?
 
     private enum Section {
         case browserDataTransfer
@@ -78,9 +78,7 @@ class ClearPrivateDataTableViewController: ThemedTableViewController, FeatureFla
 
     private var clearButtonEnabled = true {
         didSet {
-            let textWarningColor = currentTheme().colors.textCritical
-            let textDisabledColor = currentTheme().colors.textDisabled
-            clearButton?.textLabel?.textColor = clearButtonEnabled ? textWarningColor : textDisabledColor
+            clearButton?.setTitleEnabled(clearButtonEnabled, theme: currentTheme())
         }
     }
 
@@ -102,6 +100,9 @@ class ClearPrivateDataTableViewController: ThemedTableViewController, FeatureFla
         super.viewDidLoad()
 
         title = .SettingsDataManagementTitle
+
+        // Start with the clear button dimmed if nothing is selected to clear.
+        clearButtonEnabled = toggles.contains(true)
 
         tableView.register(ThemedTableSectionHeaderFooterView.self,
                            forHeaderFooterViewReuseIdentifier: ThemedTableSectionHeaderFooterView.cellIdentifier)
@@ -130,7 +131,6 @@ class ClearPrivateDataTableViewController: ThemedTableViewController, FeatureFla
             cell.accessoryType = .disclosureIndicator
             cell.textLabel?.text = .SettingsWebsiteDataTitle
             cell.accessibilityIdentifier = AccessibilityIdentifiers.Settings.ClearData.websiteDataSection
-            clearButton = cell
             return cell
         case .toggles:
             cell.textLabel?.text = clearables[indexPath.item].clearable.label
@@ -150,6 +150,7 @@ class ClearPrivateDataTableViewController: ThemedTableViewController, FeatureFla
             cell.setAccessibilities(
                 traits: .button,
                 identifier: AccessibilityIdentifiers.Settings.ClearData.clearPrivateDataSection)
+            cell.setTitleEnabled(clearButtonEnabled, theme: currentTheme())
             clearButton = cell
             return cell
         }
