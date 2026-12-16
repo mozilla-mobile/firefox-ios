@@ -162,12 +162,7 @@ extension UITableViewCell {
         backgroundColor = .clear
         selectedBackgroundView = nil
         configurationUpdateHandler = { cell, state in
-            var background: UIBackgroundConfiguration
-            if #available(iOS 16.0, *) {
-                background = cell.defaultBackgroundConfiguration().updated(for: state)
-            } else {
-                background = UIBackgroundConfiguration.listGroupedCell().updated(for: state)
-            }
+            var background = cell.defaultBackgroundConfiguration().updated(for: state)
             background.backgroundColor = state.isSelected || state.isHighlighted
                 ? theme.colors.layer5Hover
                 : theme.colors.layer5

@@ -59,10 +59,6 @@ class NewTabSettingsTest: BaseTestCase {
         )
 
         // Now check if it switches to FF Home
-        if #unavailable(iOS 16) {
-            navigator.goto(BrowserTabMenu)
-            app.swipeUp()
-        }
         navigator.goto(SettingsScreen)
         navigator.goto(NewTabSettings)
         navigator.performAction(Action.SelectNewTabAsFirefoxHomePage)

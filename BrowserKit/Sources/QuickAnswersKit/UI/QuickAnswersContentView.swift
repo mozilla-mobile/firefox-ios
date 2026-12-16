@@ -110,7 +110,6 @@ final class QuickAnswersContentView: UIView, UIScrollViewDelegate, ThemeApplicab
     var onTranscriptVisibilityChange: ((_ isVisible: Bool, _ transcript: String) -> Void)?
 
     /// The view the privacy tip popover has to be anchored to.
-    @available(iOS 17.0, *)
     var privacyTipSourceView: UIView { privacyButton.imageView ?? privacyButton }
 
     // MARK: - Init
@@ -196,8 +195,7 @@ final class QuickAnswersContentView: UIView, UIScrollViewDelegate, ThemeApplicab
         privacyButton.configuration?.title = strings.aboutYourPrivacy
     }
 
-    /// Adds the privacy link to the footer, since the tip it opens is unavailable before iOS 17.
-    @available(iOS 17.0, *)
+    /// Adds the privacy link to the footer.
     func configurePrivacyLink(onPrivacyTapped: @escaping () -> Void) {
         privacyButton.addAction(UIAction { _ in onPrivacyTapped() }, for: .touchUpInside)
         footerStackView.addArrangedSubview(privacyButton)

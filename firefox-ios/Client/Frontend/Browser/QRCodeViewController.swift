@@ -353,13 +353,7 @@ class QRCodeViewController: UIViewController {
     // MARK: - Utilities
 
     private func promptPreviewURL(for url: URL) -> String? {
-        let websiteHost: String?
-        if #available(iOS 16.0, *) {
-            websiteHost = url.host()
-        } else {
-            websiteHost = url.host
-        }
-        return websiteHost
+        return url.host()
     }
 }
 

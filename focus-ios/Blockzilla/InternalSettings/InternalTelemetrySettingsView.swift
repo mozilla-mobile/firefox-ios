@@ -55,15 +55,11 @@ extension InternalTelemetrySettingsView {
 extension InternalTelemetrySettingsView: View {
     var body: some View {
         Form {
-            if #available(iOS 14, *) {
-                loggingSection
+            loggingSection
 
-                debugViewSection
+            debugViewSection
 
-                eventPingsSection
-            } else {
-                Text(verbatim: "Internal Telemetry Settings are only available on iOS 14 and newer.")
-            }
+            eventPingsSection
         }.navigationBarTitle(Text(verbatim: "Telemetry"))
     }
 

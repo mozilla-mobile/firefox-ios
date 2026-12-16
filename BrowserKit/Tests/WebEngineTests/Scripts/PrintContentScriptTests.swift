@@ -6,7 +6,6 @@ import XCTest
 @testable import WebEngine
 
 @MainActor
-@available(iOS 16.0, *)
 final class PrintContentScriptTests: XCTestCase {
     private var webView: MockWKEngineWebView!
 

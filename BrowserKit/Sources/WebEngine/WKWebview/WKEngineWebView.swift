@@ -37,11 +37,8 @@ protocol WKEngineWebView: UIView {
     var engineScrollView: WKScrollView? { get }
     var engineConfiguration: WKEngineConfiguration { get }
 
-    @available(iOS 16.0, *)
     var isFindInteractionEnabled: Bool { get set }
-    @available(iOS 16.0, *)
     var findInteraction: UIFindInteraction? { get }
-    @available(iOS 16.4, *)
     var isInspectable: Bool { get set }
 
     init?(frame: CGRect, configurationProvider: WKEngineConfigurationProvider, parameters: WKWebViewParameters)

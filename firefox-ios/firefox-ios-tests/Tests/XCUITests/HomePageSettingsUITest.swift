@@ -72,11 +72,7 @@ class HomePageSettingsUITests: FeatureFlaggedTestBase {
         // Include on Homepage
         homepageSettingsScreen.assertJumpBackInToggleIsDisabled()
         homepageSettingsScreen.assertShortcutsSettingIsOn()
-        // The Stories row is not rendered on iOS 16, where the locale identifier is
-        // reported as "en-US_US" and fails the Merino supported locale check
-        if #available(iOS 17, *) {
-            settingsHomepageScreen.assertStoriesSwitch(isOn: true)
-        }
+        settingsHomepageScreen.assertStoriesSwitch(isOn: true)
         homepageSettingsScreen.assertBookmarkToggleIsDisabled()
 
         // Current Homepage

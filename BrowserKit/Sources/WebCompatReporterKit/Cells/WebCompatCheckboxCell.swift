@@ -66,13 +66,8 @@ final class WebCompatCheckboxCell: UICollectionViewListCell, ThemeApplicable, Re
         accessibilityIdentifier = a11yIdentifier
         isAccessibilityElement = true
         accessibilityLabel = title
-        // .toggleButton makes VoiceOver speak the state in both directions; before iOS 17
-        // an unchecked row can only fall back to reading as a plain button.
-        if #available(iOS 17.0, *) {
-            accessibilityTraits.insert(.toggleButton)
-        } else {
-            accessibilityTraits.insert(.button)
-        }
+        // .toggleButton makes VoiceOver speak the state in both directions.
+        accessibilityTraits.insert(.toggleButton)
         if isChecked {
             accessibilityTraits.insert(.selected)
         } else {

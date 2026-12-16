@@ -28,11 +28,10 @@ struct DefaultApplicationHelper: ApplicationHelper {
         UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!, options: [:])
     }
 
-    /// Opens the app's notification settings, or the app's settings below iOS 16.
+    /// Opens the app's notification settings.
     @MainActor
     func openNotificationSettings() {
-        guard #available(iOS 16.0, *),
-              let url = URL(string: UIApplication.openNotificationSettingsURLString) else {
+        guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else {
             openSettings()
             return
         }

@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "Danger",
-    platforms: [.iOS("15"), .macOS("11")],
+    platforms: [.iOS("17"), .macOS("11")],
     products: [
         // Suffixed to avoid clashing with the "DangerDeps" product that danger/swift itself
         // exports at the pinned revision; danger-swift matches `DangerDeps[A-Za-z]*`.

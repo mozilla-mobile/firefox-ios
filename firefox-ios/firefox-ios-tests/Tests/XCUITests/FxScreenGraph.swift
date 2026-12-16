@@ -187,7 +187,6 @@ func type(text: String, in app: XCUIApplication) {
 enum Action {
     static let LoadURL = "LoadURL"
     static let LoadURLByTyping = "LoadURLByTyping"
-    static let LoadURLByPasting = "LoadURLByPasting"
 
     static let SetURL = "SetURL"
     static let SetURLByTyping = "SetURLByTyping"

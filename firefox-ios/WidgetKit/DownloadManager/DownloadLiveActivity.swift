@@ -56,7 +56,6 @@ struct DownloadLiveActivityAttributes: ActivityAttributes {
         }
     }
 }
-@available(iOS 17, *)
 struct DownloadLiveActivity: Widget {
     enum UX {
         static let downloadColor: UIColor = .orange

@@ -40,7 +40,6 @@ final class DefaultHeroImageFetcher: HeroImageFetcher {
     ]
 
     private static var isVPNProxyActive: Bool {
-        guard #available(iOS 17.0, *) else { return false }
         return VPNProxySessionProvider.shared.isProxyActive
     }
 

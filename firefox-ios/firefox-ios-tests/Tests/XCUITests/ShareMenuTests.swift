@@ -173,20 +173,18 @@ class ShareMenuTests: FeatureFlaggedTestBase {
     // Regression
     func testSharePdfFileSaveToFile() {
         app.launch()
-        if #available(iOS 17, *) {
-            reachShareMenuLayoutAndSelectOption(option: "Save to Files", url: pdfUrl)
-            let saveButton = app.buttons["Save"]
-            var attempts = 2
-            while !saveButton.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && attempts > 0 {
-                let saveToFilesCell = app.collectionViews.cells["Save to Files"]
-                guard saveToFilesCell.exists else { break }
-                saveToFilesCell.tapOnApp()
-                attempts -= 1
-            }
-            mozWaitForElementToExist(saveButton, timeout: TIMEOUT_LONG)
-            saveButton.waitAndTap()
-            waitForTabsButton()
+        reachShareMenuLayoutAndSelectOption(option: "Save to Files", url: pdfUrl)
+        let saveButton = app.buttons["Save"]
+        var attempts = 2
+        while !saveButton.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && attempts > 0 {
+            let saveToFilesCell = app.collectionViews.cells["Save to Files"]
+            guard saveToFilesCell.exists else { break }
+            saveToFilesCell.tapOnApp()
+            attempts -= 1
         }
+        mozWaitForElementToExist(saveButton, timeout: TIMEOUT_LONG)
+        saveButton.waitAndTap()
+        waitForTabsButton()
     }
 
     private func validatePrintLayout() {
@@ -198,14 +196,8 @@ class ShareMenuTests: FeatureFlaggedTestBase {
             ],
             timeout: TIMEOUT_LONG
         )
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.staticTexts["Layout"], timeout: TIMEOUT_LONG)
-        }
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(app.staticTexts["Options"], timeout: TIMEOUT_LONG)
-        } else {
-            mozWaitForElementToExist(app.staticTexts["Print Options"], timeout: TIMEOUT_LONG)
-        }
+        mozWaitForElementToExist(app.staticTexts["Layout"], timeout: TIMEOUT_LONG)
+        mozWaitForElementToExist(app.staticTexts["Options"], timeout: TIMEOUT_LONG)
     }
 
     private func validateMarkupTool() {
@@ -243,13 +235,9 @@ class ShareMenuTests: FeatureFlaggedTestBase {
                 app.scrollViews.cells["View More"].waitAndTap(timeout: 10)
             }
         }
-        if #available(iOS 16, *) {
-            let optionCell = app.collectionViews.cells[option]
-            mozWaitForElementToExist(optionCell)
-            optionCell.waitForFrameToSettle()
-            optionCell.tapOnApp()
-        } else {
-            app.buttons[option].waitAndTap()
-        }
+        let optionCell = app.collectionViews.cells[option]
+        mozWaitForElementToExist(optionCell)
+        optionCell.waitForFrameToSettle()
+        optionCell.tapOnApp()
     }
 }

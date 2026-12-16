@@ -115,10 +115,8 @@ final class URLBar: UIView {
         button.translatesAutoresizingMaskIntoConstraints = false
         button.setImage(.hamburgerMenu, for: .normal)
         button.tintColor = .primaryText
-        if #available(iOS 14.0, *) {
-            button.showsMenuAsPrimaryAction = true
-            button.menu = UIMenu(children: [])
-        }
+        button.showsMenuAsPrimaryAction = true
+        button.menu = UIMenu(children: [])
         button.accessibilityLabel = UIConstants.strings.browserSettings
         button.accessibilityIdentifier = "HomeView.settingsButton"
         button.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -585,13 +583,7 @@ final class URLBar: UIView {
             }
             .store(in: &cancellables)
 
-        let event: UIControl.Event
-        if #available(iOS 14.0, *) {
-            event = .menuActionTriggered
-        } else {
-            event = .touchUpInside
-        }
-        contextMenuButton.publisher(event: event)
+        contextMenuButton.publisher(event: .menuActionTriggered)
             .sink { [unowned self] _ in
                 self.viewModel.viewActionSubject.send(.contextMenuTap(anchor: self.contextMenuButton))
             }
