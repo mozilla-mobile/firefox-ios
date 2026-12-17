@@ -354,21 +354,14 @@ struct ToolbarState: ScreenState, Sendable {
 
     @MainActor
     private static func handleToolbarUpdates(state: Self, action: Action) -> ToolbarState {
-        // Both `ToolbarAction` (lifecycle) and `TranslationsAction` (translation events) reach this
-        // handler — translation actions carry only `isTranslationsEnabled` + payload, so every other
-        // ToolbarAction-only field falls back to state when the action is not a `ToolbarAction`.
-        let toolbarAction = action as? ToolbarAction
+        // Both `TranslationsAction` (translation events) and the Google Lens availability action reach this
+        // handler. Only translation actions carry `isTranslationsEnabled`, otherwise the state keeps its value.
         let translationsAction = action as? TranslationsAction
-        let actionIsTranslationsEnabled = toolbarAction?.isTranslationsEnabled ?? translationsAction?.isTranslationsEnabled
 
         return state
-            .copy(isPrivateMode: toolbarAction?.isPrivate ?? state.isPrivateMode)
             .copy(addressToolbar: AddressBarState.reducer.legacyReducer(state.addressToolbar, action))
             .copy(navigationToolbar: NavigationBarState.reducer.legacyReducer(state.navigationToolbar, action))
-            .copy(isShowingNavigationToolbar: toolbarAction?.isShowingNavigationToolbar ?? state.isShowingNavigationToolbar)
-            .copy(canGoBack: toolbarAction?.canGoBack ?? state.canGoBack)
-            .copy(canGoForward: toolbarAction?.canGoForward ?? state.canGoForward)
-            .copy(isTranslationsEnabled: actionIsTranslationsEnabled ?? state.isTranslationsEnabled)
+            .copy(isTranslationsEnabled: translationsAction?.isTranslationsEnabled ?? state.isTranslationsEnabled)
     }
 
     @MainActor

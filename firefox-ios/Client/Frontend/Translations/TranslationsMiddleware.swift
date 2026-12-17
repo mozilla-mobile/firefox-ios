@@ -585,9 +585,8 @@ final class TranslationsMiddleware: FeatureFlaggable, Notifiable {
         ))
     }
 
-    // Pulls the optional `isTranslationsEnabled` payload from whichever action carries it.
+    // Pulls the optional `isTranslationsEnabled` payload from a translations action.
     private func isTranslationsEnabled(from action: Action) -> Bool? {
-        if let toolbarAction = action as? ToolbarAction { return toolbarAction.isTranslationsEnabled }
         if let translationsAction = action as? TranslationsAction { return translationsAction.isTranslationsEnabled }
         return nil
     }

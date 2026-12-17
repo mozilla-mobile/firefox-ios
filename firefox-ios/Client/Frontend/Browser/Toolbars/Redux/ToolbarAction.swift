@@ -6,51 +6,6 @@ import Common
 import Redux
 import ToolbarKit
 
-struct ToolbarAction: Action {
-    let windowUUID: WindowUUID
-    let actionType: ActionType
-    let url: URL?
-    let searchTerm: String?
-    let isPrivate: Bool?
-    let isShowingNavigationToolbar: Bool?
-    let canGoBack: Bool?
-    let canGoForward: Bool?
-    let hasOnlySecureContent: Bool?
-    let isWebsiteMode: Bool?
-    let safeListedURLImageName: String?
-    let isTranslationsEnabled: Bool?
-    let translationConfiguration: TranslationConfiguration?
-
-    init(url: URL? = nil,
-         searchTerm: String? = nil,
-         isPrivate: Bool? = nil,
-         isShowingNavigationToolbar: Bool? = nil,
-         canGoBack: Bool? = nil,
-         canGoForward: Bool? = nil,
-         hasOnlySecureContent: Bool? = nil,
-         isWebsiteMode: Bool? = nil,
-         safeListedURLImageName: String? = nil,
-         shouldShowKeyboard: Bool? = nil,
-         isTranslationsEnabled: Bool? = nil,
-         translationConfiguration: TranslationConfiguration? = nil,
-         windowUUID: WindowUUID,
-         actionType: ActionType) {
-        self.windowUUID = windowUUID
-        self.actionType = actionType
-        self.url = url
-        self.searchTerm = searchTerm
-        self.isPrivate = isPrivate
-        self.isShowingNavigationToolbar = isShowingNavigationToolbar
-        self.canGoBack = canGoBack
-        self.canGoForward = canGoForward
-        self.hasOnlySecureContent = hasOnlySecureContent
-        self.isWebsiteMode = isWebsiteMode
-        self.safeListedURLImageName = safeListedURLImageName
-        self.isTranslationsEnabled = isTranslationsEnabled
-        self.translationConfiguration = translationConfiguration
-    }
-}
-
 enum ToolbarModernAction: ModernAction {
     /// The user scrolled the page. `true` collapses the toolbar to the pill as the page
     /// scrolls down; `false` restores it when scrolling back up.
@@ -146,9 +101,6 @@ enum ToolbarModernAction: ModernAction {
     case urlDidChange(configuration: URLDidChangeConfiguration)
 }
 
-enum ToolbarActionType: ActionType {
-}
-
 struct ToolbarMiddlewareAction: Action {
     let windowUUID: WindowUUID
     let actionType: ActionType
@@ -212,7 +164,6 @@ struct URLDidChangeConfiguration {
     let scrollOffset: CGPoint
     let safeListedURLImageName: String?
     let isWebsiteMode: Bool?
-    /// Authoritative when set, since it carries the originating tab's persisted state. Keeps the current value when `nil`.
     let translationConfiguration: TranslationConfiguration?
 
     init(url: URL?,
