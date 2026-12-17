@@ -1,3 +1,6 @@
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "Čini se da postoji problem s prijavom";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Napredno";
 
@@ -46,6 +49,12 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "Mobilni podaci su isključeni za %@.";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "Kod greške: %@";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "Čini se da postoji problem s ovom web stranicom";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "Vlasnik nije ispravno postavio stranicu %@ i ne može se stvoriti sigurna veza.";
 
@@ -67,11 +76,47 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "Natrag (preporučeno)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "Idi natrag (preporučeno)";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "Čini se da postoji problem s tvojom internetskom vezom";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "Pokušaj se povezati na jednom drugom uređaju. Provjeri modem ili router. Prekini vezu i ponovo se spoji na Wi-Fi.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "Čini se da postoji problem s tvojom internetskom vezom.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "Čini se da postoji problem s ovom web-stranicom";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Sklopljeno";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Rasklopljeno";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Saznaj više …";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "Nastavi s web-stranicom (rizično)";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "Ova web-stranica ne dopušta nesigurne veze.";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "Napredno";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "Prikaži certifikat web-stranice";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "Oprez.\nNešto nije u redu.";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "Pokušaj ponovo";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "Provjeravanje arhive …";

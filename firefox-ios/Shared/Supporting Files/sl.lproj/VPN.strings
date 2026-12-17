@@ -22,6 +22,18 @@
 /* Title of a popup shown when the app fails to connect to the VPN. */
 "VPN.ErrorConnectingPopup.Title.v160" = "Povezava z VPN ni bila mogoča";
 
+/* Shown with a loading spinner over the whole browser when the app opens and the VPN, which was on when the app was last closed, is reconnecting. Browsing is blocked until it finishes. */
+"VPN.LaunchReconnect.ConnectingLabel.v162" = "Povezovanje z VPN …";
+
+/* Button on the popup shown when the VPN server location the user picked can’t be used right now. Indicates the user understands and acknowledges the location has changed. Tapping it closes the popup. */
+"VPN.LocationPicker.LocationUnavailableButtonText.v162" = "V redu";
+
+/* Title of the popup shown when the VPN server the user picked can’t be used right now. “Location” means the VPN server’s location. */
+"VPN.LocationPicker.LocationUnavailableTitle.v162" = "Lokacija ni na voljo";
+
+/* Button on the short notification (toast) displayed when the VPN is on and Firefox blocks a website feature that would bypass the VPN and could reveal the user’s real location. Tapping it opens a support article explaining why the feature was blocked. */
+"VPN.ProxyLeakGuard.LearnMoreButton.v163" = "Več o tem";
+
 /* Button on the popup shown when the user runs out of free monthly VPN data. Tapping it closes all of the user's open tabs. */
 "VPN.ReachedDataLimitPopup.CloseAllTabs.v160" = "Zapri vse zavihke";
 

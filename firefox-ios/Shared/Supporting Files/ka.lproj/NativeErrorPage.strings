@@ -1,3 +1,9 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "თქვენი Mozilla-ანგარიშისთვის გამოყენებული ბმული %1$@ არ მუშაობს.\n\nშეგიძლიათ სცადოთ ანგარიშზე შესვლა და შემდეგ გამოიყენოთ %1$@.";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "როგორც ჩანს, შესვლისას ხარვეზი წარმოიშვა";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "დამატებითი";
 
@@ -14,7 +20,7 @@
 "NativeErrorPage.BadCertDomain.AdvancedWarning2.v149" = "თუ დაწესებულების ქსელში ხართ, მხარდაჭერის გუნდს ეცოდინება ამის შესახებ ვრცლად.";
 
 /* On certificate error page, this is the description explaining the security risk. */
-"NativeErrorPage.BadCertDomain.Description.v149" = "ვიღაც, საიტად ასაღებს თავს და შეიძლება ეცადოს თქვენი პირადი ინფორმაციის მოპარვას. თქვენი კავშირის პარამეტრებიც შესაძლოა, გაუმართავი იყოს.";
+"NativeErrorPage.BadCertDomain.Description.v149" = "ვიღაც მოჩვენებითი საიტით შეიძლება ცდილობდეს მოიპაროს თქვენი პირადი მონაცემები. ამას გარდა, შესაძლოა, თქვენი კავშირის პარამეტრები იყოს გაუმართავი.";
 
 /* On certificate error page, this is the label prefix for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
 "NativeErrorPage.BadCertDomain.ErrorCodeLabel.v149" = "შეცდომის კოდი: %@";
@@ -46,6 +52,15 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "ფიჭური მონაცემები გამორთულია და ვერ იყენებს %@.";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "შეცდომის კოდი: %@";
+
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "%1$@ ვერ ახერხებს გახსნას %2$@. საიტი შეიძლება დროებით მიუწვდომელია, მისამართი აქვს შეცვლილი ან თქვენი ქსელის ფარი თუ შუამავალი ზღუდავს ამ კავშირს.\n\nშეამოწმეთ კავშირის გამართულობა და კვლავ სცადეთ.";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "როგორც ჩანს, ხარვეზი საიტის მხრიდანაა";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "%@ არ აქვს მფლობელს სათანადოდ გამართული და ვერ მყარდება დაცული კავშირი.";
 
@@ -67,11 +82,101 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "უკან დაბრუნება (სასურველია)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "უკან დაბრუნება (სასურველია)";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "სცადეთ დაკავშირება სხვა მოწყობილობიდან. შეამოწმეთ თქვენი მოდემი ან როუტერი. გამოთიშეთ და კვლავ დაუკავშირეთ WiFi.";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "რაღაც ხარვეზია ქსელთან კავშირისას";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "სცადეთ დაკავშირება სხვა მოწყობილობიდან. შეამოწმეთ თქვენი მოდემი ან როუტერი. გამოთიშეთ და კვლავ დაუკავშირეთ WiFi.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "რაღაც ხარვეზია ქსელთან კავშირისას.";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "%@ აბრუნებს ცარიელ გვერდს.\n\nგადაამოწმეთ, საიტის მისამართი მცდარბეჭდილი ხომ არაა და კვლავ სცადეთ ცოტა ხანში.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "როგორც ჩანს, ხარვეზი საიტის მხრიდანაა";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "ვრცლად…";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "მაინც გაიხსნას საიტი (სახიფათოა)";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "ეს საიტი არ იძლევა დაუცველი კავშირების დამყარების უფლებას.";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "დამატებითი";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "საიტის სერტიფიკატის ნახვა";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "ვიღაც მოჩვენებითი საიტით შეიძლება ცდილობდეს მოიპაროს თქვენი პირადი მონაცემები. ამას გარდა, შესაძლოა, თქვენი კავშირის პარამეტრები იყოს გაუმართავი.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "%1$@ მიიჩნევს, რომ %2$@ არასანდოა, ვინაიდან ვერ ადასტურებს საჯარო სერტიფიკატის გამჭვირვალობის მოთხოვნებთან შესაბამისობას.";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "ვიღაც მოჩვენებითი საიტით შეიძლება ცდილობდეს მოიპაროს თქვენი მონაცემები, როგორიცაა ბარათის ნომრები, პაროლები ან ელფოსტა.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "თქვენი მოწყობილობის საათია %1$@ %2$@. თუ სწორია, ხარვეზი სავარაუდოდ საიტის მხრიდანაა. თუ დრო არეულია, გაასწორეთ თქვენი მოწყობილობის პარამეტრებიდან.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@ არ ენდობა ამ საიტს, ვინაიდან ჩანს, რომ სერტიფიკატის გამცემი ვადაგასულია თარიღით %2$@ %3$@.";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "ან საიტია გაუმართავი, ან თქვენი მოწყობილობის საათზეა არეული თარიღი/დრო.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "%@ არ აქვს მფლობელს სათანადოდ გამართული და ვერ მყარდება დაცული კავშირი.";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "შეიძლება დაგჭირდეთ WiFi ქსელში შესვლა ან VPN-პარამეტრების შემოწმება. თუ დაწესებულების ქსელში იმყოფებით, თქვენი მხარდაჭერის გუნდისგან მიიღებთ დამატებით ინფორმაციას.";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "%1$@ არ ენდობა ამ საიტს, რადგან მოძიებული სერტიფიკატი არაა მოქმედი მისამართისთვის %2$@.";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "%1$@ არ ენდობა ამ საიტს, ვინაიდან ჩანს, რომ სერტიფიკატი არაა ძალმოსილი თარიღამდე %2$@ %3$@.";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "ეს საიტი არასათანადოდაა გამართული. უცხო პირებისთვის ხილული იქნება, რომ მოინახულეთ %@.";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "%@ არ ჩატვირთავს ამ გვერდს, ვინაიდან ჩანს, რომ უსაფრთხოება არაა გამართული წინა გვერდის შესაბამისად.\n\nზოგჯერ ვებსაიტები საგანგებოდაა მომართული, რომ დაიცვას თავი და თქვენნაირი მომხმარებლები არასასურველი ურთიერთქმედებისგან გარეშე საიტებთან.";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "იხილეთ ვრცლად განსხვავებული წარმომავლობის მასალის გახსნის დებულებები (COOP)…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "ეს საიტი დაცულ კავშირს საჭიროებს და გამონაკლისად ვერ მიუთითებთ მოსანახულებლად.";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "ვიღაც მოჩვენებითი საიტით შეიძლება ცდილობდეს მოიპაროს თქვენი მონაცემები, როგორიცაა მომხმარებლის სახელი, პაროლი ან ელფოსტა.";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@ მიიჩნევს, რომ %2$@ არასანდოა, ვინაიდან კავშირი დაუცველია. სცადეთ და ბმულში მიუთითეთ HTTPS.";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ ვერ ამყარებს დაცულ კავშირს სერვერთან %2$@.";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "ეს საიტი დაცულ კავშირს საჭიროებს და არ იძლევა გამონაკლისად მითითების უფლებას.";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "სიფრთხილე გამოიჩინეთ. \nრაღაც რიგზე ვერაა.";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "კვლავ სცადეთ";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "მოწმდება არქივი…";

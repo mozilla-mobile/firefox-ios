@@ -1046,7 +1046,7 @@
 "Search.ThirdPartyEngines.OK" = "Aceptar";
 
 /* Message displayed in the crash dialog above the buttons used to select when sending reports */
-"Send a crash report so Mozilla can fix the problem?" = "¿Enviar un reporte de fallo para que Mozilla pueda arreglar el problema?";
+"Send a crash report so Mozilla can fix the problem?" = "¿Enviar un informe de fallo para que Mozilla pueda arreglar el problema?";
 
 /* Menu item in settings used to open input.mozilla.org where people can submit feedback */
 "Send Feedback" = "Enviar comentarios";
