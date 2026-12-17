@@ -586,8 +586,8 @@ class SearchTests: FeatureFlaggedTestBase {
             // Bug: Sponsored suggest may not show up on iPad
             // https://github.com/mozilla-mobile/firefox-ios/issues/35243
             if !iPad() {
-                verifySearchSuggestion(searchTerm: "amazon",
-                                       expectedMatch: "Amazon",
+                verifySearchSuggestion(searchTerm: SponsoredSuggestKeyword,
+                                       expectedMatch: SponsoredSuggestTitlePrefix,
                                        hasFirefoxSuggest: true,
                                        isSponsored: true)
                 // On iOS 27 the tabs button is not hittable after rotating with the URL bar still in edit mode
@@ -600,8 +600,8 @@ class SearchTests: FeatureFlaggedTestBase {
     // Regression
     func testFirefoxSuggestPartialSponsored() {
         launchWithFirefoxSuggestRollout()
-        verifySearchSuggestion(searchTerm: "amaz",
-                               expectedMatch: "Amazon",
+        verifySearchSuggestion(searchTerm: SponsoredSuggestPartialKeyword,
+                               expectedMatch: SponsoredSuggestTitlePrefix,
                                hasFirefoxSuggest: true,
                                isSponsored: true)
     }
@@ -716,14 +716,14 @@ class SearchTests: FeatureFlaggedTestBase {
         launchWithFirefoxSuggestRollout()
 
         // Step 1: Type a keyword that trigers a sponsored result
-        browserScreen.searchFromAddressBar(term: "Amazon")
+        browserScreen.searchFromAddressBar(term: SponsoredSuggestKeyword)
 
         // Step 2: Sponsored result should be specified
-        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: true)
 
         // Step 3: Turn the device to landscape and observe the sponsored result
         settingsScreen.rotateDevice(to: .landscapeLeft)
-        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: true)
         navigator.performAction(Action.CloseURLBarOpen)
 
         // Step 4: Trigger a sponsored result in private mode
@@ -733,8 +733,8 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.goto(TabTray)
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         navigator.goto(NewTabScreen)
-        browserScreen.searchFromAddressBar(term: "Amazon")
-        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: false)
+        browserScreen.searchFromAddressBar(term: SponsoredSuggestKeyword)
+        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: false)
     }
 
     private func turnOnOffSearchSuggestions(turnOnSwitch: Bool) {
