@@ -20,7 +20,7 @@
 "Menu.EnhancedTrackingProtection.Certificates.SubjectAltNames.v131" = "Tárgy alternatív nevei";
 
 /* The title for the certificate subject alt names DNS name inside the certificate screen. */
-"Menu.EnhancedTrackingProtection.Certificates.SubjectAltNamesDNSName.v131" = "Tartománynév";
+"Menu.EnhancedTrackingProtection.Certificates.SubjectAltNamesDNSName.v131" = "Domainnév";
 
 /* The title for the certificate subject name section inside the certificate screen. */
 "Menu.EnhancedTrackingProtection.Certificates.SubjectName.v131" = "Tárgy neve";

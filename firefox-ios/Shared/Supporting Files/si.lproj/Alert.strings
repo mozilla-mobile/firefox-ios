@@ -1,3 +1,9 @@
+/* Primary button in the card deletion confirmation dialog. Tapping it deletes the saved credit card. */
+"CreditCard.Alert.DeleteCard.Button.Title.v162" = "මකන්න";
+
+/* Title of the confirmation dialog shown when the user deletes a saved credit card. */
+"CreditCard.Alert.DeleteCard.Title.v162" = "පත මකන්නද?";
+
 /* Button text to dismiss the dialog box that gets presented as a confirmation to remove card and cancel the operation. */
 "CreditCard.SnackBar.CancelRemoveCardButton.v112" = "අවලංගු";
 

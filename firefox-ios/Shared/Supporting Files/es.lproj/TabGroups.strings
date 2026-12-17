@@ -1,0 +1,9 @@
+/* VoiceOver label for a checkmark button. It returns to browsing from the open tabs screen, finishes tab selection, closes the selected tabs panel, or saves changes in the tab group editor. */
+"TabGroups.Accessibility.DoneButton.v163" = "Listo";
+
+/* VoiceOver label for the set of tab group color options; only one color can be selected. */
+"TabGroups.Accessibility.GroupColor.v163" = "Color del grupo";
+
+/* VoiceOver label for the set of tab group icon options; only one icon can be selected. */
+"TabGroups.Accessibility.GroupIcon.v163" = "Icono del grupo";
+

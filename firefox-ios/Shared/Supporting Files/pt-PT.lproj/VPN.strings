@@ -37,6 +37,9 @@
 /* Title of a popup shown when the app fails to connect to the VPN. */
 "VPN.ErrorConnectingPopup.Title.v160" = "Não foi possível ligar à VPN";
 
+/* Shown with a loading spinner over the whole browser when the app opens and the VPN, which was on when the app was last closed, is reconnecting. Browsing is blocked until it finishes. */
+"VPN.LaunchReconnect.ConnectingLabel.v162" = "A ligar à VPN…";
+
 /* Body text of the popup shown when the VPN server the user picked can’t be used right now. Explains that the VPN has connected through the recommended location instead. The recommended location is the one with the fastest connection. “Location” means the VPN server’s location. */
 "VPN.LocationPicker.LocationUnavailableBody.v162" = "Mudámos a sua localização para a recomendada.";
 
