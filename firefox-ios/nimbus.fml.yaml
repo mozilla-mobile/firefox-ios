@@ -34,6 +34,7 @@ include:
   - nimbus-features/googleLensFeature.yaml
   - nimbus-features/homepageRedesignFeature.yaml
   - nimbus-features/homepageTrackerBlockerModuleFeature.yaml
+  - nimbus-features/homepageWebWidgetFeature.yaml
   - nimbus-features/hostedSummarizerFeature.yaml
   - nimbus-features/httpsUpgradeFeature.yaml
   - nimbus-features/improvedAppStoreReviewTriggerFeature.yaml
