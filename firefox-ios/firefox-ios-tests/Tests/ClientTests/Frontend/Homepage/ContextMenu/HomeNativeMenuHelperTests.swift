@@ -125,6 +125,47 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertNil(subject.menu(for: jumpBackInItem(url: ""), sourceView: nil))
     }
 
+    // MARK: - Bookmarks
+
+    func test_menu_forBookmarkItem_returnsExpectedActions() {
+        let subject = createSubject()
+
+        let menu = subject.menu(for: bookmarkItem(url: "https://www.mozilla.org"), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .BookmarkContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_menu_forBookmarkedBookmarkItem_showsRemoveBookmark() {
+        let profile = makeProfile()
+        let url = "https://www.mozilla.org"
+        let bookmarkGUID = profile.places.createBookmark(parentGUID: BookmarkRoots.MobileFolderGUID,
+                                                         url: url,
+                                                         title: "Mozilla",
+                                                         position: 0).value.successValue
+        XCTAssertNotNil(bookmarkGUID)
+        let subject = createSubject(profile: profile)
+
+        let menu = subject.menu(for: bookmarkItem(url: url), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .RemoveBookmarkContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_menu_forBookmarkItemWithInvalidURL_returnsNil() {
+        let subject = createSubject()
+
+        XCTAssertNil(subject.menu(for: bookmarkItem(url: ""), sourceView: nil))
+    }
+
     // MARK: - Other items
 
     func test_menu_forItemWithoutMenu_returnsNil() {
@@ -164,6 +205,10 @@ final class HomeNativeMenuHelperTests: XCTestCase {
                                                titleText: "Mozilla",
                                                descriptionText: "mozilla.org",
                                                siteURL: url))
+    }
+
+    private func bookmarkItem(url: String) -> HomepageItem {
+        .bookmark(BookmarkConfiguration(site: Site.createBasicSite(url: url, title: "Mozilla")))
     }
 
     private func titles(of menu: UIMenu?) -> [String] {

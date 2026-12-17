@@ -1171,7 +1171,7 @@ final class HomepageViewController: UIViewController,
 
         // Skip sections that use native UIMenu
         switch section {
-        case .topSites, .jumpBackIn:
+        case .topSites, .jumpBackIn, .bookmarks:
             return
         default:
             break
@@ -1554,6 +1554,9 @@ final class HomepageViewController: UIViewController,
         case let jumpBackInCell as JumpBackInCell:
             view = jumpBackInCell.contentView
             path = jumpBackInCell.contextMenuPreviewPath
+        case let bookmarksCell as BookmarksCell:
+            view = bookmarksCell.contentView
+            path = bookmarksCell.contextMenuPreviewPath
         default:
             return nil
         }
