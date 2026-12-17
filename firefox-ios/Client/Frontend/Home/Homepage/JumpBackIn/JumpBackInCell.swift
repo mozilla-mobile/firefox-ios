@@ -60,6 +60,10 @@ final class JumpBackInCell: UICollectionViewCell,
         label.setContentCompressionResistancePriority(.required, for: .vertical)
     }
 
+    var contextMenuPreviewPath: UIBezierPath {
+        UIBezierPath(roundedRect: contentView.bounds, cornerRadius: UX.generalCornerRadius)
+    }
+
     // MARK: - Inits
 
     override init(frame: CGRect) {

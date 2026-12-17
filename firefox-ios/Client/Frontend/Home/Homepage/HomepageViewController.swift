@@ -81,7 +81,14 @@ final class HomepageViewController: UIViewController,
         return view.frame.size.width
     }
 
-    private lazy var nativeMenuHelper = HomeNativeMenuHelper(windowUUID: windowUUID, toastContainer: toastContainer)
+    private lazy var nativeMenuHelper = HomeNativeMenuHelper(
+        windowUUID: windowUUID,
+        toastContainer: toastContainer,
+        profile: profile,
+        bookmarksHandlerDelegate: bookmarksHandlerDelegate
+    )
+
+    private weak var bookmarksHandlerDelegate: BookmarksHandlerDelegate?
 
     // MARK: - Private constants
     private let profile: Profile
@@ -107,7 +114,8 @@ final class HomepageViewController: UIViewController,
          toastContainer: UIView,
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          logger: Logger = DefaultLogger.shared,
-         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5)
+         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5),
+         bookmarksHandlerDelegate: BookmarksHandlerDelegate? = nil,
     ) {
         self.windowUUID = windowUUID
         self.themeManager = themeManager
@@ -120,6 +128,7 @@ final class HomepageViewController: UIViewController,
         self.toastContainer = toastContainer
         self.logger = logger
         self.trackingImpressionsThrottler = throttler
+        self.bookmarksHandlerDelegate = bookmarksHandlerDelegate
 
         // FXIOS-11490: This should be refactored when we refactor CFR to adhere to Redux
         let jumpBackInContextualViewProvider = ContextualHintViewProvider(
@@ -1160,9 +1169,12 @@ final class HomepageViewController: UIViewController,
             return
         }
 
-        // Skip top sites since it uses native UIMenu
-        if case .topSites = section {
+        // Skip sections that use native UIMenu
+        switch section {
+        case .topSites, .jumpBackIn:
             return
+        default:
+            break
         }
         if section.canHandleLongPress && item.canHandleLongPress {
             navigateToContextMenu(for: item, sourceView: sourceView)
@@ -1531,15 +1543,25 @@ final class HomepageViewController: UIViewController,
     }
 
     private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
-        guard let topSiteCell = collectionView?.cellForItem(at: indexPath) as? TopSiteCell else {
+        let cell = collectionView?.cellForItem(at: indexPath)
+        let view: UIView
+        let path: UIBezierPath
+
+        switch cell {
+        case let topSiteCell as TopSiteCell:
+            view = topSiteCell.rootContainer
+            path = topSiteCell.contextMenuPreviewPath
+        case let jumpBackInCell as JumpBackInCell:
+            view = jumpBackInCell.contentView
+            path = jumpBackInCell.contextMenuPreviewPath
+        default:
             return nil
         }
 
-        let view = topSiteCell.rootContainer
         // `UITargetedPreview(view:)` throws if the view isn't in a window.
         guard view.window != nil else { return nil }
         let parameters = UIPreviewParameters()
-        parameters.visiblePath = topSiteCell.contextMenuPreviewPath
+        parameters.visiblePath = path
         return UITargetedPreview(view: view, parameters: parameters)
     }
 
