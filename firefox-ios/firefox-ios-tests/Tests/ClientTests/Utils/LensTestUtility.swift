@@ -37,6 +37,7 @@ enum LensTestUtility {
             notificationCardState: NotificationCardState(windowUUID: .XCTestDefaultUUID),
             messageState: MessageCardState(windowUUID: .XCTestDefaultUUID),
             topSitesState: TopSitesSectionState(windowUUID: .XCTestDefaultUUID),
+            webWidgetState: WebWidgetState(windowUUID: .XCTestDefaultUUID),
             searchBarState: searchBarState,
             jumpBackInState: JumpBackInSectionState(windowUUID: .XCTestDefaultUUID),
             trackerBlockerModuleState: TrackerBlockerModuleState(windowUUID: .XCTestDefaultUUID),

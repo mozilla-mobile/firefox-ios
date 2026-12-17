@@ -39,19 +39,40 @@ final class HomepageSectionLayoutProviderTests: XCTestCase {
         XCTAssertEqual(section.contentInsets.bottom, UX.spacingBetweenSections)
     }
 
+    func test_createLayoutSection_withWebWidgetOnPhone_usesStandardInsets() {
+        let subject = createSubject()
+
+        let section = subject.createLayoutSection(for: .webWidget, with: createEnvironment())
+
+        XCTAssertEqual(section.contentInsets.leading, UX.standardInset)
+        XCTAssertEqual(section.contentInsets.trailing, UX.standardInset)
+        XCTAssertEqual(section.contentInsets.bottom, UX.spacingBetweenSections)
+    }
+
+    func test_createLayoutSection_withWebWidgetInWideContainer_centersWidgetAtMaxWidth() {
+        let subject = createSubject()
+        let containerWidth: CGFloat = 1000
+
+        let section = subject.createLayoutSection(for: .webWidget, with: createEnvironment(width: containerWidth))
+
+        let expectedInset = (containerWidth - WebWidgetCell.UX.maxWidth) / 2
+        XCTAssertEqual(section.contentInsets.leading, expectedInset)
+        XCTAssertEqual(section.contentInsets.trailing, expectedInset)
+    }
+
     // MARK: - Helpers
     private func createSubject() -> HomepageSectionLayoutProvider {
         return HomepageSectionLayoutProvider(windowUUID: .XCTestDefaultUUID)
     }
 
-    private func createEnvironment() -> NSCollectionLayoutEnvironment {
+    private func createEnvironment(width: CGFloat = 393) -> NSCollectionLayoutEnvironment {
         let traitCollection = UITraitCollection(traitsFrom: [
             UITraitCollection(userInterfaceIdiom: .phone),
             UITraitCollection(horizontalSizeClass: .compact),
             UITraitCollection(verticalSizeClass: .regular)
         ])
         return MockLayoutEnvironment(
-            container: MockLayoutContainer(size: CGSize(width: 393, height: 852)),
+            container: MockLayoutContainer(size: CGSize(width: width, height: 852)),
             traitCollection: traitCollection
         )
     }
