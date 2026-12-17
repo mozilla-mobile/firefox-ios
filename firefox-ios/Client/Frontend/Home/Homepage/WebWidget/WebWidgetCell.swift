@@ -33,13 +33,9 @@ final class WebWidgetCell: UICollectionViewCell, ReusableCell, ThemeApplicable {
     private func setupLayout() {
         cardView.addSubview(contentContainerView)
         contentView.addSubview(cardView)
+        cardView.pinToSuperview()
 
         NSLayoutConstraint.activate([
-            cardView.topAnchor.constraint(equalTo: contentView.topAnchor),
-            cardView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            cardView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            cardView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-
             contentContainerView.topAnchor.constraint(equalTo: cardView.topAnchor, constant: UX.contentPadding),
             contentContainerView.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: UX.contentPadding),
             contentContainerView.trailingAnchor.constraint(equalTo: cardView.trailingAnchor,
