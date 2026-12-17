@@ -553,12 +553,14 @@
 		39B77FF5300FD63B00430F38 /* TrackerBlockerModuleMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B77FF4300FD63B00430F38 /* TrackerBlockerModuleMiddleware.swift */; };
 		39B77FF8300FD65000430F38 /* TrackerBlockerModuleMiddlewareTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B77FF6300FD65000430F38 /* TrackerBlockerModuleMiddlewareTests.swift */; };
 		39B77FF9300FD65000430F38 /* TrackerBlockerModuleStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B77FF7300FD65000430F38 /* TrackerBlockerModuleStateTests.swift */; };
+		52823EB0C6AD89DE162354B9 /* WebWidgetStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73B72B7835A1356046131052 /* WebWidgetStateTests.swift */; };
 		39B783F43011074500430F38 /* TrackerBlockerTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B783F33011074100430F38 /* TrackerBlockerTelemetry.swift */; };
 		39B783F63011076900430F38 /* TrackerBlockerTelemetryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B783F53011076400430F38 /* TrackerBlockerTelemetryTests.swift */; };
 		39BD570E2E53F3ED00CA1317 /* MerinoFeedFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39BD570D2E53F3E400CA1317 /* MerinoFeedFetcher.swift */; };
 		39C137972655798A003DC662 /* NimbusIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C137962655798A003DC662 /* NimbusIntegrationTests.swift */; };
 		39C261CC2018DE21009D97BD /* FxScreenGraphTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C261CB2018DE20009D97BD /* FxScreenGraphTests.swift */; };
 		39CC6FD4301A792800164DCA /* TrackerBlockerModuleCellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39CC6FD3301A792500164DCA /* TrackerBlockerModuleCellTests.swift */; };
+		6E2B9C4A1F0D4E7A9B3C5D21 /* WebWidgetCellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2B9C4A1F0D4E7A9B3C5D20 /* WebWidgetCellTests.swift */; };
 		39D056382665235700FBEE59 /* initial_experiments.json in Resources */ = {isa = PBXBuildFile; fileRef = 3964F5FB2656D2B500065278 /* initial_experiments.json */; };
 		39D0DA7629D767DE000760B8 /* NimbusMessagingTriggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39D0DA7429D767D1000760B8 /* NimbusMessagingTriggerTests.swift */; };
 		39D207CE305DCEDB00542B0A /* HomepageLayoutMeasurementCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39D207CD305DCED200542B0A /* HomepageLayoutMeasurementCacheTests.swift */; };
@@ -1844,6 +1846,8 @@
 		C2F700A12FBC000100112233 /* TrackerBlockerModuleAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F700B12FBC000100112233 /* TrackerBlockerModuleAction.swift */; };
 		C2F700A22FBC000100112233 /* TrackerBlockerModuleCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F700B22FBC000100112233 /* TrackerBlockerModuleCell.swift */; };
 		C2F700A32FBC000100112233 /* TrackerBlockerModuleState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F700B32FBC000100112233 /* TrackerBlockerModuleState.swift */; };
+		0D537930692E241E4B03D428 /* WebWidgetCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA9601DBC0635E0C9389F8DF /* WebWidgetCell.swift */; };
+		FDD9C3BEF89DC8ECBAF9C7FC /* WebWidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B9B0446127CB6FDB74ED8B /* WebWidgetState.swift */; };
 		C2F700D42FBC000100112233 /* TrackerBlockerSheetViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F700C32FBC000100112233 /* TrackerBlockerSheetViewController.swift */; };
 		C2F70A012FBC000100112233 /* TrackerBlockerSheetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F70B012FBC000100112233 /* TrackerBlockerSheetState.swift */; };
 		C2F70A032FBC000100112233 /* TrackerBlockerProgressBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2F70B032FBC000100112233 /* TrackerBlockerProgressBarView.swift */; };
@@ -3805,12 +3809,14 @@
 		39B77FF4300FD63B00430F38 /* TrackerBlockerModuleMiddleware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleMiddleware.swift; sourceTree = "<group>"; };
 		39B77FF6300FD65000430F38 /* TrackerBlockerModuleMiddlewareTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleMiddlewareTests.swift; sourceTree = "<group>"; };
 		39B77FF7300FD65000430F38 /* TrackerBlockerModuleStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleStateTests.swift; sourceTree = "<group>"; };
+		73B72B7835A1356046131052 /* WebWidgetStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebWidgetStateTests.swift; sourceTree = "<group>"; };
 		39B783F33011074100430F38 /* TrackerBlockerTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerTelemetry.swift; sourceTree = "<group>"; };
 		39B783F53011076400430F38 /* TrackerBlockerTelemetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerTelemetryTests.swift; sourceTree = "<group>"; };
 		39BD570D2E53F3E400CA1317 /* MerinoFeedFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MerinoFeedFetcher.swift; sourceTree = "<group>"; };
 		39C137962655798A003DC662 /* NimbusIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NimbusIntegrationTests.swift; sourceTree = "<group>"; };
 		39C261CB2018DE20009D97BD /* FxScreenGraphTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FxScreenGraphTests.swift; sourceTree = "<group>"; };
 		39CC6FD3301A792500164DCA /* TrackerBlockerModuleCellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleCellTests.swift; sourceTree = "<group>"; };
+		6E2B9C4A1F0D4E7A9B3C5D20 /* WebWidgetCellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebWidgetCellTests.swift; sourceTree = "<group>"; };
 		39D0DA7429D767D1000760B8 /* NimbusMessagingTriggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NimbusMessagingTriggerTests.swift; sourceTree = "<group>"; };
 		39D207CD305DCED200542B0A /* HomepageLayoutMeasurementCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomepageLayoutMeasurementCacheTests.swift; sourceTree = "<group>"; };
 		39DB4F1AA7B4688949522C99 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/FindInPage.strings; sourceTree = "<group>"; };
@@ -11765,6 +11771,8 @@
 		C2F700B12FBC000100112233 /* TrackerBlockerModuleAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleAction.swift; sourceTree = "<group>"; };
 		C2F700B22FBC000100112233 /* TrackerBlockerModuleCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleCell.swift; sourceTree = "<group>"; };
 		C2F700B32FBC000100112233 /* TrackerBlockerModuleState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerModuleState.swift; sourceTree = "<group>"; };
+		EA9601DBC0635E0C9389F8DF /* WebWidgetCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebWidgetCell.swift; sourceTree = "<group>"; };
+		D9B9B0446127CB6FDB74ED8B /* WebWidgetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebWidgetState.swift; sourceTree = "<group>"; };
 		C2F700C32FBC000100112233 /* TrackerBlockerSheetViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerSheetViewController.swift; sourceTree = "<group>"; };
 		C2F70B012FBC000100112233 /* TrackerBlockerSheetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerSheetState.swift; sourceTree = "<group>"; };
 		C2F70B032FBC000100112233 /* TrackerBlockerProgressBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerBlockerProgressBarView.swift; sourceTree = "<group>"; };
@@ -14402,6 +14410,15 @@
 			path = TrackerBlockerModule;
 			sourceTree = "<group>";
 		};
+		1A005A13FF89E6ADB6455C19 /* WebWidget */ = {
+			isa = PBXGroup;
+			children = (
+				EA9601DBC0635E0C9389F8DF /* WebWidgetCell.swift */,
+				D9B9B0446127CB6FDB74ED8B /* WebWidgetState.swift */,
+			);
+			path = WebWidget;
+			sourceTree = "<group>";
+		};
 		391C28153007C38D00833828 /* TrackerBlockStats */ = {
 			isa = PBXGroup;
 			children = (
@@ -15156,6 +15173,7 @@
 				EE816DEC307E74A50044A8C7 /* NotificationCardCellTests.swift */,
 				638201083038D85F003C51C5 /* SectionHeaderConfigurationTests.swift */,
 				39CC6FD3301A792500164DCA /* TrackerBlockerModuleCellTests.swift */,
+				6E2B9C4A1F0D4E7A9B3C5D20 /* WebWidgetCellTests.swift */,
 				39D207CD305DCED200542B0A /* HomepageLayoutMeasurementCacheTests.swift */,
 				C2F70B052FBC000100112233 /* TrackerBlockerSheetViewControllerTests.swift */,
 				396A0A0D3048634A001BF33A /* TrackerBlockerSheetStateProviderTests.swift */,
@@ -15478,6 +15496,7 @@
 				8A6E63CA2D4A6F230040D355 /* JumpBackInSectionStateTests.swift */,
 				39B77FF6300FD65000430F38 /* TrackerBlockerModuleMiddlewareTests.swift */,
 				39B77FF7300FD65000430F38 /* TrackerBlockerModuleStateTests.swift */,
+				73B72B7835A1356046131052 /* WebWidgetStateTests.swift */,
 				C71158D22EEA0B0A009766B8 /* PrivacyNoticeStateTests.swift */,
 				8A9E041E2D4D0B7A0022ED90 /* BookmarksSectionStateTests.swift */,
 				8A7835362D5107810052E328 /* BookmarksMiddlewareTests.swift */,
@@ -15715,6 +15734,7 @@
 				8A6E63CD2D4A7FA60040D355 /* SectionHeader */,
 				8A454D3D2CB9B896009436D9 /* TopSites */,
 				390786DC2FD722FA001CE0C2 /* TrackerBlockerModule */,
+				1A005A13FF89E6ADB6455C19 /* WebWidget */,
 				DFACBF82277B9278003D5F41 /* Wallpapers */,
 			);
 			path = Homepage;
@@ -21929,6 +21949,8 @@
 				ED7A08DD2CF6749B0035EC8F /* ShareType.swift in Sources */,
 				8A6E63C72D4946B90040D355 /* JumpBackInSectionState.swift in Sources */,
 				C2F700A32FBC000100112233 /* TrackerBlockerModuleState.swift in Sources */,
+				0D537930692E241E4B03D428 /* WebWidgetCell.swift in Sources */,
+				FDD9C3BEF89DC8ECBAF9C7FC /* WebWidgetState.swift in Sources */,
 				8A8DDEBF276259A900E7B97A /* RatingPromptManager.swift in Sources */,
 				8A9F4F0B2DC8F5D1004644B9 /* MockPlaces.swift in Sources */,
 				8AAC7C452D52C18A0011F87A /* SaveLoginAlert.swift in Sources */,
@@ -22478,6 +22500,7 @@
 				8C61A2812F3371330021C88D /* BrowserViewControllerKVOTests.swift in Sources */,
 				39B77FF8300FD65000430F38 /* TrackerBlockerModuleMiddlewareTests.swift in Sources */,
 				39B77FF9300FD65000430F38 /* TrackerBlockerModuleStateTests.swift in Sources */,
+				52823EB0C6AD89DE162354B9 /* WebWidgetStateTests.swift in Sources */,
 				C71158D32EEA0B19009766B8 /* PrivacyNoticeStateTests.swift in Sources */,
 				2132A474303894A90040B898 /* NavigationActionsBuilderTests.swift in Sources */,
 				CA8A8605FF764F04B93FA2BB /* BrowserActionsBuilderTests.swift in Sources */,
@@ -22747,6 +22770,7 @@
 				21371FA228A6C4A200BC3F37 /* OnboardingTelemetryUtilityTests.swift in Sources */,
 				61F7A4332D136C3A00F7317B /* RouteBuilderTests.swift in Sources */,
 				39CC6FD4301A792800164DCA /* TrackerBlockerModuleCellTests.swift in Sources */,
+				6E2B9C4A1F0D4E7A9B3C5D21 /* WebWidgetCellTests.swift in Sources */,
 				C888A06D303F8325009A09E3 /* MainActorDebouncerTests.swift in Sources */,
 				C2F70A052FBC000100112233 /* TrackerBlockerSheetViewControllerTests.swift in Sources */,
 				5AE371842A4DD6F50092A760 /* PasswordManagerListViewControllerSpy.swift in Sources */,

@@ -165,6 +165,8 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
                 for: traitCollection,
                 config: configuration
             )
+        case .webWidget:
+            return createWebWidgetSectionLayout(for: environment)
         case .trackerBlockerModule:
             return createTrackerBlockerModuleSectionLayout(for: environment)
         case .pocket:
@@ -473,6 +475,39 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
         )
 
         return section
+    }
+
+    private func createWebWidgetSectionLayout(
+        for environment: NSCollectionLayoutEnvironment
+    ) -> NSCollectionLayoutSection {
+        let itemSize = NSCollectionLayoutSize(
+            widthDimension: .fractionalWidth(1),
+            heightDimension: .absolute(WebWidgetCell.UX.defaultHeight)
+        )
+        let item = NSCollectionLayoutItem(layoutSize: itemSize)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitem: item, count: 1)
+        let section = NSCollectionLayoutSection(group: group)
+
+        let horizontalInset = webWidgetHorizontalInset(
+            containerWidth: environment.container.contentSize.width,
+            traitCollection: environment.traitCollection
+        )
+        section.contentInsets = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: horizontalInset,
+            bottom: UX.spacingBetweenSections,
+            trailing: horizontalInset
+        )
+
+        return section
+    }
+
+    /// Centers the web widget once the container is wider than the widget's maximum width.
+    private func webWidgetHorizontalInset(containerWidth: CGFloat, traitCollection: UITraitCollection) -> CGFloat {
+        let leadingInset = UX.leadingInset(traitCollection: traitCollection)
+        let maxWidth = WebWidgetCell.UX.maxWidth
+        guard containerWidth - leadingInset * 2 > maxWidth else { return leadingInset }
+        return (containerWidth - maxWidth) / 2
     }
 
     private func createBookmarksSectionLayout(for environment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection {
@@ -812,6 +847,13 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
         return bookmarksMeasurement.totalHeight
     }
 
+    private func getWebWidgetSectionHeight() -> CGFloat {
+        guard let state = store.state.componentState(HomepageState.self, for: .homepage, window: windowUUID),
+              state.webWidgetState.shouldShowSection else { return 0 }
+
+        return WebWidgetCell.UX.defaultHeight + UX.spacingBetweenSections
+    }
+
     private func getTrackerBlockerModuleSectionHeight(environment: NSCollectionLayoutEnvironment) -> CGFloat {
         guard let state = store.state.componentState(HomepageState.self, for: .homepage, window: windowUUID),
               state.trackerBlockerModuleState.shouldShowSection else { return 0 }
@@ -939,6 +981,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
         let privacyNoticeHeight = getPrivacyNoticeSectionHeight(environment: environment)
         let topSitesHeight = getShortcutsSectionHeight(environment: environment)
         let jumpBackInHeight = getJumpBackInSectionHeight(environment: environment)
+        let webWidgetHeight = getWebWidgetSectionHeight()
         let trackerBlockerModuleHeight = getTrackerBlockerModuleSectionHeight(environment: environment)
         let bookmarksHeight = getBookmarksSectionHeight(environment: environment)
         let searchBarHeight = getCenterSearchBarSectionHeight(environment: environment, config: config)
@@ -948,6 +991,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             - privacyNoticeHeight
             - topSitesHeight
             - jumpBackInHeight
+            - webWidgetHeight
             - trackerBlockerModuleHeight
             - bookmarksHeight
             - searchBarHeight
