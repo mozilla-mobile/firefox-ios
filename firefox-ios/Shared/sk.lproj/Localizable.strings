@@ -47,7 +47,7 @@
 "Add to Reading List" = "Pridať do Zoznamu na prečítanie";
 
 /* Accessibility message e.g. spoken by VoiceOver after the current page gets added to the Reading List using the Reader View button, e.g. by long-pressing it or by its accessibility custom action. */
-"Added page to Reading List" = "Stránka bola pridaná zo Zoznamu na prečítanie";
+"Added page to Reading List" = "Stránka bola pridaná do Zoznamu na prečítanie";
 
 /* Button to dismiss the 'Add Pass Failed' alert.  See https://support.apple.com/HT204003 for context on Wallet. */
 "AddPass.Error.Dismiss" = "OK";
@@ -56,7 +56,7 @@
 "AddPass.Error.Message" = "Pri pridávaní lístkov do aplikácie Wallet nastala chyba. Skúste to, prosím, neskôr.";
 
 /* Title of the 'Add Pass Failed' alert. See https://support.apple.com/HT204003 for context on Wallet. */
-"AddPass.Error.Title" = "Pridanie lístku zlyhalo";
+"AddPass.Error.Title" = "Pridanie lístka zlyhalo";
 
 /* Accessibility label for address and search field, both words (Address, Search) are therefore nouns. */
 "Address and Search" = "Adresa a vyhľadávanie";
@@ -233,7 +233,7 @@
 "Dark" = "Tmavá";
 
 /* Accessibility label for button decreasing font size in display settings of reader mode */
-"Decrease text size" = "Zmeniť veľkosť textu";
+"Decrease text size" = "Zmenšiť veľkosť textu";
 
 /* Title for default search engine picker. */
 "Default Search Engine" = "Predvolený vyhľadávač";
@@ -305,7 +305,7 @@
 "ErrorPages.AdvancedWarning1.Text" = "Varovanie: nemôžeme potvrdiť, že spojenie s touto stránkou je zabezpečené.";
 
 /* Additional warning text when clicking the Advanced button on error pages */
-"ErrorPages.AdvancedWarning2.Text" = "Stránka môže byť chybne nakonfigurovaná alebo zneužitá útočníkom. Pokračovanie na stránku predstavuje potencionálne riziko.";
+"ErrorPages.AdvancedWarning2.Text" = "Môže ísť o nesprávnu konfiguráciu alebo manipuláciu útočníka. Pokračujte, ak akceptujete potenciálne riziko.";
 
 /* Warning text on the certificate error page. %@ is the domain of the website. */
 "ErrorPages.CertWarning.Description" = "Vlastník servera %@ nakonfiguroval svoju stránku nesprávne. Kvôli ochrane vašich údajov pred odcudzením, bolo pripojenie k tejto webovej stránke prerušené.";
@@ -470,7 +470,7 @@
 "Home" = "Domov";
 
 /* The title for the Bookmark context menu action for sites in Home Panels */
-"HomePanel.ContextMenu.Bookmark" = "Záložky";
+"HomePanel.ContextMenu.Bookmark" = "Pridať medzi záložky";
 
 /* The title for the Delete from History context menu action for sites in Home Panels */
 "HomePanel.ContextMenu.DeleteFromHistory" = "Odstrániť z histórie";
@@ -824,7 +824,7 @@
 "Menu.TrackingProtectionBlockedSocial.Title" = "Sledovacie prvky sociálnych sietí";
 
 /* The title that shows the number of cross-site URLs blocked */
-"Menu.TrackingProtectionCrossSiteTrackers.Title" = "Sledovacie prvky";
+"Menu.TrackingProtectionCrossSiteTrackers.Title" = "Sledovacie prvky naprieč stránkami";
 
 /* The title that shows the number of cryptomining scripts blocked */
 "Menu.TrackingProtectionCryptominersBlocked.Title" = "Ťažba kryptomien";
@@ -938,7 +938,7 @@
 "Reader View" = "Zobrazenie Čítačka";
 
 /* Accessibility message e.g. spoken by VoiceOver when Reader Mode becomes available. */
-"ReaderMode.Available.VoiceOverAnnouncement" = "K dispozícii je Režim Čítačka";
+"ReaderMode.Available.VoiceOverAnnouncement" = "Zobrazenie Čítačka je k dispozícii";
 
 /* Name for Mark as read button in reader mode */
 "ReaderModeBar.MarkAsRead.v106" = "Označiť ako prečítané";
@@ -1070,7 +1070,7 @@
 "SendTo.Error.OK.Button" = "OK";
 
 /* Title of error prompt displayed when an invalid URL is shared. */
-"SendTo.Error.Title" = "Odkaz, ktorý sa pokúšate zdieľať nemôže byť zdieľaný.";
+"SendTo.Error.Title" = "Odkaz, ktorý sa pokúšate zdieľať, nie je možné zdieľať.";
 
 /* Title of the dialog that allows you to send a tab to a different device */
 "SendTo.NavBar.Title" = "Odoslať kartu";
@@ -1193,7 +1193,7 @@
 "Settings.DataManagement.Title" = "Správa údajov";
 
 /* Body of the alert when prompting the user asking to disconnect. */
-"Settings.Disconnect.Body" = "Firefox sa už viac nebude synchronizovať s vašim účtom, ale neodstráni z toho zariadenia žiadne z údajov prehliadania.";
+"Settings.Disconnect.Body" = "Firefox ukončí synchronizáciu s týmto účtom, ale neodstráni žiadnu históriu prehliadania.";
 
 /* Button displayed at the bottom of settings page allowing users to Disconnect from FxA */
 "Settings.Disconnect.Button" = "Odpojiť Sync";
@@ -1517,7 +1517,7 @@
 "Settings.Tabs.CustomizeTabsSection.TabGroups" = "Skupiny kariet";
 
 /* In the settings menu, in the Tabs customization section, this is the title for the Tabs Tray customization section. The tabs tray is accessed from firefox hompage */
-"Settings.Tabs.CustomizeTabsSection.Title" = "Prispôsobiť zasobník kariet";
+"Settings.Tabs.CustomizeTabsSection.Title" = "Prispôsobiť zásobník kariet";
 
 /* In the settings menu, this is the title for the Tabs customization section option */
 "Settings.Tabs.Title" = "Karty";
