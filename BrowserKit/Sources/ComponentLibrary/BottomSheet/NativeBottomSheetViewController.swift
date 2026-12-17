@@ -32,6 +32,8 @@ public class NativeBottomSheetViewController: UIViewController,
     private var child: UIViewController?
     /// Closure called when the bottom sheet is dismissed via the close button
     public var onDismiss: (() -> Void)?
+    /// Called once the bottom sheet is dismissed, by any means.
+    public var onDidDismiss: (() -> Void)?
 
     private lazy var closeButton: UIButton = .build { [weak self] in
         $0.addAction(UIAction(handler: { _ in
@@ -111,6 +113,12 @@ public class NativeBottomSheetViewController: UIViewController,
             observing: [UIContentSizeCategory.didChangeNotification]
         )
         UIAccessibility.post(notification: .screenChanged, argument: closeButton)
+    }
+
+    override public func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed else { return }
+        onDidDismiss?()
     }
 
     private func setupLayout(child: UIViewController) {

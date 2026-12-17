@@ -139,21 +139,20 @@ final class WallpaperEngagementCoordinatorTests: XCTestCase {
         XCTAssertFalse(subject.shouldShow())
     }
 
-    func test_start_whenPresentationIsDismissed_notifiesParent() {
+    func test_start_presentsWithoutCompletion() {
         let subject = createSubject()
+
         subject.start()
 
-        router.savedCompletion?()
-
-        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertNil(router.savedCompletion)
     }
 
-    func test_start_whenCloseButtonIsTapped_notifiesParent() throws {
+    func test_start_whenSheetIsDismissed_notifiesParent() throws {
         let subject = createSubject()
         subject.start()
         let bottomSheet = try XCTUnwrap(router.presentedViewController as? NativeBottomSheetViewController)
 
-        bottomSheet.onDismiss?()
+        bottomSheet.onDidDismiss?()
 
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }

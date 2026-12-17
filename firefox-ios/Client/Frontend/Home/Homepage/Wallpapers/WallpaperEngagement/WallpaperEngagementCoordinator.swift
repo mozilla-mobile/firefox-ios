@@ -84,7 +84,7 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
         hostingController.view.backgroundColor = .clear
 
         let bottomSheetVC = NativeBottomSheetViewController(windowUUID: windowUUID)
-        bottomSheetVC.onDismiss = { [weak self] in
+        bottomSheetVC.onDidDismiss = { [weak self] in
             self?.finish()
         }
         bottomSheetVC.configure(
@@ -95,9 +95,7 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
             child: hostingController
         )
 
-        router.present(bottomSheetVC, animated: true) { [weak self] in
-            self?.finish()
-        }
+        router.present(bottomSheetVC, animated: true)
         prefs.setString(marketingSlug, forKey: PrefsKeys.Wallpapers.EngagementSheetShownMarketingSlug)
     }
 

@@ -14,6 +14,8 @@ public final class OnboardingSheetViewController: UIViewController {
     private let onCTA: () -> Void
     private let onLearnMore: () -> Void
     private let onDismiss: () -> Void
+    /// Called once the sheet is dismissed, by any means.
+    public var onDidDismiss: (() -> Void)?
 
     public init(
         windowUUID: WindowUUID,
@@ -54,6 +56,12 @@ public final class OnboardingSheetViewController: UIViewController {
         view.addSubview(hostingController.view)
         hostingController.view.pinToSuperview()
         hostingController.didMove(toParent: self)
+    }
+
+    override public func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed else { return }
+        onDidDismiss?()
     }
 }
 

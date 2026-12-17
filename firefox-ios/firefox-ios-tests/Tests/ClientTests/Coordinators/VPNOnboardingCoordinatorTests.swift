@@ -167,26 +167,35 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(telemetry.onboardingShownCount, 1)
     }
 
-    func test_start_whenSheetIsSwipedDown_recordsCancelledAndNotifiesParent() {
+    func test_start_whenSheetIsSwipedDown_recordsCancelled() {
         let subject = createSubject()
         subject.start()
 
         router.savedCompletion?()
 
         XCTAssertEqual(telemetry.onboardingCancelledCount, 1)
+    }
+
+    func test_start_whenSheetIsDismissed_notifiesParent() throws {
+        let subject = createSubject()
+        subject.start()
+
+        try presentedSheet().onDidDismiss?()
+
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertEqual(telemetry.onboardingCancelledCount, 0)
     }
 
     // MARK: - dismiss
 
-    func test_dismiss_dismissesSheetAndNotifiesParent() {
+    func test_dismiss_dismissesSheetWithoutNotifyingParent() {
         let subject = createSubject()
         subject.start()
 
         subject.dismiss()
 
         XCTAssertEqual(router.dismissCalled, 1)
-        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
     }
 
     // MARK: - Helpers
