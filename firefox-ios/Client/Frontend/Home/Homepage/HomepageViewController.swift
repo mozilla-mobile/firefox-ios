@@ -651,7 +651,6 @@ final class HomepageViewController: UIViewController,
 
         collectionView.keyboardDismissMode = .onDrag
         collectionView.contentInsetAdjustmentBehavior = .never
-        collectionView.addGestureRecognizer(longPressRecognizer)
         collectionView.showsVerticalScrollIndicator = false
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.backgroundColor = .clear
@@ -1147,40 +1146,6 @@ final class HomepageViewController: UIViewController,
         overlayManager.cancelEditing(shouldCancelLoading: false)
     }
 
-    // MARK: Long Press (Photon Action Sheet)
-    private lazy var longPressRecognizer: UILongPressGestureRecognizer = {
-        return UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress))
-    }()
-
-    @objc
-    private func handleLongPress(_ longPressGestureRecognizer: UILongPressGestureRecognizer) {
-        guard longPressGestureRecognizer.state == .began else { return }
-        let point = longPressGestureRecognizer.location(in: collectionView)
-        guard let indexPath = collectionView?.indexPathForItem(at: point),
-              let item = dataSource?.itemIdentifier(for: indexPath),
-              let section = dataSource?.sectionIdentifier(for: indexPath.section),
-              let sourceView = collectionView?.cellForItem(at: indexPath)
-        else {
-            self.logger.log(
-                "Context menu handling skipped: No valid indexPath, item, section or sourceView found at \(point)",
-                level: .debug,
-                category: .homepage
-            )
-            return
-        }
-
-        // Skip sections that use native UIMenu
-        switch section {
-        case .topSites, .jumpBackIn, .bookmarks:
-            return
-        default:
-            break
-        }
-        if section.canHandleLongPress && item.canHandleLongPress {
-            navigateToContextMenu(for: item, sourceView: sourceView)
-        }
-    }
-
     private func navigateToPocketLearnMore() {
         store.dispatch(
             NavigationBrowserAction(
@@ -1191,22 +1156,6 @@ final class HomepageViewController: UIViewController,
                 ),
                 windowUUID: self.windowUUID,
                 actionType: NavigationBrowserActionType.tapOnLink
-            )
-        )
-    }
-
-    private func navigateToContextMenu(for item: HomepageItem, sourceView: UIView? = nil) {
-        let configuration = ContextMenuConfiguration(
-            site: getSiteForContextMenu(for: item),
-            menuType: MenuType(homepageItem: item),
-            sourceView: sourceView,
-            toastContainer: toastContainer
-        )
-        store.dispatch(
-            NavigationBrowserAction(
-                navigationDestination: NavigationDestination(.contextMenu, contextMenuConfiguration: configuration),
-                windowUUID: windowUUID,
-                actionType: NavigationBrowserActionType.longPressOnCell
             )
         )
     }
@@ -1442,23 +1391,6 @@ final class HomepageViewController: UIViewController,
         ) as? NewsTransitionHeaderCell
     }
 
-    private func getSiteForContextMenu(for item: HomepageItem) -> Site? {
-        switch item {
-        case .topSite(let state, _):
-            return state.site
-        case .jumpBackIn(let config):
-            return Site.createBasicSite(url: config.siteURL, title: config.titleText)
-        case .jumpBackInSyncedTab(let config):
-            return Site.createBasicSite(url: config.url.absoluteString, title: config.titleText)
-        case .bookmark(let state):
-            return Site.createBasicSite(url: state.site.url, title: state.site.title)
-        case .merino(let state, _):
-            return Site.createBasicSite(url: state.url?.absoluteString ?? "", title: state.title)
-        default:
-            return nil
-        }
-    }
-
     // MARK: - UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let item = dataSource?.itemIdentifier(for: indexPath) else {
@@ -1557,6 +1489,9 @@ final class HomepageViewController: UIViewController,
         case let bookmarksCell as BookmarksCell:
             view = bookmarksCell.contentView
             path = bookmarksCell.contextMenuPreviewPath
+        case let storyCell as StoryCell:
+            view = storyCell.contentView
+            path = storyCell.contextMenuPreviewPath
         default:
             return nil
         }

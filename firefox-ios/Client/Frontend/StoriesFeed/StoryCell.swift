@@ -50,6 +50,10 @@ class StoryCell: UICollectionViewCell,
         label.numberOfLines = 0
     }
 
+    var contextMenuPreviewPath: UIBezierPath {
+        UIBezierPath(roundedRect: contentView.bounds, cornerRadius: UX.cellCornerRadius)
+    }
+
     // MARK: Initializers
     override init(frame: CGRect) {
         self.notificationCenter = NotificationCenter.default
