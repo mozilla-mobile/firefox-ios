@@ -186,6 +186,15 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(telemetry.onboardingCancelledCount, 0)
     }
 
+    func test_start_whenSheetAppearanceIsReset_canShowAgain() throws {
+        let subject = createSubject()
+        subject.start()
+
+        try presentedSheet().resetAppearance()
+
+        XCTAssertTrue(subject.shouldShow())
+    }
+
     // MARK: - dismiss
 
     func test_dismiss_dismissesSheetWithoutNotifyingParent() {

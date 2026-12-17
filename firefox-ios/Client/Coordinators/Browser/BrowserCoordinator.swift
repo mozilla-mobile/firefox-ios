@@ -1040,6 +1040,7 @@ final class BrowserCoordinator: BaseCoordinator,
     /// This bridges to use the presentWithModalDismissIfNeeded method we have in older flows
     private func presentWithModalDismissIfNeeded(completion: @escaping () -> Void) {
         if let presentedViewController = router.navigationController.presentedViewController {
+            (presentedViewController as? PreventsDismissal)?.resetAppearance()
             presentedViewController.dismiss(animated: false, completion: {
                 completion()
             })

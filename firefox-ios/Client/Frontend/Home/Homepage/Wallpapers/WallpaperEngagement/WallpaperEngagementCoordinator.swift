@@ -88,6 +88,9 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
         bottomSheetVC.onDidDismiss = { [weak self] in
             self?.finish()
         }
+        bottomSheetVC.onAppearanceReset = { [weak self] in
+            self?.prefs.removeObjectForKey(PrefsKeys.Wallpapers.EngagementSheetShownMarketingSlug)
+        }
         bottomSheetVC.configure(
             closeButtonModel: CloseButtonViewModel(
                 a11yLabel: .CloseButtonTitle,
@@ -105,7 +108,11 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
     }
 }
 
-extension NativeBottomSheetViewController: PreventsDismissal {}
+extension NativeBottomSheetViewController: PreventsDismissal {
+    func resetAppearance() {
+        onAppearanceReset?()
+    }
+}
 
 private struct WallpaperEngagementView: ThemeableView {
     private enum UX {

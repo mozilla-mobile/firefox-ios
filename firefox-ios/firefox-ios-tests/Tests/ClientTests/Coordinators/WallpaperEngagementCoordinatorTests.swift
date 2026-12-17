@@ -157,6 +157,16 @@ final class WallpaperEngagementCoordinatorTests: XCTestCase {
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
     }
 
+    func test_start_whenSheetAppearanceIsReset_canShowAgain() throws {
+        let subject = createSubject()
+        subject.start()
+        let bottomSheet = try XCTUnwrap(router.presentedViewController as? NativeBottomSheetViewController)
+
+        bottomSheet.resetAppearance()
+
+        XCTAssertTrue(subject.shouldShow())
+    }
+
     // MARK: - Helpers
 
     private func createSubject() -> WallpaperEngagementCoordinator {

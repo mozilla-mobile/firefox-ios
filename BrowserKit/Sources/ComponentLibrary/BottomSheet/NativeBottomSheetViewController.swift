@@ -34,6 +34,8 @@ public class NativeBottomSheetViewController: UIViewController,
     public var onDismiss: (() -> Void)?
     /// Called once the bottom sheet is dismissed, by any means.
     public var onDidDismiss: (() -> Void)?
+    /// Lets the presenter show the bottom sheet again later, when it's dismissed before the user could act on it.
+    public var onAppearanceReset: (() -> Void)?
 
     private lazy var closeButton: UIButton = .build { [weak self] in
         $0.addAction(UIAction(handler: { _ in

@@ -16,6 +16,8 @@ public final class OnboardingSheetViewController: UIViewController {
     private let onDismiss: () -> Void
     /// Called once the sheet is dismissed, by any means.
     public var onDidDismiss: (() -> Void)?
+    /// Lets the presenter show the sheet again later, when it's dismissed before the user could act on it.
+    public var onAppearanceReset: (() -> Void)?
 
     public init(
         windowUUID: WindowUUID,

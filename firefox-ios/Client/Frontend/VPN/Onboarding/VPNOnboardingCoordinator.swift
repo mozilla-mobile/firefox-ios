@@ -96,6 +96,9 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         controller.onDidDismiss = { [weak self] in
             self?.finish()
         }
+        controller.onAppearanceReset = { [weak self] in
+            self?.prefs.removeObjectForKey(PrefsKeys.VPNSettings.onboardingSheetShown)
+        }
         controller.modalPresentationStyle = .formSheet
         if traitCollectionProvider().horizontalSizeClass != .regular {
             controller.sheetPresentationController?.detents = [
@@ -186,4 +189,8 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     }
 }
 
-extension OnboardingSheetViewController: PreventsDismissal {}
+extension OnboardingSheetViewController: PreventsDismissal {
+    func resetAppearance() {
+        onAppearanceReset?()
+    }
+}

@@ -1747,6 +1747,19 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertTrue(presentedVC.topViewController is AppSettingsTableViewController)
     }
 
+    func testShowSettings_whenSheetSurvivingDeepLinksIsPresented_resetsItsAppearance() throws {
+        let subject = createSubject()
+        let sheet = NativeBottomSheetViewController(windowUUID: windowUUID)
+        var didResetAppearance = false
+        sheet.onAppearanceReset = { didResetAppearance = true }
+        let navigationController = try XCTUnwrap(mockRouter.navigationController as? MockNavigationController)
+        navigationController.presentedViewController = sheet
+
+        subject.show(settings: .general)
+
+        XCTAssertTrue(didResetAppearance)
+    }
+
     func testSettingsRoute_whenModalIsPresented_dismissesModalBeforeShowingSettings() throws {
         let subject = createSubject()
         subject.browserHasLoaded()
