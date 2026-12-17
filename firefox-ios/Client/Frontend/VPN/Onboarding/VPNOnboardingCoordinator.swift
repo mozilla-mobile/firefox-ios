@@ -184,3 +184,5 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         parentCoordinator?.didFinish(from: self)
     }
 }
+
+extension OnboardingSheetViewController: PreventsDismissal {}
