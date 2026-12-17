@@ -28,25 +28,26 @@ final class SyncUpdateBannerSetting: Setting {
 final class SyncUpdateBannerCell: ThemedTableViewCell, UITextViewDelegate {
     private enum UX {
         static let cornerRadius: CGFloat = 26
-        static let iconSize: CGFloat = 34
-        static let iconSpacing: CGFloat = 16
-        static let bodyFontSize: CGFloat = 14
+        static let iconSize: CGFloat = 40
+        static let iconSpacing: CGFloat = 13
         static let closeButtonSize = CGSize(width: 44, height: 44)
-        static let contentInsets = NSDirectionalEdgeInsets(top: 16, leading: 18, bottom: 14, trailing: 8)
+        static let closeDiameter: CGFloat = 27
+        static let contentInsets = NSDirectionalEdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 8)
     }
 
     var onLearnMore: ((URL) -> Void)?
     var onClose: (() -> Void)?
 
     private let icon: UIImageView = .build {
-        $0.image = UIImage.templateImageNamed(StandardImageIdentifiers.Large.information)
+        let configuration = UIImage.SymbolConfiguration(pointSize: UX.iconSize, weight: .semibold)
+        $0.image = UIImage(systemName: "info.circle", withConfiguration: configuration)
         $0.contentMode = .scaleAspectFit
         $0.isAccessibilityElement = false
     }
 
     private let bannerTitle: UILabel = .build {
         $0.text = .Settings.Sync.UpdateBanner.Title
-        $0.font = FXFontStyles.Bold.body.scaledFont()
+        $0.font = FXFontStyles.Bold.callout.scaledFont()
         $0.adjustsFontForContentSizeCategory = true
         $0.numberOfLines = 0
         $0.accessibilityTraits.insert(.header)
@@ -70,14 +71,20 @@ final class SyncUpdateBannerCell: ThemedTableViewCell, UITextViewDelegate {
             a11yIdentifier: AccessibilityIdentifiers.Settings.FirefoxAccount.syncUpdateBannerClose
         ))
         button.updateButtonSize(UX.closeButtonSize)
-        button.setImage(UIImage.templateImageNamed(StandardImageIdentifiers.Large.cross), for: .normal)
+        button.setImage(UIImage.templateImageNamed(StandardImageIdentifiers.Medium.cross), for: .normal)
+        let inset = (UX.closeButtonSize.width - UX.closeDiameter) / 2
+        var configuration = UIButton.Configuration.plain()
+        configuration.cornerStyle = .capsule
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: inset, bottom: 2 * inset, trailing: inset)
+        configuration.background.backgroundInsets = configuration.contentInsets
+        button.configuration = configuration
         button.addTarget(self, action: #selector(self.closeTapped), for: .touchUpInside)
     }
 
     private lazy var bannerContent: UIStackView = .build { [self] stack in
         let textStack = UIStackView(arrangedSubviews: [bannerTitle, bodyTextView])
         textStack.axis = .vertical
-        textStack.spacing = 4
+        textStack.spacing = 2
 
         stack.addArrangedSubview(icon)
         stack.addArrangedSubview(textStack)
@@ -127,22 +134,21 @@ final class SyncUpdateBannerCell: ThemedTableViewCell, UITextViewDelegate {
     override func applyTheme(theme: Theme) {
         super.applyTheme(theme: theme)
         backgroundColor = .clear
-        bannerContent.backgroundColor = theme.colors.layerSurfaceLow
+        bannerContent.backgroundColor = theme.type == .light ? theme.colors.layerSurfaceLow : theme.colors.layer5
         bannerTitle.textColor = theme.colors.textPrimary
         icon.tintColor = theme.colors.iconDisabled
-        closeButton.tintColor = theme.isNova ? theme.colors.textSecondary : theme.colors.iconSecondary
-        if #available(iOS 26.0, *) {
-            var configuration: UIButton.Configuration = theme.isNova ? .plain() : .glass()
-            configuration.image = closeButton.image(for: .normal)
-            closeButton.configuration = configuration
-        }
+        closeButton.tintColor = theme.colors.iconPrimary.withAlphaComponent(theme.type == .light ? 0.5 : 0.7)
+        closeButton.configuration?.background.backgroundColor = theme.colors.iconPrimary.withAlphaComponent(0.08)
 
         let body = String.Settings.Sync.UpdateBanner.Body + " "
         let learnMore = String.Settings.Sync.UpdateBanner.LearnMore
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.lineSpacing = 2
         let message = NSMutableAttributedString(
             string: body + learnMore,
             attributes: [
-                .font: DefaultDynamicFontHelper.preferredFont(withTextStyle: .subheadline, size: UX.bodyFontSize),
+                .font: FXFontStyles.Regular.footnote.scaledFont(),
+                .paragraphStyle: paragraphStyle,
                 .foregroundColor: theme.colors.textSecondary
             ]
         )
