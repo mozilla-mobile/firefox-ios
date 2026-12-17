@@ -190,7 +190,7 @@ class BrowsingPDFTests: BaseTestCase {
         browser.assertAddressBarContains(value: largePDF2["pdfValue"]!, timeout: PDF_TIMEOUT)
 
         // Step 3: Return to the first PDF tab. It should be loading or loaded.
-        openTabTray()
+        toolbarScreen.openTabTray()
         tabTrayScreen.tapTabAtIndex(index: 0)
         waitUntilPageLoad(timeout: TIMEOUT_LONG)
         browser.assertAddressBarContains(value: largePDF1["pdfValue"]!, timeout: PDF_TIMEOUT)
@@ -203,7 +203,7 @@ class BrowsingPDFTests: BaseTestCase {
         browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
         waitForTabsButton()
-        openTabTray()
+        toolbarScreen.openTabTray()
         tabTrayScreen.assertSomeTabTitleContains(PDF_website["tabTitle"]!)
         tabTrayScreen.assertNoTabTitleContains("file://")
 
@@ -212,14 +212,9 @@ class BrowsingPDFTests: BaseTestCase {
         browser.openURL(PDF_website["secondUrl"]!)
         waitUntilPageLoad()
         waitForTabsButton()
-        openTabTray()
+        toolbarScreen.openTabTray()
         tabTrayScreen.assertSomeTabTitleContains(PDF_website["secondTabTitle"]!)
         tabTrayScreen.assertSomeTabTitleContains(PDF_website["tabTitle"]!)
         tabTrayScreen.assertNoTabTitleContains("file://")
-    }
-
-    private func openTabTray() {
-        toolbarScreen.tapOnTabsButton()
-        tabTrayScreen.assertNewTabButtonExist()
     }
 }
