@@ -359,7 +359,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         await waitForNextRunLoop()
 
         XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
-        XCTAssertEqual(mockRouter.presentCalled, 1)
+        XCTAssertEqual(mockRouter.presentCalled, 0)
     }
 
     func testShowWebview_whenWallpaperSheetIsShown_doesNotShowVPNOnboarding() async throws {
