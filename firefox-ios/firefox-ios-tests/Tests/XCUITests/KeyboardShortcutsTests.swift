@@ -152,7 +152,6 @@ class KeyboardShortcutsTests: BaseTestCase {
             if browserScreen.leaveAddressBarEditingIfActive() {
                 // Cmd+T and Cmd+Shift+P focus it on purpose, so re-check before calling it dropped.
                 if isSatisfied() { return }
-                continue
             }
             if !shouldRetry() {
                 XCTFail("\(failureMessage), and the app moved to an unexpected state instead")
