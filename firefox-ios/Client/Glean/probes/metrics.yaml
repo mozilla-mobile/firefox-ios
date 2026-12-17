@@ -1325,7 +1325,8 @@ sync:
       once per visit.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
-    data_reviews: []
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
@@ -1335,7 +1336,8 @@ sync:
       Recorded when the user closes the per-device Sync update notice in Account settings.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
-    data_reviews: []
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
@@ -1345,7 +1347,8 @@ sync:
       Recorded when the user taps Learn more in the per-device Sync update notice in Account settings.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
-    data_reviews: []
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
