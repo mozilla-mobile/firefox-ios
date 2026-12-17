@@ -29,6 +29,8 @@ public final class DefaultURLFormatter: URLFormatter {
     }
 
     public func getURL(entry: String) -> URL? {
+        let entry = entry.trimmingCharacters(in: .whitespacesAndNewlines)
+
         // If it's an Internal URL no formatting should happen
         if let url = URL(string: entry), WKInternalURL.isValid(url: url) {
             return URL(string: entry)
@@ -60,15 +62,19 @@ public final class DefaultURLFormatter: URLFormatter {
     // Handle the entry if it has a scheme, make sure it's safe before browsing to it
     private func handleWithScheme(with entry: String) -> URL? {
         // Check if the URL includes a scheme
-        guard let url = handleURL(with: entry),
-              url.scheme != nil,
-              entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) == nil else {
-            return nil
-        }
+        guard let url = handleURL(with: entry), url.scheme != nil else { return nil }
 
-        // Check presence of top-level domain if scheme is "http://" or "https://"
-        if entry.hasPrefix("http://") || entry.hasPrefix("https://") {
-            if !entry.contains(".") {
+        // A scheme-less entry with a port (e.g. `mozilla.org:8080`) parses with the host as its scheme
+        let isHostWithPort = url.host == nil && entry.range(of: "\\b:[0-9]{1,5}", options: .regularExpression) != nil
+        if isHostWithPort { return nil }
+
+        // An explicit http(s) scheme means the user typed a URL, so any host that parses is accepted.
+        // `URL` doesn't validate bracketed hosts, so those must be real IPv6 addresses.
+        if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
+            guard let host = url.host,
+                  !host.isEmpty,
+                  !host.contains(where: \.isWhitespace),
+                  !host.contains(":") || isIPv6Address(host) else {
                 return nil
             }
         }
@@ -82,6 +88,16 @@ public final class DefaultURLFormatter: URLFormatter {
         }
     }
 
+    private func isIPv4Address(_ host: String) -> Bool {
+        var address = in_addr()
+        return inet_pton(AF_INET, host, &address) == 1
+    }
+
+    private func isIPv6Address(_ host: String) -> Bool {
+        var address = in6_addr()
+        return inet_pton(AF_INET6, host, &address) == 1
+    }
+
     private func handleURL(with entry: String) -> URL? {
         // Per Apple docs, for apps linked on or after iOS 17 and aligned OS versions, URL parsing has updated
         // from the obsolete RFC 1738/1808 parsing to the same RFC 3986 parsing as URLComponents.
@@ -90,9 +106,8 @@ public final class DefaultURLFormatter: URLFormatter {
         if #available(iOS 17, *) {
             return URL(string: entry)
         } else {
-            // We only want to do percent encoding on our other schemes
             let hasHTTPScheme = entry.hasPrefix("http://") || entry.hasPrefix("https://")
-            guard !hasHTTPScheme else { return URL(string: entry) }
+            guard !hasHTTPScheme else { return URL(string: entry) ?? percentEncodedHTTPURL(from: entry) }
 
             // FXIOS-14375 - Manually add percent encoding since it's not handled by URL(string:) in < iOS 17
             guard let escapedURL = entry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
@@ -101,6 +116,18 @@ public final class DefaultURLFormatter: URLFormatter {
             guard let finalURL = URL(string: escapedURL), schemeIsValid(for: finalURL) else { return nil }
             return finalURL
         }
+    }
+
+    /// Percent-encodes the path, query and fragment of an http(s) entry, leaving the scheme and
+    /// authority untouched so entries with an invalid host (e.g. `http:// shouldfail.com`) still fail.
+    /// This is only being used before iOS 17, where URL is not capable of doing so itself.
+    /// Eventually we should be able to get rid of this function.
+    func percentEncodedHTTPURL(from entry: String) -> URL? {
+        guard let schemeEnd = entry.range(of: "://")?.upperBound else { return nil }
+        let authorityEnd = entry[schemeEnd...].firstIndex(where: { "/?#".contains($0) }) ?? entry.endIndex
+        let rest = entry[authorityEnd...]
+        guard let encodedRest = rest.addingPercentEncoding(withAllowedCharacters: urlAllowed) else { return nil }
+        return URL(string: String(entry[..<authorityEnd]) + encodedRest)
     }
 
     /**
@@ -115,29 +142,36 @@ public final class DefaultURLFormatter: URLFormatter {
 
     // Handle the entry if it has no scheme
     private func handleNoScheme(with entry: String) -> URL? {
-        // First trim white spaces
-        let trimmedEntry = entry.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
+        if entry.contains(" ") { return nil }
+
+        // A bracketed IPv6 address (e.g. `[::1]:8080/path`) is unambiguous
+        if entry.hasPrefix("["),
+           let url = URL(string: "http://\(entry)"),
+           let host = url.host,
+           isIPv6Address(host) {
+            return url
+        }
 
         // Make sure there's at least one "." in the host. This means
         // we'll allow single-word searches (e.g., "foo") at the expense
         // of breaking single-word hosts without a scheme
-        if !trimmedEntry.contains(".") || trimmedEntry.contains(" ") { return nil }
+        if !entry.contains(".") { return nil }
 
         // If entry is a valid floating point number, don't fixup
-        if Double(trimmedEntry) != nil {
+        if Double(entry) != nil {
             return nil
         }
 
-        // If entry doesn't have a valid ending in Public Suffix List
-        // and it's not all digits and dot, stop fix up.
-        if !trimmedEntry.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty,
-           let maybeUrl = URL(string: "http://\(trimmedEntry.lowercased())"),
-           maybeUrl.publicSuffix == nil {
+        // A numeric host must be a full IPv4 address (e.g. not `127.1` or `1.2.3`), any other host
+        // must end with a suffix from the Public Suffix List
+        guard let maybeUrl = URL(string: "http://\(entry.lowercased())"), let host = maybeUrl.host else { return nil }
+        let isNumericHost = host.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789.")).isEmpty
+        if isNumericHost ? !isIPv4Address(host) : maybeUrl.publicSuffix == nil {
             return nil
         }
 
         // Make sure entry only has allowed characters in it
-        guard let escapedURL = trimmedEntry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
+        guard let escapedURL = entry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
             return nil
         }
 

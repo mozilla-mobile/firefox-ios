@@ -93,6 +93,7 @@ class BrowserViewController: UIViewController,
     var zoomManager: ZoomPageManager
     let documentLogger: DocumentLogger
     var downloadHelper: DownloadHelper?
+    private let urlFormatter: URLFormatter
 
     // MARK: Optional UI elements
 
@@ -478,7 +479,6 @@ class BrowserViewController: UIViewController,
     // This is set when the user taps "Download Link" from the context menu. We then force a
     // download of the next request through the `WKNavigationDelegate` that matches this web view.
     weak var pendingDownloadWebView: WKWebView?
-
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
 
@@ -529,7 +529,8 @@ class BrowserViewController: UIViewController,
         appAuthenticator: AppAuthenticationProtocol = AppAuthenticator(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         userInitiatedQueue: DispatchQueueInterface = DispatchQueue.global(qos: .userInitiated),
-        recordVisitManager: RecordVisitObserving? = nil
+        recordVisitManager: RecordVisitObserving? = nil,
+        urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.summarizerNimbusUtils = summarizerNimbusUtils
         self.profile = profile
@@ -554,6 +555,7 @@ class BrowserViewController: UIViewController,
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
         self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
+        self.urlFormatter = urlFormatter
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
         self.swipeGestureFeatureFlagProvider = SwipeGestureFeatureFlagProvider()
@@ -862,7 +864,7 @@ class BrowserViewController: UIViewController,
         updateTopTabs(showTopTabs: showTopTabs)
         updateToolbarDisplay(shouldUpdateBlurViews: shouldUpdateBlurViews)
 
-        // update keyboard's related view constraints if is visible 
+        // update keyboard's related view constraints if is visible
         if keyboardState != nil {
             adjustBottomSearchBarForKeyboard()
         }
@@ -1420,7 +1422,7 @@ class BrowserViewController: UIViewController,
                                                 searchBarPosition: searchBarPosition)
             }
         } else {
-            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread. 
+            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread.
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 performNotificationHandler(notificationName,
@@ -2905,9 +2907,9 @@ class BrowserViewController: UIViewController,
     func didSubmitSearchText(_ text: String) {
         guard let currentTab = tabManager.selectedTab else { return }
 
-        if let fixupURL = URIFixup.getURL(text) {
+        if let url = urlFormatter.getURL(entry: text) {
             // The user entered a URL, so use it.
-            finishEditingAndSubmit(fixupURL, visitType: VisitType.typed, forTab: currentTab)
+            finishEditingAndSubmit(url, visitType: VisitType.typed, forTab: currentTab)
             return
         }
 

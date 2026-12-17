@@ -10,6 +10,7 @@ import Glean
 import Common
 import Redux
 import Shared
+import WebEngine
 
 @testable import Client
 
@@ -90,6 +91,29 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: .XCTestDefaultUUID)
         mockBVC.appWillResignActiveNotification()
         XCTAssertFalse(screenshotHelper.takeScreenshotCalled)
+    }
+
+    func testDidSubmitSearchText_whenFormatterReturnsURL_loadsURL() throws {
+        let url = try XCTUnwrap(URL(string: "http://mozilla.org"))
+        let urlFormatter = MockURLFormatter(url: url)
+        let subject = createSubject(urlFormatter: urlFormatter)
+        let webView = setupSelectedTabWithMockWebView()
+
+        subject.didSubmitSearchText("mozilla.org")
+
+        XCTAssertEqual(urlFormatter.receivedEntries, ["mozilla.org"])
+        XCTAssertEqual(webView.loadedRequest?.url, url)
+    }
+
+    func testDidSubmitSearchText_whenFormatterReturnsNil_doesNotLoadEntryAsURL() {
+        let urlFormatter = MockURLFormatter(url: nil)
+        let subject = createSubject(urlFormatter: urlFormatter)
+        let webView = setupSelectedTabWithMockWebView()
+
+        subject.didSubmitSearchText("apple.iphone")
+
+        XCTAssertEqual(urlFormatter.receivedEntries, ["apple.iphone"])
+        XCTAssertNotEqual(webView.loadedRequest?.url?.host, "apple.iphone")
     }
 
     func testOpenURLInNewTab_withPrivateModeEnabled() {
@@ -920,6 +944,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
     private func createSubject(gleanWrapper: GleanWrapper = DefaultGleanWrapper(),
                                summarizerNimbusUtils: SummarizerNimbusUtils = DefaultSummarizerNimbusUtils(),
+                               urlFormatter: URLFormatter = DefaultURLFormatter(),
                                file: StaticString = #filePath,
                                line: UInt = #line) -> BrowserViewController {
         let subject = BrowserViewController(profile: profile,
@@ -927,7 +952,8 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                                             gleanWrapper: gleanWrapper,
                                             appStartupTelemetry: appStartupTelemetry,
                                             summarizerNimbusUtils: summarizerNimbusUtils,
-                                            recordVisitManager: recordVisitManager)
+                                            recordVisitManager: recordVisitManager,
+                                            urlFormatter: urlFormatter)
         screenshotHelper = MockScreenshotHelper(controller: subject)
         subject.screenshotHelper = screenshotHelper
         subject.navigationHandler = browserCoordinator
@@ -935,6 +961,14 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject
+    }
+
+    private func setupSelectedTabWithMockWebView() -> MockTabWebView {
+        let tab = MockTab(profile: profile, windowUUID: .XCTestDefaultUUID)
+        let webView = MockTabWebView(tab: tab)
+        tab.webView = webView
+        tabManager.selectedTab = tab
+        return webView
     }
 
     private func setupSelectedTabWithReaderMode(url: URL?, readerModeState: ReaderModeState) {
@@ -1045,5 +1079,19 @@ class MockAppStartupTelemetry: AppStartupTelemetry {
 
     func sendStartupTelemetry() {
         sendStartupTelemetryCalled += 1
+    }
+}
+
+private final class MockURLFormatter: URLFormatter {
+    private let url: URL?
+    private(set) var receivedEntries: [String] = []
+
+    init(url: URL?) {
+        self.url = url
+    }
+
+    func getURL(entry: String) -> URL? {
+        receivedEntries.append(entry)
+        return url
     }
 }
