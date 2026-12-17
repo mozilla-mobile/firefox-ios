@@ -342,12 +342,11 @@ struct ToolbarState: ScreenState, Sendable {
             .copy(isTranslationsEnabled: configuration.isTranslationsEnabled)
     }
 
-    // Both actions carry the page's scroll offset; only whether it is past the top matters.
+    // Only whether the page's scroll offset is past the top matters.
     @MainActor
     private static func handleScrollOffsetChanged(state: Self, action: Action) -> ToolbarState {
-        let scrollOffset = (action as? GeneralBrowserMiddlewareAction)?.scrollOffset
-            ?? (action as? ToolbarMiddlewareAction)?.scrollOffset
-        guard let scrollOffset else { return defaultState(from: state) }
+        guard let scrollOffset = (action as? GeneralBrowserMiddlewareAction)?.scrollOffset
+        else { return defaultState(from: state) }
 
         return state.copy(isScrolled: scrollOffset.y > 0)
     }

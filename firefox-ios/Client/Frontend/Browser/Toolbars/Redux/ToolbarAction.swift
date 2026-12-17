@@ -95,9 +95,10 @@ enum ToolbarModernAction: ModernAction {
     /// The user picked a different middle button for the navigation toolbar in the address bar settings.
     case navigationMiddleButtonDidChange(middleButton: NavigationBarMiddleButtonType)
 
-    /// The URL configuration did change. Clears the search term and updates the
-    /// address bar and navigation state from the tab. Optional values in the configuration are `nil` when they
-    /// did not change, so the state keeps its current value for them.
+    /// The selected tab's URL changed, or the selected tab itself changed. Clears the search term and updates the
+    /// address bar and navigation state from the tab. `url` and `safeListedURLImageName` always overwrite the
+    /// current value, so `nil` clears them. For `isShowingNavigationToolbar`, `hasOnlySecureContent`,
+    /// `isWebsiteMode` and `translationConfiguration`, `nil` keeps the current value.
     case urlDidChange(configuration: URLDidChangeConfiguration)
 }
 
@@ -107,13 +108,11 @@ struct ToolbarMiddlewareAction: Action {
     let buttonType: ToolbarActionConfiguration.ActionType?
     let buttonTapped: UIButton?
     let gestureType: ToolbarButtonGesture?
-    let scrollOffset: CGPoint?
     let isGoogleLensEnabled: Bool?
 
     init(buttonType: ToolbarActionConfiguration.ActionType? = nil,
          buttonTapped: UIButton? = nil,
          gestureType: ToolbarButtonGesture? = nil,
-         scrollOffset: CGPoint? = nil,
          isGoogleLensEnabled: Bool? = nil,
          windowUUID: WindowUUID,
          actionType: ActionType) {
@@ -122,7 +121,6 @@ struct ToolbarMiddlewareAction: Action {
         self.buttonType = buttonType
         self.buttonTapped = buttonTapped
         self.gestureType = gestureType
-        self.scrollOffset = scrollOffset
         self.isGoogleLensEnabled = isGoogleLensEnabled
     }
 }
@@ -156,7 +154,6 @@ struct ToolbarLoadConfiguration {
 struct URLDidChangeConfiguration {
     let url: URL?
     let isPrivate: Bool
-    // Taken from toolbarHelper could be use in middleware?
     let isShowingNavigationToolbar: Bool?
     let canGoBack: Bool
     let canGoForward: Bool
