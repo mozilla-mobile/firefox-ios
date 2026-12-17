@@ -53,6 +53,7 @@ class HistoryTests: BaseTestCase {
                                LaunchArguments.SkipWhatsNew,
                                LaunchArguments.SkipETPCoverSheet,
                                LaunchArguments.SkipDefaultBrowserOnboarding,
+                               LaunchArguments.SkipTermsOfUse,
                                LaunchArguments.LoadDatabasePrefix + historyDB,
                                LaunchArguments.SkipContextualHints,
                                LaunchArguments.DisableAnimations]

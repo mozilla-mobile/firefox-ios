@@ -482,12 +482,18 @@ class SearchTests: FeatureFlaggedTestBase {
         app.launch()
         typeTextAndValidateSearchSuggestions(text: "g", isSwitchOn: true)
 
-        // Tap on the "Append Arrow button"
-        app.tables.cells.buttons.firstMatch.waitAndTap()
+        let appendArrow = NSPredicate(format: "label IN %@", [
+            StandardImageIdentifiers.Large.appendUpLeft,
+            StandardImageIdentifiers.Large.appendDownLeft
+        ])
+        let suggestion = app.tables["SiteTable"].cells.containing(appendArrow).firstMatch
+        mozWaitForElementToExist(suggestion)
+        let suggestionText = suggestion.staticTexts.firstMatch.label
+        suggestion.buttons.matching(appendArrow).firstMatch.waitAndTap()
 
-        // The search suggestion fills the URL bar but does not conduct the search
-        mozWaitForValueContains(urlBarAddress, value: "g")
-        XCTAssertEqual(app.tables.cells.count, 4, "There should be 4 search suggestions")
+        // Appending fills the address bar with the selected suggestion and leaves it in edit mode.
+        browserScreen.assertAddressBarValueEquals(suggestionText + " ")
+        XCTAssertTrue(urlBarAddress.hasKeyboardFocus)
 
         // Delete the text and type "g"
         app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
@@ -570,8 +576,8 @@ class SearchTests: FeatureFlaggedTestBase {
     // Regression
     func testFirefoxSuggestPartialSponsored() {
         launchWithFirefoxSuggestRollout()
-        verifySearchSuggestion(searchTerm: "amaz",
-                               expectedMatch: "Amazon",
+        verifySearchSuggestion(searchTerm: TestFirefoxSuggest.partialSponsoredQuery,
+                               expectedMatch: TestFirefoxSuggest.sponsoredTitle,
                                hasFirefoxSuggest: true,
                                isSponsored: true)
     }
@@ -685,15 +691,14 @@ class SearchTests: FeatureFlaggedTestBase {
     func testFirefoxSuggestionsLandscapePrivate() {
         launchWithFirefoxSuggestRollout()
 
-        // Step 1: Type a keyword that trigers a sponsored result
-        browserScreen.searchFromAddressBar(term: "Amazon")
-
-        // Step 2: Sponsored result should be specified
-        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        let term = TestFirefoxSuggest.sponsoredQuery
+        let title = TestFirefoxSuggest.sponsoredTitle
+        // Steps 1 and 2: Type a keyword and verify that a sponsored result appears.
+        browserScreen.searchAndAssertSuggestResult(term: term, titlePrefix: title, kind: .sponsored)
 
         // Step 3: Turn the device to landscape and observe the sponsored result
         settingsScreen.rotateDevice(to: .landscapeLeft)
-        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: title, kind: .sponsored)
         navigator.performAction(Action.CloseURLBarOpen)
 
         // Step 4: Trigger a sponsored result in private mode
@@ -703,8 +708,8 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.goto(TabTray)
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         navigator.goto(NewTabScreen)
-        browserScreen.searchFromAddressBar(term: "Amazon")
-        browserScreen.assertSuggestResult(titlePrefix: "Amazon.com - Official Site", kind: .sponsored, shouldExist: false)
+        browserScreen.searchFromAddressBar(term: term)
+        browserScreen.assertSuggestResult(titlePrefix: title, kind: .sponsored, shouldExist: false)
     }
 
     private func turnOnOffSearchSuggestions(turnOnSwitch: Bool) {
