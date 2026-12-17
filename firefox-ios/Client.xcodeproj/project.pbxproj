@@ -2042,9 +2042,9 @@
 		CCD1BBF1E14F436885CBF4F3 /* InstallationTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01668AFFB9344C48AD3F323E /* InstallationTelemetry.swift */; };
 		CDB3BE8724746787009320EE /* FirefoxAccountSignInViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDB3BE8624746787009320EE /* FirefoxAccountSignInViewController.swift */; };
 		CDD7D2B885574E4CB64841D5 /* InstallationTelemetryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8372AC9FB424B628EBF88C4 /* InstallationTelemetryService.swift */; };
+		CEFA977E1FAA6B490016F365 /* SyncContentSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFA977D1FAA6B490016F365 /* SyncContentSettingsViewController.swift */; };
 		CEFA97901FAA6B490016F365 /* SyncUpdateBannerCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFA978F1FAA6B490016F365 /* SyncUpdateBannerCell.swift */; };
 		CEFA97921FAA6B490016F365 /* SyncUpdateBannerTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFA97911FAA6B490016F365 /* SyncUpdateBannerTelemetry.swift */; };
-		CEFA977E1FAA6B490016F365 /* SyncContentSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFA977D1FAA6B490016F365 /* SyncContentSettingsViewController.swift */; };
 		CF7CE5752611A8CF7FC93026 /* CustomWallpaperEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27D9D5CFF025435072D86ED0 /* CustomWallpaperEditorViewController.swift */; };
 		D01017F5219CB6BD009CBB5A /* DownloadContentScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01017F4219CB6BD009CBB5A /* DownloadContentScript.swift */; };
 		D0148A02220C8C93008A6EEF /* RustLoginsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0148A01220C8C93008A6EEF /* RustLoginsTests.swift */; };
