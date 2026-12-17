@@ -812,33 +812,30 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
     // MARK: - Focus location text field
 
     @MainActor
-    func test_focusLocationTextField_whenNothingIsPresented_startsEditingUrl() async {
+    func test_focusLocationTextField_whenNothingIsPresented_startsEditingUrl() {
         let subject = createMockSubject()
 
         subject.focusLocationTextField(forTab: tabManager.selectedTab)
-        await waitPastFocusDelay()
 
         XCTAssertEqual(didStartEditingUrlCount(), 1)
     }
 
     @MainActor
-    func test_focusLocationTextField_whenSheetSurvivingDeepLinksIsPresented_doesNotStartEditingUrl() async {
+    func test_focusLocationTextField_whenSheetSurvivingDeepLinksIsPresented_doesNotStartEditingUrl() {
         let subject = createMockSubject()
         subject.viewControllerToPresent = NativeBottomSheetViewController(windowUUID: .XCTestDefaultUUID)
 
         subject.focusLocationTextField(forTab: tabManager.selectedTab)
-        await waitPastFocusDelay()
 
         XCTAssertEqual(didStartEditingUrlCount(), 0)
     }
 
     @MainActor
-    func test_focusLocationTextField_whenOtherViewIsPresented_startsEditingUrl() async {
+    func test_focusLocationTextField_whenOtherViewIsPresented_startsEditingUrl() {
         let subject = createMockSubject()
         subject.viewControllerToPresent = UIViewController()
 
         subject.focusLocationTextField(forTab: tabManager.selectedTab)
-        await waitPastFocusDelay()
 
         XCTAssertEqual(didStartEditingUrlCount(), 1)
     }
@@ -1008,16 +1005,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
     private func createMockSubject() -> MockBrowserViewController {
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: .XCTestDefaultUUID)
-        return MockBrowserViewController(profile: profile, tabManager: tabManager)
-    }
-
-    /// Waits past the delay `focusLocationTextField` applies before it starts editing.
-    private func waitPastFocusDelay() async {
-        let expectation = XCTestExpectation(description: "Focus delay elapsed")
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(600)) {
-            expectation.fulfill()
-        }
-        await fulfillment(of: [expectation], timeout: 2)
+        return MockBrowserViewController(profile: profile, tabManager: tabManager, mainQueue: MockDispatchQueue())
     }
 
     private func didStartEditingUrlCount() -> Int {
