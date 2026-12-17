@@ -49,8 +49,9 @@ class TopSiteCell: UICollectionViewCell, ReusableCell {
         stackView.distribution = .fillProportionally
     }
 
-    private lazy var pinImageView: UIImageView = .build { imageView in
-        imageView.image = UIImage(named: StandardImageIdentifiers.ExtraSmall.pin)?.withRenderingMode(.alwaysTemplate)
+    private(set) lazy var pinImageView: UIImageView = .build { imageView in
+        imageView.image = UIImage.templateImageNamed(StandardImageIdentifiers.ExtraSmall.pin)?
+            .imageFlippedForRightToLeftLayoutDirection()
         imageView.isHidden = true
     }
 

@@ -94,7 +94,8 @@ final class HomeNativeMenuHelper {
     private func getPinTopSiteAction(site: Site) -> UIAction {
         let action = UIAction(
             title: .PinTopsiteActionTitle2,
-            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.pin)
+            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.pin)?
+                .imageFlippedForRightToLeftLayoutDirection()
         ) { [windowUUID] _ in
             store.dispatch(ContextMenuAction(site: site,
                                              windowUUID: windowUUID,
@@ -107,7 +108,8 @@ final class HomeNativeMenuHelper {
     private func getUnpinTopSiteAction(site: Site) -> UIAction {
         let action = UIAction(
             title: .UnpinTopsiteActionTitle2,
-            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.pinSlash)
+            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.pinSlash)?
+                .imageFlippedForRightToLeftLayoutDirection()
         ) { [windowUUID] _ in
             store.dispatch(ContextMenuAction(site: site,
                                              windowUUID: windowUUID,

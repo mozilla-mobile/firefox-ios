@@ -43,6 +43,21 @@ final class HistoryNativeMenuHelperTests: XCTestCase {
         XCTAssertTrue(delete.attributes.contains(.destructive))
     }
 
+    func test_menu_forHistoryItem_pinActionIconFlipsForRTL() throws {
+        let subject = createSubject()
+        let site = Site.createBasicSite(url: "https://www.mozilla.org", title: "Mozilla")
+
+        let menu = try XCTUnwrap(subject.menu(for: site, sourceView: UIView(), onPin: {}, onRemove: {}))
+        let actions = menu.children.compactMap { $0 as? UIAction }
+        let pinAction = try XCTUnwrap(actions.first { $0.title == .AddToShortcutsActionTitle })
+        let deleteAction = try XCTUnwrap(actions.first { $0.title == .DeleteFromHistoryContextMenuTitle })
+
+        let pinImage = try XCTUnwrap(pinAction.image)
+        XCTAssertTrue(pinImage.flipsForRightToLeftLayoutDirection)
+        XCTAssertEqual(pinImage.renderingMode, .alwaysTemplate)
+        XCTAssertFalse(try XCTUnwrap(deleteAction.image).flipsForRightToLeftLayoutDirection)
+    }
+
     private func createSubject() -> HistoryNativeMenuHelper {
         let subject = HistoryNativeMenuHelper(libraryPanelDelegate: nil, historyCoordinatorDelegate: nil)
         trackForMemoryLeaks(subject)
