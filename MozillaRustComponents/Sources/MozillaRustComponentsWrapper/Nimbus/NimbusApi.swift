@@ -151,6 +151,10 @@ public protocol NimbusUserConfiguration {
     /// Call this when toggling user preferences about sending analytics.
     func resetTelemetryIdentifiers()
 
+    /// Update the locale and rebuild cached localized feature values.
+    /// Notifies `.nimbusExperimentsApplied` so observers should re-request feature values.
+    func setLocale(_ locale: String)
+
     /// Control participation (opting in) for all experiments. This is likely a user action.
     ///
     var experimentParticipation: Bool { get set }
