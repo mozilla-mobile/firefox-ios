@@ -187,6 +187,7 @@ class NavigationTest: FeatureFlaggedTestSuite {
     func testLongTapOnTextSelection() {
         let tabTrayScreen = TabTrayScreen(app: app)
         let photonActionSheetScreen = PhotonActionSheetScreen(app: app)
+        UIPasteboard.general.items = []
         launchOpening(path(forTestPage: TestPages.mozillaBook))
 
         // Long tap a word, copy it and paste it into the URL bar of a new tab
