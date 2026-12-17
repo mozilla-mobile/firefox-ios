@@ -3708,6 +3708,8 @@ class BrowserViewController: UIViewController,
             // Check that the newly created tab is still selected.
             // This let's the user spam the Cmd+T button without lots of responder changes.
             guard let self, tab == self.tabManager.selectedTab else { return }
+            // A sheet that survives the deep link pop stays on top, and the keyboard would cover it.
+            guard !(presentedViewController is PreventsDismissal) else { return }
 
             store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
                            forWindowUUID: self.windowUUID)
