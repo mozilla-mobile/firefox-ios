@@ -75,8 +75,9 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
             windowUUID: windowUUID,
             hasBottomSafeArea: hasBottomSafeArea
         ) { [weak self] in
-            self?.router.dismiss(animated: true) {
-                guard let self else { return }
+            guard let self else { return }
+            // Holds self until the completion runs, since the sheet's dismissal finishes the coordinator before it.
+            router.dismiss(animated: true) {
                 self.delegate?.wallpaperEngagementDidTapCTA(from: self)
             }
         }
