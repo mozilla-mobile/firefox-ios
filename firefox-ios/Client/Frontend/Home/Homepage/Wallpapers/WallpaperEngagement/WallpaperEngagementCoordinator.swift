@@ -106,6 +106,8 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
     }
 }
 
+extension NativeBottomSheetViewController: PreventsDismissal {}
+
 private struct WallpaperEngagementView: ThemeableView {
     private enum UX {
         static let imageSize = CGSize(width: 240, height: 200)
