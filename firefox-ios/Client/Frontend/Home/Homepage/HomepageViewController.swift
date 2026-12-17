@@ -759,6 +759,10 @@ final class HomepageViewController: UIViewController,
             return configuredCell(cellType: EmptyTopSiteCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
             }
+        case .webWidget:
+            return configuredCell(cellType: WebWidgetCell.self, at: indexPath) { cell in
+                cell.applyTheme(theme: currentTheme)
+            }
         case .searchBar:
             return configuredCell(cellType: SearchBarCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
