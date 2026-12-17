@@ -51,17 +51,31 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let configuration = ToolbarLoadConfiguration(
+            toolbarPosition: .top,
+            toolbarLayout: .version2,
+            tabTrayButtonStyle: .screenshot,
+            isTranslucent: true,
+            middleButton: .home,
+            isTranslationsEnabled: false,
+            isNovaDesignEnabled: true
+        )
+
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                toolbarPosition: .top,
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didLoadToolbars)
+            ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
         XCTAssertEqual(newState.toolbarPosition, .top)
+        XCTAssertEqual(newState.toolbarLayout, .version2)
+        XCTAssertEqual(newState.tabTrayButtonStyle, .screenshot)
+        XCTAssertTrue(newState.isTranslucent)
+        XCTAssertFalse(newState.isTranslationsEnabled)
+        XCTAssertEqual(newState.navigationToolbar.middleButton, .home)
+        XCTAssertTrue(newState.navigationToolbar.isNovaDesignEnabled)
+        XCTAssertTrue(newState.addressToolbar.isNovaDesignEnabled)
         XCTAssertFalse(newState.isPrivateMode)
         XCTAssertTrue(newState.isShowingNavigationToolbar)
         XCTAssertFalse(newState.isShowingTopTabs)
@@ -185,6 +199,26 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         )
 
         XCTAssertTrue(newState.addressToolbar.isEditing)
+        XCTAssertFalse(newState.isAddressBarMinimized)
+    }
+
+    func test_userDidScrollAction_whileEditing_doesNotMinimizeAddressBar() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let editingState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+        XCTAssertTrue(editingState.addressToolbar.isEditing)
+
+        let newState = reducer.modernReducer(
+            editingState,
+            ToolbarModernAction.userDidScroll(minimizeAddressBar: true),
+            windowUUID
+        )
+
         XCTAssertFalse(newState.isAddressBarMinimized)
     }
 
@@ -417,21 +451,6 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         )
 
         XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
-    }
-
-    func test_didStartTypingAction_returnsExpectedState() {
-        let initialState = createSubject()
-        let reducer = toolbarReducer()
-
-        let newState = reducer.legacyReducer(
-            initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartTyping)
-        )
-
-        XCTAssertNotEqual(newState.addressToolbar, initialState.addressToolbar)
-        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
     func test_animationStateChanged_returnsExpectedState() {

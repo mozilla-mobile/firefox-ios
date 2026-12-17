@@ -75,7 +75,7 @@ final class DisconnectSetting: Setting, FeatureFlaggable {
     override var accessoryType: UITableViewCell.AccessoryType { return .none }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     override var title: NSAttributedString? {
@@ -233,11 +233,26 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         self.profile?.syncManager?.reportOpenSyncSettingsMenuTelemetry()
     }
 
+    private var perDeviceSyncEnabled: Bool {
+        return profile?.prefs.boolForKey(PrefsKeys.PerDeviceSyncEnabled) ?? false
+    }
+
+    /// Number of enabled engines, or nil until every engine's enablement pref has been set.
+    private var enabledEngineCount: Int32? {
+        guard let prefs = profile?.prefs else { return nil }
+        let enablements = RustSyncManagerAPI.TogglableEngine.allCases.map {
+            prefs.boolForKey("sync.engine.\($0.rawValue).enabled")
+        }
+        guard !enablements.contains(nil) else { return nil }
+        return Int32(enablements.filter { $0 == true }.count)
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         if !enginesToSyncOnExit.isEmpty {
             self.profile?.syncManager?.syncPostSyncSettingsChange(
                 why: .enabledChange,
-                names: Array(enginesToSyncOnExit)
+                names: Array(enginesToSyncOnExit),
+                perDeviceSyncEnabled: self.perDeviceSyncEnabled
             )
             enginesToSyncOnExit.removeAll()
         }
@@ -247,6 +262,12 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
     func engineSettingChanged(_ engineName: RustSyncManagerAPI.TogglableEngine) -> (Bool) -> Void {
         let prefName = "sync.engine.\(engineName.rawValue).enabledStateChanged"
         return { [unowned self] enabled in
+            if self.perDeviceSyncEnabled {
+                self.profile?.syncManager?.reportEngineToggledTelemetry(engine: engineName.rawValue,
+                                                                        enabled: enabled,
+                                                                        enabledCount: self.enabledEngineCount)
+            }
+
             if engineName == .creditcards {
                 self.creditCardSyncEnabledTelemetry(status: enabled)
             } else if engineName == .passwords {

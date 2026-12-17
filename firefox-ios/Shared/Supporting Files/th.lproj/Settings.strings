@@ -235,6 +235,12 @@
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
 "Settings.DailyUsagePing.Title.v135" = "พิงการใช้งานรายวัน";
 
+/* Title of the confirmation dialog to disconnect the device from the user's account. */
+"Settings.Disconnect.Alert.Title.v162" = "ตัดการเชื่อมต่อ?";
+
+/* Button in account settings that opens a confirmation dialog to disconnect the device and no longer sync it with the user's account. */
+"Settings.Disconnect.Button.Title.v162" = "ตัดการเชื่อมต่อ?";
+
 /* Title displayed in header of the FxA settings panel. */
 "Settings.FxA.Title.v119" = "บัญชี";
 
@@ -388,6 +394,9 @@
 /* In the settings menu, in the General section, this is the title for the Summarize settings section. */
 "Settings.Summarize.Title.v142" = "สรุปเนื้อหาเว็บ";
 
+/* Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device. */
+"Settings.Sync.UpdateBanner.LearnMore.v162" = "เรียนรู้เพิ่มเติม…";
+
 /* Title for a link that explains how Mozilla send technical and interaction data. */
 "Settings.TechnicalData.Link.v136" = "เรียนรู้เพิ่มเติม";
 
@@ -451,8 +460,20 @@
 /* This is the title for the setting that toggles the Translation feature that allows users to translate web pages under the Translation settings section. */
 "Settings.Translation.ToggleTitle.v145" = "เปิดใช้งานการแปล";
 
+/* Subtitle text shown on the VPN location picker screen when the app fails to load a list of locations. Suggests the user try loading the list of locations again soon. “Locations” here means the locations of VPN servers the user can connect to. */
+"VPN.LocationPicker.NoLocationsSubtitle.v162" = "ลองใหม่อีกครั้งในอีกสักครู่";
+
+/* Option in the VPN server location list. Choosing it lets the app pick the server with the fastest connection. */
+"VPN.LocationPicker.RecommendedMainText.v160" = "แนะนำ";
+
+/* Announced by VoiceOver on the VPN settings screen when the VPN finishes connecting after the user turns on the VPN switch. */
+"VPN.Settings.Connected.v161" = "เชื่อมต่อ VPN แล้ว";
+
 /* Shown next to the VPN switch on the VPN settings screen while the VPN is connecting, right after the user turns it on. */
 "VPN.Settings.Connecting.v160" = "กำลังเชื่อมต่อ…";
+
+/* Short description below the title at the top of the VPN settings screen. Explains what the VPN does. */
+"VPN.Settings.Description.v160" = "ท่องเว็บได้อย่างปลอดภัยยิ่งขึ้นด้วยการซ่อนตำแหน่งที่ตั้งของคุณ แม้ว่าจะใช้ Wi-Fi สาธารณะก็ตาม";
 
 /* Link below the description at the top of the VPN settings screen. Tapping it opens a support article about the VPN. */
 "VPN.Settings.LearnMore.v160" = "เรียนรู้เพิ่มเติม…";

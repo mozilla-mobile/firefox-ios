@@ -155,7 +155,7 @@ final class CreditCardInputViewModel: ObservableObject, FeatureFlaggable, @unche
     @Published var isRightBarButtonEnabled = false
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     private var removeCardAlertTitle: String {

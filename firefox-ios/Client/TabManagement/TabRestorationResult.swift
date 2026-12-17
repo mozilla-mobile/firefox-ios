@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import TabDataStore
 
 /// The output of a tab restoration pass, consumed by `TabManagerImplementation.applyRestorationResult(_:)`.
 struct TabRestorationResult {
@@ -11,4 +12,6 @@ struct TabRestorationResult {
     /// The UUID of the tab that was active at the time of the last save, or `nil` if it did not survive filtering.
     let selectedTabUUID: TabUUID?
     let windowUUID: WindowUUID
+    /// The window's saved tab groups.
+    var tabGroupData: [TabGroupData] = []
 }

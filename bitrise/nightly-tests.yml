@@ -55,6 +55,22 @@ pipelines:
         - firefox_fullfunctional_shard
         should_always_run: workflow
 
+  pipeline_firefox_tests_ios17:
+    workflows:
+      firefox_tests_ios17: {}
+      firefox_smoketest_run:
+        depends_on:
+        - firefox_tests_ios17
+      firefox_fullfunctional_shard:
+        depends_on:
+        - firefox_tests_ios17
+        parallel: 4
+      firefox_fullfunctional_report:
+        depends_on:
+        - firefox_smoketest_run
+        - firefox_fullfunctional_shard
+        should_always_run: workflow
+
   pipeline_firefox_tests_ios18:
     workflows:
       firefox_tests_ios18: {}
@@ -156,6 +172,11 @@ workflows:
         is_always_run: true
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
+    - xcode-start-simulator@0:
+        title: Start simulator
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Run all smoke tests
         timeout: 3000
@@ -230,11 +251,23 @@ workflows:
     - focus-clone-and-build-dependencies
     - focus-set-default-browser-entitlement
     steps:
+    - restore-cache@2:
+        title: Restore the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - script@1:
         title: Install the simulator runtime missing from the stack
         run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
         inputs:
-        - content: bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$IPHONE_DESTINATION" "$IPAD_DESTINATION"
+        - content: SIMULATOR_RUNTIME_CACHE_DIR="$BITRISE_SOURCE_DIR/simulator-runtime-cache" bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$IPHONE_DESTINATION" "$IPAD_DESTINATION"
+    - save-cache@1:
+        title: Save the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - xcode-build-for-test@3:
         title: Build Focus iOS
         inputs:
@@ -255,6 +288,12 @@ workflows:
         - content: |-
             bitrise/scripts/copy-xctestruns.sh Focus_SmokeTest Focus-SmokeTest iPhone iPad ${DUO_DESTINATION:+Duo}
             bitrise/scripts/copy-xctestruns.sh Focus_FullFunctionalTests Focus-FullFunctionalTest iPhone iPad ${DUO_DESTINATION:+Duo}
+    - xcode-start-simulator@0:
+        title: Start iPhone simulator
+        is_always_run: true
+        inputs:
+        - destination: $IPHONE_DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone
         is_always_run: true
@@ -271,6 +310,12 @@ workflows:
         - destination: $IPHONE_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPhone.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - xcode-start-simulator@0:
+        title: Start iPad simulator
+        is_always_run: true
+        inputs:
+        - destination: $IPAD_DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPad
         is_always_run: true
@@ -287,6 +332,13 @@ workflows:
         - destination: $IPAD_DESTINATION
         - xctestrun: $BITRISE_TEST_BUNDLE_PATH/Focus-FullFunctionalTest-iPad.xctestrun
         - xcodebuild_options: $XCODEBUILD_OPTIONS
+    - xcode-start-simulator@0:
+        title: Start iPhone Duo simulator
+        is_always_run: true
+        run_if: '{{getenv "DUO_DESTINATION" | ne ""}}'
+        inputs:
+        - destination: $DUO_DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Focus Smoketest - iPhone Duo
         is_always_run: true
@@ -364,6 +416,16 @@ workflows:
     after_run:
     - _firefox_fullfunctional_build
 
+  firefox_tests_ios17:
+    envs:
+    - SLACK_TITLE: Smoketest and Full Functional Tests iPhone (iOS 17.5)
+    - DESTINATION: platform=iOS Simulator,name=iPhone 15,OS=17.5
+    - SIMULATOR_RUNTIME_VERSION: '17.5'
+    - DEVICE_NAME: iPhone
+    - SCHEME: Firefox
+    after_run:
+    - _firefox_fullfunctional_build
+
   firefox_tests_ios18:
     envs:
     - SLACK_TITLE: Smoketest and Full Functional Tests iPhone (iOS 18.6)
@@ -393,6 +455,25 @@ workflows:
     - restore-spm-cache@3:
         is_always_run: true
     - activate-build-cache-for-xcode@0: {}
+    - &restore_firefox_simulator_runtime_cache
+      restore-cache@2:
+        title: Restore the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
+    - &install_firefox_simulator_runtime
+      script@1:
+        title: Install the simulator runtime missing from the stack
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - content: SIMULATOR_RUNTIME_CACHE_DIR="$BITRISE_SOURCE_DIR/simulator-runtime-cache" bitrise/scripts/install-simulator-runtime.sh "$SIMULATOR_RUNTIME_VERSION" "$DESTINATION"
+    - save-cache@1:
+        title: Save the simulator runtime cache
+        run_if: '{{getenv "SIMULATOR_RUNTIME_VERSION" | ne ""}}'
+        inputs:
+        - key: ios-simulator-runtime-$SIMULATOR_RUNTIME_VERSION
+        - paths: simulator-runtime-cache
     - xcode-build-for-test@3:
         title: Build Firefox iOS
         inputs:
@@ -421,6 +502,7 @@ workflows:
         - variables: |-
             SCHEME
             DESTINATION
+            SIMULATOR_RUNTIME_VERSION
             SLACK_TITLE
             DESTINATION_LABEL
             DEVICE_NAME
@@ -431,10 +513,17 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - *restore_firefox_simulator_runtime_cache
+    - *install_firefox_simulator_runtime
     - script@1:
         title: Copy xctestrun per device
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_Smoketest Firefox-SmokeTest $DEVICE_NAME
+    - xcode-start-simulator@0:
+        title: Start simulator
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Run smoke tests
         inputs:
@@ -450,10 +539,17 @@ workflows:
     - 1_git_clone_and_post_clone
     steps:
     - pull-intermediate-files@1: {}
+    - *restore_firefox_simulator_runtime_cache
+    - *install_firefox_simulator_runtime
     - script@1:
         title: Copy xctestrun per shard
         inputs:
         - content: bitrise/scripts/copy-xctestruns.sh ${SCHEME}_FullFunctionalTestPlan Firefox-FullFunctionalTest ${DEVICE_NAME}-${BITRISE_IO_PARALLEL_INDEX}
+    - xcode-start-simulator@0:
+        title: Start simulator
+        inputs:
+        - destination: $DESTINATION
+        - wait_for_boot_timeout: 90
     - xcode-test-without-building@1:
         title: Run full functional tests shard
         timeout: 7200

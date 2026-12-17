@@ -1,12 +1,12 @@
 features:
-  sync-string-updates-feature:
+  per-device-sync-feature:
     no-lint: [MISSING_CONTACTS]
     description: >
-      Controls the string updates across sync-related screens
+      Controls per-device sync and the string updates across sync-related screens
     variables:
       enabled:
         description: >
-          Whether the updated sync strings are enabled
+          Whether per-device sync and the updated sync strings are enabled
         type: Boolean
         default: false
     defaults:

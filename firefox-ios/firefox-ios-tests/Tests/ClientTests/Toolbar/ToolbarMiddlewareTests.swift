@@ -59,14 +59,17 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
+        let modernAction = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarMiddlewareModernAction)
+        guard case .didLoadToolbars(let configuration) = modernAction else {
+            XCTFail("Expected didLoadToolbars, got \(modernAction)")
+            return
+        }
 
-        XCTAssertEqual(mockStore.dispatchedActions.count, 2)
-        XCTAssertEqual(actionType, ToolbarActionType.didLoadToolbars)
-        XCTAssertEqual(actionCalled.toolbarPosition, action.toolbarPosition)
-        XCTAssertEqual(actionCalled.middleButton, .newTab)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        XCTAssertEqual(configuration.toolbarPosition, action.toolbarPosition)
+        XCTAssertEqual(configuration.middleButton, .newTab)
 
+        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
         let lensAction = try XCTUnwrap(mockStore.dispatchedActions.last as? ToolbarMiddlewareAction)
         XCTAssertEqual(lensAction.actionType as? ToolbarMiddlewareActionType,
                        ToolbarMiddlewareActionType.googleLensAvailabilityDidChange)
@@ -373,13 +376,16 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
+        let modernAction = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarMiddlewareModernAction)
+        guard case .didLoadToolbars(let configuration) = modernAction else {
+            XCTFail("Expected didLoadToolbars, got \(modernAction)")
+            return
+        }
 
-        XCTAssertEqual(mockStore.dispatchedActions.count, 2)
-        XCTAssertEqual(actionType, ToolbarActionType.didLoadToolbars)
-        XCTAssertEqual(actionCalled.toolbarPosition, action.toolbarPosition)
-        XCTAssertEqual(actionCalled.middleButton, .home)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
+        XCTAssertEqual(configuration.toolbarPosition, action.toolbarPosition)
+        XCTAssertEqual(configuration.middleButton, .home)
     }
 
     func testLoadSummary_whenWebViewIsNil_doesntDispatchToolbarAction() {

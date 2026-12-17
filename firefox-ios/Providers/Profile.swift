@@ -40,7 +40,8 @@ public protocol SyncManager: Sendable {
     func syncTabs() -> Deferred<Maybe<SyncResult>>
     func syncHistory() -> Deferred<Maybe<SyncResult>>
     func syncNamedCollections(why: SyncReason, names: [String]) -> Deferred<Maybe<SyncResult>>
-    func syncPostSyncSettingsChange(why: SyncReason, names: [String])
+    func reportEngineToggledTelemetry(engine: String, enabled: Bool, enabledCount: Int32?)
+    func syncPostSyncSettingsChange(why: SyncReason, names: [String], perDeviceSyncEnabled: Bool)
     func reportOpenSyncSettingsMenuTelemetry()
     @discardableResult
     func syncEverything(why: SyncReason) -> Success

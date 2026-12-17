@@ -1,3 +1,9 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "A Mozilla-fiókjához használt %1$@ webcím nem működik.\n\nMegpróbálhat bejelentkezni, és utána visszatérni ide: %1$@.";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "Úgy néz ki, hogy probléma van a bejelentkezéskor";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Speciális";
 
@@ -46,6 +52,15 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "A mobiladat-kapcsolat ki van kapcsolva a %@ számára.";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "Hibakód: %@";
+
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "A %1$@ nem tudott kapcsolódni ehhez: %2$@. Előfordulhat, hogy a webhely ideiglenesen nem érhető el, más címre költözött, illetve a tűzfal vagy a proxy blokkolja a kapcsolatot.\n\nEllenőrizze a kapcsolat beállításait, és próbálja újra.";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "Úgy néz ki, hogy probléma van ezzel a webhellyel";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "A(z) %@ tulajdonosa nem állította be megfelelően, és nem hozható létre biztonságos kapcsolat.";
 
@@ -67,11 +82,101 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "Visszalépés (ajánlott)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "Visszalépés (ajánlott)";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "Próbáljon meg csatlakozni egy másik eszközről. Ellenőrizze a modemet vagy útválasztót. Bontsa a kapcsolatot, majd csatlakozzon újra a Wi-Fi-hez.";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "Úgy néz ki, hogy probléma van az internetkapcsolatával";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "Próbáljon meg csatlakozni egy másik eszközről. Ellenőrizze a modemet vagy útválasztót. Bontsa a kapcsolatot, majd csatlakozzon újra a Wi-Fi-hez.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "Úgy néz ki, hogy probléma van az internetkapcsolatával.";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "A(z) %@ üres oldalt küldött vissza.\n\nEllenőrizze, hogy jól írta-e be a webhely címét, és próbálja újra néhány pillanat múlva.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "Úgy néz ki, hogy probléma van ezzel a webhellyel";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "További tudnivalók…";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "Tovább a webhelyre (kockázatos)";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "Ez a webhely nem engedélyezi a nem biztonságos kapcsolatokat.";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "Speciális";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "Webhely tanúsítványának megtekintése";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "Valaki, aki a webhelynek adja ki magát, megpróbálhatja ellopni a személyes adatait. Az is lehet, hogy a kapcsolat beállításai helytelenül vannak megadva.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "A %1$@ nem bízik a(z) %2$@ webhelyben, mert nem tudta bizonyítani, hogy megfelel a nyilvános tanúsítványok átláthatósági követelményeinek.";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "Valaki, aki a webhelynek adja ki magát, megpróbálhatja ellopni a bankkártyaadatát, jelszavát vagy e-mail-címét.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "Az eszköz órája erre van állítva: %2$@ %1$@. Ha ez igaz, akkor a probléma valószínűleg a webhellyel van. Ha hibás, módosítsa az eszköz beállításaiban.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "A %1$@ nem bízik meg ebben a webhelyben, mert úgy tűnik, hogy a tanúsítvány kiállítójának érvényessége ekkor lejárt: %3$@ %2$@.";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "Vagy a webhely nincs jól beállítva, vagy az eszköz órája hibás dátumra/időre van beállítva.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "A(z) %@ tulajdonosa nem állította be megfelelően, és nem hozható létre biztonságos kapcsolat.";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "Előfordulhat, hogy be kell jelentkeznie a Wi-Fi-hálózatba, vagy ellenőriznie kell a VPN-beállításokat. Ha vállalati hálózatot használ, a támogatási csapat további információkkal szolgálhat.";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "A %1$@ szerint ez a webhely nem megbízható, mert a talált tanúsítvány nem érvényes a következőre: %2$@.";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "A %1$@ szerint ez a webhely nem megbízható, mert úgy tűnik, hogy a megadott tanúsítvány nem érvényes eddig: %3$@ %2$@.";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "Ez a webhely nincs megfelelően beállítva. Előfordulhat, hogy mások is láthatják, hogy felkeresi ezt a webhelyet: %@.";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "A %@ nem töltötte be az oldalt, mert a biztonsági beállításai nem egyeznek meg az előző oldallal.\n\nA webhelyek néha védelmet állítanak be saját maguk és az Önhöz hasonló emberek számára a más webhelyekkel történő nem kívánt interakciók ellen.";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "Tudjon meg többet az eredetek közti megnyitási házirendekről (COOP)…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "Ez a webhely biztonságos kapcsolatot igényel, és nem adhat hozzá kivételt, hogy felkeresse.";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Valaki, aki a webhelynek adja ki magát, megpróbálhatja ellopni a felhasználónevét, jelszavát vagy e-mail-címét.";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "A %1$@ szerint a(z) %2$@ webhely nem megbízható, mert a kapcsolat nem biztonságos. Próbálja HTTPS-re módosítani a webcímet.";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "A %1$@ nem tud biztonságos kapcsolatot létesíteni a(z) %2$@ kiszolgálójával.";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Ez a webhely biztonságos kapcsolatot igényel, és nem engedélyezi, hogy kivételt adjon hozzá.";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "Legyen óvatos.\nÚgy tűnik, hogy valami nincs rendben.";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "Újrapróbálkozás";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "Az archívum ellenőrzése…";

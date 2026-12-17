@@ -43,8 +43,10 @@ include:
   - nimbus-features/multiDayOnboardingFeature.yaml
   - nimbus-features/nativeErrorPageFeature.yaml
   - nimbus-features/newBookmarkFolderTreeFeature.yaml
+  - nimbus-features/nimbusL10nValidationFeature.yaml
   - nimbus-features/novaDesignFeature.yaml
   - nimbus-features/onboardingFrameworkFeature.yaml
+  - nimbus-features/perDeviceSyncFeature.yaml
   - nimbus-features/privacyDashboardFeature.yaml
   - nimbus-features/quickAnswersFeature.yaml
   - nimbus-features/recentSearchesFeature.yaml
@@ -58,7 +60,6 @@ include:
   - nimbus-features/summarizerAppAttestAuthFeature.yaml
   - nimbus-features/summarizerLanguageExpansionFeature.yaml
   - nimbus-features/summarizerPermissiveGuardrailsFeature.yaml
-  - nimbus-features/syncStringUpdatesFeature.yaml
   - nimbus-features/tabGroupsFeature.yaml
   - nimbus-features/tabScrollRefactorFeature.yaml
   - nimbus-features/tabTrayUIExperiments.yaml

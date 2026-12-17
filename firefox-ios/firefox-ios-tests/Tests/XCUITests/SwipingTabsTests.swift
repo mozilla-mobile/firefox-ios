@@ -8,7 +8,6 @@ import XCTest
 class SwipingTabsTests: BaseTestCase {
     var browserScreen: BrowserScreen!
     var toolbarScreen: ToolbarScreen!
-    var mainMenuScreen: MainMenuScreen!
     var settingScreen: SettingScreen!
     var tabTrayScreen: TabTrayScreen!
 
@@ -25,7 +24,6 @@ class SwipingTabsTests: BaseTestCase {
         try await super.setUp()
         browserScreen = BrowserScreen(app: app)
         toolbarScreen = ToolbarScreen(app: app)
-        mainMenuScreen = MainMenuScreen(app: app)
         settingScreen = SettingScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
     }
@@ -46,22 +44,16 @@ class SwipingTabsTests: BaseTestCase {
         guard !iPad() else {
             throw XCTSkip("Swiping tabs is not available for iPad")
         }
-        navigator.nowAt(NewTabScreen)
-        navigator.goto(ToolbarSettings)
-        navigator.performAction(Action.SelectToolbarBottom)
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.setAddressBarPosition(atTop: false)
         waitForTabsButton()
-        navigator.goto(TabTray)
-        navigator.performAction(Action.OpenNewTabFromTabTray)
-        navigator.goto(HomePanelsScreen)
-        navigator.goto(URLBarOpen)
-        navigator.openURL(path(forTestPage: url_2["url"]!))
+        toolbarScreen.openNewTabFromTabTray()
+        browserScreen.openURL(path(forTestPage: url_2["url"]!))
         waitUntilPageLoad()
         waitForTabsButton()
-        navigator.goto(TabTray)
-        navigator.performAction(Action.OpenNewTabFromTabTray)
-        navigator.openURL(websiteUrl1)
+        toolbarScreen.openNewTabFromTabTray()
+        browserScreen.openURL(websiteUrl1)
         waitUntilPageLoad()
-        navigator.nowAt(NewTabScreen)
         browserScreen.assertAddressBarContains(value: mozillaValue)
         browserScreen.swipeToAndValidateAddressBarValue(swipeRight: true, localhostValue)
         browserScreen.swipeToAndValidateAddressBarValue(swipeRight: true, searchValue)
@@ -80,7 +72,6 @@ class SwipingTabsTests: BaseTestCase {
         guard !iPad() else {
             throw XCTSkip("Swiping tabs is not available for iPad")
         }
-        let tabTrayScreen = TabTrayScreen(app: app)
         let tabs = [
             (page: TestPages.exampleHTML, title: TestLabels.exampleDomain, text: TestLabels.exampleDomain),
             (page: TestPages.mozillaOrg, title: url_2["bookmarkLabel"]!, text: "Internet for people, not profit"),
@@ -89,38 +80,33 @@ class SwipingTabsTests: BaseTestCase {
 
         // Open three tabs, keeping only the test pages
         launchOpening(path(forTestPage: tabs[0].page))
-        navigator.goto(TabTray)
+        toolbarScreen.openTabTray()
         tabTrayScreen.closeTab(title: homeTabName)
         tabTrayScreen.tapOnCell(named: tabs[0].title)
-        navigator.nowAt(BrowserTab)
         for tab in tabs.dropFirst() {
-            navigator.performAction(Action.OpenNewTabFromTabTray)
-            navigator.openURL(path(forTestPage: tab.page))
+            toolbarScreen.openNewTabFromTabTray()
+            browserScreen.openURL(path(forTestPage: tab.page))
             waitUntilPageLoad()
-            navigator.nowAt(BrowserTab)
         }
 
         // With the default bottom toolbar, the middle tab shows both neighbouring address bars
-        navigator.goto(TabTray)
+        toolbarScreen.openTabTray()
         tabTrayScreen.tapOnCell(named: tabs[1].title)
-        navigator.nowAt(BrowserTab)
         browserScreen.assertTabSwipeIndicators(previous: true, next: true)
 
-        navigator.goto(ToolbarSettings)
-        navigator.performAction(Action.SelectToolbarTop)
-        navigator.goto(BrowserTab)
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.setAddressBarPosition(atTop: true)
 
         // The tabs keep the order they were opened in
-        navigator.goto(TabTray)
+        toolbarScreen.openTabTray()
         tabTrayScreen.assertTabTitles(inOrder: tabs.map(\.title))
 
         // No tab shows a neighbouring address bar with the top toolbar
         for (index, tab) in tabs.enumerated() {
             if index > 0 {
-                navigator.goto(TabTray)
+                toolbarScreen.openTabTray()
             }
             tabTrayScreen.tapOnCell(named: tab.title)
-            navigator.nowAt(BrowserTab)
             browserScreen.assertWebViewShowsText(containing: tab.text)
             browserScreen.assertTabSwipeIndicators(previous: false, next: false)
         }
@@ -133,8 +119,7 @@ class SwipingTabsTests: BaseTestCase {
         guard !iPad() else {
             throw XCTSkip("The bottom address bar is not available for iPad")
         }
-        toolbarScreen.tapSettingsMenuButton()
-        mainMenuScreen.tapSettings()
+        toolbarScreen.openSettingsFromMenu()
         settingScreen.setAddressBarPosition(atTop: false)
         waitForTabsButton()
 

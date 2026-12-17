@@ -78,6 +78,11 @@ final class ToolbarScreen {
         tabsButton.waitAndTap()
     }
 
+    func openTabTray() {
+        tabsButton.waitAndTap()
+        TabTrayScreen(app: app).assertNewTabButtonExist()
+    }
+
     func openNewTabFromTabTray() {
         tabsButton.waitAndTap()
         let newTabInTray = app.buttons[AccessibilityIdentifiers.TabTray.newTabButton]

@@ -5,9 +5,9 @@
 import XCTest
 
 protocol MarkupSelectorsSet {
-    var PALETTE: Selector { get }
     var PEN_TOOL: Selector { get }
     var QUICK_LOOK_MARKUP_TOGGLE: Selector { get }
+    var QUICK_LOOK_UNDO_BUTTON: Selector { get }
     var MARKUP_BUTTON: Selector { get }
     var MARKUP_SWITCH: Selector { get }
     var CLOSE_BUTTON: Selector { get }
@@ -16,12 +16,6 @@ protocol MarkupSelectorsSet {
 
 // QuickLook and PencilKit internals, matched the way the share sheet exposes them.
 struct MarkupSelectors: MarkupSelectorsSet {
-    let PALETTE = Selector.otherElementId(
-        "Drawing-Palette",
-        description: "The PencilKit drawing palette shown once markup is open",
-        groups: ["markup"]
-    )
-
     let PEN_TOOL = Selector.buttonIdOrLabel(
         "Pen",
         description: "The pen tool in the PencilKit drawing palette",
@@ -31,6 +25,12 @@ struct MarkupSelectors: MarkupSelectorsSet {
     let QUICK_LOOK_MARKUP_TOGGLE = Selector.switchById(
         "QLOverlayMarkupButtonAccessibilityIdentifier",
         description: "The QuickLook overlay control that switches the preview into markup mode",
+        groups: ["markup"]
+    )
+
+    let QUICK_LOOK_UNDO_BUTTON = Selector.buttonInNavigationBarByLabel(
+        "Undo",
+        description: "QuickLook's Undo button, shown only once the preview is in markup mode",
         groups: ["markup"]
     )
 
@@ -53,6 +53,6 @@ struct MarkupSelectors: MarkupSelectorsSet {
     )
 
     var all: [Selector] {
-        return [PALETTE, PEN_TOOL, QUICK_LOOK_MARKUP_TOGGLE, MARKUP_BUTTON, MARKUP_SWITCH, CLOSE_BUTTON]
+        return [PEN_TOOL, QUICK_LOOK_MARKUP_TOGGLE, QUICK_LOOK_UNDO_BUTTON, MARKUP_BUTTON, MARKUP_SWITCH, CLOSE_BUTTON]
     }
 }

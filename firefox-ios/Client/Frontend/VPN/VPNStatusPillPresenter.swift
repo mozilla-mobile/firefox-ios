@@ -14,6 +14,7 @@ final class VPNStatusPillPresenter {
         static let fadeDuration: TimeInterval = 0.2
         static let topSpacing: CGFloat = 8
         static let sideInset: CGFloat = 16
+        static let inactivityThreshold: TimeInterval = 4 * 60 * 60 // seconds in 4 hours
     }
 
     private weak var topAnchorView: UIView?
@@ -21,6 +22,9 @@ final class VPNStatusPillPresenter {
     private let onSettingsTap: () -> Void
     private var pill: VPNStatusPillView?
     private var dismissTask: Task<Void, Error>?
+
+    // DEBUG: shows the pill on the next foreground regardless of the inactivity threshold when true
+    static var skipNextInactivityThreshold = false
 
     var isVPNRunning: Bool {
         return vpnManager?.isRunning == true
@@ -32,6 +36,10 @@ final class VPNStatusPillPresenter {
         self.topAnchorView = topAnchorView
         self.vpnManager = vpnManager
         self.onSettingsTap = onSettingsTap
+    }
+
+    static func hasReachedInactivityThreshold(since backgroundDate: Date, now: Date = Date()) -> Bool {
+        return now.timeIntervalSince(backgroundDate) >= UX.inactivityThreshold
     }
 
     // VPNManager is only registered on iOS 17 and later

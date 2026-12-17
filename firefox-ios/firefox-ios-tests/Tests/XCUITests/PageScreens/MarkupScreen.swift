@@ -18,9 +18,9 @@ final class MarkupScreen {
         self.sel = selectors
     }
 
-    private var palette: XCUIElement { sel.PALETTE.element(in: app) }
     private var penTool: XCUIElement { sel.PEN_TOOL.element(in: app) }
     private var quickLookMarkupToggle: XCUIElement { sel.QUICK_LOOK_MARKUP_TOGGLE.element(in: app) }
+    private var quickLookUndoButton: XCUIElement { sel.QUICK_LOOK_UNDO_BUTTON.element(in: app) }
     private var markupButton: XCUIElement { sel.MARKUP_BUTTON.element(in: app) }
     private var markupSwitch: XCUIElement { sel.MARKUP_SWITCH.element(in: app) }
     private var closeButton: XCUIElement { sel.CLOSE_BUTTON.element(in: app) }
@@ -44,19 +44,19 @@ final class MarkupScreen {
     // markup control, and which one happens varies by share entry point, so both are handled.
     private func assertPaletteIsOpen() {
         for _ in 0..<markupEntryAttempts {
-            if waitForPaletteAndPen(timeout: TIMEOUT) { return }
+            if waitForMarkupMode(timeout: TIMEOUT) { return }
             guard tapMarkupEntryControl() else { break }
         }
         // The entry control goes away as soon as markup is requested, so running out of controls to
         // tap means the palette is on its way rather than that it is never coming.
-        if waitForPaletteAndPen(timeout: TIMEOUT_LONG) { return }
+        if waitForMarkupMode(timeout: TIMEOUT_LONG) { return }
         XCTFail("The Markup palette did not open. \(observedMarkupState())")
     }
 
-    private func waitForPaletteAndPen(timeout: TimeInterval) -> Bool {
-        guard palette.mozWaitForElementToExist(timeout: timeout, failOnTimeout: false) else { return false }
-        BaseTestCase().mozWaitForElementToExist(penTool, timeout: TIMEOUT_LONG)
-        return true
+    // The PencilKit tool picker is sometimes missing from the app's accessibility tree, so QuickLook's
+    // Undo button, which only appears once markup is on, counts as well.
+    private func waitForMarkupMode(timeout: TimeInterval) -> Bool {
+        pollUntil(timeout: timeout) { penTool.exists || quickLookUndoButton.exists }.satisfied
     }
 
     /// Taps whichever markup control QuickLook exposes, and reports `false` when neither is on screen

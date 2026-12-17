@@ -88,15 +88,6 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
     }
 
-    func testGetURLGivenDotURLThenValidURL() {
-        let initialUrl = "1.2.3"
-        let subject = DefaultURLFormatter()
-
-        let result = subject.getURL(entry: initialUrl)
-
-        XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
-    }
-
     func testGetURLGivenIconicSydneyThenValidURL() {
         let initialUrl = "iconic.sydney"
         let subject = DefaultURLFormatter()
@@ -149,6 +140,265 @@ final class URLFormatterTests: XCTestCase {
         let result = subject.getURL(entry: initialUrl)
 
         XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenIPAddressThenValidURL() {
+        let initialUrl = "192.168.1.1"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://192.168.1.1")
+    }
+
+    func testGetURLGivenIPAddressWithPortThenValidURL() {
+        let initialUrl = "192.168.1.1:8080"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://192.168.1.1:8080")
+    }
+
+    func testGetURLGivenDomainWithPortThenValidURL() {
+        let initialUrl = "mozilla.org:8080"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://mozilla.org:8080")
+    }
+
+    func testGetURLGivenHTTPIPAddressWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "http://192.168.178.2:8080/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSDomainWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "https://mozilla.org:8443/path?q=1"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenDomainWithPortAndPathThenValidURL() {
+        let initialUrl = "mozilla.org:8080/path"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://mozilla.org:8080/path")
+    }
+
+    func testGetURLGivenHTTPDotlessHostThenValidInitialURL() {
+        let initialUrl = "http://mozilla"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSDotlessHostWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "https://intranet:8443/portal"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPLocalHostWithPortThenValidInitialURL() {
+        let initialUrl = "http://localhost:3000"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSLocalHostWithPathThenValidInitialURL() {
+        let initialUrl = "https://localhost/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPDotlessHostWithPathThenValidInitialURL() {
+        let initialUrl = "http://router/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenURLWithTrailingNewlineThenTrimmedURL() {
+        let initialUrl = "https://mozilla.org\n"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "https://mozilla.org")
+    }
+
+    func testGetURLGivenURLWithSurroundingSpacesThenTrimmedURL() {
+        let initialUrl = "  https://mozilla.org/path  "
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "https://mozilla.org/path")
+    }
+
+    func testGetURLGivenLocalHostWithTrailingSpaceThenTrimmedURL() {
+        let initialUrl = "http://localhost:3000 "
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://localhost:3000")
+    }
+
+    func testGetURLGivenInternalURLWithSurroundingWhitespaceThenTrimmedURL() {
+        let initialUrl = "\tinternal://example.com\n"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "internal://example.com")
+    }
+
+    func testGetURLGivenHTTPIPv6AddressWithDottedPathThenValidInitialURL() {
+        let initialUrl = "http://[2001:db8::1]/index.html"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPUnderscoreHostWithDottedPathThenValidInitialURL() {
+        let initialUrl = "http://my_server/page.html"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPIPv6AddressWithBracketsThenValidInitialURL() {
+        let initialUrl = "http://[2001:db8:85a3::8a2e:370:7334]"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPIPv6AddressWithTrailingSlashThenValidInitialURL() {
+        let initialUrl = "http://[2001:da8::2]/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPSIPv6LoopbackWithPortAndPathThenValidInitialURL() {
+        let initialUrl = "https://[::1]:8443/path"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPNumericHostThenValidInitialURL() {
+        let initialUrl = "http://0123456789"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPUnderscoreHostThenValidInitialURL() {
+        let initialUrl = "http://my_server/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenHTTPShortIPv4ThenValidInitialURL() {
+        let initialUrl = "http://127.1/"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, initialUrl)
+    }
+
+    func testGetURLGivenBracketedIPv6WithoutSchemeThenValidURL() {
+        let initialUrl = "[::1]"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
+    }
+
+    func testGetURLGivenBracketedIPv6WithPortAndPathWithoutSchemeThenValidURL() {
+        let initialUrl = "[2001:db8::1]:8080/path"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
+    }
+
+    // MARK: - Percent encoding before iOS 17
+
+    func testPercentEncodedHTTPURLGivenSpaceInPathThenEncodedURL() {
+        let subject = DefaultURLFormatter()
+
+        let result = subject.percentEncodedHTTPURL(from: "https://example.com/a b")
+
+        XCTAssertEqual(result?.absoluteString, "https://example.com/a%20b")
+    }
+
+    func testPercentEncodedHTTPURLGivenSpacesInQueryAndFragmentThenEncodedURL() {
+        let subject = DefaultURLFormatter()
+
+        let result = subject.percentEncodedHTTPURL(from: "http://example.com:8080?q=a b#frag ment")
+
+        XCTAssertEqual(result?.absoluteString, "http://example.com:8080?q=a%20b#frag%20ment")
+    }
+
+    func testPercentEncodedHTTPURLGivenAlreadyEncodedPathThenUnchangedURL() {
+        let subject = DefaultURLFormatter()
+
+        let result = subject.percentEncodedHTTPURL(from: "https://example.com/a%20b?q=1")
+
+        XCTAssertEqual(result?.absoluteString, "https://example.com/a%20b?q=1")
+    }
+
+    func testPercentEncodedHTTPURLGivenNoSchemeSeparatorThenInvalidURL() {
+        let subject = DefaultURLFormatter()
+
+        let result = subject.percentEncodedHTTPURL(from: "example.com/a b")
+
+        XCTAssertNil(result)
     }
 
     // MARK: - Invalid cases
@@ -324,8 +574,17 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testGetURLGivenURLWithNumbersNoTLDThenInvalidURL() {
-        let initialUrl = "http://0123456789"
+    func testGetURLGivenNumbersWithDotsNotFullIPv4ThenInvalidURL() {
+        let initialUrl = "1.2.3"
+        let subject = DefaultURLFormatter()
+
+        let result = subject.getURL(entry: initialUrl)
+
+        XCTAssertNil(result)
+    }
+
+    func testGetURLGivenBracketedInvalidIPv6WithoutSchemeThenInvalidURL() {
+        let initialUrl = "[not:an:address]"
         let subject = DefaultURLFormatter()
 
         let result = subject.getURL(entry: initialUrl)
@@ -369,8 +628,8 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testGetURLGivenAddressWithBracketsThenInvalidURL() {
-        let initialUrl = "http://[2001:db8:85a3::8a2e:370:7334]"
+    func testGetURLGivenInvalidIPv6AddressWithBracketsThenInvalidURL() {
+        let initialUrl = "http://[2001:db8::zz]/"
         let subject = DefaultURLFormatter()
 
         let result = subject.getURL(entry: initialUrl)
@@ -432,8 +691,8 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertNil(result)
     }
 
-    func testGetURLGivenNoTLDThenInvalidURL() {
-        let initialUrl = "http://mozilla"
+    func testGetURLGivenNoSchemeDotlessHostThenInvalidURL() {
+        let initialUrl = "intranet/path"
         let subject = DefaultURLFormatter()
 
         let result = subject.getURL(entry: initialUrl)

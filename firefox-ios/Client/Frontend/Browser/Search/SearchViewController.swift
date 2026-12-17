@@ -194,9 +194,10 @@ final class SearchViewController: SiteTableViewController,
     }
 
     private func setupSearchEngineScrollViewConstraints() {
+        let safeArea = searchEngineContainerView.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            searchEngineScrollView.leadingAnchor.constraint(equalTo: searchEngineContainerView.leadingAnchor),
-            searchEngineScrollView.trailingAnchor.constraint(equalTo: searchEngineContainerView.trailingAnchor),
+            searchEngineScrollView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+            searchEngineScrollView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
             searchEngineScrollView.topAnchor.constraint(equalTo: searchEngineContainerView.topAnchor)
         ])
     }

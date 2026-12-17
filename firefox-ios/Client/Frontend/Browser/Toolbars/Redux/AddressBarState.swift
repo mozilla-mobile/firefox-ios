@@ -124,7 +124,21 @@ struct AddressBarState: StateType, Sendable, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? ToolbarModernAction else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
+
+        if let action = action as? ToolbarMiddlewareModernAction {
+            return handleToolbarMiddlewareModern(state: state, action: action)
+        } else if let action = action as? ToolbarModernAction {
+            return handleToolbarModernAction(state: state, action: action)
+        } else {
+            return defaultState(from: state)
+        }
+    }
+
+    @MainActor
+    private static func handleToolbarModernAction(state: Self, action: ToolbarModernAction) -> Self {
         switch action {
         case .didKeyboardRequestChange(let shouldShow):
             return state.copy(shouldShowKeyboard: shouldShow)
@@ -153,6 +167,14 @@ struct AddressBarState: StateType, Sendable, Equatable {
         }
     }
 
+    @MainActor
+    private static func handleToolbarMiddlewareModern(state: Self, action: ToolbarMiddlewareModernAction) -> Self {
+        switch action {
+        case .didLoadToolbars(let configuration):
+            return handleDidLoadToolbarsAction(state: state, configuration: configuration)
+        }
+    }
+
     // swiftlint:disable:next closure_body_length
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
         guard action.windowUUID == .unavailable || action.windowUUID == state.windowUUID
@@ -161,9 +183,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
         }
 
         switch action.actionType {
-        case ToolbarActionType.didLoadToolbars:
-            return handleDidLoadToolbarsAction(state: state, action: action)
-
         // Translation related actions
         case TranslationsActionType.didStartTranslatingPage,
             TranslationsActionType.translationCompleted,
@@ -174,9 +193,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
 
         case ToolbarActionType.urlDidChange:
             return handleUrlDidChangeAction(state: state, action: action)
-
-        case ToolbarActionType.didStartTyping:
-            return handleDidStartTypingAction(state: state, action: action)
 
         case SearchEngineSelectionActionType.didTapSearchEngine:
             return handleDidTapSearchEngine(state: state, action: action)
@@ -192,27 +208,11 @@ struct AddressBarState: StateType, Sendable, Equatable {
         }
     }
 
-    @MainActor
-    private static func handleDidLoadToolbarsAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction else { return defaultState(from: state) }
-
-        return state
-            .copy(editingAccessoryAction: nil)
-            .copy(url: nil)
-            .copy(searchTerm: nil)
-            .copy(hasOnlySecureContent: nil)
-            .copy(isWebsiteMode: false)
-            .copy(safeListedURLImageName: nil)
-            .copy(isEditing: false)
-            .copy(shouldShowKeyboard: false)
-            .copy(shouldSelectSearchTerm: false)
-            .copy(isLoading: false)
-            .copy(readerModeState: nil)
-            .copy(canSummarize: false)
-            .copy(translationConfiguration: nil)
-            .copy(didStartTyping: false)
-            .copy(isEmptySearch: true)
-            .copy(isNovaDesignEnabled: toolbarAction.isNovaDesignEnabled ?? state.isNovaDesignEnabled)
+    // The address bar state is created fresh with the toolbar component right before `browserDidLoad`
+    // is dispatched, so every other property is already at its initial value. Only the values that
+    // come from outside of the state need to be applied.
+    private static func handleDidLoadToolbarsAction(state: Self, configuration: ToolbarLoadConfiguration) -> Self {
+        return state.copy(isNovaDesignEnabled: configuration.isNovaDesignEnabled)
     }
 
     @MainActor
@@ -317,14 +317,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
             .copy(shouldSelectSearchTerm: false)
             .copy(didStartTyping: true)
             .copy(isEmptySearch: isEmpty)
-    }
-
-    private static func handleDidStartTypingAction(state: Self, action: Action) -> Self {
-        guard action is ToolbarAction else { return defaultState(from: state) }
-
-        return state
-            .copy(shouldSelectSearchTerm: false)
-            .copy(didStartTyping: true)
     }
 
     private static func handleDidTapSearchEngine(state: Self, action: Action) -> Self {

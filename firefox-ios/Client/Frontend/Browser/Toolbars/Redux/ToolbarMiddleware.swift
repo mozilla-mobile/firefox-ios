@@ -137,17 +137,19 @@ final class ToolbarMiddleware {
 
             toolbarTelemetry.middleButtonType(middleButton)
 
-            let action = ToolbarAction(
+            let configuration = ToolbarLoadConfiguration(
                 toolbarPosition: toolbarPosition,
                 toolbarLayout: toolbarLayout,
                 tabTrayButtonStyle: tabTrayButtonStyle,
                 isTranslucent: toolbarHelper.shouldBlur(),
                 middleButton: middleButton,
                 isTranslationsEnabled: prefs.boolForKey(PrefsKeys.Settings.translationsFeature) ?? true,
-                isNovaDesignEnabled: featureFlagsProvider.isEnabled(.novaDesign),
-                windowUUID: uuid,
-                actionType: ToolbarActionType.didLoadToolbars)
-            store.dispatch(action)
+                isNovaDesignEnabled: featureFlagsProvider.isEnabled(.novaDesign)
+            )
+            store.dispatch(
+                ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+                forWindowUUID: uuid
+            )
             dispatchGoogleLensAvailability(for: uuid)
 
         default:

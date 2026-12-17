@@ -1,6 +1,9 @@
 /* VoiceOver announcement spoken aloud to accessibility users when an email mask is inserted successfully. */
 "RelayMask.RelayEmailMaskInsertedA11yAnnouncement.v147" = "වි-තැපැල් වැස්ම ඇතුළු කෙරිණි";
 
+/* Website link title that takes users to a website to learn additional information about the Relay email mask feature. */
+"RelayMask.RelayEmailMaskSettingsLearnMore.v146" = "තව දැනගන්න";
+
 /* Button title which takes users to a webpage to manage their Relay email masks and related settings. */
 "RelayMask.RelayEmailMaskSettingsManageEmailMasks.v146" = "වි-තැපැල් වැසුම් කළමනාකරණය";
 

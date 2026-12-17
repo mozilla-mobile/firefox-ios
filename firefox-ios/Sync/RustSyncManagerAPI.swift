@@ -95,6 +95,16 @@ public final class RustSyncManagerAPI: Sendable {
         }
     }
 
+    public func reportEngineToggledSyncSettingsTelemetry(engine: String,
+                                                         enabled: Bool,
+                                                         enabledCount: Int32?) {
+        DispatchQueue.global().async {
+            SyncManagerComponent.reportEngineToggledSyncSettingsTelemetry(engine: engine,
+                                                                          enabled: enabled,
+                                                                          enabledCount: enabledCount)
+        }
+    }
+
     public func getAvailableEngines(completion: @escaping @Sendable ([String]) -> Void) {
         DispatchQueue.global().async { [unowned self] in
             let engines = self.api.getAvailableEngines()

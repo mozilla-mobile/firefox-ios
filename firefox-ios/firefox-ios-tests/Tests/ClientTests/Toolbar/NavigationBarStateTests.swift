@@ -37,20 +37,25 @@ final class NavigationBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = navigationBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let configuration = ToolbarLoadConfiguration(
+            toolbarPosition: .bottom,
+            toolbarLayout: .version1,
+            tabTrayButtonStyle: .number,
+            isTranslucent: true,
+            middleButton: .home,
+            isTranslationsEnabled: true,
+            isNovaDesignEnabled: true
+        )
+
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                toolbarPosition: .bottom,
-                toolbarLayout: .version1,
-                isTranslucent: true,
-                middleButton: .newTab,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didLoadToolbars
-            )
+            ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
-        XCTAssertEqual(newState.middleButton, .newTab)
+        XCTAssertEqual(newState.middleButton, .home)
+        XCTAssertTrue(newState.isNovaDesignEnabled)
     }
 
     func test_navigationMiddleButtonDidChangeAction_updatesMiddleButton() {

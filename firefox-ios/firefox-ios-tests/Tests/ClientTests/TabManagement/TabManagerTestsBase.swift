@@ -56,6 +56,7 @@ class TabManagerTestsBase: XCTestCase {
     func createSubject(tabs: [Tab] = [],
                        windowUUID: WindowUUID? = nil,
                        shouldSkipSessionRestore: Bool = false,
+                       groupManager: (any TabGroupManaging)? = nil,
                        file: StaticString = #filePath,
                        line: UInt = #line) -> TabManagerImplementation {
         let subject = TabManagerImplementation(
@@ -63,6 +64,8 @@ class TabManagerTestsBase: XCTestCase {
             imageStore: mockDiskImageStore,
             uuid: ReservedWindowUUID(uuid: windowUUID ?? tabWindowUUID, isNew: false),
             tabDataStore: mockTabStore,
+            tabGroupManager: groupManager,
+            isTabGroupsEnabled: groupManager != nil,
             tabSessionStore: mockSessionStore,
             themeManager: mockThemeManager,
             tabs: tabs,

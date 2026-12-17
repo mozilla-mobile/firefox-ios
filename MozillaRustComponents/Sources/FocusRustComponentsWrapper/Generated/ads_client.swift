@@ -1693,15 +1693,17 @@ public struct MozAdsRequestOptions: Equatable, Hashable {
     public var flags: [String: Bool]?
     public var ohttp: Bool?
     public var relevance: [String: Double]?
+    public var supportsRedirectAds: Bool?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blocks: [String]? = nil, cachePolicy: MozAdsCachePolicy? = nil, flags: [String: Bool]? = nil, ohttp: Bool? = nil, relevance: [String: Double]? = nil) {
+    public init(blocks: [String]? = nil, cachePolicy: MozAdsCachePolicy? = nil, flags: [String: Bool]? = nil, ohttp: Bool? = nil, relevance: [String: Double]? = nil, supportsRedirectAds: Bool? = nil) {
         self.blocks = blocks
         self.cachePolicy = cachePolicy
         self.flags = flags
         self.ohttp = ohttp
         self.relevance = relevance
+        self.supportsRedirectAds = supportsRedirectAds
     }
 
     
@@ -1724,7 +1726,8 @@ public struct FfiConverterTypeMozAdsRequestOptions: FfiConverterRustBuffer {
                 cachePolicy: FfiConverterOptionTypeMozAdsCachePolicy.read(from: &buf), 
                 flags: FfiConverterOptionDictionaryStringBool.read(from: &buf), 
                 ohttp: FfiConverterOptionBool.read(from: &buf), 
-                relevance: FfiConverterOptionDictionaryStringDouble.read(from: &buf)
+                relevance: FfiConverterOptionDictionaryStringDouble.read(from: &buf), 
+                supportsRedirectAds: FfiConverterOptionBool.read(from: &buf)
         )
     }
 
@@ -1734,6 +1737,7 @@ public struct FfiConverterTypeMozAdsRequestOptions: FfiConverterRustBuffer {
         FfiConverterOptionDictionaryStringBool.write(value.flags, into: &buf)
         FfiConverterOptionBool.write(value.ohttp, into: &buf)
         FfiConverterOptionDictionaryStringDouble.write(value.relevance, into: &buf)
+        FfiConverterOptionBool.write(value.supportsRedirectAds, into: &buf)
     }
 }
 
@@ -2500,6 +2504,8 @@ public enum MozAdsReportReason: Equatable, Hashable {
     case scam
     case misleading
     case offensive
+    case other(String
+    )
 
 
 
@@ -2533,6 +2539,9 @@ public struct FfiConverterTypeMozAdsReportReason: FfiConverterRustBuffer {
         
         case 6: return .offensive
         
+        case 7: return .other(try FfiConverterString.read(from: &buf)
+        )
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -2564,6 +2573,11 @@ public struct FfiConverterTypeMozAdsReportReason: FfiConverterRustBuffer {
         case .offensive:
             writeInt(&buf, Int32(6))
         
+        
+        case let .other(v1):
+            writeInt(&buf, Int32(7))
+            FfiConverterString.write(v1, into: &buf)
+            
         }
     }
 }

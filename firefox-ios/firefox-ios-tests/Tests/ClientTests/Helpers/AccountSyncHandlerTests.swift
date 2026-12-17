@@ -100,6 +100,18 @@ class AccountSyncHandlerTests: XCTestCase {
         wait(for: [expectation], timeout: 1.0)
         XCTAssertEqual(profile.storeAndSyncTabsCalled, 2)
     }
+
+    func testTabDidGainFocus_whenDependenciesResetBeforeSync_stillSyncs() {
+        let expectation = XCTestExpectation(description: "storeAndSyncTabs called after dependencies are reset")
+        let subject = AccountSyncHandler(with: profile, debounceTime: 0.1, onSyncCompleted: {
+            expectation.fulfill()
+        })
+        subject.tabDidGainFocus(createTab(profile: profile))
+        DependencyHelperMock().reset()
+
+        wait(for: [expectation], timeout: 1.0)
+        XCTAssertEqual(profile.storeAndSyncTabsCalled, 1)
+    }
 }
 
 // MARK: - Helper methods

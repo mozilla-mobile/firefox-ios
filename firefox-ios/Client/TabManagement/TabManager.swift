@@ -18,6 +18,7 @@ enum TabsDeletionPeriod: String {
 // MARK: - TabManager protocol
 @MainActor
 protocol TabManager: AnyObject {
+    var tabGroupManager: (any TabGroupManaging)? { get }
     nonisolated var windowUUID: WindowUUID { get }
     var isRestoringTabs: Bool { get }
     var tabRestoreHasFinished: Bool { get }
@@ -30,6 +31,12 @@ protocol TabManager: AnyObject {
     var privateTabs: [Tab] { get }
 
     subscript(webView: WKWebView) -> Tab? { get }
+
+    // MARK: - Tab Groups
+    /// Closes this window's tabs in the group, then removes the group.
+    func deleteTabGroup(_ groupID: TabGroupID) throws
+    /// Moves this window's tabs in the group to All Tabs, then removes the group.
+    func ungroupTabGroup(_ groupID: TabGroupID) throws
 
     // MARK: - Add/Remove Delegate
     func addDelegate(_ delegate: TabManagerDelegate)
@@ -107,6 +114,12 @@ protocol TabManager: AnyObject {
     /// restored from the tab session store on selection. Tabs whose UUID already exists are skipped.
     /// - Parameter tabDataList: the tab data collected from the other windows being merged.
     func addTabs(fromWindowMergeData tabDataList: [TabData])
+
+    /// The groups of this window's tabs, to move with them into another window.
+    func tabGroupDataForWindowMerge() -> [TabGroupData]
+
+    /// Adds the groups of tabs moved here from another window. Call it before adding the tabs.
+    func addTabGroups(fromWindowMergeData tabGroupData: [TabGroupData])
 
     /// Empties this window's tab list after its tabs were copied into another window by
     /// `tabDataForWindowMerge()`. The tabs' session data and screenshots are deliberately left on

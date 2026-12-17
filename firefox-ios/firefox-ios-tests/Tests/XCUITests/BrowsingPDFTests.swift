@@ -7,7 +7,7 @@ import Common
 
 let PDF_website = [
     "url": "https://storage.googleapis.com/mobile_test_assets/public/pdf-test.pdf",
-    "urlValue": "education.gov.yk.ca",
+    "urlValue": "yukon.ca",
     "pdfValue": "storage.googleapis.com",
     "bookmarkLabel": "https://storage.googleapis.com/mobile_test_assets/public/pdf-test.pdf",
     "longUrlValue": "http://www.education.gov.yk.ca/",
@@ -26,12 +26,14 @@ let largePDF2 = [
 ]
 
 class BrowsingPDFTests: BaseTestCase {
-    let url = XCUIApplication().textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
     private var topSites: TopSitesScreen!
     private var browser: BrowserScreen!
     private var pdf: PDFScreen!
     private var library: LibraryScreen!
     private var tabTrayScreen: TabTrayScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var mainMenuScreen: MainMenuScreen!
+    private var readingListScreen: ReadingListScreen!
 
     override func setUp() async throws {
         // Test name looks like: "[Class testFunc]", parse out the function name
@@ -41,18 +43,21 @@ class BrowsingPDFTests: BaseTestCase {
         browser = BrowserScreen(app: app)
         library = LibraryScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        mainMenuScreen = MainMenuScreen(app: app)
+        readingListScreen = ReadingListScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307116
     func testOpenPDFViewer() {
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
-        mozWaitForValueContains(url, value: PDF_website["pdfValue"]!)
+        browser.assertAddressBarContains(value: PDF_website["pdfValue"]!)
         // Swipe Up and Down
-        app.swipeUp()
-        mozWaitForElementToExist(app.staticTexts["1 of 1"])
-        app.swipeDown()
-        mozWaitForElementToExist(app.staticTexts["1 of 1"])
+        pdf.swipeUpOnDocument()
+        pdf.assertPageCounterExists()
+        pdf.swipeDownOnDocument()
+        pdf.assertPageCounterExists()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307117
@@ -61,7 +66,7 @@ class BrowsingPDFTests: BaseTestCase {
         topSites.assertVisible()
 
         // Open the PDF URL and wait for the page to load
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
 
         // Tap on a link within the PDF and check that the website is shown
@@ -83,54 +88,29 @@ class BrowsingPDFTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307118
     func testLongPressOnPDFLink() {
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
         // Long press on a link on the pdf and check the options shown
-        longPressOnPdfLink()
-
-        if #unavailable(iOS 26) {
-            waitForElementsToExist(
-                [
-                    app.staticTexts[PDF_website["longUrlValue"]!],
-                    app.buttons["Open"],
-                    app.buttons["Add to Reading List"]
-                ]
-            )
-        }
-        if #available(iOS 26, *) {
-            mozWaitForElementToExist(app.menuItems["Copy"])
-        } else if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.buttons["Copy Link"])
-        } else {
-            mozWaitForElementToExist(app.buttons["Copy"])
-        }
-        if #available(iOS 27, *) {
-            // For iOS 27, only "Copy" and "Open Link" are available.
-            mozWaitForElementToExist(app.menuItems["Open Link"])
-        } else if #available(iOS 26, *) {
-            mozWaitForElementToExist(app.menuItems["Share…"])
-        } else {
-            mozWaitForElementToExist(app.buttons["Share…"])
-        }
+        pdf.longPressOnLink(atIndex: 0)
+        pdf.assertLinkContextMenuDisplayed(linkURL: PDF_website["longUrlValue"]!)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307119
     // Regression
     func testLongPressOnPDFLinkToAddToReadingList() {
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
         // Long press on a link on the pdf and check the options shown
-        longPressOnPdfLink()
+        pdf.longPressOnLink(atIndex: 0)
 
         if #unavailable(iOS 26) {
-            mozWaitForElementToExist(app.staticTexts[PDF_website["longUrlValue"]!])
-            app.buttons["Add to Reading List"].waitAndTap()
-            navigator.nowAt(BrowserTab)
+            pdf.addLinkToReadingListFromLinkMenu(linkURL: PDF_website["longUrlValue"]!)
 
             // Go to reading list and check that the item is there
-            navigator.goto(LibraryPanel_ReadingList)
-            let savedToReadingList = app.tables["ReadingTable"].cells.staticTexts[PDF_website["longUrlValue"]!]
-            mozWaitForElementToExist(savedToReadingList)
+            toolbarScreen.tapSettingsMenuButton()
+            mainMenuScreen.tapBookmarks()
+            library.selectPanel(.readingList)
+            readingListScreen.waitForArticle(PDF_website["longUrlValue"]!)
         }
     }
 
@@ -138,15 +118,15 @@ class BrowsingPDFTests: BaseTestCase {
     // Smoketest
     func testPinPDFtoTopSites() {
         // 1. Open a PDF and pin it to Top Sites.
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
 
-        // Assumes BrowserTabMenuMore and PinToTopSitesPAM are custom navigator actions
-        navigator.goto(BrowserTabMenuMore)
-        navigator.performAction(Action.PinToTopSitesPAM)
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.expandMenuIfNeeded()
+        mainMenuScreen.tapAddToShortcuts()
 
         // 2. Go to the homepage and verify the PDF is pinned.
-        navigator.performAction(Action.OpenNewTabFromTabTray)
+        toolbarScreen.openNewTabFromTabTray()
 
         // Wait for the pinned item to exist on the Top Sites screen.
         let bookmarkLabel = PDF_website["bookmarkLabel"]!
@@ -161,7 +141,7 @@ class BrowsingPDFTests: BaseTestCase {
         browser.assertAddressBarContains(value: PDF_website["pdfValue"]!)
 
         // 4. Go back to the homepage and unpin the item.
-        navigator.performAction(Action.OpenNewTabFromTabTray)
+        toolbarScreen.openNewTabFromTabTray()
         topSites.assertTopSiteExists(named: bookmarkLabel)
 
         // Long-press the pinned site to open the context menu.
@@ -177,20 +157,19 @@ class BrowsingPDFTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2307121
     // Smoketest
     func testBookmarkPDF() {
-        library = LibraryScreen(app: app)
         // Open the PDF URL and wait for the page to load
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
         waitForTabsButton()
 
         // Navigate to the browser menu and perform the bookmark action
-        navigator.goto(BrowserTabMenu)
-        navigator.performAction(Action.Bookmark)
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.tapBookmarkPage()
         waitForTabsButton()
 
         // Navigate to the bookmarks section
-        navigator.goto(BrowserTabMenu)
-        navigator.goto(LibraryPanel_Bookmarks)
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.tapBookmarks()
 
         // Assert that the bookmarked item exists
         library.assertBookmarkExists(named: PDF_website["bookmarkLabel"]!)
@@ -200,16 +179,18 @@ class BrowsingPDFTests: BaseTestCase {
     // Regression
     func testSwitchTabsWhileDownloadingPDF() {
         // Step 1: Open a large PDF in a tab. The PDF starts downloading.
-        navigator.openURL(largePDF1["url"]!)
+        browser.openURL(largePDF1["url"]!)
         waitUntilDownloadStarts()
 
         // Step 2: Switch to another tab and open another large PDF. All PDF files load properly.
-        navigator.openNewURL(urlString: largePDF2["url"]!)
+        waitForTabsButton()
+        toolbarScreen.openNewTabFromTabTray()
+        browser.openURL(largePDF2["url"]!)
         waitUntilPageLoad(timeout: TIMEOUT_LONG)
         browser.assertAddressBarContains(value: largePDF2["pdfValue"]!, timeout: PDF_TIMEOUT)
 
         // Step 3: Return to the first PDF tab. It should be loading or loaded.
-        navigator.goto(TabTray)
+        toolbarScreen.openTabTray()
         tabTrayScreen.tapTabAtIndex(index: 0)
         waitUntilPageLoad(timeout: TIMEOUT_LONG)
         browser.assertAddressBarContains(value: largePDF1["pdfValue"]!, timeout: PDF_TIMEOUT)
@@ -219,29 +200,21 @@ class BrowsingPDFTests: BaseTestCase {
     // Regression
     func testTabNameForPDFIsTheFileName() {
         // 1. Open a PDF and check the tab is named after the file, not after the file URL
-        navigator.openURL(PDF_website["url"]!)
+        browser.openURL(PDF_website["url"]!)
         waitUntilPageLoad()
         waitForTabsButton()
-        navigator.goto(TabTray)
+        toolbarScreen.openTabTray()
         tabTrayScreen.assertSomeTabTitleContains(PDF_website["tabTitle"]!)
         tabTrayScreen.assertNoTabTitleContains("file://")
 
         // 2. Open a second PDF in a new tab, each tab keeps the name of its own file
-        navigator.performAction(Action.OpenNewTabFromTabTray)
-        navigator.openURL(PDF_website["secondUrl"]!)
+        tabTrayScreen.tapOnNewTabButton()
+        browser.openURL(PDF_website["secondUrl"]!)
         waitUntilPageLoad()
         waitForTabsButton()
-        navigator.goto(TabTray)
+        toolbarScreen.openTabTray()
         tabTrayScreen.assertSomeTabTitleContains(PDF_website["secondTabTitle"]!)
         tabTrayScreen.assertSomeTabTitleContains(PDF_website["tabTitle"]!)
         tabTrayScreen.assertNoTabTitleContains("file://")
-    }
-
-    private func longPressOnPdfLink() {
-        let link = app.webViews.links.element(boundBy: 0)
-        mozWaitForElementToExist(link)
-        let startCoordinate = link.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0))
-        let endCoordinate = link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        startCoordinate.press(forDuration: 3, thenDragTo: endCoordinate)
     }
 }

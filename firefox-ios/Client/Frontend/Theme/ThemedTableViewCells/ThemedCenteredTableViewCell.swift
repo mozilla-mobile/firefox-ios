@@ -16,6 +16,8 @@ class ThemedCenteredTableViewCell: ThemedTableViewCell {
         label.font = FXFontStyles.Regular.body.scaledFont()
     }
 
+    private var isTitleEnabled = true
+
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         setupLayout()
@@ -23,6 +25,12 @@ class ThemedCenteredTableViewCell: ThemedTableViewCell {
 
     func setTitle(to title: String) {
         centeredLabel.text = title
+    }
+
+    /// Dims the title when the row is a button that cannot be used right now.
+    func setTitleEnabled(_ isEnabled: Bool, theme: Theme) {
+        isTitleEnabled = isEnabled
+        centeredLabel.textColor = titleColor(theme: theme)
     }
 
     func setAccessibilities(traits: UIAccessibilityTraits, identifier: String) {
@@ -57,11 +65,16 @@ class ThemedCenteredTableViewCell: ThemedTableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
         centeredLabel.text = nil
+        isTitleEnabled = true
         setupLayout()
     }
 
     override func applyTheme(theme: Theme) {
         super.applyTheme(theme: theme)
-        centeredLabel.textColor = theme.colors.textCritical
+        centeredLabel.textColor = titleColor(theme: theme)
+    }
+
+    private func titleColor(theme: Theme) -> UIColor {
+        return isTitleEnabled ? theme.colors.textCritical : theme.colors.textDisabled
     }
 }

@@ -93,6 +93,7 @@ class BrowserViewController: UIViewController,
     var zoomManager: ZoomPageManager
     let documentLogger: DocumentLogger
     var downloadHelper: DownloadHelper?
+    private let urlFormatter: URLFormatter
 
     // MARK: Optional UI elements
 
@@ -149,7 +150,7 @@ class BrowserViewController: UIViewController,
     private var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter?
 
     /// Set on background if the VPN is running
-    private var shouldShowVPNStatusPill = false
+    private var vpnStatusPillBackgroundDate: Date?
     private lazy var vpnStatusPillPresenter = VPNStatusPillPresenter(topAnchorView: header) { [weak self] in
         self?.navigationHandler?.presentVPNSettings()
     }
@@ -478,7 +479,6 @@ class BrowserViewController: UIViewController,
     // This is set when the user taps "Download Link" from the context menu. We then force a
     // download of the next request through the `WKNavigationDelegate` that matches this web view.
     weak var pendingDownloadWebView: WKWebView?
-
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
 
@@ -529,7 +529,8 @@ class BrowserViewController: UIViewController,
         appAuthenticator: AppAuthenticationProtocol = AppAuthenticator(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         userInitiatedQueue: DispatchQueueInterface = DispatchQueue.global(qos: .userInitiated),
-        recordVisitManager: RecordVisitObserving? = nil
+        recordVisitManager: RecordVisitObserving? = nil,
+        urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.summarizerNimbusUtils = summarizerNimbusUtils
         self.profile = profile
@@ -554,6 +555,7 @@ class BrowserViewController: UIViewController,
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
         self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
+        self.urlFormatter = urlFormatter
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
         self.swipeGestureFeatureFlagProvider = SwipeGestureFeatureFlagProvider()
@@ -666,9 +668,11 @@ class BrowserViewController: UIViewController,
 
     func searchBarPositionDidChange(newSearchBarPosition: SearchBarPosition?) {
         guard let newSearchBarPosition else { return }
-        // iPhone Duo edge case: Changing top bar mode to bottom from the app settings should not
-        // update the UI to bottom bar when in expanded mode.
-        let effectiveSearchBarPosition: SearchBarPosition = traitCollection.duoExpanded ? .top : newSearchBarPosition
+        // The position selected in settings is not applied when the layout can't show the bottom toolbar
+        // (iPhone landscape, iPhone Duo expanded). It's kept as the user preference and applied once the
+        // layout allows it, see `updateAddressToolbarContainerPosition`.
+        let effectiveSearchBarPosition = toolbarHelper.effectiveSearchBarPosition(for: newSearchBarPosition,
+                                                                                  traitCollection: traitCollection)
 
         isBottomSearchBar = effectiveSearchBarPosition == .bottom
         tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
@@ -797,6 +801,11 @@ class BrowserViewController: UIViewController,
         updateStatusBarVisibility()
     }
 
+    /// Uses the laid out position, not the user preference: landscape and the expanded Duo move a bottom bar to the top.
+    var isKeyboardShowingWithBottomAddressBar: Bool {
+        return keyboardState != nil && isBottomSearchBar
+    }
+
     func updateStatusBarVisibility() {
         UIView.animate(withDuration: 0.2) {
             self.setNeedsStatusBarAppearanceUpdate()
@@ -855,7 +864,7 @@ class BrowserViewController: UIViewController,
         updateTopTabs(showTopTabs: showTopTabs)
         updateToolbarDisplay(shouldUpdateBlurViews: shouldUpdateBlurViews)
 
-        // update keyboard's related view constraints if is visible 
+        // update keyboard's related view constraints if is visible
         if keyboardState != nil {
             adjustBottomSearchBarForKeyboard()
         }
@@ -908,7 +917,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
-        shouldShowVPNStatusPill = vpnStatusPillPresenter.isVPNRunning
+        vpnStatusPillBackgroundDate = vpnStatusPillPresenter.isVPNRunning ? Date() : nil
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -1413,7 +1422,7 @@ class BrowserViewController: UIViewController,
                                                 searchBarPosition: searchBarPosition)
             }
         } else {
-            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread. 
+            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread.
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 performNotificationHandler(notificationName,
@@ -2199,13 +2208,17 @@ class BrowserViewController: UIViewController,
 
     // MARK: - VPN status pill
 
-    /// Only shows the pill when the app returns from the background, if the VPN was on when it left.
+    // shows the pill when the app returns from background after the inactivity threshold,
+    // only if vpn was on at background time
     private func showVPNStatusPillIfNeeded() {
-        guard shouldShowVPNStatusPill,
+        guard let backgroundDate = vpnStatusPillBackgroundDate,
+              VPNStatusPillPresenter.skipNextInactivityThreshold
+                || VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnStatusPill)
         else { return }
-        shouldShowVPNStatusPill = false
+        vpnStatusPillBackgroundDate = nil
+        VPNStatusPillPresenter.skipNextInactivityThreshold = false // for debug setting
         vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
@@ -2894,9 +2907,9 @@ class BrowserViewController: UIViewController,
     func didSubmitSearchText(_ text: String) {
         guard let currentTab = tabManager.selectedTab else { return }
 
-        if let fixupURL = URIFixup.getURL(text) {
+        if let url = urlFormatter.getURL(entry: text) {
             // The user entered a URL, so use it.
-            finishEditingAndSubmit(fixupURL, visitType: VisitType.typed, forTab: currentTab)
+            finishEditingAndSubmit(url, visitType: VisitType.typed, forTab: currentTab)
             return
         }
 

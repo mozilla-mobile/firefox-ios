@@ -54,30 +54,26 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let configuration = ToolbarLoadConfiguration(
+            toolbarPosition: .top,
+            toolbarLayout: .version1,
+            tabTrayButtonStyle: .number,
+            isTranslucent: false,
+            middleButton: .newTab,
+            isTranslationsEnabled: true,
+            isNovaDesignEnabled: true
+        )
+
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didLoadToolbars
-            )
+            ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
-
-        XCTAssertNil(newState.url)
-        XCTAssertNil(newState.searchTerm)
-        XCTAssertNil(newState.hasOnlySecureContent)
-        XCTAssertFalse(newState.isWebsiteMode)
-        XCTAssertNil(newState.safeListedURLImageName)
-        XCTAssertFalse(newState.isEditing)
-        XCTAssertFalse(newState.shouldShowKeyboard)
-        XCTAssertFalse(newState.shouldSelectSearchTerm)
-        XCTAssertFalse(newState.isLoading)
-        XCTAssertNil(newState.readerModeState)
-        XCTAssertFalse(newState.didStartTyping)
-        XCTAssertTrue(newState.isEmptySearch)
-        XCTAssertNil(newState.translationConfiguration)
-        XCTAssertNil(newState.editingAccessoryAction)
+        XCTAssertTrue(newState.isNovaDesignEnabled)
+        // Only the Nova flag comes from the configuration, everything else keeps its initial value
+        XCTAssertEqual(newState, initialState.copy(isNovaDesignEnabled: true))
     }
 
     func test_googleLensAvailabilityDidChangeAction_withGoogleLensDisabled_removesEditingAccessoryAction() {
@@ -675,21 +671,21 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(newState.shouldSelectSearchTerm)
     }
 
-    func test_didStartTypingAction_returnsExpectedState() {
+    func test_searchTermDidChangeAction_whenAlreadyTyping_doesNotChangeState() {
         let initialState = createSubject()
+            .copy(isEditing: true)
+            .copy(didStartTyping: true)
+            .copy(shouldSelectSearchTerm: false)
+            .copy(isEmptySearch: false)
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartTyping
-            )
+            ToolbarModernAction.searchTermDidChange(isEmpty: false),
+            windowUUID
         )
 
-        XCTAssertEqual(newState.windowUUID, windowUUID)
-        XCTAssertTrue(newState.didStartTyping)
-        XCTAssertFalse(newState.shouldSelectSearchTerm)
+        XCTAssertEqual(newState, initialState)
     }
 
     // MARK: - Private

@@ -11,6 +11,19 @@ import XCTest
 @testable import Client
 
 class MockTabManager: TabManager {
+    var tabGroupManager: (any TabGroupManaging)?
+
+    var deletedTabGroupIDs: [TabGroupID] = []
+    var ungroupedTabGroupIDs: [TabGroupID] = []
+
+    func deleteTabGroup(_ groupID: TabGroupID) throws {
+        deletedTabGroupIDs.append(groupID)
+    }
+
+    func ungroupTabGroup(_ groupID: TabGroupID) throws {
+        ungroupedTabGroupIDs.append(groupID)
+    }
+
     let windowUUID: WindowUUID
     var isRestoringTabs = false
     var tabRestoreHasFinished = false
@@ -205,6 +218,18 @@ class MockTabManager: TabManager {
     func addTabs(fromWindowMergeData tabDataList: [TabData]) {
         addTabsFromWindowMergeCalled += 1
         addedWindowMergeTabData = tabDataList
+    }
+
+    var tabGroupDataForWindowMergeResult: [TabGroupData] = []
+    func tabGroupDataForWindowMerge() -> [TabGroupData] {
+        return tabGroupDataForWindowMergeResult
+    }
+
+    var addedWindowMergeTabGroupData: [TabGroupData] = []
+    var addTabGroupsFromWindowMergeCalledBeforeTabs: Bool?
+    func addTabGroups(fromWindowMergeData tabGroupData: [TabGroupData]) {
+        addTabGroupsFromWindowMergeCalledBeforeTabs = addTabsFromWindowMergeCalled == 0
+        addedWindowMergeTabGroupData.append(contentsOf: tabGroupData)
     }
 
     var discardTabsMovedToAnotherWindowCalled = 0

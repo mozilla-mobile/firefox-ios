@@ -49,6 +49,22 @@ final class TabManagerClearHistoryTests: TabManagerTestsBase {
     }
 
     @MainActor
+    func testClearAllTabsHistory_keepsGroupIDOnReplacementTab() throws {
+        let groupID = UUID()
+        for url in [URL(string: "https://example.com")!, URL(string: "internal://local/about/home")!] {
+            let subject = createSubject()
+            let originalTab = subject.addTab(URLRequest(url: url), zombie: true, groupID: groupID)
+            subject.selectTab(originalTab)
+
+            subject.clearAllTabsHistory()
+
+            let replacement = try XCTUnwrap(subject.selectedTab)
+            XCTAssertNotEqual(replacement.tabUUID, originalTab.tabUUID)
+            XCTAssertEqual(replacement.groupID, groupID)
+        }
+    }
+
+    @MainActor
     func testClearAllTabsHistory_doesNothing_whenNoSelectedTab() {
         let subject = createSubject(tabs: [])
 

@@ -42,4 +42,12 @@ public final class SyncManagerComponent: Sendable {
 
         GleanMetrics.SyncSettings.save.record(extras)
     }
+
+    public static func reportEngineToggledSyncSettingsTelemetry(engine: String, enabled: Bool, enabledCount: Int32?) {
+        let extras = GleanMetrics.SyncSettings.EngineToggledExtra(enabled: enabled,
+                                                                  enabledCount: enabledCount,
+                                                                  engine: engine)
+
+        GleanMetrics.SyncSettings.engineToggled.record(extras)
+    }
 }
