@@ -73,7 +73,7 @@ class DownloadsTests: BaseTestCase {
                 app.buttons[AccessibilityIdentifiers.Alert.downloadNow]
             ]
         )
-        app.buttons[AccessibilityIdentifiers.Alert.downloadCancel].waitAndTap()
+        app.buttons[AccessibilityIdentifiers.Alert.downloadCancel].firstMatch.waitAndTap()
         navigator.goto(BrowserTabMenu)
         navigator.goto(LibraryPanel_Downloads)
         checkTheNumberOfDownloadedItems(items: 0)
@@ -223,7 +223,7 @@ class DownloadsTests: BaseTestCase {
         app.webViews.firstMatch.swipeLeft()
         for _ in 0..<numberOfDownloads {
             app.webViews.links[testFileName].firstMatch.waitAndTap()
-            app.buttons[AccessibilityIdentifiers.Alert.downloadNow].waitAndTap()
+            app.buttons[AccessibilityIdentifiers.Alert.downloadNow].firstMatch.waitAndTap()
         }
         waitForTabsButton()
     }
