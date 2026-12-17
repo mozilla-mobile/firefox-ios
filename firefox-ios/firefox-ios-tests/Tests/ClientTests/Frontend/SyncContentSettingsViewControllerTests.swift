@@ -201,7 +201,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
 
         let events = gleanWrapper.savedEvents.compactMap { $0 as? EventMetricType<NoExtras> }
         XCTAssertEqual(events.count, 1)
-        XCTAssert(events.first === GleanMetrics.Sync.cwtsUpgradeNoticeShown)
+        XCTAssert(events.first === GleanMetrics.SyncSettings.cwtsUpgradeNoticeShown)
     }
 
     func testSyncUpdateBanner_whenClosed_recordsDismissalAndStaysHidden() throws {
@@ -222,7 +222,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
         XCTAssertTrue(reopened.generateSettings().first?.children.first is ManageFxAccountSetting)
         let events = gleanWrapper.savedEvents.compactMap { $0 as? EventMetricType<NoExtras> }
         XCTAssertEqual(events.count, 1)
-        XCTAssert(events.first === GleanMetrics.Sync.cwtsUpgradeNoticeDismissed)
+        XCTAssert(events.first === GleanMetrics.SyncSettings.cwtsUpgradeNoticeDismissed)
     }
 
     func testSyncUpdateBanner_whenLearnMoreIsTapped_opensArticleFromEachEntryPoint() throws {
@@ -256,7 +256,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
 
         let events = gleanWrapper.savedEvents.compactMap { $0 as? EventMetricType<NoExtras> }
         XCTAssertEqual(events.count, 2)
-        XCTAssertTrue(events.allSatisfy { $0 === GleanMetrics.Sync.cwtsUpgradeNoticeLinkClicked })
+        XCTAssertTrue(events.allSatisfy { $0 === GleanMetrics.SyncSettings.cwtsUpgradeNoticeLinkClicked })
     }
 
     func testSyncUpdateLearnMoreURL_includesLocaleAndInProductParameters() throws {

@@ -1318,40 +1318,6 @@ settings_menu:
 
 # Sync
 sync:
-  cwts_upgrade_notice_shown:
-    type: event
-    description: |
-      Recorded when the per-device Sync update notice becomes visible in Account settings,
-      once per visit.
-    bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
-    data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
-    notification_emails:
-      - fx-ios-data-stewards@mozilla.com
-    expires: never
-  cwts_upgrade_notice_dismissed:
-    type: event
-    description: |
-      Recorded when the user closes the per-device Sync update notice in Account settings.
-    bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
-    data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
-    notification_emails:
-      - fx-ios-data-stewards@mozilla.com
-    expires: never
-  cwts_upgrade_notice_link_clicked:
-    type: event
-    description: |
-      Recorded when the user taps Learn more in the per-device Sync update notice in Account settings.
-    bugs:
-      - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
-    data_reviews:
-      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
-    notification_emails:
-      - fx-ios-data-stewards@mozilla.com
-    expires: never
   open_tab:
     type: counter
     description: |

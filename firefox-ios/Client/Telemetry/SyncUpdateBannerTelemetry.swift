@@ -12,14 +12,14 @@ struct SyncUpdateBannerTelemetry {
     }
 
     func recordShown() {
-        gleanWrapper.recordEvent(for: GleanMetrics.Sync.cwtsUpgradeNoticeShown)
+        gleanWrapper.recordEvent(for: GleanMetrics.SyncSettings.cwtsUpgradeNoticeShown)
     }
 
     func recordLinkClicked() {
-        gleanWrapper.recordEvent(for: GleanMetrics.Sync.cwtsUpgradeNoticeLinkClicked)
+        gleanWrapper.recordEvent(for: GleanMetrics.SyncSettings.cwtsUpgradeNoticeLinkClicked)
     }
 
     func recordDismissed() {
-        gleanWrapper.recordEvent(for: GleanMetrics.Sync.cwtsUpgradeNoticeDismissed)
+        gleanWrapper.recordEvent(for: GleanMetrics.SyncSettings.cwtsUpgradeNoticeDismissed)
     }
 }
