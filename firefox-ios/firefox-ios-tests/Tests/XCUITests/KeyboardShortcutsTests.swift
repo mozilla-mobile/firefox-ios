@@ -40,11 +40,14 @@ class KeyboardShortcutsTests: BaseTestCase {
         // A new tab is opened by pressing Command+T
         pressShortcut("t",
                       until: { toolbarScreen.tabsButtonHasValue("2", timeout: shortcutAttemptTimeout) },
+                      retryOnlyWhile: { toolbarScreen.tabsButtonHasValue("1", timeout: noWait) },
                       failureMessage: "Command+T did not open a new tab")
 
         // The tab is closed by pressing Command+W
+        browserScreen.dismissURLBarOverlay()
         pressShortcut("w",
                       until: { toolbarScreen.tabsButtonHasValue("1", timeout: shortcutAttemptTimeout) },
+                      retryOnlyWhile: { toolbarScreen.tabsButtonHasValue("2", timeout: noWait) },
                       failureMessage: "Command+W did not close the tab")
     }
 
@@ -149,7 +152,6 @@ class KeyboardShortcutsTests: BaseTestCase {
             if browserScreen.leaveAddressBarEditingIfActive() {
                 // Cmd+T and Cmd+Shift+P focus it on purpose, so re-check before calling it dropped.
                 if isSatisfied() { return }
-                continue
             }
             if !shouldRetry() {
                 XCTFail("\(failureMessage), and the app moved to an unexpected state instead")

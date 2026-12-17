@@ -38,6 +38,13 @@ final class DocumentPickerScreen {
         XCTAssertEqual(field?.value as? String, name, "The picker should offer the document currently displayed")
     }
 
+    func setFileName(_ name: String) {
+        guard let field = fileNameField(timeout: TIMEOUT) else { return }
+        field.clearText()
+        field.typeText(name)
+        XCTAssertEqual(field.value as? String, name, "Expected the picker to use the new filename")
+    }
+
     /// iOS 26 tags the file name field; older iOS leaves it untagged, so fall back to the text field
     /// hosting the picker's Tags button.
     private func fileNameField(timeout: TimeInterval) -> XCUIElement? {
