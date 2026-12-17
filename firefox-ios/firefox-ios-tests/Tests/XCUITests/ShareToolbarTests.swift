@@ -229,7 +229,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         shareSheet.assertShareSheetOffersPdfDocument()
 
         // The picker names the document now on screen, not the one shared first
-        saveCurrentDocumentToFiles(named: loremIpsumPdfBaseName)
+        saveCurrentDocumentToFiles(named: loremIpsumPdfBaseName, useUniqueName: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4381157
@@ -254,7 +254,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         toolbar.tapShareButton()
         shareSheet.assertShareSheetDocumentName(loremIpsumPdfBaseName)
         shareSheet.assertShareSheetOffersPdfDocument()
-        saveCurrentDocumentToFiles(named: loremIpsumPdfBaseName)
+        saveCurrentDocumentToFiles(named: loremIpsumPdfBaseName, useUniqueName: true)
 
         navigator.nowAt(BrowserTab)
         waitForTabsButton()
@@ -283,9 +283,12 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
 
     /// Saves the document behind the open share sheet, asserting the picker offers it by name, and
     /// waits until the picker has gone and the rendered PDF is back.
-    private func saveCurrentDocumentToFiles(named baseName: String) {
+    private func saveCurrentDocumentToFiles(named baseName: String, useUniqueName: Bool = false) {
         openSaveToFilesPicker()
         documentPicker.assertFileNameIsPrefilled(baseName)
+        if useUniqueName {
+            documentPicker.setFileName("\(baseName)-\(UUID().uuidString.prefix(8))")
+        }
         documentPicker.save()
         documentPicker.assertDismissed()
         shareSheet.dismissShareSheetIfPresented()
