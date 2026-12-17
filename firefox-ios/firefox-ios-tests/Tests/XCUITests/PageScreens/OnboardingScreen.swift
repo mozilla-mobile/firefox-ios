@@ -622,6 +622,10 @@ final class OnboardingScreen {
         XCTAssertTrue(secondaryButton.exists, "Secondary button should exist")
     }
 
+    func assertModernPageControlExists() {
+        BaseTestCase().mozWaitForElementToExist(sel.MODERN_PAGE_CONTROL.element(in: app))
+    }
+
     /// Taps the first card's "Set as Default Browser" primary button, opening the "Switch Your Default
     /// Browser" bottom sheet. Does not advance the carousel, so `currentScreen` is left unchanged.
     func tapSetAsDefaultBrowser() {
