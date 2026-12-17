@@ -120,6 +120,16 @@ final class WallpaperEngagementCoordinatorTests: XCTestCase {
         XCTAssertEqual(router.presentCalled, 1)
     }
 
+    func test_start_whenShouldShowIsFalse_doesNotPresentAndNotifiesParent() {
+        prefs.setString(marketingSlug, forKey: PrefsKeys.Wallpapers.EngagementSheetShownMarketingSlug)
+        let subject = createSubject()
+
+        subject.start()
+
+        XCTAssertEqual(router.presentCalled, 0)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
     func test_start_storesMarketingSlug() {
         let subject = createSubject()
 

@@ -139,6 +139,17 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(detents, [.large])
     }
 
+    func test_start_whenShouldShowIsFalse_doesNotPresentAndNotifiesParent() {
+        prefs.setBool(true, forKey: PrefsKeys.VPNSettings.onboardingSheetShown)
+        let subject = createSubject()
+
+        subject.start()
+
+        XCTAssertEqual(router.presentCalled, 0)
+        XCTAssertEqual(telemetry.onboardingShownCount, 0)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
     func test_start_setsShownPref() {
         let subject = createSubject()
 
