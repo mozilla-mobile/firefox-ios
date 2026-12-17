@@ -125,6 +125,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .homepageTrackerBlockerModule:
             return checkHomepageTrackerBlockerModuleFeature()
+
+        case .homepageWebWidget:
+            return checkHomepageWebWidgetFeature()
+
         case .hostedSummarizer:
             return checkHostedSummarizerFeature()
 
@@ -575,6 +579,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkHomepageTrackerBlockerModuleFeature() -> Bool {
         return nimbus.features.homepageTrackerBlockerModuleFeature.value().enabled
+    }
+
+    private func checkHomepageWebWidgetFeature() -> Bool {
+        return nimbus.features.homepageWebWidgetFeature.value().enabled
     }
 
     private func checkReportBrokenSiteFeature() -> Bool {
