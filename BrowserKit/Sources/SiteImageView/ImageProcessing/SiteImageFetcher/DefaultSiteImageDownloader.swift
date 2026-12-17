@@ -30,14 +30,13 @@ final class DefaultSiteImageDownloader: ImageDownloader, @unchecked Sendable, Si
         }
 
         do {
-            let result = try await downloadImage(
+            return try await downloadImage(
                 with: url,
                 options: [
                     .processor(SVGImageProcessor()),
                     .requestModifier(modifier)
                 ]
             )
-            return result
         } catch let error as KingfisherError {
             // Log telemetry for Kingfisher timeout errors
             if case .responseError(let reason) = error,

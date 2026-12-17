@@ -54,10 +54,9 @@ struct DefaultSearchEnginePrefsMigrator: SearchEnginePreferencesMigrator {
             disabledEngines = inputDisabledEngines.compactMap { mapV2EngineIDToV1ShortName($0, availableEngines) }
         }
 
-        let newPrefs = SearchEnginePrefs(engineIdentifiers: engineIdentifiers,
-                                         disabledEngines: disabledEngines,
-                                         version: expectedVersion)
-        return newPrefs
+        return SearchEnginePrefs(engineIdentifiers: engineIdentifiers,
+                                 disabledEngines: disabledEngines,
+                                 version: expectedVersion)
     }
 
     // MARK: - Internal

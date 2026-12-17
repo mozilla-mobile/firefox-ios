@@ -84,10 +84,9 @@ final class TabTrayCoordinator: BaseCoordinator,
 
     private func makeChildPanelThemes() -> [Theme] {
         guard let panels = tabTrayViewController?.childPanelControllers else { return [] }
-        let themes: [Theme] = panels.compactMap { panel in
+        return panels.compactMap { panel in
             (panel.topViewController as? TabTrayThemeable)?.retrieveTheme()
         }
-        return themes
     }
 
     func start(panelType: TabTrayPanelType, navigationController: UINavigationController) {

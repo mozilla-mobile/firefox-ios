@@ -256,6 +256,5 @@ public func millisecondsToDecimalSeconds(_ input: Timestamp) -> String {
 }
 
 public func millisecondsToSeconds(_ input: Timestamp) -> UInt64 {
-    let val = input / 1000
-    return val
+    return input / 1000
 }

@@ -22,8 +22,7 @@ final class SwipeGestureFeatureFlagProviderTests: XCTestCase {
     }
 
     func createSubject() -> SwipeGestureFeatureFlagProvider {
-        let subject = SwipeGestureFeatureFlagProvider(featureFlagsProvider: mockFlags)
-        return subject
+        return SwipeGestureFeatureFlagProvider(featureFlagsProvider: mockFlags)
     }
 
     // MARK: - isInteractiveGestureEnabled

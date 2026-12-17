@@ -348,14 +348,13 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
     private func getTabsDisplayModel(for isPrivateMode: Bool,
                                      uuid: WindowUUID) -> TabDisplayModel {
         let tabs = refreshTabs(for: isPrivateMode, uuid: uuid)
-        let tabDisplayModel = TabDisplayModel(
+        return TabDisplayModel(
             isPrivateMode: isPrivateMode,
             tabs: tabs,
             normalTabsCount: normalTabsCountTextForTabTray(for: uuid),
             privateTabsCount: privateTabsCountTextForTabTray(for: uuid),
             enableDeleteTabsButton: shouldEnableDeleteTabsButton(for: uuid, isPrivateMode: isPrivateMode)
         )
-        return tabDisplayModel
     }
 
     /// Gets the list of tabs from `TabManager` and builds the array of TabModel to use in TabDisplayView

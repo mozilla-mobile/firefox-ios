@@ -75,9 +75,7 @@ class WallpaperMetadataUtility {
     // MARK: - Private methods
     private func attemptToFetchMetadata() async throws -> WallpaperMetadata {
         let dataService = WallpaperDataService(with: networkingModule)
-        let metadata = try await dataService.getMetadata()
-
-        return metadata
+        return try await dataService.getMetadata()
     }
 
     private func attemptToStore(_ metadata: WallpaperMetadata) throws {

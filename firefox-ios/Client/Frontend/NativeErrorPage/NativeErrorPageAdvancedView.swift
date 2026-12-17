@@ -297,12 +297,11 @@ final class NativeErrorPageAdvancedView: UIView, ThemeApplicable {
     }
 
     private func makeLabel() -> UILabel {
-        let label: UILabel = .build { label in
+        return .build { label in
             label.font = FXFontStyles.Regular.footnote.scaledFont()
             label.adjustsFontForContentSizeCategory = true
             label.numberOfLines = 0
         }
-        return label
     }
 
     private func makeBulletRow(bullet: String?, content: UIView) -> UIStackView {

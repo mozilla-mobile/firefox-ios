@@ -26,14 +26,13 @@ only_rules: # Only enforce these rules, ignore all others
   - convenience_type
   # - cyclomatic_complexity
   # - deployment_target
-  # - direct_return
+  - direct_return
   # - discarded_notification_center_observer
   - discouraged_assert
   # - discouraged_default_parameter
   # - discouraged_direct_init
   # - discouraged_none_name
   # - discouraged_object_literal
-  # - discouraged_optional_collection
   - duplicate_conditions
   - duplicate_enum_cases
   - duplicate_imports
@@ -68,7 +67,6 @@ only_rules: # Only enforce these rules, ignore all others
   # - ibinspectable_in_extension
   # - identical_operands
   - implicit_getter
-  - implicit_optional_initialization
   - implicitly_unwrapped_optional
   - inclusive_language
   - invalid_swiftlint_command

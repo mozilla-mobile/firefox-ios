@@ -262,15 +262,13 @@ final class HomePageSettingViewController: SettingsTableViewController,
                 onOptionSelected(false, .disabled, previousOption)
             })
 
-        let section = SettingSection(
+        return SettingSection(
             title: NSAttributedString(string: .Settings.Homepage.StartAtHome.SectionTitle),
             footerTitle: NSAttributedString(
                 string: .Settings.Homepage.StartAtHome.SectionDescription
             ),
             children: [alwaysOption, neverOption, afterFourHoursOption]
         )
-
-        return section
     }
 }
 

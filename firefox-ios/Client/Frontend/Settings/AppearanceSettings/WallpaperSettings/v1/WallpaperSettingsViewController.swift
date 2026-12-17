@@ -274,7 +274,7 @@ private extension WallpaperSettingsViewController {
         let config = UICollectionViewCompositionalLayoutConfiguration()
         config.scrollDirection = .vertical
 
-        let layout = UICollectionViewCompositionalLayout(sectionProvider: { [weak self] ix, environment in
+        return UICollectionViewCompositionalLayout(sectionProvider: { [weak self] ix, environment in
             guard let self else { return nil }
 
             let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(UX.cardWidth),
@@ -311,8 +311,6 @@ private extension WallpaperSettingsViewController {
 
             return section
         }, configuration: config)
-
-        return layout
     }
 
     func showToast() {

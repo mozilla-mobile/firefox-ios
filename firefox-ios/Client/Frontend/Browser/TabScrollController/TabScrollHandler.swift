@@ -328,8 +328,7 @@ final class TabScrollHandler: NSObject,
                                          delta: CGFloat) -> Bool {
         guard shouldUpdateUIWhenScrolling else { return false }
 
-        let isSignificantScroll = abs(delta) > UX.minimumScrollThreshold
-        return isSignificantScroll
+        return abs(delta) > UX.minimumScrollThreshold
     }
 
     private func reload() {
@@ -351,9 +350,7 @@ final class TabScrollHandler: NSObject,
     /// 1. If the content is scrollable (taller than the view).
     /// 2. The user has scrolled to (or beyond) the bottom.
     private func scrollReachBottom() -> Bool {
-        let isMaxContentOffset = contentOffset.y > (contentSize.height - scrollViewHeight)
-
-        return isMaxContentOffset
+        return contentOffset.y > (contentSize.height - scrollViewHeight)
     }
 
     /// Updates the display state of the toolbar based on the scroll positions of various UI components.

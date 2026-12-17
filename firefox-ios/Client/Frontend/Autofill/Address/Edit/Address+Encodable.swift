@@ -80,7 +80,6 @@ extension Address {
         ]
         let nonEmptyComponents = components.compactMap { $0.isEmpty ? nil : $0 }
         let addressDetails = nonEmptyComponents.joined(separator: ", ")
-        let label = String(format: String.Addresses.Settings.ListItemA11y, addressDetails)
-        return label
+        return String(format: String.Addresses.Settings.ListItemA11y, addressDetails)
     }
 }

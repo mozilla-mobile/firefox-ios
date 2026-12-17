@@ -64,8 +64,6 @@ final class UnifiedAdsUserDataRemoverTests: XCTestCase {
             response: response,
             and: nil
         )
-        let subject = UnifiedAdsUserDataRemover(session: session)
-
-        return subject
+        return UnifiedAdsUserDataRemover(session: session)
     }
 }

@@ -26,9 +26,7 @@ final class LanguageModelSessionAdapter: LanguageModelSessionProtocol {
         options: GenerationOptions,
         isolation: isolated (any Actor)?
     ) async throws -> any LanguageModelResponseProtocol {
-        let realResponse: LanguageModelSession.Response<String> =
-            try await realSession.respond(to: prompt, options: options)
-        return realResponse
+        return try await realSession.respond(to: prompt, options: options) as LanguageModelSession.Response<String>
     }
 
     func streamResponse(

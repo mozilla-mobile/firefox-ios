@@ -51,8 +51,7 @@ public final class WebCompatReportSheetViewController: UIViewController,
 
     private lazy var closeButton: UIBarButtonItem = {
         let image = UIImage(named: StandardImageIdentifiers.Large.cross)?.withRenderingMode(.alwaysTemplate)
-        let button = UIBarButtonItem(image: image, style: .plain, target: self, action: #selector(didTapClose))
-        return button
+        return UIBarButtonItem(image: image, style: .plain, target: self, action: #selector(didTapClose))
     }()
 
     private lazy var previewButton = UIBarButtonItem(

@@ -91,11 +91,10 @@ final class GroupedDefaultFolderHierarchyFetcherTests: XCTestCase {
     }
 
     private func createSubject(rootFolderGUID: String? = nil) -> GroupedDefaultFolderHierarchyFetcher {
-        let subject = GroupedDefaultFolderHierarchyFetcher(profile: mockProfile,
-                                                           rootFolderGUID:
-                                                           rootFolderGUID ??
-                                                           self.rootFolderGUID)
-        return subject
+        return GroupedDefaultFolderHierarchyFetcher(profile: mockProfile,
+                                                    rootFolderGUID:
+                                                    rootFolderGUID ??
+                                                    self.rootFolderGUID)
     }
 
     func testFolderHierarchy_setsParentTitleOnlyOnNestedRows() async throws {

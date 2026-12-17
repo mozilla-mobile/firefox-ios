@@ -62,8 +62,7 @@ final class AddCredentialViewController: UIViewController, Themeable {
     }
 
     fileprivate lazy var cancelButton: UIBarButtonItem = {
-        let button = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
-        return button
+        return UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
     }()
 
     fileprivate lazy var saveButton: UIBarButtonItem = {

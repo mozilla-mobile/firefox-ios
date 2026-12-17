@@ -88,8 +88,7 @@ class ToggleButton: UIButton, ThemeApplicable {
     }()
 
     fileprivate lazy var maskShapeLayer: CAShapeLayer = {
-        let circle = CAShapeLayer()
-        return circle
+        return CAShapeLayer()
     }()
 
     fileprivate lazy var backgroundLayer: CALayer = {

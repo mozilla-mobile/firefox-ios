@@ -352,15 +352,13 @@ final class CreditCardInputViewModel: ObservableObject, FeatureFlaggable, @unche
         let period = Int64(Date.getCurrentPeriod())
         let yearVal = year < 1000 ? year + period : year
 
-        let plainCreditCard = UnencryptedCreditCardFields(
-                         ccName: nameOnCard,
-                         ccNumber: cardNumber,
-                         ccNumberLast4: String(cardNumber.suffix(4)),
-                         ccExpMonth: month,
-                         ccExpYear: yearVal,
-                         ccType: cardType.rawValue)
-
-        return plainCreditCard
+        return UnencryptedCreditCardFields(
+            ccName: nameOnCard,
+            ccNumber: cardNumber,
+            ccNumberLast4: String(cardNumber.suffix(4)),
+            ccExpMonth: month,
+            ccExpYear: yearVal,
+            ccType: cardType.rawValue)
     }
 
     func getCopyValueFor(_ inputType: CreditCardInputType) -> String {

@@ -222,11 +222,10 @@ class PasswordManagerListViewController: SensitiveViewController,
                                                    action: #selector(presentAddCredential))
 
     lazy var deleteButton: UIBarButtonItem = {
-        let button = UIBarButtonItem(title: .LoginListDelete,
-                                     style: .plain,
-                                     target: self,
-                                     action: #selector(tappedDelete))
-        return button
+        return UIBarButtonItem(title: .LoginListDelete,
+                               style: .plain,
+                               target: self,
+                               action: #selector(tappedDelete))
     }()
 
     lazy var cancelSelectionButton = UIBarButtonItem(barButtonSystemItem: .cancel,

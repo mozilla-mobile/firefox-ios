@@ -433,7 +433,7 @@ open class BrowserSchema: Schema {
     func getBookmarksTableCreationStringForTable(_ table: String, withAdditionalColumns: String="") -> String {
         // The stupid absence of naming conventions here is thanks to pre-Sync Weave. Sorry.
         // For now we have the simplest possible schema: everything in one.
-        let sql = """
+        return """
             CREATE TABLE IF NOT EXISTS \(table) (
                 -- Shared fields.
                   id INTEGER PRIMARY KEY AUTOINCREMENT
@@ -466,8 +466,6 @@ open class BrowserSchema: Schema {
                 , CONSTRAINT parentNameOrDeleted CHECK (parentName IS NOT NULL OR is_deleted = 1)
             )
             """
-
-        return sql
     }
 
     /**
@@ -478,7 +476,7 @@ open class BrowserSchema: Schema {
         _ table: String,
         referencingMirror mirror: String
     ) -> String {
-        let sql = """
+        return """
             CREATE TABLE IF NOT EXISTS \(table) (
                 parent TEXT NOT NULL REFERENCES \(mirror)(guid) ON DELETE CASCADE,
                 -- Should be the GUID of a child.
@@ -487,8 +485,6 @@ open class BrowserSchema: Schema {
                 idx INTEGER NOT NULL
             )
             """
-
-        return sql
     }
 
     fileprivate let bufferBookmarksView = """
