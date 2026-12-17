@@ -3707,13 +3707,13 @@ class BrowserViewController: UIViewController,
 
     func focusLocationTextField(forTab tab: Tab?, setSearchText searchText: String? = nil) {
         mainQueue.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
-            MainActor.assumeIsolated {
+            ensureMainThread {
                 // Without a delay, the text field fails to become first responder
                 // Check that the newly created tab is still selected.
                 // This let's the user spam the Cmd+T button without lots of responder changes.
                 guard let self, tab == self.tabManager.selectedTab else { return }
                 // A sheet that survives the deep link pop stays on top, and the keyboard would cover it.
-                guard !(presentedViewController is PreventsDismissal) else { return }
+                guard !(self.presentedViewController is PreventsDismissal) else { return }
 
                 store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
                                forWindowUUID: self.windowUUID)
