@@ -31,10 +31,11 @@ class ShortcutsLibraryViewController: UIViewController,
     private let logger: Logger
 
     // MARK: - Private variables
-    private lazy var longPressRecognizer: UILongPressGestureRecognizer = {
-        return UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress))
-    }()
-
+    private lazy var nativeMenuHelper = HomeNativeMenuHelper(
+        windowUUID: windowUUID,
+        toastContainer: view,
+        profile: profile
+    )
     // MARK: - Themeable Properties
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
@@ -198,7 +199,6 @@ class ShortcutsLibraryViewController: UIViewController,
             collectionView.register($0, forCellWithReuseIdentifier: $0.cellIdentifier)
         }
 
-        collectionView.addGestureRecognizer(longPressRecognizer)
         collectionView.backgroundColor = .clear
         collectionView.delegate = self
 
@@ -274,24 +274,6 @@ class ShortcutsLibraryViewController: UIViewController,
         }
     }
 
-    private func navigateToContextMenu(for item: ShortcutsLibraryItem, sourceView: UIView? = nil) {
-        guard case let .shortcut(config) = item else { return }
-
-        let configuration = ContextMenuConfiguration(
-            site: config.site,
-            menuType: .shortcut,
-            sourceView: sourceView,
-            toastContainer: self.view
-        )
-        store.dispatch(
-            NavigationBrowserAction(
-                navigationDestination: NavigationDestination(.contextMenu, contextMenuConfiguration: configuration),
-                windowUUID: windowUUID,
-                actionType: NavigationBrowserActionType.longPressOnCell
-            )
-        )
-    }
-
     func showOpenedNewTabToast(tab: Tab) {
         let viewModel = ButtonToastViewModel(labelText: ToastType.openNewTab.title,
                                              buttonText: ToastType.openNewTab.buttonText)
@@ -333,27 +315,6 @@ class ShortcutsLibraryViewController: UIViewController,
         )
     }
 
-    // MARK: - Selectors
-    @objc
-    private func handleLongPress(_ longPressGestureRecognizer: UILongPressGestureRecognizer) {
-        guard longPressGestureRecognizer.state == .began else { return }
-        let point = longPressGestureRecognizer.location(in: collectionView)
-        guard let indexPath = collectionView?.indexPathForItem(at: point),
-              let item = dataSource?.itemIdentifier(for: indexPath),
-              let sourceView = collectionView?.cellForItem(at: indexPath)
-        else {
-            self.logger.log(
-                "Context menu handling skipped: No valid indexPath, item, section or sourceView found at \(point)",
-                level: .debug,
-                category: .shortcutsLibrary
-            )
-            return
-        }
-
-        guard item.canHandleLongPress else { return }
-        navigateToContextMenu(for: item, sourceView: sourceView)
-    }
-
     // MARK: - UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let item = dataSource?.itemIdentifier(for: indexPath) else {
@@ -393,6 +354,45 @@ class ShortcutsLibraryViewController: UIViewController,
                 actionType: ShortcutsLibraryActionType.tapOnShortcutCell
             )
         )
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+                        point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first,
+              let item = dataSource?.itemIdentifier(for: indexPath),
+              item.canHandleLongPress,
+              let menu = nativeMenuHelper.shortcutsLibraryMenu(for: item,
+                                                               sourceView: collectionView.cellForItem(at: indexPath))
+        else { return nil }
+
+        return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
+        return targetedPreview(for: indexPath)
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
+        return targetedPreview(for: indexPath)
+    }
+
+    private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
+        guard let topSiteCell = collectionView?.cellForItem(at: indexPath) as? TopSiteCell else {
+            return nil
+        }
+
+        let view = topSiteCell.rootContainer
+        // `UITargetedPreview(view:)` throws if the view isn't in a window.
+        guard view.window != nil else { return nil }
+        let parameters = UIPreviewParameters()
+        parameters.visiblePath = topSiteCell.contextMenuPreviewPath
+        parameters.shadowPath = UIBezierPath()
+        return UITargetedPreview(view: view, parameters: parameters)
     }
 
     private func presentAddShortcutAlert() {
