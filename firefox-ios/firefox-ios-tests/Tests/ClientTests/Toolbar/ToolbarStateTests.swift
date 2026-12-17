@@ -105,13 +105,10 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs)),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
@@ -325,33 +322,52 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(newState.isScrolled)
     }
 
-    func test_urlDidChangeMiddlewareAction_withScrollOffset_updatesIsScrolled() {
+    func test_urlDidChangeAction_withScrollOffsetPastTop_updatesIsScrolled() {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarMiddlewareAction(
-                scrollOffset: CGPoint(x: 0, y: 50),
-                windowUUID: windowUUID,
-                actionType: ToolbarMiddlewareActionType.urlDidChange)
+            urlDidChangeAction(scrollOffset: CGPoint(x: 0, y: 50)),
+            windowUUID
         )
 
         XCTAssertTrue(newState.isScrolled)
     }
 
-    func test_urlDidChangeMiddlewareAction_withoutScrollOffset_keepsIsScrolled() {
+    func test_urlDidChangeAction_withScrollOffsetAtTop_updatesIsScrolled() {
         let initialState = createSubject().copy(isScrolled: true)
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarMiddlewareAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarMiddlewareActionType.urlDidChange)
+            urlDidChangeAction(scrollOffset: .zero),
+            windowUUID
         )
 
-        XCTAssertTrue(newState.isScrolled)
+        XCTAssertFalse(newState.isScrolled)
+    }
+
+    func test_urlDidChangeAction_withPrivateTab_updatesIsPrivateMode() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(initialState, urlDidChangeAction(isPrivate: true), windowUUID)
+
+        XCTAssertTrue(newState.isPrivateMode)
+    }
+
+    func test_urlDidChangeAction_withoutIsShowingNavigationToolbar_keepsPreviousValue() {
+        let initialState = createSubject().copy(isShowingNavigationToolbar: false)
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(isShowingNavigationToolbar: nil),
+            windowUUID
+        )
+
+        XCTAssertFalse(newState.isShowingNavigationToolbar)
     }
 
     func test_googleLensAvailabilityDidChangeAction_updatesAddressToolbarGoogleLensAvailability() {
@@ -907,22 +923,26 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         return ToolbarState.reducer
     }
 
+    private func urlDidChangeAction(
+        isPrivate: Bool = false,
+        isShowingNavigationToolbar: Bool? = true,
+        scrollOffset: CGPoint = .zero,
+        translationConfiguration: TranslationConfiguration? = nil
+    ) -> ToolbarModernAction {
+        let configuration = URLDidChangeConfiguration(url: URL(string: "http://mozilla.com"),
+                                                      isPrivate: isPrivate,
+                                                      isShowingNavigationToolbar: isShowingNavigationToolbar,
+                                                      canGoBack: true,
+                                                      canGoForward: false,
+                                                      hasOnlySecureContent: true,
+                                                      scrollOffset: scrollOffset,
+                                                      isWebsiteMode: true,
+                                                      translationConfiguration: translationConfiguration)
+        return ToolbarModernAction.urlDidChange(configuration: configuration)
+    }
+
     private func loadWebsiteAction(state: ToolbarState, reducer: Reducer<ToolbarState>) -> ToolbarState {
-        return reducer.legacyReducer(
-            state,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                isPrivate: false,
-                isShowingNavigationToolbar: true,
-                canGoBack: true,
-                canGoForward: false,
-                hasOnlySecureContent: true,
-                isWebsiteMode: true,
-                safeListedURLImageName: nil,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
-        )
+        return reducer.modernReducer(state, urlDidChangeAction(), windowUUID)
     }
 
     // MARK: StoreTestUtility

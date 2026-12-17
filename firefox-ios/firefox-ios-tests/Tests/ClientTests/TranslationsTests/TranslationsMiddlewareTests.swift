@@ -64,18 +64,15 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
             shouldOfferTranslationResult: .success(true)
         )
         let subject = createSubject(translationsService: mockTranslationService)
-        let action = ToolbarAction(
-            url: URL(string: "https://www.example.com"),
-            translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.urlDidChange
+        let action = makeURLDidChangeAction(
+            translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs)
         )
 
         let expectation = XCTestExpectation(description: "urlDidChange must not dispatch")
         expectation.isInverted = true
         mockStore.dispatchCalled = { expectation.fulfill() }
 
-        subject.translationsProvider.legacyMiddleware(mockStore.state, action)
+        subject.translationsProvider.modernMiddleware(mockStore.state, action, .XCTestDefaultUUID)
 
         wait(for: [expectation], timeout: 0.5)
         XCTAssertEqual(mockStore.dispatchedActions.count, 0)
@@ -89,22 +86,19 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
         let subject = createSubject(
             translationsService: MockTranslationsService(shouldOfferTranslationResult: .success(true))
         )
-        let action = ToolbarAction(
-            url: URL(string: "https://www.example.com"),
+        let action = makeURLDidChangeAction(
             translationConfiguration: TranslationConfiguration(
                 prefs: mockProfile.prefs,
                 state: .active,
                 translatedToLanguage: "fr"
-            ),
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.urlDidChange
+            )
         )
 
         let expectation = XCTestExpectation(description: "urlDidChange must not dispatch")
         expectation.isInverted = true
         mockStore.dispatchCalled = { expectation.fulfill() }
 
-        subject.translationsProvider.legacyMiddleware(mockStore.state, action)
+        subject.translationsProvider.modernMiddleware(mockStore.state, action, .XCTestDefaultUUID)
 
         wait(for: [expectation], timeout: 0.5)
         XCTAssertEqual(mockStore.dispatchedActions.count, 0)
@@ -129,13 +123,10 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
         wait(for: [startExpectation], timeout: 1.0)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
 
-        let urlDidChangeAction = ToolbarAction(
-            url: URL(string: "https://www.example.com"),
-            translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.urlDidChange
+        let urlDidChangeAction = makeURLDidChangeAction(
+            translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs)
         )
-        subject.translationsProvider.legacyMiddleware(mockStore.state, urlDidChangeAction)
+        subject.translationsProvider.modernMiddleware(mockStore.state, urlDidChangeAction, .XCTestDefaultUUID)
 
         let noFurtherDispatch = XCTestExpectation(description: "no dispatch once the cancelled task resolves")
         noFurtherDispatch.isInverted = true
@@ -1271,12 +1262,9 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
     func test_didTapRetryFailedTranslationAction_withoutFF_doesNotDispatchAction() throws {
         setTranslationsFeatureEnabled(enabled: false)
         let subject = createSubject()
-        let action = ToolbarAction(
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.urlDidChange
-        )
+        let action = makeURLDidChangeAction(url: nil)
 
-        subject.translationsProvider.legacyMiddleware(mockStore.state, action)
+        subject.translationsProvider.modernMiddleware(mockStore.state, action, .XCTestDefaultUUID)
 
         XCTAssertEqual(mockStore.dispatchedActions.count, 0)
     }
@@ -1442,16 +1430,26 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
         XCTAssertEqual(mockTranslationsTelemetry.translationFailedCalledCount, 1)
     }
 
+    private func makeURLDidChangeAction(
+        url: URL? = URL(string: "https://www.example.com"),
+        translationConfiguration: TranslationConfiguration? = nil
+    ) -> ToolbarModernAction {
+        let configuration = URLDidChangeConfiguration(url: url,
+                                                      isPrivate: false,
+                                                      canGoBack: false,
+                                                      canGoForward: false,
+                                                      scrollOffset: .zero,
+                                                      translationConfiguration: translationConfiguration)
+        return ToolbarModernAction.urlDidChange(configuration: configuration)
+    }
+
     private func setupAppStateWithTranslationConfig(
         for translationIconState: TranslationConfiguration.IconState = .inactive
     ) -> AppState {
-        let initialAction = ToolbarAction(
-            url: URL(string: "https://www.example.com"),
-            translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs, state: translationIconState),
-            windowUUID: .XCTestDefaultUUID,
-            actionType: ToolbarActionType.urlDidChange
+        let initialAction = makeURLDidChangeAction(
+            translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs, state: translationIconState)
         )
-        return AppState.reducer.legacyReducer(mockStore.state, initialAction)
+        return AppState.reducer.modernReducer(mockStore.state, initialAction, .XCTestDefaultUUID)
     }
 
     private func setupAppStateWithTranslationLanguage(
