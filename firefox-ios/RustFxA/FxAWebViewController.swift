@@ -22,7 +22,6 @@ class FxAWebViewController: UIViewController {
     /// Used to show a second WKWebView to browse help links.
     fileprivate var helpBrowser: WKWebView?
     fileprivate let viewModel: FxAWebViewModel
-    private let logger: Logger
     private var urlObservation: NSKeyValueObservation?
 
     #if compiler(>=6.4)
@@ -45,8 +44,7 @@ class FxAWebViewController: UIViewController {
          profile: Profile,
          dismissalStyle: DismissType,
          deepLinkParams: FxALaunchParams,
-         shouldAskForNotificationPermission: Bool = true,
-         logger: Logger = DefaultLogger.shared) {
+         shouldAskForNotificationPermission: Bool = true) {
         self.viewModel = FxAWebViewModel(pageType: pageType,
                                          profile: profile,
                                          deepLinkParams: deepLinkParams,
@@ -64,8 +62,6 @@ class FxAWebViewController: UIViewController {
         webView.accessibilityLabel = .FxAWebContentAccessibilityLabel
         webView.scrollView.bounces = false  // Don't allow overscrolling.
         webView.customUserAgent = FxAWebViewModel.mobileUserAgent
-
-        self.logger = logger
 
         super.init(nibName: nil, bundle: nil)
         let scriptMessageHandler = WKScriptMessageHandleDelegate(self)
