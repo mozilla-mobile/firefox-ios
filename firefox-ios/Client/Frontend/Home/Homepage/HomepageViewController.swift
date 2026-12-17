@@ -1518,19 +1518,15 @@ final class HomepageViewController: UIViewController,
         }
     }
 
-    func collectionView(
-        _ collectionView: UICollectionView,
-        previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
-    ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
         return targetedPreview(for: indexPath)
     }
 
-    func collectionView(
-        _ collectionView: UICollectionView,
-        previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
-    ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
         return targetedPreview(for: indexPath)
     }
 
@@ -1548,8 +1544,14 @@ final class HomepageViewController: UIViewController,
     }
 
     func collectionView(_ collectionView: UICollectionView,
-                        contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first else {
+            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
+            let menu = nativeMenuHelper.emptySpaceMenu()
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+        }
+
         guard let dataSource,
               let section = dataSource.sectionIdentifier(for: indexPath.section),
               section.canHandleLongPress,
@@ -1559,19 +1561,6 @@ final class HomepageViewController: UIViewController,
         else { return nil }
 
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
-    }
-
-    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` means empty space was long pressed.
-    @available(iOS 16.0, *)
-    func collectionView(_ collectionView: UICollectionView,
-                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
-                        point: CGPoint) -> UIContextMenuConfiguration? {
-        guard let indexPath = indexPaths.first else {
-            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
-            let menu = nativeMenuHelper.emptySpaceMenu()
-            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
-        }
-        return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
     }
 
     private func presentAddShortcutAlert() {
