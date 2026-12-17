@@ -128,7 +128,7 @@ final class TabTrayScreen {
     // and switch to private browsing.
     func assertTabTrayControlsExist() {
         BaseTestCase().mozWaitForElementToExist(newTabButton)
-        BaseTestCase().mozWaitForElementToExist(app.buttons["closeAllTabsButtonTabTray"])
+        BaseTestCase().mozWaitForElementToExist(sel.CLOSE_ALL_TABS_BUTTON.element(in: app))
 
         let privateModeButton = BaseTestCase().iPad()
             ? app.navigationBars.segmentedControls.buttons.element(boundBy: 1)
@@ -189,6 +189,11 @@ final class TabTrayScreen {
         let tabButton = sel.tabSelectorButton(at: index).element(in: app)
         BaseTestCase().mozWaitForElementToExist(tabButton)
         XCTAssertTrue(tabButton.isEnabled, "Tab button at index \(index) should be enabled")
+    }
+
+    func closeAllTabs() {
+        sel.CLOSE_ALL_TABS_BUTTON.element(in: app).waitAndTap()
+        sel.CONFIRM_CLOSE_ALL_TABS_BUTTON.element(in: app).waitAndTap()
     }
 
     func undoRemovingAllTabs() {

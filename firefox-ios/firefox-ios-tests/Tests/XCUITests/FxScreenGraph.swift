@@ -282,9 +282,6 @@ enum Action {
     static let SelectDarkTheme = "SelectDarkTheme"
     static let SelectBrowserDarkTheme = "SelectBrowserDarkTheme"
 
-    static let AddCustomSearchEngine = "AddCustomSearchEngine"
-    static let RemoveCustomSearchEngine = "RemoveCustomSearchEngine"
-
     static let ExitMobileBookmarksFolder = "ExitMobileBookmarksFolder"
     static let CloseBookmarkPanel = "CloseBookmarkPanel"
     static let CloseReadingListPanel = "CloseReadingListPanel"

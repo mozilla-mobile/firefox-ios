@@ -5,9 +5,16 @@
 import Common
 import XCTest
 
-let mozDeveloperWebsite = "https://developer.mozilla.org/en-US"
-let searchFieldPlaceholder = "Search MDN"
 class ThirdPartySearchTest: BaseTestCase {
+    private let customEngineName = "Mozilla Engine"
+    private let customEngineURL = "https://developer.mozilla.org/search?q=%s"
+
+    private var browserScreen: BrowserScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var settingScreen: SettingScreen!
+    private var searchSettingsScreen: SearchSettingsScreen!
+    private var searchScreen: SearchScreen!
+
     override func setUp() async throws {
         // The engine is verified through the host shown in the address bar
         launchArguments += [
@@ -15,39 +22,27 @@ class ThirdPartySearchTest: BaseTestCase {
             "\(LaunchArguments.ExperimentFeatureName)toolbar-refactor-feature"
         ]
         try await super.setUp()
-    }
-
-    fileprivate func dismissKeyboardAssistant(forApp app: XCUIApplication) {
-        app.buttons["Done"].waitAndTap()
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        settingScreen = SettingScreen(app: app)
+        searchSettingsScreen = SearchSettingsScreen(app: app)
+        searchScreen = SearchScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2443998
     // Regression
     func testCustomSearchEngines() {
         addCustomSearchEngine()
-
-        app.navigationBars["Search"].buttons["Settings"].waitAndTap()
-        app.navigationBars["Settings"].buttons[AccessibilityIdentifiers.Settings.navigationBarItem].waitAndTap()
+        closeSearchSettings()
 
         // Perform a search using a custom search engine
-        app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].waitAndTap()
-        mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton])
-        app.textFields.firstMatch.waitAndTap()
-        app.textFields.firstMatch.typeText("window")
-        app.scrollViews.otherElements.buttons["Mozilla Engine search"].waitAndTap()
+        browserScreen.searchFromAddressBar(term: "window")
+        searchScreen.tapSearchEngineButton(named: customEngineName)
         waitUntilPageLoad()
 
-        guard let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].value
-                as? String else {
-            XCTFail("Failed to retrieve the URL value from the browser's URL bar")
-            return
-        }
-        XCTAssertEqual(
-            url,
-            "developer.mozilla.org",
-            "The URL should indicate that the search was performed on MDN and not the default"
-        )
-        mozWaitForElementToExist(app.staticTexts["MDN"])
+        // The search should be performed on MDN and not on the default engine
+        browserScreen.assertAddressBarValueEquals("developer.mozilla.org")
+        browserScreen.assertWebViewShowsText(containing: "MDN")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2444328
@@ -56,113 +51,65 @@ class ThirdPartySearchTest: BaseTestCase {
         addCustomSearchEngine()
 
         // Go to settings and set MDN as the default
-        app.tables.staticTexts["Google"].waitAndTap()
-        app.tables.staticTexts["Mozilla Engine"].waitAndTap()
-        navigator.nowAt(SearchSettings)
-        navigator.goto(NewTabScreen)
+        searchSettingsScreen.selectDefaultSearchEngine(named: customEngineName)
+        closeSearchSettings()
 
         // Perform a search to check
-        app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].waitAndTap()
-        app.textFields.firstMatch.typeText("window\n")
-
+        browserScreen.searchFromAddressBar(term: "window")
+        browserScreen.typeOnSearchBar(text: "\n")
         waitUntilPageLoad()
 
         // Ensure that the default search is MDN
-        guard let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].value
-                as? String else {
-            XCTFail("Failed to retrieve the URL value from the browser's URL bar")
-            return
-        }
-        XCTAssert(
-            url.hasPrefix("developer.mozilla.org"),
-            "The URL should indicate that the search was performed on MDN and not the default"
-        )
-        mozWaitForElementToExist(app.staticTexts["MDN"])
+        browserScreen.assertAddressBarContains(value: "developer.mozilla.org")
+        browserScreen.assertWebViewShowsText(containing: "MDN")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306941
     // Regression
     func testCustomSearchEngineDeletion() {
         addCustomSearchEngine()
+        closeSearchSettings()
 
-        app.navigationBars["Search"].buttons["Settings"].waitAndTap()
-        app.navigationBars["Settings"].buttons[AccessibilityIdentifiers.Settings.navigationBarItem].waitAndTap()
-        app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].waitAndTap()
-        mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton])
-        app.textFields.firstMatch.waitAndTap()
-        app.textFields.firstMatch.typeText("window")
-        mozWaitForElementToExist(app.scrollViews.otherElements.buttons["Mozilla Engine search"])
+        browserScreen.searchFromAddressBar(term: "window")
+        searchScreen.assertSearchEngineButtonExists(named: customEngineName)
+        browserScreen.tapCancelButtonOnUrlBarExist()
 
-        // Need to go step by step to Search Settings. The ScreenGraph will fail to go to the Search Settings Screen
-        app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
-        navigator.nowAt(BrowserTab)
-        navigator.goto(SettingsScreen)
-        navigator.goto(SearchSettings)
-
-        navigator.performAction(Action.RemoveCustomSearchEngine)
-        navigator.nowAt(SearchSettings)
-        navigator.goto(NewTabScreen)
+        openSearchSettings()
+        searchSettingsScreen.deleteCustomSearchEngine(named: customEngineName)
+        closeSearchSettings()
 
         // Perform a search to check
-        app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].waitAndTap()
-        mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton])
-        app.textFields.firstMatch.waitAndTap()
-        app.textFields.firstMatch.typeText("window")
-        mozWaitForElementToNotExist(app.scrollViews.otherElements.buttons["Mozilla Engine search"])
-    }
-
-    private func addCustomSearchEngine() {
-        waitForTabsButton()
-        navigator.nowAt(NewTabScreen)
-        navigator.performAction(Action.AddCustomSearchEngine)
-        app.buttons["customEngineSaveButton"].waitAndTap()
-        mozWaitForElementToNotExist(app.staticTexts["Fennec pasted from XCUITests-Runner"])
+        browserScreen.searchFromAddressBar(term: "window")
+        searchScreen.assertSearchTableVisible()
+        searchScreen.assertSearchEngineButtonDoesNotExist(named: customEngineName)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2444333
     func testCustomEngineFromIncorrectTemplate() {
-        waitForTabsButton()
-        navigator.nowAt(NewTabScreen)
-        navigator.goto(AddCustomSearchSettings)
-        app.textViews["customEngineTitle"].waitAndTap()
-        app.typeText("Feeling Lucky")
-
-        let searchUrl = "http://www.google.com/search?q=&btnI"
-        let tablesQuery = app.tables
-        let customengineurlTextView = tablesQuery
-            .textViews["customEngineUrl"]
-            .staticTexts["URL (Replace Query with %s)"]
-
-        mozWaitForElementToExist(customengineurlTextView)
-
-        UIPasteboard.general.string = searchUrl
-        customengineurlTextView.waitAndTap()
-        customengineurlTextView.press(forDuration: 2.0)
-        let pasteOption = app.menuItems["Paste"]
-        if pasteOption.exists {
-            pasteOption.waitAndTap()
-        } else {
-            var nrOfTaps = 3
-            while !pasteOption.exists && nrOfTaps > 0 {
-                customengineurlTextView.press(forDuration: 2.0)
-                nrOfTaps -= 1
-            }
-            pasteOption.waitAndTap()
-        }
-
-        app.buttons["customEngineSaveButton"].waitAndTap()
+        openSearchSettings()
+        searchSettingsScreen.openAddSearchEngine()
+        searchSettingsScreen.typeCustomEngineTitle("Feeling Lucky")
+        searchSettingsScreen.pasteCustomEngineURL("http://www.google.com/search?q=&btnI")
+        searchSettingsScreen.tapSaveCustomEngine()
 
         // The alert appears on iOS 15 but it disappears by itself immediately.
         if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.alerts.element(boundBy: 0))
-            XCTAssertTrue(
-                app.alerts.staticTexts["Failed"].exists,
-                "Alert title is missing or is incorrect"
-            )
-            XCTAssertTrue(
-                app.alerts.staticTexts["Please fill all fields correctly."].exists,
-                "Alert message is missing or is incorrect"
-            )
+            searchSettingsScreen.assertCustomEngineFormErrorAlertShown()
         }
+    }
+
+    private func openSearchSettings() {
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.navigateToSearchSettings()
+    }
+
+    private func addCustomSearchEngine() {
+        openSearchSettings()
+        searchSettingsScreen.addCustomSearchEngine(title: customEngineName, url: customEngineURL)
+    }
+
+    private func closeSearchSettings() {
+        searchSettingsScreen.tapOnBackButton()
+        settingScreen.closeSettingsWithDoneButton()
     }
 }
