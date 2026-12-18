@@ -118,8 +118,8 @@ class HistoryTests: BaseTestCase {
         navigator.goto(HomePanelsScreen)
         navigator.nowAt(NewTabScreen)
         navigator.goto(ClearPrivateDataSettings)
-        app.tables.cells["ClearPrivateData"].waitAndTap()
-        app.alerts.buttons["OK"].waitAndTap()
+        settingScreen.clearPrivateDataAndConfirm()
+        settingScreen.assertConfirmationAlertNotPresent()
 
         // Back on History panel view check that there is not any item
         navigator.goto(LibraryPanel_History)

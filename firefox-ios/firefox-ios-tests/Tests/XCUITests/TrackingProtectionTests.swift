@@ -23,6 +23,9 @@ let secureTrackingProtectionOnLabel = "Privacy & Security Settings"
 let secureTrackingProtectionOffLabel = "Secure connection. Enhanced Tracking Protection is off."
 
 class TrackingProtectionTests: BaseTestCase {
+    private let certificateTestHost = "example.com"
+    private var certificateTestURL: String { "https://\(certificateTestHost)/" }
+
     var browserScreen: BrowserScreen!
     var trackingProtectionScreen: TrackingProtectionScreen!
     var settingsScreen: SettingScreen!
@@ -146,9 +149,7 @@ class TrackingProtectionTests: BaseTestCase {
 
         app.launch()
         // Step 1: the page is correctly loaded
-        navigator.nowAt(NewTabScreen)
-        navigator.openURL("https://www.mozilla.org/")
-        waitUntilPageLoad()
+        openCertificateTestPage()
         waitForTabsButton()
         browserScreen.assertAddressBar_LockIconExist()
 
@@ -349,8 +350,7 @@ class TrackingProtectionTests: BaseTestCase {
     // Regression
     func testSecureConnectionButton() {
         app.launch()
-        browserScreen.navigateToURLAndAssertAddressBarContains("https://www.mozilla.org/", host: "mozilla.org")
-        waitUntilPageLoad()
+        openCertificateTestPage()
 
         // Step 1: "Secure connection" is shown under the trackers section
         openConnectionPanel()
@@ -358,7 +358,7 @@ class TrackingProtectionTests: BaseTestCase {
 
         // Step 2: the connection details screen opens
         trackingProtectionScreen.tapConnectionSecurityStatus()
-        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: "mozilla.org")
+        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: certificateTestHost)
 
         // Step 3: "x" closes the sheet
         trackingProtectionScreen.closeConnectionDetails()
@@ -377,19 +377,18 @@ class TrackingProtectionTests: BaseTestCase {
     // Regression
     func testSecureConnectionButtonWithProtectionsOff() {
         launchWithAddressBar(atTop: true)
-        browserScreen.navigateToURLAndAssertAddressBarContains("https://www.mozilla.org/", host: "mozilla.org")
-        waitUntilPageLoad()
+        openCertificateTestPage()
 
         // Step 1: with ETP off, "Secure connection" is shown under the grayed out fox
         openConnectionPanel()
-        restoreProtectionsIfTestFails(url: "https://www.mozilla.org/", host: "mozilla.org")
+        restoreProtectionsIfTestFails(url: certificateTestURL, host: certificateTestHost)
         trackingProtectionScreen.tapPanelTrackingProtectionSwitch()
         trackingProtectionScreen.assertPanelTrackingProtectionSwitchValue(isOn: false)
         trackingProtectionScreen.assertSecureConnectionIsBelowGrayedOutFox()
 
         // Step 2: the connection details screen opens
         trackingProtectionScreen.tapConnectionSecurityStatus()
-        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: "mozilla.org")
+        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: certificateTestHost)
 
         // Step 3: "x" closes the sheet
         trackingProtectionScreen.closeConnectionDetails()
@@ -400,7 +399,7 @@ class TrackingProtectionTests: BaseTestCase {
         trackingProtectionScreen.assertPanelTrackingProtectionSwitchValue(isOn: false)
         trackingProtectionScreen.assertSecureConnectionIsBelowGrayedOutFox()
         trackingProtectionScreen.tapConnectionSecurityStatus()
-        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: "mozilla.org")
+        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: certificateTestHost)
 
         trackingProtectionScreen.tapConnectionDetailsBack()
         trackingProtectionScreen.assertPanelMainScreenDisplayed()
@@ -415,18 +414,17 @@ class TrackingProtectionTests: BaseTestCase {
     // Regression
     func testSecurityCertificateLink() {
         app.launch()
-        browserScreen.navigateToURLAndAssertAddressBarContains("https://www.mozilla.org/", host: "mozilla.org")
-        waitUntilPageLoad()
+        openCertificateTestPage()
 
         // Steps 1-2: the panel, then the connection details screen
         openConnectionPanel()
         trackingProtectionScreen.assertSecureConnectionIsBelowTrackers()
         trackingProtectionScreen.tapConnectionSecurityStatus()
-        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: "mozilla.org")
+        trackingProtectionScreen.assertSecureConnectionDetailsStructure(domain: certificateTestHost)
 
         // Step 3: "View certificate" opens the certificate screen
         trackingProtectionScreen.tapViewCertificate()
-        trackingProtectionScreen.assertCertificateScreen(domain: "mozilla.org")
+        trackingProtectionScreen.assertCertificateScreen(domain: certificateTestHost)
 
         // Step 4: "x" on the certificate screen closes the sheet
         trackingProtectionScreen.closeConnectionDetails()
@@ -542,6 +540,13 @@ class TrackingProtectionTests: BaseTestCase {
     private func openConnectionPanel() {
         toolbarScreen.tapSettingsMenuButton()
         mainMenuScreen.tapSiteProtections()
+    }
+
+    private func openCertificateTestPage() {
+        browserScreen.openTypedURL(certificateTestURL)
+        waitUntilPageLoad()
+        browserScreen.assertAddressBarContains(value: certificateTestHost)
+        navigator.nowAt(BrowserTab)
     }
 
     /// Turning protections off safelists the site in Caches, which ClearProfile keeps. If the test fails
