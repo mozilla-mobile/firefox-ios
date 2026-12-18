@@ -450,6 +450,29 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
     }
 
+    // MARK: - Continuous onboarding
+
+    func testBrowserHasLoaded_checksOnboardingCardsOnlyAfterAccountManagerIsInitialized() async {
+        featureFlags.enabledFlags.insert(.multiDayOnboarding)
+        profile.prefs.setInt(1, forKey: PrefsKeys.IntroSeen)
+        profile.prefs.setInt(7, forKey: PrefsKeys.onboardingActiveDayCount)
+        let eventQueue = EventQueue<AppEvent>(mainQueue: MockDispatchQueue())
+        let subject = createSubject(eventQueue: eventQueue)
+
+        let cardsChecked = NSPredicate { [profile] _, _ in
+            profile?.prefs.intForKey(PrefsKeys.onboardingLastCardActiveDay) == 7
+        }
+
+        subject.browserHasLoaded()
+        let notCheckedBeforeInit = XCTNSPredicateExpectation(predicate: cardsChecked, object: .none)
+        notCheckedBeforeInit.isInverted = true
+        await fulfillment(of: [notCheckedBeforeInit], timeout: 1.0)
+
+        eventQueue.signal(event: .accountManagerInitialized)
+        let checkedAfterInit = XCTNSPredicateExpectation(predicate: cardsChecked, object: .none)
+        await fulfillment(of: [checkedAfterInit], timeout: 3.0)
+    }
+
     // MARK: - BrowserNavigationHandler
 
     func testShowSettings() throws {
@@ -2489,6 +2512,7 @@ final class BrowserCoordinatorTests: XCTestCase,
     // MARK: - Helpers
     private func createSubject(googleLensService: GoogleLensServicing = GoogleLensService(),
                                isCameraAvailable: @escaping @MainActor () -> Bool = { true },
+                               eventQueue: EventQueue<AppEvent> = AppEventQueue,
                                file: StaticString = #filePath,
                                line: UInt = #line) -> BrowserCoordinator {
         let subject = BrowserCoordinator(router: mockRouter,
@@ -2502,6 +2526,7 @@ final class BrowserCoordinatorTests: XCTestCase,
                                          quickAnswersSessionStorage: quickAnswersSessionStorage,
                                          quickAnswersPillTelemetry: quickAnswersPillTelemetry,
                                          wallpaperManager: wallpaperManager,
+                                         eventQueue: eventQueue,
                                          isCameraAvailable: isCameraAvailable)
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject
