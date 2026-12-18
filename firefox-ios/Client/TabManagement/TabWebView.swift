@@ -4,6 +4,7 @@
 
 import Common
 import GameController
+import Shared
 import WebKit
 
 import class Storage.CertStore
@@ -18,6 +19,8 @@ protocol TabWebViewDelegate: AnyObject {
     )
     @MainActor
     func tabWebViewShouldShowAccessoryView(_ tabWebView: TabWebView) -> Bool
+    @MainActor
+    func tabWebViewShouldShowSelectionMenuItems(_ tabWebView: TabWebView) -> Bool
 }
 
 class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifiable {
@@ -26,6 +29,12 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     })
     private var logger: Logger = DefaultLogger.shared
     private weak var delegate: TabWebViewDelegate?
+    private let selectionMenuHelper: MenuHelper = DefaultMenuHelper(
+        webViewModel: MenuHelperWebViewModel(searchTitle: .MenuHelperSearchWithFirefox,
+                                             findInPageTitle: .MenuHelperFindInPage),
+        loginModel: nil,
+        urlBarModel: nil
+    )
     let windowUUID: WindowUUID
     private var pullRefresh: PullRefreshView?
     private var theme: Theme?
@@ -203,6 +212,21 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     func removeAllUserScripts() {
         configuration.userContentController.removeAllUserScripts()
         configuration.userContentController.removeAllScriptMessageHandlers()
+    }
+
+    // WebKit builds the text selection menu from the webView itself,
+    // so the selection items need to be inserted here instead of from the appDelegate.
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard delegate?.tabWebViewShouldShowSelectionMenuItems(self) ?? true else { return }
+        selectionMenuHelper.buildMenu(with: builder)
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == MenuHelperWebViewModel.selectorSearchWith || action == MenuHelperWebViewModel.selectorFindInPage {
+            return delegate?.tabWebViewShouldShowSelectionMenuItems(self) ?? true
+        }
+        return super.canPerformAction(action, withSender: sender)
     }
 
     func menuHelperFindInPage() {

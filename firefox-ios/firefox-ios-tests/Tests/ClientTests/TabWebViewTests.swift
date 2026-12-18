@@ -54,6 +54,22 @@ class TabWebViewTests: XCTestCaseRootViewController, UIGestureRecognizerDelegate
         XCTAssertNil(subject.subviews.first(where: { $0 is PullRefreshView }))
     }
 
+    func testCanPerformAction_selectionMenuItems_whenDelegateAllows_returnsTrue() async throws {
+        let subject = try await createSubject()
+        tabWebViewDelegate.shouldShowSelectionMenuItems = true
+
+        XCTAssertTrue(subject.canPerformAction(MenuHelperWebViewModel.selectorSearchWith, withSender: nil))
+        XCTAssertTrue(subject.canPerformAction(MenuHelperWebViewModel.selectorFindInPage, withSender: nil))
+    }
+
+    func testCanPerformAction_selectionMenuItems_whenDelegateDisallows_returnsFalse() async throws {
+        let subject = try await createSubject()
+        tabWebViewDelegate.shouldShowSelectionMenuItems = false
+
+        XCTAssertFalse(subject.canPerformAction(MenuHelperWebViewModel.selectorSearchWith, withSender: nil))
+        XCTAssertFalse(subject.canPerformAction(MenuHelperWebViewModel.selectorFindInPage, withSender: nil))
+    }
+
     func testTabWebView_doesntLeak() {
         let tab = Tab(profile: makeProfile(), windowUUID: windowUUID)
         tab.createWebview(configuration: configuration)
@@ -125,8 +141,14 @@ class MockTabWebViewDelegate: TabWebViewDelegate {
     func tabWebViewSearchWithFirefox(_ tabWebViewSearchWithFirefox: TabWebView,
                                      didSelectSearchWithFirefoxForSelection selection: String) {}
 
+    var shouldShowSelectionMenuItems = true
+
     func tabWebViewShouldShowAccessoryView(_ tabWebView: TabWebView) -> Bool {
         return true
+    }
+
+    func tabWebViewShouldShowSelectionMenuItems(_ tabWebView: TabWebView) -> Bool {
+        return shouldShowSelectionMenuItems
     }
 }
 

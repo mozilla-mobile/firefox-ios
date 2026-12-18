@@ -1098,6 +1098,10 @@ class Tab: NSObject,
         return mimeType != MIMEType.PDF
     }
 
+    func tabWebViewShouldShowSelectionMenuItems(_ tabWebView: TabWebView) -> Bool {
+        return mimeType != MIMEType.PDF
+    }
+
     // MARK: - ContentBlockerTab
 
     func currentURL() -> URL? {
