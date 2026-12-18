@@ -768,6 +768,11 @@ class Tab: NSObject,
         cancelTemporaryDocumentDownload()
     }
 
+    /// The error code of the error page currently shown, or nil if the tab isn't showing one.
+    var errorPageCode: Int? {
+        return InternalURL(webView?.url)?.errorPageCode
+    }
+
     func reload(bypassCache: Bool = false) {
         if cancelTemporaryDocumentDownload() {
             return

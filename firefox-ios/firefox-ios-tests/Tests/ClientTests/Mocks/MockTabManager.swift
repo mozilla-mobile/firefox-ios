@@ -201,6 +201,11 @@ class MockTabManager: TabManager {
         restoreSelectedTabForProxyChangeCalled += 1
     }
 
+    var reloadSelectedTabIfShowingErrorCodes: [Int] = []
+    func reloadSelectedTabIfShowingError(code: Int) {
+        reloadSelectedTabIfShowingErrorCodes.append(code)
+    }
+
     var restoreScreenshotCalls: [Tab] = []
     func restoreScreenshot(for tab: Tab) {
         restoreScreenshotCalls.append(tab)
