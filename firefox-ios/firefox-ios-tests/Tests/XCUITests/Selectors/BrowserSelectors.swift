@@ -41,7 +41,7 @@ protocol BrowserSelectorsSet {
     var SPONSORED_LABEL: Selector { get }
     var FIREFOX_SUGGEST_HEADER: Selector { get }
     var KEYBOARD_GO_BUTTON: Selector { get }
-    var PASTE_BUTTON: Selector { get }
+    var ADDRESS_BAR_EDIT_MENU_PASTE: Selector { get }
     var OPEN_DESIGNATED_URL_BUTTON: Selector { get }
     var ADDRESS_BAR_CONTEXT_MENU: Selector { get }
     var CONTEXT_MENU_PASTE_AND_GO: Selector { get }
@@ -310,7 +310,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "webview"]
     )
 
-    let PASTE_BUTTON = Selector.otherElementsButtonByLabel(
+    let ADDRESS_BAR_EDIT_MENU_PASTE = Selector.menuItemOrButtonByLabel(
         "Paste",
         description: "Paste button in the address bar edit callout",
         groups: ["browser"]
@@ -516,7 +516,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            TOPTABS_COLLECTIONVIEW, MICROSURVEY_CLOSE_BUTTON, BOOK_OF_MOZILLA_TEXT_IN_TABLE,
                            SAVE_BUTTON, CLIPBOARD_TOAST, PRIVATE_MODE_HOMEPAGE_TITLE,
                            PRIVATE_MODE_HOMEPAGE_BODY, PRIVATE_MODE_HOMEPAGE_LINK,
-                           PASTE_BUTTON, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
+                           ADDRESS_BAR_EDIT_MENU_PASTE, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
                            KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, VPN_ONBOARDING_CLOSE_BUTTON,

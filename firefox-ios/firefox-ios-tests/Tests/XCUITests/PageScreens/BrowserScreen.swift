@@ -473,40 +473,32 @@ final class BrowserScreen {
         dismissURLBarOverlay()
     }
 
-    // Pastes the clipboard contents into the (already focused) address bar and asserts the resulting
+    // Pastes the clipboard contents into the address bar and asserts the resulting
     // value. Used to verify clipboard content in-app, avoiding the iOS 16+ cross-process paste prompt.
     func pasteAndAssertAddressBarContains(_ value: String) {
-        if BaseTestCase().iPad() {
-            addressBar.waitAndTap()
-        } else {
-            addressBar.press(forDuration: 1)
-        }
-        if #unavailable(iOS 16) {
-            // The edit callout is a system menu item on iOS 15 rather than an otherElements
-            // button, and a longer press starts a drag lift instead of showing the callout.
-            let pasteMenuItem = app.menuItems["Paste"]
-            if !pasteMenuItem.exists {
-                addressBar.press(forDuration: 0.8)
+        let paste = sel.ADDRESS_BAR_EDIT_MENU_PASTE.element(in: app)
+        if #available(iOS 27, *) {
+            XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar did not receive keyboard focus")
+            for _ in 0..<3 {
+                if paste.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {
+                    break
+                }
+                addressBar.tap()
             }
-            pasteMenuItem.waitAndTap()
         } else {
-            let pasteButton = sel.PASTE_BUTTON.element(in: app)
-            if !pasteButton.exists {
+            if BaseTestCase().iPad() {
+                addressBar.waitAndTap()
+            } else {
                 addressBar.press(forDuration: 1)
             }
-            pasteButton.waitAndTap()
-        }
-        BaseTestCase().mozWaitForValueContains(addressBar, value: value)
-    }
-
-    func pasteFromAddressBarEditMenuAndAssertContains(_ value: String) {
-        XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar did not receive keyboard focus")
-        let paste = app.menuItems["Paste"]
-        for _ in 0..<3 {
-            if paste.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {
-                break
+            if !paste.exists {
+                // A longer press can start a drag lift on iOS 15.
+                if #available(iOS 16, *) {
+                    addressBar.press(forDuration: 1)
+                } else {
+                    addressBar.press(forDuration: 0.8)
+                }
             }
-            addressBar.tap()
         }
         paste.waitAndTap()
         BaseTestCase().mozWaitForValueContains(addressBar, value: value)
@@ -714,18 +706,18 @@ final class BrowserScreen {
 
     // MARK: - Web page text selection menu
 
-    /// On iOS 27, `offset` targets the word within the first element containing `text` in document order.
-    /// Use a distinctive phrase because the offset depends on which element matches.
-    func longPressWebPageWord(_ word: String,
-                              inTextContaining text: String,
-                              at offset: CGPoint,
+    /// iOS 27 merges inline words into paragraph labels. Press the supplied offset in the matching
+    /// paragraph on iOS 27, or the standalone word's accessibility element on earlier versions.
+    func longPressWebPageWord(_ earlierIOSWord: String,
+                              inTextContaining iOS27Paragraph: String,
+                              at iOS27Offset: CGPoint,
                               duration: TimeInterval = 3.0) {
         if #available(iOS 27, *) {
-            let element = sel.webPageTextContaining(text).element(in: app)
+            let element = sel.webPageTextContaining(iOS27Paragraph).element(in: app)
             BaseTestCase().mozWaitForElementToExist(element)
-            element.pressAtPoint(offset, forDuration: duration)
+            element.pressAtPoint(iOS27Offset, forDuration: duration)
         } else {
-            let element = sel.webViewText(word).element(in: app)
+            let element = sel.webViewText(earlierIOSWord).element(in: app)
             BaseTestCase().mozWaitForElementToExist(element)
             element.press(forDuration: duration)
         }
