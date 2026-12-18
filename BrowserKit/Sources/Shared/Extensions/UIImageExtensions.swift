@@ -33,11 +33,10 @@ extension UIImage {
         let img2 = UIImage.createWithColor(size, color: withColor)
         let rect = CGRect(x: 0, y: 0, width: size.width, height: size.height)
         let renderer = UIGraphicsImageRenderer(size: size)
-        let result = renderer.image { ctx in
+        return renderer.image { ctx in
             img2.draw(in: rect, blendMode: .normal, alpha: 1)
             draw(in: rect, blendMode: .destinationIn, alpha: 1)
         }
-        return result
     }
 
     // Percentage of pixels in an image that are completely transparent

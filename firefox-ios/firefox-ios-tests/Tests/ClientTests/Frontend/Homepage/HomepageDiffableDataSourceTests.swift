@@ -1052,10 +1052,9 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             feedStories.append(story)
         }
 
-        let stories = feedStories.compactMap {
+        return feedStories.compactMap {
             MerinoStoryConfiguration(story: MerinoStory(from: $0))
         }
-        return stories
     }
 
     private func createCategories() -> [MerinoCategoryConfiguration] {

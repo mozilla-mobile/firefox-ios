@@ -968,14 +968,12 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
 
     // MARK: - Helpers
     private func createSubject() -> TabManagerMiddleware {
-        let subject = TabManagerMiddleware(
+        return TabManagerMiddleware(
             profile: mockProfile,
             windowManager: mockWindowManager,
             summarizerConfigFactory: mockSummarizerConfigFactory,
             tabsPanelTelemetry: mockTabsPanelTelemetry
         )
-
-        return subject
     }
 
     private func createTab(

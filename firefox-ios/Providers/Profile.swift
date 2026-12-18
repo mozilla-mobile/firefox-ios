@@ -474,8 +474,7 @@ open class BrowserProfile: Profile,
             return $0.id
         }
 
-        let clientAndTabs = tabs.getRemoteClients(remoteDeviceIds: remoteDeviceIds)
-        return clientAndTabs
+        return tabs.getRemoteClients(remoteDeviceIds: remoteDeviceIds)
     }
 
     public func getClientsAndTabs() -> Deferred<Maybe<[ClientAndTabs]>> {

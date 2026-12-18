@@ -24,8 +24,7 @@ struct SimpleTab: Hashable, Codable {
         if let tbs = userDefaults.object(forKey: PrefsKeys.WidgetKitSimpleTabKey) as? Data {
             do {
                 let jsonDecoder = JSONDecoder()
-                let tabs = try jsonDecoder.decode([String: SimpleTab].self, from: tbs)
-                return tabs
+                return try jsonDecoder.decode([String: SimpleTab].self, from: tbs)
             } catch {}
         }
         return [String: SimpleTab]()

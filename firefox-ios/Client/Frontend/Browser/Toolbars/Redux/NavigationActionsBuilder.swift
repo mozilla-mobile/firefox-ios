@@ -77,10 +77,9 @@ enum NavigationActionsBuilder {
         case .version2: [tabs, menu]
         }
 
-        let actions = [backAction(enabled: canGoBack),
-                       forwardAction(enabled: canGoForward),
-                       middleAction] + trailingActions
-        return actions
+        return [backAction(enabled: canGoBack),
+                forwardAction(enabled: canGoForward),
+                middleAction] + trailingActions
     }
 
     // MARK: - Helper

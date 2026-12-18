@@ -102,11 +102,10 @@ final class InstallationTelemetryService {
     private func historyForNewInstallation(_ currentHistory: InstallationHistoryState) -> InstallationHistory {
         switch currentHistory {
         case .missing, .corrupt:
-            let newHistory = InstallationHistory(
+            return InstallationHistory(
                 installCounter: 1,
                 lastSeenDate: dateProvider.now()
             )
-            return newHistory
 
         case .valid(let currentInstallHistory):
             let currentCounter = currentInstallHistory.installCounter

@@ -69,8 +69,7 @@ class GleanPlumbContextProvider {
     }
 
     private var allowedTipsNotifications: Bool {
-        let userPreference = userDefaults.bool(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
-        return userPreference
+        return userDefaults.bool(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
     }
 
     /// JEXLs are more accurately evaluated when given certain details about the app on device.

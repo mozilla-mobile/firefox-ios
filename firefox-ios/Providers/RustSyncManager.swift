@@ -302,8 +302,7 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
               !declined.isEmpty,
               declined.contains(engine)
         else {
-            let engineEnabled = prefsForSync.boolForKey("engine.\(engine).enabled") ?? false
-            return engineEnabled
+            return prefsForSync.boolForKey("engine.\(engine).enabled") ?? false
         }
         return false
     }

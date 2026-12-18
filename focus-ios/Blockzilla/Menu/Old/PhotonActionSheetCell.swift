@@ -48,8 +48,7 @@ final class PhotonActionSheetCell: UITableViewCell {
     }()
 
     lazy var disclosureLabel: UILabel = {
-        let label = UILabel()
-        return label
+        return UILabel()
     }()
 
     lazy var disclosureIndicator: UIImageView = {

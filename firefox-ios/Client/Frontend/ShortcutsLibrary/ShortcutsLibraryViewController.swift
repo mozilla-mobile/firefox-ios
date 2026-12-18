@@ -208,7 +208,7 @@ class ShortcutsLibraryViewController: UIViewController,
     }
 
     private func createLayout() -> UICollectionViewCompositionalLayout {
-        let layout = UICollectionViewCompositionalLayout { [weak self ](sectionIndex, environment)
+        return UICollectionViewCompositionalLayout { [weak self ](sectionIndex, environment)
             -> NSCollectionLayoutSection? in
             guard let self else { return nil }
             let homepageState = store.state.componentState(HomepageState.self, for: .homepage, window: windowUUID)
@@ -220,7 +220,6 @@ class ShortcutsLibraryViewController: UIViewController,
             section.contentInsets.top = UX.shortcutsSectionTopInset
             return section
         }
-        return layout
     }
 
     private func configureDataSource() {

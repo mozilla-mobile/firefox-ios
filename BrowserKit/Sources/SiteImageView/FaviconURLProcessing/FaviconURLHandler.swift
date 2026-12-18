@@ -30,8 +30,7 @@ struct DefaultFaviconURLHandler: FaviconURLHandler {
         }
 
         do {
-            let url = try await urlCache.getURLFromCache(cacheKey: model.cacheKey)
-            return url
+            return try await urlCache.getURLFromCache(cacheKey: model.cacheKey)
         } catch {
             do {
                 let url = try await urlFetcher.fetchFaviconURL(siteURL: model.siteURL) // Slow call

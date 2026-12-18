@@ -58,7 +58,6 @@ final class CreditCardSettingsViewControllerTests: XCTestCase {
             windowUUID: WindowUUID.XCTestDefaultUUID
         )
         creditCardSettingsViewModel.toggleModel = ToggleModel(isEnabled: false)
-        let subject = CreditCardSettingsViewController(creditCardViewModel: creditCardSettingsViewModel)
-        return subject
+        return CreditCardSettingsViewController(creditCardViewModel: creditCardSettingsViewModel)
     }
 }

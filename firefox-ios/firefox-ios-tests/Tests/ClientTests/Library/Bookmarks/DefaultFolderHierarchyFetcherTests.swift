@@ -58,8 +58,7 @@ final class DefaultFolderHierarchyFetcherTests: XCTestCase {
     }
 
     private func createSubject() -> DefaultFolderHierarchyFetcher {
-        let subject = DefaultFolderHierarchyFetcher(profile: mockProfile, rootFolderGUID: rootFolderGUID)
-        return subject
+        return DefaultFolderHierarchyFetcher(profile: mockProfile, rootFolderGUID: rootFolderGUID)
     }
 
     private func addFolder(title: String, parentFolderGUID: String? = nil) async -> String {

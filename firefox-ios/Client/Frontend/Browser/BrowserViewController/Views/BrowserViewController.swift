@@ -2032,8 +2032,7 @@ class BrowserViewController: UIViewController,
 
     private func getKeyboardSpacerHeight(keyboardHeight: CGFloat) -> CGFloat {
         let toolBarHeight = navigationToolbarContainer.isHidden ? 0 : UIConstants.BottomToolbarHeight
-        let spacerHeight = keyboardHeight - toolBarHeight
-        return spacerHeight
+        return keyboardHeight - toolBarHeight
     }
 
     fileprivate func showQueuedAlertIfAvailable() {

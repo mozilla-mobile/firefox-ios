@@ -40,7 +40,6 @@ final class WKEngineViewTests: XCTestCase {
     }
 
     func createSubject() -> WKEngineView {
-        let subject = WKEngineView.factory(frame: .zero)
-        return subject
+        return WKEngineView.factory(frame: .zero)
     }
 }

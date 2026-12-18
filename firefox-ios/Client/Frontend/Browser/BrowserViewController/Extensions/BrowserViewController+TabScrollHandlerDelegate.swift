@@ -110,11 +110,10 @@ extension BrowserViewController: TabScrollHandler.Delegate,
         // Devices with home indicator (newer iPhones) vs physical home button (older iPhones).
         let hasHomeIndicator = safeAreaInsets?.bottom ?? .zero > 0
         let topInset = safeAreaInsets?.top ?? .zero
-        let containerHeightAdjusted: CGFloat = if #available(iOS 26.0, *) {
+        return if #available(iOS 26.0, *) {
             .zero
         } else {
             hasHomeIndicator ? .zero : containerHeight - topInset
         }
-        return containerHeightAdjusted
     }
 }

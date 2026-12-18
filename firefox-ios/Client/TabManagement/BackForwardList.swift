@@ -64,9 +64,7 @@ class TabBackForwardList: BackForwardList {
 
     func firstItem(with url: URL) -> BackForwardListItem? {
         // Look for the item into the source list since that is the source of truth.
-        let item = sourceBackForwardList.backList.first { $0.url == url } ??
+        return sourceBackForwardList.backList.first { $0.url == url } ??
         sourceBackForwardList.forwardList.first { $0.url == url }
-
-        return item
     }
 }

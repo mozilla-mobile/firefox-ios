@@ -106,8 +106,7 @@ class ZoomPageManager: TabEventHandler {
         let domainZoomLevels = zoomStore.getDomainZoomLevel()
 
         // Filter current default zoom level from the list
-        let filterList = domainZoomLevels.filter { $0.zoomLevel != defaultZoomLevel }
-        return filterList
+        return domainZoomLevels.filter { $0.zoomLevel != defaultZoomLevel }
     }
 
     /// Saves the zoom level for a given host and notifies other windows of the change

@@ -753,12 +753,11 @@ final class SearchViewController: SiteTableViewController,
         let range = searchPhrase.range(of: query)
         guard searchPhrase != query, let upperBound = range?.upperBound else { return nil }
 
-        let attributedString = searchPhrase.attributedText(
+        return searchPhrase.attributedText(
             boldIn: upperBound..<searchPhrase.endIndex,
             font: FXFontStyles.Regular.body.scaledFont(),
             boldFont: FXFontStyles.Bold.body.scaledFont()
         )
-        return attributedString
     }
 
     private func getCellForSection(_ twoLineCell: TwoLineImageOverlayCell,
@@ -879,13 +878,12 @@ final class SearchViewController: SiteTableViewController,
             self?.appendSearch(with: text)
         }
         appendButton.addAction(action, for: .touchUpInside)
-        let viewModel = OneLineTableViewCellViewModel(
+        return OneLineTableViewCellViewModel(
             title: text,
             leftImageView: UIImage(named: imageName)?.withRenderingMode(.alwaysTemplate),
             accessoryView: shouldShowAccessoryView ? appendButton : nil,
             accessoryType: .none,
             editingAccessoryView: nil)
-        return viewModel
     }
 
     private func configureOpenedTabsCell(

@@ -171,8 +171,7 @@ final class URLBar: UIView {
     }()
 
     private lazy var collapsedUrlAndLockWrapper: UIView = {
-        let collapsedUrlAndLockWrapper = UIView()
-        return collapsedUrlAndLockWrapper
+        return UIView()
     }()
 
     private lazy var progressBar: GradientProgressBar = {
