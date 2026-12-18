@@ -165,8 +165,6 @@ class SearchSettingsUITests: BaseTestCase {
 }
 
 class SearchSettingsSuggestUITests: BaseTestCase {
-    private let sponsoredSearchTerm = "amazon"
-    private let sponsoredSuggestionTitlePrefix = "Amazon.com - Official Site"
     private let nonSponsoredSearchTerm = "fifa"
     private let nonSponsoredSuggestionTitlePrefix = "Wikipedia - FIFA"
     private let localSitesSearchTerm = "localhost"
@@ -233,8 +231,8 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         // Step 3: with the toggle ON, a sponsored suggestion is offered
         openNewTabFromSearchSettings()
         browserScreen.searchAndAssertSuggestResult(
-            term: sponsoredSearchTerm,
-            titlePrefix: sponsoredSuggestionTitlePrefix,
+            term: TestFirefoxSuggest.sponsoredQuery,
+            titlePrefix: TestFirefoxSuggest.sponsoredTitle,
             kind: .sponsored
         )
 
@@ -244,11 +242,11 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         searchSettingsScreen.tapOnSuggestionsFromSponsorsSwitch()
         searchSettingsScreen.assertSuggestionsFromSponsorsSwitchIsOff()
         openNewTabFromSearchSettings()
-        browserScreen.searchFromAddressBar(term: sponsoredSearchTerm)
+        browserScreen.searchFromAddressBar(term: TestFirefoxSuggest.sponsoredQuery)
         // The Suggest section must still render, otherwise the sponsored entry could be missing
         // simply because no suggestions came back at all
         browserScreen.assertSuggestResult(
-            titlePrefix: sponsoredSuggestionTitlePrefix,
+            titlePrefix: TestFirefoxSuggest.sponsoredTitle,
             kind: .sponsored,
             shouldExist: false,
             suggestSectionExists: true
@@ -292,8 +290,8 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         // Sponsored suggestions are left on as the control: they prove suggestions are still being
         // served, so the missing web entry cannot be an empty Suggest response
         browserScreen.searchAndAssertSuggestResult(
-            term: sponsoredSearchTerm,
-            titlePrefix: sponsoredSuggestionTitlePrefix,
+            term: TestFirefoxSuggest.sponsoredQuery,
+            titlePrefix: TestFirefoxSuggest.sponsoredTitle,
             kind: .sponsored
         )
         browserScreen.searchFromAddressBar(term: nonSponsoredSearchTerm)

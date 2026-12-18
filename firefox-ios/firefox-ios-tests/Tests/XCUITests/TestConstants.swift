@@ -25,3 +25,9 @@ enum TestLabels {
     static let adPlacementsContent = "Ad test article content"
     static let adPlacements = ["Ad top placement", "Ad skyscraper placement"]
 }
+
+enum TestFirefoxSuggest {
+    static let sponsoredQuery = "walmart"
+    static let partialSponsoredQuery = "walm"
+    static let sponsoredTitle = "Shop Now & Save At Walmart"
+}
