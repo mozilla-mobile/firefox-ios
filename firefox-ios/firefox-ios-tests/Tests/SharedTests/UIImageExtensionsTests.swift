@@ -90,6 +90,39 @@ final class UIImageExtensionsTests: XCTestCase {
         XCTAssertNil(image.percentTransparent)
     }
 
+    // MARK: - averageVisibleLuminance
+
+    func testAverageVisibleLuminance_blackLogoOnTransparent_returnsLowLuminance() throws {
+        let image = try makeImage(width: 32, height: 32, opaqueRect: CGRect(x: 8, y: 8, width: 16, height: 16), white: 0)
+
+        let luminance = try XCTUnwrap(image.pixelAnalysis?.averageVisibleLuminance)
+        XCTAssertEqual(luminance, 0, accuracy: 0.01)
+    }
+
+    func testAverageVisibleLuminance_whiteLogoOnTransparent_returnsHighLuminance() throws {
+        let image = try makeImage(width: 32, height: 32, opaqueRect: CGRect(x: 8, y: 8, width: 16, height: 16), white: 1)
+
+        let luminance = try XCTUnwrap(image.pixelAnalysis?.averageVisibleLuminance)
+        XCTAssertEqual(luminance, 1, accuracy: 0.01)
+    }
+
+    func testAverageVisibleLuminance_semiTransparentWhite_isNotDarkened() throws {
+        let image = try makeImage(width: 32,
+                                  height: 32,
+                                  opaqueRect: CGRect(x: 0, y: 0, width: 32, height: 32),
+                                  alpha: 0.5,
+                                  white: 1)
+
+        let luminance = try XCTUnwrap(image.pixelAnalysis?.averageVisibleLuminance)
+        XCTAssertEqual(luminance, 1, accuracy: 0.02)
+    }
+
+    func testAverageVisibleLuminance_fullyTransparentImage_returnsNil() throws {
+        let image = try makeImage(width: 32, height: 32, opaqueRect: nil)
+
+        XCTAssertNil(image.pixelAnalysis?.averageVisibleLuminance)
+    }
+
     // MARK: - Helpers
 
     /// Creates a scale 1 image of the given pixel size that is fully transparent except for `opaqueRect`,
@@ -97,7 +130,8 @@ final class UIImageExtensionsTests: XCTestCase {
     private func makeImage(width: Int,
                            height: Int,
                            opaqueRect: CGRect?,
-                           alpha: CGFloat = 1) throws -> UIImage {
+                           alpha: CGFloat = 1,
+                           white: CGFloat? = nil) throws -> UIImage {
         let context = try XCTUnwrap(CGContext(
             data: nil,
             width: width,
@@ -108,7 +142,11 @@ final class UIImageExtensionsTests: XCTestCase {
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ))
         if let opaqueRect {
-            context.setFillColor(red: 1, green: 0, blue: 0, alpha: alpha)
+            if let white {
+                context.setFillColor(red: white, green: white, blue: white, alpha: alpha)
+            } else {
+                context.setFillColor(red: 1, green: 0, blue: 0, alpha: alpha)
+            }
             context.fill(opaqueRect)
         }
         let cgImage = try XCTUnwrap(context.makeImage())

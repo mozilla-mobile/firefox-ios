@@ -10,6 +10,13 @@ extension Data {
     }
 }
 
+public struct ImagePixelAnalysis: Equatable {
+    /// Percentage (0 to 100) of pixels that are completely transparent
+    public let percentTransparent: CGFloat
+    /// Average luminance (0 = black, 1 = white) of the visible pixels, weighted by alpha. Nil when nothing is visible
+    public let averageVisibleLuminance: CGFloat?
+}
+
 extension UIImage {
     public static func createWithColor(_ size: CGSize, color: UIColor) -> UIImage {
         UIGraphicsImageRenderer(size: size).image { (ctx) in
@@ -41,6 +48,11 @@ extension UIImage {
 
     // Percentage of pixels in an image that are completely transparent
     public var percentTransparent: CGFloat? {
+        return pixelAnalysis?.percentTransparent
+    }
+
+    // Transparency and brightness of the image, measured in a single pass over a downscaled copy
+    public var pixelAnalysis: ImagePixelAnalysis? {
         guard let cgImage, cgImage.width > 0, cgImage.height > 0 else { return nil }
 
         // Sample a downscaled copy so large images don't require allocating
@@ -74,18 +86,34 @@ extension UIImage {
         context.interpolationQuality = .none
         context.draw(cgImage, in: CGRect(origin: .zero, size: imageSize))
 
+        // Nearly transparent edge pixels are skipped for brightness, since un-premultiplying them amplifies noise
+        let minimumVisibleAlpha: UInt8 = 16
         var transparentPixelCount = 0
+        var luminanceSum: CGFloat = 0
+        var alphaWeightSum: CGFloat = 0
 
         // Step by 4 since each pixel is 4 bytes
         for i in stride(from: 0, to: pixelData.count, by: bytesPerPixel) {
-            let alpha = pixelData[i + 3] // Alpha channel is the last byte since we are using CGContext
-            if alpha == 0 { // 0 = transparent, 255 = opaque
+            let alphaByte = pixelData[i + 3] // Alpha channel is the last byte since we are using CGContext
+            if alphaByte == 0 { // 0 = transparent, 255 = opaque
                 transparentPixelCount += 1
             }
+            guard alphaByte >= minimumVisibleAlpha else { continue }
+
+            // Colors are premultiplied by alpha, so divide it back out to get the real color
+            let alpha = CGFloat(alphaByte) / 255
+            let red = min(1, CGFloat(pixelData[i]) / 255 / alpha)
+            let green = min(1, CGFloat(pixelData[i + 1]) / 255 / alpha)
+            let blue = min(1, CGFloat(pixelData[i + 2]) / 255 / alpha)
+
+            // Rec. 709 luma weights
+            luminanceSum += (0.2126 * red + 0.7152 * green + 0.0722 * blue) * alpha
+            alphaWeightSum += alpha
         }
 
-        let percentageTransparent = CGFloat(transparentPixelCount) / CGFloat(pixelCount)
-
-        return percentageTransparent * 100
+        return ImagePixelAnalysis(
+            percentTransparent: CGFloat(transparentPixelCount) / CGFloat(pixelCount) * 100,
+            averageVisibleLuminance: alphaWeightSum > 0 ? luminanceSum / alphaWeightSum : nil
+        )
     }
 }
