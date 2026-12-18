@@ -441,6 +441,21 @@ enum AccessibilityIdentifiers {
         static let dimmingView = "ZeroSearch.dimmingView"
     }
 
+    enum TabGroups {
+        enum Editor {
+            static let saveButton = "tabGroupEditor.save"
+            static let nameField = "tabGroupEditor.name"
+
+            static func color(_ id: String) -> String {
+                "tabGroupEditor.color.\(id)"
+            }
+
+            static func icon(_ id: String) -> String {
+                "tabGroupEditor.icon.\(id)"
+            }
+        }
+    }
+
     enum TabTray {
         static let deleteCloseAllButton = "TabTrayController.deleteButton.closeAll"
         static let deleteCancelButton = "TabTrayController.deleteButton.cancel"
