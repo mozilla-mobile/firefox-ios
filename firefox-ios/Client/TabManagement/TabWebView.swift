@@ -4,6 +4,7 @@
 
 import Common
 import GameController
+import Shared
 import WebKit
 
 import class Storage.CertStore
@@ -28,6 +29,12 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     })
     private var logger: Logger = DefaultLogger.shared
     private weak var delegate: TabWebViewDelegate?
+    private let selectionMenuHelper: MenuHelper = DefaultMenuHelper(
+        webViewModel: MenuHelperWebViewModel(searchTitle: .MenuHelperSearchWithFirefox,
+                                             findInPageTitle: .MenuHelperFindInPage),
+        loginModel: nil,
+        urlBarModel: nil
+    )
     let windowUUID: WindowUUID
     private var pullRefresh: PullRefreshView?
     private var theme: Theme?
@@ -205,6 +212,14 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     func removeAllUserScripts() {
         configuration.userContentController.removeAllUserScripts()
         configuration.userContentController.removeAllScriptMessageHandlers()
+    }
+
+    // WebKit builds the text selection menu from the web view itself rather than the whole responder chain,
+    // so the selection items need to be inserted here instead of from the app delegate.
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard delegate?.tabWebViewShouldShowSelectionMenuItems(self) ?? true else { return }
+        selectionMenuHelper.buildMenu(with: builder)
     }
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
