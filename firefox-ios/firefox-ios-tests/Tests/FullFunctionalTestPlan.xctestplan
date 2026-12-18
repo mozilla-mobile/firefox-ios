@@ -256,8 +256,6 @@
         "TabsTests\/testAddTabFromTabTray_tabTrayExperimentOn()",
         "TabsTests\/testCloseAllTabsPrivateModeUndo_tabTrayExperimentOff()",
         "TabsTests\/testCloseAllTabsPrivateModeUndo_tabTrayExperimentOn()",
-        "TabsTests\/testCloseAllTabsUndo()",
-        "TabsTests\/testCloseAllTabsUndo_tabTrayExperimentOff()",
         "TabsTests\/testCloseTabFromPageOptionsMenu()",
         "TabsTests\/testLongTapTabCounter_tabTrayExperimentOff()",
         "TabsTests\/testLongTapTabCounter_tabTrayExperimentOn()",
