@@ -336,6 +336,27 @@ extension XCUIElement {
         return true
     }
 
+    /// Types `text` and checks the field starts with it. A pending select-all in the address bar can make a keystroke
+    /// replace what was already typed, and a field that was not emptied keeps its old text in front of the new.
+    /// On a mismatch `clear` empties the field (by default, backspaces) and the text is typed again.
+    /// Returns false when the field never held the full text.
+    @discardableResult
+    func typeTextVerified(_ text: String, attempts: Int = 3, clear: (() -> Void)? = nil) -> Bool {
+        for _ in 0..<attempts {
+            self.typeText(text)
+            if (self.value as? String)?.hasPrefix(text) == true {
+                return true
+            }
+            if let clear {
+                clear()
+            } else {
+                let typed = (self.value as? String) ?? ""
+                self.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count + 1))
+            }
+        }
+        return false
+    }
+
     /// Mean relative luminance of the element's on-screen pixels, from 0 (black) to 1 (white).
     func averageLuminance() -> Double {
         let pixels = sampledRGBAPixels()
