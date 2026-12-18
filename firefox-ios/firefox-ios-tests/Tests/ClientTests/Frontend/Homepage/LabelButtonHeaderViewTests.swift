@@ -28,6 +28,27 @@ final class LabelButtonHeaderViewTests: XCTestCase {
         XCTAssertEqual(view.moreButton.foregroundColorNormal, theme.colors.textAccent)
     }
 
+    func test_applyTheme_afterConfigureWithStateColor_keepsStateColor() {
+        let view = createSubject()
+        view.configure(sectionHeaderConfiguration: sectionHeaderConfiguration, textColor: .systemPink, theme: theme)
+
+        view.applyTheme(theme: theme)
+
+        XCTAssertEqual(view.titleLabel.textColor, .systemPink)
+        XCTAssertEqual(view.moreButton.foregroundColorNormal, .systemPink)
+    }
+
+    func test_applyTheme_afterPrepareForReuse_appliesThemeColors() {
+        let view = createSubject()
+        view.configure(sectionHeaderConfiguration: sectionHeaderConfiguration, textColor: .systemPink, theme: theme)
+
+        view.prepareForReuse()
+        view.applyTheme(theme: theme)
+
+        XCTAssertEqual(view.titleLabel.textColor, .adaptiveTextPrimary)
+        XCTAssertEqual(view.moreButton.foregroundColorNormal, theme.colors.textAccent)
+    }
+
     private func createSubject() -> LabelButtonHeaderView {
         let view = LabelButtonHeaderView()
         trackForMemoryLeaks(view)

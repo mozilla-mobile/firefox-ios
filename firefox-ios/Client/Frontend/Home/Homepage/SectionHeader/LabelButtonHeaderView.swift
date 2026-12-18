@@ -47,6 +47,7 @@ class LabelButtonHeaderView: UIView, ThemeApplicable, Notifiable {
 
     var notificationCenter: NotificationProtocol = NotificationCenter.default
     private var bottomConstraint: NSLayoutConstraint?
+    private var wallpaperTextColor: UIColor?
 
     // MARK: - Initializers
     override init(frame: CGRect) {
@@ -85,6 +86,7 @@ class LabelButtonHeaderView: UIView, ThemeApplicable, Notifiable {
         moreButton.accessibilityIdentifier = nil
         titleLabel.text = nil
         moreButton.removeTarget(nil, action: nil, for: .allEvents)
+        wallpaperTextColor = nil
     }
 
     func configure(
@@ -108,11 +110,8 @@ class LabelButtonHeaderView: UIView, ThemeApplicable, Notifiable {
             )
         }
 
-        if let color = textColor {
-            applyTextColors(color: color)
-        } else {
-            applyTheme(theme: theme)
-        }
+        wallpaperTextColor = textColor
+        applyTheme(theme: theme)
     }
 
     // MARK: - Dynamic Type Support
@@ -139,15 +138,10 @@ class LabelButtonHeaderView: UIView, ThemeApplicable, Notifiable {
         layoutIfNeeded()
     }
 
-    private func applyTextColors(color: UIColor) {
-        titleLabel.textColor = color
-        moreButton.foregroundColorNormal = color
-    }
-
     // MARK: - ThemeApplicable
     func applyTheme(theme: Theme) {
-        titleLabel.textColor = .adaptiveTextPrimary
-        moreButton.foregroundColorNormal = theme.colors.textAccent
+        titleLabel.textColor = wallpaperTextColor ?? .adaptiveTextPrimary
+        moreButton.foregroundColorNormal = wallpaperTextColor ?? theme.colors.textAccent
     }
 
     // MARK: - Notifiable
