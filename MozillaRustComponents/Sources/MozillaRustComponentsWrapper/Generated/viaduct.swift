@@ -791,6 +791,170 @@ public func FfiConverterTypeBackend_lower(_ value: Backend) -> UInt64 {
 
 
 
+
+
+/**
+ * HTTP Client
+ */
+public protocol ClientProtocol: AnyObject, Sendable {
+    
+    func send(request: Request) async throws  -> Response
+    
+    func sendSync(request: Request) throws  -> Response
+    
+}
+/**
+ * HTTP Client
+ */
+open class Client: ClientProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_viaduct_fn_clone_client(self.handle, $0) }
+    }
+public convenience init(settings: ClientSettings) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_viaduct_fn_constructor_client_new(
+        FfiConverterTypeClientSettings_lower(settings),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_viaduct_fn_free_client(handle, $0) }
+    }
+
+    
+    /**
+     * Create a client that uses OHTTP with the specified channel for all requests
+     */
+public static func withOhttpChannel(channel: String, settings: ClientSettings)throws  -> Client  {
+    return try  FfiConverterTypeClient_lift(try rustCallWithError(FfiConverterTypeViaductError_lift) {
+        uniffiCallStatus in
+    uniffi_viaduct_fn_constructor_client_with_ohttp_channel(
+        FfiConverterString.lower(channel),
+        FfiConverterTypeClientSettings_lower(settings),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+open func send(request: Request)async throws  -> Response  {
+    return
+        try  await uniffiRustCallAsync(
+            rustFutureFunc: {
+                uniffi_viaduct_fn_method_client_send(
+                        self.uniffiCloneHandle(),FfiConverterTypeRequest_lower(request)
+                )
+            },
+            pollFunc: ffi_viaduct_rust_future_poll_rust_buffer,
+            completeFunc: ffi_viaduct_rust_future_complete_rust_buffer,
+            freeFunc: ffi_viaduct_rust_future_free_rust_buffer,
+            liftFunc: FfiConverterTypeResponse_lift,
+            errorHandler: FfiConverterTypeViaductError_lift
+        )
+}
+    
+open func sendSync(request: Request)throws  -> Response  {
+    return try  FfiConverterTypeResponse_lift(try rustCallWithError(FfiConverterTypeViaductError_lift) {
+        uniffiCallStatus in
+    uniffi_viaduct_fn_method_client_send_sync(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeRequest_lower(request),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeClient: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = Client
+
+    public static func lift(_ handle: UInt64) throws -> Client {
+        return Client(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: Client) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Client {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: Client, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeClient_lift(_ handle: UInt64) throws -> Client {
+    return try FfiConverterTypeClient.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeClient_lower(_ value: Client) -> UInt64 {
+    return FfiConverterTypeClient.lower(value)
+}
+
+
+
+
 public struct ClientSettings: Equatable, Hashable {
     /**
      * Timeout for the entire request in ms (0 indicates no timeout).
@@ -1899,6 +2063,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_viaduct_checksum_method_backend_send_request() != 3462) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_viaduct_checksum_method_client_send() != 59889) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_viaduct_checksum_method_client_send_sync() != 23145) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_viaduct_checksum_constructor_client_new() != 7898) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_viaduct_checksum_constructor_client_with_ohttp_channel() != 16163) {
         return InitializationResult.apiChecksumMismatch
     }
 
