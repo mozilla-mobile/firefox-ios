@@ -502,8 +502,11 @@ final class BrowserScreen {
     func pasteFromAddressBarEditMenuAndAssertContains(_ value: String) {
         XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar did not receive keyboard focus")
         let paste = app.menuItems["Paste"]
-        if !paste.exists {
-            addressBar.waitAndTap()
+        for _ in 0..<3 {
+            if paste.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {
+                break
+            }
+            addressBar.tap()
         }
         paste.waitAndTap()
         BaseTestCase().mozWaitForValueContains(addressBar, value: value)
