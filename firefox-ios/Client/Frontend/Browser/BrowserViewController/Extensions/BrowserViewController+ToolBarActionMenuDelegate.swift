@@ -440,9 +440,11 @@ extension BrowserViewController {
         }
     }
 
+    /// Opens the link in the group. With multi-window Tab Groups, a group held by another open window gets it there.
     func openLinkInTabGroup(url: URL, groupID: TabGroupID?) {
         guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true,
-              tabManager.canMoveTabs(toGroup: groupID) else { return }
+              tabManager.canMoveTabs(toGroup: groupID) || groupID.flatMap(tabManager.otherWindowHolding) != nil
+        else { return }
         store.dispatch(TabGroupsAction.openURLInTabGroup(url, groupID: groupID), forWindowUUID: windowUUID)
     }
 

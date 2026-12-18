@@ -23,6 +23,7 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
     private let summarizerNimbusUtils: SummarizerNimbusUtils
     private let summarizerConfigFactory: SummarizerConfigFactory
     private let tabsPanelTelemetry: TabsPanelTelemetryProtocol
+    private let windowActivator: TabGroupsWindowActivating
     var bookmarksHandler: BookmarksHandler
 
     private var isTabTrayUIExperimentsEnabled: Bool {
@@ -45,8 +46,10 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
          summarizerNimbusUtility: SummarizerNimbusUtils = DefaultSummarizerNimbusUtils(),
          summarizerConfigFactory: SummarizerConfigFactory = SummarizerMiddleware(),
          bookmarksSaver: BookmarksSaver? = nil,
-         tabsPanelTelemetry: TabsPanelTelemetryProtocol = TabsPanelTelemetry()
+         tabsPanelTelemetry: TabsPanelTelemetryProtocol = TabsPanelTelemetry(),
+         windowActivator: TabGroupsWindowActivating = SceneTabGroupsWindowActivator()
     ) {
+        self.windowActivator = windowActivator
         self.summarizerNimbusUtils = summarizerNimbusUtility
         self.summarizerConfigFactory = summarizerConfigFactory
         self.profile = profile
@@ -393,7 +396,8 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
 
     // MARK: - Tab Groups
 
-    private func applyTabGroupsAction(_ action: TabGroupsAction, state: AppState, windowUUID: WindowUUID) {
+    private func applyTabGroupsAction(_ action: TabGroupsAction, state: AppState, windowUUID requester: WindowUUID) {
+        let windowUUID = hostWindow(for: action, requestedFrom: requester) ?? requester
         guard let tabManager = groupedTabManager(for: windowUUID, isPrivateMode: false) else { return }
         let isBrowsingNormally = tabManager.selectedTab?.isPrivate != true
         switch action {
@@ -445,6 +449,18 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         }
         let changedWindows = TabGroupsFeatureFlag.isMultiWindowEnabled ? Array(windowManager.windows.keys) : [windowUUID]
         changedWindows.forEach { refreshAfterTabGroupsChange(state: state, windowUUID: $0) }
+        if windowUUID != requester { windowActivator.activateWindow(windowUUID) }
+    }
+
+    /// With multi-window Tab Groups, the other open window holding the group a request shows or opens a link in.
+    /// That window applies the request and comes to the foreground.
+    private func hostWindow(for action: TabGroupsAction, requestedFrom windowUUID: WindowUUID) -> WindowUUID? {
+        switch action {
+        case .selectTabGroup(.some(let groupID)), .openURLInTabGroup(_, .some(let groupID)):
+            return groupedTabManager(for: windowUUID, isPrivateMode: false)?.otherWindowHolding(groupID)
+        default:
+            return nil
+        }
     }
 
     /// Updates the tabs panel and the toolbar's tabs button to the changed groups.

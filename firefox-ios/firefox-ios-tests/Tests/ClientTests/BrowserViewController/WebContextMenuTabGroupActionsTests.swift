@@ -356,6 +356,28 @@ final class BrowserTabGroupLinkActionsTests: TabManagerTestsBase {
     }
 
     @MainActor
+    func testOpenLinkInAnotherWindowsGroup_withMultiWindow_requestsIt() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let requesterGroups = TabGroupManager()
+        requesterGroups.load([])
+        let hostGroups = TabGroupManager()
+        hostGroups.load([])
+        let requester = createSubject(groupManager: requesterGroups)
+        let host = createSubject(windowUUID: UUID(), groupManager: hostGroups)
+        let groupID = try hostGroups.createGroup(title: "Other Window")
+        host.addTab(zombie: true, groupID: groupID)
+        requester.selectTab(requester.addTab(zombie: true))
+        registerWindow(requester)
+        registerWindow(host)
+        let browser = createBrowser(tabManager: requester)
+        let url = URL(string: "https://example.com/other-window-link")!
+
+        browser.openLinkInTabGroup(url: url, groupID: groupID)
+
+        XCTAssertEqual(groupRequests(), [.openURLInTabGroup(url, groupID: groupID)])
+    }
+
+    @MainActor
     func testOpenLinkWithFlagOffOrPrivateBrowsing_requestsNothing() {
         let groups = TabGroupManager()
         groups.load([])
