@@ -7,6 +7,7 @@ import Foundation
 @preconcurrency import AVFoundation
 import Shared
 import Common
+import WebEngine
 
 protocol QRCodeViewControllerDelegate: AnyObject {
     @MainActor
@@ -87,9 +88,12 @@ class QRCodeViewController: UIViewController {
     private var scanLineTopConstraint: NSLayoutConstraint?
 
     private let logger: Logger
+    private let urlFormatter: URLFormatter
 
-    init(logger: Logger = DefaultLogger.shared) {
+    init(logger: Logger = DefaultLogger.shared,
+         urlFormatter: URLFormatter = DefaultURLFormatter()) {
         self.logger = logger
+        self.urlFormatter = urlFormatter
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -402,7 +406,7 @@ extension QRCodeViewController: @MainActor AVCaptureMetadataOutputObjectsDelegat
                 captureSession.stopRunning()
                 let shouldPrompt = qrCodeDelegate.qrCodeScanningPermissionLevel != .allowURLsWithoutPrompt
                 // Open QR codes only when they are recognized as webpages, otherwise open as text
-                if let url = URIFixup.getURL(text), url.isWebPage(), url.baseDomain != nil {
+                if let url = urlFormatter.getURL(entry: text), url.isWebPage(), url.baseDomain != nil {
                     if shouldPrompt {
                         // Prompt users before opening scanned URL. Show shortened host (if possible) as the preview.
                         state = .promptingUser
