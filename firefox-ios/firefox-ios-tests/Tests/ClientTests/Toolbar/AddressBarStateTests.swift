@@ -414,6 +414,67 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(newState.isWebsiteMode)
     }
 
+    func test_urlDidChangeAction_withSafeListedURLImageName_setsIt() {
+        setupStore()
+        let initialState = createSubject()
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(safeListedURLImageName: "safeListedImage"),
+            windowUUID
+        )
+
+        XCTAssertEqual(newState.safeListedURLImageName, "safeListedImage")
+    }
+
+    func test_urlDidChangeAction_withoutSafeListedURLImageName_clearsPreviousValue() {
+        setupStore()
+        let initialState = createSubject().copy(safeListedURLImageName: "safeListedImage")
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(safeListedURLImageName: nil),
+            windowUUID
+        )
+
+        XCTAssertNil(newState.safeListedURLImageName)
+    }
+
+    func test_urlDidChangeAction_withNilURL_clearsPreviousURLAndMarksSearchAsEmpty() {
+        setupStore()
+        let initialState = createSubject()
+            .copy(url: URL(string: "http://mozilla.com"))
+            .copy(isEmptySearch: false)
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(url: nil),
+            windowUUID
+        )
+
+        XCTAssertNil(newState.url)
+        XCTAssertTrue(newState.isEmptySearch)
+    }
+
+    func test_urlDidChangeAction_withURL_clearsSearchTerm() {
+        setupStore()
+        let initialState = createSubject().copy(searchTerm: "existing term")
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(),
+            windowUUID
+        )
+
+        XCTAssertNil(newState.searchTerm)
+        XCTAssertEqual(newState.url, URL(string: "http://mozilla.com"))
+        XCTAssertFalse(newState.isEmptySearch)
+    }
+
     func test_userDidScrollAction_returnsExpectedState() {
         setupStore()
         let initialState = ToolbarState(windowUUID: windowUUID)
@@ -681,16 +742,19 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
     }
 
     private func urlDidChangeAction(
+        url: URL? = URL(string: "http://mozilla.com"),
+        safeListedURLImageName: String? = nil,
         hasOnlySecureContent: Bool? = nil,
         isWebsiteMode: Bool? = nil,
         translationConfiguration: TranslationConfiguration? = nil
     ) -> ToolbarModernAction {
-        let configuration = URLDidChangeConfiguration(url: URL(string: "http://mozilla.com"),
+        let configuration = URLDidChangeConfiguration(url: url,
                                                       isPrivate: false,
                                                       canGoBack: false,
                                                       canGoForward: false,
                                                       hasOnlySecureContent: hasOnlySecureContent,
                                                       scrollOffset: .zero,
+                                                      safeListedURLImageName: safeListedURLImageName,
                                                       isWebsiteMode: isWebsiteMode,
                                                       translationConfiguration: translationConfiguration)
         return ToolbarModernAction.urlDidChange(configuration: configuration)
