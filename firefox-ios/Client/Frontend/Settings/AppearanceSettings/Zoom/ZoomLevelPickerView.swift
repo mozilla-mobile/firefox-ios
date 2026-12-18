@@ -85,7 +85,9 @@ struct ZoomLevelPickerView: View {
                             .tag(item)
                     }
                 }
-                .onChange(of: selectedZoomLevel, perform: onZoomLevelChanged)
+                .onChange(of: selectedZoomLevel) { _, newValue in
+                    onZoomLevelChanged(newValue)
+                }
                 .pickerStyle(.inline)
                 .labelsHidden()
             } label: {

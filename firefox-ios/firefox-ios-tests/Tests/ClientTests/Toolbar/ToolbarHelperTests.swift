@@ -12,11 +12,11 @@ final class ToolbarHelperTests: XCTestCase {
     private func traitCollection(vertical: UIUserInterfaceSizeClass,
                                  horizontal: UIUserInterfaceSizeClass,
                                  idiom: UIUserInterfaceIdiom = .phone) -> UITraitCollection {
-        UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceIdiom: idiom),
-            UITraitCollection(verticalSizeClass: vertical),
-            UITraitCollection(horizontalSizeClass: horizontal)
-        ])
+        UITraitCollection {
+            $0.userInterfaceIdiom = idiom
+            $0.verticalSizeClass = vertical
+            $0.horizontalSizeClass = horizontal
+        }
     }
 
     func test_isSwipingTabsEnabled_onPad_returnsFalse() {

@@ -11,7 +11,7 @@ import XCTest
 /// This tests allow us to write code in Nimbus with some confidence that it will work here.
 class NimbusIntegrationTests: XCTestCase {
     func testStringBundleAccess() throws {
-        XCTAssertEqual(Locale.current.languageCode, "en")
+        XCTAssertEqual(Locale.current.language.languageCode?.identifier, "en")
         let stringWithNoTable = Strings.bundle.localizedString(
             forKey: "ShareExtension.OpenInFirefoxAction.Title",
             value: nil,
@@ -52,7 +52,7 @@ class NimbusIntegrationTests: XCTestCase {
     }
 
     func testNSLocalizedStringAccess() throws {
-        XCTAssertEqual(Locale.current.languageCode, "en")
+        XCTAssertEqual(Locale.current.language.languageCode?.identifier, "en")
         let stringWithNoTable = NSLocalizedString(
             "ShareExtension.OpenInFirefoxAction.Title",
             bundle: Strings.bundle,
@@ -70,7 +70,7 @@ class NimbusIntegrationTests: XCTestCase {
     }
 
     func testLocalizedString_ForDefaultBrowserButton() throws {
-        XCTAssertEqual(Locale.current.languageCode, "en")
+        XCTAssertEqual(Locale.current.language.languageCode?.identifier, "en")
 
         let nsString = NSLocalizedString(
             "DefaultBrowserCard.Button.v2",

@@ -122,6 +122,14 @@ class MainMenuViewController: UIViewController,
     // MARK: - View lifecycle & setup
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [
+            UITraitHorizontalSizeClass.self,
+            UITraitVerticalSizeClass.self,
+            UITraitPreferredContentSizeCategory.self
+        ] + UITraitCollection.verticalSystemBarTraits
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         (navigationController?.presentationController ?? presentationController)?.delegate = self
         menuSheetPresentationController?.delegate = self
         setupNavigationCloseButton()
@@ -315,8 +323,7 @@ class MainMenuViewController: UIViewController,
     }
 
     // MARK: View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         adjustLayout()
         store.dispatch(
             MainMenuAction(

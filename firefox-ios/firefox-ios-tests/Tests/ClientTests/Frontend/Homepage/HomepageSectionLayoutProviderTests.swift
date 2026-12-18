@@ -66,11 +66,11 @@ final class HomepageSectionLayoutProviderTests: XCTestCase {
     }
 
     private func createEnvironment(width: CGFloat = 393) -> NSCollectionLayoutEnvironment {
-        let traitCollection = UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceIdiom: .phone),
-            UITraitCollection(horizontalSizeClass: .compact),
-            UITraitCollection(verticalSizeClass: .regular)
-        ])
+        let traitCollection = UITraitCollection {
+            $0.userInterfaceIdiom = .phone
+            $0.horizontalSizeClass = .compact
+            $0.verticalSizeClass = .regular
+        }
         return MockLayoutEnvironment(
             container: MockLayoutContainer(size: CGSize(width: width, height: 852)),
             traitCollection: traitCollection

@@ -91,7 +91,7 @@ struct CreditCardInputField: View {
             VStack(alignment: .leading, spacing: 0) {
                 provideInputField().onAppear {
                     updateFields(inputType: inputType)
-                }.onChange(of: viewModel.state) { val in
+                }.onChange(of: viewModel.state) { _, val in
                     switch val {
                     case .edit, .add:
                         shouldReveal = true
@@ -205,7 +205,7 @@ struct CreditCardInputField: View {
         .onTapGesture {
             isFocused = true
         }
-        .onChange(of: text) { [oldValue = text] newValue in
+        .onChange(of: text) { oldValue, newValue in
             handleTextInputWith(oldValue, and: newValue)
             viewModel.updateRightButtonState()
             if inputType == .expiration {

@@ -118,19 +118,13 @@ class CreditCardBottomSheetViewControllerTests: XCTestCase {
             viewModel: viewModel,
             windowUUID: windowUUID
         )
-        let container = UIViewController()
-        container.addChild(viewController)
 
-        container.setOverrideTraitCollection(
-            UITraitCollection(horizontalSizeClass: .compact),
-            forChild: viewController
-        )
+        viewController.traitOverrides.horizontalSizeClass = .compact
+        viewController.updateTraitsIfNeeded()
         let compactHeight = viewController.estimatedContentHeight()
 
-        container.setOverrideTraitCollection(
-            UITraitCollection(horizontalSizeClass: .regular),
-            forChild: viewController
-        )
+        viewController.traitOverrides.horizontalSizeClass = .regular
+        viewController.updateTraitsIfNeeded()
         let regularHeight = viewController.estimatedContentHeight()
 
         XCTAssertEqual(
