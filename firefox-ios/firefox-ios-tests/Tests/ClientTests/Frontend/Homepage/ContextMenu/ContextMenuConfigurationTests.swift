@@ -36,7 +36,7 @@ final class ContextMenuConfigurationTests: XCTestCase {
             menuType: MenuType(homepageItem: merinoItem),
             toastContainer: UIView()
         )
-        XCTAssertEqual(subject.site?.tileURL.absoluteString, "file:///www.example.com/1234")
+        XCTAssertEqual(subject.site?.tileURL.absoluteString, "www.example.com/1234")
         XCTAssertEqual(subject.site?.title, "Site 0")
     }
 
