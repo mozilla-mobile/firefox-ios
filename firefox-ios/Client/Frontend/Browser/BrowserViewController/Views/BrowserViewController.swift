@@ -1222,6 +1222,12 @@ class BrowserViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+            + UITraitCollection.systemTraitsAffectingColorAppearance
+            + UITraitCollection.verticalSystemBarTraits
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
 
         #if compiler(>=6.4)
         if #available(iOS 27.1, *) {
@@ -1765,14 +1771,12 @@ class BrowserViewController: UIViewController,
         webPagePreview.invalidateScreenshotData()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
+    func handleTraitChange(previousTraitCollection: UITraitCollection) {
         DispatchQueue.main.async { [self] in
             // Only update position if device size class changed (rotation, split view, etc.)
             // Skip other trait changes like Dark Mode, App Moving to Background State that don't affect layout.
-            if traitCollection.verticalSizeClass != previousTraitCollection?.verticalSizeClass ||
-                traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass {
+            if traitCollection.verticalSizeClass != previousTraitCollection.verticalSizeClass ||
+                traitCollection.horizontalSizeClass != previousTraitCollection.horizontalSizeClass {
                 #if compiler(>=6.4)
                 if #available(iOS 27.1, *) {
                     setNeedsUpdateOfVerticalBarConfiguration()
@@ -1791,7 +1795,7 @@ class BrowserViewController: UIViewController,
 
         // Everything works fine on iPad orientation switch (because CFR remains anchored to the same button),
         // so only necessary to dismiss when vertical size class changes
-        if previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass {
+        if previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass {
             if navigationContextHintVC.isPresenting {
                 navigationContextHintVC.dismiss(animated: true)
             }

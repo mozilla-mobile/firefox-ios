@@ -16,13 +16,13 @@ final class ContextMenuConfigurationTests: XCTestCase {
                 story: MerinoStory(
                     corpusItemId: "",
                     scheduledCorpusItemId: "",
-                    url: URL("www.example.com/1234")!,
+                    url: URL(string: "www.example.com/1234")!,
                     title: "Site 0",
                     excerpt: "example description",
                     topic: nil,
                     publisher: "",
                     isTimeSensitive: false,
-                    imageURL: URL("www.example.com/image")!,
+                    imageURL: URL(string: "www.example.com/image")!,
                     iconURL: nil,
                     tileId: 0,
                     receivedRank: 0

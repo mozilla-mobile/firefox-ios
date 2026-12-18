@@ -59,7 +59,7 @@ public struct OnboardingView<ViewModel: OnboardingCardInfoModelProtocol>: Themea
         .onAppear {
             viewModel.handlePageChange()
         }
-        .onChange(of: viewModel.pageCount) { _ in
+        .onChange(of: viewModel.pageCount) {
             viewModel.handlePageChange()
         }
     }

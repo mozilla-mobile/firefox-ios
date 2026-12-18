@@ -15,8 +15,9 @@ class MockTraitCollection {
     }
 
     func getTraitCollection() -> UITraitCollection {
-        let compact = UITraitCollection(horizontalSizeClass: horizontalSizeClass)
-        let regular = UITraitCollection(verticalSizeClass: verticalSizeClass)
-        return UITraitCollection(traitsFrom: [compact, regular])
+        return UITraitCollection { traits in
+            traits.horizontalSizeClass = horizontalSizeClass
+            traits.verticalSizeClass = verticalSizeClass
+        }
     }
 }

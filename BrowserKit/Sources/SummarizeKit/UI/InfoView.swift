@@ -93,12 +93,22 @@ class InfoView: UIView,
     // MARK: - UITextViewDelegate
     func textView(
         _ textView: UITextView,
-        shouldInteractWith URL: URL,
-        in characterRange: NSRange,
-        interaction: UITextItemInteraction
-    ) -> Bool {
-        viewModel?.linkCallback(URL)
-        return false
+        primaryActionFor textItem: UITextItem,
+        defaultAction: UIAction
+    ) -> UIAction? {
+        guard case let .link(url) = textItem.content else { return defaultAction }
+        return UIAction { [weak self] _ in
+            self?.viewModel?.linkCallback(url)
+        }
+    }
+
+    func textView(
+        _ textView: UITextView,
+        menuConfigurationFor textItem: UITextItem,
+        defaultMenu: UIMenu
+    ) -> UITextItem.MenuConfiguration? {
+        guard case .link = textItem.content else { return UITextItem.MenuConfiguration(menu: defaultMenu) }
+        return nil
     }
 
     // MARK: - ThemeApplicable

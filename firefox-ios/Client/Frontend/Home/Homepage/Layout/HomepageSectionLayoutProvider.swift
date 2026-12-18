@@ -191,7 +191,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
                                                heightDimension: .estimated(itemHeight))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: 1)
 
         let section = NSCollectionLayoutSection(group: group)
 
@@ -217,7 +217,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
                                                heightDimension: .estimated(UX.standardSingleItemHeight))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: 1)
 
         let section = NSCollectionLayoutSection(group: group)
 
@@ -262,7 +262,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         let group = NSCollectionLayoutGroup.horizontal(
             layoutSize: groupSize,
-            subitem: item,
+            repeatingSubitem: item,
             count: cellCount
         )
         group.interItemSpacing = NSCollectionLayoutSpacing.fixed(UX.PocketConstants.interItemSpacing)
@@ -453,7 +453,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             heightDimension: .absolute(getTrackerBlockerModuleCellHeight(environment: environment))
         )
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, repeatingSubitem: item, count: 1)
         let section = NSCollectionLayoutSection(group: group)
 
         let leadingInset = UX.leadingInset(traitCollection: environment.traitCollection)
@@ -475,7 +475,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             heightDimension: .absolute(WebWidgetCell.UX.defaultHeight)
         )
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, repeatingSubitem: item, count: 1)
         let section = NSCollectionLayoutSection(group: group)
 
         let horizontalInset = webWidgetHorizontalInset(

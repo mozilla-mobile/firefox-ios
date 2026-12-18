@@ -47,7 +47,7 @@ struct DarkModeToggleView: View {
                 .labelsHidden()
                 .toggleStyle(SwitchToggleStyle(tint: toggleTintColor))
                 .frame(alignment: .trailing)
-                .onChange(of: isEnabled) { newValue in
+                .onChange(of: isEnabled) { _, newValue in
                     onChange?(newValue)
                 }
             }
