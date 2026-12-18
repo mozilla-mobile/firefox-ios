@@ -214,8 +214,8 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
         configuration.userContentController.removeAllScriptMessageHandlers()
     }
 
-    // WebKit builds the text selection menu from the web view itself rather than the whole responder chain,
-    // so the selection items need to be inserted here instead of from the app delegate.
+    // WebKit builds the text selection menu from the webView itself,
+    // so the selection items need to be inserted here instead of from the appDelegate.
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
         guard delegate?.tabWebViewShouldShowSelectionMenuItems(self) ?? true else { return }
