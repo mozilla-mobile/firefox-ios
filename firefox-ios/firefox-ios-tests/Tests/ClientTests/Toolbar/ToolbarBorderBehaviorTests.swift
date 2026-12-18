@@ -117,17 +117,6 @@ final class ToolbarBorderBehaviorTests: XCTestCase {
         assertBorders(position: .bottom, address: .top, nav: false)
     }
 
-    func testPrivateModeAlone_atTop_showsBottomAddressBorder() {
-        loadBrowser(at: .top)
-
-        store.dispatch(ToolbarAction(url: URL(string: "https://example.com"),
-                                     isPrivate: true,
-                                     windowUUID: windowUUID,
-                                     actionType: ToolbarActionType.urlDidChange))
-
-        assertBorders(position: .top, address: .bottom, nav: true)
-    }
-
     // MARK: - Position change
 
     func testPositionChange_topToBottom_showsTopAddressBorderAndNoNavBorder() {
@@ -282,13 +271,12 @@ final class ToolbarBorderBehaviorTests: XCTestCase {
     }
 
     private func urlDidChange(isPrivate: Bool, scrollY: CGFloat) {
-        store.dispatch(ToolbarAction(url: URL(string: "https://example.com"),
-                                     isPrivate: isPrivate,
-                                     windowUUID: windowUUID,
-                                     actionType: ToolbarActionType.urlDidChange))
-        store.dispatch(ToolbarMiddlewareAction(scrollOffset: CGPoint(x: 0, y: scrollY),
-                                               windowUUID: windowUUID,
-                                               actionType: ToolbarMiddlewareActionType.urlDidChange))
+        let configuration = URLDidChangeConfiguration(url: URL(string: "https://example.com"),
+                                                      isPrivate: isPrivate,
+                                                      canGoBack: false,
+                                                      canGoForward: false,
+                                                      scrollOffset: CGPoint(x: 0, y: scrollY))
+        store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
     }
 
     private func changePosition(to position: SearchBarPosition) {

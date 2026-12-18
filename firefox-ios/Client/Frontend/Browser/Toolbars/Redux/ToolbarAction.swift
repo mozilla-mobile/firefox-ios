@@ -6,51 +6,6 @@ import Common
 import Redux
 import ToolbarKit
 
-struct ToolbarAction: Action {
-    let windowUUID: WindowUUID
-    let actionType: ActionType
-    let url: URL?
-    let searchTerm: String?
-    let isPrivate: Bool?
-    let isShowingNavigationToolbar: Bool?
-    let canGoBack: Bool?
-    let canGoForward: Bool?
-    let hasOnlySecureContent: Bool?
-    let isWebsiteMode: Bool?
-    let safeListedURLImageName: String?
-    let isTranslationsEnabled: Bool?
-    let translationConfiguration: TranslationConfiguration?
-
-    init(url: URL? = nil,
-         searchTerm: String? = nil,
-         isPrivate: Bool? = nil,
-         isShowingNavigationToolbar: Bool? = nil,
-         canGoBack: Bool? = nil,
-         canGoForward: Bool? = nil,
-         hasOnlySecureContent: Bool? = nil,
-         isWebsiteMode: Bool? = nil,
-         safeListedURLImageName: String? = nil,
-         shouldShowKeyboard: Bool? = nil,
-         isTranslationsEnabled: Bool? = nil,
-         translationConfiguration: TranslationConfiguration? = nil,
-         windowUUID: WindowUUID,
-         actionType: ActionType) {
-        self.windowUUID = windowUUID
-        self.actionType = actionType
-        self.url = url
-        self.searchTerm = searchTerm
-        self.isPrivate = isPrivate
-        self.isShowingNavigationToolbar = isShowingNavigationToolbar
-        self.canGoBack = canGoBack
-        self.canGoForward = canGoForward
-        self.hasOnlySecureContent = hasOnlySecureContent
-        self.isWebsiteMode = isWebsiteMode
-        self.safeListedURLImageName = safeListedURLImageName
-        self.isTranslationsEnabled = isTranslationsEnabled
-        self.translationConfiguration = translationConfiguration
-    }
-}
-
 enum ToolbarModernAction: ModernAction {
     /// The user scrolled the page. `true` collapses the toolbar to the pill as the page
     /// scrolls down; `false` restores it when scrolling back up.
@@ -139,10 +94,12 @@ enum ToolbarModernAction: ModernAction {
 
     /// The user picked a different middle button for the navigation toolbar in the address bar settings.
     case navigationMiddleButtonDidChange(middleButton: NavigationBarMiddleButtonType)
-}
 
-enum ToolbarActionType: ActionType {
-    case urlDidChange
+    /// The selected tab's URL changed, or the selected tab itself changed. Clears the search term and updates the
+    /// address bar and navigation state from the tab. `url` and `safeListedURLImageName` always overwrite the
+    /// current value, so `nil` clears them. For `isShowingNavigationToolbar`, `hasOnlySecureContent`,
+    /// `isWebsiteMode` and `translationConfiguration`, `nil` keeps the current value.
+    case urlDidChange(configuration: URLDidChangeConfiguration)
 }
 
 struct ToolbarMiddlewareAction: Action {
@@ -151,13 +108,11 @@ struct ToolbarMiddlewareAction: Action {
     let buttonType: ToolbarActionConfiguration.ActionType?
     let buttonTapped: UIButton?
     let gestureType: ToolbarButtonGesture?
-    let scrollOffset: CGPoint?
     let isGoogleLensEnabled: Bool?
 
     init(buttonType: ToolbarActionConfiguration.ActionType? = nil,
          buttonTapped: UIButton? = nil,
          gestureType: ToolbarButtonGesture? = nil,
-         scrollOffset: CGPoint? = nil,
          isGoogleLensEnabled: Bool? = nil,
          windowUUID: WindowUUID,
          actionType: ActionType) {
@@ -166,7 +121,6 @@ struct ToolbarMiddlewareAction: Action {
         self.buttonType = buttonType
         self.buttonTapped = buttonTapped
         self.gestureType = gestureType
-        self.scrollOffset = scrollOffset
         self.isGoogleLensEnabled = isGoogleLensEnabled
     }
 }
@@ -174,7 +128,6 @@ struct ToolbarMiddlewareAction: Action {
 enum ToolbarMiddlewareActionType: ActionType {
     case didTapButton
     case customA11yAction
-    case urlDidChange
     case googleLensAvailabilityDidChange
     case didClearSearch
     case didStartDragInteraction
@@ -196,4 +149,39 @@ struct ToolbarLoadConfiguration {
     let middleButton: NavigationBarMiddleButtonType
     let isTranslationsEnabled: Bool
     let isNovaDesignEnabled: Bool
+}
+
+struct URLDidChangeConfiguration {
+    let url: URL?
+    let isPrivate: Bool
+    let isShowingNavigationToolbar: Bool?
+    let canGoBack: Bool
+    let canGoForward: Bool
+    let hasOnlySecureContent: Bool?
+    let scrollOffset: CGPoint
+    let safeListedURLImageName: String?
+    let isWebsiteMode: Bool?
+    let translationConfiguration: TranslationConfiguration?
+
+    init(url: URL?,
+         isPrivate: Bool,
+         isShowingNavigationToolbar: Bool? = nil,
+         canGoBack: Bool,
+         canGoForward: Bool,
+         hasOnlySecureContent: Bool? = nil,
+         scrollOffset: CGPoint,
+         safeListedURLImageName: String? = nil,
+         isWebsiteMode: Bool? = nil,
+         translationConfiguration: TranslationConfiguration? = nil) {
+        self.url = url
+        self.isPrivate = isPrivate
+        self.isShowingNavigationToolbar = isShowingNavigationToolbar
+        self.canGoBack = canGoBack
+        self.canGoForward = canGoForward
+        self.hasOnlySecureContent = hasOnlySecureContent
+        self.scrollOffset = scrollOffset
+        self.safeListedURLImageName = safeListedURLImageName
+        self.isWebsiteMode = isWebsiteMode
+        self.translationConfiguration = translationConfiguration
+    }
 }

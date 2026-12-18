@@ -184,14 +184,12 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
             )
         )
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             stateWithInactiveIcon,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs, state: .active),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(
+                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs, state: .active)
+            ),
+            windowUUID
         )
 
         XCTAssertEqual(newState.translationConfiguration?.state, .active)
@@ -213,13 +211,10 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
             )
         )
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             stateWithInactiveIcon,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(translationConfiguration: nil),
+            windowUUID
         )
 
         XCTAssertEqual(newState.translationConfiguration?.state, .inactive)
@@ -247,14 +242,10 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         )
 
         // Switching to a fresh tab dispatches urlDidChange with a default config (no state).
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             stateWithActiveIcon,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs)),
+            windowUUID
         )
 
         XCTAssertNil(newState.translationConfiguration?.state)
@@ -394,15 +385,10 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = addressBarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                hasOnlySecureContent: false,
-                isWebsiteMode: true,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(hasOnlySecureContent: false, isWebsiteMode: true),
+            windowUUID
         )
 
         XCTAssertEqual(newState.hasOnlySecureContent, false)
@@ -418,17 +404,75 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
             windowUUID
         )
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             secureState,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(),
+            windowUUID
         )
 
         XCTAssertEqual(newState.hasOnlySecureContent, true)
         XCTAssertTrue(newState.isWebsiteMode)
+    }
+
+    func test_urlDidChangeAction_withSafeListedURLImageName_setsIt() {
+        setupStore()
+        let initialState = createSubject()
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(safeListedURLImageName: "safeListedImage"),
+            windowUUID
+        )
+
+        XCTAssertEqual(newState.safeListedURLImageName, "safeListedImage")
+    }
+
+    func test_urlDidChangeAction_withoutSafeListedURLImageName_clearsPreviousValue() {
+        setupStore()
+        let initialState = createSubject().copy(safeListedURLImageName: "safeListedImage")
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(safeListedURLImageName: nil),
+            windowUUID
+        )
+
+        XCTAssertNil(newState.safeListedURLImageName)
+    }
+
+    func test_urlDidChangeAction_withNilURL_clearsPreviousURLAndMarksSearchAsEmpty() {
+        setupStore()
+        let initialState = createSubject()
+            .copy(url: URL(string: "http://mozilla.com"))
+            .copy(isEmptySearch: false)
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(url: nil),
+            windowUUID
+        )
+
+        XCTAssertNil(newState.url)
+        XCTAssertTrue(newState.isEmptySearch)
+    }
+
+    func test_urlDidChangeAction_withURL_clearsSearchTerm() {
+        setupStore()
+        let initialState = createSubject().copy(searchTerm: "existing term")
+        let reducer = addressBarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(),
+            windowUUID
+        )
+
+        XCTAssertNil(newState.searchTerm)
+        XCTAssertEqual(newState.url, URL(string: "http://mozilla.com"))
+        XCTAssertFalse(newState.isEmptySearch)
     }
 
     func test_userDidScrollAction_returnsExpectedState() {
@@ -697,24 +741,32 @@ final class AddressBarStateTests: XCTestCase, StoreTestUtility {
         return AddressBarState.reducer
     }
 
+    private func urlDidChangeAction(
+        url: URL? = URL(string: "http://mozilla.com"),
+        safeListedURLImageName: String? = nil,
+        hasOnlySecureContent: Bool? = nil,
+        isWebsiteMode: Bool? = nil,
+        translationConfiguration: TranslationConfiguration? = nil
+    ) -> ToolbarModernAction {
+        let configuration = URLDidChangeConfiguration(url: url,
+                                                      isPrivate: false,
+                                                      canGoBack: false,
+                                                      canGoForward: false,
+                                                      hasOnlySecureContent: hasOnlySecureContent,
+                                                      scrollOffset: .zero,
+                                                      safeListedURLImageName: safeListedURLImageName,
+                                                      isWebsiteMode: isWebsiteMode,
+                                                      translationConfiguration: translationConfiguration)
+        return ToolbarModernAction.urlDidChange(configuration: configuration)
+    }
+
     private func loadWebsiteAction(state: AddressBarState,
-                                   isShowingNavigationToolbar: Bool = true,
                                    reducer: Reducer<AddressBarState>
     ) -> AddressBarState {
-        return reducer.legacyReducer(
+        return reducer.modernReducer(
             state,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                isPrivate: false,
-                isShowingNavigationToolbar: isShowingNavigationToolbar,
-                canGoBack: true,
-                canGoForward: false,
-                hasOnlySecureContent: true,
-                isWebsiteMode: true,
-                safeListedURLImageName: nil,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(hasOnlySecureContent: true, isWebsiteMode: true),
+            windowUUID
         )
     }
 

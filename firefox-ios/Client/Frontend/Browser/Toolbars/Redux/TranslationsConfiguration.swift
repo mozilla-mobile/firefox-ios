@@ -79,18 +79,6 @@ struct TranslationConfiguration: Equatable, FeatureFlaggable {
         self.sourceLanguage = sourceLanguage
     }
 
-    init?(from action: Action) {
-        if let config = (action as? ToolbarAction)?.translationConfiguration {
-            self = config
-            return
-        }
-        if let config = (action as? TranslationsAction)?.translationConfiguration {
-            self = config
-            return
-        }
-        return nil
-    }
-
     var isMultiLanguageFlow: Bool {
         guard featureFlagsProvider.isEnabled(.translationLanguagePicker) else { return false }
         guard let stored = prefs.stringForKey(PrefsKeys.Settings.translationPreferredLanguages),

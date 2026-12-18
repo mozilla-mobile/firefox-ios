@@ -1312,21 +1312,12 @@ extension BrowserViewController: WKNavigationDelegate {
 
         if error.code == Int(CFNetworkErrors.cfurlErrorCancelled.rawValue) {
             if let tab = tabManager[webView], tab === tabManager.selectedTab {
-                let action = ToolbarAction(
-                    url: tab.url?.displayURL,
-                    isPrivate: tab.isPrivate,
-                    canGoBack: tab.canGoBack,
-                    canGoForward: tab.canGoForward,
-                    windowUUID: windowUUID,
-                    actionType: ToolbarActionType.urlDidChange
-                )
-                store.dispatch(action)
-                let middlewareAction = ToolbarMiddlewareAction(
-                    scrollOffset: scrollController.contentOffset,
-                    windowUUID: windowUUID,
-                    actionType: ToolbarMiddlewareActionType.urlDidChange
-                )
-                store.dispatch(middlewareAction)
+                let configuration = URLDidChangeConfiguration(url: tab.url?.displayURL,
+                                                              isPrivate: tab.isPrivate,
+                                                              canGoBack: tab.canGoBack,
+                                                              canGoForward: tab.canGoForward,
+                                                              scrollOffset: scrollController.contentOffset)
+                store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
             }
             return
         }

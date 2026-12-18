@@ -310,9 +310,9 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.urlDidChange)
+        let action = makeURLDidChangeAction()
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
@@ -334,9 +334,9 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.urlDidChange)
+        let action = makeURLDidChangeAction()
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarMiddlewareAction)
         XCTAssertEqual(mockStore.dispatchedActions.count, 1)
@@ -358,9 +358,9 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
                 searchEngines: [makeSearchEngine(engineID: OpenSearchEngine.googleEngineID)]
             )
         )
-        let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.urlDidChange)
+        let action = makeURLDidChangeAction()
 
-        subject.toolbarProvider.legacyMiddleware(mockStore.state, action)
+        subject.toolbarProvider.modernMiddleware(mockStore.state, action, windowUUID)
 
         XCTAssertTrue(mockStore.dispatchedActions.isEmpty)
     }
@@ -1157,6 +1157,15 @@ final class ToolbarMiddlewareTests: XCTestCase, StoreTestUtility {
                 ]
             )
         )
+    }
+
+    private func makeURLDidChangeAction() -> ToolbarModernAction {
+        let configuration = URLDidChangeConfiguration(url: nil,
+                                                      isPrivate: false,
+                                                      canGoBack: false,
+                                                      canGoForward: false,
+                                                      scrollOffset: .zero)
+        return ToolbarModernAction.urlDidChange(configuration: configuration)
     }
 
     private func setupAppState(isGoogleLensAccessoryShowing: Bool) -> AppState {
