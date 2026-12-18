@@ -105,28 +105,6 @@ public final class DefaultURLFormatter: URLFormatter {
         return URL(string: entry)
     }
 
-    /// Percent-encodes the path, query and fragment of an http(s) entry, leaving the scheme and
-    /// authority untouched so entries with an invalid host (e.g. `http:// shouldfail.com`) still fail.
-    /// This is only being used before iOS 17, where URL is not capable of doing so itself.
-    /// Eventually we should be able to get rid of this function.
-    func percentEncodedHTTPURL(from entry: String) -> URL? {
-        guard let schemeEnd = entry.range(of: "://")?.upperBound else { return nil }
-        let authorityEnd = entry[schemeEnd...].firstIndex(where: { "/?#".contains($0) }) ?? entry.endIndex
-        let rest = entry[authorityEnd...]
-        guard let encodedRest = rest.addingPercentEncoding(withAllowedCharacters: urlAllowed) else { return nil }
-        return URL(string: String(entry[..<authorityEnd]) + encodedRest)
-    }
-
-    /**
-     Returns whether the URL's scheme is one of those listed on the official list of URI schemes.
-     This only accepts permanent schemes: historical and provisional schemes are not accepted.
-     */
-    func schemeIsValid(for url: URL) -> Bool {
-        guard let scheme = url.scheme else { return false }
-        return SchemesDefinition.permanentURISchemes.contains(scheme.lowercased())
-               && url.absoluteString.lowercased() != scheme + ":"
-    }
-
     // Handle the entry if it has no scheme
     private func handleNoScheme(with entry: String) -> URL? {
         if entry.contains(" ") { return nil }
