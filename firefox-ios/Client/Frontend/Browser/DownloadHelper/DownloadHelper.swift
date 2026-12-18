@@ -108,11 +108,9 @@ class DownloadHelper: NSObject {
         }
 
         let actions = [[filenameItem.items], [downloadFileItem.items]]
-        let viewModel = PhotonActionSheetViewModel(actions: actions,
-                                                   closeButtonTitle: .CancelString,
-                                                   title: download.filename,
-                                                   modalStyle: .overCurrentContext)
-
-        return viewModel
+        return PhotonActionSheetViewModel(actions: actions,
+                                          closeButtonTitle: .CancelString,
+                                          title: download.filename,
+                                          modalStyle: .overCurrentContext)
     }
 }

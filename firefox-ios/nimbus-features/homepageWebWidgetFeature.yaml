@@ -1,0 +1,20 @@
+# The configuration for the homepageWebWidgetFeature feature
+features:
+  homepage-web-widget-feature:
+    no-lint: [MISSING_CONTACTS]
+    description: >
+      Controls the homepage web widget, a homepage section that renders 
+      web widgets inside a native shell.
+    variables:
+      enabled:
+        description: >
+          Whether or not the homepage web widget is shown.
+        type: Boolean
+        default: false
+    defaults:
+      - channel: beta
+        value:
+          enabled: false
+      - channel: developer
+        value:
+          enabled: false

@@ -75,12 +75,10 @@ struct OnboardingFlowView: View, ThemeableView {
                                             startRadius: UX.radialGradientStartRadius,
                                             endRadius: UX.radialGradientEndRadius)
 
-        let linearGradient = LinearGradient(colors: Array(colors.prefix(2)),
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing)
+        return LinearGradient(colors: Array(colors.prefix(2)),
+                              startPoint: .topLeading,
+                              endPoint: .bottomTrailing)
             .overlay(radialGradient)
-
-        return linearGradient
     }
 
     // returns an array of colours needed for the card gradient

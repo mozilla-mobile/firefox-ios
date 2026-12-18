@@ -141,11 +141,10 @@ final class SettingsCoordinator: BaseCoordinator,
                 profile: profile,
                 windowUUID: windowUUID
             )
-            let viewController = AddressAutofillSettingsViewController(
+            return AddressAutofillSettingsViewController(
                 addressAutofillViewModel: viewModel,
                 windowUUID: windowUUID
             )
-            return viewController
         case .newTab:
             let viewController = NewTabContentSettingsViewController(prefs: profile.prefs,
                                                                      windowUUID: windowUUID)
@@ -160,15 +159,13 @@ final class SettingsCoordinator: BaseCoordinator,
             return viewController
 
         case .mailto:
-            let viewController = OpenWithSettingsViewController(prefs: profile.prefs, windowUUID: windowUUID)
-            return viewController
+            return OpenWithSettingsViewController(prefs: profile.prefs, windowUUID: windowUUID)
 
         case .search:
-            let viewController = SearchSettingsTableViewController(
+            return SearchSettingsTableViewController(
                 profile: profile,
                 windowUUID: windowUUID
             )
-            return viewController
 
         case .clearPrivateData:
             return makeClearPrivateDataViewController()

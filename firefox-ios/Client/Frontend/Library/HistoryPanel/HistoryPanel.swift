@@ -413,8 +413,7 @@ class HistoryPanel: UIViewController,
             return nil
         }
 
-        let actionableCell = configureHistoryActionableCell(historyActionable, cell)
-        return actionableCell
+        return configureHistoryActionableCell(historyActionable, cell)
     }
 
     private func configureHistoryActionableCell(
@@ -449,8 +448,7 @@ class HistoryPanel: UIViewController,
             return nil
         }
 
-        let siteCell = configureSiteCell(site, cell)
-        return siteCell
+        return configureSiteCell(site, cell)
     }
 
     private func configureSiteCell(

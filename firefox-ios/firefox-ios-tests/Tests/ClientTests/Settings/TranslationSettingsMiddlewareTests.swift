@@ -432,13 +432,11 @@ final class TranslationSettingsMiddlewareTests: XCTestCase, StoreTestUtility {
     private func createSubject(localeCode: String = "en") -> TranslationSettingsMiddleware {
         let manager = PreferredTranslationLanguagesManager(prefs: mockProfile.prefs)
         let localeProvider = MockLocaleProvider(current: Locale(identifier: localeCode))
-        let subject = TranslationSettingsMiddleware(
+        return TranslationSettingsMiddleware(
             profile: mockProfile,
             manager: manager,
             modelsFetcher: mockModelsFetcher,
             localeProvider: localeProvider
         )
-
-        return subject
     }
 }

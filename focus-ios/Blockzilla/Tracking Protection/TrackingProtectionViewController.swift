@@ -333,8 +333,7 @@ final class TrackingProtectionViewController: UIViewController {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
         if let installDate = (try? FileManager.default.attributesOfItem(atPath: urlToDocumentsFolder.path)[FileAttributeKey.creationDate]) as? Date {
-            let stringDate = dateFormatter.string(from: installDate)
-            return stringDate
+            return dateFormatter.string(from: installDate)
         }
         return dateFormatter.string(from: Date())
     }

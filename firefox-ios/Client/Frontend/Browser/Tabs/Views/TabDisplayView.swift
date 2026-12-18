@@ -237,7 +237,7 @@ final class TabDisplayView: UIView,
 
     private func createLayout() -> UICollectionViewCompositionalLayout {
         // swiftlint:disable line_length
-        let layout = UICollectionViewCompositionalLayout { [weak self] (sectionIndex: Int, layoutEnvironment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection? in
+        return UICollectionViewCompositionalLayout { [weak self] (sectionIndex: Int, layoutEnvironment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection? in
             // swiftlint:enable line_length
             guard let self else { return nil }
             if isTabTrayUIExperimentsEnabled {
@@ -246,7 +246,6 @@ final class TabDisplayView: UIView,
                 return self.tabsSectionManager.layoutSection(layoutEnvironment)
             }
         }
-        return layout
     }
 
     func applyTheme(theme: Theme) {

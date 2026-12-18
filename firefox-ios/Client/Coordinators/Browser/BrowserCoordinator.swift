@@ -75,6 +75,7 @@ final class BrowserCoordinator: BaseCoordinator,
     private let quickAnswersSessionStorage: QuickAnswersSessionStorage
     private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
     private let wallpaperManager: WallpaperManagerInterface
+    private let eventQueue: EventQueue<AppEvent>
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
@@ -102,6 +103,7 @@ final class BrowserCoordinator: BaseCoordinator,
          quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
          quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
+         eventQueue: EventQueue<AppEvent> = AppEventQueue,
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -123,6 +125,7 @@ final class BrowserCoordinator: BaseCoordinator,
         self.quickAnswersSessionStorage = quickAnswersSessionStorage
         self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
         self.wallpaperManager = wallpaperManager
+        self.eventQueue = eventQueue
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -366,8 +369,11 @@ final class BrowserCoordinator: BaseCoordinator,
             findAndHandle(route: savedRoute)
         }
 
-        Task { @MainActor [weak self] in
-            await self?.presentHardcodedOnboardingDripIfNeeded()
+        // The sync card check needs the account manager, which reports no account until it's initialized
+        eventQueue.wait(for: .accountManagerInitialized) { [weak self] in
+            Task { @MainActor [weak self] in
+                await self?.presentHardcodedOnboardingDripIfNeeded()
+            }
         }
     }
 
@@ -1040,6 +1046,7 @@ final class BrowserCoordinator: BaseCoordinator,
     /// This bridges to use the presentWithModalDismissIfNeeded method we have in older flows
     private func presentWithModalDismissIfNeeded(completion: @escaping () -> Void) {
         if let presentedViewController = router.navigationController.presentedViewController {
+            (presentedViewController as? PreventsDismissal)?.resetAppearance()
             presentedViewController.dismiss(animated: false, completion: {
                 completion()
             })

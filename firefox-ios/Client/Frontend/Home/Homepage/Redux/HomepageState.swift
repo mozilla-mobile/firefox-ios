@@ -15,6 +15,7 @@ struct HomepageState: ScreenState, Equatable {
     let notificationCardState: NotificationCardState
     let messageState: MessageCardState
     let topSitesState: TopSitesSectionState
+    let webWidgetState: WebWidgetState
     let searchBarState: SearchBarState
     let jumpBackInState: JumpBackInSectionState
     let trackerBlockerModuleState: TrackerBlockerModuleState
@@ -40,6 +41,7 @@ struct HomepageState: ScreenState, Equatable {
             notificationCardState: homepageState.notificationCardState,
             messageState: homepageState.messageState,
             topSitesState: homepageState.topSitesState,
+            webWidgetState: homepageState.webWidgetState,
             searchBarState: homepageState.searchBarState,
             jumpBackInState: homepageState.jumpBackInState,
             trackerBlockerModuleState: homepageState.trackerBlockerModuleState,
@@ -58,6 +60,7 @@ struct HomepageState: ScreenState, Equatable {
             notificationCardState: NotificationCardState(windowUUID: windowUUID),
             messageState: MessageCardState(windowUUID: windowUUID),
             topSitesState: TopSitesSectionState(windowUUID: windowUUID),
+            webWidgetState: WebWidgetState(windowUUID: windowUUID),
             searchBarState: SearchBarState(windowUUID: windowUUID),
             jumpBackInState: JumpBackInSectionState(windowUUID: windowUUID),
             trackerBlockerModuleState: TrackerBlockerModuleState(windowUUID: windowUUID),
@@ -75,6 +78,7 @@ struct HomepageState: ScreenState, Equatable {
         notificationCardState: NotificationCardState,
         messageState: MessageCardState,
         topSitesState: TopSitesSectionState,
+        webWidgetState: WebWidgetState,
         searchBarState: SearchBarState,
         jumpBackInState: JumpBackInSectionState,
         trackerBlockerModuleState: TrackerBlockerModuleState,
@@ -89,6 +93,7 @@ struct HomepageState: ScreenState, Equatable {
         self.notificationCardState = notificationCardState
         self.messageState = messageState
         self.topSitesState = topSitesState
+        self.webWidgetState = webWidgetState
         self.searchBarState = searchBarState
         self.jumpBackInState = jumpBackInState
         self.trackerBlockerModuleState = trackerBlockerModuleState
@@ -123,6 +128,7 @@ struct HomepageState: ScreenState, Equatable {
                 .modernReducer(state.notificationCardState, action, windowUUID),
             messageState: MessageCardState.reducer.modernReducer(state.messageState, action, windowUUID),
             topSitesState: TopSitesSectionState.reducer.modernReducer(state.topSitesState, action, windowUUID),
+            webWidgetState: WebWidgetState.reducer.modernReducer(state.webWidgetState, action, windowUUID),
             searchBarState: SearchBarState.reducer.modernReducer(state.searchBarState, action, windowUUID),
             jumpBackInState: JumpBackInSectionState.reducer.modernReducer(state.jumpBackInState, action, windowUUID),
             trackerBlockerModuleState: TrackerBlockerModuleState.reducer
@@ -144,6 +150,7 @@ struct HomepageState: ScreenState, Equatable {
             notificationCardState: NotificationCardState.reducer.legacyReducer(state.notificationCardState, action),
             messageState: MessageCardState.reducer.legacyReducer(state.messageState, action),
             topSitesState: TopSitesSectionState.reducer.legacyReducer(state.topSitesState, action),
+            webWidgetState: WebWidgetState.reducer.legacyReducer(state.webWidgetState, action),
             searchBarState: SearchBarState.reducer.legacyReducer(state.searchBarState, action),
             jumpBackInState: JumpBackInSectionState.reducer.legacyReducer(state.jumpBackInState, action),
             trackerBlockerModuleState: TrackerBlockerModuleState.reducer
@@ -163,6 +170,7 @@ struct HomepageState: ScreenState, Equatable {
             notificationCardState: NotificationCardState.defaultState(from: state.notificationCardState),
             messageState: MessageCardState.defaultState(from: state.messageState),
             topSitesState: TopSitesSectionState.defaultState(from: state.topSitesState),
+            webWidgetState: WebWidgetState.defaultState(from: state.webWidgetState),
             searchBarState: SearchBarState.defaultState(from: state.searchBarState),
             jumpBackInState: JumpBackInSectionState.defaultState(from: state.jumpBackInState),
             trackerBlockerModuleState: TrackerBlockerModuleState.defaultState(from: state.trackerBlockerModuleState),

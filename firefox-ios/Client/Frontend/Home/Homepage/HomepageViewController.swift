@@ -414,13 +414,12 @@ final class HomepageViewController: UIViewController,
     /// - Parameter availableWidth: The total width available for displaying the tiles, determined by the view's size.
     /// - Returns: The number of tiles that can fit in a single row within the available width.
     private func numberOfTilesPerRow(for availableWidth: CGFloat) -> Int {
-        let tiles = HomepageDimensionCalculator.numberOfTopSitesPerRow(
+        return HomepageDimensionCalculator.numberOfTopSitesPerRow(
             availableWidth: availableWidth,
             leadingInset: HomepageSectionLayoutProvider.UX.leadingInset(
                 traitCollection: traitCollection
             )
         )
-        return tiles
     }
 
     private func getJumpBackInDisplayConfig() -> JumpBackInSectionLayoutConfiguration {
@@ -667,7 +666,7 @@ final class HomepageViewController: UIViewController,
     }
 
     private func createLayout() -> UICollectionViewCompositionalLayout {
-        let layout = UICollectionViewCompositionalLayout { [weak self, sectionProvider] (sectionIndex, environment)
+        return UICollectionViewCompositionalLayout { [weak self, sectionProvider] (sectionIndex, environment)
             -> NSCollectionLayoutSection? in
             guard let section = self?.dataSource?.snapshot().sectionIdentifiers[safe: sectionIndex] else {
                 self?.logger.log(
@@ -684,13 +683,11 @@ final class HomepageViewController: UIViewController,
                 return sectionProvider.makeEmptyLayoutSection()
             }
 
-            let layoutSection = sectionProvider.createLayoutSection(
+            return sectionProvider.createLayoutSection(
                 for: section,
                 with: environment
             )
-            return layoutSection
         }
-        return layout
     }
 
     private func configureDataSource() {
@@ -757,6 +754,10 @@ final class HomepageViewController: UIViewController,
             }
         case .topSiteEmpty:
             return configuredCell(cellType: EmptyTopSiteCell.self, at: indexPath) { cell in
+                cell.applyTheme(theme: currentTheme)
+            }
+        case .webWidget:
+            return configuredCell(cellType: WebWidgetCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
             }
         case .searchBar:

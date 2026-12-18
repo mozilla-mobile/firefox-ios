@@ -103,9 +103,7 @@ enum HomepageDimensionCalculator {
             availableWidth = availableWidth - cellWidth - HomepageSectionLayoutProvider.UX.standardSpacing
         }
         let minCardsConstant = TopSitesSectionLayoutProvider.UX.minCards
-        let tilesPerRowCount = numberOfTiles < minCardsConstant ? minCardsConstant : numberOfTiles
-
-        return tilesPerRowCount
+        return numberOfTiles < minCardsConstant ? minCardsConstant : numberOfTiles
     }
 
     // Returns the height of the tallest view from a collection of views constrained to a given width

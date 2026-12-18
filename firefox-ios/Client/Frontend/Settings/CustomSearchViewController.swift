@@ -241,8 +241,7 @@ class CustomSearchEngineTextView: Setting, UITextViewDelegate {
     fileprivate let Padding: CGFloat = 8
     fileprivate let TextLabelHeight: CGFloat = 36
     fileprivate var TextLabelWidth: CGFloat {
-        let width = textField.frame.width == 0 ? 360 : textField.frame.width
-        return width
+        return textField.frame.width == 0 ? 360 : textField.frame.width
     }
     fileprivate var TextFieldHeight: CGFloat = 44
 

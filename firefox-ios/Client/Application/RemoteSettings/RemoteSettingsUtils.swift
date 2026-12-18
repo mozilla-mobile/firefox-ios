@@ -15,8 +15,7 @@ class RemoteSettingsUtils {
 
     func fetchLocalRecords<T: RemoteDataTypeRecord>(for type: RemoteDataType) async -> [T]? {
         do {
-            let records: [T] = try await type.loadLocalSettingsFromJSON()
-            return records
+            return try await type.loadLocalSettingsFromJSON()
         } catch let error as RemoteDataTypeError {
             logger.log("Failed to fetch local record(s) for \(type.name)",
                        level: .warning,

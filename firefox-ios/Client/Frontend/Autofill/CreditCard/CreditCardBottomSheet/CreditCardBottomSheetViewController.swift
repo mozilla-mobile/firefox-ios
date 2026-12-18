@@ -357,8 +357,7 @@ class CreditCardBottomSheetViewController: UIViewController,
     func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
         switch viewModel.state {
         case .save:
-            let emptyView = UIView()
-            return emptyView
+            return UIView()
         case .update, .selectSavedCard:
             guard let footerView = tableView.dequeueReusableHeaderFooterView(
                 withIdentifier: CreditCardBottomSheetFooterView.cellIdentifier

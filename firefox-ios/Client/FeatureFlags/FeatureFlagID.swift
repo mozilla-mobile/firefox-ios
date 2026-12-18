@@ -40,6 +40,7 @@ enum FeatureFlagID: String, CaseIterable {
     case homepageAnimatedCenterSearchBar
     case homepageStoryCategories
     case homepageTrackerBlockerModule
+    case homepageWebWidget
     case hostedSummarizer
     case hostedSummarizerShakeGesture
     case hostedSummarizerToolbarEntrypoint
@@ -147,6 +148,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .homepageAnimatedCenterSearchBar,
                 .homepageStoryCategories,
                 .homepageTrackerBlockerModule,
+                .homepageWebWidget,
                 .hostedSummarizer,
                 .httpsUpgrade,
                 .improvedAppStoreReviewTriggerFeature,

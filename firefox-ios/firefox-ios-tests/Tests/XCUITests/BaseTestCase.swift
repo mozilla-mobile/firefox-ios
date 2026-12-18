@@ -36,6 +36,11 @@ let IngestSuggestionsCell = "Ingest new suggestions now"
 // Nimbus applies fetched recipes on the launch after the fetch, so two attempts is the floor.
 let SuggestRolloutLaunchAttempts = 5
 let SuggestRolloutProbeTimeout: TimeInterval = 5
+// Sponsored suggestions are live Remote Settings data (quicksuggest-amp, US phone), so an advertiser
+// can drop out at any time. Pick a keyword whose only match is sponsored, with no Wikipedia entry.
+let SponsoredSuggestKeyword = "chewy"
+let SponsoredSuggestPartialKeyword = "chew"
+let SponsoredSuggestTitlePrefix = "Chewy"
 
 @MainActor
 class BaseTestCase: XCTestCase {

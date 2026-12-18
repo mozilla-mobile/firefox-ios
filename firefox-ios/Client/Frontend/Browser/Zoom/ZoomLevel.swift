@@ -18,12 +18,10 @@ enum ZoomLevel: CGFloat, CaseIterable, Identifiable {
     case threeHundredPercent = 3.0
 
     var displayName: String {
-         let text = NumberFormatter.localizedString(
+        return NumberFormatter.localizedString(
             from: NSNumber(value: self.rawValue),
             number: .percent
         )
-
-        return text
     }
 
     var telemetryQuantity: Int32 {

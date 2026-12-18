@@ -123,11 +123,9 @@ enum Experiments {
                 .appendingPathComponent("profile.profile")
                 .path
         }
-        let dbPath = profilePath.flatMap {
+        return profilePath.flatMap {
             URL(fileURLWithPath: $0).appendingPathComponent("nimbus.db").path
         }
-
-        return dbPath
     }
 
     static let remoteSettingsURL: String? = {

@@ -40,8 +40,6 @@ enum CenterSearchEmbedBuilder {
     /// to trigger calls to `newState()`.
     @MainActor
     static func isOrientationCompatibleWithCenterSearch(givenSize size: CGSize) -> Bool {
-        let isPortraitOrientation = size.height > size.width
-
-        return isPortraitOrientation
+        return size.height > size.width
     }
 }

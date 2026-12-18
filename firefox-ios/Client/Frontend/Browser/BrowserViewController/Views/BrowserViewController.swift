@@ -481,6 +481,7 @@ class BrowserViewController: UIViewController,
     weak var pendingDownloadWebView: WKWebView?
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
+    private let mainQueue: DispatchQueueInterface
 
     private let bookmarksSaver: BookmarksSaver
     let bookmarksHandler: BookmarksHandler
@@ -529,6 +530,7 @@ class BrowserViewController: UIViewController,
         appAuthenticator: AppAuthenticationProtocol = AppAuthenticator(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         userInitiatedQueue: DispatchQueueInterface = DispatchQueue.global(qos: .userInitiated),
+        mainQueue: DispatchQueueInterface = DispatchQueue.main,
         recordVisitManager: RecordVisitObserving? = nil,
         urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
@@ -555,6 +557,7 @@ class BrowserViewController: UIViewController,
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
         self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
+        self.mainQueue = mainQueue
         self.urlFormatter = urlFormatter
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
@@ -2032,8 +2035,7 @@ class BrowserViewController: UIViewController,
 
     private func getKeyboardSpacerHeight(keyboardHeight: CGFloat) -> CGFloat {
         let toolBarHeight = navigationToolbarContainer.isHidden ? 0 : UIConstants.BottomToolbarHeight
-        let spacerHeight = keyboardHeight - toolBarHeight
-        return spacerHeight
+        return keyboardHeight - toolBarHeight
     }
 
     fileprivate func showQueuedAlertIfAvailable() {
@@ -3703,14 +3705,18 @@ class BrowserViewController: UIViewController,
     }
 
     func focusLocationTextField(forTab tab: Tab?, setSearchText searchText: String? = nil) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
-            // Without a delay, the text field fails to become first responder
-            // Check that the newly created tab is still selected.
-            // This let's the user spam the Cmd+T button without lots of responder changes.
-            guard let self, tab == self.tabManager.selectedTab else { return }
+        mainQueue.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
+            ensureMainThread {
+                // Without a delay, the text field fails to become first responder
+                // Check that the newly created tab is still selected.
+                // This let's the user spam the Cmd+T button without lots of responder changes.
+                guard let self, tab == self.tabManager.selectedTab else { return }
+                // A sheet that survives the deep link pop stays on top, and the keyboard would cover it.
+                guard !(self.presentedViewController is PreventsDismissal) else { return }
 
-            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
-                           forWindowUUID: self.windowUUID)
+                store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
+                               forWindowUUID: self.windowUUID)
+            }
         }
     }
 

@@ -349,7 +349,7 @@ extension BrowserViewController: WKUIDelegate {
     }
 
     private func contextMenuPreviewProvider(for url: URL, webView: WKWebView) -> UIContextMenuContentPreviewProvider? {
-        let provider: UIContextMenuContentPreviewProvider = {
+        return {
             guard self.profile.prefs.boolForKey(PrefsKeys.ContextMenuShowLinkPreviews) ?? true else { return nil }
 
             let previewViewController = ContextMenuPreviewViewController()
@@ -365,7 +365,6 @@ extension BrowserViewController: WKUIDelegate {
 
             return previewViewController
         }
-        return provider
     }
 
     /// Builds the configuration for the link preview web view from the tab's web view.

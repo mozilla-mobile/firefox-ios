@@ -8,6 +8,7 @@ import Storage
 import XCTest
 import Glean
 import Common
+import ComponentLibrary
 import Redux
 import Shared
 import WebEngine
@@ -32,12 +33,16 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         appStartupTelemetry = MockAppStartupTelemetry()
         recordVisitManager = MockRecordVisitObservationManager()
         DependencyHelperMock().bootstrapDependencies(injectedTabManager: tabManager)
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
         setIsSwipingTabsEnabled(false)
         setIsHostedSummarizerEnabled(false)
         setupStore()
     }
 
     override func tearDown() async throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { variables in
+            TabGroupsFeature(variables)
+        }
         DependencyHelperMock().reset()
         profile = nil
         tabManager = nil
@@ -127,6 +132,72 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             return
         }
         XCTAssertTrue(selectedTab.isPrivate)
+    }
+
+    @MainActor
+    func testOpenURLInNewTab_usesSelectedNormalGroupOnlyWhenEnabled() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        tabManager.tabGroupManager = groups
+        let actualGroup = try groups.createGroup(title: "Browser")
+        let trayGroup = try groups.createGroup(title: "Tray")
+        let selected = MockTab(profile: profile, groupID: actualGroup, windowUUID: tabManager.windowUUID)
+        tabManager.normalTabs = [selected]
+        tabManager.tabs = [selected]
+        for enabled in [true, false] {
+            FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: enabled) }
+            tabManager.selectedTab = selected
+            tabManager.selectedTabGroupID = trayGroup
+            let subject = createSubject()
+
+            let tab = subject.openURLInNewTab(nil)
+
+            XCTAssertEqual(tab.groupID, enabled ? actualGroup : nil)
+            let privateTab = subject.openURLInNewTab(nil, isPrivate: true)
+            XCTAssertNil(privateTab.groupID)
+        }
+    }
+
+    @MainActor
+    func testNewTabEntryPoints_inheritSourceGroupWithDifferentTrayDestination() async throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        tabManager.tabGroupManager = groups
+        let sourceGroup = try groups.createGroup(title: "Source")
+        let browserGroup = try groups.createGroup(title: "Browser")
+        let trayGroup = try groups.createGroup(title: "Tray")
+        let source = MockTab(profile: profile, groupID: sourceGroup, windowUUID: tabManager.windowUUID)
+        let selected = MockTab(profile: profile, groupID: browserGroup, windowUUID: tabManager.windowUUID)
+        tabManager.normalTabs = [source, selected]
+        tabManager.tabs = [source, selected]
+        let url = URL(string: "https://example.com/link")!
+        let subject = createSubject()
+        let promptHost = MockBrowserViewController(profile: profile, tabManager: tabManager)
+        promptHost.viewControllerToPresent = JSPromptAlertController(title: nil, message: nil, preferredStyle: .alert)
+        let navigation = UINavigationController()
+        navigation.setViewControllers([subject, promptHost], animated: false)
+        defer { subject.pendingToast = nil }
+
+        for enabled in [true, false] {
+            FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: enabled) }
+            tabManager.selectedTab = selected
+            tabManager.selectedTabGroupID = trayGroup
+            for isPrivate in [false, true] {
+                subject.addTab(rURL: url, isPrivate: isPrivate, currentTab: source)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? sourceGroup : nil)
+                subject.libraryPanelDidRequestToOpenInNewTab(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                subject.homePanelDidRequestToOpenInNewTab(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                subject.openRecentlyClosedSiteInNewTab(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.isPrivate, false)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled ? browserGroup : nil)
+                tabManager.selectedTab = selected
+                subject.switchToTabForURLOrOpen(url, isPrivate: isPrivate)
+                XCTAssertEqual(tabManager.addedTabs.last?.groupID, enabled && !isPrivate ? browserGroup : nil)
+                XCTAssertTrue(tabManager.selectedTab === selected)
+            }
+        }
     }
 
     @MainActor
@@ -808,6 +879,37 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         return canShow
     }
 
+    // MARK: - Focus location text field
+
+    @MainActor
+    func test_focusLocationTextField_whenNothingIsPresented_startsEditingUrl() {
+        let subject = createMockSubject()
+
+        subject.focusLocationTextField(forTab: tabManager.selectedTab)
+
+        XCTAssertEqual(didStartEditingUrlCount(), 1)
+    }
+
+    @MainActor
+    func test_focusLocationTextField_whenSheetSurvivingDeepLinksIsPresented_doesNotStartEditingUrl() {
+        let subject = createMockSubject()
+        subject.viewControllerToPresent = NativeBottomSheetViewController(windowUUID: .XCTestDefaultUUID)
+
+        subject.focusLocationTextField(forTab: tabManager.selectedTab)
+
+        XCTAssertEqual(didStartEditingUrlCount(), 0)
+    }
+
+    @MainActor
+    func test_focusLocationTextField_whenOtherViewIsPresented_startsEditingUrl() {
+        let subject = createMockSubject()
+        subject.viewControllerToPresent = UIViewController()
+
+        subject.focusLocationTextField(forTab: tabManager.selectedTab)
+
+        XCTAssertEqual(didStartEditingUrlCount(), 1)
+    }
+
     // MARK: - Key commands
 
     @MainActor
@@ -969,6 +1071,18 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         tab.webView = webView
         tabManager.selectedTab = tab
         return webView
+    }
+
+    private func createMockSubject() -> MockBrowserViewController {
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: .XCTestDefaultUUID)
+        return MockBrowserViewController(profile: profile, tabManager: tabManager, mainQueue: MockDispatchQueue())
+    }
+
+    private func didStartEditingUrlCount() -> Int {
+        return mockStore.dispatchedModernActions.filter { action in
+            guard case .didStartEditingUrl = action as? ToolbarModernAction else { return false }
+            return true
+        }.count
     }
 
     private func setupSelectedTabWithReaderMode(url: URL?, readerModeState: ReaderModeState) {
