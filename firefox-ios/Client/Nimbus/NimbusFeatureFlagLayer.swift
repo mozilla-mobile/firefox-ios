@@ -626,7 +626,7 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
     }
 
     private func checkVPNOnboardingSheetFeature() -> Bool {
-        return nimbus.features.vpnFeature.value().onboardingSheet
+        return nimbus.features.vpnOnboardingFeature.value().enabled
     }
 
     private func checkVPNReconnectAtLaunchFeature() -> Bool {

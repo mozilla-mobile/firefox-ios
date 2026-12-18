@@ -359,7 +359,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         await waitForNextRunLoop()
 
         XCTAssertFalse(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
-        XCTAssertEqual(mockRouter.presentCalled, 1)
+        XCTAssertEqual(mockRouter.presentCalled, 0)
     }
 
     func testShowWebview_whenWallpaperSheetIsShown_doesNotShowVPNOnboarding() async throws {
@@ -388,14 +388,34 @@ final class BrowserCoordinatorTests: XCTestCase,
         subject.browserViewController = browserViewController
         showHomepage(on: subject)
         await waitForNextRunLoop()
-        mockRouter.savedCompletion?()
         mockRouter.dismiss(animated: false, completion: nil)
+        try XCTUnwrap(mockRouter.presentedViewController as? NativeBottomSheetViewController).onDidDismiss?()
 
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
         subject.show(webView: WKWebView())
         await waitForNextRunLoop()
 
         XCTAssertTrue(subject.childCoordinators.contains { $0 is VPNOnboardingCoordinator })
+        XCTAssertEqual(mockRouter.presentCalled, 2)
+    }
+
+    func testShowHomepage_afterVPNOnboardingIsDismissed_showsWallpaperSheet() async throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
+        enableWallpaperEngagement()
+        enableVPNOnboarding()
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)
+        let subject = createSubject()
+        subject.browserViewController = browserViewController
+        subject.show(webView: WKWebView())
+        await waitForNextRunLoop()
+        mockRouter.dismiss(animated: false, completion: nil)
+        try XCTUnwrap(mockRouter.presentedViewController as? OnboardingSheetViewController).onDidDismiss?()
+
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: true)
+        showHomepage(on: subject)
+        await waitForNextRunLoop()
+
+        XCTAssertTrue(subject.childCoordinators.contains { $0 is WallpaperEngagementCoordinator })
         XCTAssertEqual(mockRouter.presentCalled, 2)
     }
 
@@ -1725,6 +1745,19 @@ final class BrowserCoordinatorTests: XCTestCase,
         let presentedVC = try XCTUnwrap(mockRouter.presentedViewController as? ThemedNavigationController)
         XCTAssertEqual(mockRouter.presentCalled, 1)
         XCTAssertTrue(presentedVC.topViewController is AppSettingsTableViewController)
+    }
+
+    func testShowSettings_whenSheetSurvivingDeepLinksIsPresented_resetsItsAppearance() throws {
+        let subject = createSubject()
+        let sheet = NativeBottomSheetViewController(windowUUID: windowUUID)
+        var didResetAppearance = false
+        sheet.onAppearanceReset = { didResetAppearance = true }
+        let navigationController = try XCTUnwrap(mockRouter.navigationController as? MockNavigationController)
+        navigationController.presentedViewController = sheet
+
+        subject.show(settings: .general)
+
+        XCTAssertTrue(didResetAppearance)
     }
 
     func testSettingsRoute_whenModalIsPresented_dismissesModalBeforeShowingSettings() throws {

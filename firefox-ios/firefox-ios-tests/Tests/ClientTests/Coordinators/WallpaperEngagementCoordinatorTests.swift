@@ -120,6 +120,16 @@ final class WallpaperEngagementCoordinatorTests: XCTestCase {
         XCTAssertEqual(router.presentCalled, 1)
     }
 
+    func test_start_whenShouldShowIsFalse_doesNotPresentAndNotifiesParent() {
+        prefs.setString(marketingSlug, forKey: PrefsKeys.Wallpapers.EngagementSheetShownMarketingSlug)
+        let subject = createSubject()
+
+        subject.start()
+
+        XCTAssertEqual(router.presentCalled, 0)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
     func test_start_storesMarketingSlug() {
         let subject = createSubject()
 
@@ -129,23 +139,32 @@ final class WallpaperEngagementCoordinatorTests: XCTestCase {
         XCTAssertFalse(subject.shouldShow())
     }
 
-    func test_start_whenPresentationIsDismissed_notifiesParent() {
+    func test_start_presentsWithoutCompletion() {
         let subject = createSubject()
+
         subject.start()
 
-        router.savedCompletion?()
-
-        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertNil(router.savedCompletion)
     }
 
-    func test_start_whenCloseButtonIsTapped_notifiesParent() throws {
+    func test_start_whenSheetIsDismissed_notifiesParent() throws {
         let subject = createSubject()
         subject.start()
         let bottomSheet = try XCTUnwrap(router.presentedViewController as? NativeBottomSheetViewController)
 
-        bottomSheet.onDismiss?()
+        bottomSheet.onDidDismiss?()
 
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
+    func test_start_whenSheetAppearanceIsReset_canShowAgain() throws {
+        let subject = createSubject()
+        subject.start()
+        let bottomSheet = try XCTUnwrap(router.presentedViewController as? NativeBottomSheetViewController)
+
+        bottomSheet.resetAppearance()
+
+        XCTAssertTrue(subject.shouldShow())
     }
 
     // MARK: - Helpers

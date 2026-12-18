@@ -8,6 +8,7 @@ import Storage
 import XCTest
 import Glean
 import Common
+import ComponentLibrary
 import Redux
 import Shared
 import WebEngine
@@ -808,6 +809,37 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         return canShow
     }
 
+    // MARK: - Focus location text field
+
+    @MainActor
+    func test_focusLocationTextField_whenNothingIsPresented_startsEditingUrl() {
+        let subject = createMockSubject()
+
+        subject.focusLocationTextField(forTab: tabManager.selectedTab)
+
+        XCTAssertEqual(didStartEditingUrlCount(), 1)
+    }
+
+    @MainActor
+    func test_focusLocationTextField_whenSheetSurvivingDeepLinksIsPresented_doesNotStartEditingUrl() {
+        let subject = createMockSubject()
+        subject.viewControllerToPresent = NativeBottomSheetViewController(windowUUID: .XCTestDefaultUUID)
+
+        subject.focusLocationTextField(forTab: tabManager.selectedTab)
+
+        XCTAssertEqual(didStartEditingUrlCount(), 0)
+    }
+
+    @MainActor
+    func test_focusLocationTextField_whenOtherViewIsPresented_startsEditingUrl() {
+        let subject = createMockSubject()
+        subject.viewControllerToPresent = UIViewController()
+
+        subject.focusLocationTextField(forTab: tabManager.selectedTab)
+
+        XCTAssertEqual(didStartEditingUrlCount(), 1)
+    }
+
     // MARK: - Key commands
 
     @MainActor
@@ -969,6 +1001,18 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         tab.webView = webView
         tabManager.selectedTab = tab
         return webView
+    }
+
+    private func createMockSubject() -> MockBrowserViewController {
+        tabManager.selectedTab = MockTab(profile: profile, windowUUID: .XCTestDefaultUUID)
+        return MockBrowserViewController(profile: profile, tabManager: tabManager, mainQueue: MockDispatchQueue())
+    }
+
+    private func didStartEditingUrlCount() -> Int {
+        return mockStore.dispatchedModernActions.filter { action in
+            guard case .didStartEditingUrl = action as? ToolbarModernAction else { return false }
+            return true
+        }.count
     }
 
     private func setupSelectedTabWithReaderMode(url: URL?, readerModeState: ReaderModeState) {

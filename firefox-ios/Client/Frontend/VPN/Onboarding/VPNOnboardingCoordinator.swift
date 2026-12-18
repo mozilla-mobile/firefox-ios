@@ -74,6 +74,10 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     }
 
     func start() {
+        guard shouldShow() else {
+            finish()
+            return
+        }
         let controller = OnboardingSheetViewController(
             windowUUID: windowUUID,
             themeManager: themeManager,
@@ -89,6 +93,12 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
             }
         )
         sheet = controller
+        controller.onDidDismiss = { [weak self] in
+            self?.finish()
+        }
+        controller.onAppearanceReset = { [weak self] in
+            self?.prefs.removeObjectForKey(PrefsKeys.VPNSettings.onboardingSheetShown)
+        }
         controller.modalPresentationStyle = .formSheet
         if traitCollectionProvider().horizontalSizeClass != .regular {
             controller.sheetPresentationController?.detents = [
@@ -101,7 +111,6 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         // Only runs on swipe down, dismissing through the router drops the completion.
         router.present(controller, animated: true) { [weak self] in
             self?.telemetry.recordOnboardingCancelled()
-            self?.finish()
         }
         prefs.setBool(true, forKey: PrefsKeys.VPNSettings.onboardingSheetShown)
         telemetry.recordOnboardingShown()
@@ -132,7 +141,6 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
 
     func dismiss() {
         router.dismiss(animated: true)
-        finish()
     }
 
     private func didTapLearnMore() {
@@ -178,5 +186,11 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
 
     private func finish() {
         parentCoordinator?.didFinish(from: self)
+    }
+}
+
+extension OnboardingSheetViewController: PreventsDismissal {
+    func resetAppearance() {
+        onAppearanceReset?()
     }
 }
