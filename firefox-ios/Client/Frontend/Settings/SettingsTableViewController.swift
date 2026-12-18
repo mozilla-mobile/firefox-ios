@@ -1088,50 +1088,26 @@ class SettingsTableViewController: ThemedTableViewController, Notifiable {
         }
     }
 
-    private func dequeueCellFor(indexPath: IndexPath, setting: Setting) -> ThemedTableViewCell {
-        if setting is DisconnectSetting {
-            guard let cell = tableView.dequeueReusableCell(
-                withIdentifier: ThemedCenteredTableViewCell.cellIdentifier,
-                for: indexPath
-            ) as? ThemedCenteredTableViewCell else {
-                return ThemedCenteredTableViewCell()
-            }
-            return cell
-        } else if setting is SendDataSetting || setting is AdBlockerSetting {
-            guard let cell = tableView.dequeueReusableCell(
-                withIdentifier: ThemedLearnMoreTableViewCell.cellIdentifier,
-                for: indexPath
-            ) as? ThemedLearnMoreTableViewCell else {
-                return ThemedLearnMoreTableViewCell()
-            }
-            return cell
-        } else if setting is BoolSetting {
-            guard let cell = tableView.dequeueReusableCell(
-                withIdentifier: ThemedSwitchTableViewCell.cellIdentifier,
-                for: indexPath
-            ) as? ThemedSwitchTableViewCell else {
-                return ThemedSwitchTableViewCell()
-            }
-            return cell
-        } else if setting.style == .subtitle {
-            guard let cell = tableView.dequeueReusableCell(
-                withIdentifier: ThemedSubtitleTableViewCell.cellIdentifier,
-                for: indexPath
-            ) as? ThemedSubtitleTableViewCell else {
-                return ThemedSubtitleTableViewCell()
-            }
-            return cell
+    private func dequeueCellFor(indexPath: IndexPath, setting: Setting) -> UITableViewCell {
+        let cellType: ThemedTableViewCell.Type
+        switch setting {
+        case is DisconnectSetting:
+            cellType = ThemedCenteredTableViewCell.self
+        case is SyncUpdateBannerSetting:
+            cellType = SyncUpdateBannerCell.self
+        case is SendDataSetting, is AdBlockerSetting:
+            cellType = ThemedLearnMoreTableViewCell.self
+        case is BoolSetting:
+            cellType = ThemedSwitchTableViewCell.self
+        case _ where setting.style == .subtitle:
+            cellType = ThemedSubtitleTableViewCell.self
+        case _ where setting.style == .value1:
+            cellType = ThemedLeftAlignedTableViewCell.self
+        default:
+            return dequeueCellFor(indexPath: indexPath)
         }
-        if setting.style == .value1 {
-            guard let cell = tableView.dequeueReusableCell(
-                withIdentifier: ThemedLeftAlignedTableViewCell.cellIdentifier,
-                for: indexPath
-            ) as? ThemedLeftAlignedTableViewCell else {
-                return ThemedLeftAlignedTableViewCell()
-            }
-            return cell
-        }
-        return dequeueCellFor(indexPath: indexPath)
+
+        return tableView.dequeueReusableCell(withIdentifier: cellType.cellIdentifier, for: indexPath)
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int {

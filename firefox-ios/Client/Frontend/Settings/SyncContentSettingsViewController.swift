@@ -204,13 +204,20 @@ class DeviceNameSetting: StringSetting {
 
 final class SyncContentSettingsViewController: SettingsTableViewController {
     fileprivate var enginesToSyncOnExit: Set<String> = Set()
+    private let syncUpdateBannerTelemetry: SyncUpdateBannerTelemetry
+    private var hasPresentedSyncUpdateBanner = false
 
     /// Keep the private theme override just for Settings, since this is also presented from MainMenu.
     private let _shouldUsePrivateOverride: Bool
     override var shouldUsePrivateOverride: Bool { return _shouldUsePrivateOverride }
     override var shouldBeInPrivateTheme: Bool { return false }
 
-    init(windowUUID: WindowUUID, referringPage: ReferringPage = .settings) {
+    init(
+        windowUUID: WindowUUID,
+        referringPage: ReferringPage = .settings,
+        syncUpdateBannerTelemetry: SyncUpdateBannerTelemetry = SyncUpdateBannerTelemetry()
+    ) {
+        self.syncUpdateBannerTelemetry = syncUpdateBannerTelemetry
         switch referringPage {
         case .settings:
             self._shouldUsePrivateOverride = true
@@ -230,6 +237,7 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        tableView.register(cellType: SyncUpdateBannerCell.self)
         self.profile?.syncManager?.reportOpenSyncSettingsMenuTelemetry()
     }
 
@@ -245,6 +253,42 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         }
         guard !enablements.contains(nil) else { return nil }
         return Int32(enablements.filter { $0 == true }.count)
+    }
+
+    override func tableView(
+        _ tableView: UITableView,
+        willDisplay cell: UITableViewCell,
+        forRowAt indexPath: IndexPath
+    ) {
+        super.tableView(tableView, willDisplay: cell, forRowAt: indexPath)
+        guard cell is SyncUpdateBannerCell, !hasPresentedSyncUpdateBanner else { return }
+        hasPresentedSyncUpdateBanner = true
+        syncUpdateBannerTelemetry.recordShown()
+    }
+
+    private func dismissSyncUpdateBanner() {
+        guard let prefs = profile?.prefs,
+              prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true
+        else { return }
+
+        prefs.setBool(true, forKey: PrefsKeys.perDeviceSyncBannerDismissed)
+        syncUpdateBannerTelemetry.recordDismissed()
+        settings = generateSettings()
+        tableView.reloadData()
+    }
+
+    private func openSyncUpdateLearnMore(_ url: URL) {
+        syncUpdateBannerTelemetry.recordLinkClicked()
+        guard let navigationController else { return }
+
+        let viewController = SettingsContentViewController(
+            title: NSAttributedString(string: .Settings.Sync.UpdateBanner.Title),
+            windowUUID: windowUUID,
+            shouldUsePrivateOverride: shouldUsePrivateOverride,
+            shouldBeInPrivateTheme: shouldBeInPrivateTheme
+        )
+        viewController.url = url
+        navigationController.pushViewController(viewController, animated: true)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -376,6 +420,15 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         let disconnect = DisconnectSetting(settings: self)
         let disconnectSection = SettingSection(title: nil, footerTitle: nil, children: [disconnect])
 
-        return [manageSection, enginesSection, deviceNameSection, disconnectSection]
+        let accountSections = [manageSection, enginesSection, deviceNameSection, disconnectSection]
+        guard perDeviceSyncEnabled,
+              profile.prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true
+        else { return accountSections }
+
+        let banner = SyncUpdateBannerSetting(
+            onLearnMore: { [weak self] url in self?.openSyncUpdateLearnMore(url) },
+            onClose: { [weak self] in self?.dismissSyncUpdateBanner() }
+        )
+        return [SettingSection(title: nil, footerTitle: nil, children: [banner])] + accountSections
     }
 }
