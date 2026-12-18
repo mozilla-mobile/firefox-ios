@@ -48,6 +48,10 @@
 /.github/workflows/focus-ios-ui-tests.yml @mozilla-mobile/fxios-automation-1
 /.github/workflows/update-bitrise-steps.yml @mozilla-mobile/fxios-automation-1
 
+# Release management and general owners share Firefox string imports and Application Services nightly updates.
+/.github/workflows/firefox-ios-import-strings.yml @mozilla-mobile/fxios-general-owners @mozilla-mobile/relman
+/.github/workflows/update-appservices-nightly.yml @mozilla-mobile/fxios-general-owners @mozilla-mobile/relman
+
 # General owners maintain app updates, localization, documentation, and repository tooling.
 /.github/workflows/ai-code-review.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/assign-tech-lead-review.yml @mozilla-mobile/fxios-general-owners
@@ -56,7 +60,6 @@
 /.github/workflows/check-kingfisher-dependency.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/check-rust-component-dependency.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/contribution-guardrails.yml @mozilla-mobile/fxios-general-owners
-/.github/workflows/firefox-ios-import-strings.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/firefox-ios-l10n-linter.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/firefox-ios-nimbus-fml-lint.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/firefox-ios-publish-docc.yml @mozilla-mobile/fxios-general-owners
@@ -74,7 +77,6 @@
 /.github/workflows/issue-security-keyword-cc.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/pr-version-comment.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/security-pr-reminder.yml @mozilla-mobile/fxios-general-owners
-/.github/workflows/update-appservices-nightly.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/update_readme_current_tech_stack.yml @mozilla-mobile/fxios-general-owners
 /.github/workflows/validate-review-context.yml @mozilla-mobile/fxios-general-owners
 
