@@ -191,17 +191,6 @@ final class TabTrayScreen {
         XCTAssertTrue(tabButton.isEnabled, "Tab button at index \(index) should be enabled")
     }
 
-    func undoRemovingAllTabs() {
-        let undoButton = sel.UNDO_BUTTON.element(in: app)
-        BaseTestCase().mozWaitForElementToExist(undoButton)
-        undoButton.waitAndTap()
-    }
-
-    func waitForTabWithLabel(_ label: String) {
-        let tabStaticText = app.cells.staticTexts[label]
-        BaseTestCase().mozWaitForElementToExist(tabStaticText)
-    }
-
     func getVisibleCollectionView() -> XCUIElement? {
         let topTabs = browserSel.TOPTABS_COLLECTIONVIEW.element(in: app)
         let tabTray = sel.COLLECTION_VIEW.element(in: app)
