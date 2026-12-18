@@ -43,12 +43,14 @@ class KeyboardShortcutsTests: BaseTestCase {
                       retryOnlyWhile: { toolbarScreen.tabsButtonHasValue("1", timeout: noWait) },
                       failureMessage: "Command+T did not open a new tab")
 
-        // The tab is closed by pressing Command+W
-        browserScreen.dismissURLBarOverlay()
+        // Leave address bar editing by loading a page before pressing Command+W.
+        browserScreen.openTypedURL(path(forTestPage: TestPages.mozillaBook))
+        browserScreen.assertBookOfMozillaPageDisplayed()
         pressShortcut("w",
                       until: { toolbarScreen.tabsButtonHasValue("1", timeout: shortcutAttemptTimeout) },
                       retryOnlyWhile: { toolbarScreen.tabsButtonHasValue("2", timeout: noWait) },
                       failureMessage: "Command+W did not close the tab")
+        homePageScreen.assertHomepageIsDisplayed()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307080
