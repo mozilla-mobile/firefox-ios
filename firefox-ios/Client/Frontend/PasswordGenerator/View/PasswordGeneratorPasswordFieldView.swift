@@ -45,6 +45,8 @@ final class PasswordGeneratorPasswordFieldView: UIView, ThemeApplicable, Notifia
 
     var refreshPasswordButtonOnClick: (@MainActor () -> Void)?
 
+    private lazy var editMenuInteraction = UIEditMenuInteraction(delegate: self)
+
     convenience init(frame: CGRect, notificationCenter: NotificationProtocol = NotificationCenter.default) {
         self.init(frame: frame)
         self.notificationCenter = notificationCenter
@@ -66,6 +68,7 @@ final class PasswordGeneratorPasswordFieldView: UIView, ThemeApplicable, Notifia
             observing: [UIContentSizeCategory.didChangeNotification]
         )
         setupLayout()
+        addInteraction(editMenuInteraction)
     }
 
     required init?(coder: NSCoder) {
@@ -122,18 +125,16 @@ final class PasswordGeneratorPasswordFieldView: UIView, ThemeApplicable, Notifia
 
     @objc
     private func handleLongPress(_ gesture: UILongPressGestureRecognizer) {
-        let copyItem = UIMenuItem(title: .PasswordGenerator.CopyPasswordButtonLabel, action: #selector(self.copyText))
-        let menuController = UIMenuController.shared
-        menuController.menuItems = [copyItem]
-        menuController.showMenu(from: passwordLabel, rect: passwordLabel.bounds)
+        guard gesture.state == .began else { return }
+        let sourcePoint = convert(CGPoint(x: passwordLabel.bounds.midX, y: passwordLabel.bounds.minY), from: passwordLabel)
+        editMenuInteraction.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: sourcePoint))
     }
 
     override var canBecomeFirstResponder: Bool {
         return true
     }
 
-    @objc
-    private func copyText(_ sender: Any?) {
+    func copyText() {
         UIPasteboard.general.string = passwordLabel.text
     }
 
@@ -165,5 +166,19 @@ final class PasswordGeneratorPasswordFieldView: UIView, ThemeApplicable, Notifia
         passwordRefreshButtonWidthConstraint.constant = scaledRefreshButtonSize
         setNeedsLayout()
         layoutIfNeeded()
+    }
+}
+
+// MARK: - UIEditMenuInteractionDelegate
+extension PasswordGeneratorPasswordFieldView: @MainActor UIEditMenuInteractionDelegate {
+    func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        menuFor configuration: UIEditMenuConfiguration,
+        suggestedActions: [UIMenuElement]
+    ) -> UIMenu? {
+        let copyAction = UIAction(title: .PasswordGenerator.CopyPasswordButtonLabel) { [weak self] _ in
+            self?.copyText()
+        }
+        return UIMenu(children: [copyAction])
     }
 }

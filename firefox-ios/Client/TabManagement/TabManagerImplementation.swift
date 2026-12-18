@@ -159,7 +159,6 @@ final class TabManagerImplementation: NSObject,
             forObserver: self,
             observing: [
                 UIApplication.willResignActiveNotification,
-                .TabMimeTypeDidSet,
                 .BlockPopup,
                 .AutoPlayChanged
             ])
@@ -1200,7 +1199,6 @@ final class TabManagerImplementation: NSObject,
 
         tab.resumeDocumentDownload()
         didSelectTab(url)
-        updateMenuItemsForSelectedTab()
         if isDeeplinkOptimizationRefactorEnabled {
             preloadScreenshotsAroundSelectedTab()
         } else {
@@ -1585,51 +1583,16 @@ final class TabManagerImplementation: NSObject,
         // Note: Use safe index into arrays to protect against out of bounds errors (e.g. deletedIndex is 0).
         return filteredTabs[safe: mappedDeletedIndex] ?? filteredTabs[safe: mappedDeletedIndex - 1]
     }
-
-    // MARK: - Update Menu Items
-    private func updateMenuItemsForSelectedTab() {
-        guard let selectedTab,
-              var menuItems = UIMenuController.shared.menuItems
-        else { return }
-
-        if selectedTab.mimeType == MIMEType.PDF {
-            // Iterate in reverse order to avoid index out of range errors when removing items
-            for index in stride(from: menuItems.count - 1, through: 0, by: -1) {
-                if menuItems[index].action == MenuHelperWebViewModel.selectorSearchWith ||
-                    menuItems[index].action == MenuHelperWebViewModel.selectorFindInPage {
-                    menuItems.remove(at: index)
-                }
-            }
-        } else if !menuItems.contains(where: {
-            $0.title == .MenuHelperSearchWithFirefox ||
-            $0.title == .MenuHelperFindInPage
-        }) {
-            let searchItem = UIMenuItem(
-                title: .MenuHelperSearchWithFirefox,
-                action: MenuHelperWebViewModel.selectorSearchWith
-            )
-            let findInPageItem = UIMenuItem(
-                title: .MenuHelperFindInPage,
-                action: MenuHelperWebViewModel.selectorFindInPage
-            )
-            menuItems.append(contentsOf: [searchItem, findInPageItem])
-        }
-        UIMenuController.shared.menuItems = menuItems
-    }
 }
 
 // MARK: - Notifiable
 extension TabManagerImplementation: Notifiable {
     func handleNotifications(_ notification: Notification) {
         let name = notification.name
-        let notificationWindowUUID = notification.windowUUID
         ensureMainThread {
             switch name {
             case UIApplication.willResignActiveNotification:
                 self.saveAllTabData()
-            case .TabMimeTypeDidSet:
-                guard self.windowUUID == notificationWindowUUID else { return }
-                self.updateMenuItemsForSelectedTab()
             case .BlockPopup:
                 self.blockPopUpDidChange()
             case .AutoPlayChanged:

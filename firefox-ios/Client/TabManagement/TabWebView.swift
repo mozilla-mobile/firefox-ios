@@ -18,6 +18,8 @@ protocol TabWebViewDelegate: AnyObject {
     )
     @MainActor
     func tabWebViewShouldShowAccessoryView(_ tabWebView: TabWebView) -> Bool
+    @MainActor
+    func tabWebViewShouldShowSelectionMenuItems(_ tabWebView: TabWebView) -> Bool
 }
 
 class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifiable {
@@ -203,6 +205,13 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
     func removeAllUserScripts() {
         configuration.userContentController.removeAllUserScripts()
         configuration.userContentController.removeAllScriptMessageHandlers()
+    }
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == MenuHelperWebViewModel.selectorSearchWith || action == MenuHelperWebViewModel.selectorFindInPage {
+            return delegate?.tabWebViewShouldShowSelectionMenuItems(self) ?? true
+        }
+        return super.canPerformAction(action, withSender: sender)
     }
 
     func menuHelperFindInPage() {
