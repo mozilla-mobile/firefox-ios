@@ -63,6 +63,15 @@ class AppDelegate: UIResponder,
     private static let webServerShutdownTaskName = "WebServerShutdown"
     private var widgetManager: TopSitesWidgetManager?
     private var menuBuilderHelper: MenuBuilderHelper?
+    private lazy var editMenuHelper: MenuHelper = DefaultMenuHelper(
+        webViewModel: MenuHelperWebViewModel(searchTitle: .MenuHelperSearchWithFirefox,
+                                             findInPageTitle: .MenuHelperFindInPage),
+        loginModel: MenuHelperLoginModel(revealPasswordTitle: .MenuHelperReveal,
+                                         hidePasswordTitle: .MenuHelperHide,
+                                         copyItemTitle: .MenuHelperCopy,
+                                         openAndFillTitle: .MenuHelperOpenAndFill),
+        urlBarModel: MenuHelperURLBarModel(pasteAndGoTitle: .MenuHelperPasteAndGo)
+    )
     private lazy var metricKitWrapper = MetricKitWrapper()
     private let wallpaperMetadataQueue = DispatchQueue(label: "com.moz.wallpaperVerification.queue")
 
@@ -485,9 +494,14 @@ extension AppDelegate {
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
 
-        guard builder.system == .main else { return }
-
-        menuBuilderHelper?.mainMenu(for: builder)
+        switch builder.system {
+        case .main:
+            menuBuilderHelper?.mainMenu(for: builder)
+        case .context:
+            editMenuHelper.buildMenu(with: builder)
+        default:
+            break
+        }
     }
 }
 

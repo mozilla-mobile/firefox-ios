@@ -36,7 +36,7 @@ public protocol EngineSessionDelegate: AnyObject {
     func onErrorPageRequest(error: NSError)
 
     // MARK: Menu items
-    /// Relates to adding native `UIMenuController.shared.menuItems` in webview textfields
+    /// Relates to adding native edit menu items in webview textfields
 
     /// Event to indicate a webview text field menu item was selected to start a find in page action
     func findInPage(with selection: String)

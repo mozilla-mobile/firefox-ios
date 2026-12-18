@@ -63,8 +63,6 @@ extension Notification.Name {
 
     public static let PendingBlobDownloadAddedToQueue = Notification.Name("PendingBlobDownloadAddedToQueue")
 
-    public static let TabMimeTypeDidSet = Notification.Name("TabMimeTypeDidSet")
-
     public static let ThemeDidChange = Notification.Name("ThemeDidChange")
 
     // MARK: Web Engine

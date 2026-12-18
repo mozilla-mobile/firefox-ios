@@ -986,7 +986,6 @@ extension BrowserViewController: WKNavigationDelegate {
 
         if navigationResponse.isForMainFrame {
             tabManager[webView]?.mimeType = response.mimeType
-            notificationCenter.post(name: .TabMimeTypeDidSet, withUserInfo: windowUUID.userInfo)
         }
 
         // Check for google lens web navigation response to record http status code extra
