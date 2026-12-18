@@ -7,12 +7,11 @@ name: AI code review
 #
 # pull_request_target, so that pull requests from forks get the API key. That
 # makes the pull request's code untrusted here: it is checked out only for
-# the model to read, never built or run, and the model can only read files in
-# the workspace: the tools are limited to ./**, and dontAsk denies anything
-# else. Only
-# people with write access can add the label and start a run. The workflow
-# and its scripts always come from the default branch, whatever branch the
-# pull request targets.
+# the model to read, never built or run, its symlinks are deleted, and the
+# model can only read files in the workspace: the tools are limited to ./**,
+# and dontAsk denies anything else. Only people with write access can add
+# the label and start a run. The workflow and its scripts always come from
+# the default branch, whatever branch the pull request targets.
 #
 # Everything is reviewed at the head commit in the event, so the diff and the
 # checked-out code agree even if someone pushes during the run. If the head
@@ -91,6 +90,9 @@ jobs:
           ref: ${{ env.COMMIT }}
           path: pr-head
           persist-credentials: false
+          # Needed for pull requests from forks. The code is only read: see the
+          # note at the top.
+          allow-unsafe-pr-checkout: true
 
       # The agent loads these as trusted instructions, skills, subagents and
       # commands, so the pull request could use them to steer its own review.
@@ -100,6 +102,10 @@ jobs:
           find pr-head -path pr-head/.git -prune -o \
             \( -iname CLAUDE.md -o -iname CLAUDE.local.md -o -iname AGENTS.md \) ! -type d -print -exec rm -f {} + \
             -o -name .claude -print -prune -exec rm -rf {} +
+
+      # A symlink could point the model's file tools at secrets on the runner.
+      - name: Remove the pull request's symlinks
+        run: find pr-head -path pr-head/.git -prune -o -type l -print -exec rm -f {} +
 
       # The same schema module, at the same commit, as validate-review-context.yml.
       - name: Check out bugbug's review context schema
