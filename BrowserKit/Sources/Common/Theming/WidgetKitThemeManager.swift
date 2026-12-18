@@ -60,6 +60,7 @@ public final class WidgetKitThemeManager: ThemeManager {
     // MARK: - Window management (no-op in widgets)
 
     public func applyThemeUpdatesToWindows() {}
+    public func systemAppearanceDidChange(for window: WindowUUID) {}
     public func setPrivateTheme(isOn: Bool, for window: WindowUUID) {}
     public func getPrivateThemeIsOn(for window: WindowUUID) -> Bool { false }
     public func setWindow(_ window: UIWindow, for uuid: WindowUUID) {}
