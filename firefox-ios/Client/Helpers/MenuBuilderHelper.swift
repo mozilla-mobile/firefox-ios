@@ -13,6 +13,10 @@ class MenuBuilderHelper {
     }
 
     func mainMenu(for builder: UIMenuBuilder) {
+        // On iOS 27, UIKit's Close Window shortcut can intercept Firefox's Command+W on iPhone.
+        if #available(iOS 27, *), UIDevice.current.userInterfaceIdiom == .phone {
+            builder.remove(menu: .close)
+        }
         builder.insertChild(makeApplicationMenu(), atStartOfMenu: .application)
         builder.insertChild(makeFileMenu(), atStartOfMenu: .file)
         builder.replace(menu: .find, with: makeFindMenu())
