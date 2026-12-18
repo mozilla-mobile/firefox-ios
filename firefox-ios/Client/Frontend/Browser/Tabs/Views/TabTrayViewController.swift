@@ -20,8 +20,16 @@ protocol TabTrayController: UIViewController,
 }
 
 protocol TabTrayViewControllerDelegate: AnyObject {
+    /// - Parameter shouldShowOverlay: whether the address bar overlay should be shown once the tab tray is dismissed
     @MainActor
-    func didFinish()
+    func didFinish(shouldShowOverlay: Bool)
+}
+
+extension TabTrayViewControllerDelegate {
+    @MainActor
+    func didFinish() {
+        didFinish(shouldShowOverlay: false)
+    }
 }
 
 final class TabTrayViewController: UIViewController,
@@ -482,7 +490,7 @@ final class TabTrayViewController: UIViewController,
 
         segmentedControl.selectedSegmentIndex = tabTrayState.selectedPanel.rawValue
         if tabTrayState.shouldDismiss {
-            delegate?.didFinish()
+            delegate?.didFinish(shouldShowOverlay: tabTrayState.shouldShowOverlayOnDismiss)
         }
 
         if tabTrayState.showCloseConfirmation {
