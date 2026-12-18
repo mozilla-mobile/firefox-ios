@@ -11,7 +11,6 @@ protocol TabTraySelectorsSet {
     var FIRST_CELL: Selector { get }
     var NEW_TAB_BUTTON: Selector { get }
     var DONE_BUTTON: Selector { get }
-    var UNDO_BUTTON: Selector { get }
     var PRIVATE_EMPTY_STATE_TITLE: Selector { get }
     var CONTEXT_MENU_ADD_TO_BOOKMARKS: Selector { get }
     var CONTEXT_MENU_COPY_URL: Selector { get }
@@ -68,12 +67,6 @@ struct TabTraySelectors: TabTraySelectorsSet {
     let NEW_TAB_BUTTON = Selector.buttonId(
         IDs.newTabButton,
         description: "New Tab Button on TabTray",
-        groups: ["tabtray"]
-    )
-
-    let UNDO_BUTTON = Selector.otherElementsButtonStaticTextByLabel(
-        "Undo",
-        description: "Undo button displayed after removing all tabs",
         groups: ["tabtray"]
     )
 
@@ -146,6 +139,6 @@ struct TabTraySelectors: TabTraySelectorsSet {
 
     var all: [Selector] { [TABSTRAY_CONTAINER, COLLECTION_VIEW,
                            IPHONE_TAB_TRAY_COLLECTION_VIEW, FIRST_CELL, NEW_TAB_BUTTON, DONE_BUTTON,
-                           UNDO_BUTTON, PRIVATE_EMPTY_STATE_TITLE, CONTEXT_MENU_ADD_TO_BOOKMARKS,
+                           PRIVATE_EMPTY_STATE_TITLE, CONTEXT_MENU_ADD_TO_BOOKMARKS,
                            CONTEXT_MENU_COPY_URL, CONTEXT_MENU_CLOSE_TAB] }
 }
