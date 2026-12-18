@@ -740,6 +740,31 @@ final class BrowserScreen {
         BaseTestCase().mozWaitForElementToExist(sel.TEXT_SELECTION_MENU_COPY.element(in: app), timeout: timeout)
     }
 
+    /// The production app shows the VPN onboarding sheet over the browser, which takes the keyboard focus.
+    func dismissVPNOnboardingSheetIfPresent() {
+        let closeButton = sel.VPN_ONBOARDING_CLOSE_BUTTON.element(in: app)
+        if closeButton.mozWaitForElementToExist(timeout: 3, failOnTimeout: false) {
+            closeButton.tap()
+            BaseTestCase().mozWaitForElementToNotExist(closeButton)
+        }
+    }
+
+    func copyAddressBarText() {
+        let selectAll = sel.TEXT_SELECTION_MENU_SELECT_ALL.element(in: app)
+        let isPad = BaseTestCase().iPad()
+        if isPad { addressBar.waitAndTap() }
+        for _ in 0..<2 {
+            if isPad {
+                addressBar.waitAndTap()
+            } else {
+                addressBar.press(forDuration: 1)
+            }
+            if selectAll.mozWaitForElementToExist(timeout: 3, failOnTimeout: false) { break }
+        }
+        selectAll.waitAndTap()
+        tapTextSelectionMenuCopy()
+    }
+
     func tapTextSelectionMenuCopy() {
         tapTextSelectionMenuItem(sel.TEXT_SELECTION_MENU_COPY)
     }
