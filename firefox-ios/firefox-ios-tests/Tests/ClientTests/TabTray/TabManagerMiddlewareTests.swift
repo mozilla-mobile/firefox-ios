@@ -966,6 +966,19 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         )
     }
 
+    @MainActor
+    func testAddNewTab_joinsTheSelectedTabGroupOnlyForNormalTabs() throws {
+        let mockTabManager = try XCTUnwrap(mockWindowManager.tabManager(for: .XCTestDefaultUUID) as? MockTabManager)
+        let groupID = UUID()
+        mockTabManager.selectedTabGroupID = groupID
+        let subject = createSubject()
+
+        subject.modernProvider(appState, TabPanelViewModernAction.addNewTab(ofType: .normal), .XCTestDefaultUUID)
+        subject.modernProvider(appState, TabPanelViewModernAction.addNewTab(ofType: .private), .XCTestDefaultUUID)
+
+        XCTAssertEqual(mockTabManager.addedTabs.map(\.groupID), [groupID, nil])
+    }
+
     // MARK: - Helpers
     private func createSubject() -> TabManagerMiddleware {
         return TabManagerMiddleware(

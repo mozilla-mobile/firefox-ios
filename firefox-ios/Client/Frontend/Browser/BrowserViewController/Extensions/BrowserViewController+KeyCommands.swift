@@ -211,7 +211,7 @@ extension BrowserViewController {
                                      extras: ["action": "next-tab"])
         guard let currentTab = tabManager.selectedTab else { return }
 
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
         if let index = tabs.firstIndex(of: currentTab), index + 1 < tabs.count {
             tabManager.selectTab(tabs[index + 1])
         } else if let firstTab = tabs.first {
@@ -229,7 +229,7 @@ extension BrowserViewController {
                                      extras: ["action": "previous-tab"])
         guard let currentTab = tabManager.selectedTab else { return }
 
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
         if let index = tabs.firstIndex(of: currentTab), index - 1 < tabs.count && index != 0 {
             tabManager.selectTab(tabs[index - 1])
         } else if let lastTab = tabs.last {
@@ -281,9 +281,8 @@ extension BrowserViewController {
 
     @objc
     func selectLastTab() {
-        guard let currentTab = tabManager.selectedTab else { return }
-
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
+        guard !tabs.isEmpty else { return }
         selectTab(number: tabs.count - 1)
     }
 
@@ -292,7 +291,7 @@ extension BrowserViewController {
     private func selectTab(number: Int) {
         guard let currentTab = tabManager.selectedTab else { return }
 
-        let tabs = currentTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
         // Do not continue if the index of the new tab to select is the current one
         guard let currentTabIndex = tabs.firstIndex(of: currentTab), currentTabIndex != number else { return }
 
