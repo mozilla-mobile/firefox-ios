@@ -199,11 +199,7 @@ class NavigationTest: FeatureFlaggedTestSuite {
         browserScreen.assertTextSelectionMenuShown()
         browserScreen.tapTextSelectionMenuCopy()
         navigator.performAction(Action.OpenNewTabFromTabTray)
-        if #available(iOS 27, *) {
-            browserScreen.pasteFromAddressBarEditMenuAndAssertContains("from")
-        } else {
-            browserScreen.pasteAndAssertAddressBarContains("from")
-        }
+        browserScreen.pasteAndAssertAddressBarContains("from")
 
         // Go back to the website, long tap another word and share it
         navigator.performAction(Action.CloseURLBarOpen)
@@ -217,8 +213,9 @@ class NavigationTest: FeatureFlaggedTestSuite {
             toolbarScreen.tapReloadButton()
             waitUntilPageLoad()
         }
+        // The offset selects "And" at the start of the paragraph on iOS 27; earlier iOS exposes "cloud".
         browserScreen.longPressWebPageWord(
-            "legion",
+            "cloud",
             inTextContaining: "And the beast shall be made legion",
             at: CGPoint(x: 10, y: 5)
         )
