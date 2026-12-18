@@ -40,6 +40,7 @@ final class MockThemeManager: ThemeManager {
     func setAutomaticBrightness(isOn: Bool) {}
     func setAutomaticBrightnessValue(_ value: Float) {}
     func applyThemeUpdatesToWindows() {}
+    func systemAppearanceDidChange(for window: WindowUUID) {}
     func setPrivateTheme(isOn: Bool, for window: WindowUUID) {}
     func getPrivateThemeIsOn(for window: WindowUUID) -> Bool { return false }
     func setWindow(_ window: UIWindow, for uuid: WindowUUID) {}

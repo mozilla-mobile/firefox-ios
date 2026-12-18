@@ -121,6 +121,17 @@ public final class DefaultThemeManager: ThemeManager, Notifiable {
         }
     }
 
+    /// Skipped while the scene is in the background, where iOS flips its appearance to take app switcher snapshots.
+    /// `didBecomeActiveNotification` reapplies the theme on return.
+    @MainActor
+    public func systemAppearanceDidChange(for window: WindowUUID) {
+        guard systemThemeIsOn,
+              let windowScene = windows[window]?.windowScene,
+              windowScene.activationState != .background
+        else { return }
+        applyThemeChanges(for: window, using: determineThemeType(for: window))
+    }
+
     // MARK: - Manual theme functions
     public func setManualTheme(to newTheme: ThemeType) {
         updateSavedTheme(to: newTheme)
@@ -190,9 +201,19 @@ public final class DefaultThemeManager: ThemeManager, Notifiable {
         windows[uuid] = window
         updateSavedTheme(to: getUserManualTheme())
         applyThemeChanges(for: uuid, using: determineThemeType(for: uuid))
+        observeSystemAppearanceChanges(of: window.windowScene, for: uuid)
     }
 
     // MARK: - Private helper methods
+
+    /// Windows pin `overrideUserInterfaceStyle`, so only their scene's traits follow the system appearance.
+    /// Below iOS 17 the app's scene delegate forwards `windowScene(_:didUpdate:interfaceOrientation:traitCollection:)`.
+    private func observeSystemAppearanceChanges(of windowScene: UIWindowScene?, for window: WindowUUID) {
+        guard #available(iOS 17.0, *), let windowScene else { return }
+        windowScene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindowScene, _) in
+            self?.systemAppearanceDidChange(for: window)
+        }
+    }
 
     private func updateSavedTheme(to newTheme: ThemeType) {
         userDefaults.set(newTheme.rawValue, forKey: ThemeKeys.themeName)
