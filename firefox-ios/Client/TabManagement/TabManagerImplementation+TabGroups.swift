@@ -23,7 +23,13 @@ extension TabManagerImplementation {
     var tabGroups: [TabGroup] {
         let selected = selectedTabGroupID
         let localIDs = Set(normalTabs.compactMap(tabGroupID(of:)))
-        return tabGroupManager?.groups.filter { localIDs.contains($0.id) || $0.id == selected } ?? []
+        let localGroups = tabGroupManager?.groups.filter { localIDs.contains($0.id) || $0.id == selected } ?? []
+        return localGroups + tabGroupsHeldByOtherWindows.map(\.group)
+    }
+
+    var tabGroupsHeldByOtherWindows: [HostedTabGroup] {
+        guard TabGroupsFeatureFlag.isMultiWindowEnabled, let tabGroupManager else { return [] }
+        return tabGroupsInOtherWindows().filter { !tabGroupManager.containsGroup($0.group.id) }
     }
 
     var tabsInSelectedTabGroup: [Tab] {
@@ -48,6 +54,10 @@ extension TabManagerImplementation {
         let ids = tabsInSelectedTabGroup.map(\.tabUUID)
         let preferred = tabGroupSelection.lastSelectedTabs[selectedTabGroupID]
         return preferred.flatMap { ids.contains($0) ? $0 : nil } ?? ids.first
+    }
+
+    func otherWindowHolding(_ groupID: TabGroupID) -> WindowUUID? {
+        tabGroupsHeldByOtherWindows.first { $0.group.id == groupID }?.windowUUID
     }
 
     func tabGroupID(of tab: Tab) -> TabGroupID? {

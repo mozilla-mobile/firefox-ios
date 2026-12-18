@@ -9,6 +9,30 @@ import TestKit
 @testable import Client
 
 final class TabGroupLifecycleTests: TabManagerTestsBase {
+    // MARK: - Other windows
+
+    @MainActor
+    func testTabGroupsInOtherWindows_listsTheGroupsOtherWindowsHoldTabsIn() {
+        let local = TabGroup(title: "Local")
+        let held = TabGroup(title: "Held")
+        let empty = TabGroup(title: "Empty")
+        let subject = createSubject(groupManager: makeGroupManager(groups: [local]))
+        subject.addTab(zombie: true, groupID: local.id)
+        let other = openOtherWindow(groups: [held, empty], tabs: [makeTab(groupID: held.id)])
+
+        XCTAssertEqual(subject.tabGroupsInOtherWindows(), [HostedTabGroup(group: held, windowUUID: other.windowUUID)])
+    }
+
+    @MainActor
+    func testTabGroupsInOtherWindows_withFeatureDisabled_isEmpty() {
+        let held = TabGroup(title: "Held")
+        let subject = createSubject()
+        let other = openOtherWindow(groups: [held], tabs: [makeTab(groupID: held.id)])
+
+        XCTAssertTrue(subject.tabGroupsInOtherWindows().isEmpty)
+        withExtendedLifetime(other) {}
+    }
+
     // MARK: - Delete
 
     @MainActor

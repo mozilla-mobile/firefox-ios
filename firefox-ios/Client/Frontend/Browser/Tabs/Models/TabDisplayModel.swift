@@ -13,4 +13,5 @@ struct TabDisplayModel: Equatable {
     var enableDeleteTabsButton: Bool
     var tabGroups: [TabGroup] = []
     var selectedTabGroupID: TabGroupID?
+    var otherWindowTabGroupIDs: Set<TabGroupID> = []
 }

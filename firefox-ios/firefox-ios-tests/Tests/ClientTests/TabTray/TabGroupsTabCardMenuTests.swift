@@ -11,7 +11,7 @@ import XCTest
 final class TabGroupsTabCardMenuTests: TabManagerTestsBase {
     override func setUp() async throws {
         try await super.setUp()
-        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: false) }
     }
 
     override func tearDown() async throws {
@@ -171,6 +171,23 @@ final class TabGroupsTabCardMenuTests: TabManagerTestsBase {
         withExtendedLifetime(other) {}
     }
 
+    @MainActor
+    func testMoveAction_withMultiWindow_disablesGroupsHeldByAnotherWindow() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true, multiWindowEnabled: true) }
+        let manager = makeManager()
+        let ids = manager.normalTabs.map(\.tabUUID)
+        _ = try XCTUnwrap(manager.createTabGroup(name: "Local", tabIDs: [ids[0]]))
+        let foreign = TabGroup(title: "Other Window")
+        let other = openOtherWindow(groups: [foreign], tabs: [makeTab(groupID: foreign.id)])
+        let subject = createSubject(manager: manager)
+
+        let actions = try destinationActions(subject, for: ids[1])
+
+        XCTAssertEqual(actions.first { $0.title == "Local" }?.attributes, [])
+        XCTAssertEqual(actions.first { $0.title == "Other Window" }?.attributes, .disabled)
+        withExtendedLifetime(other) {}
+    }
+
     @available(iOS 16.0, *)
     @MainActor
     func testCreationAction_passesOriginalTabAndRechecksFlag() throws {
@@ -278,6 +295,7 @@ final class TabGroupsTabCardMenuTests: TabManagerTestsBase {
             .copy(tabs: tabs)
             .copy(tabGroups: manager.tabGroups)
             .copy(selectedTabGroupID: manager.selectedTabGroupID)
+            .copy(otherWindowTabGroupIDs: Set(manager.tabGroupsHeldByOtherWindows.map(\.group.id)))
         let subject = TabDisplayView(panelType: panelType,
                                      state: state,
                                      windowUUID: .XCTestDefaultUUID,
