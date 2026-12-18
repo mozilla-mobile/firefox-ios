@@ -51,6 +51,10 @@ class LabelButtonHeaderView: UIView, ThemeApplicable, Notifiable {
     // MARK: - Initializers
     override init(frame: CGRect) {
         super.init(frame: frame)
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupLayout()
         startObservingNotifications(
             withNotificationCenter: notificationCenter,
@@ -116,10 +120,8 @@ class LabelButtonHeaderView: UIView, ThemeApplicable, Notifiable {
     }
 
     // MARK: - Dynamic Type Support
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        if previousTraitCollection?.preferredContentSizeCategory != self.traitCollection.preferredContentSizeCategory {
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if previousTraitCollection.preferredContentSizeCategory != self.traitCollection.preferredContentSizeCategory {
             adjustLayout()
         }
     }

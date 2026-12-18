@@ -108,6 +108,10 @@ class PhotonActionSheet: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         view.addSubview(tableView)
         view.accessibilityIdentifier = AccessibilityIdentifiers.Photon.view
 
@@ -172,11 +176,9 @@ class PhotonActionSheet: UIViewController,
         setDefaultStyleTableViewHeight()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        if traitCollection.verticalSizeClass != previousTraitCollection?.verticalSizeClass
-            || traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass {
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if traitCollection.verticalSizeClass != previousTraitCollection.verticalSizeClass
+            || traitCollection.horizontalSizeClass != previousTraitCollection.horizontalSizeClass {
             updateViewConstraints()
         }
     }

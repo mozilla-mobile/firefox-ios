@@ -360,7 +360,7 @@ final class BrowserViewControllerKeyboardConstraintTests: BrowserViewControllerC
     }
 
     /// A trait change that skips `willTransition` (Dark Mode, Stage Manager resize) only reaches
-    /// `navigationToolbarContainer` via `traitCollectionDidChange`'s deferred `DispatchQueue.main.async`
+    /// `navigationToolbarContainer` via `handleTraitChange`'s deferred `DispatchQueue.main.async`
     /// update. Confirms the keyboard spacer still ends up correct once that deferred update runs.
     func test_nonRotationTraitChangeWhileKeyboardVisible_keyboardSpacerRecomputesAfterDeferredUpdate() {
         let subject = createSubject()
@@ -379,13 +379,13 @@ final class BrowserViewControllerKeyboardConstraintTests: BrowserViewControllerC
 
         // `self.traitCollection` flips to portrait without going through `willTransition`, nothing
         // has updated `navigationToolbarContainer` or the spacer yet.
-        let container = UIViewController()
-        container.addChild(subject)
-        container.setOverrideTraitCollection(portraitTraitCollection(), forChild: subject)
+        subject.traitOverrides.verticalSizeClass = .regular
+        subject.traitOverrides.horizontalSizeClass = .compact
+        subject.updateTraitsIfNeeded()
         XCTAssertEqual(subject.traitCollection.verticalSizeClass, .regular)
 
-        // Only `traitCollectionDidChange`'s deferred update is left to fix this.
-        subject.traitCollectionDidChange(landscapeTraitCollection())
+        // Only `handleTraitChange`'s deferred update is left to fix this.
+        subject.handleTraitChange(previousTraitCollection: landscapeTraitCollection())
         let expectation = expectation(description: "deferred toolbar state update runs")
         DispatchQueue.main.async { expectation.fulfill() }
         wait(for: [expectation], timeout: 1)
@@ -404,17 +404,17 @@ final class BrowserViewControllerKeyboardConstraintTests: BrowserViewControllerC
     }
 
     private func landscapeTraitCollection() -> UITraitCollection {
-        return UITraitCollection(traitsFrom: [
-            UITraitCollection(verticalSizeClass: .compact),
-            UITraitCollection(horizontalSizeClass: .compact)
-        ])
+        return UITraitCollection {
+            $0.verticalSizeClass = .compact
+            $0.horizontalSizeClass = .compact
+        }
     }
 
     private func portraitTraitCollection() -> UITraitCollection {
-        return UITraitCollection(traitsFrom: [
-            UITraitCollection(verticalSizeClass: .regular),
-            UITraitCollection(horizontalSizeClass: .compact)
-        ])
+        return UITraitCollection {
+            $0.verticalSizeClass = .regular
+            $0.horizontalSizeClass = .compact
+        }
     }
 
     /// Reads the spacer's height constraint constant instead of its frame, so this doesn't depend

@@ -133,6 +133,10 @@ final class TermsOfUseViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         UIAccessibility.post(notification: .announcement, argument:
                             TermsOfUseStrings.termsOfUseHasOpenedNotification)
         titleLabel.text = strings.titleText
@@ -176,13 +180,12 @@ final class TermsOfUseViewController: UIViewController,
         // Note: actual `store.unsubscribe()` is not strictly needed; Redux uses weak subscribers
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass {
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass {
             setupConstraints()
             view.layoutIfNeeded()
         }
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+        if previousTraitCollection.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
             configureTextViewScrolling()
             descriptionTextView.attributedText = makeAttributedDescription()
             view.setNeedsLayout()
