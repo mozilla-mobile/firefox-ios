@@ -22,6 +22,7 @@ class SearchTests: FeatureFlaggedTestBase {
     var searchSettingsScreen: SearchSettingsScreen!
     var settingsScreen: SettingScreen!
     var tabTrayScreen: TabTrayScreen!
+    var topSitesScreen: TopSitesScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -31,6 +32,7 @@ class SearchTests: FeatureFlaggedTestBase {
         searchSettingsScreen = SearchSettingsScreen(app: app)
         searchScreen = SearchScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
+        topSitesScreen = TopSitesScreen(app: app)
     }
 
     override func tearDown() async throws {
@@ -41,7 +43,9 @@ class SearchTests: FeatureFlaggedTestBase {
     private func typeOnSearchBar(text: String) {
         browserScreen.tapOnAddressBar()
         browserScreen.tapClearButtonIfExists()
-        browserScreen.getAddressBarElement().tapAndTypeText(text)
+        let addressBar = browserScreen.getAddressBarElement()
+        addressBar.tap()
+        addressBar.typeTextVerified(text)
     }
 
     private func enterTextOnSearchBar(text: String) {
@@ -248,55 +252,21 @@ class SearchTests: FeatureFlaggedTestBase {
     func testSearchWithFirefoxOption() {
         // The engine is verified through the host shown in the address bar
         addLaunchArgument(jsonFileName: "searchTermInAddressBarOff", featureName: "toolbar-refactor-feature")
-        app.launch()
-        navigator.openURL(path(forTestPage: TestPages.mozillaBook))
-        waitUntilPageLoad()
-        mozWaitForElementToExist(app.webViews.staticTexts["cloud"])
+        launchOpening(path(forTestPage: TestPages.mozillaBook))
         // Select some text and long press to find the option
-        app.webViews.staticTexts["cloud"].press(forDuration: 1)
-        // Click on the > button to get to that option only on iPhone
-        if #available(iOS 26, *) {
-            while !app.collectionViews.buttons["Search with Firefox"].exists {
-                app.buttons["Forward"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.buttons["Forward"].firstMatch,
-                        app.collectionViews.buttons.firstMatch
-                    ]
-                )
-            }
-        } else if #available(iOS 16, *) {
-            while !app.collectionViews.menuItems["Search with Firefox"].exists {
-                app.buttons["Forward"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.collectionViews.menuItems.firstMatch,
-                        app.buttons["Forward"]
-                    ]
-                )
-            }
-        } else {
-            while !app.menuItems["Search with Firefox"].exists {
-                app.menuItems["Show more items"].firstMatch.waitAndTap()
-                waitForElementsToExist(
-                    [
-                        app.menuItems.firstMatch,
-                        app.menuItems["Show more items"]
-                    ]
-                )
-            }
-        }
-        if #available(iOS 26, *) {
-            app.buttons["Search with Firefox"].waitAndTap()
-        } else {
-            app.menuItems["Search with Firefox"].waitAndTap()
-        }
+        browserScreen.longPressWebPageWord(
+            "from",
+            inTextContaining: "from The Book of Mozilla, 12:10",
+            at: CGPoint(x: 10, y: 5),
+            duration: 1
+        )
+        browserScreen.tapTextSelectionMenuSearchWithFirefox()
         waitUntilPageLoad()
         let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
         mozWaitForValueContains(url, value: "google")
-        // Now there should be two tabs open
+        // Now there should be three tabs open (start page, the page and the search)
         let numTab = app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].value as? String
-        XCTAssertEqual("2", numTab)
+        XCTAssertEqual("3", numTab)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2436092
@@ -512,12 +482,18 @@ class SearchTests: FeatureFlaggedTestBase {
         app.launch()
         typeTextAndValidateSearchSuggestions(text: "g", isSwitchOn: true)
 
-        // Tap on the "Append Arrow button"
-        app.tables.cells.buttons.firstMatch.waitAndTap()
+        let appendArrow = NSPredicate(format: "label IN %@", [
+            StandardImageIdentifiers.Large.appendUpLeft,
+            StandardImageIdentifiers.Large.appendDownLeft
+        ])
+        let suggestion = app.tables["SiteTable"].cells.containing(appendArrow).firstMatch
+        mozWaitForElementToExist(suggestion)
+        let suggestionText = suggestion.staticTexts.firstMatch.label
+        suggestion.buttons.matching(appendArrow).firstMatch.waitAndTap()
 
-        // The search suggestion fills the URL bar but does not conduct the search
-        mozWaitForValueContains(urlBarAddress, value: "g")
-        XCTAssertEqual(app.tables.cells.count, 4, "There should be 4 search suggestions")
+        // Appending fills the address bar with the selected suggestion and leaves it in edit mode.
+        browserScreen.assertAddressBarValueEquals(suggestionText + " ")
+        XCTAssertTrue(urlBarAddress.hasKeyboardFocus)
 
         // Delete the text and type "g"
         app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
@@ -715,15 +691,14 @@ class SearchTests: FeatureFlaggedTestBase {
     func testFirefoxSuggestionsLandscapePrivate() {
         launchWithFirefoxSuggestRollout()
 
-        // Step 1: Type a keyword that trigers a sponsored result
-        browserScreen.searchFromAddressBar(term: SponsoredSuggestKeyword)
-
-        // Step 2: Sponsored result should be specified
-        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: true)
+        let term = SponsoredSuggestKeyword
+        let title = SponsoredSuggestTitlePrefix
+        // Steps 1 and 2: Type a keyword and verify that a sponsored result appears.
+        browserScreen.searchAndAssertSuggestResult(term: term, titlePrefix: title, kind: .sponsored)
 
         // Step 3: Turn the device to landscape and observe the sponsored result
         settingsScreen.rotateDevice(to: .landscapeLeft)
-        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: title, kind: .sponsored)
         navigator.performAction(Action.CloseURLBarOpen)
 
         // Step 4: Trigger a sponsored result in private mode
@@ -733,8 +708,8 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.goto(TabTray)
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         navigator.goto(NewTabScreen)
-        browserScreen.searchFromAddressBar(term: SponsoredSuggestKeyword)
-        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: false)
+        browserScreen.searchFromAddressBar(term: term)
+        browserScreen.assertSuggestResult(titlePrefix: title, kind: .sponsored, shouldExist: false)
     }
 
     private func turnOnOffSearchSuggestions(turnOnSwitch: Bool) {
