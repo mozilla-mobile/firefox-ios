@@ -10,7 +10,6 @@ import TestKit
 @testable import Client
 @testable import ComponentLibrary
 
-@available(iOS 17.0, *)
 @MainActor
 final class VPNOnboardingCoordinatorTests: XCTestCase {
     private var router: MockRouter!

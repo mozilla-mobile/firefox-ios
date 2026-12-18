@@ -74,7 +74,6 @@ public struct DefaultWKEngineConfigurationProvider: WKEngineConfigurationProvide
     /// WebKit only recreates sessions when `nw_proxy_config_stack_requires_http_protocols` is
     /// true for some entry, and only `nw_proxy_config_create_oblivious_http` returns true.
     /// Routing is unaffected: relay host and match domain are both unresolvable `.invalid`.
-    @available(iOS 17.0, *)
     private static var sessionRecreateTrigger: ProxyConfiguration {
         let relay = ProxyConfiguration.RelayHop(
             http2RelayEndpoint: .url(URL(string: "https://unused-relay.invalid/")!)
@@ -98,7 +97,6 @@ public struct DefaultWKEngineConfigurationProvider: WKEngineConfigurationProvide
     /// Without it the stack is assigned as-is and the connection pool survives, so in-flight
     /// requests get their grace period while new requests pick up the new stack. Use that for
     /// token rotation, where the endpoint is unchanged and only the auth header differs.
-    @available(iOS 17.0, *)
     public static func applyProxyConfigurations(
         _ configs: [ProxyConfiguration],
         forcingSessionReset: Bool = true
@@ -137,14 +135,9 @@ public struct DefaultWKEngineConfigurationProvider: WKEngineConfigurationProvide
     }
 
     public func endPrivateBrowsingSession() {
-        if #available(iOS 17.0, *) {
-            let currentProxyConfigs = Self.nonPersistentStore.proxyConfigurations
-            Self.nonPersistentStore = .nonPersistent()
-            Self.nonPersistentStore.proxyConfigurations = currentProxyConfigs
-        } else {
-            // If iOS 17 is not available they will never had turned on the proxy
-            Self.nonPersistentStore = .nonPersistent()
-        }
+        let currentProxyConfigs = Self.nonPersistentStore.proxyConfigurations
+        Self.nonPersistentStore = .nonPersistent()
+        Self.nonPersistentStore.proxyConfigurations = currentProxyConfigs
     }
 
     /// Creates a standalone `WKPreferences` with the same restrictions as the tab configurations, for web views

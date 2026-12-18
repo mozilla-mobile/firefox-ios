@@ -168,7 +168,7 @@ class PhotonActionSheetView: UIView, UIGestureRecognizerDelegate, ThemeApplicabl
         item = SingleActionViewModel.copy(item, isEnabled: item.isEnabled)
 
         // Notify the delegate then wait until all animations are completed before handling the item
-        // (Note: The iOS16 system find interactor will only work if the settings menu dismiss animation has completed)
+        // (Note: The system find interactor will only work if the settings menu dismiss animation has completed)
         self.delegate?.didClick(item: item, animationCompletion: {
             handler(item)
         })

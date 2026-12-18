@@ -79,7 +79,7 @@ final class BrowserCoordinator: BaseCoordinator,
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
-            if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
+            if child is VPNOnboardingCoordinator { return true }
             return child is TermsOfUseCoordinator
                 || child is WallpaperEngagementCoordinator
                 || child is TabTrayCoordinator
@@ -232,7 +232,6 @@ final class BrowserCoordinator: BaseCoordinator,
         guard !isShowingBlockingSheet,
               !router.isPresenting else { return }
 
-        guard #available(iOS 17.0, *) else { return }
         let coordinator = VPNOnboardingCoordinator(
             router: router,
             windowUUID: windowUUID,
@@ -618,7 +617,6 @@ final class BrowserCoordinator: BaseCoordinator,
     private func isSettingsSectionAvailable(_ section: Route.SettingsSection) -> Bool {
         switch section {
         case .vpn:
-            guard #available(iOS 17.0, *) else { return false }
             return featureFlagsProvider.isEnabled(.vpnFeature)
         default:
             return true
@@ -846,7 +844,6 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func presentVPNSettings() {
-        guard #available(iOS 17.0, *) else { return }
         let vpnSettings = VPNSettingsViewController(windowUUID: windowUUID)
         let navigationController = DismissableNavigationViewController(rootViewController: vpnSettings)
         setupSettingsSheetDetents(for: navigationController)
@@ -855,16 +852,12 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     private func setupSettingsSheetDetents(for controller: UIViewController) {
-        if #available(iOS 16.0, *) {
-            let customDetent = UISheetPresentationController.Detent.custom(
-                identifier: .init("threeQuarter")
-            ) { context in
-                context.maximumDetentValue * 0.75
-            }
-            controller.sheetPresentationController?.detents = [customDetent, .large()]
-        } else {
-            controller.sheetPresentationController?.detents = [.medium(), .large()]
+        let customDetent = UISheetPresentationController.Detent.custom(
+            identifier: .init("threeQuarter")
+        ) { context in
+            context.maximumDetentValue * 0.75
         }
+        controller.sheetPresentationController?.detents = [customDetent, .large()]
     }
 
     func pressedMailApp() {
@@ -1621,7 +1614,6 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     private func dismissVPNOnboarding() {
-        guard #available(iOS 17.0, *) else { return }
         childCoordinators.lazy.compactMap { $0 as? VPNOnboardingCoordinator }.first?.dismiss()
     }
 

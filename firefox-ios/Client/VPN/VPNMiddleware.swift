@@ -45,7 +45,6 @@ final class VPNMiddleware {
     /// Only returns a manager where `ProxyConfiguration` is available and the feature is enabled.
     /// Resolved from the container so the middleware and VPN settings share the same connection.
     static func getVPNManager() -> VPNRunnable? {
-        guard #available(iOS 17.0, *) else { return nil }
         return AppContainer.shared.resolve() as VPNRunnable
     }
 

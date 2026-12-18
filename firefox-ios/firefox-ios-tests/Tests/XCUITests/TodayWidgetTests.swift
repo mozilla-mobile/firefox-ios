@@ -13,13 +13,13 @@ let removeWidgetButton = "com.apple.springboardhome.application-shortcut-item.re
 // Widget Buttons Identifier
 // TODO FXIOS-12604 These global properties are not concurrency safe
 @MainActor
-var goToCopiedLink = springboard.buttons["Go to Copied Link"]
+let goToCopiedLink = springboard.buttons["Go to Copied Link"]
 @MainActor
-var newPrivateSearch = springboard.buttons["New Private Search"]
+let newPrivateSearch = springboard.buttons["New Private Search"]
 @MainActor
-var newSearch = springboard.buttons["New Search"]
+let newSearch = springboard.buttons["New Search"]
 @MainActor
-var clearPrivateTabs = springboard.buttons["Clear Private Tabs"]
+let clearPrivateTabs = springboard.buttons["Clear Private Tabs"]
 
 // Widget coordinates
 @MainActor
@@ -64,10 +64,6 @@ private func goToTodayWidgetPage() {
     if #available(iOS 26, *) {
         springboard.swipeRight()
         springboard.swipeRight()
-    } else if #unavailable(iOS 16) {
-        while !springboard.textFields["SpotlightSearchField"].exists {
-            springboard.swipeRight()
-        }
     } else {
         while !springboard.icons["Screen Time"].exists {
             springboard.swipeRight()
@@ -185,13 +181,8 @@ class TodayWidgetTests: BaseTestCase {
                 XCTFail("Firefox widget not found")
                 return
         }
-        if #unavailable(iOS 16) {
-            mozWaitElementHittable(element: springboard.buttons["Remove Widget"], timeout: TIMEOUT)
-            springboard.buttons["Remove Widget"].waitAndTap()
-        } else {
-            mozWaitElementHittable(element: springboard.buttons[removeWidgetButton], timeout: TIMEOUT)
-            springboard.buttons[removeWidgetButton].waitAndTap()
-        }
+        mozWaitElementHittable(element: springboard.buttons[removeWidgetButton], timeout: TIMEOUT)
+        springboard.buttons[removeWidgetButton].waitAndTap()
 
         waitForElementsToExist(
             [
@@ -277,15 +268,9 @@ class TodayWidgetTests: BaseTestCase {
         // Long press on the Firefox widget
         longPressOnWidget(widgetType: "Firefox", duration: 1)
         // Assert the presence of widget options
-        if #unavailable(iOS 16) {
-            XCTAssertTrue(springboard.buttons["Edit Widget"].exists, "Edit Widget option not found.")
-            XCTAssertTrue(springboard.buttons["Edit Home Screen"].exists, "Edit Home Screen option not found.")
-            XCTAssertTrue(springboard.buttons["Remove Widget"].exists, "Remove Widget option not found.")
-        } else {
-            XCTAssertTrue(springboard.buttons[removeWidgetButton].exists, "Remove Widget option not found.")
-            XCTAssertTrue(springboard.buttons[editHomeScreenButton].exists, "Edit Home Screen option not found.")
-            XCTAssertTrue(springboard.buttons[editWidgetButton].exists, "Edit Widget option not found.")
-        }
+        XCTAssertTrue(springboard.buttons[removeWidgetButton].exists, "Remove Widget option not found.")
+        XCTAssertTrue(springboard.buttons[editHomeScreenButton].exists, "Edit Home Screen option not found.")
+        XCTAssertTrue(springboard.buttons[editWidgetButton].exists, "Edit Widget option not found.")
     }
 
     private func clickEditWidget() {
@@ -383,12 +368,6 @@ class TodayWidgetTests: BaseTestCase {
         springboard.buttons[editWidgetButton].waitAndTap()
         mozWaitElementHittable(element: newSearch, timeout: TIMEOUT)
         newSearch.waitAndTap()
-        if #unavailable(iOS 17) {
-            goToCopiedLink = springboard.staticTexts["Go to Copied Link"]
-            newPrivateSearch = springboard.staticTexts["New Private Search"]
-            newSearch = springboard.staticTexts["New Search"]
-            clearPrivateTabs = springboard.staticTexts["Clear Private Tabs"]
-        }
         mozWaitForElementToExist(goToCopiedLink, timeout: TIMEOUT)
         XCTAssertTrue(goToCopiedLink.exists, "Go to Copied Link button not found.")
         XCTAssertTrue(newPrivateSearch.exists, "New Private Search button not found.")
@@ -459,9 +438,6 @@ class TodayWidgetTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2769289
     // Regression
     func testNewSearchWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         app.terminate()
         addQuickActionsWidget()
         openQuickActionsPicker()
@@ -473,9 +449,6 @@ class TodayWidgetTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2769297
     // Regression
     func testNewPrivateSearchWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         app.terminate()
         addQuickActionsWidget()
         openQuickActionsPicker()
@@ -488,9 +461,6 @@ class TodayWidgetTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2769300
     func testGoToCopiedLinkWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         let copiedString = "mozilla.org"
         app.terminate()
         addQuickActionsWidget()
@@ -505,9 +475,6 @@ class TodayWidgetTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2769301
     // Regression
     func testClosePrivateTabsWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         let privateTabURLs = [
             path(forTestPage: TestPages.mozillaOrg),
             path(forTestPage: TestPages.mozillaBook),
@@ -539,9 +506,6 @@ class TodayWidgetTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2783001
     // Regression
     func testFxShortcutSearchWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         app.terminate()
         addFirefoxShortcutsWidget()
         springboard.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "Firefox")).element.waitAndTap()
@@ -549,9 +513,6 @@ class TodayWidgetTests: BaseTestCase {
 
     // https://mozilla.testrail.io/index.php?/cases/view/2783002
     func testFxShortcutPrivateSearchWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         app.terminate()
         addFirefoxShortcutsWidget()
         mozWaitElementHittable(element: springboard.buttons.matching(
@@ -568,9 +529,6 @@ class TodayWidgetTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2783003
     // Regression
     func testFxShortcutGoToCopiedLinkWidget() throws {
-        if #unavailable(iOS 16) {
-            throw XCTSkip("iOS 16 is required")
-        }
         let copiedString = "mozilla.org"
         UIPasteboard.general.string = copiedString
         app.terminate()

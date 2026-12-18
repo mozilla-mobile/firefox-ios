@@ -50,7 +50,6 @@ public struct SearchWidgetView: View {
     }
 }
 
-@available(iOS 14, *)
 struct SearchWidgetView_Previews: PreviewProvider {
     static var previews: some View {
         SearchWidgetView(title: "Search in Focus", padding: true, background: true)

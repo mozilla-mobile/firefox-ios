@@ -100,10 +100,8 @@ class DomainAutocompleteTests: BaseTestCase {
         urlBarAddress.typeText("z")
         mozWaitForValueContains(urlBarAddress, value: "moz")
 
-        if #available(iOS 16, *) {
-            let value = urlBarAddress.value
-            XCTAssertEqual(value as? String, website["value"]!, "Wrong autocompletion")
-        }
+        let value = urlBarAddress.value
+        XCTAssertEqual(value as? String, website["value"]!, "Wrong autocompletion")
     }
     // Delete the entire string and verify that the home panels are shown again.
     // https://mozilla.testrail.io/index.php?/cases/view/2334648
@@ -127,11 +125,9 @@ class DomainAutocompleteTests: BaseTestCase {
         navigator.nowAt(BrowserTab)
         navigator.goto(URLBarOpen)
         urlBarAddress.typeText("ex")
-        if #available(iOS 16, *) {
-            mozWaitForValueContains(urlBarAddress, value: "example.com")
-            let value = urlBarAddress.value
-            XCTAssertEqual(value as? String, "example.com", "Wrong autocompletion")
-        }
+        mozWaitForValueContains(urlBarAddress, value: "example.com")
+        let value = urlBarAddress.value
+        XCTAssertEqual(value as? String, "example.com", "Wrong autocompletion")
     }
 
     // Non-matches.

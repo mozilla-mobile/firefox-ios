@@ -23,7 +23,6 @@ struct ConversionValue: Equatable {
         case medium
         case high
 
-        @available(iOS 16.1, *)
         var value: SKAdNetwork.CoarseConversionValue {
             switch self {
             case .low:

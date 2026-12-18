@@ -296,11 +296,7 @@ final class LibraryScreen {
     }
 
     func deleteFolder(folderName: String) {
-        if #available(iOS 17, *) {
-            app.tables.cells.buttons["Remove \(folderName)"].waitAndTap()
-        } else {
-            app.tables.cells.buttons["Delete \(folderName)"].waitAndTap()
-        }
+        app.tables.cells.buttons["Remove \(folderName)"].waitAndTap()
         deleteButton.waitAndTap()
     }
 

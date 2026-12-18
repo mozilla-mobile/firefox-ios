@@ -77,7 +77,6 @@ struct AutofillHeaderView: View {
     }
 }
 
-@available(iOS 17, *)
 #Preview(traits: .sizeThatFitsLayout) {
     AutofillHeaderView(
         windowUUID: .XCTestDefaultUUID,

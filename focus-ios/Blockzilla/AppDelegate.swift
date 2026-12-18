@@ -27,21 +27,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
         TPStatsBlocklistChecker.shared.startup()
 
-        // Fix transparent navigation bar issue in iOS 15
-        if #available(iOS 15, *) {
-            let appearance = UINavigationBarAppearance()
-            appearance.configureWithOpaqueBackground()
-            appearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor.primaryText]
-            appearance.backgroundColor = .systemGroupedBackground
-            appearance.shadowColor = .clear
-            UINavigationBar.appearance().standardAppearance = appearance
-            UINavigationBar.appearance().scrollEdgeAppearance = appearance
-            let backItemAppearance = UIBarButtonItemAppearance()
-            backItemAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.accent]
-            let image = UIImage(systemName: "chevron.backward")?.withTintColor(.accent, renderingMode: .alwaysOriginal) // fix indicator color
-            appearance.setBackIndicatorImage(image, transitionMaskImage: image)
-            appearance.backButtonAppearance = backItemAppearance
-        }
+        // Fix transparent navigation bar issue
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor.primaryText]
+        appearance.backgroundColor = .systemGroupedBackground
+        appearance.shadowColor = .clear
+        UINavigationBar.appearance().standardAppearance = appearance
+        UINavigationBar.appearance().scrollEdgeAppearance = appearance
+        let backItemAppearance = UIBarButtonItemAppearance()
+        backItemAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.accent]
+        let image = UIImage(systemName: "chevron.backward")?.withTintColor(.accent, renderingMode: .alwaysOriginal) // fix indicator color
+        appearance.setBackIndicatorImage(image, transitionMaskImage: image)
+        appearance.backButtonAppearance = backItemAppearance
 
         // Count number of app launches for requesting a review
         let currentLaunchCount = UserDefaults.standard.integer(forKey: UIConstants.strings.userDefaultsLaunchCountKey)

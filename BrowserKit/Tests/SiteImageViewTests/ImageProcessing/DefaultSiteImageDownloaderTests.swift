@@ -9,7 +9,6 @@ import XCTest
 @testable import SiteImageView
 
 @MainActor
-@available(iOS 17.0, *)
 final class DefaultSiteImageDownloaderTests: XCTestCase {
     override func setUp() async throws {
         try await super.setUp()

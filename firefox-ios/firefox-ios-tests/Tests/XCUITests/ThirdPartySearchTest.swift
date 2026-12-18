@@ -152,17 +152,14 @@ class ThirdPartySearchTest: BaseTestCase {
 
         app.buttons["customEngineSaveButton"].waitAndTap()
 
-        // The alert appears on iOS 15 but it disappears by itself immediately.
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.alerts.element(boundBy: 0))
-            XCTAssertTrue(
-                app.alerts.staticTexts["Failed"].exists,
-                "Alert title is missing or is incorrect"
-            )
-            XCTAssertTrue(
-                app.alerts.staticTexts["Please fill all fields correctly."].exists,
-                "Alert message is missing or is incorrect"
-            )
-        }
+        mozWaitForElementToExist(app.alerts.element(boundBy: 0))
+        XCTAssertTrue(
+            app.alerts.staticTexts["Failed"].exists,
+            "Alert title is missing or is incorrect"
+        )
+        XCTAssertTrue(
+            app.alerts.staticTexts["Please fill all fields correctly."].exists,
+            "Alert message is missing or is incorrect"
+        )
     }
 }

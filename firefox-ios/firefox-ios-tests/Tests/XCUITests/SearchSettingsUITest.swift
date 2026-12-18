@@ -49,11 +49,7 @@ class SearchSettingsUITests: BaseTestCase {
         XCTAssertTrue(app.buttons["Edit"].isEnabled)
         app.buttons["Edit"].waitAndTap()
         XCTAssertTrue(app.buttons["Done"].isEnabled)
-        if #unavailable(iOS 17) {
-            mozWaitForElementToExist(app.tables.buttons["Delete \(customSearchEngine["name"]!)"])
-        } else {
-            mozWaitForElementToExist(app.tables.buttons["Remove \(customSearchEngine["name"]!)"])
-        }
+        mozWaitForElementToExist(app.tables.buttons["Remove \(customSearchEngine["name"]!)"])
     }
 
     private func addCustomSearchEngine() {
@@ -127,11 +123,7 @@ class SearchSettingsUITests: BaseTestCase {
         app.buttons["Edit"].waitAndTap()
         // Remove the custom search engine and check that edit is disabled
         let tablesQuery = app.tables
-        if #unavailable(iOS 17) {
-            tablesQuery.buttons["Delete \(customSearchEngine["name"]!)"].waitAndTap()
-        } else {
-            tablesQuery.buttons["Remove \(customSearchEngine["name"]!)"].waitAndTap()
-        }
+        tablesQuery.buttons["Remove \(customSearchEngine["name"]!)"].waitAndTap()
         tablesQuery.buttons[AccessibilityIdentifiers.Settings.Search.deleteButton].waitAndTap()
         XCTAssertFalse(app.buttons["Edit"].isEnabled)
     }

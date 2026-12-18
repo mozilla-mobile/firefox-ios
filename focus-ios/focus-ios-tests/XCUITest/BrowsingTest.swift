@@ -19,12 +19,7 @@ class BrowsingTest: BaseTestCase {
 
         // Tap Share button
         // https://mozilla.testrail.io/index.php?/cases/view/1569888
-        let shareButton: XCUIElement
-        if #available(iOS 14, *) {
-            shareButton = app.cells.buttons["Share Page With…"]
-        } else {
-            shareButton = app.cells["Share Page With..."]
-        }
+        let shareButton = app.cells.buttons["Share Page With…"]
         waitForExistence(shareButton)
         waitForHittable(shareButton)
         shareButton.tap()
@@ -35,16 +30,7 @@ class BrowsingTest: BaseTestCase {
         }
 
         // Launch external app
-        let RemindersApp: XCUIElement
-        if #available(iOS 17, *) {
-            RemindersApp = app.collectionViews.scrollViews.cells["Reminders"]
-        } else {
-            if iPad() {
-                RemindersApp = app.collectionViews.scrollViews.cells.element(boundBy: 0)
-            } else {
-                RemindersApp = app.collectionViews.scrollViews.cells.element(boundBy: 1)
-            }
-        }
+        let RemindersApp = app.collectionViews.scrollViews.cells["Reminders"]
         waitForExistence(RemindersApp)
         waitForHittable(RemindersApp)
         RemindersApp.tap()

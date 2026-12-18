@@ -105,7 +105,7 @@ extension BrowserViewController {
 
     @objc
     func findInPageAgainKeyCommand() {
-        findInPage(withText: FindInPageBar.retrieveSavedText ?? "")
+        findInPage(withText: "")
     }
 
     private func findInPage(withText text: String) {
@@ -398,7 +398,6 @@ extension BrowserViewController {
     }
 
     // MARK: Keyboards + Link click shortcuts
-    @available(iOS 13.4, *)
     func navigateLinkShortcutIfNeeded(url: URL) -> Bool {
         var shouldCancelHandler = false
 
