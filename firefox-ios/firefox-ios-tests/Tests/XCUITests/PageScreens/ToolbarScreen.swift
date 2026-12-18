@@ -109,13 +109,10 @@ final class ToolbarScreen {
     }
 
     func tabsButtonHasValue(_ expectedCount: String, timeout: TimeInterval = TIMEOUT) -> Bool {
-        guard BaseTestCase().mozWaitForElementToExist(tabsButton, timeout: timeout, failOnTimeout: false)
-        else { return false }
-        let expectation = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == %@", expectedCount),
-            object: tabsButton
-        )
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        let button = tabsButton
+        return pollUntil(timeout: timeout) {
+            button.exists && (button.value as? String) == expectedCount
+        }.satisfied
     }
 
     func pressBackButton(duration: TimeInterval) {
