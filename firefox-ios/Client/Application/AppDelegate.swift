@@ -64,8 +64,7 @@ class AppDelegate: UIResponder,
     private var widgetManager: TopSitesWidgetManager?
     private var menuBuilderHelper: MenuBuilderHelper?
     private lazy var editMenuHelper: MenuHelper = DefaultMenuHelper(
-        webViewModel: MenuHelperWebViewModel(searchTitle: .MenuHelperSearchWithFirefox,
-                                             findInPageTitle: .MenuHelperFindInPage),
+        webViewModel: nil,
         loginModel: MenuHelperLoginModel(revealPasswordTitle: .MenuHelperReveal,
                                          hidePasswordTitle: .MenuHelperHide,
                                          copyItemTitle: .MenuHelperCopy,
