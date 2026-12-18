@@ -14,6 +14,7 @@ class MockTraitCollection {
         self.verticalSizeClass = verticalSizeClass
     }
 
+    @MainActor
     func getTraitCollection() -> UITraitCollection {
         return UITraitCollection { traits in
             traits.horizontalSizeClass = horizontalSizeClass
