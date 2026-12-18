@@ -64,16 +64,6 @@ func registerSettingsNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIApp
             to: AddCustomSearchSettings
         )
         screenState.backAction = navigationControllerBackAction(for: app)
-        screenState.gesture(forAction: Action.RemoveCustomSearchEngine) {userSTate in
-            // Screengraph will go back to main Settings screen. Manually tap on settings
-            app.navigationBars[AccessibilityIdentifiers.Settings.Search.searchNavigationBar].buttons["Edit"].waitAndTap()
-            if #unavailable(iOS 17) {
-                app.tables.buttons["Delete Mozilla Engine"].waitAndTap()
-            } else {
-                app.tables.buttons[AccessibilityIdentifiers.Settings.Search.deleteMozillaEngine].waitAndTap()
-            }
-            app.tables.buttons[AccessibilityIdentifiers.Settings.Search.deleteButton].waitAndTap()
-        }
     }
 
     map.addScreenState(BrowsingSettings) { screenState in
@@ -179,20 +169,6 @@ func registerSettingsNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIApp
     }
 
     map.addScreenState(AddCustomSearchSettings) { screenState in
-        screenState.gesture(forAction: Action.AddCustomSearchEngine) { userState in
-            app.tables.textViews["customEngineTitle"].staticTexts["Search Engine"].waitAndTap()
-            app.typeText("Mozilla Engine")
-            app.tables.textViews["customEngineUrl"].waitAndTap()
-
-            let searchEngineUrl = "https://developer.mozilla.org/search?q=%s"
-            let tablesQuery = app.tables
-            let customengineurlTextView = tablesQuery.textViews["customEngineUrl"]
-            let pasteAction = app.staticTexts["Paste"]
-            UIPasteboard.general.string = searchEngineUrl
-            customengineurlTextView.mozWaitForElementToExist()
-            customengineurlTextView.pressWithRetry(duration: 1.5, element: pasteAction)
-            pasteAction.waitAndTap()
-        }
         screenState.backAction = navigationControllerBackAction(for: app)
     }
 
