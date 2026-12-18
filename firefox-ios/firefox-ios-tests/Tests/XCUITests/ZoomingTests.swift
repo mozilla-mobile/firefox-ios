@@ -53,14 +53,17 @@ final class ZoomingTests: BaseTestCase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3003915
+    // Regression
     func testZoomingActionsLandscape() {
         openURLAndNavigateToZoom(index: 0)
 
         XCUIDevice.shared.orientation = .landscapeLeft
+        waitForRotation(to: .landscapeLeft)
         validateZoomActionsLandscape()
 
         // Change to portrait and enter in the Tab Tray
         XCUIDevice.shared.orientation = .portrait
+        waitForRotation(to: .portrait)
         toolbarScreen.openTabTray()
 
         // Switch to the private mode and check again the zoom
@@ -70,6 +73,7 @@ final class ZoomingTests: BaseTestCase {
 
         // Repeat the sequence again
         XCUIDevice.shared.orientation = .landscapeLeft
+        waitForRotation(to: .landscapeLeft)
         validateZoomActionsLandscape()
     }
 
