@@ -77,6 +77,9 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
     }
 
     private var borderLayer = CAShapeLayer()
+    /// Created the first time the tray selects tabs, which only happens with Tab Groups.
+    private var selectionIndicator: TabSelectionIndicatorView?
+    private var selectionRingColor: UIColor?
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -319,6 +322,7 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
     }
 
     func setSelectedState(isPrivate: Bool, theme: Theme) {
+        defer { applySelectionRing() }
         // We are using a non-CALayer borderWidth for unselected cells for reduced graphics processing
         // we zero that value here when we are in the selected state to assign the CAShapeLayer
         backgroundHolder.layer.borderWidth = UX.zeroBorderWidth
@@ -338,6 +342,38 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         removeExternalBorder(from: backgroundHolder)
         backgroundHolder.layer.borderColor = theme.colors.borderPrimary.cgColor
         backgroundHolder.layer.borderWidth = UX.unselectedBorderWidth
+        applySelectionRing()
+    }
+
+    private func applySelectionRing() {
+        guard let selectionRingColor else { return }
+        backgroundHolder.layer.borderColor = selectionRingColor.cgColor
+        backgroundHolder.layer.borderWidth = UX.selectedBorderWidth
+    }
+
+    func setTabSelectionMode(_ isSelectingTabs: Bool,
+                             isSelected: Bool = false,
+                             style: TabSelectionStyle? = nil,
+                             theme: Theme?) {
+        let wasSelectingTabs = selectionIndicator?.isHidden == false
+        if isSelectingTabs, selectionIndicator == nil {
+            let indicator = TabSelectionIndicatorView()
+            indicator.pin(to: self)
+            selectionIndicator = indicator
+        }
+        selectionRingColor = isSelectingTabs && isSelected ? style?.ringColor : nil
+        selectionIndicator?.isHidden = !isSelectingTabs
+        if let style { selectionIndicator?.configure(isSelected: isSelected, style: style) }
+        if isSelectingTabs || wasSelectingTabs {
+            self.isSelected = isSelectingTabs && isSelected
+            if self.isSelected {
+                accessibilityTraits.insert(.selected)
+            } else {
+                accessibilityTraits.remove(.selected)
+            }
+        }
+        guard let theme else { return }
+        updateUIForSelectedState(isSelectedTab, isPrivate: tabModel?.isPrivate ?? false, theme: theme)
     }
 
     // MARK: - UICollectionViewCell
@@ -350,6 +386,8 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         screenshotView.image = nil
         smallFaviconView.isHidden = true
         removeExternalBorder(from: backgroundHolder)
+        selectionRingColor = nil
+        selectionIndicator?.isHidden = true
         layer.shadowOffset = .zero
         layer.shadowPath = nil
         layer.shadowOpacity = 0

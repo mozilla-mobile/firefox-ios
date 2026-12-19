@@ -37,6 +37,21 @@ final class TabDisplayView: UIView,
 
     let panelType: TabTrayPanelType
     private(set) var tabsState: TabsPanelState
+    private var sourceState: TabsPanelState
+    var isSelectingTabs = false {
+        didSet {
+            if !isSelectingTabs {
+                selectedTabIDs.removeAll()
+                for indexPath in collectionView.indexPathsForSelectedItems ?? [] {
+                    collectionView.deselectItem(at: indexPath, animated: false)
+                }
+            }
+            collectionView.dragInteractionEnabled = !isSelectingTabs && tabsState.tabs.count == sourceState.tabs.count
+            updateSelectionAppearance()
+        }
+    }
+    private(set) var selectedTabIDs = Set<TabUUID>()
+    var onSelectionChange: (() -> Void)?
     private var performingChainedOperations = false
     private var tabsSectionManager: TabsSectionManager
     private let windowUUID: WindowUUID
@@ -65,6 +80,7 @@ final class TabDisplayView: UIView,
 
                     let a11yId = "\(AccessibilityIdentifiers.TabTray.tabCell)_\(indexPath.section)_\(indexPath.row)"
                     cell.configure(with: tab, theme: theme, delegate: self, a11yId: a11yId, newTabTitle: newTabTitle)
+                    configureSelectionAppearance(cell, for: tab.tabUUID)
                     if tab.tabUUID == self.minimizingTabUUID {
                         cell.isHidden = true
                     }
@@ -77,6 +93,7 @@ final class TabDisplayView: UIView,
 
                     let a11yId = "\(AccessibilityIdentifiers.TabTray.tabCell)_\(indexPath.section)_\(indexPath.row)"
                     cell.configure(with: tab, theme: theme, delegate: self, a11yId: a11yId, newTabTitle: newTabTitle)
+                    configureSelectionAppearance(cell, for: tab.tabUUID)
                     return cell
                 }
             }
@@ -137,6 +154,7 @@ final class TabDisplayView: UIView,
                 tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils()) {
         self.panelType = panelType
         self.tabsState = state
+        self.sourceState = state
         self.tabsSectionManager = TabsSectionManager()
         self.windowUUID = windowUUID
         self.tabTrayUtils = tabTrayUtils
@@ -162,13 +180,10 @@ final class TabDisplayView: UIView,
             return
         }
 
-        tabsState = state
+        sourceState = state
+        refreshGroupFilter()
 
-        // Off screen (e.g. preloaded before the tab tray is presented) there is nothing to animate,
-        // so let UIKit reload instead of diffing.
-        dataSource.updateSnapshot(state: tabsState, animatingDifferences: window != nil)
-
-        if let scrollState = state.scrollState {
+        if let scrollState = translatedScrollState(state.scrollState) {
             scrollToTab(scrollState)
         }
 
@@ -178,6 +193,71 @@ final class TabDisplayView: UIView,
                 TabPanelViewModernAction.addNewTab(ofType: type),
                 forWindowUUID: self.windowUUID
             )
+        }
+    }
+
+    func refreshGroupFilter() {
+        var displayedState = sourceState
+        if panelType == .tabs {
+            displayedState.tabs = sourceState.tabsInSelectedTabGroup
+        }
+        let isFiltered = displayedState.tabs.count != sourceState.tabs.count
+        collectionView.dragInteractionEnabled = !isSelectingTabs && !isFiltered
+        tabsState = displayedState
+        selectedTabIDs = selectedTabIDs.intersection(Set(displayedState.tabs.map(\.tabUUID)))
+        // Off screen (e.g. preloaded before the tab tray is presented) there is nothing to animate,
+        // so let UIKit reload instead of diffing.
+        dataSource.updateSnapshot(state: displayedState, animatingDifferences: window != nil)
+        updateSelectionAppearance()
+        onSelectionChange?()
+    }
+
+    func translatedScrollState(_ scrollState: TabsPanelState.ScrollState?) -> TabsPanelState.ScrollState? {
+        guard let scrollState,
+              let tabID = sourceState.tabs[safe: scrollState.toIndex]?.tabUUID,
+              let visibleIndex = tabsState.tabs.firstIndex(where: { $0.tabUUID == tabID }) else { return nil }
+        return TabsPanelState.ScrollState(toIndex: visibleIndex, withAnimation: scrollState.withAnimation)
+    }
+
+    private var selectedGroup: TabGroup? {
+        guard panelType == .tabs else { return nil }
+        return sourceState.selectedTabGroup
+    }
+
+    private var selectedGroupColor: UIColor? {
+        guard let group = selectedGroup else { return nil }
+        guard let theme else { return group.color.uiColor }
+        return TabGroupColorPalette.color(for: group.color, theme: theme)
+    }
+
+    private func configureSelectionAppearance(_ cell: UICollectionViewCell, for tabID: TabUUID) {
+        let isSelected = selectedTabIDs.contains(tabID)
+        let style = selectionStyle
+        if let cell = cell as? TabCell {
+            cell.setTabSelectionMode(isSelectingTabs, isSelected: isSelected, style: style, theme: theme)
+        } else if let cell = cell as? ExperimentTabCell {
+            cell.setTabSelectionMode(isSelectingTabs, isSelected: isSelected, style: style, theme: theme)
+        }
+    }
+
+    private var selectionStyle: TabSelectionStyle {
+        let color = selectedGroupColor ?? theme?.colors.actionPrimary ?? .systemBlue
+        let isDefaultGroup = selectedGroup.map { TabGroupColorPalette.isDefault($0.color) } == true
+        let checkmarkColor = isDefaultGroup ? theme?.colors.iconPrimary : theme?.colors.iconOnColor
+        return TabSelectionStyle(ringColor: isDefaultGroup ? theme?.colors.iconSecondary ?? .secondaryLabel : color,
+                                 fillColor: color,
+                                 checkmarkColor: checkmarkColor ?? .white,
+                                 shadowColor: theme?.colors.shadowStrong ?? .clear)
+    }
+
+    private func updateSelectionAppearance() {
+        for cell in collectionView.visibleCells {
+            guard let indexPath = collectionView.indexPath(for: cell),
+                  let item = dataSource.itemIdentifier(for: indexPath),
+                  case .tab(let tab) = item else {
+                continue
+            }
+            configureSelectionAppearance(cell, for: tab.tabUUID)
         }
     }
 
@@ -252,6 +332,7 @@ final class TabDisplayView: UIView,
         self.theme = theme
         collectionView.backgroundColor = theme.isNova ? theme.colors.layer1 : theme.colors.layer3
         collectionView.visibleCells.forEach { ($0 as? ThemeApplicable)?.applyTheme(theme: theme) }
+        updateSelectionAppearance()
         collectionView.visibleSupplementaryViews(ofKind: TabTitleSupplementaryView.cellIdentifier)
             .compactMap { $0 as? TabTitleSupplementaryView }
             .forEach { $0.applyTheme(theme: theme) }
@@ -272,6 +353,10 @@ final class TabDisplayView: UIView,
             switch selectedItem {
             case .tab(let tabModel):
                 let tabUUID = tabModel.tabUUID
+                if isSelectingTabs {
+                    toggleTabSelection(tabUUID)
+                    return
+                }
                 let action = TabPanelViewAction(panelType: panelType,
                                                 tabUUID: tabUUID,
                                                 selectedTabIndex: indexPath.item,
@@ -282,17 +367,34 @@ final class TabDisplayView: UIView,
         }
     }
 
+    func toggleTabSelection(_ tabID: TabUUID) {
+        guard isSelectingTabs, tabsState.tabs.contains(where: { $0.tabUUID == tabID }) else { return }
+        if !selectedTabIDs.insert(tabID).inserted { selectedTabIDs.remove(tabID) }
+        updateSelectionAppearance()
+        onSelectionChange?()
+    }
+
+    func toggleSelectionOfAllTabs() {
+        guard isSelectingTabs else { return }
+        selectedTabIDs = selectedTabIDs.isEmpty ? Set(tabsState.tabs.map(\.tabUUID)) : []
+        updateSelectionAppearance()
+        onSelectionChange?()
+    }
+
     func collectionView(_ collectionView: UICollectionView,
                         willDisplay cell: UICollectionViewCell,
                         forItemAt indexPath: IndexPath) {
         guard let tab = tabsState.tabs[safe: indexPath.row] else { return }
+        if isSelectingTabs {
+            configureSelectionAppearance(cell, for: tab.tabUUID)
+        }
         dispatchPrefetchScreenshot(for: tab.tabUUID)
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemAt indexPath: IndexPath,
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard getSection(for: indexPath.section) == .tabs
+        guard !isSelectingTabs, getSection(for: indexPath.section) == .tabs
         else { return nil }
 
         let tabVC = TabPeekViewController(tab: tabsState.tabs[indexPath.row], windowUUID: windowUUID)
@@ -303,7 +405,7 @@ final class TabDisplayView: UIView,
 
     // MARK: - TabCellDelegate
     func tabCellDidClose(for tabUUID: TabUUID) {
-        if !isDragging {
+        if !isSelectingTabs && !isDragging {
             let action = TabPanelViewAction(panelType: panelType,
                                             tabUUID: tabUUID,
                                             windowUUID: windowUUID,
@@ -314,7 +416,8 @@ final class TabDisplayView: UIView,
 
     // MARK: - SwipeAnimatorDelegate
     func swipeAnimator(_ animator: SwipeAnimator) {
-        guard let tabCell = animator.animatingView as? UICollectionViewCell,
+        guard !isSelectingTabs,
+              let tabCell = animator.animatingView as? UICollectionViewCell,
               let indexPath = collectionView.indexPath(for: tabCell) else { return }
 
         let tab = tabsState.tabs[indexPath.item]
@@ -328,7 +431,7 @@ final class TabDisplayView: UIView,
     }
 
     func swipeAnimatorIsAnimateAwayEnabled(_ animator: SwipeAnimator) -> Bool {
-        return !isDragging
+        return !isSelectingTabs && !isDragging
     }
 
     // MARK: - InsetUpdatable
@@ -361,7 +464,7 @@ extension TabDisplayView: UICollectionViewDragDelegate, UICollectionViewDropDele
     func collectionView(_ collectionView: UICollectionView,
                         itemsForBeginning session: UIDragSession,
                         at indexPath: IndexPath) -> [UIDragItem] {
-        guard getSection(for: indexPath.section) == .tabs else { return [] }
+        guard !isSelectingTabs, getSection(for: indexPath.section) == .tabs else { return [] }
 
         let itemProvider = NSItemProvider()
         let dragItem = UIDragItem(itemProvider: itemProvider)
