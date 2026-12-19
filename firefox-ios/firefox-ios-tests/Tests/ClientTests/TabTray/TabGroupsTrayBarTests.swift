@@ -270,6 +270,19 @@ final class TabGroupsTrayBarTests: XCTestCase {
     }
 
     @MainActor
+    func testRender_selectedTabsSheet() {
+        let model = makeViewModel(isGroupSelected: true, groupColor: .orange)
+        let view = render(TabGroupsSelectedTabsSheet(selectedTabCount: 2,
+                                                     colors: model.colors,
+                                                     tint: model.activeTint,
+                                                     onDone: {}) {
+            Text(verbatim: "Tabs")
+        })
+
+        XCTAssertFalse(view.subviews.isEmpty)
+    }
+
+    @MainActor
     private func send(_ item: UIBarButtonItem) {
         guard let action = item.action else { return XCTFail("Missing action") }
         UIApplication.shared.sendAction(action, to: item.target, from: item, for: nil)
