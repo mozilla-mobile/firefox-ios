@@ -118,11 +118,14 @@ enum TabPanelViewModernAction: ModernAction {
 enum TabGroupsAction: ModernAction, Equatable {
     /// Shows the group, or All Tabs when nil.
     case selectTabGroup(TabGroupID?)
-    case createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID])
+    /// Creates a group with the tabs, or with a new tab opening `url` when there are none.
+    case createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID], url: URL? = nil)
     case updateTabGroup(TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor)
     case moveTab(TabUUID, toGroup: TabGroupID?)
     /// Moves the tabs picked in selection mode, then shows the group they moved to.
     case moveSelectedTabs([TabUUID], toGroup: TabGroupID?)
+    /// Opens a link in a new tab of the group, or of All Tabs when nil, and shows it.
+    case openURLInTabGroup(URL, groupID: TabGroupID?)
     /// Closes the tabs, or only those last used before the given date.
     case closeTabs([TabUUID], lastUsedBefore: Date? = nil)
     case ungroupTabGroup(TabGroupID)

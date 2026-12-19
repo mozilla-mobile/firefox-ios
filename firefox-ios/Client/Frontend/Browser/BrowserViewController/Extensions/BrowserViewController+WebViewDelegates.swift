@@ -449,17 +449,33 @@ extension BrowserViewController: WKUIDelegate {
                        title: String?,
                        image: URL?,
                        currentTab: Tab,
-                       webView: WKWebView) -> [UIAction] {
+                       webView: WKWebView) -> [UIMenuElement] {
         let actionBuilder = WebContextMenuActionsProvider(menuType: image != nil ? .image : .web)
         let isJavascriptScheme = (url.scheme?.caseInsensitiveCompare("javascript") == .orderedSame)
+        let offersTabGroups = TabGroupsFeatureFlag.isEnabled && tabManager.tabGroupManager != nil
+            && !isPrivate && !isJavascriptScheme
 
         if !isPrivate && !isJavascriptScheme {
-            actionBuilder.addOpenInNewTab(url: url, currentTab: currentTab, addTab: addTab)
+            let groupTitle = tabManager.tabGroups.first { $0.id == tabManager.tabGroupID(of: currentTab) }?.title
+            actionBuilder.addOpenInNewTab(url: url, currentTab: currentTab, groupTitle: groupTitle, addTab: addTab)
         }
 
         if !isJavascriptScheme {
             actionBuilder.addOpenInNewPrivateTab(url: url, currentTab: currentTab, addTab: addTab)
         }
+
+        if offersTabGroups {
+            actionBuilder.addOpenInTabGroup(url: url,
+                                            currentTab: currentTab,
+                                            groups: tabManager.tabGroups,
+                                            ungroupedTabCount: tabManager.ungroupedTabCount,
+                                            openInGroup: { [weak self] url, groupID in
+                self?.openLinkInTabGroup(url: url, groupID: groupID)
+            }, openInNewGroup: { [weak self] url in
+                self?.navigationHandler?.showNewTabGroupEditor(url: url, movingTabID: nil)
+            })
+        }
+        actionBuilder.endSection()
 
         // The context menu is built synchronously on the main thread, so we cap the bookmark
         // lookup with a short timeout instead of blocking indefinitely on a contended Places

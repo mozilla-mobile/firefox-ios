@@ -929,6 +929,72 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
     }
 
     @MainActor
+    func testCreateTabGroup_withURLOpensItInTheGroupsNewTab() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groupID = TabGroupID()
+        let url = try XCTUnwrap(URL(string: "https://example.com/linked-page"))
+        mockTabManager.createTabGroupResult = groupID
+        mockTabManager.selectedTab = Tab(profile: mockProfile, windowUUID: .XCTestDefaultUUID)
+        let action = TabGroupsAction.createTabGroup(name: "Work",
+                                                    icon: TabGroup.defaultIcon,
+                                                    color: TabGroup.defaultColor,
+                                                    tabIDs: [],
+                                                    url: url)
+
+        createSubject().modernProvider(appState, action, .XCTestDefaultUUID)
+
+        XCTAssertEqual(mockTabManager.addedTabRequests.map { $0?.url }, [url])
+        XCTAssertEqual(mockTabManager.addedTabs.map(\.groupID), [groupID])
+        XCTAssertTrue(mockTabManager.selectedTab === mockTabManager.addedTabs.first)
+    }
+
+    @MainActor
+    func testOpenURLInTabGroup_showsTheGroupAndSelectsTheLinkOnlyWhenBrowsingNormally() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groups = TabGroupManager()
+        groups.load([])
+        mockTabManager.tabGroupManager = groups
+        let url = try XCTUnwrap(URL(string: "https://example.com/linked-page"))
+        for groupID in [try groups.createGroup(title: "Work"), nil] {
+            for isPrivate in [false, true] {
+                let browsingTab = Tab(profile: mockProfile, isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
+                mockTabManager.selectedTab = browsingTab
+                mockTabManager.addedTabs.removeAll()
+                mockTabManager.addedTabRequests.removeAll()
+                mockTabManager.selectTabGroupCalledWith.removeAll()
+
+                createSubject().modernProvider(appState,
+                                               TabGroupsAction.openURLInTabGroup(url, groupID: groupID),
+                                               .XCTestDefaultUUID)
+
+                let added = try XCTUnwrap(mockTabManager.addedTabs.first)
+                XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.groupID), [groupID])
+                XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.selectingTab), [false])
+                XCTAssertEqual(mockTabManager.addedTabRequests.map { $0?.url }, [url])
+                XCTAssertEqual(added.groupID, groupID)
+                XCTAssertFalse(added.isPrivate)
+                XCTAssertTrue(mockTabManager.selectedTab === (isPrivate ? browsingTab : added))
+            }
+        }
+    }
+
+    @MainActor
+    func testOpenURLInTabGroup_withAMissingGroupOpensNothing() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groups = TabGroupManager()
+        groups.load([])
+        mockTabManager.tabGroupManager = groups
+        let url = try XCTUnwrap(URL(string: "https://example.com/linked-page"))
+
+        createSubject().modernProvider(appState,
+                                       TabGroupsAction.openURLInTabGroup(url, groupID: TabGroupID()),
+                                       .XCTestDefaultUUID)
+
+        XCTAssertFalse(mockTabManager.addTabWasCalled)
+        XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
+    }
+
+    @MainActor
     func testCreateTabGroup_withTabsShowsTheGroupOnlyWhenBrowsingNormally() {
         setFeatureFlag(.tabGroups, isEnabled: true)
         let groupID = TabGroupID()
