@@ -90,6 +90,7 @@ class TabManagerTestsBase: XCTestCase {
         return manager
     }
 
+    /// A normal tab outside any tab manager, for adding to a window under test.
     func setIsDeeplinkOptimizationRefactorEnabled(_ enabled: Bool) {
         FxNimbus.shared.features.deeplinkOptimizationRefactorFeature.with { _ in
             return DeeplinkOptimizationRefactorFeature(enabled: enabled)

@@ -979,6 +979,7 @@
 		81F617C92C8755AB003799BF /* MainMenuAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F617C82C8755AB003799BF /* MainMenuAction.swift */; };
 		81F617CB2C877EC7003799BF /* MainMenuTelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F617CA2C877EC7003799BF /* MainMenuTelemetry.swift */; };
 		8238DAEED1514CBFBB6A51F3 /* TestConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BA0ED001432406BA5B07E0B /* TestConstants.swift */; };
+		8817670368631D5EF90ECBD8 /* TabGroupsMenuFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 446568A019AFD0D4BF0CCA25 /* TabGroupsMenuFactory.swift */; };
 		884CA7492344A301002E4711 /* TextContentDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884CA7482344A301002E4711 /* TextContentDetector.swift */; };
 		8A008F6D2D70C51B005F4A6C /* HomepageMiddleware.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A008F6C2D70C51B005F4A6C /* HomepageMiddleware.swift */; };
 		8A00BD882CAB401700680AF9 /* HomepageViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A00BD862CAB3FE500680AF9 /* HomepageViewControllerTests.swift */; };
@@ -1552,6 +1553,7 @@
 		A1F0D0012F70000100ABC001 /* NewsTransitionHeaderCellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F0D0002F70000100ABC001 /* NewsTransitionHeaderCellTests.swift */; };
 		A1F50DB9DA59532C05258755 /* ImageLuminanceCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F23A55BD62CD5D644B1D9BAD /* ImageLuminanceCalculatorTests.swift */; };
 		A2886E91CCDFBB62A787283C /* TabGroupsToolbarButtonViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E85248B06CFD18B54BBE1BC /* TabGroupsToolbarButtonViewModelTests.swift */; };
+		A3C8D1F1474B42F9A820A490 /* TabGroupsTrayUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8C6015F147A4A6F8E9D0923 /* TabGroupsTrayUI.swift */; };
 		A4E7FFB2CEDA430BBE1DBE72 /* TabGroupsContextMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968AAD477776464B81B4E109 /* TabGroupsContextMenuView.swift */; };
 		A510DA2030939AFF0041229B /* ThemedSwitchTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A510DA1F30939AFF0041229B /* ThemedSwitchTableViewCell.swift */; };
 		A5163EFB4448DCBC295F4B00 /* GCDWebServers in Frameworks */ = {isa = PBXBuildFile; productRef = 3802E29A8D8E43B4A359EBC5 /* GCDWebServers */; };
@@ -1884,8 +1886,10 @@
 		C32D262AC6733C3D39E149CA /* LaunchPairingFromURLSetting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6894075BBBAF589F845633D0 /* LaunchPairingFromURLSetting.swift */; };
 		C38C7F7C1F1A42D8937CCF21 /* TabManagerImplementation+TabGroups.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38C7F7C1F1A42D8937CCF22 /* TabManagerImplementation+TabGroups.swift */; };
 		C38C7F7C1F1A42D8937CCF23 /* TabManagerTabGroupsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38C7F7C1F1A42D8937CCF24 /* TabManagerTabGroupsTests.swift */; };
+		C38C7F7C1F1A42D8937CCF27 /* TabTrayViewController+TabGroups.swift in Sources */ = {isa = PBXBuildFile; fileRef = C38C7F7C1F1A42D8937CCF28 /* TabTrayViewController+TabGroups.swift */; };
 		C400467C1CF4E43E00B08303 /* BackForwardListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C400467B1CF4E43E00B08303 /* BackForwardListViewController.swift */; };
 		C40046FA1CF8E0B200B08303 /* BackForwardListAnimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40046F91CF8E0B200B08303 /* BackForwardListAnimator.swift */; };
+		C42CBC937E11E3902326D7CF /* TabGroupsTrayIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ED01C57456E64BFA3A7608A /* TabGroupsTrayIntegrationTests.swift */; };
 		C45F44691D087DB600CB7EF0 /* TopTabsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45F44681D087DB600CB7EF0 /* TopTabsViewController.swift */; };
 		C4E3983D1D21F1E7004E89BA /* TopTabCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E3983C1D21F1E7004E89BA /* TopTabCell.swift */; };
 		C4E398601D22C409004E89BA /* TopTabsLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E3985F1D22C409004E89BA /* TopTabsLayout.swift */; };
@@ -2615,6 +2619,7 @@
 		F8B710A12ABE38980029726E /* RustErrors.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B7109D2ABE380B0029726E /* RustErrors.swift */; };
 		FA11B0000000000000000002 /* SummarizerPrefsMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11B0000000000000000001 /* SummarizerPrefsMigration.swift */; };
 		FA11B0000000000000000004 /* SummarizerPrefsMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11B0000000000000000003 /* SummarizerPrefsMigrationTests.swift */; };
+		FA12A25D4529F8E1609667D4 /* TabGroupsTabCardMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F96EE967E084E1EEA26E112B /* TabGroupsTabCardMenuTests.swift */; };
 		FA17F1A65E47F1A600000006 /* ExperimentsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA17F1A65E47F1A600000005 /* ExperimentsTests.swift */; };
 		FA27986000000000000000A2 /* TestSQLiteQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA27986000000000000000A1 /* TestSQLiteQueue.swift */; };
 		FA6B2AC21D41F02D00429414 /* String+Punycode.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA6B2AC11D41F02D00429414 /* String+Punycode.swift */; };
@@ -3696,6 +3701,7 @@
 		2E874987B9157D5DA16DB70D /* nb */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nb; path = nb.lproj/Storage.strings; sourceTree = "<group>"; };
 		2E894C7F937BD09A792F14B0 /* hr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/ClearPrivateData.strings; sourceTree = "<group>"; };
 		2E9941BE82D457C00639E363 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Shared.strings; sourceTree = "<group>"; };
+		2ED01C57456E64BFA3A7608A /* TabGroupsTrayIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsTrayIntegrationTests.swift; sourceTree = "<group>"; };
 		2F13E79A1AC0C02700D75081 /* StringExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StringExtensionsTests.swift; sourceTree = "<group>"; };
 		2F14E1391ABB890800FF98DB /* Account-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "Account-Bridging-Header.h"; sourceTree = "<group>"; };
 		2F44FA1A1A9D426A00FD20CC /* TestHashExtensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TestHashExtensions.swift; sourceTree = "<group>"; };
@@ -9852,6 +9858,7 @@
 		443D48F68072CB9805794141 /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = "th.lproj/Default Browser.strings"; sourceTree = "<group>"; };
 		444747AF8DB6013BFDA6C9FA /* ms */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ms; path = ms.lproj/HistoryPanel.strings; sourceTree = "<group>"; };
 		444847B690EF67561F7150D4 /* bn */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bn; path = bn.lproj/3DTouchActions.strings; sourceTree = "<group>"; };
+		446568A019AFD0D4BF0CCA25 /* TabGroupsMenuFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsMenuFactory.swift; sourceTree = "<group>"; };
 		44B546C4B7F7497AF8DD2575 /* sq */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sq; path = sq.lproj/Search.strings; sourceTree = "<group>"; };
 		451A4C04A8D32C02E8B1619D /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/HistoryPanel.strings; sourceTree = "<group>"; };
 		4535421B8445AB63F053C890 /* my */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = my; path = my.lproj/FindInPage.strings; sourceTree = "<group>"; };
@@ -11847,6 +11854,7 @@
 		C37B4423827BEFA5B8009565 /* or */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = or; path = or.lproj/ClearPrivateData.strings; sourceTree = "<group>"; };
 		C38C7F7C1F1A42D8937CCF22 /* TabManagerImplementation+TabGroups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabManagerImplementation+TabGroups.swift"; sourceTree = "<group>"; };
 		C38C7F7C1F1A42D8937CCF24 /* TabManagerTabGroupsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabManagerTabGroupsTests.swift; sourceTree = "<group>"; };
+		C38C7F7C1F1A42D8937CCF28 /* TabTrayViewController+TabGroups.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TabTrayViewController+TabGroups.swift"; sourceTree = "<group>"; };
 		C3E609DB4F3268FAC5079E2D /* SceneDestroyerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDestroyerTests.swift; sourceTree = "<group>"; };
 		C3EC4865B6A1AF3C7301BE94 /* sv */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/3DTouchActions.strings; sourceTree = "<group>"; };
 		C3EE454B8CF20CDEE2861752 /* zh-TW */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-TW"; path = "zh-TW.lproj/ClearHistoryConfirm.strings"; sourceTree = "<group>"; };
@@ -12856,6 +12864,7 @@
 		E860477AA15235F08D4D3D41 /* zh-TW */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-TW"; path = "zh-TW.lproj/Default Browser.strings"; sourceTree = "<group>"; };
 		E88B487A9436F764525B0F64 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AuthenticationManager.strings; sourceTree = "<group>"; };
 		E8BE4A4597EDD74CD5B3A8D5 /* gd */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = gd; path = gd.lproj/HistoryPanel.strings; sourceTree = "<group>"; };
+		E8C6015F147A4A6F8E9D0923 /* TabGroupsTrayUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsTrayUI.swift; sourceTree = "<group>"; };
 		E8E14B80BAD9B4D9B184B05E /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/PrivateBrowsing.strings; sourceTree = "<group>"; };
 		E8ED41678ADA5BF67BF0F237 /* lt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = lt; path = lt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		E93F4247B658575560FB92C0 /* bg */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bg; path = bg.lproj/ClearHistoryConfirm.strings; sourceTree = "<group>"; };
@@ -13170,6 +13179,7 @@
 		F8DB4306B31FC3DC90685A8C /* af */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = af; path = af.lproj/AuthenticationManager.strings; sourceTree = "<group>"; };
 		F8EF4290ACE53B2692EA362F /* hr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/LoginManager.strings; sourceTree = "<group>"; };
 		F9564CABB325D696ADAB7E2F /* co */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = co; path = co.lproj/ClearPrivateData.strings; sourceTree = "<group>"; };
+		F96EE967E084E1EEA26E112B /* TabGroupsTabCardMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabGroupsTabCardMenuTests.swift; sourceTree = "<group>"; };
 		F991462C8BE57AF0DA53AF95 /* zh-TW */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-TW"; path = "zh-TW.lproj/PrivateBrowsing.strings"; sourceTree = "<group>"; };
 		F9DC95BA30E84DB19BF67B6B /* MergeWindowsManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MergeWindowsManager.swift; sourceTree = "<group>"; };
 		F9F7412B87BA08E6FB185446 /* uz */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = uz; path = uz.lproj/ErrorPages.strings; sourceTree = "<group>"; };
@@ -14050,6 +14060,7 @@
 				5A679E4A2B239FAE004F2B0D /* TabPeekViewController.swift */,
 				8A06DF5E2DE0C0EB007B7E9D /* TabTitleSupplementaryView.swift */,
 				21E77E4D2AA8BA5200FABA10 /* TabTrayViewController.swift */,
+				C38C7F7C1F1A42D8937CCF28 /* TabTrayViewController+TabGroups.swift */,
 				713F55C5012E4CE9B0DF22B7 /* TabGroupsTrayBars */,
 				C3CF0E0029664A6B8354B7DE /* TabGroupsContextMenu */,
 			);
@@ -14078,7 +14089,9 @@
 				1D3C90872ACE1AF400304C87 /* RemoteTabPanelTests.swift */,
 				8ABB15C82D5A4E3900A4635C /* RemoteTabsMiddlewareTests.swift */,
 				219935F02B07DFA200E5966F /* TabDisplayPanelTests.swift */,
+				2ED01C57456E64BFA3A7608A /* TabGroupsTrayIntegrationTests.swift */,
 				FA933440861EA55835F9D1EF /* TabGroupsTrayBarTests.swift */,
+				F96EE967E084E1EEA26E112B /* TabGroupsTabCardMenuTests.swift */,
 				717DD1B9CC316F6F4B0B23E8 /* TabGroupsSelectionTests.swift */,
 				21ED80B22AF2E43A0065D4C7 /* TabDisplayDiffableDataSourceTests.swift */,
 				A1B2C3D02F0000010000AA01 /* TabDisplayViewGeometryTests.swift */,
@@ -15067,6 +15080,7 @@
 				6C19206DB930423C8595D66C /* TabGroupsTrayBarViewModel.swift */,
 				324B65977A82E98077294ED4 /* TabGroupsTrayNativeToolbar.swift */,
 				D16AB229F3161EBC151DB3D2 /* TabGroupsSelectedTabsSheet.swift */,
+				E8C6015F147A4A6F8E9D0923 /* TabGroupsTrayUI.swift */,
 				50A54EA7015F4D4E9414B291 /* TabGroupsTrayBarPreview.swift */,
 			);
 			path = TabGroupsTrayBars;
@@ -17077,6 +17091,7 @@
 			children = (
 				968AAD477776464B81B4E109 /* TabGroupsContextMenuView.swift */,
 				C061FCA5CEA3442DB3EC23D3 /* TabGroupsContextMenuViewModel.swift */,
+				446568A019AFD0D4BF0CCA25 /* TabGroupsMenuFactory.swift */,
 				6EB825FB243D4BF98C576BAF /* TabGroupsContextMenuPreview.swift */,
 			);
 			path = TabGroupsContextMenu;
@@ -21172,11 +21187,13 @@
 				22A699C79B537046BD7B662B /* TabGroupsToolbarButtonState.swift in Sources */,
 				A4E7FFB2CEDA430BBE1DBE72 /* TabGroupsContextMenuView.swift in Sources */,
 				387C4224FD39487B96575230 /* TabGroupsContextMenuViewModel.swift in Sources */,
+				8817670368631D5EF90ECBD8 /* TabGroupsMenuFactory.swift in Sources */,
 				486D128DE36B48B28BDCF92D /* TabGroupsContextMenuPreview.swift in Sources */,
 				9E215E5FDA2D4E13AF65691A /* TabGroupsTrayBarView.swift in Sources */,
 				5BD223A469704526975D563D /* TabGroupsTrayBarViewModel.swift in Sources */,
 				D9EE8644F1EB1E952F8B4584 /* TabGroupsTrayNativeToolbar.swift in Sources */,
 				03105DCB1DB884167FDC263C /* TabGroupsSelectedTabsSheet.swift in Sources */,
+				A3C8D1F1474B42F9A820A490 /* TabGroupsTrayUI.swift in Sources */,
 				F81030D895E54226B944783A /* TabGroupsTrayBarPreview.swift in Sources */,
 				8C1953322B85EAB500761B20 /* AutofillHeaderView.swift in Sources */,
 				8A7AE4442BAB510B0072DAEC /* LibraryPanelCoordinatorDelegate.swift in Sources */,
@@ -21458,6 +21475,7 @@
 				8CE1E43A2B8C76C80026530B /* LoginListView.swift in Sources */,
 				8A832A9429DC99BA0025D5DD /* LaunchScreenViewController.swift in Sources */,
 				21E77E4E2AA8BA5200FABA10 /* TabTrayViewController.swift in Sources */,
+				C38C7F7C1F1A42D8937CCF27 /* TabTrayViewController+TabGroups.swift in Sources */,
 				E60D03181D511398002FE3F6 /* SyncDisplayState.swift in Sources */,
 				8AE89C4E2F118D090002E9C1 /* UnifiedAdsUserDataRemover.swift in Sources */,
 				0B7B957D2DCA3099007DC749 /* DocumentLogger.swift in Sources */,
@@ -22398,7 +22416,9 @@
 				C0D3F1000000000000000004 /* SystemPhotoPickerTelemetryTests.swift in Sources */,
 				C0D3F2000000000000000004 /* CustomWallpaperTelemetryTests.swift in Sources */,
 				219935F12B07DFA200E5966F /* TabDisplayPanelTests.swift in Sources */,
+				C42CBC937E11E3902326D7CF /* TabGroupsTrayIntegrationTests.swift in Sources */,
 				0F4FCBCEAA7CA81C56F8EA29 /* TabGroupsTrayBarTests.swift in Sources */,
+				FA12A25D4529F8E1609667D4 /* TabGroupsTabCardMenuTests.swift in Sources */,
 				382BB53DD652430EB4CD5B4C /* TabGroupsSelectionTests.swift in Sources */,
 				0B7B053D2D647D00007FD7AC /* TemporaryDocumentTests.swift in Sources */,
 				C714D6372E46570700FC02E6 /* ShortcutsLibraryStateTests.swift in Sources */,

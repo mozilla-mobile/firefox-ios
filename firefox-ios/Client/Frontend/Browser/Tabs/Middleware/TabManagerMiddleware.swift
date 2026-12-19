@@ -67,6 +67,8 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                 addNewTab(withRequest: nil, isPrivate: type == .private, showOverlay: true, for: windowUUID)
                 dispatchRecentlyAccessedTabsAction(forWindowUUID: windowUUID)
             }
+        } else if let action = action as? TabGroupsAction {
+            applyTabGroupsAction(action, state: state, windowUUID: windowUUID)
         }
     }
 
@@ -388,6 +390,69 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         return tabs
     }
 
+    // MARK: - Tab Groups
+
+    private func applyTabGroupsAction(_ action: TabGroupsAction, state: AppState, windowUUID: WindowUUID) {
+        guard let tabManager = groupedTabManager(for: windowUUID, isPrivateMode: false) else { return }
+        let isBrowsingNormally = tabManager.selectedTab?.isPrivate != true
+        switch action {
+        case .selectTabGroup(let groupID):
+            tabManager.selectTabGroup(groupID, selectingTab: isBrowsingNormally)
+        case let .createTabGroup(name, icon, color, tabIDs):
+            guard let groupID = tabManager.createTabGroup(name: name, icon: icon, color: color, tabIDs: tabIDs) else {
+                return
+            }
+            if tabIDs.isEmpty {
+                let tab = tabManager.addTab(nil, afterTab: nil, zombie: false, isPrivate: false, groupID: groupID)
+                if isBrowsingNormally { tabManager.selectTab(tab) }
+            } else if isBrowsingNormally {
+                tabManager.selectTabGroup(groupID, selectingTab: true)
+            }
+        case let .updateTabGroup(groupID, name, icon, color):
+            tabManager.updateTabGroup(groupID, name: name, icon: icon, color: color)
+        case let .moveTab(tabID, groupID):
+            tabManager.moveTabs([tabID], toGroup: groupID)
+        case let .moveSelectedTabs(tabIDs, groupID):
+            tabManager.moveTabs(tabIDs, toGroup: groupID)
+            tabManager.selectTabGroup(groupID, selectingTab: false)
+            if isBrowsingNormally, let tab = tabIDs.last.flatMap({ tabManager.getTabForUUID(uuid: $0) }) {
+                tabManager.selectTab(tab)
+            }
+        case let .closeTabs(tabIDs, lastUsedBefore):
+            let cutoff = lastUsedBefore?.toTimestamp()
+            tabManager.removeTabs(tabIDs.compactMap { tabManager.getTabForUUID(uuid: $0) }.filter { tab in
+                cutoff.map { tab.lastExecutedTime < $0 } ?? true
+            })
+        case .ungroupTabGroup(let groupID):
+            do {
+                try tabManager.ungroupTabGroup(groupID)
+            } catch {
+                logger.log("Could not ungroup tab group: \(error)", level: .warning, category: .tabs)
+            }
+        case .deleteTabGroup(let groupID):
+            do {
+                try tabManager.deleteTabGroup(groupID)
+            } catch {
+                logger.log("Could not delete tab group: \(error)", level: .warning, category: .tabs)
+            }
+        }
+        refreshAfterTabGroupsChange(state: state, tabManager: tabManager, windowUUID: windowUUID)
+    }
+
+    private func refreshAfterTabGroupsChange(state: AppState, tabManager: TabManager, windowUUID: WindowUUID) {
+        if let tabsState = state.componentState(TabsPanelState.self, for: .tabsPanel, window: windowUUID) {
+            triggerRefresh(uuid: windowUUID, isPrivate: tabsState.isPrivateMode)
+        }
+        if let selectedTab = tabManager.selectedTab {
+            let count = selectedTab.isPrivate ? tabManager.privateTabs.count : tabManager.normalTabs.count
+            store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: count), forWindowUUID: windowUUID)
+        }
+        store.dispatch(
+            ToolbarModernAction.tabGroupsButtonChanged(buttonState: TabGroupsToolbarButtonState(tabManager: tabManager)),
+            forWindowUUID: windowUUID
+        )
+    }
+
     /// The window's tab manager when its normal tabs are shown in groups.
     private func groupedTabManager(for uuid: WindowUUID, isPrivateMode: Bool) -> TabManager? {
         guard TabGroupsFeatureFlag.isEnabled, !isPrivateMode else { return nil }
@@ -433,9 +498,15 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                                      method: .drop,
                                      object: .tab,
                                      value: .tabTray)
-        tabManager?.reorderTabs(isPrivate: moveTabData.isPrivate,
-                                fromIndex: moveTabData.originIndex,
-                                toIndex: moveTabData.destinationIndex)
+        if let orderedTabIDs = moveTabData.orderedTabIDs {
+            if TabGroupsFeatureFlag.isEnabled, !moveTabData.isPrivate {
+                tabManager?.reorderTabs(orderedTabIDs)
+            }
+        } else {
+            tabManager?.reorderTabs(isPrivate: moveTabData.isPrivate,
+                                    fromIndex: moveTabData.originIndex,
+                                    toIndex: moveTabData.destinationIndex)
+        }
 
         let model = getTabsDisplayModel(for: moveTabData.isPrivate, uuid: uuid)
         let action = TabPanelMiddlewareAction(tabDisplayModel: model,

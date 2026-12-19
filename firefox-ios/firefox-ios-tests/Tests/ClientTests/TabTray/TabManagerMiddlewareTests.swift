@@ -877,6 +877,202 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         XCTAssertFalse(actionCalled.tabPeekModel?.canCopyURL ?? false)
     }
 
+    // MARK: - Tab Groups
+
+    @MainActor
+    func testTabGroupsActions_doNothingWhenTheFeatureIsDisabled() {
+        setFeatureFlag(.tabGroups, isEnabled: false)
+        let groupID = TabGroupID()
+
+        createSubject().modernProvider(appState, TabGroupsAction.selectTabGroup(groupID), .XCTestDefaultUUID)
+        createSubject().modernProvider(appState, TabGroupsAction.deleteTabGroup(groupID), .XCTestDefaultUUID)
+
+        XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
+        XCTAssertTrue(mockTabManager.deletedTabGroupIDs.isEmpty)
+        XCTAssertTrue(mockStore.dispatchedActions.isEmpty)
+    }
+
+    @MainActor
+    func testSelectTabGroup_selectsATabOnlyWhenBrowsingNormally() {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groupID = TabGroupID()
+        for isPrivate in [false, true] {
+            mockTabManager.selectTabGroupCalledWith.removeAll()
+            mockTabManager.selectedTab = Tab(profile: mockProfile, isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
+
+            createSubject().modernProvider(appState, TabGroupsAction.selectTabGroup(groupID), .XCTestDefaultUUID)
+
+            XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.groupID), [groupID])
+            XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.selectingTab), [!isPrivate])
+        }
+    }
+
+    @MainActor
+    func testCreateTabGroup_withoutTabsAddsOneToTheGroupAndSelectsItOnlyWhenBrowsingNormally() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groupID = TabGroupID()
+        mockTabManager.createTabGroupResult = groupID
+        for isPrivate in [false, true] {
+            let browsingTab = Tab(profile: mockProfile, isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
+            mockTabManager.selectedTab = browsingTab
+            mockTabManager.addedTabs.removeAll()
+
+            createSubject().modernProvider(appState, createGroupAction(tabIDs: []), .XCTestDefaultUUID)
+
+            let added = try XCTUnwrap(mockTabManager.addedTabs.first)
+            XCTAssertEqual(mockTabManager.addedTabs.count, 1)
+            XCTAssertEqual(added.groupID, groupID)
+            XCTAssertFalse(added.isPrivate)
+            XCTAssertTrue(mockTabManager.selectedTab === (isPrivate ? browsingTab : added))
+            XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
+        }
+    }
+
+    @MainActor
+    func testCreateTabGroup_withTabsShowsTheGroupOnlyWhenBrowsingNormally() {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groupID = TabGroupID()
+        mockTabManager.createTabGroupResult = groupID
+        for isPrivate in [false, true] {
+            mockTabManager.selectedTab = Tab(profile: mockProfile, isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
+            mockTabManager.selectTabGroupCalledWith.removeAll()
+            mockTabManager.createTabGroupCalledWith.removeAll()
+
+            createSubject().modernProvider(appState, createGroupAction(tabIDs: ["tab"]), .XCTestDefaultUUID)
+
+            XCTAssertEqual(mockTabManager.createTabGroupCalledWith.map(\.name), ["Work"])
+            XCTAssertEqual(mockTabManager.createTabGroupCalledWith.map(\.tabIDs), [["tab"]])
+            XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.groupID), isPrivate ? [] : [groupID])
+            XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.selectingTab), isPrivate ? [] : [true])
+            XCTAssertTrue(mockTabManager.addedTabs.isEmpty)
+        }
+    }
+
+    @MainActor
+    func testCreateTabGroup_thatTheTabManagerRejectsAddsNoTab() {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        mockTabManager.createTabGroupResult = nil
+
+        createSubject().modernProvider(appState, createGroupAction(tabIDs: []), .XCTestDefaultUUID)
+
+        XCTAssertFalse(mockTabManager.addTabWasCalled)
+        XCTAssertTrue(mockTabManager.lastSelectedTabs.isEmpty)
+        XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
+    }
+
+    @MainActor
+    func testGroupChanges_areForwardedWithoutChangingTheShownGroup() {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groupID = TabGroupID()
+        let actions: [TabGroupsAction] = [
+            .updateTabGroup(groupID, name: "Renamed", icon: TabGroup.defaultIcon, color: TabGroup.defaultColor),
+            .moveTab("tab", toGroup: groupID),
+            .ungroupTabGroup(groupID),
+            .deleteTabGroup(groupID)
+        ]
+
+        actions.forEach { createSubject().modernProvider(appState, $0, .XCTestDefaultUUID) }
+
+        XCTAssertEqual(mockTabManager.updateTabGroupCalledWith.map(\.groupID), [groupID])
+        XCTAssertEqual(mockTabManager.updateTabGroupCalledWith.map(\.name), ["Renamed"])
+        XCTAssertEqual(mockTabManager.moveTabsCalledWith.map(\.tabIDs), [["tab"]])
+        XCTAssertEqual(mockTabManager.moveTabsCalledWith.map(\.groupID), [groupID])
+        XCTAssertEqual(mockTabManager.ungroupedTabGroupIDs, [groupID])
+        XCTAssertEqual(mockTabManager.deletedTabGroupIDs, [groupID])
+        XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
+        XCTAssertTrue(mockTabManager.lastSelectedTabs.isEmpty)
+    }
+
+    @MainActor
+    func testMoveSelectedTabs_showsTheirGroupAndSelectsTheLastOneOnlyWhenBrowsingNormally() {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groupID = TabGroupID()
+        let tabs = [createTab(profile: mockProfile), createTab(profile: mockProfile)]
+        tabs.forEach { mockTabManager.tabsByUUID[$0.tabUUID] = $0 }
+        for isPrivate in [false, true] {
+            let browsingTab = Tab(profile: mockProfile, isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
+            mockTabManager.selectedTab = browsingTab
+            mockTabManager.moveTabsCalledWith.removeAll()
+            mockTabManager.selectTabGroupCalledWith.removeAll()
+            let action = TabGroupsAction.moveSelectedTabs(tabs.map(\.tabUUID), toGroup: groupID)
+
+            createSubject().modernProvider(appState, action, .XCTestDefaultUUID)
+
+            XCTAssertEqual(mockTabManager.moveTabsCalledWith.map(\.tabIDs), [tabs.map(\.tabUUID)])
+            XCTAssertEqual(mockTabManager.moveTabsCalledWith.map(\.groupID), [groupID])
+            XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.groupID), [groupID])
+            XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.selectingTab), [false])
+            XCTAssertTrue(mockTabManager.selectedTab === (isPrivate ? browsingTab : tabs[1]))
+        }
+    }
+
+    @MainActor
+    func testCloseTabs_removesThoseTabsOrOnlyThoseLastUsedBeforeTheCutoff() {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let old = createTab(profile: mockProfile)
+        let recent = createTab(profile: mockProfile)
+        old.lastExecutedTime = Date().addingTimeInterval(-3 * 24 * 60 * 60).toTimestamp()
+        recent.lastExecutedTime = Date().toTimestamp()
+        [old, recent].forEach { mockTabManager.tabsByUUID[$0.tabUUID] = $0 }
+        let cutoff = Date().addingTimeInterval(-24 * 60 * 60)
+        let ids = [old, recent].map(\.tabUUID)
+
+        createSubject().modernProvider(appState, TabGroupsAction.closeTabs(ids, lastUsedBefore: cutoff), .XCTestDefaultUUID)
+        createSubject().modernProvider(appState, TabGroupsAction.closeTabs(ids), .XCTestDefaultUUID)
+
+        XCTAssertEqual(mockTabManager.removeTabsCalledWith.map { $0.map(\.tabUUID) }, [[old.tabUUID], ids])
+    }
+
+    @MainActor
+    func testTabGroupsActions_refreshTheShownPanelAndTheToolbarCountForTheBrowsingMode() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        mockTabManager.normalTabs = (0..<3).map { _ in createTab(profile: mockProfile) }
+        let privateTab = Tab(profile: mockProfile, isPrivate: true, windowUUID: .XCTestDefaultUUID)
+        mockTabManager.privateTabs = [privateTab]
+        for (isPrivatePanel, selectedTab) in [(false, mockTabManager.normalTabs[0]), (true, privateTab)] {
+            mockTabManager.selectedTab = selectedTab
+            mockStore.dispatchedActions.removeAll()
+            mockStore.dispatchedModernActions.removeAll()
+            let panel = TabsPanelState(windowUUID: .XCTestDefaultUUID, isPrivateMode: isPrivatePanel)
+            let state = AppState(presentedComponents: PresentedComponentsState(components: [.tabsPanel(panel)]))
+
+            createSubject().modernProvider(state, TabGroupsAction.selectTabGroup(nil), .XCTestDefaultUUID)
+
+            let refresh = try XCTUnwrap(mockStore.dispatchedActions.last as? TabPanelMiddlewareAction)
+            XCTAssertEqual(refresh.actionType as? TabPanelMiddlewareActionType, .refreshTabs)
+            XCTAssertEqual(refresh.tabDisplayModel?.isPrivateMode, isPrivatePanel)
+            let counts = mockStore.dispatchedModernActions.compactMap { action -> Int? in
+                guard case .numberOfTabsChanged(let count) = action as? ToolbarModernAction else { return nil }
+                return count
+            }
+            XCTAssertEqual(counts, [selectedTab.isPrivate ? 1 : 3])
+        }
+    }
+
+    @MainActor
+    func testTabGroupsActions_dispatchTheToolbarButtonStateForTheSelectedGroup() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groups = TabGroupManager()
+        groups.load([])
+        let groupID = try groups.createGroup(title: "Work")
+        mockTabManager.tabGroupManager = groups
+        mockTabManager.normalTabs = [Tab(profile: mockProfile, groupID: groupID, windowUUID: .XCTestDefaultUUID)]
+        mockWindowManager.overrideWindows = true
+
+        for groupToShow in [TabGroupID?.none, groupID] {
+            mockStore.dispatchedModernActions.removeAll()
+
+            createSubject().modernProvider(appState, TabGroupsAction.selectTabGroup(groupToShow), .XCTestDefaultUUID)
+
+            let buttonStates = mockStore.dispatchedModernActions.compactMap { action -> TabGroupsToolbarButtonState? in
+                guard case .tabGroupsButtonChanged(let buttonState) = action as? ToolbarModernAction else { return nil }
+                return buttonState
+            }
+            XCTAssertEqual(buttonStates.count, 1)
+            XCTAssertEqual(buttonStates.first?.selectedGroup?.id, groupToShow)
+        }
+    }
+
     // MARK: Test addNewTab action
 
     func testAddNewTab_callsAddNewTabTelemetry_forNormalTabs() {
@@ -1010,7 +1206,57 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         XCTAssertEqual(mockTabManager.addedTabs.map(\.groupID), [groupID, nil])
     }
 
+    @MainActor
+    func testGroupReorder_usesStableIDsOnlyForEnabledNormalTabs() {
+        let scenarios = [(true, false), (false, false), (true, true)]
+        for (enabled, isPrivate) in scenarios {
+            setFeatureFlag(.tabGroups, isEnabled: enabled)
+            mockTabManager.reorderTabIDsCalledWith.removeAll()
+            mockTabManager.reorderTabsCalledWith.removeAll()
+            mockStore.dispatchedActions.removeAll()
+            let ids = ["second-tab", "first-tab"]
+            let move = MoveTabData(originIndex: 1, destinationIndex: 0, isPrivate: isPrivate, orderedTabIDs: ids)
+            let action = TabPanelViewAction(panelType: isPrivate ? .privateTabs : .tabs,
+                                            moveTabData: move,
+                                            windowUUID: .XCTestDefaultUUID,
+                                            actionType: TabPanelViewActionType.moveTab)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            XCTAssertEqual(mockTabManager.reorderTabIDsCalledWith, enabled && !isPrivate ? [ids] : [])
+            XCTAssertTrue(mockTabManager.reorderTabsCalledWith.isEmpty)
+            let refresh = mockStore.dispatchedActions.last as? TabPanelMiddlewareAction
+            XCTAssertEqual(refresh?.actionType as? TabPanelMiddlewareActionType, .refreshTabs)
+        }
+    }
+
+    @MainActor
+    func testLegacyReorder_keepsIndexBasedPathForBothBrowsingModes() {
+        let scenarios = [(false, false), (true, false), (true, true)]
+        for (enabled, isPrivate) in scenarios {
+            setFeatureFlag(.tabGroups, isEnabled: enabled)
+            mockTabManager.reorderTabsCalledWith.removeAll()
+            let move = MoveTabData(originIndex: 2, destinationIndex: 0, isPrivate: isPrivate)
+            let action = TabPanelViewAction(panelType: isPrivate ? .privateTabs : .tabs,
+                                            moveTabData: move,
+                                            windowUUID: .XCTestDefaultUUID,
+                                            actionType: TabPanelViewActionType.moveTab)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.count, 1)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.isPrivate, isPrivate)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.originIndex, 2)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.destinationIndex, 0)
+            XCTAssertTrue(mockTabManager.reorderTabIDsCalledWith.isEmpty)
+        }
+    }
+
     // MARK: - Helpers
+    private func createGroupAction(tabIDs: [TabUUID]) -> TabGroupsAction {
+        .createTabGroup(name: "Work", icon: TabGroup.defaultIcon, color: TabGroup.defaultColor, tabIDs: tabIDs)
+    }
+
     private func createSubject() -> TabManagerMiddleware {
         return TabManagerMiddleware(
             profile: mockProfile,

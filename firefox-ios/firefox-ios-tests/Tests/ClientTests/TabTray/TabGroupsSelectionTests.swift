@@ -104,21 +104,133 @@ final class TabGroupsSelectionTests: XCTestCase {
         XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
     }
 
-    func testGroupFilter_keepsDraggingDisabledAfterSelectionModeEnds() throws {
+    func testGroupFilter_restoresDraggingAfterSelectionModeEnds() throws {
         let subject = createSubject()
         XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
         showGroup(in: subject, tabIDs: ["tab-1"])
-        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
         subject.isSelectingTabs = true
+        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
 
         subject.isSelectingTabs = false
 
         XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), ["tab-1"])
-        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
 
         subject.newState(state: makeState(tabIDs: ["tab-0", "tab-1", "tab-2"]))
 
         XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
+    }
+
+    func testFilteredDrag_mapsDisplayedOrderToStableTabIDs() throws {
+        let subject = createSubject(tabIDs: ["tab-0", "tab-1", "tab-2", "tab-3", "tab-4"])
+        showGroup(in: subject, tabIDs: ["tab-1", "tab-3", "tab-4"], of: ["tab-0", "tab-1", "tab-2", "tab-3", "tab-4"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+
+        let moveData = subject.tabGroupMoveData(for: "tab-4", to: IndexPath(item: 0, section: 0), context: context)
+        let move = try XCTUnwrap(moveData)
+
+        XCTAssertEqual(move.originIndex, 2)
+        XCTAssertEqual(move.destinationIndex, 0)
+        XCTAssertEqual(move.orderedTabIDs, ["tab-4", "tab-1", "tab-3"])
+        XCTAssertFalse(move.isPrivate)
+        XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), context.tabIDs)
+    }
+
+    func testFilteredDrag_keepsOriginalSlotAValidDestination() throws {
+        let subject = createSubject()
+        showGroup(in: subject, tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+
+        let moveData = subject.tabGroupMoveData(for: "tab-2", to: IndexPath(item: 1, section: 0), context: context)
+        let move = try XCTUnwrap(moveData)
+
+        XCTAssertEqual(move.originIndex, 1)
+        XCTAssertEqual(move.destinationIndex, 1)
+        XCTAssertEqual(move.orderedTabIDs, context.tabIDs)
+        XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), context.tabIDs)
+    }
+
+    func testFilteredDrag_acceptsDropAfterLastTabAndRejectsInvalidDestinationOrTab() throws {
+        let subject = createSubject()
+        showGroup(in: subject, tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+
+        let move = subject.tabGroupMoveData(for: "tab-0", to: IndexPath(item: 2, section: 0), context: context)
+
+        XCTAssertEqual(move?.orderedTabIDs, ["tab-2", "tab-0"])
+        for destination in [IndexPath(item: 99, section: 0), IndexPath(item: 0, section: 99)] {
+            XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+        }
+        XCTAssertNil(subject.tabGroupMoveData(for: "missing", to: IndexPath(item: 0, section: 0), context: context))
+        let foreignContext = TabDisplayView.TabGroupDragContext(windowUUID: UUID(),
+                                                                groupID: context.groupID,
+                                                                tabIDs: context.tabIDs)
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: IndexPath(item: 0, section: 0), context: foreignContext))
+    }
+
+    func testFilteredDrag_rejectsDropAfterDestinationGroupOrVisibleTabsChange() throws {
+        let subject = createSubject()
+        let group = showGroup(in: subject, tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+        subject.newState(state: makeState(tabIDs: ["tab-0", "tab-1", "tab-2"]))
+
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: IndexPath(item: 0, section: 0), context: context))
+
+        showGroup(in: subject, tabIDs: ["tab-0"], of: ["tab-0", "tab-1"], group: group)
+
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-0", to: IndexPath(item: 1, section: 0), context: context))
+    }
+
+    func testFilteredDrag_rejectsSelectionSheetAndFlagChanges() throws {
+        let subject = createSubject()
+        showGroup(in: subject, tabIDs: ["tab-0", "tab-2"])
+        let context = try XCTUnwrap(subject.tabGroupDragContext)
+        let destination = IndexPath(item: 0, section: 0)
+        subject.isSelectingTabs = true
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+
+        subject.isSelectingTabs = false
+        subject.showsOnlySelectedTabs = true
+        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+
+        subject.showsOnlySelectedTabs = false
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+        XCTAssertNil(subject.tabGroupMoveData(for: "tab-2", to: destination, context: context))
+    }
+
+    func testCancelledFilteredDrag_discardsContextWithoutReordering() {
+        let subject = createSubject()
+        showGroup(in: subject, tabIDs: ["tab-0", "tab-2"])
+        let session = TabGroupTestDragSession()
+        let originalIDs = subject.tabsState.tabs.map(\.tabUUID)
+        let items = subject.collectionView(subject.collectionView,
+                                           itemsForBeginning: session,
+                                           at: IndexPath(item: 0, section: 0))
+        XCTAssertEqual(items.count, 1)
+        XCTAssertNotNil(session.localContext as? TabDisplayView.TabGroupDragContext)
+        XCTAssertTrue(subject.collectionView(subject.collectionView,
+                                             itemsForBeginning: session,
+                                             at: IndexPath(item: 0, section: 99)).isEmpty)
+
+        subject.collectionView(subject.collectionView, dragSessionDidEnd: session)
+
+        XCTAssertNil(session.localContext)
+        XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), originalIDs)
+    }
+
+    func testFlagDisabled_keepsLegacyDragPayloadWithoutGroupContext() {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: false) }
+        let subject = createSubject()
+        let session = TabGroupTestDragSession()
+
+        let items = subject.collectionView(subject.collectionView,
+                                           itemsForBeginning: session,
+                                           at: IndexPath(item: 0, section: 0))
+
+        XCTAssertEqual((items.first?.localObject as? TabModel)?.tabUUID, "tab-0")
+        XCTAssertNil(session.localContext)
     }
 
     func testSelectionIndicator_showsEmptyCheckedAndHiddenStates() throws {
@@ -287,6 +399,37 @@ final class TabGroupsSelectionTests: XCTestCase {
         XCTAssertNil(cell.subviews.first { $0.accessibilityIdentifier == "tabGroupsSelection.indicator" })
     }
 
+    func testCells_selectionModeHidesAndRestoresCloseAccessibility() throws {
+        let classicCell = TabCell(frame: .zero)
+        let experimentCell = ExperimentTabCell(frame: .zero)
+
+        try assertSelectionModeHidesCloseAccessibility(of: classicCell) {
+            classicCell.setTabSelectionMode($0, theme: nil)
+        }
+        try assertSelectionModeHidesCloseAccessibility(of: experimentCell) {
+            experimentCell.setTabSelectionMode($0, theme: nil)
+        }
+    }
+
+    private func assertSelectionModeHidesCloseAccessibility(of cell: UICollectionViewCell,
+                                                            setSelectionMode: (Bool) -> Void) throws {
+        trackForMemoryLeaks(cell)
+        setSelectionMode(false)
+        let action = try XCTUnwrap(cell.accessibilityCustomActions?.first)
+        XCTAssertEqual(action.name, String.TabsTray.TabTrayCloseAccessibilityCustomAction)
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+
+        setSelectionMode(true)
+
+        XCTAssertNil(cell.accessibilityHint)
+        XCTAssertNil(cell.accessibilityCustomActions)
+
+        setSelectionMode(false)
+
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+        XCTAssertTrue(cell.accessibilityCustomActions?.first === action)
+    }
+
     func testClassicCell_drawsTheSelectionRingWithItsBorder() throws {
         let cell = TabCell(frame: CGRect(x: 0, y: 0, width: 160, height: 200))
         trackForMemoryLeaks(cell)
@@ -364,12 +507,16 @@ final class TabGroupsSelectionTests: XCTestCase {
     }
 
     @discardableResult
-    private func showGroup(in subject: TabDisplayView, tabIDs: [TabUUID], color: CodableColor? = nil) -> TabGroup {
-        var group = TabGroup(title: "Work")
+    private func showGroup(in subject: TabDisplayView,
+                           tabIDs: [TabUUID],
+                           of allTabIDs: [TabUUID] = ["tab-0", "tab-1", "tab-2"],
+                           group: TabGroup = TabGroup(title: "Work"),
+                           color: CodableColor? = nil) -> TabGroup {
+        var group = group
         if let color { group.color = color }
-        let tabs = subject.tabsState.tabs.map { tab in
-            var tab = tab
-            tab.groupID = tabIDs.contains(tab.tabUUID) ? group.id : nil
+        let tabs = allTabIDs.map { id in
+            var tab = TabModel.emptyState(tabUUID: id, title: id)
+            tab.groupID = tabIDs.contains(id) ? group.id : nil
             return tab
         }
         let state = makeState(tabIDs: [])
@@ -379,4 +526,16 @@ final class TabGroupsSelectionTests: XCTestCase {
         subject.newState(state: state)
         return group
     }
+}
+
+@MainActor
+private final class TabGroupTestDragSession: NSObject, UIDragSession {
+    let items: [UIDragItem] = []
+    let allowsMoveOperation = true
+    let isRestrictedToDraggingApplication = true
+    var localContext: Any?
+
+    func location(in view: UIView) -> CGPoint { .zero }
+    func hasItemsConforming(toTypeIdentifiers typeIdentifiers: [String]) -> Bool { false }
+    func canLoadObjects(ofClass aClass: NSItemProviderReading.Type) -> Bool { false }
 }
