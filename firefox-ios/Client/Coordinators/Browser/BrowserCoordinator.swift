@@ -1010,6 +1010,33 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     // MARK: - BrowserNavigationHandler
+    func showNewTabGroupEditor(movingTabID: TabUUID? = nil) {
+        guard TabGroupsFeatureFlag.isEnabled,
+              tabManager.selectedTab?.isPrivate != true,
+              tabManager.tabGroupManager != nil,
+              browserViewController.presentedViewController == nil,
+              !router.isPresenting else { return }
+        let editor = TabGroupEditorView(windowUUID: windowUUID,
+                                        themeManager: themeManager,
+                                        onCancel: { [weak self] in self?.router.dismiss(animated: true) }
+        ) { [weak self] name, icon, color in
+            guard TabGroupsFeatureFlag.isEnabled, let self else { return }
+            if let movingTabID {
+                guard let tab = self.tabManager.getTabForUUID(uuid: movingTabID), !tab.isPrivate else {
+                    self.router.dismiss(animated: true)
+                    return
+                }
+            }
+            store.dispatch(TabGroupsAction.createTabGroup(name: name,
+                                                          icon: icon,
+                                                          color: color,
+                                                          tabIDs: movingTabID.map { [$0] } ?? []),
+                           forWindowUUID: self.windowUUID)
+            self.router.dismiss(animated: true)
+        }
+        router.present(editor.sheet(), animated: true)
+    }
+
     func openInNewTab(url: URL, isPrivate: Bool, selectNewTab: Bool) {
         browserViewController.homePanelDidRequestToOpenInNewTab(
             url,

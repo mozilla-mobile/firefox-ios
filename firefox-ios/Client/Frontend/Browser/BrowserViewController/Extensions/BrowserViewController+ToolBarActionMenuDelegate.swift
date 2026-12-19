@@ -188,10 +188,7 @@ extension BrowserViewController {
             return makeNewTabMenu()
         case .tabs:
             toolbarTelemetry.tabTrayButtonLongPressed(isPrivate: tabManager.selectedTab?.isPrivate ?? false)
-            return .init(children: [
-                UIMenu(options: .displayInline, children: [getNewTabAction(), getNewPrivateTabAction()]),
-                UIMenu(options: .displayInline, children: [getCloseTabAction()])
-            ])
+            return makeTabsLongPressMenu()
         default:
             return nil
         }
@@ -355,5 +352,95 @@ extension BrowserViewController {
         }
         action.accessibilityIdentifier = StandardImageIdentifiers.Large.cross
         return action
+    }
+
+    func makeTabsLongPressMenu() -> UIMenu {
+        let creation = UIMenu(options: .displayInline, children: [getNewTabAction(), getNewPrivateTabAction()])
+        guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate == false,
+              tabManager.tabGroupManager != nil else {
+            return UIMenu(children: [creation, UIMenu(options: .displayInline, children: [getCloseTabAction()])])
+        }
+        let groupActions: [UIMenuElement]
+        if tabManager.tabGroups.isEmpty {
+            groupActions = [newToolbarGroupAction(movingCurrentTab: true)]
+        } else {
+            groupActions = [toolbarGroupDestinations(movingCurrentTab: false),
+                            toolbarGroupDestinations(movingCurrentTab: true)]
+        }
+        let visibleTabIDs = tabManager.tabsInCurrentGroup.map(\.tabUUID)
+        let attributes: UIMenuElement.Attributes = visibleTabIDs.isEmpty ? [.destructive, .disabled] : .destructive
+        let closeAll = UIAction(title: String(format: .TabGroups.CloseAllTabs, visibleTabIDs.count.formatted()),
+                                image: UIImage(systemName: "xmark"),
+                                identifier: UIAction.Identifier(AccessibilityIdentifiers.TabGroups.Toolbar.closeAllTabs),
+                                attributes: attributes) { [weak self] _ in
+            guard TabGroupsFeatureFlag.isEnabled,
+                  let self,
+                  self.tabManager.selectedTab?.isPrivate == false else { return }
+            store.dispatch(TabGroupsAction.closeTabs(visibleTabIDs), forWindowUUID: self.windowUUID)
+        }
+        return UIMenu(children: [creation,
+                                 UIMenu(options: .displayInline, children: groupActions),
+                                 UIMenu(options: .displayInline, children: [closeAll, getCloseTabAction()])])
+    }
+
+    private func toolbarGroupDestinations(movingCurrentTab: Bool) -> UIMenu {
+        let currentTabID = tabManager.selectedTab?.tabUUID
+        let currentGroupID = tabManager.selectedTab.flatMap(tabManager.tabGroupID(of:))
+        let destinations = TabGroupsMenuFactory.destinations(
+            groups: tabManager.tabGroups,
+            ungroupedCount: tabManager.ungroupedTabCount,
+            newGroup: newToolbarGroupAction(movingCurrentTab: movingCurrentTab),
+            isCurrent: { $0 == currentGroupID },
+            canSelect: { !movingCurrentTab || tabManager.canMoveTabs(toGroup: $0) },
+            onSelect: { [weak self] groupID in
+                guard TabGroupsFeatureFlag.isEnabled else { return }
+                if movingCurrentTab {
+                    self?.moveTab(currentTabID, toGroup: groupID)
+                } else {
+                    self?.switchToToolbarGroup(groupID)
+                }
+            })
+        let title = movingCurrentTab
+            ? String.Toolbars.TabToolbarLongPressActionsMenu.MoveToTabGroup
+            : String.Toolbars.TabToolbarLongPressActionsMenu.SwitchTabGroups
+        let identifier = movingCurrentTab
+            ? AccessibilityIdentifiers.TabGroups.Toolbar.moveToGroup
+            : AccessibilityIdentifiers.TabGroups.Toolbar.switchGroups
+        let imageName = movingCurrentTab ? "arrow.up.forward.square" : "rectangle.portrait.on.rectangle.portrait.angled"
+        return UIMenu(title: title,
+                      image: UIImage(systemName: imageName),
+                      identifier: UIMenu.Identifier(identifier),
+                      children: destinations)
+    }
+
+    private func newToolbarGroupAction(movingCurrentTab: Bool) -> UIAction {
+        let tabID = movingCurrentTab ? tabManager.selectedTab?.tabUUID : nil
+        let hasGroups = !tabManager.tabGroups.isEmpty
+        let title: String
+        if !movingCurrentTab {
+            title = String.TabGroups.NewTabGroupSwitcherMenu
+        } else {
+            title = hasGroups ? String.TabGroups.NewTabGroupMenu
+                : String.Toolbars.TabToolbarLongPressActionsMenu.MoveToNewTabGroup
+        }
+        let image = hasGroups
+            ? UIImage.templateImageNamed(StandardImageIdentifiers.Large.newTabGroup)
+            : UIImage(systemName: "arrow.up.forward.square")
+        let identifier = UIAction.Identifier(AccessibilityIdentifiers.TabGroups.Toolbar.newGroup)
+        return UIAction(title: title, image: image, identifier: identifier) { [weak self] _ in
+            guard TabGroupsFeatureFlag.isEnabled else { return }
+            self?.navigationHandler?.showNewTabGroupEditor(movingTabID: tabID)
+        }
+    }
+
+    private func switchToToolbarGroup(_ groupID: UUID?) {
+        guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true else { return }
+        store.dispatch(TabGroupsAction.selectTabGroup(groupID), forWindowUUID: windowUUID)
+    }
+
+    private func moveTab(_ tabID: TabUUID?, toGroup groupID: UUID?) {
+        guard TabGroupsFeatureFlag.isEnabled, let tabID, tabManager.selectedTab?.isPrivate == false,
+              tabManager.canMoveTabs(toGroup: groupID) else { return }
+        store.dispatch(TabGroupsAction.moveTab(tabID, toGroup: groupID), forWindowUUID: windowUUID)
     }
 }
