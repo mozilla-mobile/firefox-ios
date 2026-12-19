@@ -502,6 +502,13 @@ enum AccessibilityIdentifiers {
         enum SelectedTabs {
             static let done = "tabGroupsSelectedTabs.done"
         }
+
+        enum Toolbar {
+            static let closeAllTabs = "tabGroupsToolbar.closeAllTabs"
+            static let moveToGroup = "tabGroupsToolbar.moveToGroup"
+            static let switchGroups = "tabGroupsToolbar.switchGroups"
+            static let newGroup = "tabGroupsToolbar.newGroup"
+        }
     }
 
     enum TabTray {
