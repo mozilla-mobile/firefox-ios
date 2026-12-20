@@ -796,7 +796,7 @@ public func FfiConverterTypeBackend_lower(_ value: Backend) -> UInt64 {
 /**
  * HTTP Client
  */
-public protocol ClientProtocol: AnyObject, Sendable {
+public protocol ViaductClientProtocol: AnyObject, Sendable {
     
     func send(request: Request) async throws  -> Response
     
@@ -806,7 +806,7 @@ public protocol ClientProtocol: AnyObject, Sendable {
 /**
  * HTTP Client
  */
-open class Client: ClientProtocol, @unchecked Sendable {
+open class ViaductClient: ViaductClientProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
 
     /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
@@ -869,8 +869,8 @@ public convenience init(settings: ClientSettings) {
     /**
      * Create a client that uses OHTTP with the specified channel for all requests
      */
-public static func withOhttpChannel(channel: String, settings: ClientSettings)throws  -> Client  {
-    return try  FfiConverterTypeClient_lift(try rustCallWithError(FfiConverterTypeViaductError_lift) {
+public static func withOhttpChannel(channel: String, settings: ClientSettings)throws  -> ViaductClient  {
+    return try  FfiConverterTypeViaductClient_lift(try rustCallWithError(FfiConverterTypeViaductError_lift) {
         uniffiCallStatus in
     uniffi_viaduct_fn_constructor_client_with_ohttp_channel(
         FfiConverterString.lower(channel),
@@ -915,24 +915,24 @@ open func sendSync(request: Request)throws  -> Response  {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeClient: FfiConverter {
+public struct FfiConverterTypeViaductClient: FfiConverter {
     typealias FfiType = UInt64
-    typealias SwiftType = Client
+    typealias SwiftType = ViaductClient
 
-    public static func lift(_ handle: UInt64) throws -> Client {
-        return Client(unsafeFromHandle: handle)
+    public static func lift(_ handle: UInt64) throws -> ViaductClient {
+        return ViaductClient(unsafeFromHandle: handle)
     }
 
-    public static func lower(_ value: Client) -> UInt64 {
+    public static func lower(_ value: ViaductClient) -> UInt64 {
         return value.uniffiCloneHandle()
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Client {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ViaductClient {
         let handle: UInt64 = try readInt(&buf)
         return try lift(handle)
     }
 
-    public static func write(_ value: Client, into buf: inout [UInt8]) {
+    public static func write(_ value: ViaductClient, into buf: inout [UInt8]) {
         writeInt(&buf, lower(value))
     }
 }
@@ -941,15 +941,15 @@ public struct FfiConverterTypeClient: FfiConverter {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeClient_lift(_ handle: UInt64) throws -> Client {
-    return try FfiConverterTypeClient.lift(handle)
+public func FfiConverterTypeViaductClient_lift(_ handle: UInt64) throws -> ViaductClient {
+    return try FfiConverterTypeViaductClient.lift(handle)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeClient_lower(_ value: Client) -> UInt64 {
-    return FfiConverterTypeClient.lower(value)
+public func FfiConverterTypeViaductClient_lower(_ value: ViaductClient) -> UInt64 {
+    return FfiConverterTypeViaductClient.lower(value)
 }
 
 
