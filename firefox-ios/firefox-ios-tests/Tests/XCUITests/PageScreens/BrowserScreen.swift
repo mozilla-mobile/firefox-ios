@@ -53,6 +53,19 @@ final class BrowserScreen {
         }
     }
 
+    /// Negative variant of `assertAddressBarValueEquals`: waits for `expected`, then checks it holds for
+    /// `stableDuration`, so a late inline autocompletion still fails the check.
+    func assertAddressBarValueStaysEqual(_ expected: String, for stableDuration: TimeInterval = 2) {
+        assertAddressBarValueEquals(expected)
+        let changes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", expected),
+                                                object: addressBar)
+        changes.isInverted = true
+        guard XCTWaiter().wait(for: [changes], timeout: stableDuration) == .completed else {
+            XCTFail("Expected the address bar to stay '\(expected)', found '\(addressBar.value as? String ?? "nil")'")
+            return
+        }
+    }
+
     /// Typing over a selected URL replaces it, so the field starts with `typedText`, possibly followed by an
     /// inline autocompletion, and none of `previousValue` is left.
     func assertAddressBarReplaced(_ previousValue: String, byTyping typedText: String, timeout: TimeInterval = TIMEOUT) {

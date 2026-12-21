@@ -219,6 +219,57 @@ final class SearchSettingsScreen {
         assertRowExists(sel.LEARN_MORE_ABOUT_FIREFOX_SUGGEST_ROW)
     }
 
+    func openAddSearchEngine() {
+        let addRow = sel.ADD_SEARCH_ENGINE_ROW.element(in: app)
+        BaseTestCase().scrollToElement(addRow, isHittable: true)
+        addRow.waitAndTap()
+    }
+
+    func typeCustomEngineTitle(_ title: String) {
+        let titleField = sel.CUSTOM_ENGINE_TITLE_FIELD.element(in: app)
+        XCTAssertTrue(titleField.tapAndTypeTextWhenFocused(title), "The custom engine title field never got focus")
+    }
+
+    func pasteCustomEngineURL(_ url: String) {
+        let urlField = sel.CUSTOM_ENGINE_URL_FIELD.element(in: app)
+        let pasteOption = sel.CUSTOM_ENGINE_PASTE_OPTION.element(in: app)
+        // Pasted through the system edit menu, not read by the app itself (unlike the Today widget tests),
+        // so iOS 27 still delivers it. The value check catches it if that ever stops working.
+        UIPasteboard.general.string = url
+        urlField.waitAndTap()
+        urlField.pressWithRetry(duration: 1.5, element: pasteOption)
+        pasteOption.waitAndTap()
+        BaseTestCase().mozWaitForValueContains(urlField, value: url)
+    }
+
+    func tapSaveCustomEngine() {
+        sel.CUSTOM_ENGINE_SAVE_BUTTON.element(in: app).waitAndTap()
+    }
+
+    /// Adds an engine from Settings → Search and waits to be back on the Search settings screen.
+    func addCustomSearchEngine(title: String, url: String) {
+        openAddSearchEngine()
+        typeCustomEngineTitle(title)
+        pasteCustomEngineURL(url)
+        tapSaveCustomEngine()
+        BaseTestCase().mozWaitForElementToNotExist(sel.CUSTOM_ENGINE_PASTE_BANNER.element(in: app))
+        BaseTestCase().mozWaitForElementToNotExist(sel.CUSTOM_ENGINE_SAVE_BUTTON.element(in: app))
+        assertNavBarVisible()
+    }
+
+    func deleteCustomSearchEngine(named engineName: String) {
+        sel.EDIT_BUTTON.element(in: app).waitAndTap()
+        sel.deleteEngineButton(named: engineName).element(in: app).waitAndTap()
+        sel.DELETE_ENGINE_CONFIRM_BUTTON.element(in: app).waitAndTap()
+    }
+
+    func assertCustomEngineFormErrorAlertShown() {
+        BaseTestCase().waitForElementsToExist([
+            sel.CUSTOM_ENGINE_FORM_ERROR_ALERT.element(in: app),
+            sel.CUSTOM_ENGINE_FORM_ERROR_MESSAGE.element(in: app)
+        ])
+    }
+
     /// Rows further down the search settings table are only added to the accessibility tree once the
     /// table view has scrolled them into range, hence the scroll before every assertion.
     private func assertRowExists(_ selector: Selector) {
