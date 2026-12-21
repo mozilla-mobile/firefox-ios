@@ -422,7 +422,7 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         let disconnectSection = SettingSection(title: nil, footerTitle: nil, children: [disconnect])
 
         var sections = [manageSection, enginesSection, deviceNameSection, disconnectSection]
-        
+
         if perDeviceSyncEnabled,
            profile.prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true {
             let banner = SyncUpdateBannerSetting(
