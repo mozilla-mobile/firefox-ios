@@ -57,6 +57,8 @@ protocol SettingsSelectorsSet {
     var AD_BLOCKER_SWITCH: Selector { get }
 
     // Send Data
+    var SEND_TECHNICAL_DATA_SWITCH: Selector { get }
+    var SEND_CRASH_REPORTS_SWITCH: Selector { get }
 
     // Translation
     var TRANSLATION_CELL_TITLE: Selector { get }
@@ -110,6 +112,8 @@ struct SettingsSelectors: SettingsSelectorsSet {
         static let summarizeCell = AccessibilityIdentifiers.Settings.Summarize.title
         static let quickAnswersCell = AccessibilityIdentifiers.Settings.QuickAnswers.title
         static let generalSectionHeader = "GENERAL"
+        static let sendTechnicalData = AccessibilityIdentifiers.Settings.SendData.sendTechnicalDataTitle
+        static let sendCrashReports = AccessibilityIdentifiers.Settings.SendData.sendCrashReportsTitle
     }
 
     // Core Element Selector
@@ -388,6 +392,34 @@ struct SettingsSelectors: SettingsSelectorsSet {
         )
     }
 
+    private let SEND_TECHNICAL_DATA_CELL = Selector.tableCellById(
+        IDs.sendTechnicalData,
+        description: "Send Technical and Interaction Data settings cell",
+        groups: ["settings", "send data"]
+    )
+
+    private let SEND_CRASH_REPORTS_CELL = Selector.tableCellById(
+        IDs.sendCrashReports,
+        description: "Automatically Send Crash Reports settings cell",
+        groups: ["settings", "send data"]
+    )
+
+    var SEND_TECHNICAL_DATA_SWITCH: Selector {
+        Selector.element(.switch,
+                         in: SEND_TECHNICAL_DATA_CELL,
+                         value: IDs.sendTechnicalData,
+                         description: "Switch in the Send Technical and Interaction Data settings cell",
+                         groups: ["settings", "send data"])
+    }
+
+    var SEND_CRASH_REPORTS_SWITCH: Selector {
+        Selector.element(.switch,
+                         in: SEND_CRASH_REPORTS_CELL,
+                         value: IDs.sendCrashReports,
+                         description: "Switch in the Automatically Send Crash Reports settings cell",
+                         groups: ["settings", "send data"])
+    }
+
     let GENERAL_SECTION_HEADER = Selector.staticTextInTablesByLabel(
         IDs.generalSectionHeader,
         description: "General section header in Settings",
@@ -487,6 +519,6 @@ struct SettingsSelectors: SettingsSelectorsSet {
          HOMEPAGE_CELL, NAVIGATION_TOOLBAR_HOME_BUTTON, NAVIGATION_TOOLBAR_NEW_TAB_BUTTON, DEFAULT_BROWSER_CELL,
          SEARCH_CELL, BROWSING_CELL_TITLE, BLOCK_IMAGES_SWITCH_TITLE, AD_BLOCKER_SWITCH, NO_IMAGE_MODE_STATUS_SWITCH,
          TRANSLATION_CELL_TITLE, SUMMARIZE_CELL, QUICK_ANSWERS_CELL, GENERAL_SECTION_HEADER, APPEARANCE_NAVIGATION_BAR,
-         DARK_MODE_TOGGLE]
+         DARK_MODE_TOGGLE, SEND_TECHNICAL_DATA_SWITCH, SEND_CRASH_REPORTS_SWITCH]
     }
 }

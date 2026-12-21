@@ -82,7 +82,18 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
     func testModernTermsOfServiceScreen() {
         launchApp()
 
+        // Step 1: The ToS card shows the Continue button
         onboardingScreen.assertModernTermsOfServiceScreen()
+
+        // Step 2: Continue opens the next onboarding card
+        onboardingScreen.handleTermsOfService()
+        onboardingScreen.assertModernWelcomeScreen()
+
+        // Step 3: Both data collection toggles are on in Settings
+        onboardingScreen.closeTour()
+        firefoxHomePageScreen.dismissNewChangesPopupIfNeeded()
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.assertDataCollectionSwitchesAreOn()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035799
