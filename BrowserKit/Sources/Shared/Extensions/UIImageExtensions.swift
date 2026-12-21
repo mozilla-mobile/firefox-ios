@@ -106,7 +106,7 @@ extension UIImage {
             let green = min(1, CGFloat(pixelData[i + 1]) / 255 / alpha)
             let blue = min(1, CGFloat(pixelData[i + 2]) / 255 / alpha)
 
-            // Rec. 709 luma weights
+            // Rec. 709 luma weights: how bright each color channel looks to the human eye
             luminanceSum += (0.2126 * red + 0.7152 * green + 0.0722 * blue) * alpha
             alphaWeightSum += alpha
         }
