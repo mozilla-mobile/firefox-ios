@@ -68,18 +68,19 @@ class CopyPasteTest: BaseTestCase {
         }
         searchOrEnterAddressTextField.tap()
         waitForExistence(app.keyboards.keys.element(at: 0))
-        searchOrEnterAddressTextField.tap()
 
         // Copy URL into clipboard
         // On iOS 27 the edit menu's ">" button is "Next Page"; "Forward" would match the
         // browser toolbar button hidden behind the keyboard.
+        let editMenuElement: XCUIElement
         if #unavailable(iOS 16) {
-            waitForHittable(app.menuItems["show.next.items.menu.button"].firstMatch)
+            editMenuElement = app.menuItems["show.next.items.menu.button"].firstMatch
         } else if #available(iOS 27, *) {
-            waitForHittable(iPad() ? app.buttons["Next Page"] : app.menuItems["Copy"])
+            editMenuElement = iPad() ? app.buttons["Next Page"] : app.menuItems["Copy"]
         } else {
-            waitForHittable(app.buttons["Forward"].firstMatch)
+            editMenuElement = app.buttons["Forward"].firstMatch
         }
+        tapUntilEditMenuShows(searchOrEnterAddressTextField, menuElement: editMenuElement)
         if iPad(), #available(iOS 27, *) {
             app.buttons["Next Page"].tap()
             XCTAssertTrue(app.buttons["Copy"].isEnabled)
@@ -101,6 +102,18 @@ class CopyPasteTest: BaseTestCase {
         // searchOrEnterAddressTextField.typeText("mozilla")
         // waitForExistence(app.buttons["Search for mozilla"])
         // XCTAssertTrue(app.buttons[UIPasteboard.general.string!].isEnabled)
+    }
+
+    /// Taps the focused `field` until its edit menu shows `menuElement`. On CI a tap sometimes opens
+    /// no menu at all, so tapping again beats waiting out the full timeout.
+    private func tapUntilEditMenuShows(_ field: XCUIElement, menuElement: XCUIElement, attempts: Int = 3) {
+        let hittable = NSPredicate(format: "isHittable == true")
+        for _ in 0..<attempts {
+            field.tap()
+            let expectation = XCTNSPredicateExpectation(predicate: hittable, object: menuElement)
+            if XCTWaiter().wait(for: [expectation], timeout: 5) == .completed { return }
+        }
+        waitForHittable(menuElement)
     }
 
     // Smoketest
