@@ -567,6 +567,10 @@ class Tab: NSObject,
         // which allows the content appear beneath the toolbars in the BrowserViewController
         webView.scrollView.layer.masksToBounds = false
 
+        // A recreated webview (e.g. after a VPN proxy change or offload) must keep the tab's zoom,
+        // since ZoomPageManager only updates it when `pageZoom` itself changes
+        webView.setValue(pageZoom, forKey: "viewScale")
+
         restore(webView, interactionState: restoreSessionData)
 
         self.webView = webView
