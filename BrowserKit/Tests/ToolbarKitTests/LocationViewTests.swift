@@ -165,6 +165,18 @@ final class LocationViewTests: XCTestCase {
         XCTAssertEqual(subject.searchEngineContentView.alpha, 1, "The search engine view should stay visible.")
     }
 
+    func testConfigure_whenNotEditingWithURLAndNoLockIcon_hidesSearchEngineAlpha() {
+        let subject = createSubject()
+        invalidateIconAlphas(on: subject)
+
+        subject.configure(makeConfig(url: testURL, lockIconImageName: nil), delegate: delegate)
+
+        XCTAssertEqual(subject.lockIconButton.alpha, 0, "The lock icon should be hidden without a lock icon image.")
+        XCTAssertEqual(subject.searchEngineContentView.alpha,
+                       0,
+                       "The search engine view should be hidden while it is out of the container.")
+    }
+
     func testLocationTextFieldDidBeginEditing_whenNotEditing_notifiesDelegate() {
         let subject = createSubject()
         subject.configure(makeConfig(url: nil, isEditing: false), delegate: delegate)
