@@ -80,10 +80,10 @@ class DomainAutocompleteTests: BaseTestCase {
 
         // First delete the autocompleted part
         browserScreen.typeOnSearchBar(text: "\u{0008}")
-        browserScreen.assertAddressBarContains(value: "moz")
+        browserScreen.assertAddressBarValueStaysEqual("moz")
         // Then remove an extra char and check that the autocompletion stops working
         browserScreen.typeOnSearchBar(text: "\u{0008}")
-        browserScreen.assertAddressBarContains(value: "mo")
+        browserScreen.assertAddressBarValueStaysEqual("mo")
         // Then write another letter and the autocompletion works again
         browserScreen.typeOnSearchBar(text: "z")
         browserScreen.assertAddressBarContains(value: "moz")
@@ -128,14 +128,14 @@ class DomainAutocompleteTests: BaseTestCase {
         browserScreen.tapAddressBar()
         browserScreen.typeOnSearchBar(text: "baz")
         // Check there is not more text added, just what user typed
-        browserScreen.assertAddressBarValueEquals("baz")
+        browserScreen.assertAddressBarValueStaysEqual("baz")
 
         // Ensure we don't match against TLDs, other characters (., :, /),
         // strings that don't start a word or words outside of the domain
         for typedText in [".com", ".", ":", "/", "tter", "login"] {
             browserScreen.clearURL()
             browserScreen.typeOnSearchBar(text: typedText)
-            browserScreen.assertAddressBarValueEquals(typedText)
+            browserScreen.assertAddressBarValueStaysEqual(typedText)
         }
     }
 
@@ -145,15 +145,15 @@ class DomainAutocompleteTests: BaseTestCase {
     func test2DefaultDomains() {
         browserScreen.tapAddressBar()
         browserScreen.typeOnSearchBar(text: "a")
-        browserScreen.assertAddressBarValueEquals("a")
+        browserScreen.assertAddressBarValueStaysEqual("a")
 
         browserScreen.clearURL()
         browserScreen.typeOnSearchBar(text: "an")
-        browserScreen.assertAddressBarValueEquals("an")
+        browserScreen.assertAddressBarValueStaysEqual("an")
 
         browserScreen.clearURL()
         browserScreen.typeOnSearchBar(text: "anc")
-        browserScreen.assertAddressBarValueEquals("anc")
+        browserScreen.assertAddressBarValueStaysEqual("anc")
     }
 
     // Test mixed case autocompletion.
@@ -172,7 +172,7 @@ class DomainAutocompleteTests: BaseTestCase {
         browserScreen.clearURL()
         browserScreen.typeOnSearchBar(text: "    moz ")
         // No autocompletion, just what user typed
-        browserScreen.assertAddressBarValueEquals("    moz ")
+        browserScreen.assertAddressBarValueStaysEqual("    moz ")
     }
 
     // The autocomplete does not display the history item from the DB. Workaround is to manually visit "mozilla.org".

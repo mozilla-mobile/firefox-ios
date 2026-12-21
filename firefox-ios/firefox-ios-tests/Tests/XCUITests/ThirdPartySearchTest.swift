@@ -60,7 +60,7 @@ class ThirdPartySearchTest: BaseTestCase {
         waitUntilPageLoad()
 
         // Ensure that the default search is MDN
-        browserScreen.assertAddressBarContains(value: "developer.mozilla.org")
+        browserScreen.assertAddressBarValueEquals("developer.mozilla.org")
         browserScreen.assertWebViewShowsText(containing: "MDN")
     }
 

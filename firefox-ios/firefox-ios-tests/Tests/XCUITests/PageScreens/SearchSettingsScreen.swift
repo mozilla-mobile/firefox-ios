@@ -233,10 +233,13 @@ final class SearchSettingsScreen {
     func pasteCustomEngineURL(_ url: String) {
         let urlField = sel.CUSTOM_ENGINE_URL_FIELD.element(in: app)
         let pasteOption = sel.CUSTOM_ENGINE_PASTE_OPTION.element(in: app)
+        // Pasted through the system edit menu, not read by the app itself (unlike the Today widget tests),
+        // so iOS 27 still delivers it. The value check catches it if that ever stops working.
         UIPasteboard.general.string = url
         urlField.waitAndTap()
         urlField.pressWithRetry(duration: 1.5, element: pasteOption)
         pasteOption.waitAndTap()
+        BaseTestCase().mozWaitForValueContains(urlField, value: url)
     }
 
     func tapSaveCustomEngine() {
