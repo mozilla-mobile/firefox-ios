@@ -157,6 +157,21 @@ final class LocationViewTests: XCTestCase {
                        "The search engine view should be visible when editing starts on an empty centered field.")
     }
 
+    func testConfigure_whenCenteredAndEmptyStopsEditing_hidesSearchEngineAlpha() {
+        let subject = createSubject()
+        invalidateIconAlphas(on: subject)
+
+        subject.configure(makeConfig(url: nil, isEditing: true), delegate: delegate, uxConfig: .experiment())
+        XCTAssertEqual(subject.searchEngineContentView.alpha, 1, "The search engine view should start visible.")
+
+        subject.configure(makeConfig(url: nil), delegate: delegate, uxConfig: .experiment())
+
+        XCTAssertTrue(subject.iconContainerStackView.arrangedSubviews.isEmpty)
+        XCTAssertEqual(subject.searchEngineContentView.alpha,
+                       0,
+                       "The search engine view should be hidden when editing stops on an empty centered field.")
+    }
+
     func testConfigure_whenNotCenteredAndEmptyNotEditing_showsSearchEngineAlpha() {
         let subject = createSubject()
         invalidateIconAlphas(on: subject)
