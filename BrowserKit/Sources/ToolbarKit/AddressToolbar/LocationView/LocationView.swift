@@ -412,8 +412,7 @@ final class LocationView: UIView,
         let shouldShowSearchIcon = hasPageContent && isDisplayingSearchTerm
         let shouldShowLockIcon = hasPageContent && !isDisplayingSearchTerm && lockIconImageName != nil
 
-        // The alpha follows container membership, so the search engine view fades in when it is added back
-        // on focus instead of appearing over the sliding text.
+        // The alpha follows container membership so the search engine view fades in when it is added back on focus.
         let isSearchEngineInContainer = iconContainerStackView.arrangedSubviews.contains { $0 === searchEngineContentView }
         let searchEngineAlpha: CGFloat = isSearchEngineInContainer ? 1 : 0
         let lockIconAlpha: CGFloat = shouldShowLockIcon ? 1 : 0
