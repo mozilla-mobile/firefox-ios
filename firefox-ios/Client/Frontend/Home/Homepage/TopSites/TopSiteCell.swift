@@ -24,8 +24,8 @@ class TopSiteCell: UICollectionViewCell, ReusableCell {
         static let transparencyThreshold: CGFloat = 15
         static let darkFaviconLuminanceThreshold: CGFloat = 0.3
         static let lightFaviconLuminanceThreshold: CGFloat = 0.9
-        static let darkFaviconTileColor: UIColor = .white
-        static let lightFaviconTileColor: UIColor = .black
+        static let darkFaviconTileColor: UIColor = LightTheme().colors.layer5
+        static let lightFaviconTileColor: UIColor = DarkTheme().colors.layer5
     }
 
     private(set) var rootContainer: UIView = .build { view in
