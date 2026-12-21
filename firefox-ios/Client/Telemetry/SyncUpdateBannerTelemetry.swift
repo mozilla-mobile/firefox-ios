@@ -15,8 +15,8 @@ struct SyncUpdateBannerTelemetry {
         gleanWrapper.recordEvent(for: GleanMetrics.SyncSettings.cwtsUpgradeNoticeShown)
     }
 
-    func recordLinkClicked() {
-        gleanWrapper.recordEvent(for: GleanMetrics.SyncSettings.cwtsUpgradeNoticeLinkClicked)
+    func recordLinkTapped() {
+        gleanWrapper.recordEvent(for: GleanMetrics.SyncSettings.cwtsUpgradeNoticeLinkTapped)
     }
 
     func recordDismissed() {

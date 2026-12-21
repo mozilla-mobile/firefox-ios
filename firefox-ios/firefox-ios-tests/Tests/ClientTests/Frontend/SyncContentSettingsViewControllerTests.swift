@@ -256,7 +256,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
 
         let events = gleanWrapper.savedEvents.compactMap { $0 as? EventMetricType<NoExtras> }
         XCTAssertEqual(events.count, 2)
-        XCTAssertTrue(events.allSatisfy { $0 === GleanMetrics.SyncSettings.cwtsUpgradeNoticeLinkClicked })
+        XCTAssertTrue(events.allSatisfy { $0 === GleanMetrics.SyncSettings.cwtsUpgradeNoticeLinkTapped })
     }
 
     func testSyncUpdateLearnMoreURL_includesLocaleAndInProductParameters() throws {
@@ -264,6 +264,22 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
         XCTAssertEqual(url.host, "support.mozilla.org")
         XCTAssertEqual(url.path, "/fr/kb/how-sync-choices-work-across-your-devices")
         XCTAssertEqual(url.query, "as=u&utm_source=inproduct")
+    }
+
+    func testSyncUpdateBanner_afterReuseAndThemeChange_preservesLearnMoreLink() throws {
+        let banner = SyncUpdateBannerCell(style: .default, reuseIdentifier: nil)
+        banner.applyTheme(theme: LightTheme())
+        banner.prepareForReuse()
+        let theme = DarkTheme()
+        banner.applyTheme(theme: theme)
+
+        let textView = try message(in: banner)
+        XCTAssertTrue(textView.isDescendant(of: banner.contentView))
+        XCTAssertEqual(textView.textColor, theme.colors.textSecondary)
+        XCTAssertEqual(textView.linkTextAttributes[.foregroundColor] as? UIColor, theme.colors.textAccent)
+        let linkStart = String.Settings.Sync.UpdateBanner.Body.utf16.count + 1
+        let link = textView.attributedText.attribute(.link, at: linkStart, effectiveRange: nil) as? URL
+        XCTAssertEqual(link, SupportUtils.URLForSyncUpdateLearnMore())
     }
 
     func testSyncUpdateBanner_atLargeRightToLeftTextSize_keepsBothActionsWithinCell() throws {

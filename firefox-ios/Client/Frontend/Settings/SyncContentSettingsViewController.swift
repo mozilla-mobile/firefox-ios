@@ -261,9 +261,10 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         forRowAt indexPath: IndexPath
     ) {
         super.tableView(tableView, willDisplay: cell, forRowAt: indexPath)
-        guard cell is SyncUpdateBannerCell, !hasPresentedSyncUpdateBanner else { return }
-        hasPresentedSyncUpdateBanner = true
-        syncUpdateBannerTelemetry.recordShown()
+        if cell is SyncUpdateBannerCell, !hasPresentedSyncUpdateBanner {
+            hasPresentedSyncUpdateBanner = true
+            syncUpdateBannerTelemetry.recordShown()
+        }
     }
 
     private func dismissSyncUpdateBanner() {
@@ -278,7 +279,7 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
     }
 
     private func openSyncUpdateLearnMore(_ url: URL) {
-        syncUpdateBannerTelemetry.recordLinkClicked()
+        syncUpdateBannerTelemetry.recordLinkTapped()
         guard let navigationController else { return }
 
         let viewController = SettingsContentViewController(
@@ -420,15 +421,16 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         let disconnect = DisconnectSetting(settings: self)
         let disconnectSection = SettingSection(title: nil, footerTitle: nil, children: [disconnect])
 
-        let accountSections = [manageSection, enginesSection, deviceNameSection, disconnectSection]
-        guard perDeviceSyncEnabled,
-              profile.prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true
-        else { return accountSections }
-
-        let banner = SyncUpdateBannerSetting(
-            onLearnMore: { [weak self] url in self?.openSyncUpdateLearnMore(url) },
-            onClose: { [weak self] in self?.dismissSyncUpdateBanner() }
-        )
-        return [SettingSection(title: nil, footerTitle: nil, children: [banner])] + accountSections
+        var sections = [manageSection, enginesSection, deviceNameSection, disconnectSection]
+        
+        if perDeviceSyncEnabled,
+           profile.prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true {
+            let banner = SyncUpdateBannerSetting(
+                onLearnMore: { [weak self] url in self?.openSyncUpdateLearnMore(url) },
+                onClose: { [weak self] in self?.dismissSyncUpdateBanner() }
+            )
+            sections.insert(SettingSection(title: nil, footerTitle: nil, children: [banner]), at: 0)
+        }
+        return sections
     }
 }

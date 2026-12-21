@@ -34,10 +34,11 @@ sync_settings:
     notification_emails:
       - fx-ios-data-stewards@mozilla.com
     expires: never
-  cwts_upgrade_notice_link_clicked:
+  cwts_upgrade_notice_link_tapped:
     type: event
     description: |
       Recorded when the user taps Learn more in the per-device Sync update notice in Account settings.
+      The corresponding Desktop probe is cwts_upgrade_notice_link_clicked.
     bugs:
       - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
     data_reviews:
