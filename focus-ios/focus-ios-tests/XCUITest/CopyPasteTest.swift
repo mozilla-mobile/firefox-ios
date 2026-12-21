@@ -104,14 +104,19 @@ class CopyPasteTest: BaseTestCase {
         // XCTAssertTrue(app.buttons[UIPasteboard.general.string!].isEnabled)
     }
 
-    /// Taps the focused `field` until its edit menu shows `menuElement`. On CI a tap sometimes opens
-    /// no menu at all, so tapping again beats waiting out the full timeout.
+    /// Taps the focused `field` until its edit menu shows `menuElement`. A tap can collapse the
+    /// selection instead, leaving a menu without Copy, so "Select All" restores it.
     private func tapUntilEditMenuShows(_ field: XCUIElement, menuElement: XCUIElement, attempts: Int = 3) {
         let hittable = NSPredicate(format: "isHittable == true")
+        let selectAll = app.menuItems["Select All"]
         for _ in 0..<attempts {
             field.tap()
             let expectation = XCTNSPredicateExpectation(predicate: hittable, object: menuElement)
             if XCTWaiter().wait(for: [expectation], timeout: 5) == .completed { return }
+            if selectAll.isHittable {
+                selectAll.tap()
+                break
+            }
         }
         waitForHittable(menuElement)
     }
