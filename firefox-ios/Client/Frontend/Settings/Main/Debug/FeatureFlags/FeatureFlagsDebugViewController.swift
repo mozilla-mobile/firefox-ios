@@ -495,6 +495,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .vpnReloadAfterExpiredPass,
+                titleText: format(string: "VPN Reload After Expired Pass"),
+                statusText: format(string: "Toggle to reload a VPN error page once an expired pass is rotated on resume")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .vpnStatusPill,
                 titleText: format(string: "VPN Status Pill"),
                 statusText: format(string: "Toggle to show the VPN status when returning to the app")

@@ -1465,6 +1465,11 @@ final class TabManagerImplementation: NSObject,
         )
     }
 
+    func reloadSelectedTabIfShowingError(code: Int) {
+        guard let selectedTab, selectedTab.errorPageCode == code else { return }
+        selectedTab.reload()
+    }
+
     func addPopupForParentTab(profile: any Profile, parentTab: Tab, configuration: WKWebViewConfiguration) -> Tab {
         assert(Thread.isMainThread)
         let popup = Tab(profile: profile,

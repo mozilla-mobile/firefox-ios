@@ -22,7 +22,10 @@ final class MockVPNGuardian: VPNGuardianProviding, @unchecked Sendable {
     var passDelay: TimeInterval = 0
     var passRotationInitialPasses: [VPNProxyPass] = []
     var onPassRotation: (() -> Void)?
+    /// Returned by the first `passRotation` call.
     let rotation = AsyncThrowingStream<VPNProxyPass, Error>.makeStream()
+    /// A fresh stream per later call, since cancelling a rotation (e.g. on pause) finishes its stream.
+    private(set) var laterRotations: [AsyncThrowingStream<VPNProxyPass, Error>.Continuation] = []
 
     func getPass() async throws -> VPNProxyPass {
         let delay = passDelay
@@ -41,6 +44,9 @@ final class MockVPNGuardian: VPNGuardianProviding, @unchecked Sendable {
     func passRotation(after initial: VPNProxyPass) -> AsyncThrowingStream<VPNProxyPass, Error> {
         passRotationInitialPasses.append(initial)
         onPassRotation?()
-        return rotation.stream
+        guard passRotationInitialPasses.count > 1 else { return rotation.stream }
+        let later = AsyncThrowingStream<VPNProxyPass, Error>.makeStream()
+        laterRotations.append(later.continuation)
+        return later.stream
     }
 }
