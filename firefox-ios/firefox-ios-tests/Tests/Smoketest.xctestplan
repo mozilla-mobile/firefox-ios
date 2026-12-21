@@ -360,7 +360,6 @@
         "ModernKitOnboardingTests\/testModernManageBottomSheetDisplayAndDismissal()",
         "ModernKitOnboardingTests\/testModernPrivacyNoticeLinkDisplayAndDismissal()",
         "ModernKitOnboardingTests\/testModernTechnicalDataToggle()",
-        "ModernKitOnboardingTests\/testModernTermsOfServiceScreen()",
         "ModernKitOnboardingTests\/testModernTermsOfUseLinkDisplayAndDismissal()",
         "ModernOnboardingTests\/testModernOnboardingAccessibility()",
         "ModernOnboardingTests\/testModernOnboardingMultipleChoiceUI()",

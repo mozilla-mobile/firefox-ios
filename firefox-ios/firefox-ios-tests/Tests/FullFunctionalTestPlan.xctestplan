@@ -156,6 +156,7 @@
         "MicrosurveyTests",
         "ModernKitOnboardingTests\/testModernKitOnboardingFullFlowToSAlreadyAccepted()",
         "ModernKitOnboardingTests\/testModernKitOnboardingFullFlowWithToS()",
+        "ModernKitOnboardingTests\/testModernTermsOfServiceScreen()",
         "ModernOnboardingTests\/testModernOnboardingFullFlowToSAlreadyAccepted()",
         "ModernOnboardingTests\/testModernOnboardingFullFlowWithToS()",
         "NavigationTest\/testLongPressLinkOptions()",
