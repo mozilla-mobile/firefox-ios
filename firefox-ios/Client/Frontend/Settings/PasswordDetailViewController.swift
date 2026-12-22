@@ -19,7 +19,6 @@ class PasswordDetailViewController: SensitiveViewController,
     var themeListenerCancellable: Any?
     var notificationCenter: NotificationProtocol
     private lazy var editMenuInteraction = UIEditMenuInteraction(delegate: self)
-    private weak var editMenuCell: LoginDetailTableViewCell?
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
 
@@ -369,16 +368,21 @@ extension PasswordDetailViewController: UITableViewDataSource {
 // MARK: - UITableViewDelegate
 extension PasswordDetailViewController: UITableViewDelegate {
     private func showMenuOnSingleTap(forIndexPath indexPath: IndexPath) {
-        guard let cellType = viewModel.cellType(atIndexPath: indexPath),
-            cellType.shouldShowMenu,
-            let cell = tableView.cellForRow(at: indexPath) as? LoginDetailTableViewCell
-        else { return }
+        guard let cell = menuCell(at: indexPath) else { return }
 
         cell.becomeFirstResponder()
 
-        editMenuCell = cell
         let sourcePoint = CGPoint(x: cell.frame.midX, y: cell.frame.minY)
-        editMenuInteraction.presentEditMenu(with: UIEditMenuConfiguration(identifier: nil, sourcePoint: sourcePoint))
+        let configuration = UIEditMenuConfiguration(identifier: indexPath as NSIndexPath, sourcePoint: sourcePoint)
+        editMenuInteraction.presentEditMenu(with: configuration)
+    }
+
+    private func menuCell(at indexPath: IndexPath?) -> LoginDetailTableViewCell? {
+        guard !isEditingFieldData,
+              let indexPath,
+              viewModel.cellType(atIndexPath: indexPath)?.shouldShowMenu == true
+        else { return nil }
+        return tableView.cellForRow(at: indexPath) as? LoginDetailTableViewCell
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -522,9 +526,17 @@ extension PasswordDetailViewController: @MainActor UIEditMenuInteractionDelegate
         menuFor configuration: UIEditMenuConfiguration,
         suggestedActions: [UIMenuElement]
     ) -> UIMenu? {
-        guard let editMenuCell else { return nil }
-        let actions = menuActions(for: editMenuCell)
+        guard let cell = menuCell(for: configuration) else { return nil }
+        let actions = menuActions(for: cell)
         return actions.isEmpty ? nil : UIMenu(children: actions)
+    }
+
+    /// Taps identify their row through the configuration's identifier. Menus UIKit presents itself,
+    /// such as on a secondary click, only carry the location in the table view.
+    private func menuCell(for configuration: UIEditMenuConfiguration) -> LoginDetailTableViewCell? {
+        let indexPath = configuration.identifier as? IndexPath
+            ?? tableView.indexPathForRow(at: configuration.sourcePoint)
+        return menuCell(at: indexPath)
     }
 
     func menuActions(for cell: LoginDetailTableViewCell) -> [UIAction] {
