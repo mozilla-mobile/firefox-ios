@@ -72,9 +72,7 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
 
     private var shouldSuppressAccessoryViewOniPad: Bool {
         guard #available(iOS 26.0, *), UIDevice.current.userInterfaceIdiom == .pad else { return false }
-        let isHardwareKeyboardConnected = GCKeyboard.coalesced != nil
-
-        return isHardwareKeyboardConnected
+        return GCKeyboard.coalesced != nil
     }
 
     func configure(delegate: TabWebViewDelegate,

@@ -69,7 +69,11 @@ extension UIViewController {
         vcBeingPresented: UIViewController,
         topTabsVisible: Bool
     ) {
-        guard let uuid = (view as ThemeUUIDIdentifiable).currentWindowUUID else { return }
+        // A full screen modal removes the presenter's view from the window, so prefer the
+        // presenter's own window UUID over the one derived from its view.
+        guard let uuid = (self as? ThemeUUIDIdentifiable)?.currentWindowUUID
+                ?? (view as ThemeUUIDIdentifiable).currentWindowUUID
+        else { return }
 
         let vcToPresent = vcBeingPresented
         let buttonItem = UIBarButtonItem(

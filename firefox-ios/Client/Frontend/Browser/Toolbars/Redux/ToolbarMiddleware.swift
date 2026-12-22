@@ -60,9 +60,11 @@ final class ToolbarMiddleware {
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
         switch action {
         case let action as ToolbarModernAction:
-            handleToolbarModernAction(action, windowUUID: windowUUID)
+            handleToolbarModernAction(action, windowUUID: windowUUID, state: state)
         case let action as SearchSettingsModernAction:
             handleSearchSettingsAction(action, windowUUID: windowUUID)
+        case let action as RecentSearchModernAction:
+            handleRecentSearchAction(action)
         default:
             break
         }
@@ -73,12 +75,10 @@ final class ToolbarMiddleware {
             self.resolveGeneralBrowserMiddlewareActions(action: action)
         } else if let action = action as? ToolbarMiddlewareAction {
             self.resolveToolbarMiddlewareActions(action: action, state: state)
-        } else if let action = action as? ToolbarAction {
-            self.resolveToolbarActions(action: action, state: state)
         }
     }
 
-    private func handleToolbarModernAction(_ action: ToolbarModernAction, windowUUID: WindowUUID) {
+    private func handleToolbarModernAction(_ action: ToolbarModernAction, windowUUID: WindowUUID, state: AppState) {
         switch action {
         case .cancelEdit:
             // When editing ends, we need to also clear the address bar's search engine selection (if not default)
@@ -88,8 +88,21 @@ final class ToolbarMiddleware {
                     actionType: SearchEngineSelectionMiddlewareActionType.didClearAlternativeSearchEngine
                 )
             )
+        case .navigationMiddleButtonDidChange(let middleButton):
+            toolbarTelemetry.middleButtonType(middleButton)
+        case .urlDidChange:
+            updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: windowUUID, state: state)
         default:
             break
+        }
+    }
+
+    private func handleRecentSearchAction(_ action: RecentSearchModernAction) {
+        switch action {
+        case .didSubmitSearchTerm(let searchURL, let searchTerm, let isPrivateMode):
+            // Recent searches are only recorded in normal mode, since they are not available in private mode.
+            guard !isPrivateMode else { return }
+            recentSearchProvider.addRecentSearch(searchTerm, url: searchURL.absoluteString)
         }
     }
 
@@ -124,17 +137,19 @@ final class ToolbarMiddleware {
 
             toolbarTelemetry.middleButtonType(middleButton)
 
-            let action = ToolbarAction(
+            let configuration = ToolbarLoadConfiguration(
                 toolbarPosition: toolbarPosition,
                 toolbarLayout: toolbarLayout,
                 tabTrayButtonStyle: tabTrayButtonStyle,
                 isTranslucent: toolbarHelper.shouldBlur(),
                 middleButton: middleButton,
                 isTranslationsEnabled: prefs.boolForKey(PrefsKeys.Settings.translationsFeature) ?? true,
-                isNovaDesignEnabled: featureFlagsProvider.isEnabled(.novaDesign),
-                windowUUID: uuid,
-                actionType: ToolbarActionType.didLoadToolbars)
-            store.dispatch(action)
+                isNovaDesignEnabled: featureFlagsProvider.isEnabled(.novaDesign)
+            )
+            store.dispatch(
+                ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+                forWindowUUID: uuid
+            )
             dispatchGoogleLensAvailability(for: uuid)
 
         default:
@@ -168,34 +183,6 @@ final class ToolbarMiddleware {
 
         case ToolbarMiddlewareActionType.loadSummaryState:
             checkPageCanSummarize(action: action)
-
-        default:
-            break
-        }
-    }
-
-    private func resolveToolbarActions(action: ToolbarAction, state: AppState) {
-        switch action.actionType {
-        case ToolbarActionType.urlDidChange:
-            updateGoogleLensAvailabilityIfBrowsingModeChanged(windowUUID: action.windowUUID, state: state)
-
-        case ToolbarActionType.didSubmitSearchTerm:
-            // After a user submits a search term, we want to record it in our history storage via recent search provider.
-            // We only want to record when in normal mode since recent searches is not available for private mode.
-            guard let toolbarState = state.componentState(
-                ToolbarState.self,
-                for: .toolbar,
-                window: action.windowUUID
-            ) else {
-                return
-            }
-
-            guard let url = action.url, let searchTerm = action.searchTerm, !toolbarState.isPrivateMode else { return }
-            recentSearchProvider.addRecentSearch(searchTerm, url: url.absoluteString)
-
-        case ToolbarActionType.navigationMiddleButtonDidChange:
-            guard let middleButton = action.middleButton else { return }
-            toolbarTelemetry.middleButtonType(middleButton)
 
         default:
             break
@@ -325,8 +312,7 @@ final class ToolbarMiddleware {
 
         case .search:
             toolbarTelemetry.searchButtonTapped(isPrivate: toolbarState.isPrivateMode)
-            let action = ToolbarAction(windowUUID: action.windowUUID, actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: nil), forWindowUUID: action.windowUUID)
 
         case .summarizer:
             Task { @MainActor in

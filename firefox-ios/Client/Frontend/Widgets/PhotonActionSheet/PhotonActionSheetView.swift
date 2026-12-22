@@ -71,7 +71,7 @@ class PhotonActionSheetView: UIView, UIGestureRecognizerDelegate, ThemeApplicabl
         return label
     }()
 
-    private lazy var statusIcon: UIImageView = .build { icon in
+    private(set) lazy var statusIcon: UIImageView = .build { icon in
         icon.contentMode = .scaleAspectFit
         icon.clipsToBounds = true
         icon.layer.cornerRadius = UX.CornerRadius
@@ -314,8 +314,10 @@ class PhotonActionSheetView: UIView, UIGestureRecognizerDelegate, ThemeApplicabl
     private func setupActionName(action: SingleActionViewModel, name: String) {
         switch action.iconType {
         case .Image:
-            let image = UIImage(named: name)?.withRenderingMode(.alwaysTemplate)
-            statusIcon.image = image
+            let baseImage = UIImage(named: name)?.withRenderingMode(.alwaysTemplate)
+            statusIcon.image = action.isIconFlippedForRTL
+                ? baseImage?.imageFlippedForRightToLeftLayoutDirection()
+                : baseImage
 
         case .URL:
             let image = UIImage(named: name)?

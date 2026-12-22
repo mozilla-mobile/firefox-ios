@@ -38,6 +38,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         case header(CenterSearchBarLayoutConfiguration)
         case messageCard(CenterSearchBarLayoutConfiguration)
         case topSites(TextColor?, NumberOfTilesPerRow, ShouldShowSectionHeader)
+        case webWidget
         case notificationCard
         case centerSearchBar(CenterSearchBarLayoutConfiguration)
         case jumpBackIn(TextColor?, JumpBackInSectionLayoutConfiguration)
@@ -64,6 +65,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         case topSite(TopSiteConfiguration, TextColor?)
         case addShortcutTile(TextColor?)
         case topSiteEmpty(Int)
+        case webWidget
         case searchBar
         case jumpBackIn(JumpBackInTabConfiguration)
         case jumpBackInSyncedTab(JumpBackInSyncedTabConfiguration)
@@ -85,6 +87,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                 HomepageMessageCardCell.self,
                 TopSiteCell.self,
                 EmptyTopSiteCell.self,
+                WebWidgetCell.self,
                 SearchBarCell.self,
                 JumpBackInCell.self,
                 SyncedTabCell.self,
@@ -125,13 +128,15 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
     }
 
     func updateSnapshot(
-        state: HomepageState,
+        lens: HomepageLens,
+        isOrientationCompatibleWithCenterSearch: Bool,
         selectedNewsfeedCategoryID: String? = nil,
         jumpBackInDisplayConfig: JumpBackInSectionLayoutConfiguration,
         showiPadSetup: ShowiPadSetup = false,
         animatingDifferences: Bool = true,
         completion: (() -> Void)? = nil
     ) {
+        let state = lens.homepageState
         var snapshot = NSDiffableDataSourceSnapshot<HomeSection, HomeItem>()
 
         let textColor = state.wallpaperState.wallpaperConfiguration.textColor
@@ -139,8 +144,11 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                                          state.wallpaperState.wallpaperConfiguration.logoTextColor,
                                          showiPadSetup)
 
+        // Center Search: Configure the visibility of the center search. Unfortunately rotation doesn't live in Redux, but in
+        // imperative code paths. So that is why we check that all embed conditions are met including the portrait
+        // orientation.
         let centerSearchBarLayoutConfiguration = HomepageDiffableDataSource.CenterSearchBarLayoutConfiguration(
-            isShowingCenterSearchBar: state.searchBarState.isShowingCenterSearchBar,
+            isShowingCenterSearchBar: lens.shouldEmbedCenterSearch && isOrientationCompatibleWithCenterSearch,
             isShowingPrivacyNotice: state.privacyNoticeState.shouldShowPrivacyNotice,
             isShowingMessageCard: state.messageState.messageCardConfiguration != nil
         )
@@ -160,7 +168,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             snapshot.appendItems([.messageCard(configuration)], toSection: messageCardSection)
         }
 
-        if state.searchBarState.isShowingCenterSearchBar {
+        if lens.shouldEmbedCenterSearch && isOrientationCompatibleWithCenterSearch {
             let centerSearchBarSection = HomepageSection.centerSearchBar(centerSearchBarLayoutConfiguration)
             snapshot.appendSections([centerSearchBarSection])
             snapshot.appendItems([.searchBar], toSection: centerSearchBarSection)
@@ -176,6 +184,11 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             snapshot.appendItems(topSitesSnapshotData.items, toSection: topSitesSection)
         }
 
+        if state.webWidgetState.shouldShowSection {
+            snapshot.appendSections([.webWidget])
+            snapshot.appendItems([.webWidget], toSection: .webWidget)
+        }
+
         // While the onboarding notification card is shown we hide the tracker blocker
         if state.notificationCardState.shouldShowCard {
             snapshot.appendSections([.notificationCard])
@@ -188,7 +201,10 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             )
         }
 
-        if let (tabs, configuration) = getJumpBackInTabs(with: state.jumpBackInState, and: jumpBackInDisplayConfig) {
+        if let (tabs, configuration) = getJumpBackInTabs(
+            with: state.jumpBackInState,
+            and: jumpBackInDisplayConfig
+        ) {
             snapshot.appendSections([.jumpBackIn(textColor, configuration)])
             snapshot.appendItems(tabs, toSection: .jumpBackIn(textColor, configuration))
         }
@@ -202,7 +218,10 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         snapshot.appendSections([spacerSection])
         snapshot.appendItems([.spacer], toSection: spacerSection)
 
-        if let stories = getMerinoStories(with: state.merinoState, selectedNewsfeedCategoryID: selectedNewsfeedCategoryID) {
+        if let stories = getMerinoStories(
+            with: state.merinoState,
+            selectedNewsfeedCategoryID: selectedNewsfeedCategoryID
+        ) {
             let pocketSection = HomeSection.pocket(textColor)
             snapshot.appendSections([pocketSection])
             snapshot.appendItems(stories, toSection: pocketSection)

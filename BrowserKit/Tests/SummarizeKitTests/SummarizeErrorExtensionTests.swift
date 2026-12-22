@@ -31,7 +31,7 @@ final class SummarizeErrorExtensionTests: XCTestCase {
         errorMessages: LocalizedErrorsViewConfiguration(
             rateLimitedMessage: "",
             unsafeContentMessage: "",
-            summarizationNotAvailableMessage: "",
+            summarizationNotAvailableMessage: "summarizationNotAvailableMessage",
             pageStillLoadingMessage: "",
             genericErrorMessage: "",
             errorContentA11yId: "",
@@ -149,6 +149,21 @@ final class SummarizeErrorExtensionTests: XCTestCase {
         XCTAssertEqual(
             subject.errorButtonA11yId(for: configuration),
             configuration.termOfService.allowButtonA11yId
+        )
+    }
+
+    func test_shouldRetrySummarizing_forContentGatedError() {
+        let subject = SummarizerError.contentGated
+
+        XCTAssertEqual(subject.shouldRetrySummarizing, .close)
+    }
+
+    func test_description_forContentGatedError_returnsSummarizationNotAvailable() {
+        let subject = SummarizerError.contentGated
+
+        XCTAssertEqual(
+            subject.description(for: configuration.errorMessages),
+            configuration.errorMessages.summarizationNotAvailableMessage
         )
     }
 }

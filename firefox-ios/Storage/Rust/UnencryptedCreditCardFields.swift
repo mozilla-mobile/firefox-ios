@@ -34,18 +34,17 @@ public struct UnencryptedCreditCardFields: @unchecked Sendable {
     }
 
     public func convertToTempCreditCard() -> CreditCard {
-        let convertedCreditCard = CreditCard(guid: "",
-                                             ccName: self.ccName,
-                                             ccNumber: self.ccNumber,
-                                             ccNumberLast4: self.ccNumberLast4,
-                                             ccExpMonth: self.ccExpMonth,
-                                             ccExpYear: self.ccExpYear,
-                                             ccType: self.ccType,
-                                             timeCreated: Int64(Date().timeIntervalSince1970),
-                                             timeLastUsed: nil,
-                                             timeLastModified: Int64(Date().timeIntervalSince1970),
-                                             timesUsed: 0)
-        return convertedCreditCard
+        return CreditCard(guid: "",
+                          ccName: self.ccName,
+                          ccNumber: self.ccNumber,
+                          ccNumberLast4: self.ccNumberLast4,
+                          ccExpMonth: self.ccExpMonth,
+                          ccExpYear: self.ccExpYear,
+                          ccType: self.ccType,
+                          timeCreated: Int64(Date().timeIntervalSince1970),
+                          timeLastUsed: nil,
+                          timeLastModified: Int64(Date().timeIntervalSince1970),
+                          timesUsed: 0)
     }
 
     public func toUpdatableCreditCardFields() -> UpdatableCreditCardFields {

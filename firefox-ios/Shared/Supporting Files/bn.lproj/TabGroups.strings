@@ -1,0 +1,105 @@
+/* VoiceOver label for the artist’s paint palette icon in the tab group icon picker. */
+"TabGroups.IconNames.ArtPalette.v163" = "আর্ট প্যালেট";
+
+/* VoiceOver label for the bed icon option in the tab group icon picker. */
+"TabGroups.IconNames.Bed.v163" = "বিছানা";
+
+/* VoiceOver label for the lightning bolt icon in the tab group icon picker. */
+"TabGroups.IconNames.Bolt.v163" = "বজ্রপাত";
+
+/* VoiceOver label for the book icon option in the tab group icon picker. */
+"TabGroups.IconNames.Book.v163" = "বই";
+
+/* VoiceOver label for the briefcase icon option in the tab group icon picker. */
+"TabGroups.IconNames.Briefcase.v163" = "ব্রিফকেস";
+
+/* VoiceOver label for the car icon option in the tab group icon picker. */
+"TabGroups.IconNames.Car.v163" = "গাড়ি";
+
+/* VoiceOver label for the shopping cart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cart.v163" = "কার্ট";
+
+/* VoiceOver label for the bar chart icon in the tab group icon picker. */
+"TabGroups.IconNames.Chart.v163" = "বার চার্ট";
+
+/* VoiceOver label for the cloud icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cloud.v163" = "ক্লাউড";
+
+/* VoiceOver label for the game controller icon in the tab group icon picker. */
+"TabGroups.IconNames.Controller.v163" = "কনট্রোলার";
+
+/* VoiceOver label for the default tab stack icon option in the tab group icon picker. */
+"TabGroups.IconNames.Default.v163" = "ডিফল্ট, ট্যাব স্ট্যাক";
+
+/* VoiceOver label for the dumbbell icon option in the tab group icon picker. */
+"TabGroups.IconNames.Dumbbell.v163" = "ডাম্বেল";
+
+/* VoiceOver label for the graduation cap icon in the tab group icon picker. */
+"TabGroups.IconNames.Education.v163" = "শিক্ষা";
+
+/* VoiceOver label for the soccer ball icon in the tab group icon picker. */
+"TabGroups.IconNames.Field.v163" = "ফুটবল";
+
+/* VoiceOver label for the fire icon option in the tab group icon picker. */
+"TabGroups.IconNames.Fire.v163" = "আগুন";
+
+/* VoiceOver label for the flower icon option in the tab group icon picker. */
+"TabGroups.IconNames.Flower.v163" = "ফুল";
+
+/* VoiceOver label for the gift icon option in the tab group icon picker. */
+"TabGroups.IconNames.Gift.v163" = "উপহার";
+
+/* VoiceOver label for the hammer icon option in the tab group icon picker. */
+"TabGroups.IconNames.Hammer.v163" = "হাতুড়ি";
+
+/* VoiceOver label for the headphones icon option in the tab group icon picker. */
+"TabGroups.IconNames.Headphones.v163" = "হেডফোন";
+
+/* VoiceOver label for the heart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Heart.v163" = "হৃদয়";
+
+/* VoiceOver label for the house icon option in the tab group icon picker. */
+"TabGroups.IconNames.House.v163" = "বাড়ি";
+
+/* VoiceOver label for the photograph icon in the tab group icon picker. */
+"TabGroups.IconNames.Image.v163" = "ছবি";
+
+/* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
+"TabGroups.IconNames.Lightbulb.v163" = "লাইটবাল্ব";
+
+/* VoiceOver label for the list icon option in the tab group icon picker. */
+"TabGroups.IconNames.List.v163" = "বুলেট তালিকা";
+
+/* VoiceOver label for the map icon option in the tab group icon picker. */
+"TabGroups.IconNames.Map.v163" = "মানচিত্র";
+
+/* VoiceOver label for the party popper icon option in the tab group icon picker. */
+"TabGroups.IconNames.PartyPopper.v163" = "পার্টি পপার";
+
+/* VoiceOver label for the paw icon option in the tab group icon picker. */
+"TabGroups.IconNames.Paw.v163" = "থাবা";
+
+/* VoiceOver label for the people icon option in the tab group icon picker. */
+"TabGroups.IconNames.People.v163" = "মানুষ";
+
+/* VoiceOver label for the airplane icon option in the tab group icon picker. */
+"TabGroups.IconNames.Plane.v163" = "বিমান";
+
+/* VoiceOver label for the popcorn icon option in the tab group icon picker. */
+"TabGroups.IconNames.Popcorn.v163" = "পপকর্ন";
+
+/* VoiceOver label for the heartbeat line icon in the tab group icon picker. */
+"TabGroups.IconNames.PulseLine.v163" = "পালস লাইন";
+
+/* VoiceOver label for the smiling face icon in the tab group icon picker. */
+"TabGroups.IconNames.Smiley.v163" = "স্মাইলি";
+
+/* VoiceOver label for the sparkles icon option in the tab group icon picker. */
+"TabGroups.IconNames.Sparkles.v163" = "ঝিকিমিকি";
+
+/* VoiceOver label for the star icon option in the tab group icon picker. */
+"TabGroups.IconNames.Star.v163" = "তারকা";
+
+/* VoiceOver label for the wallet icon option in the tab group icon picker. */
+"TabGroups.IconNames.Wallet.v163" = "ওয়ালেট";
+

@@ -24,6 +24,7 @@ protocol SpringboardSelectorsSet {
     var QUICK_ACTIONS_LABEL: Selector { get }
     var DONE_BUTTON: Selector { get }
     var OPEN_APP_CONFIRMATION_BUTTON: Selector { get }
+    var SAVE_PASSWORD_NOT_NOW_BUTTON: Selector { get }
     var all: [Selector] { get }
 }
 
@@ -53,6 +54,7 @@ struct SpringboardSelectors: SpringboardSelectorsSet {
         static let quickActionsLabel = "Quick Actions"
         static let doneButton = "Done"
         static let openAppConfirmationButton = "Open"
+        static let savePasswordNotNowButton = "Not Now"
     }
 
     let FENNEC_ICONS = Selector(
@@ -185,6 +187,12 @@ struct SpringboardSelectors: SpringboardSelectorsSet {
         groups: ["springboard", "deeplink"]
     )
 
+    let SAVE_PASSWORD_NOT_NOW_BUTTON = Selector.buttonByLabel(
+        IDs.savePasswordNotNowButton,
+        description: "Not Now button in the system prompt offering to save a password",
+        groups: ["springboard", "passwords"]
+    )
+
     var all: [Selector] {
         [
             FENNEC_ICONS,
@@ -205,7 +213,8 @@ struct SpringboardSelectors: SpringboardSelectorsSet {
             SEARCH_WIDGETS_FIELD,
             QUICK_ACTIONS_LABEL,
             DONE_BUTTON,
-            OPEN_APP_CONFIRMATION_BUTTON
+            OPEN_APP_CONFIRMATION_BUTTON,
+            SAVE_PASSWORD_NOT_NOW_BUTTON
         ]
     }
 }

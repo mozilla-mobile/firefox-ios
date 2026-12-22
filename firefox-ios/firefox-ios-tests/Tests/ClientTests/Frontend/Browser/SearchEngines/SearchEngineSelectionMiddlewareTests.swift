@@ -54,11 +54,13 @@ final class SearchEngineSelectionMiddlewareTests: XCTestCase, StoreTestUtility {
 
         subject.searchEngineSelectionProvider.legacyMiddleware(AppState(), action)
 
-        let actionCalled = try XCTUnwrap(mockStore.dispatchedActions.first as? ToolbarAction)
-        let actionType = try XCTUnwrap(actionCalled.actionType as? ToolbarActionType)
+        let actionCalled = try XCTUnwrap(mockStore.dispatchedModernActions.first as? ToolbarModernAction)
 
-        XCTAssertEqual(mockStore.dispatchedActions.count, 1)
-        XCTAssertEqual(actionType, ToolbarActionType.didStartEditingUrl)
+        XCTAssertEqual(mockStore.dispatchedModernActions.count, 1)
+        guard case .didStartEditingUrl(let searchTerm) = actionCalled else {
+            return XCTFail("Expected didStartEditingUrl, got \(actionCalled)")
+        }
+        XCTAssertNil(searchTerm)
     }
 
     // MARK: - Helpers

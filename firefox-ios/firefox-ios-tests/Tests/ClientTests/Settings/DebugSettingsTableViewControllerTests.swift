@@ -75,7 +75,8 @@ final class DebugSettingsTableViewControllerTests: XCTestCase {
                 "VPN: Show Location Unavailable Alert",
                 "VPN: Show Connection Failed Alert",
                 "VPN: Fail Next Connection",
-                "VPN: Fall Back on Next Location Switch"
+                "VPN: Fall Back on Next Location Switch",
+                "VPN: Show Status Pill on Next Foreground"
             ])
         ]
         for (query, expectedTitles) in cases {
@@ -122,12 +123,40 @@ final class DebugSettingsTableViewControllerTests: XCTestCase {
         XCTAssertEqual(results.first?.children.first?.title?.string, "Alpha")
     }
 
-    func testExperimentsAction_usesCoordinator() {
+    func testCoordinatedActions_callExistingRoutes() {
         let subject = createSubject()
 
         subject.pressedExperiments()
+        subject.pressedFirefoxSuggest()
+        subject.pressedOpenFiftyTabs()
+        subject.pressedDebugFeatureFlags()
 
         XCTAssertEqual(delegate.showExperimentsCalled, 1)
+        XCTAssertEqual(delegate.showFirefoxSuggestCalled, 1)
+        XCTAssertEqual(delegate.debugTestTabsCount, 50)
+        XCTAssertEqual(delegate.showDebugFeatureFlagsCalled, 1)
+    }
+
+    func testAddShortcuts_recordsTwentyDistinctSites() async throws {
+        let profile = makeProfile()
+        let notificationCenter = try XCTUnwrap(profile.mockNotificationCenter as? MockNotificationCenter)
+        let sitesUpdated = expectation(description: "Twenty visits saved")
+        sitesUpdated.expectedFulfillmentCount = 20
+        notificationCenter.postCalled = { name in
+            if name == .TopSitesUpdated {
+                sitesUpdated.fulfill()
+            }
+        }
+        let subject = DebugSettingsTableViewController(profile: profile,
+                                                       tabManager: MockTabManager(),
+                                                       parentCoordinator: delegate)
+
+        subject.pressedAddShortcuts()
+
+        await fulfillment(of: [sitesUpdated], timeout: 5)
+        let result = await profile.places.getTopFrecentSiteInfos(limit: 20, thresholdOption: .none).asyncValue
+        let sites = try XCTUnwrap(result.successValue)
+        XCTAssertEqual(Set(sites.map(\.url)).count, 20)
     }
 
     func testFeatureFlags_searchesAndSortsExistingSections() {

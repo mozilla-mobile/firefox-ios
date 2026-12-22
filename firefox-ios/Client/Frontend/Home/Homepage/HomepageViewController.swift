@@ -222,6 +222,9 @@ final class HomepageViewController: UIViewController,
         )
         stopCFRsTimer()
         saveVerticalScrollOffset()
+        // Close an open context menu while its cell is still in the window, so the dismissal animation
+        // doesn't target a view that is no longer in the hierarchy.
+        collectionView?.contextMenuInteraction?.dismissMenu()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -273,6 +276,11 @@ final class HomepageViewController: UIViewController,
                 actionType: HomepageActionType.viewWillTransition
             )
         )
+
+        // Center Search: Update visibility on imperative (non-Redux) device rotations
+        coordinator.animate(alongsideTransition: { [self] context in
+            self.updateEmbeddedSearchBarVisibility(givenViewSize: size)
+        }, completion: nil)
     }
 
     // Called when the homepage is displayed to make sure it's vertical scroll position is persisted.
@@ -406,13 +414,12 @@ final class HomepageViewController: UIViewController,
     /// - Parameter availableWidth: The total width available for displaying the tiles, determined by the view's size.
     /// - Returns: The number of tiles that can fit in a single row within the available width.
     private func numberOfTilesPerRow(for availableWidth: CGFloat) -> Int {
-        let tiles = HomepageDimensionCalculator.numberOfTopSitesPerRow(
+        return HomepageDimensionCalculator.numberOfTopSitesPerRow(
             availableWidth: availableWidth,
             leadingInset: HomepageSectionLayoutProvider.UX.leadingInset(
                 traitCollection: traitCollection
             )
         )
-        return tiles
     }
 
     private func getJumpBackInDisplayConfig() -> JumpBackInSectionLayoutConfiguration {
@@ -442,16 +449,45 @@ final class HomepageViewController: UIViewController,
     }
 
     func newState(state: HomepageLens) {
+        let previousLens = self.homepageLens
+        self.homepageLens = state
+
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
-        // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change
-        // this is a quick workaround to avoid blocking the main thread by calling apply snapshot many times.
-        if homepageLens.homepageState != state.homepageState {
-            let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
-                                     == homepageLens.homepageState.wallpaperState.availableContentHeight
-            self.homepageLens = state
+        // Center Search: Update the embedded search bar's visibility, if needed
+        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
-            embeddedAddressBarView.isHidden = !state.homepageState.searchBarState.isShowingCenterSearchBar
+        // Center Search: Start part one of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen.
+        if state.homepageState.searchBarState.startAnimatingEmbeddedSearchBarToTop {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
+                // TODO: FXIOS-16914 After animation completes, fire this action.
+                store.dispatch(
+                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,
+                    forWindowUUID: self.windowUUID
+                )
+            })
+        }
+
+        // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen. This animation corresponds with a symmetric animation in the BVC.
+        if state.homepageState.searchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
+            // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
+            // two animations should be the same duration, but if not, whichever animation is longest should fire the
+            // completed event.
+        }
+
+        /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
+        /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
+        ///
+        /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
+        /// `HomepageState`, so we check for changes there as well.
+        if previousLens.homepageState != state.homepageState
+           || previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch {
+            let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
+                                       == homepageLens.homepageState.wallpaperState.availableContentHeight
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -508,6 +544,20 @@ final class HomepageViewController: UIViewController,
         view.sendSubviewToBack(wallpaperView)
     }
 
+    func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
+        let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+
+        let isShowingCenterSearch = shouldEmbedCenterSearch
+                                    && isOrientationCompatible
+
+        embeddedAddressBarView.isHidden = !isShowingCenterSearch
+        embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
+    }
+
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {
         guard let window = view.window else {
             wallpaperHeightConstraint?.constant = availableWallpaperHeight
@@ -549,10 +599,10 @@ final class HomepageViewController: UIViewController,
         NSLayoutConstraint.activate(
             [
                 embeddedAddressBarView.leadingAnchor.constraint(
-                    equalTo: view.leadingAnchor,
+                    equalTo: view.safeAreaLayoutGuide.leadingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
-                view.trailingAnchor.constraint(
+                view.safeAreaLayoutGuide.trailingAnchor.constraint(
                     equalTo: embeddedAddressBarView.trailingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
@@ -616,7 +666,7 @@ final class HomepageViewController: UIViewController,
     }
 
     private func createLayout() -> UICollectionViewCompositionalLayout {
-        let layout = UICollectionViewCompositionalLayout { [weak self, sectionProvider] (sectionIndex, environment)
+        return UICollectionViewCompositionalLayout { [weak self, sectionProvider] (sectionIndex, environment)
             -> NSCollectionLayoutSection? in
             guard let section = self?.dataSource?.snapshot().sectionIdentifiers[safe: sectionIndex] else {
                 self?.logger.log(
@@ -633,13 +683,11 @@ final class HomepageViewController: UIViewController,
                 return sectionProvider.makeEmptyLayoutSection()
             }
 
-            let layoutSection = sectionProvider.createLayoutSection(
+            return sectionProvider.createLayoutSection(
                 for: section,
                 with: environment
             )
-            return layoutSection
         }
-        return layout
     }
 
     private func configureDataSource() {
@@ -706,6 +754,10 @@ final class HomepageViewController: UIViewController,
             }
         case .topSiteEmpty:
             return configuredCell(cellType: EmptyTopSiteCell.self, at: indexPath) { cell in
+                cell.applyTheme(theme: currentTheme)
+            }
+        case .webWidget:
+            return configuredCell(cellType: WebWidgetCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
             }
         case .searchBar:
@@ -955,11 +1007,14 @@ final class HomepageViewController: UIViewController,
         guard let headerView = getNewsTransitionHeader()  else { return }
         headerView.setTransitionEnabled(transitionEnabled)
         headerView.setTransitionProgress(transitionProgress)
-        headerView.setEmbeddedAddressBarOffset(embeddedAddressBarOverlap(with: headerView))
+        headerView.setEmbeddedAddressBarOffset(
+            embeddedAddressBarOverlap(with: headerView)
+        )
     }
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
-        guard homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
+        // Center Search can affect the visibility of `embeddedAddressBarView`, so check its computed visibility here first
+        guard !embeddedAddressBarView.isHidden,
               embeddedAddressBarView.superview != nil
         else { return 0 }
 
@@ -1288,8 +1343,15 @@ final class HomepageViewController: UIViewController,
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(
+            givenSize: self.view.bounds.size
+        )
+
         dataSource?.updateSnapshot(
-            state: homepageLens.homepageState,
+            lens: homepageLens,
+            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
@@ -1415,10 +1477,8 @@ final class HomepageViewController: UIViewController,
             )
         case .searchBar:
             dispatchDidSelectCardItemAction(with: item)
-            dispatchNavigationBrowserAction(
-                with: NavigationDestination(.homepageZeroSearch),
-                actionType: NavigationBrowserActionType.tapOnHomepageSearchBar
-            )
+            // Center Search: Start animating the proxy center search bar up to replace the real address bar.
+             store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
         case .jumpBackIn(let config):
             guard let tab = tabManager.getTabForUUID(uuid: config.tabUUID) else {
                 logger.log(
@@ -1481,6 +1541,8 @@ final class HomepageViewController: UIViewController,
         }
 
         let view = topSiteCell.rootContainer
+        // `UITargetedPreview(view:)` throws if the view isn't in a window.
+        guard view.window != nil else { return nil }
         let parameters = UIPreviewParameters()
         parameters.visiblePath = topSiteCell.contextMenuPreviewPath
         return UITargetedPreview(view: view, parameters: parameters)

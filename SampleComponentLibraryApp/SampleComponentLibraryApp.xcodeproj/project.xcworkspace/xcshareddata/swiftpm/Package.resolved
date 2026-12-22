@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/onevcat/Kingfisher.git",
       "state" : {
-        "revision" : "cb3cd5a0ac00538752333e3bd286f46904451571",
-        "version" : "8.17.0"
+        "revision" : "a1be68c1aea946fb6f95f12f6726fadc45a26c50",
+        "version" : "8.17.2"
       }
     },
     {

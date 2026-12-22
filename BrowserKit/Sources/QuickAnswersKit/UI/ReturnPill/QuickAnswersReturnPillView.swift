@@ -18,8 +18,9 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
         static let iconSpacing: CGFloat = 8.0
         static let iconBackgroundSize: CGFloat = 30.0
         static let iconSize: CGFloat = 16.0
-        static let iconBackgroundAlpha: CGFloat = 0.1
+        static let iconBackgroundAlpha: CGFloat = 0.2
         static let blurBorderWidth: CGFloat = 0.5
+        static let glassTintAlpha: CGFloat = 0.5
         static let fadeDistance: CGFloat = 200.0
         static let maxFade: CGFloat = 0.6
         static let removeDuration: TimeInterval = 0.2
@@ -34,6 +35,7 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
 
     private(set) var isMinimized = false
     private var isPastRemoveDistance = false
+    private var glassTintColor: UIColor?
     private lazy var panGesture = UIPanGestureRecognizer(target: self, action: #selector(handlePan))
     private let glassView: UIVisualEffectView = .build {
         if #available(iOS 26, *) {
@@ -112,6 +114,7 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
             labelWidthConstraint.isActive = isMinimized
             NSLayoutConstraint.deactivate(isMinimized ? expandedConstraints : minimizedConstraints)
             NSLayoutConstraint.activate(isMinimized ? minimizedConstraints : expandedConstraints)
+            updateGlassTint()
         }
         let contentAlpha: CGFloat = isMinimized ? 0.0 : 1.0
         labelStack.alpha = contentAlpha
@@ -279,9 +282,18 @@ public final class QuickAnswersReturnPillView: UIView, ThemeApplicable {
         iconImageView.image = icon?.verticalGradientTinted(with: gradientStops)
         titleLabel.textColor = colors.textPrimary
         subtitleLabel.textColor = colors.textSecondary
+        glassTintColor = colors.layerToolbarGlass.withAlphaComponent(UX.glassTintAlpha)
+        updateGlassTint()
         if glassView.effect is UIBlurEffect {
             glassView.layer.borderWidth = UX.blurBorderWidth
             glassView.layer.borderColor = colors.borderPrimary.cgColor
         }
+    }
+
+    /// Minimized, the pill sits next to the untinted glass address capsule, so it drops the tint to match it.
+    private func updateGlassTint() {
+        guard #available(iOS 26, *), let glassEffect = glassView.effect as? UIGlassEffect else { return }
+        glassEffect.tintColor = isMinimized ? nil : glassTintColor
+        glassView.effect = glassEffect
     }
 }

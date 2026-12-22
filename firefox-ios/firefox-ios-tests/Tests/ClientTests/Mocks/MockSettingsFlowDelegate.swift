@@ -17,6 +17,9 @@ class MockSettingsFlowDelegate: SettingsFlowDelegate,
     var showCreditCardSettingsCalled = 0
     var didFinishShowingSettingsCalled = 0
     var showExperimentsCalled = 0
+    var showFirefoxSuggestCalled = 0
+    var debugTestTabsCount: Int?
+    var showDebugFeatureFlagsCalled = 0
     var showDebugSettingsCalled = 0
     var showPasswordManagerCalled = 0
     var savedShouldShowOnboarding = false
@@ -43,11 +46,17 @@ class MockSettingsFlowDelegate: SettingsFlowDelegate,
         showExperimentsCalled += 1
     }
 
-    func showFirefoxSuggest() {}
+    func showFirefoxSuggest() {
+        showFirefoxSuggestCalled += 1
+    }
 
-    func openDebugTestTabs(count: Int) {}
+    func openDebugTestTabs(count: Int) {
+        debugTestTabsCount = count
+    }
 
-    func showDebugFeatureFlags() { }
+    func showDebugFeatureFlags() {
+        showDebugFeatureFlagsCalled += 1
+    }
 
     func showPasswordManager(shouldShowOnboarding: Bool) {
         savedShouldShowOnboarding = shouldShowOnboarding

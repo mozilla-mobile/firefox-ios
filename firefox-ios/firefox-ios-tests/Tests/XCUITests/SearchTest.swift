@@ -586,10 +586,12 @@ class SearchTests: FeatureFlaggedTestBase {
             // Bug: Sponsored suggest may not show up on iPad
             // https://github.com/mozilla-mobile/firefox-ios/issues/35243
             if !iPad() {
-                verifySearchSuggestion(searchTerm: "amazon",
-                                       expectedMatch: "Amazon",
+                verifySearchSuggestion(searchTerm: SponsoredSuggestKeyword,
+                                       expectedMatch: SponsoredSuggestTitlePrefix,
                                        hasFirefoxSuggest: true,
                                        isSponsored: true)
+                // On iOS 27 the tabs button is not hittable after rotating with the URL bar still in edit mode
+                browserScreen.dismissURLBarOverlay()
             }
         }
     }
@@ -598,8 +600,8 @@ class SearchTests: FeatureFlaggedTestBase {
     // Regression
     func testFirefoxSuggestPartialSponsored() {
         launchWithFirefoxSuggestRollout()
-        verifySearchSuggestion(searchTerm: "amaz",
-                               expectedMatch: "Amazon",
+        verifySearchSuggestion(searchTerm: SponsoredSuggestPartialKeyword,
+                               expectedMatch: SponsoredSuggestTitlePrefix,
                                hasFirefoxSuggest: true,
                                isSponsored: true)
     }
@@ -609,7 +611,7 @@ class SearchTests: FeatureFlaggedTestBase {
     func testFirefoxSuggestPartialNonSponsored() {
         launchWithFirefoxSuggestRollout()
         verifySearchSuggestion(searchTerm: "fifa",
-                               expectedMatch: "Wikipedia - FIFA World Cup",
+                               expectedMatch: "Wikipedia - FIFA",
                                hasFirefoxSuggest: true,
                                isSponsored: false)
     }
@@ -618,14 +620,14 @@ class SearchTests: FeatureFlaggedTestBase {
     // Regression
     func testFirefoxSuggestNonSponsoredUI() {
         let keyword = "fifa"
-        let suggestion = "Wikipedia - FIFA World Cup"
+        let suggestionPrefix = "Wikipedia - FIFA"
         launchWithFirefoxSuggestRollout()
 
         // Step 1: A keyword triggers a non sponsored result in the Firefox Suggest section
-        browserScreen.searchAndAssertSuggestResult(term: keyword, title: suggestion, kind: .nonSponsored)
+        browserScreen.searchAndAssertSuggestResult(term: keyword, titlePrefix: suggestionPrefix, kind: .nonSponsored)
 
         // Step 2: The result sits at the bottom of the Firefox Suggest section, not marked as sponsored
-        browserScreen.assertNonSponsoredSuggestRowUI(title: suggestion)
+        browserScreen.assertNonSponsoredSuggestRowUI(titlePrefix: suggestionPrefix)
 
         // Step 3: The non sponsored result is NOT displayed in private mode
         navigator.performAction(Action.CloseURLBarOpen)
@@ -635,7 +637,7 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.goto(NewTabScreen)
         browserScreen.searchFromAddressBar(term: keyword)
         browserScreen.assertAddressBarContains(value: keyword)
-        browserScreen.assertSuggestResult(title: suggestion, kind: .nonSponsored, shouldExist: false)
+        browserScreen.assertSuggestResult(titlePrefix: suggestionPrefix, kind: .nonSponsored, shouldExist: false)
         browserScreen.assertFirefoxSuggestHeader(shouldExist: false)
     }
 
@@ -644,7 +646,7 @@ class SearchTests: FeatureFlaggedTestBase {
                                         hasFirefoxSuggest: Bool = false,
                                         isSponsored: Bool = false) {
         let siteTable = app.tables["SiteTable"]
-        typeSearchTerm(searchTerm)
+        browserScreen.searchFromAddressBar(term: searchTerm)
 
         for searchEngine in [
             "Bing search", "DuckDuckGo search", "Perplexity search", "Wikipedia (en) search", "eBay search"
@@ -655,7 +657,6 @@ class SearchTests: FeatureFlaggedTestBase {
         // Search engine suggestions
         mozWaitForElementToExist(siteTable.otherElements["Google Search"])
         mozWaitForElementToExist(siteTable.staticTexts[searchTerm])
-        scrollSuggestionsIfLandscape()
 
         // Firefox Suggest is displayed
         if hasFirefoxSuggest {
@@ -667,10 +668,11 @@ class SearchTests: FeatureFlaggedTestBase {
             var attemptsLeft = 2
             while attemptsLeft > 0, !mozWaitForElementToExist(match, timeout: 5, failOnTimeout: false) {
                 attemptsLeft -= 1
-                typeSearchTerm(searchTerm)
-                scrollSuggestionsIfLandscape()
+                browserScreen.searchFromAddressBar(term: searchTerm)
             }
-            mozWaitForElementToExist(siteTable.otherElements["Firefox Suggest"])
+            let firefoxSuggestHeader = siteTable.otherElements["Firefox Suggest"]
+            scrollSuggestionsIfLandscape(to: firefoxSuggestHeader)
+            mozWaitForElementToExist(firefoxSuggestHeader)
             mozWaitForElementToExist(match)
         } else {
             mozWaitForElementToNotExist(siteTable.otherElements["Firefox Suggest"])
@@ -689,17 +691,11 @@ class SearchTests: FeatureFlaggedTestBase {
         enrollInFirefoxSuggestRollout()
     }
 
-    /// Clears the address bar before typing, so the term can be retyped without appending to itself.
-    private func typeSearchTerm(_ searchTerm: String) {
-        browserScreen.tapOnAddressBar()
-        browserScreen.tapClearButtonIfExists()
-        browserScreen.typeOnSearchBar(text: searchTerm)
-    }
-
-    private func scrollSuggestionsIfLandscape() {
-        if XCUIDevice.shared.orientation == UIDeviceOrientation.landscapeLeft {
-            app.tables["SiteTable"].swipeUp()
-        }
+    /// Section headers below the fold of the short landscape table lose their identifier, so they
+    /// only match once scrolled into view.
+    private func scrollSuggestionsIfLandscape(to element: XCUIElement) {
+        guard XCUIDevice.shared.orientation == UIDeviceOrientation.landscapeLeft else { return }
+        scrollToElement(element, swipeableElement: app.tables["SiteTable"], maxNumberOfScreenSwipes: 5)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3209706
@@ -720,14 +716,14 @@ class SearchTests: FeatureFlaggedTestBase {
         launchWithFirefoxSuggestRollout()
 
         // Step 1: Type a keyword that trigers a sponsored result
-        browserScreen.searchFromAddressBar(term: "Amazon")
+        browserScreen.searchFromAddressBar(term: SponsoredSuggestKeyword)
 
         // Step 2: Sponsored result should be specified
-        browserScreen.assertSuggestResult(title: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: true)
 
         // Step 3: Turn the device to landscape and observe the sponsored result
         settingsScreen.rotateDevice(to: .landscapeLeft)
-        browserScreen.assertSuggestResult(title: "Amazon.com - Official Site", kind: .sponsored, shouldExist: true)
+        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: true)
         navigator.performAction(Action.CloseURLBarOpen)
 
         // Step 4: Trigger a sponsored result in private mode
@@ -737,8 +733,8 @@ class SearchTests: FeatureFlaggedTestBase {
         navigator.goto(TabTray)
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         navigator.goto(NewTabScreen)
-        browserScreen.searchFromAddressBar(term: "Amazon")
-        browserScreen.assertSuggestResult(title: "Amazon.com - Official Site", kind: .sponsored, shouldExist: false)
+        browserScreen.searchFromAddressBar(term: SponsoredSuggestKeyword)
+        browserScreen.assertSuggestResult(titlePrefix: SponsoredSuggestTitlePrefix, kind: .sponsored, shouldExist: false)
     }
 
     private func turnOnOffSearchSuggestions(turnOnSwitch: Bool) {

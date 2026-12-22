@@ -348,14 +348,13 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
     private func getTabsDisplayModel(for isPrivateMode: Bool,
                                      uuid: WindowUUID) -> TabDisplayModel {
         let tabs = refreshTabs(for: isPrivateMode, uuid: uuid)
-        let tabDisplayModel = TabDisplayModel(
+        return TabDisplayModel(
             isPrivateMode: isPrivateMode,
             tabs: tabs,
             normalTabsCount: normalTabsCountTextForTabTray(for: uuid),
             privateTabsCount: privateTabsCountTextForTabTray(for: uuid),
             enableDeleteTabsButton: shouldEnableDeleteTabsButton(for: uuid, isPrivateMode: isPrivateMode)
         )
-        return tabDisplayModel
     }
 
     /// Gets the list of tabs from `TabManager` and builds the array of TabModel to use in TabDisplayView
@@ -392,7 +391,8 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         // TODO: Legacy class has a guard to cancel adding new tab if dragging was enabled,
         // check if change is still needed
         guard let tabManager = tabManager(for: uuid) else { return }
-        let tab = tabManager.addTab(urlRequest, isPrivate: isPrivate)
+        let groupID = isPrivate ? nil : tabManager.selectedTabGroupID
+        let tab = tabManager.addTab(urlRequest, isPrivate: isPrivate, groupID: groupID)
         tabManager.selectTab(tab)
 
         let dismissAction = TabTrayAction(windowUUID: uuid,

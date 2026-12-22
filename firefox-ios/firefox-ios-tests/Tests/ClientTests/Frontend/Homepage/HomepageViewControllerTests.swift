@@ -72,7 +72,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: WallpaperMiddlewareActionType.wallpaperDidInitialize
             )
         )
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         homepageVC.newState(state: lens)
         let scrollView = UIScrollView()
 
@@ -103,7 +106,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             return
         }
 
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         homepageVC.newState(state: lens)
         homepageVC.scrollToTop()
 
@@ -231,7 +237,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: HomepageActionType.viewDidLayoutSubviews
             )
         )
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         subject.viewDidLayoutSubviews()
@@ -264,7 +273,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         // Need to call loadViewIfNeeded to load the view, newState to populate the datasource, and layoutIfNeeded to
         // reload the collectionView so that it's content is visible
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: populatedState)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -289,7 +301,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         // Need to call loadViewIfNeeded to load the view, newState to populate the datasource, and layoutIfNeeded to
         // reload the collectionView so that it's content is visible
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: populatedState)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -321,7 +336,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         // Need to call loadViewIfNeeded to load the view, newState to populate the datasource, and layoutIfNeeded to
         // reload the collectionView so that it's content is visible
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -355,7 +373,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             return
         }
 
-        let lens = HomepageLens(homepageState: newState)
+        let lens = HomepageLens(
+            homepageState: newState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         XCTAssertEqual(collectionView.contentOffset, CGPoint(x: 0, y: -collectionView.adjustedContentInset.top))
@@ -567,7 +588,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             )
         )
 
-        let lens = HomepageLens(homepageState: stateWithWallpaperHeight)
+        let lens = HomepageLens(
+            homepageState: stateWithWallpaperHeight,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         let wallpaperView = try XCTUnwrap(
@@ -585,7 +609,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         let populatedState = await getPopulatedCollectionViewState(from: HomepageState(windowUUID: .XCTestDefaultUUID))
         subject.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: populatedState)
+        let lens = HomepageLens(
+            homepageState: populatedState,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
         subject.view.layoutIfNeeded()
 
@@ -628,7 +655,10 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             )
         )
         subject.loadViewIfNeeded()
-        let lens = HomepageLens(homepageState: state)
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
         subject.newState(state: lens)
 
         let collectionView = try XCTUnwrap(
@@ -733,7 +763,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertNil(configuration)
     }
 
-    // MARK: - Embedded address bar
+    // MARK: - Embedded address bar visibility
     func test_viewDidLoad_withFlagEnabledAndTopPosition_addsEmbeddedAddressBar() {
         let embeddedAddressBar = loadEmbeddedAddressBar(isFlagEnabled: true, position: .top)
 
@@ -752,6 +782,44 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         XCTAssertEqual(embeddedAddressBar?.isHidden, true)
     }
 
+    // MARK: - Embedded address bar animations
+    func testCenterSearchAnimation_partOneTranslationAnimation_finishesAndFiresAction() {
+        let expectedAction = HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop
+
+        let subject = createSubject()
+
+        let initialSearchBarState = SearchBarState(
+            windowUUID: .XCTestDefaultUUID,
+            isCenterSearchEnabled: true,
+            startAnimatingEmbeddedSearchBarToTop: true, // Fires part one of 2-part animation (translate animation)
+            startAnimatingEmbeddedToRealAddressBarSwap: false
+        )
+        let initialHomepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: initialSearchBarState)
+        let lens = HomepageLens(homepageState: initialHomepageState, shouldEmbedCenterSearch: true)
+
+        let expectation = XCTestExpectation(description: "Fired action after first part of animation completed")
+        mockStore.dispatchCalledWith = { withModernAction in
+            guard case HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop = withModernAction else {
+                return
+            }
+            expectation.fulfill()
+        }
+
+        subject.newState(state: lens)
+
+        wait(for: [expectation], timeout: 3)
+
+        let filteredActions = mockStore.dispatchedModernActions
+            .compactMap { $0 as? HomepageModernAction }
+            .filter {
+                if case .didFinishTranslatingEmbeddedCenterSearchBarToTop = $0 { return true }
+                return false
+            }
+
+        XCTAssertEqual(filteredActions, [expectedAction])
+    }
+
+    // MARK: Private helpers
     private func loadEmbeddedAddressBar(isFlagEnabled: Bool, position: SearchBarPosition) -> UIView? {
         let featureFlags = MockNimbusFeatureFlags()
         if isFlagEnabled {
@@ -764,9 +832,9 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
             injectedUserFeaturePreferences: userPreferences
         )
 
-        let sut = createSubject()
-        sut.loadViewIfNeeded()
-        return sut.view.subviews.first {
+        let subject = createSubject()
+        subject.loadViewIfNeeded()
+        return subject.view.subviews.first {
             $0.accessibilityIdentifier == AccessibilityIdentifiers.FirefoxHomepage.EmbeddedAddressBar.view
         }
     }

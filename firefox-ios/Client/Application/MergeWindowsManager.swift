@@ -11,7 +11,7 @@ import TabDataStore
 /// emptied windows. Triggered by the "Combine Windows" home screen Quick Action (issue #25356).
 protocol WindowMerging {
     /// Moves every tab from all other open windows into the destination window (preserving each
-    /// tab's history), then closes the other windows and removes their persisted window data.
+    /// tab's history and group), then closes the other windows and removes their persisted window data.
     /// - Parameter targetWindowUUID: the window that survives and receives all of the merged tabs.
     @MainActor
     func mergeAllWindows(into targetWindowUUID: WindowUUID)
@@ -67,6 +67,7 @@ final class MergeWindowsManager: WindowMerging {
         }
 
         var mergedTabData: [TabData] = []
+        var mergedTabGroupData: [TabGroupData] = []
         var sourceWindowUUIDs: [WindowUUID] = []
         for windowUUID in otherWindowUUIDs {
             guard let tabManager = windowManager.tabManager(for: windowUUID) else {
@@ -76,9 +77,11 @@ final class MergeWindowsManager: WindowMerging {
                 continue
             }
             mergedTabData.append(contentsOf: tabManager.tabDataForWindowMerge())
+            mergedTabGroupData.append(contentsOf: tabManager.tabGroupDataForWindowMerge())
             sourceWindowUUIDs.append(windowUUID)
         }
 
+        targetTabManager.addTabGroups(fromWindowMergeData: mergedTabGroupData)
         targetTabManager.addTabs(fromWindowMergeData: mergedTabData)
 
         // Must happen before the windows close: a closing scene resigns active first, and

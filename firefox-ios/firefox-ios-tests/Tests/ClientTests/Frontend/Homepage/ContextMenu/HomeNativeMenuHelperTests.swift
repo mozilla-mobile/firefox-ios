@@ -79,6 +79,35 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertTrue(remove.attributes.contains(.destructive))
     }
 
+    func test_menu_forRegularTopSite_pinActionIconFlipsForRTL() throws {
+        let subject = createSubject()
+        let site = Site.createBasicSite(url: "https://www.mozilla.org", title: "Mozilla")
+
+        let menu = try XCTUnwrap(subject.menu(for: topSiteItem(site), sourceView: nil))
+        let actions = menu.children.compactMap { $0 as? UIAction }
+        let pinAction = try XCTUnwrap(actions.first { $0.title == .PinTopsiteActionTitle2 })
+        let removeAction = try XCTUnwrap(actions.first { $0.title == .RemoveContextMenuTitle })
+
+        let pinImage = try XCTUnwrap(pinAction.image)
+        XCTAssertTrue(pinImage.flipsForRightToLeftLayoutDirection)
+        XCTAssertEqual(pinImage.renderingMode, .alwaysTemplate)
+        XCTAssertFalse(try XCTUnwrap(removeAction.image).flipsForRightToLeftLayoutDirection)
+    }
+
+    func test_menu_forPinnedTopSite_unpinActionIconFlipsForRTL() throws {
+        let subject = createSubject()
+        let site = try XCTUnwrap(MockTopSiteHistoryManager.defaultSuccessData.first)
+
+        let menu = try XCTUnwrap(subject.menu(for: topSiteItem(site), sourceView: nil))
+        let unpinAction = try XCTUnwrap(
+            menu.children.compactMap { $0 as? UIAction }.first { $0.title == .UnpinTopsiteActionTitle2 }
+        )
+
+        let unpinImage = try XCTUnwrap(unpinAction.image)
+        XCTAssertTrue(unpinImage.flipsForRightToLeftLayoutDirection)
+        XCTAssertEqual(unpinImage.renderingMode, .alwaysTemplate)
+    }
+
     func test_menu_forNonTopSiteItem_returnsNil() {
         let subject = createSubject()
 

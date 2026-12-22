@@ -72,14 +72,12 @@ final class TopSitesScreen {
 
     // Asserts a top site with a specific label exists.
     func assertTopSiteExists(named name: String, timeout: TimeInterval = TIMEOUT) {
-        let linkElement = sel.COLLECTION_VIEW.element(in: app).links.staticTexts[name]
-        BaseTestCase().mozWaitForElementToExist(linkElement, timeout: timeout)
+        BaseTestCase().mozWaitForElementToExist(topSiteLink(named: name), timeout: timeout)
     }
 
     // Asserts a top site with a specific label does not exist.
     func assertTopSiteDoesNotExist(named name: String, timeout: TimeInterval = TIMEOUT) {
-        let linkElement = sel.COLLECTION_VIEW.element(in: app).links.staticTexts[name]
-        BaseTestCase().mozWaitForElementToNotExist(linkElement, timeout: timeout)
+        BaseTestCase().mozWaitForElementToNotExist(topSiteLink(named: name), timeout: timeout)
     }
 
     // Asserts a site is pinned
@@ -103,6 +101,14 @@ final class TopSitesScreen {
         let pinnedSite = sel.COLLECTION_VIEW.element(in: app)
             .links["Pinned: \(name)"]
         BaseTestCase().mozWaitForElementToNotExist(pinnedSite, timeout: timeout)
+    }
+
+    func tapOnSite(named name: String) {
+        topSiteLink(named: name).waitAndTap()
+    }
+
+    private func topSiteLink(named name: String) -> XCUIElement {
+        sel.COLLECTION_VIEW.element(in: app).links.staticTexts[name]
     }
 
     // Taps on a pinned top site.

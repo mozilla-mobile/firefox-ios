@@ -124,11 +124,10 @@ class ReaderModeBarView: UIView, AlphaDimmable, TopBottomInterchangeable, Search
     }
 
     private func createButton(_ type: ReaderModeBarButtonType, action: Selector) -> UIButton {
-        let button: UIButton = .build { button in
+        return .build { button in
             button.setImage(type.image, for: .normal)
             button.addTarget(self, action: action, for: .touchUpInside)
         }
-        return button
     }
 
     func updateAlphaForSubviews(_ alpha: CGFloat) {

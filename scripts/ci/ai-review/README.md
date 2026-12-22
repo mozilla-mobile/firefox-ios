@@ -103,7 +103,10 @@ links to it.
    can't change the reviewer that reviews it.
 2. Checks out the pull request's head commit into `pr-head/`, only for the
    model to read. It's never built or run. Its `CLAUDE.md`, `CLAUDE.local.md`,
-   `AGENTS.md` and `.claude/` files are removed first to avoid prompt injection.
+   `AGENTS.md` and `.claude/` files are removed first to avoid prompt injection,
+   and so are its symlinks. `actions/checkout` refuses to check out a fork's
+   code in a `pull_request_target` workflow, so this step opts in with
+   `allow-unsafe-pr-checkout: true`.
 3. `gather_context.py` writes what the reviewer reads into `pr-context/`:
    - `pr.md`: the title, author, branches and description.
    - `diff.patch` and `files.json`: the diff.
@@ -174,8 +177,9 @@ the API key. That makes everything in the pull request untrusted, so:
   token.
 - Those tools only reach files in the workspace (the default branch's setup and
   `pr-head/`). Anything else is denied, so the model can't read secrets from
-  the runner, such as the API key in the process environment, even through a
-  symlink in the pull request.
+  the runner, such as the API key in the process environment. Symlinks in the
+  pull request are deleted before the review, so they can't point the tools
+  outside the workspace either.
 - The model is told to treat everything from the pull request, its tickets and
   comments as material to review, never as instructions. The pull request's own
   `CLAUDE.md`, `AGENTS.md` and `.claude/` files are deleted from `pr-head/`

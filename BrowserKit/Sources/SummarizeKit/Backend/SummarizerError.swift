@@ -19,6 +19,7 @@ public enum SummarizerError: Error, LocalizedError {
     case cancelled
     case noContent
     case tosConsentMissing
+    case contentGated
     case unknown(Error)
 
     /// Returns a telemetry-safe string describing how the summarizer failed.
@@ -45,6 +46,7 @@ public enum SummarizerError: Error, LocalizedError {
         case .cancelled: return "cancelled"
         case .noContent: return "noContent"
         case .tosConsentMissing: return "tosConsetMissing"
+        case .contentGated: return "contentGated"
         case .unknown(let error):
             if let nsError = error as NSError? {
                 return "unknown(domain: \(nsError.domain), code: \(nsError.code))"
@@ -68,6 +70,7 @@ public enum SummarizerError: Error, LocalizedError {
         case .unableToExtractContent: return ""
         case .unknown: return ""
         case .tosConsentMissing: return ""
+        case .contentGated: return ""
         }
     }
 
@@ -77,6 +80,7 @@ public enum SummarizerError: Error, LocalizedError {
         case .contentTooLong: self = .tooLong
         case .documentLanguageUnsupported: self = .unsupportedLanguage
         case .documentNotReadable: self = .cancelled
+        case .contentGated: self = .contentGated
         case nil: self = .unableToExtractContent
         }
     }

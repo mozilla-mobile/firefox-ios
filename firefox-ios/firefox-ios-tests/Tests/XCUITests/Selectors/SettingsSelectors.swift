@@ -32,6 +32,7 @@ protocol SettingsSelectorsSet {
     var DARK_THEME_BUTTON: Selector { get }
     var LIGHT_THEME_BUTTON: Selector { get }
     var APPEARANCE_NAVIGATION_BAR: Selector { get }
+    var DARK_MODE_TOGGLE: Selector { get }
 
     // General
     var NEW_TAB_CELL: Selector { get }
@@ -56,6 +57,8 @@ protocol SettingsSelectorsSet {
     var AD_BLOCKER_SWITCH: Selector { get }
 
     // Send Data
+    var SEND_TECHNICAL_DATA_SWITCH: Selector { get }
+    var SEND_CRASH_REPORTS_SWITCH: Selector { get }
 
     // Translation
     var TRANSLATION_CELL_TITLE: Selector { get }
@@ -97,6 +100,7 @@ struct SettingsSelectors: SettingsSelectorsSet {
         static let topToolbarButton = AccessibilityIdentifiers.Settings.SearchBar.topSetting
         static let navigationToolbarHomeButton = AccessibilityIdentifiers.Settings.NavigationToolbar.homeButton
         static let navigationToolbarNewTabButton = AccessibilityIdentifiers.Settings.NavigationToolbar.newTabButton
+        static let darkModeToggle = AccessibilityIdentifiers.Settings.Appearance.darkModeToggle
         static let defaultBrowserSettings = AccessibilityIdentifiers.Settings.DefaultBrowser.defaultBrowser
         static let searchCellTitle = AccessibilityIdentifiers.Settings.Search.title
         static let browsingCellTitle = AccessibilityIdentifiers.Settings.Browsing.title
@@ -108,6 +112,8 @@ struct SettingsSelectors: SettingsSelectorsSet {
         static let summarizeCell = AccessibilityIdentifiers.Settings.Summarize.title
         static let quickAnswersCell = AccessibilityIdentifiers.Settings.QuickAnswers.title
         static let generalSectionHeader = "GENERAL"
+        static let sendTechnicalData = AccessibilityIdentifiers.Settings.SendData.sendTechnicalDataTitle
+        static let sendCrashReports = AccessibilityIdentifiers.Settings.SendData.sendCrashReportsTitle
     }
 
     // Core Element Selector
@@ -159,7 +165,7 @@ struct SettingsSelectors: SettingsSelectorsSet {
         groups: ["settings", "privacy"]
     )
 
-    let NOTIFICATIONS_CELL = Selector.staticTextId(
+    let NOTIFICATIONS_CELL = Selector.tableCellById(
         IDs.notificationsTitle,
         description: "Notifications settings cell",
         groups: ["settings", "privacy"]
@@ -236,6 +242,13 @@ struct SettingsSelectors: SettingsSelectorsSet {
     let APPEARANCE_NAVIGATION_BAR = Selector.navigationBarByIdOrLabel(
         "Appearance",
         description: "Appearance settings navigation bar",
+        groups: ["settings", "theme"]
+    )
+
+    // A switch from iOS 17, a button below it
+    let DARK_MODE_TOGGLE = Selector.anyElementById(
+        IDs.darkModeToggle,
+        description: "Website dark mode toggle in Appearance settings",
         groups: ["settings", "theme"]
     )
 
@@ -379,6 +392,34 @@ struct SettingsSelectors: SettingsSelectorsSet {
         )
     }
 
+    private let SEND_TECHNICAL_DATA_CELL = Selector.tableCellById(
+        IDs.sendTechnicalData,
+        description: "Send Technical and Interaction Data settings cell",
+        groups: ["settings", "send data"]
+    )
+
+    private let SEND_CRASH_REPORTS_CELL = Selector.tableCellById(
+        IDs.sendCrashReports,
+        description: "Automatically Send Crash Reports settings cell",
+        groups: ["settings", "send data"]
+    )
+
+    var SEND_TECHNICAL_DATA_SWITCH: Selector {
+        Selector.element(.switch,
+                         in: SEND_TECHNICAL_DATA_CELL,
+                         value: IDs.sendTechnicalData,
+                         description: "Switch in the Send Technical and Interaction Data settings cell",
+                         groups: ["settings", "send data"])
+    }
+
+    var SEND_CRASH_REPORTS_SWITCH: Selector {
+        Selector.element(.switch,
+                         in: SEND_CRASH_REPORTS_CELL,
+                         value: IDs.sendCrashReports,
+                         description: "Switch in the Automatically Send Crash Reports settings cell",
+                         groups: ["settings", "send data"])
+    }
+
     let GENERAL_SECTION_HEADER = Selector.staticTextInTablesByLabel(
         IDs.generalSectionHeader,
         description: "General section header in Settings",
@@ -477,6 +518,7 @@ struct SettingsSelectors: SettingsSelectorsSet {
          NAVIGATIONBAR, CONNECT_SETTING, BLOCK_POPUPS_SWITCH, TOOLBAR_CELL, BOTTOM_TOOLBAR_BUTTON, TOP_TOOLBAR_BUTTON,
          HOMEPAGE_CELL, NAVIGATION_TOOLBAR_HOME_BUTTON, NAVIGATION_TOOLBAR_NEW_TAB_BUTTON, DEFAULT_BROWSER_CELL,
          SEARCH_CELL, BROWSING_CELL_TITLE, BLOCK_IMAGES_SWITCH_TITLE, AD_BLOCKER_SWITCH, NO_IMAGE_MODE_STATUS_SWITCH,
-         TRANSLATION_CELL_TITLE, SUMMARIZE_CELL, QUICK_ANSWERS_CELL, GENERAL_SECTION_HEADER, APPEARANCE_NAVIGATION_BAR]
+         TRANSLATION_CELL_TITLE, SUMMARIZE_CELL, QUICK_ANSWERS_CELL, GENERAL_SECTION_HEADER, APPEARANCE_NAVIGATION_BAR,
+         DARK_MODE_TOGGLE, SEND_TECHNICAL_DATA_SWITCH, SEND_CRASH_REPORTS_SWITCH]
     }
 }

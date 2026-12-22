@@ -48,7 +48,7 @@ final class RemoteTabsPanelTests: XCTestCase, StoreTestUtility {
     }
 
     func testSignedOutDescription_withUpdatedStringsEnabled_usesNewCopy() {
-        featureFlags.enabledFlags = [.syncStringUpdates]
+        featureFlags.enabledFlags = [.perDeviceSync]
         let subject = RemoteTabsPanelEmptyStateReason.notLoggedIn
 
         XCTAssertEqual(subject.localizedString(), String.TabsTray.Sync.SignInDescription)

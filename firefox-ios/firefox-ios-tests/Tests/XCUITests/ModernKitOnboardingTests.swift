@@ -16,6 +16,13 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
     var firefoxHomePageScreen: FirefoxHomePageScreen!
     var settingScreen: SettingScreen!
     var iosSettingsScreen: IOSSettingsAppScreen!
+    var browserScreen: BrowserScreen!
+    var toolbarScreen: ToolbarScreen!
+
+    private enum Theme: String {
+        case light = "Light"
+        case dark = "Dark"
+    }
 
     override func setUpExperimentVariables() {
         launchArguments = [
@@ -35,6 +42,8 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
         firefoxHomePageScreen = FirefoxHomePageScreen(app: app)
         settingScreen = SettingScreen(app: app)
         iosSettingsScreen = IOSSettingsAppScreen(firefoxApp: app)
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
     }
 
     override func tearDown() async throws {
@@ -70,10 +79,23 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
     // MARK: - Individual Screen Tests
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035806
+    // Smoketest
     func testModernTermsOfServiceScreen() {
         launchApp()
 
+        // Step 1: The ToS card shows the Continue button
         onboardingScreen.assertModernTermsOfServiceScreen()
+
+        // Step 2: Continue opens the next onboarding card
+        onboardingScreen.handleTermsOfService()
+        onboardingScreen.assertModernWelcomeScreen()
+
+        // Step 3: Both data collection toggles are on in Settings. Both default to ON,
+        // so this guards the defaults rather than a choice made in the Manage sheet.
+        onboardingScreen.closeTour()
+        firefoxHomePageScreen.dismissNewChangesPopupIfNeeded()
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.assertDataCollectionSwitchesAreOn()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035799
@@ -218,13 +240,7 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
         firefoxHomePageScreen.assertTopSitesItemCellExist()
         firefoxHomePageScreen.dismissNewChangesPopupIfNeeded()
 
-        // Assert position of the toolbar
-        // TODO: Migrate to TAE
-        let toolbar = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].firstMatch
-        waitForElementsToExist([toolbar])
-
-        let screenHeight = app.windows.element(boundBy: 0).frame.height
-        XCTAssertTrue(toolbar.frame.origin.y < screenHeight / 2, "Toolbar is not near the top")
+        browserScreen.assertAddressBarPosition(atTop: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035645
@@ -258,13 +274,7 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
         firefoxHomePageScreen.assertTopSitesItemCellExist()
         firefoxHomePageScreen.dismissNewChangesPopupIfNeeded()
 
-        // Assert position of the toolbar
-        // TODO: Migrate to TAE
-        let toolbar = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].firstMatch
-        waitForElementsToExist([toolbar])
-
-        let screenHeight = app.windows.element(boundBy: 0).frame.height
-        XCTAssertFalse(toolbar.frame.origin.y < screenHeight / 2, "Toolbar is not near the bottom")
+        browserScreen.assertAddressBarPosition(atTop: false)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035640
@@ -384,18 +394,18 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
     // https://mozilla.testrail.io/index.php?/cases/view/4035641
     // Regression
     func testModernKitOnboardingLightThemeSelection() throws {
-        verifyThemeSelection(theme: "Light")
+        verifyThemeSelection(theme: .light)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035642
     // Regression
     func testModernKitOnboardingDarkThemeSelection() throws {
-        verifyThemeSelection(theme: "Dark", restoreLightThemeAfterwards: true)
+        verifyThemeSelection(theme: .dark, restoreLightThemeAfterwards: true)
     }
 
     /// Shared flow for the theme selection cases (C4035641, C4035642): reach the theme card, select
     /// the given theme, confirm the Sync card is shown, then close the tour to reach the homepage.
-    private func verifyThemeSelection(theme: String, restoreLightThemeAfterwards: Bool = false) {
+    private func verifyThemeSelection(theme: Theme, restoreLightThemeAfterwards: Bool = false) {
         launchApp()
 
         onboardingScreen.handleTermsOfService()
@@ -419,8 +429,8 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
 
         // Step 2: Select the theme and tap Continue - the theme is applied, the card closes and the
         // next card (Sync) is displayed
-        onboardingScreen.selectTheme(theme)
-        onboardingScreen.assertThemeIsSelected(theme)
+        onboardingScreen.selectTheme(theme.rawValue)
+        onboardingScreen.assertThemeIsSelected(theme.rawValue)
         onboardingScreen.goToNextScreenViaPrimary()
         onboardingScreen.assertSyncScreen()
 
@@ -441,19 +451,16 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
 
     /// Opens Settings > Appearance and asserts the given theme is the selected option, confirming the
     /// onboarding choice was applied app-wide via ThemeManager rather than only on the card.
-    private func assertAppearanceSettingReflects(theme: String) {
-        navigator.nowAt(BrowserTab)
-        navigator.goto(SettingsScreen)
-        navigator.goto(DisplaySettings)
+    private func assertAppearanceSettingReflects(theme: Theme) {
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.navigateToDisplaySettings()
         settingScreen.assertAppearanceScreenIsShown()
 
         switch theme {
-        case "Light":
+        case .light:
             settingScreen.assertLightThemeSelected()
-        case "Dark":
+        case .dark:
             settingScreen.assertDarkThemeSelected()
-        default:
-            XCTFail("Unsupported theme: \(theme)")
         }
     }
 
@@ -513,11 +520,9 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
         onboardingScreen.goToNextScreenViaPrimary()
 
         onboardingScreen.assertSyncScreen()
+        onboardingScreen.goToNextScreenViaSecondary()
 
-        let secondaryButton = app.buttons["\(onboardingScreen.rootA11yId)SecondaryButton"]
-        secondaryButton.waitAndTap()
-
-        app.buttons["Close"].tapIfExists()
+        firefoxHomePageScreen.dismissNewChangesPopupIfNeeded()
 
         firefoxHomePageScreen.assertTopSitesItemCellExist()
     }
@@ -583,12 +588,9 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
 
         onboardingScreen.assertModernWelcomeScreen()
 
-        let secondaryButton = app.buttons["\(onboardingScreen.rootA11yId)SecondaryButton"]
-        secondaryButton.waitAndTap()
-        if !iPad() {
+        onboardingScreen.goToNextScreenViaSecondary()
+        if iPad() {
             onboardingScreen.currentScreen += 1
-        } else {
-            onboardingScreen.currentScreen += 2
         }
 
         // Should be on toolbar (iPhone) or theme (iPad) screen
@@ -608,15 +610,8 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
 
         onboardingScreen.handleTermsOfService()
 
-        mozWaitForElementToExist(app.buttons["\(onboardingScreen.rootA11yId)PrimaryButton"])
-        XCTAssertTrue(app.staticTexts["\(onboardingScreen.rootA11yId)TitleLabel"].exists)
-        XCTAssertTrue(app.staticTexts["\(onboardingScreen.rootA11yId)DescriptionLabel"].exists)
-        XCTAssertTrue(app.buttons["\(onboardingScreen.rootA11yId)PrimaryButton"].exists)
-        XCTAssertTrue(app.buttons["\(onboardingScreen.rootA11yId)SecondaryButton"].exists)
-
-        // Test page control exists (CustomPageControl is rendered as otherElements, not pageIndicators)
-        let pageControl = app.otherElements[AccessibilityIdentifiers.Onboarding.pageControl]
-        XCTAssertTrue(pageControl.exists, "Page control should exist")
+        onboardingScreen.assertModernWelcomeScreen()
+        onboardingScreen.assertModernPageControlExists()
     }
 
     // MARK: - Multiple Choice UI Tests
@@ -632,11 +627,7 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
         onboardingScreen.currentScreen = 0
         onboardingScreen.goToNextScreenViaSecondary()
 
-        let topButton = app.buttons["\(onboardingScreen.rootA11yId)SegmentedButton.Top"]
-        let bottomButton = app.buttons["\(onboardingScreen.rootA11yId)SegmentedButton.Bottom"]
-
-        XCTAssertTrue(topButton.exists, "Should have 'Top' option")
-        XCTAssertTrue(bottomButton.exists, "Should have 'Bottom' option")
+        onboardingScreen.assertToolbarCustomizationScreen()
 
         onboardingScreen.selectToolbarPosition("Top")
 

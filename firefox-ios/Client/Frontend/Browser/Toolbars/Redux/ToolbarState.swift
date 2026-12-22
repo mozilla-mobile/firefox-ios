@@ -10,6 +10,12 @@ import ToolbarKit
 @Copyable
 struct ToolbarState: ScreenState, Sendable {
     var windowUUID: WindowUUID
+    /// The position of the address toolbar. The reducer only copies the value it receives, it does not resolve it.
+    /// The UI layer (`BrowserViewController.searchBarPositionDidChange`) overrides the position selected by the
+    /// user in settings when the layout can't show the bottom toolbar (iPhone landscape),
+    /// and dispatches `toolbarPositionChanged` with that effective position.
+    /// Note: `didLoadToolbars` is dispatched with the user's selected position, before this override.
+    /// TODO: Move this logic into the reducer/middleware, so Redux owns the user preference and the effective position.
     var toolbarPosition: AddressToolbarPosition
     var toolbarLayout: ToolbarLayoutStyle
     var tabTrayButtonStyle: TabTrayButtonStyle
@@ -147,15 +153,32 @@ struct ToolbarState: ScreenState, Sendable {
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
-    // swiftlint:disable:next closure_body_length
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? ToolbarModernAction,
-              actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID
-        else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
 
+        if let action = action as? ToolbarMiddlewareModernAction {
+            return handleToolbarMiddlewareModern(toolbarMiddlewareAction: action,
+                                                 forWindowUUID: actionWindowUUID,
+                                                 forState: state)
+        } else if let action = action as? ToolbarModernAction {
+            return handleToolbarModernAction(toolbarAction: action, forWindowUUID: actionWindowUUID, forState: state)
+        } else {
+            return defaultState(from: state)
+        }
+    }
+
+    // MARK: Specific ModernAction type handlers
+
+    @MainActor
+    private static func handleToolbarModernAction(toolbarAction action: ToolbarModernAction,
+                                                  forWindowUUID actionWindowUUID: WindowUUID,
+                                                  forState state: Self) -> ToolbarState {
         switch action {
         case .userDidScroll(let minimizeAddressBar):
-            return state.copy(isAddressBarMinimized: minimizeAddressBar)
+            // Don't minimize while editing: minimizing disables interaction on the focused URL text field.
+            return state.copy(isAddressBarMinimized: minimizeAddressBar && !state.addressToolbar.isEditing)
 
         case .accessoryViewVisibilityChanged(let isVisible):
             // Don't force-minimize while the user is editing the address bar — editing shows its
@@ -184,7 +207,9 @@ struct ToolbarState: ScreenState, Sendable {
             return state.copy(canShowNavigationHint: canShow)
 
         case .didSetTabScreenshot(let previousTabScreenshot, let nextTabScreenshot):
-            return handleDidSetTabScreenshot(state: state, previous: previousTabScreenshot, next: nextTabScreenshot)
+            return state
+                .copy(previousTabScreenshot: previousTabScreenshot)
+                .copy(nextTabScreenshot: nextTabScreenshot)
 
         case .backForwardButtonStateChanged(let canGoBack, let canGoForward):
             return state
@@ -198,8 +223,23 @@ struct ToolbarState: ScreenState, Sendable {
             return state.copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
                                                                                     action,
                                                                                     actionWindowUUID))
+        case .didStartEditingUrl:
+            // Editing restores a minimized address bar and re-enables the animations disabled by the tab tray
+            // and tab swipes.
+            return state
+                .copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
+                                                                            action,
+                                                                            actionWindowUUID))
+                .copy(isAddressBarMinimized: false)
+                .copy(shouldAnimate: true)
+
         case .numberOfTabsChanged(let count):
             return state.copy(numberOfTabs: count)
+
+        case .navigationMiddleButtonDidChange:
+            return state.copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
+                                                                                          action,
+                                                                                          actionWindowUUID))
 
         case .toolbarPositionChanged(let position):
             return state.copy(toolbarPosition: addressToolbarPositionFromSearchBarPosition(position))
@@ -208,13 +248,41 @@ struct ToolbarState: ScreenState, Sendable {
             return state
                 .copy(isShowingNavigationToolbar: isShowingNavigationToolbar)
                 .copy(isShowingTopTabs: isShowingTopTabs)
+        case .urlDidChange(let configuration):
+            return handleURLDidChange(state: state,
+                                      action: action,
+                                      windowUUID: actionWindowUUID,
+                                      configuration: configuration)
         }
     }
 
-    private static func handleDidSetTabScreenshot(state: Self, previous: UIImage?, next: UIImage?) -> ToolbarState {
+    @MainActor
+    private static func handleToolbarMiddlewareModern(toolbarMiddlewareAction action: ToolbarMiddlewareModernAction,
+                                                      forWindowUUID actionWindowUUID: WindowUUID,
+                                                      forState state: Self) -> ToolbarState {
+        switch action {
+        case .didLoadToolbars(let configuration):
+            return handleDidLoadToolbars(state: state,
+                                         action: action,
+                                         configuration: configuration,
+                                         windowUUID: actionWindowUUID)
+        }
+    }
+
+    @MainActor
+    private static func handleURLDidChange(state: Self,
+                                           action: ModernAction,
+                                           windowUUID: WindowUUID,
+                                           configuration: URLDidChangeConfiguration) -> ToolbarState {
         return state
-            .copy(previousTabScreenshot: previous)
-            .copy(nextTabScreenshot: next)
+            .copy(isPrivateMode: configuration.isPrivate)
+            .copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
+                                                                        action,
+                                                                        windowUUID))
+            .copy(isShowingNavigationToolbar: configuration.isShowingNavigationToolbar ?? state.isShowingNavigationToolbar)
+            .copy(canGoBack: configuration.canGoBack)
+            .copy(canGoForward: configuration.canGoForward)
+            .copy(isScrolled: configuration.scrollOffset.y > 0)
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
@@ -230,16 +298,7 @@ struct ToolbarState: ScreenState, Sendable {
         }
 
         switch action.actionType {
-        case ToolbarActionType.didLoadToolbars:
-            return handleDidLoadToolbars(state: state, action: action)
-
-        case ToolbarActionType.didStartEditingUrl:
-            return handleDidStartEditingUrl(state: state, action: action)
-
-        case ToolbarActionType.urlDidChange,
-            ToolbarMiddlewareActionType.googleLensAvailabilityDidChange,
-            ToolbarActionType.didStartTyping,
-            ToolbarActionType.navigationMiddleButtonDidChange,
+        case ToolbarMiddlewareActionType.googleLensAvailabilityDidChange,
             TranslationsActionType.didStartTranslatingPage,
             TranslationsActionType.translationCompleted,
             TranslationsActionType.receivedTranslationLanguage,
@@ -250,8 +309,7 @@ struct ToolbarState: ScreenState, Sendable {
         case GeneralBrowserActionType.showToast:
             return handleShowToast(state: state, action: action)
 
-        case GeneralBrowserMiddlewareActionType.websiteDidScroll,
-            ToolbarMiddlewareActionType.urlDidChange:
+        case GeneralBrowserMiddlewareActionType.websiteDidScroll:
             return handleScrollOffsetChanged(state: state, action: action)
 
         case SearchEngineSelectionActionType.didTapSearchEngine,
@@ -264,58 +322,45 @@ struct ToolbarState: ScreenState, Sendable {
     }
 
     @MainActor
-    private static func handleDidLoadToolbars(state: Self, action: Action) -> ToolbarState {
-        guard let toolbarAction = action as? ToolbarAction,
-              let toolbarPosition = toolbarAction.toolbarPosition,
-              let toolbarLayout = toolbarAction.toolbarLayout,
-              let tabTrayButtonStyle = toolbarAction.tabTrayButtonStyle,
-              let isTranslucent = toolbarAction.isTranslucent
-        else { return defaultState(from: state) }
+    private static func handleDidLoadToolbars(state: Self,
+                                              action: ToolbarMiddlewareModernAction,
+                                              configuration: ToolbarLoadConfiguration,
+                                              windowUUID: WindowUUID) -> ToolbarState {
+        let position = addressToolbarPositionFromSearchBarPosition(configuration.toolbarPosition)
 
-        let position = addressToolbarPositionFromSearchBarPosition(toolbarPosition)
         return state
             .copy(toolbarPosition: position)
-            .copy(toolbarLayout: toolbarLayout)
-            .copy(tabTrayButtonStyle: tabTrayButtonStyle)
-            .copy(addressToolbar: AddressBarState.reducer.legacyReducer(state.addressToolbar, toolbarAction))
-            .copy(navigationToolbar: NavigationBarState.reducer.legacyReducer(state.navigationToolbar, toolbarAction))
-            .copy(isTranslucent: isTranslucent)
-            .copy(isTranslationsEnabled: toolbarAction.isTranslationsEnabled ?? state.isTranslationsEnabled)
+            .copy(toolbarLayout: configuration.toolbarLayout)
+            .copy(tabTrayButtonStyle: configuration.tabTrayButtonStyle)
+            .copy(addressToolbar: AddressBarState.reducer.modernReducer(state.addressToolbar,
+                                                                        action,
+                                                                        windowUUID))
+            .copy(navigationToolbar: NavigationBarState.reducer.modernReducer(state.navigationToolbar,
+                                                                              action,
+                                                                              windowUUID))
+            .copy(isTranslucent: configuration.isTranslucent)
+            .copy(isTranslationsEnabled: configuration.isTranslationsEnabled)
     }
 
-    // Both actions carry the page's scroll offset; only whether it is past the top matters.
+    // Only whether the page's scroll offset is past the top matters.
     @MainActor
     private static func handleScrollOffsetChanged(state: Self, action: Action) -> ToolbarState {
-        let scrollOffset = (action as? GeneralBrowserMiddlewareAction)?.scrollOffset
-            ?? (action as? ToolbarMiddlewareAction)?.scrollOffset
-        guard let scrollOffset else { return defaultState(from: state) }
+        guard let scrollOffset = (action as? GeneralBrowserMiddlewareAction)?.scrollOffset
+        else { return defaultState(from: state) }
 
         return state.copy(isScrolled: scrollOffset.y > 0)
     }
 
     @MainActor
     private static func handleToolbarUpdates(state: Self, action: Action) -> ToolbarState {
-        // Both `ToolbarAction` (lifecycle) and `TranslationsAction` (translation events) reach this
-        // handler — translation actions carry only `isTranslationsEnabled` + payload, so every other
-        // ToolbarAction-only field falls back to state when the action is not a `ToolbarAction`.
-        let toolbarAction = action as? ToolbarAction
+        // Both `TranslationsAction` (translation events) and the Google Lens availability action reach this
+        // handler. Only translation actions carry `isTranslationsEnabled`, otherwise the state keeps its value.
         let translationsAction = action as? TranslationsAction
-        let actionIsTranslationsEnabled = toolbarAction?.isTranslationsEnabled ?? translationsAction?.isTranslationsEnabled
 
         return state
-            .copy(isPrivateMode: toolbarAction?.isPrivate ?? state.isPrivateMode)
             .copy(addressToolbar: AddressBarState.reducer.legacyReducer(state.addressToolbar, action))
             .copy(navigationToolbar: NavigationBarState.reducer.legacyReducer(state.navigationToolbar, action))
-            .copy(isShowingNavigationToolbar: toolbarAction?.isShowingNavigationToolbar ?? state.isShowingNavigationToolbar)
-            .copy(canGoBack: toolbarAction?.canGoBack ?? state.canGoBack)
-            .copy(canGoForward: toolbarAction?.canGoForward ?? state.canGoForward)
-            .copy(isTranslationsEnabled: actionIsTranslationsEnabled ?? state.isTranslationsEnabled)
-    }
-
-    @MainActor
-    private static func handleDidStartEditingUrl(state: Self, action: Action) -> ToolbarState {
-        return handleToolbarUpdates(state: state, action: action)
-            .copy(isAddressBarMinimized: false)
+            .copy(isTranslationsEnabled: translationsAction?.isTranslationsEnabled ?? state.isTranslationsEnabled)
     }
 
     @MainActor

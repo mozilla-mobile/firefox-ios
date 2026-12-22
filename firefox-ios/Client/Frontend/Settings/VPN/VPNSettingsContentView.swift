@@ -9,10 +9,11 @@ import Shared
 @available(iOS 17.0, *)
 struct VPNSettingsContentView: View {
     private enum UX {
-        static let globeViewPadding: CGFloat = 16
-        static let titleVerticalPadding: CGFloat = 4
+        static let topPadding: CGFloat = 16
+        static let sectionSpacing: CGFloat = 12
+        static let titleSpacing: CGFloat = 2
+        static let textBottomPadding: CGFloat = 4
         static let descriptionLineHeight: CGFloat = 21
-        static let learnMoreBottomPadding: CGFloat = 10
     }
 
     let theme: Theme
@@ -25,37 +26,39 @@ struct VPNSettingsContentView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: UX.sectionSpacing) {
             VPNGlobeView(theme: theme)
-                .padding(UX.globeViewPadding)
-            Text(String.VPN.Settings.Title)
-                .font(FXFontStyles.Bold.title3.scaledSwiftUIFont())
-                .foregroundStyle(theme.colors.textPrimary.color)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($isTitleFocused)
-                .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.heading)
-                .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
-                .padding(.vertical, UX.titleVerticalPadding)
-            Text(String.VPN.Settings.Description)
-                .font(FXFontStyles.Regular.callout.scaledSwiftUIFont())
-                .foregroundStyle(theme.colors.textSecondary.color)
-                .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.description)
-                .lineSpacing(descriptionLineSpacing)
-                .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
-            Button {
-                viewController?.learnMoreTapped()
-            } label: {
-                Text(String.VPN.Settings.LearnMore)
-                    .font(FXFontStyles.Regular.callout.scaledSwiftUIFont())
-                    .foregroundStyle(theme.colors.textAccent.color)
-                    .padding(.bottom, UX.learnMoreBottomPadding)
+            VStack(alignment: .leading, spacing: UX.titleSpacing) {
+                Text(String.VPN.Settings.Title)
+                    .font(FXFontStyles.Bold.title2.scaledSwiftUIFont())
+                    .foregroundStyle(theme.colors.textPrimary.color)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($isTitleFocused)
+                    .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.heading)
+                VStack(alignment: .leading, spacing: descriptionLineSpacing) {
+                    Text(String.VPN.Settings.Description)
+                        .font(FXFontStyles.Regular.callout.scaledSwiftUIFont())
+                        .foregroundStyle(theme.colors.textSecondary.color)
+                        .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.description)
+                        .lineSpacing(descriptionLineSpacing)
+                    Button {
+                        viewController?.learnMoreTapped()
+                    } label: {
+                        Text(String.VPN.Settings.LearnMore)
+                            .font(FXFontStyles.Regular.callout.scaledSwiftUIFont())
+                            .foregroundStyle(theme.colors.textAccent.color)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.learnMoreButton)
+                    .accessibilityRemoveTraits(.isButton)
+                    .accessibilityAddTraits(.isLink)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.learnMoreButton)
-            .accessibilityRemoveTraits(.isButton)
-            .accessibilityAddTraits(.isLink)
-            .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
+            .padding(.bottom, UX.textBottomPadding)
         }
+        .padding(.top, UX.topPadding)
+        .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
+        .padding(.bottom, UX.sectionSpacing)
         .onAppear { isTitleFocused = true }
     }
 }

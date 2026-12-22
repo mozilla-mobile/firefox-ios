@@ -15,6 +15,7 @@ import Redux
 import PDFKit
 import SummarizeKit
 import QuickAnswersKit
+import X509
 
 import enum MozillaAppServices.VisitType
 import struct MozillaAppServices.CreditCard
@@ -39,7 +40,6 @@ final class BrowserCoordinator: BaseCoordinator,
                           WebCompatReportCoordinatorNavigationDelegate,
                           BrowsingSettingsDelegate,
                           WallpaperEngagementCoordinatorDelegate,
-                          VPNOnboardingCoordinatorDelegate,
                           FeatureFlaggable {
     private enum UX {
         static let searchEnginePopoverSize = CGSize(width: 250, height: 536)
@@ -74,11 +74,15 @@ final class BrowserCoordinator: BaseCoordinator,
     private var pendingOnboardingCardAction: OnboardingCardButtonAction = .none
     private let quickAnswersSessionStorage: QuickAnswersSessionStorage
     private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
+    private let wallpaperManager: WallpaperManagerInterface
+    private let eventQueue: EventQueue<AppEvent>
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
             if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
-            return child is TermsOfUseCoordinator || child is WallpaperEngagementCoordinator
+            return child is TermsOfUseCoordinator
+                || child is WallpaperEngagementCoordinator
+                || child is TabTrayCoordinator
         }
     }
 
@@ -98,6 +102,8 @@ final class BrowserCoordinator: BaseCoordinator,
          googleLensService: GoogleLensServicing = GoogleLensService(),
          quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
          quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
+         wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
+         eventQueue: EventQueue<AppEvent> = AppEventQueue,
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -118,6 +124,8 @@ final class BrowserCoordinator: BaseCoordinator,
         self.googleLensService = googleLensService
         self.quickAnswersSessionStorage = quickAnswersSessionStorage
         self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
+        self.wallpaperManager = wallpaperManager
+        self.eventQueue = eventQueue
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -211,16 +219,13 @@ final class BrowserCoordinator: BaseCoordinator,
             router: router,
             windowUUID: windowUUID,
             tabManager: tabManager,
-            prefs: profile.prefs
+            prefs: profile.prefs,
+            wallpaperManager: wallpaperManager
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
         coordinator.delegate = self
-        add(child: coordinator)
-        browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
-            coordinator.start()
-        }
+        startBlockingSheet(coordinator) { coordinator.start() }
     }
 
     private func showVPNOnboardingIfNeeded() {
@@ -240,11 +245,18 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
-        coordinator.delegate = self
+        startBlockingSheet(coordinator) { coordinator.start() }
+    }
+
+    private func startBlockingSheet(_ coordinator: Coordinator, start: @escaping () -> Void) {
         add(child: coordinator)
         browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
-            coordinator.start()
+        // Waits a run loop so the keyboard dismissal and content embedding settle before presenting,
+        // then checks again since something else may have been presented meanwhile.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            guard !router.isPresenting else { return remove(child: coordinator) }
+            start()
         }
     }
 
@@ -357,21 +369,38 @@ final class BrowserCoordinator: BaseCoordinator,
             findAndHandle(route: savedRoute)
         }
 
-        presentHardcodedOnboardingDripIfNeeded()
+        // The sync card check needs the account manager, which reports no account until it's initialized
+        eventQueue.wait(for: .accountManagerInitialized) { [weak self] in
+            Task { @MainActor [weak self] in
+                await self?.presentHardcodedOnboardingDripIfNeeded()
+            }
+        }
     }
 
     // Presents the day-based onboarding card over the current tab
-    private func presentHardcodedOnboardingDripIfNeeded() {
+    private func presentHardcodedOnboardingDripIfNeeded() async {
         guard browserViewController.presentedViewController == nil else { return }
 
         let manager = IntroScreenManager(prefs: profile.prefs)
         guard manager.shouldUseContinuousOnboarding, !manager.shouldShowIntroScreen else { return }
 
-        let cards = OnboardingCardScheduler(prefs: profile.prefs).getDueCards()
+        let scheduler = OnboardingCardScheduler(prefs: profile.prefs)
+        let cards = scheduler.getDueCards()
         guard !cards.isEmpty else { return }
 
+        let notificationsEnabled = await NotificationManager().hasPermission()
+        let cardsToShow = cards.filter { card in
+            switch card.cardType {
+            case .notifications: return !notificationsEnabled
+            case .sync: return !profile.hasSyncableAccount()
+            }
+        }
+        guard browserViewController.presentedViewController == nil else { return }
+        scheduler.markDueCardsShown()
+        guard !cardsToShow.isEmpty else { return }
+
         let view = OnboardingFlowView(
-            cards: cards,
+            cards: cardsToShow,
             windowUUID: windowUUID,
             themeManager: themeManager,
             onAction: { [weak self] action in
@@ -393,7 +422,9 @@ final class BrowserCoordinator: BaseCoordinator,
     private func handleOnboardingCardAction(_ action: OnboardingCardButtonAction) {
         switch action {
         case .enableNotifications:
-            NotificationManager().enableNotifications()
+            Task { [applicationHelper] in
+                await NotificationManager().enableNotificationsOrOpenSettings(applicationHelper: applicationHelper)
+            }
         case .declineNotifications:
             profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationsDeclined)
         case .signIn:
@@ -459,7 +490,14 @@ final class BrowserCoordinator: BaseCoordinator,
             handle(homepanelSection: section)
 
         case let .settings(section):
-            show(settings: section)
+            guard isSettingsSectionAvailable(section) else { return }
+            // TODO(FXIOS-17636): Settings deep links open the full settings flow, while some menu entry points use a
+            // dedicated sheet. VPN uses the menu sheet to match its UX. We should refactor this ticket above.
+            if section == .vpn {
+                presentVPNSettings()
+            } else {
+                show(settings: section)
+            }
 
         case let .action(routeAction):
             switch routeAction {
@@ -574,6 +612,17 @@ final class BrowserCoordinator: BaseCoordinator,
             toastContainer: browserViewController.contentContainer,
             popoverArrowDirection: .any
         )
+    }
+
+    /// Deep links to a settings section the user can't access are dropped instead of opening settings.
+    private func isSettingsSectionAvailable(_ section: Route.SettingsSection) -> Bool {
+        switch section {
+        case .vpn:
+            guard #available(iOS 17.0, *) else { return false }
+            return featureFlagsProvider.isEnabled(.vpnFeature)
+        default:
+            return true
+        }
     }
 
     private func canHandleSettings(with section: Route.SettingsSection) -> Bool {
@@ -997,6 +1046,7 @@ final class BrowserCoordinator: BaseCoordinator,
     /// This bridges to use the presentWithModalDismissIfNeeded method we have in older flows
     private func presentWithModalDismissIfNeeded(completion: @escaping () -> Void) {
         if let presentedViewController = router.navigationController.presentedViewController {
+            (presentedViewController as? PreventsDismissal)?.resetAppearance()
             presentedViewController.dismiss(animated: false, completion: {
                 completion()
             })
@@ -1526,7 +1576,9 @@ final class BrowserCoordinator: BaseCoordinator,
             message: .VPN.ErrorConnectingPopup.Body,
             preferredStyle: .alert
         )
-        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default)
+        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default) { [weak self] _ in
+            self?.dismissVPNOnboarding()
+        }
         alert.addAction(closeAction)
         alert.preferredAction = closeAction
         addVPNAlertAction(to: alert, title: .VPN.ErrorConnectingPopup.RetryButtonText, action: .start)
@@ -1566,6 +1618,11 @@ final class BrowserCoordinator: BaseCoordinator,
             guard let self else { return }
             store.dispatch(action, forWindowUUID: self.windowUUID)
         })
+    }
+
+    private func dismissVPNOnboarding() {
+        guard #available(iOS 17.0, *) else { return }
+        childCoordinators.lazy.compactMap { $0 as? VPNOnboardingCoordinator }.first?.dismiss()
     }
 
     private func presentVPNAlert(_ alert: UIAlertController) {
@@ -1655,14 +1712,15 @@ final class BrowserCoordinator: BaseCoordinator,
         router.present(navController, animated: true)
     }
 
-    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String) {
-        let certificates = CertificateHelper.certificatesFromErrorURL(errorPageURL, logger: logger)
+    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL) {
+        guard let internalURL = InternalURL(errorPageURL),
+              let certificateData = NativeErrorPageURL(internalURL: internalURL)?.certificateData else { return }
+        let certificates = certificates(from: certificateData)
         guard !certificates.isEmpty else { return }
 
         let topLevelDomain = originalURL.host ?? originalURL.absoluteString
         let model = CertificatesModel(
             topLevelDomain: topLevelDomain,
-            title: title,
             URL: originalURL.absoluteString,
             certificates: certificates
         )
@@ -1670,9 +1728,8 @@ final class BrowserCoordinator: BaseCoordinator,
             with: model,
             windowUUID: windowUUID
         )
-        let navController = UINavigationController(rootViewController: certificatesController)
-        navController.modalPresentationStyle = .pageSheet
-        router.present(navController, animated: true)
+        certificatesController.modalPresentationStyle = .pageSheet
+        router.present(certificatesController, animated: true)
     }
 
     func openLearnMoreFromNativeErrorPage(url: URL) {
@@ -1712,17 +1769,16 @@ final class BrowserCoordinator: BaseCoordinator,
         present(navigationController)
     }
 
-    func showNativeErrorPage(overlayManager: OverlayModeManager) {
-        if nativeErrorPageViewController != nil {
-            // Already showing a native error page, the existing instance will
-            // pick up the new error state via its Redux subscription.
+    func showNativeErrorPage(_ errorPage: NativeErrorPageURL) {
+        if let nativeErrorPageViewController, nativeErrorPageViewController.errorPage == errorPage {
+            nativeErrorPageViewController.refreshContent()
             return
         }
 
         let errorPageController = NativeErrorPageViewController(
+            errorPage: errorPage,
             windowUUID: windowUUID,
-            tabManager: tabManager,
-            overlayManager: overlayManager
+            tabManager: tabManager
         )
         guard browserViewController.embedContent(errorPageController) else {
             logger.log("Unable to embed error page", level: .debug, category: .coordinator)
@@ -1812,13 +1868,6 @@ final class BrowserCoordinator: BaseCoordinator,
     func wallpaperEngagementDidTapCTA(from coordinator: WallpaperEngagementCoordinator) {
         remove(child: coordinator)
         show(settings: .wallpaper)
-    }
-
-    // MARK: - VPNOnboardingCoordinatorDelegate
-
-    func vpnOnboardingDidTapCTA(from coordinator: Coordinator) {
-        remove(child: coordinator)
-        presentVPNSettings()
     }
 
     // MARK: - ParentCoordinatorDelegate
@@ -2012,6 +2061,16 @@ final class BrowserCoordinator: BaseCoordinator,
         let rootVC = (browserPresentedVC as? UINavigationController)?.viewControllers.first
         if rootVC === expectedCoordinator.router.rootViewController {
             action(expectedCoordinator)
+        }
+    }
+
+    private func certificates(from data: Data) -> [Certificate] {
+        do {
+            let certificate = try Certificate(derEncoded: Array(data))
+            return [certificate]
+        } catch {
+            logger.log("Failed to parse certificate from error page", level: .warning, category: .certificate)
+            return []
         }
     }
 }

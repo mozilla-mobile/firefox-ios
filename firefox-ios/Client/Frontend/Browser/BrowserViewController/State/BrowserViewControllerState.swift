@@ -146,21 +146,27 @@ struct BrowserViewControllerState: ScreenState {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? VPNAlertModernAction,
-              actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID
-        else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
 
-        switch action {
-        case .showFailureAlert:
-            return state.resetTransientState().copy(displayView: .vpnFailureAlert)
-        case .showDataLimitAlert(let dataLimitBytes):
-            return state.resetTransientState().copy(displayView: .vpnDataLimitAlert(dataLimitBytes: dataLimitBytes))
-        case .showLocationUnavailableAlert:
-            return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
-        case .showConnectionFailedAlert:
-            return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
-        case .showLaunchReconnectFailedAlert:
-            return state.resetTransientState().copy(displayView: .vpnLaunchReconnectFailedAlert)
+        if let action = action as? VPNAlertModernAction {
+            switch action {
+            case .showFailureAlert:
+                return state.resetTransientState().copy(displayView: .vpnFailureAlert)
+            case .showDataLimitAlert(let dataLimitBytes):
+                return state.resetTransientState().copy(displayView: .vpnDataLimitAlert(dataLimitBytes: dataLimitBytes))
+            case .showLocationUnavailableAlert:
+                return state.resetTransientState().copy(displayView: .vpnLocationUnavailableAlert)
+            case .showConnectionFailedAlert:
+                return state.resetTransientState().copy(displayView: .vpnConnectionFailedAlert)
+            case .showLaunchReconnectFailedAlert:
+                return state.resetTransientState().copy(displayView: .vpnLaunchReconnectFailedAlert)
+            }
+        } else if let action = action as? ToolbarModernAction {
+            return reduceStateForToolbarAction(action: action, state: state, actionWindowUUID: actionWindowUUID)
+        } else {
+            return defaultState(from: state)
         }
     }
 
@@ -178,10 +184,6 @@ struct BrowserViewControllerState: ScreenState {
             return reduceStateForNavigationBrowserAction(action: action, state: state)
         } else if let action = action as? StartAtHomeAction {
             return reduceStateForStartAtHomeAction(action: action, state: state)
-        } else if let action = action as? ToolbarMiddlewareAction {
-            return reduceStateForToolbarMiddlewareAction(action: action, state: state)
-        } else if let action = action as? ToolbarAction {
-            return reduceStateForToolbarAction(action: action, state: state)
         } else if let action = action as? SummarizeAction {
             return reduceStateForSummarizeAction(action: action, state: state)
         } else {
@@ -272,62 +274,26 @@ struct BrowserViewControllerState: ScreenState {
 
     // MARK: - Toolbar Action
 
-    /// Navigate to homepage zero search state, which is a scrim layer / dimming view,
-    /// after tapping on search button on navigation toolbar
-    @MainActor
-    static func reduceStateForToolbarMiddlewareAction(
-        action: ToolbarMiddlewareAction,
-        state: BrowserViewControllerState
-    ) -> BrowserViewControllerState {
-        switch action.actionType {
-        case ToolbarMiddlewareActionType.didTapButton:
-            let isShowingCenterSearchBar = store.state.componentState(
-                HomepageState.self,
-                for: .homepage,
-                window: action.windowUUID
-            )?.searchBarState.isShowingCenterSearchBar ?? false
-
-            guard isShowingCenterSearchBar, action.buttonType == .search else {
-                return passthroughState(from: state, action: action)
-            }
-
-            return state
-                .resetTransientState()
-                .copy(navigationDestination: NavigationDestination(.homepageZeroSearch))
-                .copy(microsurveyState: MicrosurveyPromptState.reducer.legacyReducer(state.microsurveyState, action))
-                .copy(autoTranslatePromptState: AutoTranslatePromptState.reducer
-                    .legacyReducer(state.autoTranslatePromptState, action))
-        default:
-            return passthroughState(from: state, action: action)
-        }
-    }
-
     /// Navigate to zero search that shows trending / recent searches state
     /// after tapping on search button on navigation toolbar
     @MainActor
-    static func reduceStateForToolbarAction(
-        action: ToolbarAction,
-        state: BrowserViewControllerState
+    private static func reduceStateForToolbarAction(
+        action: ToolbarModernAction,
+        state: BrowserViewControllerState,
+        actionWindowUUID: WindowUUID
     ) -> BrowserViewControllerState {
-        switch action.actionType {
-        case ToolbarActionType.didStartEditingUrl:
-            return stateForToolbarAction(action, state)
+        switch action {
+        case .didStartEditingUrl:
+            return state
+                .resetTransientState()
+                .copy(navigationDestination: NavigationDestination(.zeroSearch))
+                .copy(microsurveyState: MicrosurveyPromptState.reducer
+                    .modernReducer(state.microsurveyState, action, actionWindowUUID))
+                .copy(autoTranslatePromptState: AutoTranslatePromptState.reducer
+                    .modernReducer(state.autoTranslatePromptState, action, actionWindowUUID))
         default:
-            return passthroughState(from: state, action: action)
+            return defaultState(from: state)
         }
-    }
-
-    @MainActor
-    private static func stateForToolbarAction(
-        _ action: ToolbarAction,
-        _ state: BrowserViewControllerState
-    ) -> BrowserViewControllerState {
-        return state
-            .resetTransientState()
-            .copy(navigationDestination: NavigationDestination(.zeroSearch))
-            .copy(microsurveyState: MicrosurveyPromptState.reducer.legacyReducer(state.microsurveyState, action))
-            .copy(autoTranslatePromptState: AutoTranslatePromptState.reducer
-                .legacyReducer(state.autoTranslatePromptState, action))
     }
 
     @MainActor

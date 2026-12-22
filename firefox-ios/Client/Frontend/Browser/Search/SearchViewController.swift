@@ -40,8 +40,6 @@ final class SearchViewController: SiteTableViewController,
                                   FeatureFlaggable,
                                   UserFeaturePreferenceProvider,
                                   Notifiable {
-    typealias ExtraKey = TelemetryWrapper.EventExtraKey
-
     private enum UX {
         static let buttonsHeight: CGFloat = 44 // Equivalent to toolbar height, fixed at the moment
         static let engineButtonWidth: CGFloat = buttonsHeight * 1.4
@@ -115,7 +113,7 @@ final class SearchViewController: SiteTableViewController,
          logger: Logger = DefaultLogger.shared) {
         self.viewModel = viewModel
         self.tabManager = tabManager
-        self.searchTelemetry = SearchTelemetry(tabManager: tabManager)
+        self.searchTelemetry = viewModel.searchTelemetry
         self.logger = logger
         super.init(profile: profile, windowUUID: tabManager.windowUUID)
         viewModel.delegate = self
@@ -196,9 +194,10 @@ final class SearchViewController: SiteTableViewController,
     }
 
     private func setupSearchEngineScrollViewConstraints() {
+        let safeArea = searchEngineContainerView.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            searchEngineScrollView.leadingAnchor.constraint(equalTo: searchEngineContainerView.leadingAnchor),
-            searchEngineScrollView.trailingAnchor.constraint(equalTo: searchEngineContainerView.trailingAnchor),
+            searchEngineScrollView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor),
+            searchEngineScrollView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor),
             searchEngineScrollView.topAnchor.constraint(equalTo: searchEngineContainerView.topAnchor)
         ])
     }
@@ -418,14 +417,8 @@ final class SearchViewController: SiteTableViewController,
             return
         }
 
-        let extras = [
-            ExtraKey.recordSearchLocation.rawValue: SearchLocation.quickSearch,
-            ExtraKey.recordSearchEngineID.rawValue: engine.telemetryID(for: searchAccessPoint) as Any
-        ] as [String: Any]
-        TelemetryWrapper.gleanRecordEvent(category: .action,
-                                          method: .tap,
-                                          object: .recordSearch,
-                                          extras: extras)
+        searchTelemetry?.recordSearchCount(engineTelemetryID: engine.telemetryID(for: searchAccessPoint),
+                                           location: .quickSearch)
 
         searchDelegate?.searchViewController(self, didSelectURL: url, searchTerm: "")
     }
@@ -516,14 +509,8 @@ final class SearchViewController: SiteTableViewController,
                   let url = defaultEngine.searchURLForQuery(suggestion, accessPoint: searchAccessPoint)
             else { return }
 
-            let extras = [
-                ExtraKey.recordSearchLocation.rawValue: SearchLocation.suggestion,
-                ExtraKey.recordSearchEngineID.rawValue: defaultEngine.telemetryID(for: searchAccessPoint) as Any
-            ] as [String: Any]
-            TelemetryWrapper.gleanRecordEvent(category: .action,
-                                              method: .tap,
-                                              object: .recordSearch,
-                                              extras: extras)
+            searchTelemetry?.recordSearchCount(engineTelemetryID: defaultEngine.telemetryID(for: searchAccessPoint),
+                                               location: .suggestion)
             selectedIndexPath = indexPath
             searchDelegate?.searchViewController(self, didSelectURL: url, searchTerm: suggestion)
         case .openedTabs:
@@ -766,12 +753,11 @@ final class SearchViewController: SiteTableViewController,
         let range = searchPhrase.range(of: query)
         guard searchPhrase != query, let upperBound = range?.upperBound else { return nil }
 
-        let attributedString = searchPhrase.attributedText(
+        return searchPhrase.attributedText(
             boldIn: upperBound..<searchPhrase.endIndex,
             font: FXFontStyles.Regular.body.scaledFont(),
             boldFont: FXFontStyles.Bold.body.scaledFont()
         )
-        return attributedString
     }
 
     private func getCellForSection(_ twoLineCell: TwoLineImageOverlayCell,
@@ -892,13 +878,12 @@ final class SearchViewController: SiteTableViewController,
             self?.appendSearch(with: text)
         }
         appendButton.addAction(action, for: .touchUpInside)
-        let viewModel = OneLineTableViewCellViewModel(
+        return OneLineTableViewCellViewModel(
             title: text,
             leftImageView: UIImage(named: imageName)?.withRenderingMode(.alwaysTemplate),
             accessoryView: shouldShowAccessoryView ? appendButton : nil,
             accessoryType: .none,
             editingAccessoryView: nil)
-        return viewModel
     }
 
     private func configureOpenedTabsCell(

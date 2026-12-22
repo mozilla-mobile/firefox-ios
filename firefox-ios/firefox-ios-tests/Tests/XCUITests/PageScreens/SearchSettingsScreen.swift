@@ -4,6 +4,13 @@
 
 import XCTest
 
+/// Rows on Settings → Search that have no switch.
+enum SearchSettingsSwitchlessRow: String {
+    case defaultEngine
+    case addEngine
+    case suggestLearnMore
+}
+
 @MainActor
 final class SearchSettingsScreen {
     private let app: XCUIApplication
@@ -148,6 +155,10 @@ final class SearchSettingsScreen {
         assertSwitch(sel.SHOW_SEARCH_SUGGESTIONS_SWITCH, isOn: true)
     }
 
+    func tapOnShowSearchSuggestionsSwitch() {
+        tapOnSwitch(sel.SHOW_SEARCH_SUGGESTIONS_SWITCH)
+    }
+
     func assertShowInPrivateSessionsSwitchIsOff() {
         assertSwitch(sel.SHOW_IN_PRIVATE_SESSIONS_SWITCH, isOn: false)
     }
@@ -213,6 +224,108 @@ final class SearchSettingsScreen {
 
     func assertLearnMoreAboutFirefoxSuggestRowExists() {
         assertRowExists(sel.LEARN_MORE_ABOUT_FIREFOX_SUGGEST_ROW)
+    }
+
+    func openAddSearchEngine() {
+        let addRow = sel.ADD_SEARCH_ENGINE_ROW.element(in: app)
+        BaseTestCase().scrollToElement(addRow, isHittable: true)
+        addRow.waitAndTap()
+    }
+
+    func typeCustomEngineTitle(_ title: String) {
+        let titleField = sel.CUSTOM_ENGINE_TITLE_FIELD.element(in: app)
+        XCTAssertTrue(titleField.tapAndTypeTextWhenFocused(title), "The custom engine title field never got focus")
+    }
+
+    func pasteCustomEngineURL(_ url: String) {
+        let urlField = sel.CUSTOM_ENGINE_URL_FIELD.element(in: app)
+        let pasteOption = sel.CUSTOM_ENGINE_PASTE_OPTION.element(in: app)
+        // Pasted through the system edit menu, not read by the app itself (unlike the Today widget tests),
+        // so iOS 27 still delivers it. The value check catches it if that ever stops working.
+        UIPasteboard.general.string = url
+        urlField.waitAndTap()
+        urlField.pressWithRetry(duration: 1.5, element: pasteOption)
+        pasteOption.waitAndTap()
+        BaseTestCase().mozWaitForValueContains(urlField, value: url)
+    }
+
+    func tapSaveCustomEngine() {
+        sel.CUSTOM_ENGINE_SAVE_BUTTON.element(in: app).waitAndTap()
+    }
+
+    /// Adds an engine from Settings → Search and waits to be back on the Search settings screen.
+    func addCustomSearchEngine(title: String, url: String) {
+        openAddSearchEngine()
+        typeCustomEngineTitle(title)
+        pasteCustomEngineURL(url)
+        tapSaveCustomEngine()
+        BaseTestCase().mozWaitForElementToNotExist(sel.CUSTOM_ENGINE_PASTE_BANNER.element(in: app))
+        BaseTestCase().mozWaitForElementToNotExist(sel.CUSTOM_ENGINE_SAVE_BUTTON.element(in: app))
+        assertNavBarVisible()
+    }
+
+    func tapEditButton() {
+        sel.EDIT_BUTTON.element(in: app).waitAndTap()
+    }
+
+    func assertEditButton(isEnabled: Bool) {
+        assertNavBarButton(sel.EDIT_BUTTON, isEnabled: isEnabled)
+    }
+
+    func assertDoneButtonIsEnabled() {
+        assertNavBarButton(sel.DONE_BUTTON, isEnabled: true)
+    }
+
+    func assertDoneButtonDoesNotExist() {
+        BaseTestCase().mozWaitForElementToNotExist(sel.DONE_BUTTON.element(in: app))
+    }
+
+    func assertDeleteControlExists(forEngine engineName: String) {
+        BaseTestCase().mozWaitForElementToExist(sel.deleteEngineButton(named: engineName).element(in: app))
+    }
+
+    /// Opens the default engine picker and leaves it without choosing an engine.
+    func openAndCancelDefaultSearchEnginePicker() {
+        defaultSearchEngineRow.waitAndTap()
+        sel.ENGINE_PICKER_CANCEL_BUTTON.element(in: app).waitAndTap()
+        waitForSearchEngineSelectionComplete()
+    }
+
+    func assertAllRowsHaveSwitches(except switchlessRows: [SearchSettingsSwitchlessRow]) {
+        let cells = sel.SETTINGS_TABLE.element(in: app).cells
+        var switchCount = 0
+        var cellCount = 0
+        let outcome = pollUntil(timeout: TIMEOUT) {
+            switchCount = cells.switches.count
+            cellCount = cells.count
+            return cellCount > switchlessRows.count && switchCount == cellCount - switchlessRows.count
+        }
+        let excluded = switchlessRows.map(\.rawValue).joined(separator: ", ")
+        XCTAssertTrue(
+            outcome.satisfied,
+            "Expected a switch on every row except \(switchlessRows.count) (\(excluded)), "
+                + "but found \(switchCount) switches in \(cellCount) rows"
+        )
+    }
+
+    func deleteCustomSearchEngine(named engineName: String) {
+        tapEditButton()
+        sel.deleteEngineButton(named: engineName).element(in: app).waitAndTap()
+        sel.DELETE_ENGINE_CONFIRM_BUTTON.element(in: app).waitAndTap()
+    }
+
+    func assertCustomEngineFormErrorAlertShown() {
+        BaseTestCase().waitForElementsToExist([
+            sel.CUSTOM_ENGINE_FORM_ERROR_ALERT.element(in: app),
+            sel.CUSTOM_ENGINE_FORM_ERROR_MESSAGE.element(in: app)
+        ])
+    }
+
+    private func assertNavBarButton(_ selector: Selector, isEnabled: Bool) {
+        let button = selector.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(button)
+        let matchesState = button.waitFor(NSPredicate(format: "enabled == %@", NSNumber(value: isEnabled)))
+        XCTAssertTrue(matchesState, "Expected '\(selector.description)' to be \(isEnabled ? "enabled" : "disabled")")
     }
 
     /// Rows further down the search settings table are only added to the accessibility tree once the

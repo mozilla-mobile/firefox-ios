@@ -21,6 +21,7 @@ final class BookmarksFolderEmptyStateView: UIView, ThemeApplicable {
     var signInAction: (() -> Void)?
 
     private lazy var logoImage: UIImageView = .build { imageView in
+        imageView.image = UIImage(named: StandardIllustrationIdentifiers.Exports.kitBookmarksEmpty)
         imageView.contentMode = .scaleAspectFit
         imageView.accessibilityIdentifier = AccessibilityIdentifiers.LibraryPanels.BookmarksPanel.emptyStateLogoImage
     }
@@ -75,7 +76,6 @@ final class BookmarksFolderEmptyStateView: UIView, ThemeApplicable {
         } else {
             bodyLabel.text = .Bookmarks.EmptyState.Nested.Body
         }
-        logoImage.image = UIImage(named: isRoot ? ImageIdentifiers.noBookmarksInRoot : ImageIdentifiers.noBookmarksInFolder)
         signInButton.isHidden = !isRoot || isSignedIn
     }
 

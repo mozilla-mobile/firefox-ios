@@ -28,6 +28,7 @@ For information on how to contribute to this project, including communication ch
    ```shell
    sh ./bootstrap.sh
    ```
+   Bootstrap configures Git to use the hooks in the checked-out `.githooks` directory. For an existing clone, rerun bootstrap or run `git config --local core.hooksPath .githooks` once. This overrides any global or repository `core.hooksPath` setting, and hooks in `.git/hooks` will no longer run.
 1. Open the `Client.xcodeproj` under the `firefox-ios` folder in Xcode.
 1. Make sure to select the `Fennec` [scheme](https://developer.apple.com/documentation/xcode/build-system?changes=_2) in Xcode.
 1. Select the destination device you want to build on.

@@ -24,6 +24,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     private var history: HistoryScreen!
     private var downloads: DownloadsScreen!
     private var tabTray: TabTrayScreen!
+    private var markup: MarkupScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -35,6 +36,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         history = HistoryScreen(app: app)
         downloads = DownloadsScreen(app: app)
         tabTray = TabTrayScreen(app: app)
+        markup = MarkupScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864270
@@ -78,7 +80,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     func testShareNormalWebsiteMarkup() {
         app.launch()
         tapToolbarShareButtonAndSelectOption(option: "Markup")
-        validateMarkupTool()
+        markup.assertMarkupToolIsOpen()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864276
@@ -153,7 +155,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         app.launchArguments.append(LaunchArguments.SkipAppleIntelligence)
         app.launch()
         reachReaderModeShareMenuLayoutAndSelectOption(option: "Markup")
-        validateMarkupTool()
+        markup.assertMarkupToolIsOpen()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864293
@@ -168,7 +170,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     func testSharePdfFileMarkup() {
         app.launch()
         tapToolbarShareButtonAndSelectOption(option: "Markup", url: pdfUrl)
-        validateMarkupTool()
+        markup.assertMarkupToolIsOpen()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864294
@@ -310,28 +312,6 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
             mozWaitForElementToExist(app.staticTexts["Options"])
         } else {
             mozWaitForElementToExist(app.staticTexts["Print Options"])
-        }
-    }
-
-    private func validateMarkupTool() {
-        // The Markup tool opens
-        if #available(iOS 26, *) {
-            if !iPad() {
-                // Share "Markup" sometimes opens QuickLook in preview mode (a "Markup" pen button, no
-                // palette); tap it to enter markup, then verify the PencilKit Drawing-Palette + Pen.
-                let palette = app.otherElements["Drawing-Palette"]
-                if !palette.mozWaitForElementToExist(timeout: TIMEOUT_LONG, failOnTimeout: false) {
-                    app.buttons["Markup"].waitAndTap()
-                }
-                mozWaitForElementToExist(palette, timeout: TIMEOUT_LONG)
-                mozWaitForElementToExist(app.buttons["Pen"], timeout: TIMEOUT_LONG)
-            } else {
-                mozWaitForElementToExist(app.switches["Markup"])
-                mozWaitForElementToExist(app.buttons["close"])
-            }
-        } else {
-            mozWaitForElementToExist(app.switches["Markup"])
-            mozWaitForElementToExist(app.buttons["Done"])
         }
     }
 

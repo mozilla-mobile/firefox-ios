@@ -73,6 +73,7 @@ final class DebugSettingsTableViewController: SearchableDebugSettingsViewControl
         // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
         hiddenDebugOptions.append(SimulateVPNConnectionFailureSetting(settings: self))
         hiddenDebugOptions.append(SimulateVPNLocationFallbackSetting(settings: self))
+        hiddenDebugOptions.append(SkipVPNStatusPillInactivityThresholdSetting(settings: self))
         hiddenDebugOptions.append(DeleteAppAttestKeySetting(settings: self))
         hiddenDebugOptions.append(InstallationDetailsSetting(settings: self))
         hiddenDebugOptions.append(ResetInstallationHistorySetting(settings: self))
@@ -145,16 +146,9 @@ final class DebugSettingsTableViewController: SearchableDebugSettingsViewControl
                 .filter { !$0.isEmpty && $0.filter { $0 == "." }.count < 2 }
         ))
 
-        let randomDomains = Array(allDomains.shuffled().prefix(20))
-
-        let sites = Dictionary(uniqueKeysWithValues: randomDomains.map { domain in
+        for domain in allDomains.shuffled().prefix(20) {
             let title = domain.components(separatedBy: ".").first ?? domain
-            let url = "https://\(domain)"
-            return (title, url)
-        })
-
-        for site in sites {
-            let visitObservation = VisitObservation(url: site.value, title: site.key, visitType: .link)
+            let visitObservation = VisitObservation(url: "https://\(domain)", title: title, visitType: .link)
             _ = profile?.places.applyObservation(visitObservation: visitObservation)
         }
     }

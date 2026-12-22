@@ -13,6 +13,7 @@ class SearchViewControllerTest: XCTestCase {
     var profile: MockProfile!
     var searchEnginesManager: SearchEnginesManager!
     var searchViewController: SearchViewController!
+    private var window: UIWindow?
 
     override func setUp() async throws {
         try await super.setUp()
@@ -25,6 +26,9 @@ class SearchViewControllerTest: XCTestCase {
             files: profile.files,
             engineProvider: mockSearchEngineProvider
         )
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager(),
+                                              gleanWrapper: MockGleanWrapper(),
+                                              searchEnginesManager: MockSearchEnginesManager())
         let viewModel = SearchViewModel(
             isPrivate: false,
             isBottomSearchBar: false,
@@ -32,7 +36,8 @@ class SearchViewControllerTest: XCTestCase {
             model: searchEnginesManager,
             tabManager: MockTabManager(),
             trendingSearchClient: MockTrendingSearchClient(),
-            recentSearchProvider: MockRecentSearchProvider()
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
         )
 
         searchViewController = SearchViewController(
@@ -43,11 +48,35 @@ class SearchViewControllerTest: XCTestCase {
     }
 
     override func tearDown() async throws {
+        window?.isHidden = true
+        window = nil
         searchViewController = nil
         searchEnginesManager = nil
         DependencyHelperMock().reset()
         profile = nil
         try await super.tearDown()
+    }
+
+    func testSearchTelemetry_isSharedWithViewModel() {
+        XCTAssertTrue(searchViewController.searchTelemetry === searchViewController.viewModel.searchTelemetry)
+    }
+
+    func testSearchTelemetry_usesInjectedInstance() {
+        let searchTelemetry = SearchTelemetry(tabManager: MockTabManager())
+        let viewModel = SearchViewModel(
+            isPrivate: false,
+            isBottomSearchBar: false,
+            profile: profile,
+            model: searchEnginesManager,
+            tabManager: MockTabManager(),
+            trendingSearchClient: MockTrendingSearchClient(),
+            recentSearchProvider: MockRecentSearchProvider(),
+            searchTelemetry: searchTelemetry
+        )
+        let subject = SearchViewController(profile: profile, viewModel: viewModel, tabManager: MockTabManager())
+
+        XCTAssertTrue(viewModel.searchTelemetry === searchTelemetry)
+        XCTAssertTrue(subject.searchTelemetry === searchTelemetry)
     }
 
     func testHistoryAndBookmarksAreFilteredWhenShowSponsoredSuggestionsIsTrue() {
@@ -185,7 +214,56 @@ class SearchViewControllerTest: XCTestCase {
         XCTAssertEqual(cell.descriptionLabel.text, "Fake client")
     }
 
+    // MARK: - Search engine bar in landscape
+
+    func testSearchSettingsButton_withSideSafeAreaInsets_staysInsideTheSafeArea() throws {
+        guard #available(iOS 17.0, *) else {
+            throw XCTSkip("traitOverrides requires iOS 17+")
+        }
+        let settingsButton = try layOutSearchEngineBarInLandscape()
+        let buttonFrame = settingsButton.convert(settingsButton.bounds, to: searchViewController.view)
+
+        XCTAssertGreaterThanOrEqual(buttonFrame.minX, searchViewController.view.safeAreaInsets.left)
+    }
+
     // MARK: - Helpers
+
+    /// Lays out the view like an iPhone in landscape, with side safe area insets where the
+    /// Dynamic Island and the rounded corners are, and returns the search settings button.
+    @available(iOS 17.0, *)
+    private func layOutSearchEngineBarInLandscape() throws -> UIButton {
+        let sideInset: CGFloat = 62
+        setNonZeroSearchState()
+        searchViewController.traitOverrides.horizontalSizeClass = .compact
+        // Safe area insets only reach the view once it is in a window.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+        window.rootViewController = searchViewController
+        window.isHidden = false
+        self.window = window
+        searchViewController.additionalSafeAreaInsets = UIEdgeInsets(
+            top: 0,
+            left: sideInset,
+            bottom: 0,
+            right: sideInset
+        )
+        searchViewController.view.layoutIfNeeded()
+
+        XCTAssertEqual(searchViewController.view.safeAreaInsets.left, sideInset)
+        return try XCTUnwrap(findSearchSettingsButton(in: searchViewController.view))
+    }
+
+    private func findSearchSettingsButton(in view: UIView) -> UIButton? {
+        if let button = view as? UIButton,
+           button.accessibilityLabel == String(format: .SearchSettingsAccessibilityLabel) {
+            return button
+        }
+        for subview in view.subviews {
+            if let button = findSearchSettingsButton(in: subview) {
+                return button
+            }
+        }
+        return nil
+    }
 
     /// Uses a URL-like query so `querySuggestClient()` returns early instead of spawning a
     /// `loadFirefoxSuggestions()` task that would resolve dependencies after `tearDown` resets them.

@@ -148,7 +148,8 @@ extension Nimbus: FeaturesInterface {
             case .disqualification:
                 GleanMetrics.NimbusEvents.disqualification.record(GleanMetrics.NimbusEvents.DisqualificationExtra(
                     branch: event.branchSlug,
-                    experiment: event.experimentSlug
+                    experiment: event.experimentSlug,
+                    language: event.language
                 ))
             case .unenrollment:
                 GleanMetrics.NimbusEvents.unenrollment.record(GleanMetrics.NimbusEvents.UnenrollmentExtra(
@@ -262,6 +263,11 @@ extension Nimbus {
         let changes = try nimbusClient.resetTelemetryIdentifiers()
         postEnrollmentCalculation(changes)
     }
+
+    func setLocaleOnThisThread(_ locale: String) throws {
+        try nimbusClient.setLocale(locale: locale)
+        postEnrollmentCalculation([])
+    }
 }
 
 extension Nimbus: NimbusUserConfiguration {
@@ -320,6 +326,12 @@ extension Nimbus: NimbusUserConfiguration {
     public func resetTelemetryIdentifiers() {
         _ = catchAll(dbQueue) { _ in
             try self.resetTelemetryIdentifiersOnThisThread()
+        }
+    }
+
+    public func setLocale(_ locale: String) {
+        _ = catchAll(dbQueue) { _ in
+            try self.setLocaleOnThisThread(locale)
         }
     }
 }
@@ -494,6 +506,8 @@ public extension NimbusDisabled {
     func optIn(_: String, branch _: String) {}
 
     func resetTelemetryIdentifiers() {}
+
+    func setLocale(_: String) {}
 
     func recordExposureEvent(featureId _: String, experimentSlug _: String? = nil) {}
 

@@ -36,6 +36,11 @@ let IngestSuggestionsCell = "Ingest new suggestions now"
 // Nimbus applies fetched recipes on the launch after the fetch, so two attempts is the floor.
 let SuggestRolloutLaunchAttempts = 5
 let SuggestRolloutProbeTimeout: TimeInterval = 5
+// Sponsored suggestions are live Remote Settings data (quicksuggest-amp, US phone), so an advertiser
+// can drop out at any time. Pick a keyword whose only match is sponsored, with no Wikipedia entry.
+let SponsoredSuggestKeyword = "chewy"
+let SponsoredSuggestPartialKeyword = "chew"
+let SponsoredSuggestTitlePrefix = "Chewy"
 
 @MainActor
 class BaseTestCase: XCTestCase {
@@ -932,7 +937,7 @@ enum Deeplink {
     case openURL(String, isPrivate: Bool?)
     /// `glean?sendPing=<name>`: Glean debug option that submits the ping right away instead of waiting for
     /// its regular schedule, e.g. the `events` ping that otherwise waits for 500 events or for backgrounding.
-    case gleanSendPing(String)
+    case gleanSendPing(GleanPingName)
 
     func url(scheme: String) -> URL {
         URL(string: "\(scheme)://\(hostAndQuery)")!
@@ -952,7 +957,7 @@ enum Deeplink {
             let privateItem = isPrivate.map { "private=\($0)&" } ?? ""
             return "open-url?\(privateItem)url=\(encodedTarget)"
         case .gleanSendPing(let ping):
-            return "glean?sendPing=\(ping)"
+            return "glean?sendPing=\(ping.rawValue)"
         }
     }
 }

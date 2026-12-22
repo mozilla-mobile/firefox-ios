@@ -147,15 +147,27 @@ public struct DefaultWKEngineConfigurationProvider: WKEngineConfigurationProvide
         }
     }
 
+    /// Creates a standalone `WKPreferences` with the same restrictions as the tab configurations, for web views
+    /// that must not share the tabs' preferences (WebKit writes some per-web-view settings into them).
+    public func makePreferences(blockPopups: Bool) -> WKPreferences {
+        let preferences = WKPreferences()
+        configure(preferences, blockPopups: blockPopups)
+        return preferences
+    }
+
+    private func configure(_ preferences: WKPreferences, blockPopups: Bool) {
+        preferences.javaScriptCanOpenWindowsAutomatically = !blockPopups
+        if #unavailable(iOS 27.2) {
+            disableWebTransport(on: preferences)
+        }
+    }
+
     public func createConfiguration(parameters: WKWebViewParameters) -> WKEngineConfiguration {
-        configuration.preferences.javaScriptCanOpenWindowsAutomatically = !parameters.blockPopups
+        configure(configuration.preferences, blockPopups: parameters.blockPopups)
         configuration.mediaTypesRequiringUserActionForPlayback = parameters.autoPlay
         configuration.userContentController = WKUserContentController()
         configuration.allowsInlineMediaPlayback = true
         configuration.dataDetectorTypes = DefaultWKEngineConfigurationProvider.defaultDataDetectorTypes
-        if #unavailable(iOS 27.2) {
-            disableWebTransport(on: configuration.preferences)
-        }
 
         // TODO: FXIOS-8086 - Evaluate if ignoresViewportScaleLimits is still needed
         // We do this to go against the configuration of the <meta name="viewport">

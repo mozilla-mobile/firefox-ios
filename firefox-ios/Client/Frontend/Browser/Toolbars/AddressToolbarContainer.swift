@@ -288,7 +288,7 @@ final class AddressToolbarContainer: UIView,
             setupSkeletonAddressBarsLayout(isBottomSearchBar: true)
         }
 
-        let tabs = selectedTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
         guard let index = tabs.firstIndex(where: { $0 === selectedTab }) else { return }
 
         let previousTab = tabs[safe: index-1]
@@ -660,21 +660,33 @@ final class AddressToolbarContainer: UIView,
     }
 
     // MARK: - AddressToolbarDelegate
+    /// Called every time the text in the address bar changes while editing.
+    ///
+    /// Redux is only notified when the state can actually change, not on every keystroke:
+    /// - On the first edit of an editing session (`didStartTyping` is still false), even if the emptiness of the
+    ///   text didn't change (e.g. typing over the selected URL). This stops the text from being overwritten from
+    ///   state. `didStartEditingUrl` and `cancelEdit` reset it.
+    /// - When the text goes from empty to non-empty or the reverse, to keep `isEmptySearch` in sync.
+    ///
+    /// The new search term is always stored locally and forwarded to the delegate to update the suggestions.
     func searchSuggestions(searchTerm: String) {
-        if let windowUUID,
-           let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID) {
-            if searchTerm.isEmpty != toolbarState.addressToolbar.isEmptySearch {
-                store.dispatch(
-                    ToolbarModernAction.searchTermDidChange(isEmpty: searchTerm.isEmpty),
-                    forWindowUUID: windowUUID
-                )
-            } else if !toolbarState.addressToolbar.didStartTyping {
-                let action = ToolbarAction(windowUUID: windowUUID, actionType: ToolbarActionType.didStartTyping)
-                store.dispatch(action)
-            }
+        if let windowUUID, shouldNotifySearchTermChange(searchTerm) {
+            store.dispatch(ToolbarModernAction.searchTermDidChange(isEmpty: searchTerm.isEmpty),
+                           forWindowUUID: windowUUID)
         }
         self.searchTerm = searchTerm
         delegate?.searchSuggestions(searchTerm: searchTerm)
+    }
+
+    /// Whether the new `searchTerm` requires a `searchTermDidChange` dispatch, so we don't dispatch on every keystroke.
+    /// - Returns: `true` if this is the first edit of the editing session or the text flipped between empty and non-empty.
+    /// `false` if there is no toolbar state for the window or nothing in the state would change.
+    private func shouldNotifySearchTermChange(_ searchTerm: String) -> Bool {
+        guard let addressState = state?.addressToolbar else { return false }
+
+        let hasNotStartedTyping = !addressState.didStartTyping
+        let didEmptinessChange = searchTerm.isEmpty != addressState.isEmptySearch
+        return hasNotStartedTyping || didEmptinessChange
     }
 
     func didClearSearch() {
@@ -732,9 +744,7 @@ final class AddressToolbarContainer: UIView,
         for button: UIButton,
         with contextualHintType: String
     ) {
-        guard addressToolbar == toolbar,
-              let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID)
-        else { return }
+        guard addressToolbar == toolbar, let toolbarState = state else { return }
 
         if contextualHintType == ContextualHintType.navigation.rawValue && !toolbarState.canShowNavigationHint { return }
 
@@ -778,18 +788,12 @@ final class AddressToolbarContainer: UIView,
 
             delegate?.openSuggestions(searchTerm: locationText ?? "")
         } else {
-            store.dispatch(ToolbarModernAction.animationStateChanged(shouldAnimate: true), forWindowUUID: windowUUID)
-            let action = ToolbarAction(searchTerm: locationText,
-                                       windowUUID: windowUUID,
-                                       actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: locationText), forWindowUUID: windowUUID)
         }
     }
 
     func leaveOverlayMode(reason: URLBarLeaveOverlayModeReason, shouldCancelLoading cancel: Bool) {
-        guard let windowUUID,
-              let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID)
-        else { return }
+        guard let windowUUID, let toolbarState = state else { return }
 
         _ = toolbar.resignFirstResponder()
         inOverlayMode = false

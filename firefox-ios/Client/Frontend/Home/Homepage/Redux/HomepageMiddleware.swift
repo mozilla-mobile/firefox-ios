@@ -19,6 +19,11 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
     private let userDefaults: UserDefaultsInterface
     private let windowManager: WindowManager
     private let userPreferences: UserFeaturePreferring
+    private let applicationHelper: ApplicationHelper
+
+    private var isCenterSearchEnabled: Bool {
+        return featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
+    }
 
     init(profile: Profile = AppContainer.shared.resolve(),
          homepageTelemetry: HomepageTelemetry = HomepageTelemetry(),
@@ -27,7 +32,8 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
          notificationCenter: NotificationProtocol,
          userDefaults: UserDefaultsInterface = UserDefaults.standard,
          windowManager: WindowManager = AppContainer.shared.resolve(),
-         userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()) {
+         userPreferences: UserFeaturePreferring = AppContainer.shared.resolve(),
+         applicationHelper: ApplicationHelper = DefaultApplicationHelper()) {
         self.profile = profile
         self.homepageTelemetry = homepageTelemetry
         self.privacyNoticeHelper = privacyNoticeHelper ?? PrivacyNoticeHelper(prefs: profile.prefs)
@@ -36,19 +42,27 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         self.userDefaults = userDefaults
         self.windowManager = windowManager
         self.userPreferences = userPreferences
+        self.applicationHelper = applicationHelper
         observeNotifications()
     }
 
     lazy var homepageProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
-    lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
-        guard let action = action as? ToolbarModernAction else { return }
+    lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, actionWindowUUID in
+        if let action = action as? HomepageModernAction {
+            switch action {
+            case .didUpdateCenterSearchPreference(let isEnabled):
+                self.initializeCenterSearch(withWindowUUID: actionWindowUUID)
 
-        switch action {
-        case .cancelEdit, .toolbarPositionChanged:
-            dispatchSearchBarConfigurationAction(state: state, windowUUID: windowUUID)
-        default:
-            break
+            case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
+                // Trigger editing in the toolbar once the embedded search bar has completed its animation to the top
+                // address bar area.
+                let action = ToolbarModernAction.didStartEditingUrl(searchTerm: nil)
+                store.dispatch(action, forWindowUUID: actionWindowUUID)
+
+            default:
+                break
+            }
         }
     }
 
@@ -84,20 +98,26 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         case HomepageActionType.initialize:
             self.dispatchPrivacyNoticeConfigurationAction(action: action)
             self.dispatchNotificationCardConfigurationAction(action: action)
-            self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
+
+            guard let action = action as? HomepageAction else { return }
+            self.initializeCenterSearch(withWindowUUID: action.windowUUID)
 
         case HomepageActionType.notificationCardCloseButtonTapped,
             HomepageActionType.notificationCardEnableButtonTapped:
             self.handleNotificationCardDismissed(action: action)
 
-        case HomepageActionType.viewWillTransition, HomepageActionType.viewWillAppear,
-            GeneralBrowserActionType.navigateBack,
-            GeneralBrowserActionType.didCloseTabFromToolbar:
-            self.dispatchSearchBarConfigurationAction(state: state, windowUUID: action.windowUUID)
-
         default:
             break
         }
+    }
+
+    private func initializeCenterSearch(withWindowUUID windowUUID: WindowUUID) {
+        store.dispatch(
+            HomepageMiddlewareModernAction.didInitializeCenterSearch(
+                isEnabled: isCenterSearchEnabled
+            ),
+            forWindowUUID: windowUUID
+        )
     }
 
     private func handleSectionSeenAction(action: Action) {
@@ -126,7 +146,6 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
 
     private func dispatchNotificationCardConfigurationAction(action: Action) {
         guard shouldShowNotificationCard() else { return }
-
         let windowUUID = action.windowUUID
         // The card prompts the user to enable notifications, so it should only
         // appear when they aren't already on. hasPermission() is async, so we
@@ -146,56 +165,30 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
         }
     }
 
-    // The homepage "enable notifications" card shows on day 3, after
-    // the user declined notifications on the day 2 onboarding card.
+    // The homepage "enable notifications" card shows on day 3, and is shown if notifications are disabled.
     // System notification settings are checked separately in dispatchNotificationCardConfigurationAction.
     private func shouldShowNotificationCard() -> Bool {
         let usesHardcodedOnboarding = featureFlagsProvider.isEnabled(.multiDayOnboarding)
-        let declinedNotifs = profile.prefs.boolForKey(PrefsKeys.onboardingNotificationsDeclined) ?? false
         let dismissedNotifsCard = profile.prefs.boolForKey(PrefsKeys.onboardingNotificationCardDismissed) ?? false
         let dayCount = profile.prefs.intForKey(PrefsKeys.onboardingActiveDayCount) ?? 0
         let atLeastThreeDays = dayCount >= 3
-        return usesHardcodedOnboarding && declinedNotifs && !dismissedNotifsCard && atLeastThreeDays
+        return usesHardcodedOnboarding && !dismissedNotifsCard && atLeastThreeDays
     }
 
     // Handles dismissal of the homepage notification card
     private func handleNotificationCardDismissed(action: Action) {
         if let actionType = action.actionType as? HomepageActionType,
            actionType == .notificationCardEnableButtonTapped {
-            notificationManager.enableNotifications(userDefaults: userDefaults, notificationCenter: notificationCenter)
+            Task { [weak self] in
+                guard let self else { return }
+                await self.notificationManager.enableNotificationsOrOpenSettings(
+                    applicationHelper: self.applicationHelper,
+                    userDefaults: self.userDefaults,
+                    notificationCenter: self.notificationCenter
+                )
+            }
         }
         profile.prefs.setBool(true, forKey: PrefsKeys.onboardingNotificationCardDismissed)
-    }
-
-    private func dispatchSearchBarConfigurationAction(state: AppState, windowUUID: WindowUUID) {
-        let isEditing = state.componentState(
-            ToolbarState.self,
-            for: .toolbar,
-            window: windowUUID
-        )?.addressToolbar.isEditing ?? false
-
-        store.dispatch(
-            HomepageAction(
-                isCenterSearchEnabled: self.shouldShowSearchBar(isEditing: isEditing),
-                windowUUID: windowUUID,
-                actionType: HomepageMiddlewareActionType.configuredSearchBar
-            )
-        )
-    }
-
-    private func shouldShowSearchBar(
-        isEditing: Bool,
-        for device: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom,
-        and isLandscape: Bool = UIWindow.isLandscape
-    ) -> Bool {
-        let isHomepageSearchEnabled = featureFlagsProvider.isEnabled(.homepageAnimatedCenterSearchBar)
-        let isCompact = device == .phone && !isLandscape
-        let isTopAddressBar = userPreferences.searchBarPosition == .top
-
-        guard isHomepageSearchEnabled, isCompact, isTopAddressBar, !isEditing else {
-            return false
-        }
-        return true
     }
 
     // MARK: - Notifications

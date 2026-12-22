@@ -297,8 +297,7 @@ class FxAWebViewModel {
 
             pdf.write(to: outputURL)
             if FileManager.default.fileExists(atPath: outputURL.path) {
-                let url = URL(fileURLWithPath: outputURL.path)
-                return url
+                return URL(fileURLWithPath: outputURL.path)
             }
 
             return nil
@@ -542,17 +541,12 @@ extension FxAWebViewModel {
             // or if the onboarding flow is missing the notifications card
             guard self.shouldAskForNotificationPermission else { return }
 
-            NotificationManager().requestAuthorization { granted, error in
+            let notificationManager = NotificationManager()
+            notificationManager.requestAuthorization { granted, error in
                 guard error == nil else { return }
                 if granted {
                     ensureMainThread {
-                        if self.userDefaults.object(forKey: PrefsKeys.Notifications.SyncNotifications) == nil {
-                            self.userDefaults.set(granted, forKey: PrefsKeys.Notifications.SyncNotifications)
-                        }
-                        if self.userDefaults.object(forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications) == nil {
-                            self.userDefaults.set(granted, forKey: PrefsKeys.Notifications.TipsAndFeaturesNotifications)
-                        }
-                        NotificationCenter.default.post(name: .RegisterForPushNotifications, object: nil)
+                        notificationManager.enableNotificationPrefs(userDefaults: self.userDefaults)
                     }
                 }
             }

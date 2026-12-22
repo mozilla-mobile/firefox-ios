@@ -29,17 +29,8 @@ class DisplaySettingTests: BaseTestCase {
     func testCheckDisplaySettingsDefault() {
         launchIntoSettings()
         settingScreen.navigateToDisplaySettings()
-        waitForElementsToExist(
-            [
-                app.navigationBars["Appearance"],
-                app.buttons[AccessibilityIdentifiers.Settings.Appearance.automaticThemeView]
-            ]
-        )
-        if #available(iOS 17, *) {
-            waitForElementsToExist([app.switches[AccessibilityIdentifiers.Settings.Appearance.darkModeToggle]])
-        } else {
-            waitForElementsToExist([app.buttons[AccessibilityIdentifiers.Settings.Appearance.darkModeToggle]])
-        }
+        settingScreen.assertAppearanceScreenIsShown()
+        settingScreen.assertDarkModeToggleExists()
 
         settingScreen.assertAutomaticThemeSelected()
         settingScreen.assertLightThemeSelected(false)

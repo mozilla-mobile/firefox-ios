@@ -233,13 +233,11 @@ final class PhotonActionSheet: UIViewController, UITableViewDelegate, UITableVie
             return header
         }
 
-        let view = tableView.dequeueReusableHeaderFooterView(withIdentifier: "EmptyHeader")
-        return view
+        return tableView.dequeueReusableHeaderFooterView(withIdentifier: "EmptyHeader")
     }
 
     func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        let view = tableView.dequeueReusableHeaderFooterView(withIdentifier: "EmptyHeader")
-        return view
+        return tableView.dequeueReusableHeaderFooterView(withIdentifier: "EmptyHeader")
     }
 
     // A height of at least 1 is required to make sure the default header size isnt used when laying out with AutoLayout

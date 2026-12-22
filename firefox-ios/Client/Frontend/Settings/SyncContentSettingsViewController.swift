@@ -75,7 +75,7 @@ final class DisconnectSetting: Setting, FeatureFlaggable {
     override var accessoryType: UITableViewCell.AccessoryType { return .none }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     override var title: NSAttributedString? {
@@ -204,13 +204,20 @@ class DeviceNameSetting: StringSetting {
 
 final class SyncContentSettingsViewController: SettingsTableViewController {
     fileprivate var enginesToSyncOnExit: Set<String> = Set()
+    private let syncUpdateBannerTelemetry: SyncUpdateBannerTelemetry
+    private var hasPresentedSyncUpdateBanner = false
 
     /// Keep the private theme override just for Settings, since this is also presented from MainMenu.
     private let _shouldUsePrivateOverride: Bool
     override var shouldUsePrivateOverride: Bool { return _shouldUsePrivateOverride }
     override var shouldBeInPrivateTheme: Bool { return false }
 
-    init(windowUUID: WindowUUID, referringPage: ReferringPage = .settings) {
+    init(
+        windowUUID: WindowUUID,
+        referringPage: ReferringPage = .settings,
+        syncUpdateBannerTelemetry: SyncUpdateBannerTelemetry = SyncUpdateBannerTelemetry()
+    ) {
+        self.syncUpdateBannerTelemetry = syncUpdateBannerTelemetry
         switch referringPage {
         case .settings:
             self._shouldUsePrivateOverride = true
@@ -230,14 +237,67 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        tableView.register(cellType: SyncUpdateBannerCell.self)
         self.profile?.syncManager?.reportOpenSyncSettingsMenuTelemetry()
+    }
+
+    private var perDeviceSyncEnabled: Bool {
+        return profile?.prefs.boolForKey(PrefsKeys.PerDeviceSyncEnabled) ?? false
+    }
+
+    /// Number of enabled engines, or nil until every engine's enablement pref has been set.
+    private var enabledEngineCount: Int32? {
+        guard let prefs = profile?.prefs else { return nil }
+        let enablements = RustSyncManagerAPI.TogglableEngine.allCases.map {
+            prefs.boolForKey("sync.engine.\($0.rawValue).enabled")
+        }
+        guard !enablements.contains(nil) else { return nil }
+        return Int32(enablements.filter { $0 == true }.count)
+    }
+
+    override func tableView(
+        _ tableView: UITableView,
+        willDisplay cell: UITableViewCell,
+        forRowAt indexPath: IndexPath
+    ) {
+        super.tableView(tableView, willDisplay: cell, forRowAt: indexPath)
+        if cell is SyncUpdateBannerCell, !hasPresentedSyncUpdateBanner {
+            hasPresentedSyncUpdateBanner = true
+            syncUpdateBannerTelemetry.recordShown()
+        }
+    }
+
+    private func dismissSyncUpdateBanner() {
+        guard let prefs = profile?.prefs,
+              prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true
+        else { return }
+
+        prefs.setBool(true, forKey: PrefsKeys.perDeviceSyncBannerDismissed)
+        syncUpdateBannerTelemetry.recordDismissed()
+        settings = generateSettings()
+        tableView.reloadData()
+    }
+
+    private func openSyncUpdateLearnMore(_ url: URL) {
+        syncUpdateBannerTelemetry.recordLinkTapped()
+        guard let navigationController else { return }
+
+        let viewController = SettingsContentViewController(
+            title: NSAttributedString(string: .Settings.Sync.UpdateBanner.Title),
+            windowUUID: windowUUID,
+            shouldUsePrivateOverride: shouldUsePrivateOverride,
+            shouldBeInPrivateTheme: shouldBeInPrivateTheme
+        )
+        viewController.url = url
+        navigationController.pushViewController(viewController, animated: true)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         if !enginesToSyncOnExit.isEmpty {
             self.profile?.syncManager?.syncPostSyncSettingsChange(
                 why: .enabledChange,
-                names: Array(enginesToSyncOnExit)
+                names: Array(enginesToSyncOnExit),
+                perDeviceSyncEnabled: self.perDeviceSyncEnabled
             )
             enginesToSyncOnExit.removeAll()
         }
@@ -247,6 +307,12 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
     func engineSettingChanged(_ engineName: RustSyncManagerAPI.TogglableEngine) -> (Bool) -> Void {
         let prefName = "sync.engine.\(engineName.rawValue).enabledStateChanged"
         return { [unowned self] enabled in
+            if self.perDeviceSyncEnabled {
+                self.profile?.syncManager?.reportEngineToggledTelemetry(engine: engineName.rawValue,
+                                                                        enabled: enabled,
+                                                                        enabledCount: self.enabledEngineCount)
+            }
+
             if engineName == .creditcards {
                 self.creditCardSyncEnabledTelemetry(status: enabled)
             } else if engineName == .passwords {
@@ -355,6 +421,16 @@ final class SyncContentSettingsViewController: SettingsTableViewController {
         let disconnect = DisconnectSetting(settings: self)
         let disconnectSection = SettingSection(title: nil, footerTitle: nil, children: [disconnect])
 
-        return [manageSection, enginesSection, deviceNameSection, disconnectSection]
+        var sections = [manageSection, enginesSection, deviceNameSection, disconnectSection]
+
+        if perDeviceSyncEnabled,
+           profile.prefs.boolForKey(PrefsKeys.perDeviceSyncBannerDismissed) != true {
+            let banner = SyncUpdateBannerSetting(
+                onLearnMore: { [weak self] url in self?.openSyncUpdateLearnMore(url) },
+                onClose: { [weak self] in self?.dismissSyncUpdateBanner() }
+            )
+            sections.insert(SettingSection(title: nil, footerTitle: nil, children: [banner]), at: 0)
+        }
+        return sections
     }
 }

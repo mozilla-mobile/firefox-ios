@@ -51,17 +51,31 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let configuration = ToolbarLoadConfiguration(
+            toolbarPosition: .top,
+            toolbarLayout: .version2,
+            tabTrayButtonStyle: .screenshot,
+            isTranslucent: true,
+            middleButton: .home,
+            isTranslationsEnabled: false,
+            isNovaDesignEnabled: true
+        )
+
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                toolbarPosition: .top,
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didLoadToolbars)
+            ToolbarMiddlewareModernAction.didLoadToolbars(configuration: configuration),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
         XCTAssertEqual(newState.toolbarPosition, .top)
+        XCTAssertEqual(newState.toolbarLayout, .version2)
+        XCTAssertEqual(newState.tabTrayButtonStyle, .screenshot)
+        XCTAssertTrue(newState.isTranslucent)
+        XCTAssertFalse(newState.isTranslationsEnabled)
+        XCTAssertEqual(newState.navigationToolbar.middleButton, .home)
+        XCTAssertTrue(newState.navigationToolbar.isNovaDesignEnabled)
+        XCTAssertTrue(newState.addressToolbar.isNovaDesignEnabled)
         XCTAssertFalse(newState.isPrivateMode)
         XCTAssertTrue(newState.isShowingNavigationToolbar)
         XCTAssertFalse(newState.isShowingTopTabs)
@@ -91,13 +105,10 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs),
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
+            urlDidChangeAction(translationConfiguration: TranslationConfiguration(prefs: mockProfile.prefs)),
+            windowUUID
         )
 
         XCTAssertEqual(newState.windowUUID, windowUUID)
@@ -122,15 +133,49 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl)
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
 
         XCTAssertNotEqual(newState.addressToolbar, initialState.addressToolbar)
+        XCTAssertTrue(newState.addressToolbar.isEditing)
         XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
+    }
+
+    func test_didStartEditingUrlAction_fromAnotherWindow_doesNotChangeState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            WindowUUID()
+        )
+
+        XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
+        XCTAssertEqual(newState.shouldAnimate, initialState.shouldAnimate)
+    }
+
+    func test_didStartEditingUrlAction_whenAnimationsDisabled_reenablesAnimations() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let animationsDisabledState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.animationStateChanged(shouldAnimate: false),
+            windowUUID
+        )
+        XCTAssertFalse(animationsDisabledState.shouldAnimate)
+
+        let newState = reducer.modernReducer(
+            animationsDisabledState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+
+        XCTAssertTrue(newState.shouldAnimate)
     }
 
     func test_didStartEditingUrlAction_whenAddressBarMinimized_restoresAddressBar() {
@@ -144,14 +189,33 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         )
         XCTAssertTrue(minimizedState.isAddressBarMinimized)
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             minimizedState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartEditingUrl)
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
         )
 
         XCTAssertTrue(newState.addressToolbar.isEditing)
+        XCTAssertFalse(newState.isAddressBarMinimized)
+    }
+
+    func test_userDidScrollAction_whileEditing_doesNotMinimizeAddressBar() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let editingState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.didStartEditingUrl(searchTerm: nil),
+            windowUUID
+        )
+        XCTAssertTrue(editingState.addressToolbar.isEditing)
+
+        let newState = reducer.modernReducer(
+            editingState,
+            ToolbarModernAction.userDidScroll(minimizeAddressBar: true),
+            windowUUID
+        )
+
         XCTAssertFalse(newState.isAddressBarMinimized)
     }
 
@@ -258,33 +322,52 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(newState.isScrolled)
     }
 
-    func test_urlDidChangeMiddlewareAction_withScrollOffset_updatesIsScrolled() {
+    func test_urlDidChangeAction_withScrollOffsetPastTop_updatesIsScrolled() {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarMiddlewareAction(
-                scrollOffset: CGPoint(x: 0, y: 50),
-                windowUUID: windowUUID,
-                actionType: ToolbarMiddlewareActionType.urlDidChange)
+            urlDidChangeAction(scrollOffset: CGPoint(x: 0, y: 50)),
+            windowUUID
         )
 
         XCTAssertTrue(newState.isScrolled)
     }
 
-    func test_urlDidChangeMiddlewareAction_withoutScrollOffset_keepsIsScrolled() {
+    func test_urlDidChangeAction_withScrollOffsetAtTop_updatesIsScrolled() {
         let initialState = createSubject().copy(isScrolled: true)
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarMiddlewareAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarMiddlewareActionType.urlDidChange)
+            urlDidChangeAction(scrollOffset: .zero),
+            windowUUID
         )
 
-        XCTAssertTrue(newState.isScrolled)
+        XCTAssertFalse(newState.isScrolled)
+    }
+
+    func test_urlDidChangeAction_withPrivateTab_updatesIsPrivateMode() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(initialState, urlDidChangeAction(isPrivate: true), windowUUID)
+
+        XCTAssertTrue(newState.isPrivateMode)
+    }
+
+    func test_urlDidChangeAction_withoutIsShowingNavigationToolbar_keepsPreviousValue() {
+        let initialState = createSubject().copy(isShowingNavigationToolbar: false)
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            urlDidChangeAction(isShowingNavigationToolbar: nil),
+            windowUUID
+        )
+
+        XCTAssertFalse(newState.isShowingNavigationToolbar)
     }
 
     func test_googleLensAvailabilityDidChangeAction_updatesAddressToolbarGoogleLensAvailability() {
@@ -384,21 +467,6 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         )
 
         XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
-    }
-
-    func test_didStartTypingAction_returnsExpectedState() {
-        let initialState = createSubject()
-        let reducer = toolbarReducer()
-
-        let newState = reducer.legacyReducer(
-            initialState,
-            ToolbarAction(
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.didStartTyping)
-        )
-
-        XCTAssertNotEqual(newState.addressToolbar, initialState.addressToolbar)
-        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
     func test_animationStateChanged_returnsExpectedState() {
@@ -581,17 +649,27 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         let initialState = createSubject()
         let reducer = toolbarReducer()
 
-        let newState = reducer.legacyReducer(
+        let newState = reducer.modernReducer(
             initialState,
-            ToolbarAction(
-                middleButton: .home,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.navigationMiddleButtonDidChange
-            )
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            windowUUID
         )
 
         XCTAssertEqual(newState.addressToolbar, initialState.addressToolbar)
-        XCTAssertNotEqual(newState.navigationToolbar, initialState.navigationToolbar)
+        XCTAssertEqual(newState.navigationToolbar.middleButton, .home)
+    }
+
+    func test_navigationMiddleButtonDidChangeAction_forDifferentWindow_returnsUnchangedState() {
+        let initialState = createSubject()
+        let reducer = toolbarReducer()
+
+        let newState = reducer.modernReducer(
+            initialState,
+            ToolbarModernAction.navigationMiddleButtonDidChange(middleButton: .home),
+            WindowUUID()
+        )
+
+        XCTAssertEqual(newState.navigationToolbar, initialState.navigationToolbar)
     }
 
     func test_backForwardButtonStateChangedAction_returnsExpectedState() {
@@ -845,22 +923,26 @@ final class ToolbarStateTests: XCTestCase, StoreTestUtility {
         return ToolbarState.reducer
     }
 
+    private func urlDidChangeAction(
+        isPrivate: Bool = false,
+        isShowingNavigationToolbar: Bool? = true,
+        scrollOffset: CGPoint = .zero,
+        translationConfiguration: TranslationConfiguration? = nil
+    ) -> ToolbarModernAction {
+        let configuration = URLDidChangeConfiguration(url: URL(string: "http://mozilla.com"),
+                                                      isPrivate: isPrivate,
+                                                      isShowingNavigationToolbar: isShowingNavigationToolbar,
+                                                      canGoBack: true,
+                                                      canGoForward: false,
+                                                      hasOnlySecureContent: true,
+                                                      scrollOffset: scrollOffset,
+                                                      isWebsiteMode: true,
+                                                      translationConfiguration: translationConfiguration)
+        return ToolbarModernAction.urlDidChange(configuration: configuration)
+    }
+
     private func loadWebsiteAction(state: ToolbarState, reducer: Reducer<ToolbarState>) -> ToolbarState {
-        return reducer.legacyReducer(
-            state,
-            ToolbarAction(
-                url: URL(string: "http://mozilla.com"),
-                isPrivate: false,
-                isShowingNavigationToolbar: true,
-                canGoBack: true,
-                canGoForward: false,
-                hasOnlySecureContent: true,
-                isWebsiteMode: true,
-                safeListedURLImageName: nil,
-                windowUUID: windowUUID,
-                actionType: ToolbarActionType.urlDidChange
-            )
-        )
+        return reducer.modernReducer(state, urlDidChangeAction(), windowUUID)
     }
 
     // MARK: StoreTestUtility

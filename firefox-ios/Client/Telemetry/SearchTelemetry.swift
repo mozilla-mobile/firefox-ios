@@ -28,8 +28,10 @@ enum SearchViewVisibleSuggestionTelemetryInfo {
 // https://docs.google.com/spreadsheets/d/1HMm9UXjfJv-uHhGU1pJlbP4ILkdpSD9w_Fd-3yOd8oY/
 enum SearchPartner {
     // Google partner code for US and ROW (rest of the world)
-    private static let google = ["US": "firefox-b-1-m",
-                                 "ROW": "firefox-b-m"]
+    static let googleUSCode = "firefox-b-1-m"
+    static let googleROWCode = "firefox-b-m"
+    private static let google = ["US": googleUSCode,
+                                 "ROW": googleROWCode]
 
     static func getCode(searchEngine: SearchEngine, region: String) -> String {
         switch searchEngine {
@@ -154,7 +156,7 @@ class SearchTelemetry: @unchecked Sendable {
     var shouldSetUrlTypeSearch = false
     private var tabManager: TabManager
     private let gleanWrapper: GleanWrapper
-    /// Used to read search-config-v3 partner codes. Only needed by the instance that tracks SAP page loads.
+    /// Used to read search-config-v3 partner codes when tracking SAP page loads.
     private let searchEnginesManager: SearchEnginesManagerProvider?
 
     var interactionType: SearchTelemetryValues.Interaction = .typed
@@ -186,31 +188,44 @@ class SearchTelemetry: @unchecked Sendable {
 
     // sap: directly from search access point
     func trackSAP() {
-        GleanMetrics.Search.inContent["\(provider).in-content.sap.\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(provider).in-content.sap.\(code)")
     }
 
     // sap-follow-on: user continues to search from an existing sap search
     func trackSAPFollowOn() {
-        GleanMetrics.Search.inContent["\(provider).in-content.sap-follow-on.\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(provider).in-content.sap-follow-on.\(code)")
     }
 
     // organic: search that didn't come from a SAP
     func trackOrganic() {
-        GleanMetrics.Search.inContent["\(provider).organic.none"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(provider).organic.none")
+    }
+
+    // MARK: Search Counts
+
+    /// Records a search started from a SAP in `search.counts`, labeled `<engine telemetry ID>.<location>`.
+    func recordSearchCount(engineTelemetryID: String, location: SearchLocation) {
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.counts,
+                                             label: "\(engineTelemetryID).\(location.rawValue)")
     }
 
     // MARK: Google Top Site SAP
 
     // Note: This tracks google top site tile tap which opens a google search page
     func trackGoogleTopSiteTap() {
-        GleanMetrics.Search.googleTopsitePressed["\(SearchEngine.google).\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.googleTopsitePressed,
+                                             label: "\(SearchEngine.google).\(code)")
     }
 
     // Note: This tracks SAP follow-on search. Also, the first search that the user performs is considered
     // a follow-on where OQ query item in google url is present but has no data in it
     // Flow: User taps google top site tile -> google page opens -> user types item to search in the page
     func trackGoogleTopSiteFollowOn() {
-        GleanMetrics.Search.inContent["\(SearchEngine.google).in-content.google-topsite-follow-on.\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(SearchEngine.google).in-content.google-topsite-follow-on.\(code)")
     }
 
     // MARK: Track Regular and Follow-on SAP from Tab and TopSite
@@ -290,156 +305,55 @@ class SearchTelemetry: @unchecked Sendable {
     @MainActor
     func recordURLBarSearchImpressionTelemetryEvent() {
         guard let tab = tabManager.selectedTab else { return }
-        let reasonKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.reason.rawValue
-        let reason = SearchTelemetryValues.Reason.pause.rawValue
-
-        let sapKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.sap.rawValue
-        let sap = checkSAP(for: tab).rawValue
-
-        let interactionKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.interaction.rawValue
-        let interaction = interactionType.rawValue
-
-        let searchModeKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.searchMode.rawValue
-        let searchMode = SearchTelemetryValues.SearchMode.tabs.rawValue
-
-        let nCharsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nChars.rawValue
-        let nChars = Int32(searchQuery.count)
-
-        let nWordsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nWords.rawValue
-        let nWords = searchQuery.numberOfWords
-
-        let nResultsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nResults.rawValue
-        let nResults = Int32(numberOfSearchResults())
-
-        let groupsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.groups.rawValue
-        let groups = listGroupTypes()
-
-        let resultsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.results.rawValue
-        let results = listResultTypes()
-
-        let extraDetails = [
-            reasonKey: reason,
-            sapKey: sap,
-            interactionKey: interaction,
-            searchModeKey: searchMode,
-            nCharsKey: nChars,
-            nWordsKey: nWords,
-            nResultsKey: nResults,
-            groupsKey: groups,
-            resultsKey: results]
-        as [String: Any]
-
-        TelemetryWrapper.recordEvent(category: .information,
-                                     method: .view,
-                                     object: .urlbarImpression,
-                                     extras: extraDetails)
+        let extras = GleanMetrics.Urlbar.ImpressionExtra(
+            groups: listGroupTypes(),
+            interaction: interactionType.rawValue,
+            nChars: Int32(searchQuery.count),
+            nResults: Int32(numberOfSearchResults()),
+            nWords: searchQuery.numberOfWords,
+            reason: SearchTelemetryValues.Reason.pause.rawValue,
+            results: listResultTypes(),
+            sap: checkSAP(for: tab).rawValue,
+            searchMode: SearchTelemetryValues.SearchMode.tabs.rawValue
+        )
+        gleanWrapper.recordEvent(for: GleanMetrics.Urlbar.impression, extras: extras)
     }
 
     // MARK: Engagement Telemetry
     @MainActor
     func recordURLBarSearchEngagementTelemetryEvent() {
         guard let tab = tabManager.selectedTab else { return }
-
-        let sapKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.sap.rawValue
-        let sap = checkSAP(for: tab).rawValue
-
-        let interactionKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.interaction.rawValue
-        let interaction = interactionType.rawValue
-
-        let searchModeKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.searchMode.rawValue
-        let searchMode = SearchTelemetryValues.SearchMode.tabs.rawValue
-
-        let nCharsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nChars.rawValue
-        let nChars = Int32(searchQuery.count)
-
-        let nWordsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nWords.rawValue
-        let nWords = searchQuery.numberOfWords
-
-        let nResultsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nResults.rawValue
-        let nResults = Int32(numberOfSearchResults())
-
-        let selectedResultKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.selectedResult.rawValue
-        let selectedResult = selectedResult.rawValue
-
-        let selectedResultSubtypeKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.selectedResultSubtype.rawValue
-        let selectedResultSubtype = selectedResult
-
-        let providerKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.provider.rawValue
-        let provider = SearchEngine.providerFrom(url: tab.webView?.url).rawValue
-
-        let engagementTypeKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.engagementType.rawValue
-        let engagementType = engagementType.rawValue
-
-        let groupsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.groups.rawValue
-        let groups = listGroupTypes()
-
-        let resultsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.results.rawValue
-        let results = listResultTypes()
-
-        let extraDetails = [
-            sapKey: sap,
-            interactionKey: interaction,
-            searchModeKey: searchMode,
-            nCharsKey: nChars,
-            nWordsKey: nWords,
-            nResultsKey: nResults,
-            selectedResultKey: selectedResult,
-            selectedResultSubtypeKey: selectedResultSubtype,
-            providerKey: provider,
-            engagementTypeKey: engagementType,
-            groupsKey: groups,
-            resultsKey: results
-        ] as [String: Any]
-
-        TelemetryWrapper.recordEvent(category: .action,
-                                     method: .tap,
-                                     object: .urlbarEngagement,
-                                     extras: extraDetails)
+        let extras = GleanMetrics.Urlbar.EngagementExtra(
+            engagementType: engagementType.rawValue,
+            groups: listGroupTypes(),
+            interaction: interactionType.rawValue,
+            nChars: Int32(searchQuery.count),
+            nResults: Int32(numberOfSearchResults()),
+            nWords: searchQuery.numberOfWords,
+            provider: SearchEngine.providerFrom(url: tab.webView?.url).rawValue,
+            results: listResultTypes(),
+            sap: checkSAP(for: tab).rawValue,
+            searchMode: SearchTelemetryValues.SearchMode.tabs.rawValue,
+            selectedResult: selectedResult.rawValue,
+            selectedResultSubtype: selectedResult.rawValue
+        )
+        gleanWrapper.recordEvent(for: GleanMetrics.Urlbar.engagement, extras: extras)
     }
 
     @MainActor
     func recordURLBarSearchAbandonmentTelemetryEvent() {
         guard let tab = tabManager.selectedTab else { return }
-
-        let sapKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.sap.rawValue
-        let sap = checkSAP(for: tab).rawValue
-
-        let interactionKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.interaction.rawValue
-        let interaction = interactionType.rawValue
-
-        let searchModeKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.searchMode.rawValue
-        let searchMode = SearchTelemetryValues.SearchMode.tabs.rawValue
-
-        let nCharsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nChars.rawValue
-        let nChars = Int32(searchQuery.count)
-
-        let nWordsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nWords.rawValue
-        let nWords = searchQuery.numberOfWords
-
-        let nResultsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.nResults.rawValue
-        let nResults = Int32(numberOfSearchResults())
-
-        let groupsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.groups.rawValue
-        let groups = listGroupTypes()
-
-        let resultsKey = TelemetryWrapper.EventExtraKey.UrlbarTelemetry.results.rawValue
-        let results = listResultTypes()
-
-        let extraDetails = [
-            sapKey: sap,
-            interactionKey: interaction,
-            searchModeKey: searchMode,
-            nCharsKey: nChars,
-            nWordsKey: nWords,
-            nResultsKey: nResults,
-            groupsKey: groups,
-            resultsKey: results
-        ] as [String: Any]
-
-        TelemetryWrapper.recordEvent(category: .action,
-                                     method: .close,
-                                     object: .urlbarAbandonment,
-                                     extras: extraDetails)
+        let extras = GleanMetrics.Urlbar.AbandonmentExtra(
+            groups: listGroupTypes(),
+            interaction: interactionType.rawValue,
+            nChars: Int32(searchQuery.count),
+            nResults: Int32(numberOfSearchResults()),
+            nWords: searchQuery.numberOfWords,
+            results: listResultTypes(),
+            sap: checkSAP(for: tab).rawValue,
+            searchMode: SearchTelemetryValues.SearchMode.tabs.rawValue
+        )
+        gleanWrapper.recordEvent(for: GleanMetrics.Urlbar.abandonment, extras: extras)
     }
 
     @MainActor
@@ -451,12 +365,16 @@ class SearchTelemetry: @unchecked Sendable {
         return .urlbar
     }
 
+    /// Called each time address bar text changes. `savedQuery` is updated here so each change is
+    /// compared with the previous one, rather than with the last query that received search suggestions.
     func determineInteractionType() {
-        if searchQuery.count - savedQuery.count == 1 {
+        let charactersAdded = searchQuery.count - savedQuery.count
+        if charactersAdded == 1 {
             interactionType = .typed
-        } else if searchQuery.count - savedQuery.count > 1 {
+        } else if charactersAdded > 1 {
             interactionType = .pasted
         }
+        savedQuery = searchQuery
     }
 
     func numberOfSearchResults() -> Int {
@@ -476,6 +394,20 @@ class SearchTelemetry: @unchecked Sendable {
     func clearZeroSearchSectionSeen() {
         hasSeenRecentSearches = false
         hasSeenTrendingSearches = false
+    }
+
+    /// Resets address bar session state when a new search session starts. SAP-related state for page
+    /// load (`code`, `provider`, `shouldSet*`) is not reset, since it is consumed after the session ends.
+    func resetSearchSessionState() {
+        stopImpressionTimer()
+        interactionType = .typed
+        selectedResult = .unknown
+        engagementType = .tap
+        searchQuery = ""
+        savedQuery = ""
+        visibleRemoteClientTabs.removeAll()
+        clearVisibleResults()
+        clearZeroSearchSectionSeen()
     }
 
     // Comma separated list of result types in order.

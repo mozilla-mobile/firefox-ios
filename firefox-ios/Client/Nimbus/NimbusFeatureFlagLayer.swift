@@ -125,6 +125,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .homepageTrackerBlockerModule:
             return checkHomepageTrackerBlockerModuleFeature()
+
+        case .homepageWebWidget:
+            return checkHomepageWebWidgetFeature()
+
         case .hostedSummarizer:
             return checkHostedSummarizerFeature()
 
@@ -162,6 +166,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .novaPrivateThemeOverride:
             return checkNovaPrivateThemeOverrideFeature()
+
+        case .perDeviceSync:
+            return checkPerDeviceSyncFeature()
 
         case .privacyDashboard:
             return checkPrivacyDashboardFeature()
@@ -217,9 +224,6 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .summarizerPermissiveGuardrails:
             return checkSummarizerPermissiveGuardrailsFeature()
 
-        case .syncStringUpdates:
-            return checkSyncStringUpdatesFeature()
-
         case .tabGroups:
             return checkTabGroupsFeature()
 
@@ -273,6 +277,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
         case .vpnReconnectAtLaunch:
             return checkVPNReconnectAtLaunchFeature()
+
+        case .vpnReloadAfterExpiredPass:
+            return checkVPNReloadAfterExpiredPassFeature()
 
         case .vpnStatusPill:
             return checkVPNStatusPillFeature()
@@ -515,8 +522,8 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         return nimbus.features.summarizerPermissiveGuardrailsFeature.value().enabled
     }
 
-    private func checkSyncStringUpdatesFeature() -> Bool {
-        return nimbus.features.syncStringUpdatesFeature.value().enabled
+    private func checkPerDeviceSyncFeature() -> Bool {
+        return nimbus.features.perDeviceSyncFeature.value().enabled
     }
 
     private func checkMondernOnboardingUIFeature() -> Bool {
@@ -577,6 +584,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         return nimbus.features.homepageTrackerBlockerModuleFeature.value().enabled
     }
 
+    private func checkHomepageWebWidgetFeature() -> Bool {
+        return nimbus.features.homepageWebWidgetFeature.value().enabled
+    }
+
     private func checkReportBrokenSiteFeature() -> Bool {
         return nimbus.features.reportBrokenSiteFeature.value().enabled
     }
@@ -618,11 +629,15 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
     }
 
     private func checkVPNOnboardingSheetFeature() -> Bool {
-        return nimbus.features.vpnFeature.value().onboardingSheet
+        return nimbus.features.vpnOnboardingFeature.value().enabled
     }
 
     private func checkVPNReconnectAtLaunchFeature() -> Bool {
         return nimbus.features.vpnFeature.value().reconnectAtLaunch
+    }
+
+    private func checkVPNReloadAfterExpiredPassFeature() -> Bool {
+        return nimbus.features.vpnFeature.value().reloadAfterExpiredPass
     }
 
     private func checkVPNStatusPillFeature() -> Bool {

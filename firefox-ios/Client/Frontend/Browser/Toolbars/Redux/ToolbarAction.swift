@@ -6,69 +6,6 @@ import Common
 import Redux
 import ToolbarKit
 
-struct ToolbarAction: Action {
-    let windowUUID: WindowUUID
-    let actionType: ActionType
-    let toolbarPosition: SearchBarPosition?
-    let toolbarLayout: ToolbarLayoutStyle?
-    let tabTrayButtonStyle: TabTrayButtonStyle?
-    let isTranslucent: Bool?
-    let url: URL?
-    let searchTerm: String?
-    let isPrivate: Bool?
-    let isShowingNavigationToolbar: Bool?
-    let canGoBack: Bool?
-    let canGoForward: Bool?
-    let hasOnlySecureContent: Bool?
-    let isWebsiteMode: Bool?
-    let safeListedURLImageName: String?
-    let middleButton: NavigationBarMiddleButtonType?
-    let isTranslationsEnabled: Bool?
-    let translationConfiguration: TranslationConfiguration?
-    let isNovaDesignEnabled: Bool?
-
-    init(toolbarPosition: SearchBarPosition? = nil,
-         toolbarLayout: ToolbarLayoutStyle? = nil,
-         tabTrayButtonStyle: TabTrayButtonStyle? = nil,
-         isTranslucent: Bool? = nil,
-         url: URL? = nil,
-         searchTerm: String? = nil,
-         isPrivate: Bool? = nil,
-         isShowingNavigationToolbar: Bool? = nil,
-         canGoBack: Bool? = nil,
-         canGoForward: Bool? = nil,
-         hasOnlySecureContent: Bool? = nil,
-         isWebsiteMode: Bool? = nil,
-         safeListedURLImageName: String? = nil,
-         shouldShowKeyboard: Bool? = nil,
-         middleButton: NavigationBarMiddleButtonType? = nil,
-         isTranslationsEnabled: Bool? = nil,
-         translationConfiguration: TranslationConfiguration? = nil,
-         isNovaDesignEnabled: Bool? = nil,
-         windowUUID: WindowUUID,
-         actionType: ActionType) {
-        self.windowUUID = windowUUID
-        self.actionType = actionType
-        self.toolbarPosition = toolbarPosition
-        self.toolbarLayout = toolbarLayout
-        self.tabTrayButtonStyle = tabTrayButtonStyle
-        self.isTranslucent = isTranslucent
-        self.url = url
-        self.searchTerm = searchTerm
-        self.isPrivate = isPrivate
-        self.isShowingNavigationToolbar = isShowingNavigationToolbar
-        self.canGoBack = canGoBack
-        self.canGoForward = canGoForward
-        self.hasOnlySecureContent = hasOnlySecureContent
-        self.isWebsiteMode = isWebsiteMode
-        self.safeListedURLImageName = safeListedURLImageName
-        self.middleButton = middleButton
-        self.isTranslationsEnabled = isTranslationsEnabled
-        self.translationConfiguration = translationConfiguration
-        self.isNovaDesignEnabled = isNovaDesignEnabled
-    }
-}
-
 enum ToolbarModernAction: ModernAction {
     /// The user scrolled the page. `true` collapses the toolbar to the pill as the page
     /// scrolls down; `false` restores it when scrolling back up.
@@ -132,9 +69,14 @@ enum ToolbarModernAction: ModernAction {
     /// The screenshots of the tabs next to the selected tab were loaded, used for the tab swipe preview.
     case didSetTabScreenshot(previousTabScreenshot: UIImage?, nextTabScreenshot: UIImage?)
 
-    /// The text in the address bar changed between empty and non-empty while editing. Only sent when
-    /// `isEmpty` differs from the current state, not on every keystroke.
+    /// The text in the address bar changed while editing. Sent on the first edit of an editing session and
+    /// whenever `isEmpty` differs from the current state, not on every keystroke.
     case searchTermDidChange(isEmpty: Bool)
+
+    /// The user started editing the address bar, for example by tapping it or the search button, or when a new
+    /// tab focuses it. `searchTerm` sets the text, and for nil the current search term or URL is used. Restores a
+    /// minimized address bar, re-enables address bar animations and hides the homepage search bar.
+    case didStartEditingUrl(searchTerm: String?)
 
     /// The user tapped the address bar's clear button. Clears the stored search term and leaves the
     /// address bar editing with an empty search.
@@ -149,16 +91,15 @@ enum ToolbarModernAction: ModernAction {
 
     /// The reader mode state of the selected tab changed.
     case readerModeStateDidChange(readerModeState: ReaderModeState)
-}
 
-enum ToolbarActionType: ActionType {
-    case didLoadToolbars
-    case urlDidChange
-    case didStartEditingUrl
-    // User submitted a search term to load the search request
-    case didSubmitSearchTerm
-    case didStartTyping
-    case navigationMiddleButtonDidChange
+    /// The user picked a different middle button for the navigation toolbar in the address bar settings.
+    case navigationMiddleButtonDidChange(middleButton: NavigationBarMiddleButtonType)
+
+    /// The selected tab's URL changed, or the selected tab itself changed. Clears the search term and updates the
+    /// address bar and navigation state from the tab. `url` and `safeListedURLImageName` always overwrite the
+    /// current value, so `nil` clears them. For `isShowingNavigationToolbar`, `hasOnlySecureContent`,
+    /// `isWebsiteMode` and `translationConfiguration`, `nil` keeps the current value.
+    case urlDidChange(configuration: URLDidChangeConfiguration)
 }
 
 struct ToolbarMiddlewareAction: Action {
@@ -167,13 +108,11 @@ struct ToolbarMiddlewareAction: Action {
     let buttonType: ToolbarActionConfiguration.ActionType?
     let buttonTapped: UIButton?
     let gestureType: ToolbarButtonGesture?
-    let scrollOffset: CGPoint?
     let isGoogleLensEnabled: Bool?
 
     init(buttonType: ToolbarActionConfiguration.ActionType? = nil,
          buttonTapped: UIButton? = nil,
          gestureType: ToolbarButtonGesture? = nil,
-         scrollOffset: CGPoint? = nil,
          isGoogleLensEnabled: Bool? = nil,
          windowUUID: WindowUUID,
          actionType: ActionType) {
@@ -182,7 +121,6 @@ struct ToolbarMiddlewareAction: Action {
         self.buttonType = buttonType
         self.buttonTapped = buttonTapped
         self.gestureType = gestureType
-        self.scrollOffset = scrollOffset
         self.isGoogleLensEnabled = isGoogleLensEnabled
     }
 }
@@ -190,10 +128,60 @@ struct ToolbarMiddlewareAction: Action {
 enum ToolbarMiddlewareActionType: ActionType {
     case didTapButton
     case customA11yAction
-    case urlDidChange
     case googleLensAvailabilityDidChange
     case didClearSearch
     case didStartDragInteraction
     case didSwipeToOpenTabTray
     case loadSummaryState
+}
+
+enum ToolbarMiddlewareModernAction: ModernAction {
+    /// The browser finished loading. Carries the initial configuration used to set up the toolbar state.
+    case didLoadToolbars(configuration: ToolbarLoadConfiguration)
+}
+
+// MARK: ModernAction Payload Types
+struct ToolbarLoadConfiguration {
+    let toolbarPosition: SearchBarPosition
+    let toolbarLayout: ToolbarLayoutStyle
+    let tabTrayButtonStyle: TabTrayButtonStyle
+    let isTranslucent: Bool
+    let middleButton: NavigationBarMiddleButtonType
+    let isTranslationsEnabled: Bool
+    let isNovaDesignEnabled: Bool
+}
+
+struct URLDidChangeConfiguration {
+    let url: URL?
+    let isPrivate: Bool
+    let isShowingNavigationToolbar: Bool?
+    let canGoBack: Bool
+    let canGoForward: Bool
+    let hasOnlySecureContent: Bool?
+    let scrollOffset: CGPoint
+    let safeListedURLImageName: String?
+    let isWebsiteMode: Bool?
+    let translationConfiguration: TranslationConfiguration?
+
+    init(url: URL?,
+         isPrivate: Bool,
+         isShowingNavigationToolbar: Bool? = nil,
+         canGoBack: Bool,
+         canGoForward: Bool,
+         hasOnlySecureContent: Bool? = nil,
+         scrollOffset: CGPoint,
+         safeListedURLImageName: String? = nil,
+         isWebsiteMode: Bool? = nil,
+         translationConfiguration: TranslationConfiguration? = nil) {
+        self.url = url
+        self.isPrivate = isPrivate
+        self.isShowingNavigationToolbar = isShowingNavigationToolbar
+        self.canGoBack = canGoBack
+        self.canGoForward = canGoForward
+        self.hasOnlySecureContent = hasOnlySecureContent
+        self.scrollOffset = scrollOffset
+        self.safeListedURLImageName = safeListedURLImageName
+        self.isWebsiteMode = isWebsiteMode
+        self.translationConfiguration = translationConfiguration
+    }
 }

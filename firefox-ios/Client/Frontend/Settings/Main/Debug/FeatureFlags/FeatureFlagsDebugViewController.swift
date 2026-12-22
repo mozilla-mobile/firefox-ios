@@ -202,8 +202,15 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 with: .homepageAnimatedCenterSearchBar,
                 titleText: format(string: "Homepage Animated Center Search Bar"),
                 statusText: format(string: "Toggle to enable homepage animated center search bar for redesign")
-            ) { [weak self] _ in
+            ) { [weak self] enableState in
                 self?.reloadView()
+
+                guard let windowUUID = self?.windowUUID else { return }
+
+                store.dispatch(
+                    HomepageModernAction.didUpdateCenterSearchPreference(isEnabled: enableState),
+                    forWindowUUID: windowUUID
+                )
             },
             FeatureFlagsBoolSetting(
                 with: .homepageStoryCategories,
@@ -216,6 +223,13 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 with: .homepageTrackerBlockerModule,
                 titleText: format(string: "Homepage Tracker Blocker Module"),
                 statusText: format(string: "Toggle homepage Tracker Blocker module")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .homepageWebWidget,
+                titleText: format(string: "Homepage Web Widget"),
+                statusText: format(string: "Toggle to show the homepage web widget")
             ) { [weak self] _ in
                 self?.reloadView()
             },
@@ -274,6 +288,13 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 with: .novaPrivateThemeOverride,
                 titleText: format(string: "Nova Private Theme Override"),
                 statusText: format(string: "Toggle to disable purple theme for private mode")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .perDeviceSync,
+                titleText: format(string: "Per-Device Sync"),
+                statusText: format(string: "Toggle per-device sync and the updated sync strings (applies on next launch)")
             ) { [weak self] _ in
                 self?.reloadView()
             },
@@ -383,13 +404,6 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
-                with: .syncStringUpdates,
-                titleText: format(string: "Sync String Updates"),
-                statusText: format(string: "Toggle to enable the updated sync strings")
-            ) { [weak self] _ in
-                self?.reloadView()
-            },
-            FeatureFlagsBoolSetting(
                 with: .tabGroups,
                 titleText: format(string: "Tab Groups"),
                 statusText: format(string: "Toggle to enable Tab Groups")
@@ -477,6 +491,13 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 with: .vpnReconnectAtLaunch,
                 titleText: format(string: "VPN Reconnect At Launch"),
                 statusText: format(string: "Toggle to reconnect the VPN at launch if it was on when the app closed")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .vpnReloadAfterExpiredPass,
+                titleText: format(string: "VPN Reload After Expired Pass"),
+                statusText: format(string: "Toggle to reload a VPN error page once an expired pass is rotated on resume")
             ) { [weak self] _ in
                 self?.reloadView()
             },

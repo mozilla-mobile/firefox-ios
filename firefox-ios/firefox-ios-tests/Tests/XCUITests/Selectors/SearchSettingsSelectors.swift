@@ -19,6 +19,18 @@ protocol SearchSettingsSelectorsSet {
     var GOOGLE_LENS_FOOTNOTE: Selector { get }
     var ALTERNATIVE_SEARCH_ENGINES_SECTION_TITLE: Selector { get }
     var ADD_SEARCH_ENGINE_ROW: Selector { get }
+    var EDIT_BUTTON: Selector { get }
+    var DONE_BUTTON: Selector { get }
+    var ENGINE_PICKER_CANCEL_BUTTON: Selector { get }
+    var SETTINGS_TABLE: Selector { get }
+    var DELETE_ENGINE_CONFIRM_BUTTON: Selector { get }
+    var CUSTOM_ENGINE_TITLE_FIELD: Selector { get }
+    var CUSTOM_ENGINE_URL_FIELD: Selector { get }
+    var CUSTOM_ENGINE_SAVE_BUTTON: Selector { get }
+    var CUSTOM_ENGINE_PASTE_OPTION: Selector { get }
+    var CUSTOM_ENGINE_PASTE_BANNER: Selector { get }
+    var CUSTOM_ENGINE_FORM_ERROR_ALERT: Selector { get }
+    var CUSTOM_ENGINE_FORM_ERROR_MESSAGE: Selector { get }
     var SHOW_SEARCH_SUGGESTIONS_SWITCH: Selector { get }
     var SHOW_IN_PRIVATE_SESSIONS_SWITCH: Selector { get }
     var SEARCH_BROWSING_HISTORY_SWITCH: Selector { get }
@@ -35,6 +47,7 @@ protocol SearchSettingsSelectorsSet {
     var SEARCH_BROWSING_HISTORY_DISPLAYED_TEXT: String { get }
     func searchEngineRow(named engineName: String) -> Selector
     func alternativeSearchEngineRow(named engineName: String) -> Selector
+    func deleteEngineButton(named engineName: String) -> Selector
     var all: [Selector] { get }
 }
 
@@ -52,6 +65,17 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
         static let googleLensFootnote = String.Settings.Search.GoogleLens.Footnote
         static let alternativeSearchEnginesSectionTitle = "Alternative Search Engines"
         static let addSearchEngineRow          = AccessibilityIdentifiers.Settings.Search.customEngineViewButton
+        static let editButton                  = String.SettingsSearchEditButton
+        static let doneButton                  = String.SettingsSearchDoneButton
+        static let enginePickerCancelButton    = String.SearchEnginePickerCancel
+        static let deleteEngineConfirmButton   = AccessibilityIdentifiers.Settings.Search.deleteButton
+        static let customEngineTitleField      = "customEngineTitle"
+        static let customEngineUrlField        = "customEngineUrl"
+        static let customEngineSaveButton      = "customEngineSaveButton"
+        static let pasteOption                 = "Paste"
+        static let pasteBanner                 = "pasted from"
+        static let customEngineFormErrorTitle   = String.CustomEngineFormErrorTitle
+        static let customEngineFormErrorMessage = String.CustomEngineFormErrorMessage
         static let showSearchSuggestionsSwitch = AccessibilityIdentifiers.Settings.Search.showSearchSuggestions
         static let showInPrivateSessionsSwitch =
             AccessibilityIdentifiers.Settings.Search.showPrivateModeSearchSuggestionsSwitch
@@ -151,6 +175,93 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
         groups: ["settings", "search"]
     )
 
+    var EDIT_BUTTON: Selector {
+        Selector.element(
+            .button,
+            in: NAVBAR,
+            matching: NSPredicate(format: "label == %@", IDs.editButton),
+            value: IDs.editButton,
+            description: "Edit button in the Search settings navigation bar",
+            groups: ["settings", "search"]
+        )
+    }
+
+    var DONE_BUTTON: Selector {
+        Selector.element(
+            .button,
+            in: NAVBAR,
+            matching: NSPredicate(format: "label == %@", IDs.doneButton),
+            value: IDs.doneButton,
+            description: "Done button replacing Edit in the Search settings navigation bar while editing",
+            groups: ["settings", "search"]
+        )
+    }
+
+    var ENGINE_PICKER_CANCEL_BUTTON: Selector {
+        Selector.element(
+            .button,
+            in: DEFAULT_SEARCH_ENGINE_NAVBAR,
+            matching: NSPredicate(format: "label == %@", IDs.enginePickerCancelButton),
+            value: IDs.enginePickerCancelButton,
+            description: "Cancel button of the default search engine picker",
+            groups: ["settings", "search"]
+        )
+    }
+
+    let SETTINGS_TABLE = Selector.firstTable(
+        description: "Table on Settings → Search",
+        groups: ["settings", "search"]
+    )
+
+    let DELETE_ENGINE_CONFIRM_BUTTON = Selector.buttonByLabel(
+        IDs.deleteEngineConfirmButton,
+        description: "Delete button revealed on a custom search engine row in edit mode",
+        groups: ["settings", "search"]
+    )
+
+    let CUSTOM_ENGINE_TITLE_FIELD = Selector.anyElementById(
+        IDs.customEngineTitleField,
+        description: "Title text view on the Add Search Engine screen",
+        groups: ["settings", "search", "custom engine"]
+    )
+
+    let CUSTOM_ENGINE_URL_FIELD = Selector.anyElementById(
+        IDs.customEngineUrlField,
+        description: "URL text view on the Add Search Engine screen",
+        groups: ["settings", "search", "custom engine"]
+    )
+
+    let CUSTOM_ENGINE_SAVE_BUTTON = Selector.buttonId(
+        IDs.customEngineSaveButton,
+        description: "Save button on the Add Search Engine screen",
+        groups: ["settings", "search", "custom engine"]
+    )
+
+    // The edit callout item is a menu item, a button or a static text depending on the iOS version.
+    let CUSTOM_ENGINE_PASTE_OPTION = Selector.anyIdOrLabel(
+        IDs.pasteOption,
+        description: "Paste option of the edit callout on the Add Search Engine screen",
+        groups: ["settings", "search", "custom engine"]
+    )
+
+    let CUSTOM_ENGINE_PASTE_BANNER = Selector.staticTextLabelContains(
+        IDs.pasteBanner,
+        description: "System banner shown after the app reads the pasteboard",
+        groups: ["settings", "search", "custom engine"]
+    )
+
+    let CUSTOM_ENGINE_FORM_ERROR_ALERT = Selector.alertByTitle(
+        IDs.customEngineFormErrorTitle,
+        description: "Alert shown when the Add Search Engine form is invalid",
+        groups: ["settings", "search", "custom engine"]
+    )
+
+    let CUSTOM_ENGINE_FORM_ERROR_MESSAGE = Selector.staticTextByExactLabel(
+        IDs.customEngineFormErrorMessage,
+        description: "Message of the invalid Add Search Engine form alert",
+        groups: ["settings", "search", "custom engine"]
+    )
+
     let SHOW_SEARCH_SUGGESTIONS_SWITCH = Selector.switchById(
         IDs.showSearchSuggestionsSwitch,
         description: "Switch for 'Show Search Suggestions' on Settings → Search",
@@ -225,13 +336,32 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
         )
     }
 
+    /// Below iOS 17 the edit-mode delete control is labelled "Delete <name>" instead of "Remove <name>".
+    func deleteEngineButton(named engineName: String) -> Selector {
+        let label: String
+        if #available(iOS 17, *) {
+            label = "Remove \(engineName)"
+        } else {
+            label = "Delete \(engineName)"
+        }
+        return Selector.buttonByLabel(
+            label,
+            description: "Edit-mode delete control of the '\(engineName)' search engine row",
+            groups: ["settings", "search"]
+        )
+    }
+
     var all: [Selector] {
         [
             NAVBAR, BACK_BUTTON_iOS26, BACK_BUTTON, TRENDING_SEARCH_SWITCH, RECENT_SEARCH_SWITCH,
             DEFAULT_SEARCH_ENGINE_NAVBAR, DEFAULT_SEARCH_ENGINE_SECTION_TITLE, DEFAULT_SEARCH_ENGINE_ROW, GOOGLE_LENS_ROW,
             GOOGLE_LENS_FOOTNOTE,
             ALTERNATIVE_SEARCH_ENGINES_SECTION_TITLE,
-            ADD_SEARCH_ENGINE_ROW, SHOW_SEARCH_SUGGESTIONS_SWITCH, SHOW_IN_PRIVATE_SESSIONS_SWITCH,
+            ADD_SEARCH_ENGINE_ROW, EDIT_BUTTON, DONE_BUTTON, ENGINE_PICKER_CANCEL_BUTTON, SETTINGS_TABLE,
+            DELETE_ENGINE_CONFIRM_BUTTON, CUSTOM_ENGINE_TITLE_FIELD,
+            CUSTOM_ENGINE_URL_FIELD, CUSTOM_ENGINE_SAVE_BUTTON, CUSTOM_ENGINE_PASTE_OPTION, CUSTOM_ENGINE_PASTE_BANNER,
+            CUSTOM_ENGINE_FORM_ERROR_ALERT, CUSTOM_ENGINE_FORM_ERROR_MESSAGE, SHOW_SEARCH_SUGGESTIONS_SWITCH,
+            SHOW_IN_PRIVATE_SESSIONS_SWITCH,
             SEARCH_BROWSING_HISTORY_SWITCH, SEARCH_BOOKMARKS_SWITCH, SEARCH_SYNCED_TABS_SWITCH,
             SUGGESTIONS_FROM_THE_WEB_SWITCH, SUGGESTIONS_FROM_SPONSORS_SWITCH, LEARN_MORE_ABOUT_FIREFOX_SUGGEST_ROW
         ]

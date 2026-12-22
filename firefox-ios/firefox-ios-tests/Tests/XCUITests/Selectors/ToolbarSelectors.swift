@@ -14,6 +14,7 @@ protocol ToolbarSelectorsSet {
     var RELOAD_BUTTON: Selector { get }
     var SHARE_BUTTON: Selector { get }
     var HOME_BUTTON: Selector { get }
+    var SEARCH_BUTTON: Selector { get }
     var TRANSLATE_BUTTON: Selector { get }
     var TRANSLATE_LOADING_BUTTON: Selector { get }
     var TRANSLATE_ACTIVE_BUTTON: Selector { get }
@@ -47,6 +48,7 @@ struct ToolbarSelectors: ToolbarSelectorsSet {
         static let reloadButton = AccessibilityIdentifiers.Toolbar.reloadButton
         static let shareButton = AccessibilityIdentifiers.Toolbar.shareButton
         static let homeButton = AccessibilityIdentifiers.Toolbar.homeButton
+        static let searchButton = AccessibilityIdentifiers.Toolbar.searchButton
         static let translateButton = AccessibilityIdentifiers.Toolbar.translateButton
         static let translateLoadingButton = AccessibilityIdentifiers.Toolbar.translateLoadingButton
         static let translateActiveButton = AccessibilityIdentifiers.Toolbar.translateActiveButton
@@ -117,6 +119,12 @@ struct ToolbarSelectors: ToolbarSelectorsSet {
         IDs.homeButton,
         description: "Home button in the toolbar",
         groups: ["browser", "toolbar"]
+    )
+
+    let SEARCH_BUTTON = Selector.buttonId(
+        IDs.searchButton,
+        description: "Search button in the navigation toolbar on the homepage",
+        groups: ["toolbar"]
     )
 
     let TRANSLATE_BUTTON = Selector.buttonId(
@@ -261,6 +269,7 @@ struct ToolbarSelectors: ToolbarSelectorsSet {
         RELOAD_BUTTON,
         SHARE_BUTTON,
         HOME_BUTTON,
+        SEARCH_BUTTON,
         TRANSLATE_BUTTON,
         TRANSLATE_LOADING_BUTTON,
         TRANSLATE_ACTIVE_BUTTON,

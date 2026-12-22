@@ -110,6 +110,14 @@ final class TabTrayScreen {
         }
         BaseTestCase().mozWaitForElementToExist(privateModeButton)
         privateModeButton.waitAndTap()
+        waitForPanelTransitionToEnd()
+    }
+
+    /// While the panels page across, both panels' collection views share the same id, so their cells
+    /// are counted together. Waits until only the destination panel is left.
+    private func waitForPanelTransitionToEnd(timeout: TimeInterval = TIMEOUT) {
+        let outgoingPanel = sel.COLLECTION_VIEW.query(in: app).element(boundBy: 1)
+        BaseTestCase().mozWaitForElementToNotExist(outgoingPanel, timeout: timeout, failOnTimeout: false)
     }
 
     func assertNewTabButtonExist() {
@@ -120,7 +128,7 @@ final class TabTrayScreen {
     // and switch to private browsing.
     func assertTabTrayControlsExist() {
         BaseTestCase().mozWaitForElementToExist(newTabButton)
-        BaseTestCase().mozWaitForElementToExist(app.buttons["closeAllTabsButtonTabTray"])
+        BaseTestCase().mozWaitForElementToExist(sel.CLOSE_ALL_TABS_BUTTON.element(in: app))
 
         let privateModeButton = BaseTestCase().iPad()
             ? app.navigationBars.segmentedControls.buttons.element(boundBy: 1)
@@ -183,15 +191,9 @@ final class TabTrayScreen {
         XCTAssertTrue(tabButton.isEnabled, "Tab button at index \(index) should be enabled")
     }
 
-    func undoRemovingAllTabs() {
-        let undoButton = sel.UNDO_BUTTON.element(in: app)
-        BaseTestCase().mozWaitForElementToExist(undoButton)
-        undoButton.waitAndTap()
-    }
-
-    func waitForTabWithLabel(_ label: String) {
-        let tabStaticText = app.cells.staticTexts[label]
-        BaseTestCase().mozWaitForElementToExist(tabStaticText)
+    func closeAllTabs() {
+        sel.CLOSE_ALL_TABS_BUTTON.element(in: app).waitAndTap()
+        sel.CONFIRM_CLOSE_ALL_TABS_BUTTON.element(in: app).waitAndTap()
     }
 
     func getVisibleCollectionView() -> XCUIElement? {

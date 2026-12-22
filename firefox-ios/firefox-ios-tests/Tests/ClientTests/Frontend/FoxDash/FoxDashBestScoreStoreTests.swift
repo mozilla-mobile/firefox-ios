@@ -11,14 +11,14 @@ import XCTest
 final class FoxDashBestScoreStoreTests: XCTestCase {
     private var prefs: MockProfilePrefs!
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         prefs = MockProfilePrefs()
     }
 
-    override func tearDown() {
+    override func tearDown() async throws {
         prefs = nil
-        super.tearDown()
+        try await super.tearDown()
     }
 
     // MARK: - bestScore

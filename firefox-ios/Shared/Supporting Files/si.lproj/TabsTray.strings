@@ -10,11 +10,17 @@
 /* This is the swipe action title for closing an inactive tab by swiping, located in the Inactive Tabs section of the Tabs Tray */
 "InactiveTabs.TabTray.CloseSwipeActionTitle.v115" = "වසන්න";
 
+/* Button in the synced tabs panel of the tab tray. Tapping it refreshes the list of tabs from the user's other devices. */
+"TabsTray.Sync.RefreshButton.Title.v162" = "නැවුම් කරන්න";
+
 /* Users can disable syncing tabs from other devices. In the Sync Tabs panel of the Tab Tray, we inform the user tab syncing can be switched back on to view those tabs. */
 "TabsTray.Sync.SyncTabsDisabled.v116" = "වෙනත් උපාංගයකින් පටිති බැලීමට පටිති සමමුහුර්තය සක්‍රිය කරන්න.";
 
 /* Button label to sync tabs in your account */
 "TabsTray.SyncTabs.SyncTabsButton.Title.v119" = "පටිති සමමුහුර්තය";
+
+/* When user choose to have Blank Page as homepage, this will be displayed as tab title. */
+"TabTray.TabsSelectorBlankTabsTitle.v149" = "නව පටිත්ත";
 
 /* The title on the button to look at regular tabs. */
 "TabTray.TabsSelectorNormalTabsTitle.v140" = "පටිත්ත";
@@ -24,6 +30,9 @@
 
 /* Text for a button in the tabs tray used to open another menu to close older tabs. */
 "TabTrayCloseOldTabsTitle.v140" = "පරණ පටිති වසන්න…";
+
+/* Text for a button in the tabs tray used delete current active tabs. %@ is for the number of tabs that will be going to be closed. */
+"TabTrayCloseOneTabTitle.v145" = "පටිති වසන්න (%@)";
 
 /* The label for a button that closes tabs older than 1 day ago. Shown in a menu under the tabs tray. */
 "TabTrayOneDayAgoTitle.v140" = "දවසකට පෙර";

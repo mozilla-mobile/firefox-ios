@@ -373,7 +373,7 @@ class MainMenuViewController: UIViewController,
         menuContent.setupDetails(
             title: String(format: .MainMenu.HeaderBanner.Title, AppName.shortName.rawValue),
             subtitle: .MainMenu.HeaderBanner.Subtitle,
-            image: UIImage(named: ImageIdentifiers.foxDefaultBrowser),
+            image: UIImage(named: StandardIllustrationIdentifiers.Exports.kitDefaultBrowserHomeMenu),
             isBrowserDefault: isBrowserDefault,
             bannerShown: bannerShown
         )

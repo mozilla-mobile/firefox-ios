@@ -322,6 +322,21 @@ final class SimulateVPNConnectionFailureSetting: HiddenSetting {
     }
 }
 
+/// Shows the VPN status pill on the next foreground, without waiting for the inactivity threshold.
+final class SkipVPNStatusPillInactivityThresholdSetting: HiddenSetting {
+    override var title: NSAttributedString? {
+        guard let theme else { return nil }
+        return NSAttributedString(
+            string: "VPN: Show Status Pill on Next Foreground",
+            attributes: [NSAttributedString.Key.foregroundColor: theme.colors.textPrimary]
+        )
+    }
+
+    override func onClick(_ navigationController: UINavigationController?) {
+        VPNStatusPillPresenter.skipNextInactivityThreshold = true
+    }
+}
+
 // TODO: FXIOS-17399 Remove simulated VPN failure debug hooks after testing
 /// Makes the next VPN location switch, while the VPN is on, fall back to the recommended server.
 final class SimulateVPNLocationFallbackSetting: HiddenSetting {

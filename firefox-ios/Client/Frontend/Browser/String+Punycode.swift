@@ -177,8 +177,7 @@ extension String {
             let a = encode(part)
             labels[i] = prefixPunycode + a
         }
-        let resultString = labels.joined(separator: ".")
-        return resultString
+        return labels.joined(separator: ".")
     }
 
     public func asciiHostToUTF8() -> String {
@@ -187,7 +186,6 @@ extension String {
             let changeStr = String(part[part.index(part.startIndex, offsetBy: 4)...])
             labels[index] = decode(changeStr)
         }
-        let resultString = labels.joined(separator: ".")
-        return resultString
+        return labels.joined(separator: ".")
     }
 }

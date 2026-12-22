@@ -87,18 +87,23 @@ final class TranslationsMiddleware: FeatureFlaggable, Notifiable {
     lazy var translationsProvider: Middleware<AppState> = (legacyProvider, modernProvider)
 
     lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in
-        // Does not test any modern actions
+        guard let action = action as? ToolbarModernAction else { return }
+
+        switch action {
+        case .urlDidChange(let configuration):
+            guard configuration.url?.isWebPage() == true else { return }
+
+            // Fires before the new document is presented, so it must not touch the icon.
+            translationFlowIds[windowUUID] = nil
+            cancelInFlightTranslation(for: windowUUID)
+        default:
+            break
+        }
     }
 
     lazy var legacyProvider: LegacyMiddlewareClosure<AppState> = { [self] state, action in
         let windowUUID = action.windowUUID
         switch action.actionType {
-        case ToolbarActionType.urlDidChange:
-            guard let action = action as? ToolbarAction, action.url?.isWebPage() == true else { return }
-            // Fires before the new document is presented, so it must not touch the icon.
-            self.clearFlowId(for: action)
-            self.cancelInFlightTranslation(for: windowUUID)
-
         case ToolbarMiddlewareActionType.didTapButton:
             guard let action = (action as? ToolbarMiddlewareAction) else { return }
             self.handleTappingOnTranslateButton(for: action, and: state)
@@ -580,9 +585,8 @@ final class TranslationsMiddleware: FeatureFlaggable, Notifiable {
         ))
     }
 
-    // Pulls the optional `isTranslationsEnabled` payload from whichever action carries it.
+    // Pulls the optional `isTranslationsEnabled` payload from a translations action.
     private func isTranslationsEnabled(from action: Action) -> Bool? {
-        if let toolbarAction = action as? ToolbarAction { return toolbarAction.isTranslationsEnabled }
         if let translationsAction = action as? TranslationsAction { return translationsAction.isTranslationsEnabled }
         return nil
     }

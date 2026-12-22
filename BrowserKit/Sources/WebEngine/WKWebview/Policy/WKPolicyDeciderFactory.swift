@@ -31,7 +31,6 @@ final class WKPolicyDeciderFactory: WKPolicyDecider {
         let appLaunch = AppLaunchPolicyDecider()
         let data = DataSchemePolicyDecider(nextDecider: appLaunch)
         let http = HTTPSchemePolicyDecider(nextDecider: data)
-        let local = LocalRequestPolicyDecider(nextDecider: http)
-        return local
+        return LocalRequestPolicyDecider(nextDecider: http)
     }
 }

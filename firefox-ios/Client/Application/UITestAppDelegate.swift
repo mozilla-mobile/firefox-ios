@@ -14,6 +14,7 @@ class UITestAppDelegate: AppDelegate {
     nonisolated static let dirForTestProfile = "\(UITestAppDelegate.appRootDir())/profile.testProfile"
 
     private var internalProfile: Profile?
+    private var pendingLaunchURLs = LaunchArguments.openURLs(in: ProcessInfo.processInfo.arguments)
 
     override var profile: Profile {
         get {
@@ -124,6 +125,13 @@ class UITestAppDelegate: AppDelegate {
 
         self.profile = profile
         return profile
+    }
+
+    /// The URLs passed with `LaunchArguments.OpenURL`. Returns them only on the first call, so they're
+    /// routed once even when several scenes connect.
+    func takeLaunchURLs() -> [URL] {
+        defer { pendingLaunchURLs = [] }
+        return pendingLaunchURLs
     }
 
     private func configureWebserverPort(_ arg: String) {
@@ -251,10 +259,35 @@ class UITestAppDelegate: AppDelegate {
             ) {}
         }
 
+        #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
+        prepareInstallationFlowIfNeeded(arguments: ProcessInfo.processInfo.arguments)
+        #endif
+
         Tab.ChangeUserAgent.clear()
 
         return super.application(application, willFinishLaunchingWithOptions: launchOptions)
     }
+
+    #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
+    /// App installation history lives in the keychain, which `ClearProfile` doesn't clear, so tests can opt in to starting
+    /// from a known installation state. If both arguments are passed, preference is given to `ResetInstallationHistory`.
+    private func prepareInstallationFlowIfNeeded(arguments: [String]) {
+        let flow: InstallationFlowPreparer.Flow
+        if arguments.contains(LaunchArguments.ResetInstallationHistory) {
+            flow = .newInstallation
+        } else if arguments.contains(LaunchArguments.SimulateReinstall) {
+            flow = .reinstall
+        } else {
+            return
+        }
+
+        do {
+            try InstallationFlowPreparer().prepare(flow)
+        } catch {
+            fatalError("Could not prepare the \(flow) installation flow: \(error)")
+        }
+    }
+    #endif
 
     /// Use this to reset the application between tests.
     func resetApplication() {

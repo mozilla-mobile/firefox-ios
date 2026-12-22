@@ -441,6 +441,55 @@ enum AccessibilityIdentifiers {
         static let dimmingView = "ZeroSearch.dimmingView"
     }
 
+    enum TabGroups {
+        enum Editor {
+            static let saveButton = "tabGroupEditor.save"
+            static let nameField = "tabGroupEditor.name"
+
+            static func color(_ id: String) -> String {
+                "tabGroupEditor.color.\(id)"
+            }
+
+            static func icon(_ id: String) -> String {
+                "tabGroupEditor.icon.\(id)"
+            }
+        }
+
+        enum ContextMenu {
+            static let more = "tabGroupsTray.more"
+            static let selectTabs = "tabGroupsContextMenu.selectTabs"
+            static let shareGroup = "tabGroupsContextMenu.shareGroup"
+            static let closeOlderTabs = "tabGroupsContextMenu.closeOlderTabs"
+            static let closeTabs = "tabGroupsContextMenu.closeTabs"
+            static let customizeGroup = "tabGroupsContextMenu.customizeGroup"
+            static let ungroup = "tabGroupsContextMenu.ungroup"
+            static let deleteGroup = "tabGroupsContextMenu.deleteGroup"
+
+            static func closeTabsOlderThan(_ age: String) -> String {
+                "tabGroupsContextMenu.\(age)"
+            }
+        }
+
+        enum DestinationMenu {
+            static let groupsMenu = "tabGroupsTray.groupsMenu"
+            static let createGroup = "tabGroupsDestinationMenu.createGroup"
+
+            static func destination(_ id: String) -> String {
+                "tabGroupsDestinationMenu.destination.\(id)"
+            }
+        }
+
+        enum Tray {
+            static let panelSelector = "tabGroupsTray.panelSelector"
+            static let addTab = "tabGroupsTray.addTab"
+            static let done = "tabGroupsTray.done"
+
+            static func panel(_ name: String) -> String {
+                "tabGroupsTray.panel.\(name)"
+            }
+        }
+    }
+
     enum TabTray {
         static let deleteCloseAllButton = "TabTrayController.deleteButton.closeAll"
         static let deleteCancelButton = "TabTrayController.deleteButton.cancel"
@@ -683,6 +732,8 @@ enum AccessibilityIdentifiers {
             static let qrButton = "QRCodeSignIn.button"
             static let qrScanFailedAlertOkButton = "qrCodeAlert.okButton"
             static let signInButton = "Sign in"
+            static let syncUpdateBannerLearnMore = "Account.SyncUpdateBanner.LearnMore"
+            static let syncUpdateBannerClose = "Account.SyncUpdateBanner.Close"
         }
 
         enum Search {
@@ -1079,6 +1130,7 @@ enum AccessibilityIdentifiers {
         static let foxImage = "NativeErrorPage.foxImage"
         static let titleLabel = "NativeErrorPage.titleLabel"
         static let errorDescriptionLabel = "NativeErrorPage.errorDescriptionLabel"
+        static let errorCodeLabel = "NativeErrorPage.errorCodeLabel"
         static let reloadButton = "NativeErrorPage.reloadButton"
         static let waybackButton = "NativeErrorPage.waybackButton"
         static let waybackErrorCard = "NativeErrorPage.waybackErrorCard"
@@ -1086,7 +1138,11 @@ enum AccessibilityIdentifiers {
         static let waybackErrorButton = "NativeErrorPage.waybackRetryButton"
         static let goBackButton = "NativeErrorPage.goBackButton"
         static let proceedButton = "NativeErrorPage.proceedButton"
+        static let advancedSection = "NativeErrorPage.advancedSection"
         static let advancedSectionHeader = "NativeErrorPage.advancedSectionHeader"
+        static let advancedDetailLabel = "NativeErrorPage.advancedDetailLabel"
+        static let advancedErrorCodeLabel = "NativeErrorPage.advancedErrorCodeLabel"
+        static let advancedDateLabel = "NativeErrorPage.advancedDateLabel"
         static let viewCertificateLink = "NativeErrorPage.viewCertificateLink"
         static let learnMoreLink = "NativeErrorPage.learnMoreLink"
         static let waybackFooterTextView = "NativeErrorPage.waybackFooterTextView"

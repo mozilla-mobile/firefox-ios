@@ -10,6 +10,17 @@ import Foundation
 public enum StandardIllustrationIdentifiers {
     // Custom illustrations exported at feature-specific dimensions
     public enum Exports {
+        public static let illSyncSignedInCamera = "illSyncSignedInCamera"
+        public static let kitBookmarksEmpty = "kitBookmarksEmpty"
+        public static let kitDefaultBrowserHomeMenu = "kitDefaultBrowserHomeMenu"
+        public static let kitPrivacyPanelNotSecure = "kitPrivacyPanelNotSecure"
+        public static let kitPrivacyPanelOff = "kitPrivacyPanelOff"
+        public static let kitPrivacyPanelSecure = "kitPrivacyPanelSecure"
         public static let picShieldCheckmark = "picShieldCheckmark"
+    }
+
+    // Kit illustrations from the shared library
+    public enum Kit {
+        public static let kitCheckmark = "kitCheckmark"
     }
 }

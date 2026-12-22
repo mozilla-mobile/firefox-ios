@@ -22,8 +22,8 @@ final class HomepageLensTests: XCTestCase {
 
     // MARK: Test direct initialization
 
-    func testHomepageLens_usesProvidedStates() {
-        let homepageState = createPopulatedHomepageState()
+    func testHomepageLens_usesProvidedHomepageState() {
+        let homepageState = LensTestUtility.populatedHomepageStateFactory()
 
         let initialAppState = setupAppState(
             homepageState: .hasState(homepageState)
@@ -34,7 +34,7 @@ final class HomepageLensTests: XCTestCase {
         XCTAssertEqual(subject.homepageState, homepageState)
     }
 
-    func testHomepageLensTests_withMissingHomepageState_ProvidesEmptyState() {
+    func testHomepageLensTests_withMissingStates_ProvidesEmptyStates() {
         let initialAppState = setupAppState(
             homepageState: .noState
         )
@@ -46,43 +46,8 @@ final class HomepageLensTests: XCTestCase {
 
     // MARK: - Private
 
-    private func createPopulatedHomepageState() -> HomepageState {
-        return HomepageState(
-            windowUUID: .XCTestDefaultUUID,
-            headerState: HeaderState(
-                windowUUID: .XCTestDefaultUUID,
-                isPrivate: true,
-                quickAnswersStore: MockQuickAnswersStore()
-            ),
-            privacyNoticeState: PrivacyNoticeState(windowUUID: .XCTestDefaultUUID),
-            notificationCardState: NotificationCardState(windowUUID: .XCTestDefaultUUID),
-            messageState: MessageCardState(windowUUID: .XCTestDefaultUUID),
-            topSitesState: TopSitesSectionState(windowUUID: .XCTestDefaultUUID),
-            searchBarState: SearchBarState(
-                windowUUID: .XCTestDefaultUUID,
-                isShowingCenterSearchBar: true,
-                isHomepageVisible: true
-            ),
-            jumpBackInState: JumpBackInSectionState(windowUUID: .XCTestDefaultUUID),
-            trackerBlockerModuleState: TrackerBlockerModuleState(windowUUID: .XCTestDefaultUUID),
-            bookmarkState: BookmarksSectionState(windowUUID: .XCTestDefaultUUID),
-            merinoState: MerinoState(windowUUID: .XCTestDefaultUUID),
-            wallpaperState: WallpaperState(windowUUID: .XCTestDefaultUUID),
-            telemetryState: HomepageTelemetryState(
-                windowUUID: .XCTestDefaultUUID,
-                isZeroSearch: true,
-                shouldTriggerImpression: true
-            )
-        )
-    }
-
-    private enum StateArgument<T> {
-        case hasState(T)
-        case noState
-    }
-
     private func setupAppState(
-        homepageState: StateArgument<HomepageState>
+        homepageState: LensTestUtility.StateArgument<HomepageState>
     ) -> AppState {
         var componentState: [ComponentState] = []
 

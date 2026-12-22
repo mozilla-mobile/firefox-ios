@@ -93,6 +93,7 @@ class BrowserViewController: UIViewController,
     var zoomManager: ZoomPageManager
     let documentLogger: DocumentLogger
     var downloadHelper: DownloadHelper?
+    private let urlFormatter: URLFormatter
 
     // MARK: Optional UI elements
 
@@ -146,18 +147,10 @@ class BrowserViewController: UIViewController,
 
     // MARK: Lazy loading UI elements
     private var documentLoadingView: TemporaryDocumentLoadingView?
-    private lazy var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter? = {
-        guard featureFlagsProvider.isEnabled(.quickAnswers),
-              featureFlagsProvider.isEnabled(.quickAnswersReturnToAnswer) else { return nil }
-        return QuickAnswersReturnPillPresenter(
-            hostView: view,
-            anchorView: bottomContentStackView,
-            overlayState: overlayManager
-        )
-    }()
+    private var quickAnswersReturnPillPresenter: QuickAnswersReturnPillPresenter?
 
     /// Set on background if the VPN is running
-    private var shouldShowVPNStatusPill = false
+    private var vpnStatusPillBackgroundDate: Date?
     private lazy var vpnStatusPillPresenter = VPNStatusPillPresenter(topAnchorView: header) { [weak self] in
         self?.navigationHandler?.presentVPNSettings()
     }
@@ -486,9 +479,9 @@ class BrowserViewController: UIViewController,
     // This is set when the user taps "Download Link" from the context menu. We then force a
     // download of the next request through the `WKNavigationDelegate` that matches this web view.
     weak var pendingDownloadWebView: WKWebView?
-
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
+    private let mainQueue: DispatchQueueInterface
 
     private let bookmarksSaver: BookmarksSaver
     let bookmarksHandler: BookmarksHandler
@@ -537,7 +530,9 @@ class BrowserViewController: UIViewController,
         appAuthenticator: AppAuthenticationProtocol = AppAuthenticator(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         userInitiatedQueue: DispatchQueueInterface = DispatchQueue.global(qos: .userInitiated),
-        recordVisitManager: RecordVisitObserving? = nil
+        mainQueue: DispatchQueueInterface = DispatchQueue.main,
+        recordVisitManager: RecordVisitObserving? = nil,
+        urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.summarizerNimbusUtils = summarizerNimbusUtils
         self.profile = profile
@@ -562,6 +557,8 @@ class BrowserViewController: UIViewController,
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
         self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
+        self.mainQueue = mainQueue
+        self.urlFormatter = urlFormatter
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
         self.swipeGestureFeatureFlagProvider = SwipeGestureFeatureFlagProvider()
@@ -674,9 +671,11 @@ class BrowserViewController: UIViewController,
 
     func searchBarPositionDidChange(newSearchBarPosition: SearchBarPosition?) {
         guard let newSearchBarPosition else { return }
-        // iPhone Duo edge case: Changing top bar mode to bottom from the app settings should not
-        // update the UI to bottom bar when in expanded mode.
-        let effectiveSearchBarPosition: SearchBarPosition = traitCollection.duoExpanded ? .top : newSearchBarPosition
+        // The position selected in settings is not applied when the layout can't show the bottom toolbar
+        // (iPhone landscape, iPhone Duo expanded). It's kept as the user preference and applied once the
+        // layout allows it, see `updateAddressToolbarContainerPosition`.
+        let effectiveSearchBarPosition = toolbarHelper.effectiveSearchBarPosition(for: newSearchBarPosition,
+                                                                                  traitCollection: traitCollection)
 
         isBottomSearchBar = effectiveSearchBarPosition == .bottom
         tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
@@ -805,6 +804,11 @@ class BrowserViewController: UIViewController,
         updateStatusBarVisibility()
     }
 
+    /// Uses the laid out position, not the user preference: landscape and the expanded Duo move a bottom bar to the top.
+    var isKeyboardShowingWithBottomAddressBar: Bool {
+        return keyboardState != nil && isBottomSearchBar
+    }
+
     func updateStatusBarVisibility() {
         UIView.animate(withDuration: 0.2) {
             self.setNeedsStatusBarAppearanceUpdate()
@@ -863,7 +867,7 @@ class BrowserViewController: UIViewController,
         updateTopTabs(showTopTabs: showTopTabs)
         updateToolbarDisplay(shouldUpdateBlurViews: shouldUpdateBlurViews)
 
-        // update keyboard's related view constraints if is visible 
+        // update keyboard's related view constraints if is visible
         if keyboardState != nil {
             adjustBottomSearchBarForKeyboard()
         }
@@ -916,7 +920,7 @@ class BrowserViewController: UIViewController,
     }
 
     func appDidEnterBackgroundNotification() {
-        shouldShowVPNStatusPill = vpnStatusPillPresenter.isVPNRunning
+        vpnStatusPillBackgroundDate = vpnStatusPillPresenter.isVPNRunning ? Date() : nil
         displayedPopoverController?.dismiss(animated: false) {
             self.updateDisplayedPopoverProperties = nil
             self.displayedPopoverController = nil
@@ -1137,7 +1141,51 @@ class BrowserViewController: UIViewController,
         }
 
         dismissModalsIfStartAtHome()
-        addressToolbarContainer.isHidden = state.homepageSearchBarState.isShowingCenterSearchBar
+
+        // Center Search: Update address bar visibility
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
+
+        // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
+        if state.homepageSearchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
+                // TODO: FXIOS-16914 After animation completes, fire this action.
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap,
+                    forWindowUUID: self.windowUUID
+                )
+            })
+        }
+    }
+
+    /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within
+    /// the homepage.
+    /// - Parameter viewSize: The size of the BVC view. This might be the new size of the view (if animating a rotation).
+    ///                       Otherwise, it is simply the BVC view's current `bounds.size`.
+    ///
+    /// Note: Because we are managing the webpage/homepage swap code imperatively rather than inside of Redux, it is
+    /// necessary to call this method on all imperative paths that update the content container's embedded content inside the
+    /// BVC. For the same reason, we call this on rotations (since the Center Search is only embedded in portrait).
+    private func updateAddressBarVisibility(givenViewSize viewSize: CGSize) {
+        let isCenterSearchEmbeddedInHomepage = browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false
+
+        // Imperative path check; the logic of what is currently embedded in the BVC's content container is not logic that
+        // has been fully migrated to Redux yet
+        let isDisplayingHomepage = contentContainer.hasHomepage
+
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+
+        let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
+                                   && isDisplayingHomepage
+                                   && isOrientationCompatible
+
+        guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
+
+        addressToolbarContainer.isHidden = shouldHideAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
     }
 
     private func showToastType(toast: ToastType) {
@@ -1195,6 +1243,7 @@ class BrowserViewController: UIViewController,
         }
         #endif
 
+        setupQuickAnswersReturnPill()
         setupEssentialUI()
         subscribeToRedux()
         restoreTabsAfterVPNReconnect()
@@ -1376,7 +1425,7 @@ class BrowserViewController: UIViewController,
                                                 searchBarPosition: searchBarPosition)
             }
         } else {
-            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread. 
+            // TODO: [FXIOS-16160] We should migrate all of our handlers to ensureMainThread.
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 performNotificationHandler(notificationName,
@@ -1724,6 +1773,18 @@ class BrowserViewController: UIViewController,
             legacyScrollController?.updateMinimumZoom()
             topTabsViewController?.scrollToCurrentTab(false, centerCell: false)
             searchController?.view.layoutIfNeeded()
+
+            // Center Search: Update visibility on imperative (non-Redux) device rotations
+            if CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: size) {
+                // If going from iPhone landscape -> portrait, don't animate; immediately hide the address bar because the
+                // homepage's Center Search bar will become visible
+                UIView.performWithoutAnimation {
+                    updateAddressBarVisibility(givenViewSize: size)
+                }
+            } else {
+                // If going from iPhone portrait -> landscape, animate the toolbar change
+                updateAddressBarVisibility(givenViewSize: size)
+            }
         }, completion: { [weak self] _ in
             legacyScrollController?.traitCollectionDidChange()
             legacyScrollController?.setMinimumZoom()
@@ -1974,8 +2035,7 @@ class BrowserViewController: UIViewController,
 
     private func getKeyboardSpacerHeight(keyboardHeight: CGFloat) -> CGFloat {
         let toolBarHeight = navigationToolbarContainer.isHidden ? 0 : UIConstants.BottomToolbarHeight
-        let spacerHeight = keyboardHeight - toolBarHeight
-        return spacerHeight
+        return keyboardHeight - toolBarHeight
     }
 
     fileprivate func showQueuedAlertIfAvailable() {
@@ -1996,6 +2056,7 @@ class BrowserViewController: UIViewController,
 
     func frontEmbeddedContent(_ viewController: ContentContainable) {
         contentContainer.update(content: viewController)
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
         updateVerticalBarBackground()
         statusBarOverlay.resetState(isHomepage: contentContainer.hasHomepage)
         updateContentContainerTopConstraint()
@@ -2014,6 +2075,8 @@ class BrowserViewController: UIViewController,
         addChild(viewController)
         viewController.willMove(toParent: self)
         contentContainer.add(content: viewController)
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
+
         // Forces a layout pass for the homepage to fix a Duo bug where a stale layout
         // animates when the homepage is selected after folding/unfolding the device
         if viewController is HomepageViewController {
@@ -2103,6 +2166,16 @@ class BrowserViewController: UIViewController,
 
     // MARK: - Quick Answers return pill
 
+    private func setupQuickAnswersReturnPill() {
+        guard featureFlagsProvider.isEnabled(.quickAnswers),
+              featureFlagsProvider.isEnabled(.quickAnswersReturnToAnswer) else { return }
+        quickAnswersReturnPillPresenter = QuickAnswersReturnPillPresenter(
+            hostView: view,
+            anchorView: bottomContentStackView,
+            overlayState: overlayManager
+        )
+    }
+
     /// Does nothing when Quick Answers or return to answer is disabled.
     func showQuickAnswersReturnPill(
         question: String,
@@ -2137,13 +2210,17 @@ class BrowserViewController: UIViewController,
 
     // MARK: - VPN status pill
 
-    /// Only shows the pill when the app returns from the background, if the VPN was on when it left.
+    // shows the pill when the app returns from background after the inactivity threshold,
+    // only if vpn was on at background time
     private func showVPNStatusPillIfNeeded() {
-        guard shouldShowVPNStatusPill,
+        guard let backgroundDate = vpnStatusPillBackgroundDate,
+              VPNStatusPillPresenter.skipNextInactivityThreshold
+                || VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate),
               featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnStatusPill)
         else { return }
-        shouldShowVPNStatusPill = false
+        vpnStatusPillBackgroundDate = nil
+        VPNStatusPillPresenter.skipNextInactivityThreshold = false // for debug setting
         vpnStatusPillPresenter.show(theme: currentTheme())
     }
 
@@ -2246,8 +2323,8 @@ class BrowserViewController: UIViewController,
 
     // MARK: - Native Error Page
 
-    func showEmbeddedNativeErrorPage() {
-        browserDelegate?.showNativeErrorPage(overlayManager: overlayManager)
+    func showEmbeddedNativeErrorPage(_ errorPage: NativeErrorPageURL) {
+        browserDelegate?.showNativeErrorPage(errorPage)
     }
 
     // MARK: - Update content
@@ -2280,12 +2357,15 @@ class BrowserViewController: UIViewController,
     func updateInContentHomePanel(_ url: URL?, focusUrlBar: Bool = false) {
         let isAboutHomeURL = url.flatMap { InternalURL($0)?.isAboutHomeURL } ?? false
 
-        let isErrorURL = url.flatMap { InternalURL($0)?.isErrorPage } ?? false
+        var errorPage: NativeErrorPageURL?
+        if let url, let internalURL = InternalURL(url) {
+            errorPage = NativeErrorPageURL(internalURL: internalURL)
+        }
 
         if isAboutHomeURL {
             showEmbeddedHomepage(inline: true, isPrivate: tabManager.selectedTab?.isPrivate ?? false)
-        } else if isErrorURL && featureFlagsProvider.isEnabled(.nativeErrorPage) {
-            showEmbeddedNativeErrorPage()
+        } else if let errorPage, featureFlagsProvider.isEnabled(.nativeErrorPage) {
+            showEmbeddedNativeErrorPage(errorPage)
         } else {
             showEmbeddedWebview()
         }
@@ -2313,6 +2393,7 @@ class BrowserViewController: UIViewController,
 
         let recentSearchProvider = DefaultRecentSearchProvider(historyStorage: profile.places)
 
+        searchTelemetry.resetSearchSessionState()
         let searchViewModel = SearchViewModel(
             isPrivate: isPrivate,
             isBottomSearchBar: isBottomSearchBar,
@@ -2320,7 +2401,8 @@ class BrowserViewController: UIViewController,
             model: searchEnginesManager,
             tabManager: tabManager,
             trendingSearchClient: trendingClient,
-            recentSearchProvider: recentSearchProvider
+            recentSearchProvider: recentSearchProvider,
+            searchTelemetry: searchTelemetry
         )
         let searchController = SearchViewController(profile: profile,
                                                     viewModel: searchViewModel,
@@ -2682,14 +2764,6 @@ class BrowserViewController: UIViewController,
             return
         }
 
-        // If the webview lands on an internal error page URL without going through a fresh
-        // navigation failure (e.g. back/forward navigation replaying it from history), rebuild
-        // the native error page state from the URL itself so it reflects what's actually on
-        // screen rather than stale data from whatever failure last occurred.
-        if let url, let internalURL = InternalURL(url), internalURL.isErrorPage {
-            rebuildNativeErrorPageStateIfNeeded(for: url)
-        }
-
         // To prevent spoofing, if the origins are equal update the UI always
         if tab.url?.origin == url?.origin {
             tab.url = url
@@ -2711,28 +2785,6 @@ class BrowserViewController: UIViewController,
         }
     }
 
-    func rebuildNativeErrorPageStateIfNeeded(for errorPageURL: URL) {
-        guard
-            let components = URLComponents(url: errorPageURL, resolvingAgainstBaseURL: false),
-            let originalURLString = components.queryItems?.first(where: { $0.name == "url" })?.value,
-            let originalURL = URL(string: originalURLString),
-            let codeString = components.queryItems?.first(where: { $0.name == "code" })?.value,
-            let code = Int(codeString)
-        else { return }
-
-        let reconstitutedError = NSError(
-            domain: NSURLErrorDomain,
-            code: code,
-            userInfo: [NSURLErrorFailingURLErrorKey: originalURL]
-        )
-
-        let action = NativeErrorPageAction(
-            networkError: reconstitutedError,
-            windowUUID: windowUUID,
-            actionType: NativeErrorPageActionType.receivedError
-        )
-        store.dispatch(action)
-    }
     private func handleTitleChanged(tab: Tab) {
         // Ensure that the tab title *actually* changed to prevent repeated calls
         // to navigateInTab(tab:) except when ReaderModeState is active
@@ -2818,37 +2870,28 @@ class BrowserViewController: UIViewController,
             StandardImageIdentifiers.Small.notificationDotFill : nil
         }
 
+        let isShowingNavigationToolbar = toolbarHelper.shouldShowNavigationToolbar(for: traitCollection)
         let hasOnlySecureContent = tab.webView?.hasOnlySecureContent
         let isWebsiteMode = hasOnlySecureContent == nil ? nil : tab.url?.isReaderModeURL == false
 
-        // TODO: Move the lock icon inputs to a modern action once `urlDidChange` migrates
-        let action = ToolbarAction(
-            url: tab.url?.displayURL,
-            isPrivate: tab.isPrivate,
-            isShowingNavigationToolbar: toolbarHelper.shouldShowNavigationToolbar(for: traitCollection),
-            canGoBack: tab.canGoBack,
-            canGoForward: tab.canGoForward,
-            hasOnlySecureContent: hasOnlySecureContent,
-            isWebsiteMode: isWebsiteMode,
-            safeListedURLImageName: safeListedURLImageName,
-            translationConfiguration: tab.translationConfiguration ?? TranslationConfiguration(
-                prefs: profile.prefs,
-                isUserSettingEnabled: store.state.componentState(
-                    ToolbarState.self,
-                    for: .toolbar,
-                    window: windowUUID
-                )?.isTranslationsEnabled ?? true
-            ),
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.urlDidChange)
-        store.dispatch(action)
+        // TODO: Move resolving the default translation configuration to the middleware with other Translation fixes
+        let translationConfiguration = tab.translationConfiguration ?? TranslationConfiguration(
+            prefs: profile.prefs,
+            isUserSettingEnabled: store.state.componentState(ToolbarState.self,
+                                                             for: .toolbar,
+                                                             window: windowUUID)?.isTranslationsEnabled ?? true)
 
-        // update toolbar borders
-        let middlewareAction = ToolbarMiddlewareAction(
-            scrollOffset: scrollController.contentOffset,
-            windowUUID: windowUUID,
-            actionType: ToolbarMiddlewareActionType.urlDidChange)
-        store.dispatch(middlewareAction)
+        let configuration = URLDidChangeConfiguration(url: tab.url?.displayURL,
+                                                      isPrivate: tab.isPrivate,
+                                                      isShowingNavigationToolbar: isShowingNavigationToolbar,
+                                                      canGoBack: tab.canGoBack,
+                                                      canGoForward: tab.canGoForward,
+                                                      hasOnlySecureContent: hasOnlySecureContent,
+                                                      scrollOffset: scrollController.contentOffset,
+                                                      safeListedURLImageName: safeListedURLImageName,
+                                                      isWebsiteMode: isWebsiteMode,
+                                                      translationConfiguration: translationConfiguration)
+        store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
 
         // update the background view to ensure translucency is displayed correctly
         applyTheme()
@@ -2857,9 +2900,9 @@ class BrowserViewController: UIViewController,
     func didSubmitSearchText(_ text: String) {
         guard let currentTab = tabManager.selectedTab else { return }
 
-        if let fixupURL = URIFixup.getURL(text) {
+        if let url = urlFormatter.getURL(entry: text) {
             // The user entered a URL, so use it.
-            finishEditingAndSubmit(fixupURL, visitType: VisitType.typed, forTab: currentTab)
+            finishEditingAndSubmit(url, visitType: VisitType.typed, forTab: currentTab)
             return
         }
 
@@ -2994,10 +3037,9 @@ class BrowserViewController: UIViewController,
 
     private func handleCertificatesFromErrorPage(for type: NavigationDestination) {
         guard let errorPageURL = type.errorPageURL,
-              let originalURL = type.url,
-              let title = type.certificateTitle else {
+              let originalURL = type.url else {
             logger.log(
-                "errorPageURL, url or certificateTitle should not be nil when navigating for certificatesFromErrorPage",
+                "errorPageURL or url should not be nil when navigating for certificatesFromErrorPage",
                 level: .warning,
                 category: .coordinator
             )
@@ -3005,8 +3047,7 @@ class BrowserViewController: UIViewController,
         }
         navigationHandler?.showCertificatesFromErrorPage(
             errorPageURL: errorPageURL,
-            originalURL: originalURL,
-            title: title
+            originalURL: originalURL
         )
     }
 
@@ -3419,26 +3460,21 @@ class BrowserViewController: UIViewController,
 
         Experiments.events.recordEvent(BehavioralTargetingEvent.performedSearch)
 
-        let engineTelemetryID: String = engine.telemetryID(for: accessPoint)
-        GleanMetrics.Search
-            .counts["\(engineTelemetryID).\(SearchLocation.actionBar.rawValue)"]
-            .add()
+        searchTelemetry.recordSearchCount(engineTelemetryID: engine.telemetryID(for: accessPoint), location: .actionBar)
         searchTelemetry.shouldSetUrlTypeSearch = true
 
         finishEditingAndSubmit(searchURL, visitType: VisitType.typed, forTab: tab)
 
-        dispatchSubmitSearchTermAction(with: searchURL, searchTerm: text)
+        dispatchSubmitSearchTermAction(with: searchURL, searchTerm: text, isPrivateMode: tab.isPrivate)
     }
 
-    private func dispatchSubmitSearchTermAction(with searchURL: URL, searchTerm: String) {
+    private func dispatchSubmitSearchTermAction(with searchURL: URL, searchTerm: String, isPrivateMode: Bool) {
         guard isRecentSearchEnabled else { return }
-        let action = ToolbarAction(
-            url: searchURL,
-            searchTerm: searchTerm,
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.didSubmitSearchTerm
-        )
-        store.dispatch(action)
+
+        let action = RecentSearchModernAction.didSubmitSearchTerm(searchURL: searchURL,
+                                                                  searchTerm: searchTerm,
+                                                                  isPrivateMode: isPrivateMode)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 
     // Extract frame information from navigation action
@@ -3660,18 +3696,18 @@ class BrowserViewController: UIViewController,
     }
 
     func focusLocationTextField(forTab tab: Tab?, setSearchText searchText: String? = nil) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
-            // Without a delay, the text field fails to become first responder
-            // Check that the newly created tab is still selected.
-            // This let's the user spam the Cmd+T button without lots of responder changes.
-            guard let self, tab == self.tabManager.selectedTab else { return }
+        mainQueue.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
+            ensureMainThread {
+                // Without a delay, the text field fails to become first responder
+                // Check that the newly created tab is still selected.
+                // This let's the user spam the Cmd+T button without lots of responder changes.
+                guard let self, tab == self.tabManager.selectedTab else { return }
+                // A sheet that survives the deep link pop stays on top, and the keyboard would cover it.
+                guard !(self.presentedViewController is PreventsDismissal) else { return }
 
-            store.dispatch(ToolbarModernAction.animationStateChanged(shouldAnimate: true),
-                           forWindowUUID: self.windowUUID)
-            let action = ToolbarAction(searchTerm: searchText,
-                                       windowUUID: self.windowUUID,
-                                       actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+                store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
+                               forWindowUUID: self.windowUUID)
+            }
         }
     }
 

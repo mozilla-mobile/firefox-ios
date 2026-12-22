@@ -271,6 +271,20 @@ class RouteTests: XCTestCase {
         }
     }
 
+    func testSettingsRouteWithVPN() {
+        let subject = createSubject()
+        let url = URL(string: "firefox://deep-link?url=/settings/vpn")!
+
+        let route = subject.makeRoute(url: url)
+
+        switch route {
+        case .settings(let section):
+            XCTAssertEqual(section, .vpn)
+        default:
+            XCTFail("The route should be a settings route")
+        }
+    }
+
     func testHomepanelRouteWithBookmarks() {
         let subject = createSubject()
         let url = URL(string: "firefox://deep-link?url=/homepanel/bookmarks")!

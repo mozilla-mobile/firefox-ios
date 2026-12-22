@@ -52,4 +52,12 @@ final class SearchScreen {
     func assertRecentSearchesSectionTitleDoesNotExist() {
         BaseTestCase().mozWaitForElementToNotExist(recentSearchesSectionTitle)
     }
+
+    func tapSearchEngineButton(named engineName: String) {
+        sel.searchEngineButton(named: engineName).element(in: app).waitAndTap()
+    }
+
+    func assertSearchEngineButtonDoesNotExist(named engineName: String) {
+        BaseTestCase().mozWaitForElementToNotExist(sel.searchEngineButton(named: engineName).element(in: app))
+    }
 }

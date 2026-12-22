@@ -48,8 +48,7 @@ final class ThemeViewController: UIViewController {
     ]
 
     private var sections: [ThemeSection] {
-        let tableSections: [ThemeSection] = themeManager.selectedTheme == .unspecified ? [.systemTheme] : [.systemTheme, .themePicker]
-        return tableSections
+        return themeManager.selectedTheme == .unspecified ? [.systemTheme] : [.systemTheme, .themePicker]
     }
 
     var themeManager: ThemeManager

@@ -35,6 +35,11 @@ final class BrowserScreen {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    func assertAddressBarDoesNotContain(_ value: String) {
+        let current = getAddressBarElement().value as? String ?? ""
+        XCTAssertFalse(current.contains(value), "The address bar should not contain '\(value)', found '\(current)'")
+    }
+
     /// Exact-match variant of `assertAddressBarContains`. Needed when the point of the assertion is
     /// that the toolbar shows *only* the domain: a substring check on the domain also passes when
     /// the full URL is displayed, so it could never catch the difference.
@@ -44,6 +49,19 @@ final class BrowserScreen {
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: addressBar)
         guard XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed else {
             XCTFail("Expected the address bar to show '\(expected)', found '\(addressBar.value as? String ?? "nil")'")
+            return
+        }
+    }
+
+    /// Negative variant of `assertAddressBarValueEquals`: waits for `expected`, then checks it holds for
+    /// `stableDuration`, so a late inline autocompletion still fails the check.
+    func assertAddressBarValueStaysEqual(_ expected: String, for stableDuration: TimeInterval = 2) {
+        assertAddressBarValueEquals(expected)
+        let changes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", expected),
+                                                object: addressBar)
+        changes.isInverted = true
+        guard XCTWaiter().wait(for: [changes], timeout: stableDuration) == .completed else {
+            XCTFail("Expected the address bar to stay '\(expected)', found '\(addressBar.value as? String ?? "nil")'")
             return
         }
     }
@@ -498,6 +516,10 @@ final class BrowserScreen {
         addressBar.typeText(text)
     }
 
+    func tapKeyboardGoButton() {
+        sel.KEYBOARD_GO_BUTTON.element(in: app).waitAndTap()
+    }
+
     /// Re-submits the address bar's current URL, which reloads the page.
     func submitAddressBar() {
         XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar never got keyboard focus")
@@ -560,6 +582,13 @@ final class BrowserScreen {
         BaseTestCase().mozWaitForElementToExist(webView)
         webView.swipeUp()
         webView.swipeUp()
+    }
+
+    func scrollPageUp() {
+        let webView = sel.WEB_VIEW.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(webView)
+        webView.swipeDown()
+        webView.swipeDown()
     }
 
     func assertPrivateBrowsingLabelExist() {
@@ -789,7 +818,11 @@ final class BrowserScreen {
         app.webViews.buttons[buttonText].waitAndTap()
     }
 
-    func assertWebElements(shouldExist: Bool = true, _ elements: XCUIElement..., timeout: TimeInterval = TIMEOUT_LONG) {
+    private func assertWebElements(
+        shouldExist: Bool = true,
+        _ elements: XCUIElement...,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
         let base = BaseTestCase()
         for element in elements {
             if shouldExist {
@@ -800,17 +833,42 @@ final class BrowserScreen {
         }
     }
 
+    /// An element in the web view, matched by its type and its label, identifier or placeholder.
+    typealias WebViewElement = (type: XCUIElement.ElementType, label: String)
+
+    func assertWebViewElements(
+        _ elements: [WebViewElement],
+        shouldExist: Bool = true,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
+        for (type, label) in elements {
+            let element = sel.webViewElement(type, labeled: label).element(in: app)
+            assertWebElements(shouldExist: shouldExist, element, timeout: timeout)
+        }
+    }
+
+    func assertWebViewImageExists(timeout: TimeInterval = TIMEOUT_LONG) {
+        assertWebElements(sel.WEB_VIEW_IMAGE.element(in: app), timeout: timeout)
+    }
+
+    /// Non-failing wait for the progress indicator to disappear; returns whether it did within `timeout`.
+    func pageFinishesLoading(within timeout: TimeInterval) -> Bool {
+        sel.PROGRESS_INDICATOR.element(in: app).mozWaitForElementToNotExist(timeout: timeout, failOnTimeout: false)
+    }
+
     enum SuggestKind {
         case sponsored
         case nonSponsored
     }
 
+    /// Suggest titles come from remote data that can change at any time, so they are matched on a
+    /// stable prefix (e.g. "Wikipedia - FIFA") rather than the full title.
     /// - Parameter kind: only `.sponsored` asserts the "Sponsored" label, which is not scoped to the
     /// row, so its absence cannot be asserted without tripping on other sponsored entries.
     /// - Parameter suggestSectionExists: defaults to `shouldExist`; pass `true` when only one kind of
     /// entry is filtered out and the section itself stays.
     func assertSuggestResult(
-        title: String,
+        titlePrefix: String,
         kind: SuggestKind,
         shouldExist: Bool = true,
         suggestSectionExists: Bool? = nil,
@@ -821,28 +879,35 @@ final class BrowserScreen {
             sel.SEARCH_SETTINGS_BUTTON.element(in: app),
             timeout: timeout
         )
-        assertWebElements(shouldExist: shouldExist, app.staticTexts[title], timeout: timeout)
+        assertWebElements(
+            shouldExist: shouldExist,
+            sel.suggestResultTitle(beginningWith: titlePrefix).element(in: app),
+            timeout: timeout
+        )
 
         guard kind == .sponsored else { return }
         assertWebElements(shouldExist: shouldExist, sel.SPONSORED_LABEL.element(in: app), timeout: timeout)
     }
 
-    /// Searches for `term` and asserts the Firefox Suggest entry for `title` is offered. A suggest
-    /// query interrupted while the term is still being typed is dropped silently, hence the retyping.
-    func searchAndAssertSuggestResult(term: String, title: String, kind: SuggestKind, maxAttempts: Int = 3) {
+    /// Searches for `term` and asserts a Firefox Suggest entry whose title starts with `titlePrefix` is
+    /// offered. A suggest query interrupted while the term is still being typed is dropped silently,
+    /// hence the retyping.
+    func searchAndAssertSuggestResult(term: String, titlePrefix: String, kind: SuggestKind, maxAttempts: Int = 3) {
+        let title = sel.suggestResultTitle(beginningWith: titlePrefix).element(in: app)
         for _ in 0..<maxAttempts {
             searchFromAddressBar(term: term)
-            if app.staticTexts[title].mozWaitForElementToExist(timeout: 5, failOnTimeout: false) { break }
+            if title.mozWaitForElementToExist(timeout: 5, failOnTimeout: false) { break }
         }
-        assertSuggestResult(title: title, kind: kind)
+        assertSuggestResult(titlePrefix: titlePrefix, kind: kind)
     }
 
-    /// Asserts the non-sponsored `title` row directly follows the Firefox Suggest header, which holds
-    /// a single entry, and has no "Sponsored" description.
-    func assertNonSponsoredSuggestRowUI(title: String, timeout: TimeInterval = TIMEOUT) {
+    /// Asserts the non-sponsored row whose title starts with `titlePrefix` directly follows the Firefox
+    /// Suggest header, which holds a single entry, and has no "Sponsored" description.
+    func assertNonSponsoredSuggestRowUI(titlePrefix: String, timeout: TimeInterval = TIMEOUT) {
         let header = sel.FIREFOX_SUGGEST_HEADER.element(in: app)
-        let row = app.tables.cells.containing(.staticText, identifier: title).firstMatch
-        assertWebElements(header, row, row.staticTexts[title])
+        let title = sel.suggestResultTitle(beginningWith: titlePrefix).element(in: app)
+        let row = sel.suggestResultRow(titleBeginningWith: titlePrefix).element(in: app)
+        assertWebElements(header, row, title)
 
         // Search engine suggestions arriving late shift the table, so poll until the layout settles
         let isDirectlyBelowHeader = NSPredicate { _, _ in abs(row.frame.minY - header.frame.maxY) <= 1 }
@@ -1008,7 +1073,11 @@ final class BrowserScreen {
     }
 
     func assertCookiePageLoggedIn() {
-        BaseTestCase().mozWaitForElementToExist(app.webViews.firstMatch.staticTexts["LOGGED_IN"])
+        BaseTestCase().mozWaitForElementToExist(sel.COOKIE_STATUS_LOGGED_IN.element(in: app))
+    }
+
+    func assertCookiePageLoggedOut() {
+        BaseTestCase().mozWaitForElementToExist(sel.COOKIE_STATUS_LOGGED_OUT.element(in: app))
     }
 
     func assertCookiePageLoaded() {

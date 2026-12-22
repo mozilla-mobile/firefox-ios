@@ -86,7 +86,7 @@ class FirefoxAccountSignInViewController: UIViewController, Themeable {
     }
 
     private let pairImageView: UIImageView = .build { imageView in
-        imageView.image = UIImage(named: ImageIdentifiers.signinSync)
+        imageView.image = UIImage(named: StandardIllustrationIdentifiers.Exports.illSyncSignedInCamera)
         imageView.contentMode = .scaleAspectFit
     }
 

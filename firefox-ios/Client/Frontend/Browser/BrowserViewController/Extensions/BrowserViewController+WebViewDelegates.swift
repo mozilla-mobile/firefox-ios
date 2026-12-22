@@ -349,18 +349,13 @@ extension BrowserViewController: WKUIDelegate {
     }
 
     private func contextMenuPreviewProvider(for url: URL, webView: WKWebView) -> UIContextMenuContentPreviewProvider? {
-        let provider: UIContextMenuContentPreviewProvider = {
+        return {
             guard self.profile.prefs.boolForKey(PrefsKeys.ContextMenuShowLinkPreviews) ?? true else { return nil }
 
             let previewViewController = ContextMenuPreviewViewController()
             previewViewController.view.isUserInteractionEnabled = false
 
-            let configuration = webView.configuration
-            // Ensures the preview doesn't autoplay media [FXIOS-15375]
-            configuration.allowsInlineMediaPlayback = false
-            configuration.allowsPictureInPictureMediaPlayback = false
-            configuration.mediaTypesRequiringUserActionForPlayback = .all
-            configuration.allowsAirPlayForMediaPlayback = false
+            let configuration = Self.linkPreviewConfiguration(from: webView)
             let clonedWebView = WKWebView(frame: webView.frame, configuration: configuration)
 
             previewViewController.view.addSubview(clonedWebView)
@@ -370,7 +365,22 @@ extension BrowserViewController: WKUIDelegate {
 
             return previewViewController
         }
-        return provider
+    }
+
+    /// Builds the configuration for the link preview web view from the tab's web view.
+    static func linkPreviewConfiguration(from webView: WKWebView) -> WKWebViewConfiguration {
+        let configuration = webView.configuration
+        // WebKit writes the media settings below into the shared preferences when creating a web view,
+        // which would leak them into every tab using the same preferences. The new preferences must keep
+        // the tabs' restrictions, notably WebTransport being off, since it bypasses the VPN relay proxy.
+        let blockPopups = !configuration.preferences.javaScriptCanOpenWindowsAutomatically
+        configuration.preferences = DefaultWKEngineConfigurationProvider().makePreferences(blockPopups: blockPopups)
+        // Ensures the preview doesn't autoplay media [FXIOS-15375]
+        configuration.allowsInlineMediaPlayback = false
+        configuration.allowsPictureInPictureMediaPlayback = false
+        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        configuration.allowsAirPlayForMediaPlayback = false
+        return configuration
     }
 
     func addTab(rURL: URL, isPrivate: Bool, currentTab: Tab) {
@@ -1210,23 +1220,8 @@ extension BrowserViewController: WKNavigationDelegate {
         logger.log("Failed to download Document: \(error?.localizedDescription ?? "Unknown error")",
                    level: .warning,
                    category: .webview)
-        guard let error, let webView = tab?.webView else { return }
-        showErrorPage(webView: webView, error: error)
-    }
-
-    private func showErrorPage(webView: WKWebView, error: Error) {
-        guard let url = webView.url else { return }
-        let nsError = error as NSError
-        if featureFlagsProvider.isEnabled(.nativeErrorPage) {
-            store.dispatch(NativeErrorPageAction(
-                networkError: nsError,
-                windowUUID: windowUUID,
-                actionType: NativeErrorPageActionType.receivedError
-            ))
-            webView.load(PrivilegedRequest(url: url) as URLRequest)
-        } else {
-            ErrorPageHelper(certStore: profile.certStore).loadPage(nsError, forUrl: url, inWebView: webView)
-        }
+        guard let error, let webView = tab?.webView, let url = webView.url else { return }
+        showErrorPage(for: error as NSError, url: url, in: webView)
     }
 
     func handleDownloadFiles(downloadHelper: DownloadHelper) {
@@ -1317,58 +1312,48 @@ extension BrowserViewController: WKNavigationDelegate {
 
         if error.code == Int(CFNetworkErrors.cfurlErrorCancelled.rawValue) {
             if let tab = tabManager[webView], tab === tabManager.selectedTab {
-                let action = ToolbarAction(
-                    url: tab.url?.displayURL,
-                    isPrivate: tab.isPrivate,
-                    canGoBack: tab.canGoBack,
-                    canGoForward: tab.canGoForward,
-                    windowUUID: windowUUID,
-                    actionType: ToolbarActionType.urlDidChange
-                )
-                store.dispatch(action)
-                let middlewareAction = ToolbarMiddlewareAction(
-                    scrollOffset: scrollController.contentOffset,
-                    windowUUID: windowUUID,
-                    actionType: ToolbarMiddlewareActionType.urlDidChange
-                )
-                store.dispatch(middlewareAction)
+                let configuration = URLDidChangeConfiguration(url: tab.url?.displayURL,
+                                                              isPrivate: tab.isPrivate,
+                                                              canGoBack: tab.canGoBack,
+                                                              canGoForward: tab.canGoForward,
+                                                              scrollOffset: scrollController.contentOffset)
+                store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
             }
             return
         }
 
-        if let url = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL {
-            guard var errorPageURLComponents = URLComponents(
-                string: "\(InternalURL.baseUrl)/\(ErrorPageHandler.path)") else {
-                ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
-                return
-            }
+        guard let url = error.userInfo[NSURLErrorFailingURLErrorKey] as? URL else { return }
+        showErrorPage(for: error, url: url, in: webView)
+    }
 
-            errorPageURLComponents.queryItems = NativeErrorPageHelper.buildErrorPageQueryItems(
-                for: error,
-                url: url
-            )
+   private func showErrorPage(for error: NSError, url: URL, in webView: WKWebView) {
+        guard featureFlagsProvider.isEnabled(.nativeErrorPage) else {
+            ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
+            return
+        }
 
-            if let errorPageURL = errorPageURLComponents.url {
-                let isBadCertError = NativeErrorPageHelper.isBadCertDomainError(error)
+        let classifier = NativeErrorPageClassifier(
+            isWaybackEnabled: featureFlagsProvider.isEnabled(.waybackMachine),
+            isVPNEnabled: userPreferences.getPreferenceFor(.vpnFeature)
+        )
 
-                if featureFlagsProvider.isEnabled(.nativeErrorPage) {
-                    if isBadCertError {
-                        NativeErrorPageHelper.logCertificateErrorDetails(error: error, logger: logger)
-                    }
+        let type = classifier.type(for: error, host: url.host)
 
-                    let action = NativeErrorPageAction(
-                        networkError: error,
-                        windowUUID: windowUUID,
-                        actionType: NativeErrorPageActionType.receivedError
-                    )
-                    store.dispatch(action)
-                    webView.load(PrivilegedRequest(url: errorPageURL) as URLRequest)
-                } else {
-                    ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
-                }
-            } else {
-                ErrorPageHelper(certStore: profile.certStore).loadPage(error, forUrl: url, inWebView: webView)
-            }
+        guard let errorPage = NativeErrorPageURL(error: error, type: type, originalURL: url) else {
+            logger.log("Failed to build native error page URL (This should NEVER happen)",
+                       level: .warning,
+                       category: .webview)
+            return
+        }
+
+        // Already on an error page for this site so swap it in place instead of adding a new entry
+        if let currentURL = webView.url,
+           InternalURL(currentURL)?.originalURLFromErrorPage == errorPage.originalURL,
+           let authorizedURL = InternalURL.authorize(url: errorPage.url) {
+            webView.replaceLocation(with: authorizedURL)
+        // Not already on an error page for this site so new entry
+        } else {
+            webView.load(PrivilegedRequest(url: errorPage.url) as URLRequest)
         }
     }
 

@@ -17,7 +17,6 @@ struct GeneralBrowserAction: Action {
     let toastType: ToastType?
     let showOverlay: Bool?
     let buttonTapped: UIButton?
-    let isNativeErrorPage: Bool?
     let frameContext: PasswordGeneratorFrameContext?
     let summarizerConfig: SummarizerConfig?
     let summarizerTrigger: SummarizerTrigger
@@ -30,7 +29,6 @@ struct GeneralBrowserAction: Action {
          toastType: ToastType? = nil,
          showOverlay: Bool? = nil,
          buttonTapped: UIButton? = nil,
-         isNativeErrorPage: Bool? = nil,
          frameContext: PasswordGeneratorFrameContext? = nil,
          summarizerConfig: SummarizerConfig? = nil,
          summarizerTrigger: SummarizerTrigger = .shakeGesture,
@@ -47,7 +45,6 @@ struct GeneralBrowserAction: Action {
         self.toastType = toastType
         self.buttonTapped = buttonTapped
         self.showOverlay = showOverlay
-        self.isNativeErrorPage = isNativeErrorPage
         self.frameContext = frameContext
         self.summarizerConfig = summarizerConfig
         self.summarizerTrigger = summarizerTrigger

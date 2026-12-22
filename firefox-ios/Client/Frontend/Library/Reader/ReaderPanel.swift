@@ -324,16 +324,12 @@ class ReadingListPanel: UITableViewController,
         }
     }
 
-    private lazy var emptyStateViewA11YScroll: UIScrollView = {
-        let scrollView: UIScrollView = .build { scrollView in
-            scrollView.showsHorizontalScrollIndicator = false
-            scrollView.bouncesZoom = false
-            scrollView.minimumZoomScale = 1.0
-            scrollView.maximumZoomScale = 1.0
-        }
-
-        return scrollView
-    }()
+    private lazy var emptyStateViewA11YScroll: UIScrollView = .build { scrollView in
+        scrollView.showsHorizontalScrollIndicator = false
+        scrollView.bouncesZoom = false
+        scrollView.minimumZoomScale = 1.0
+        scrollView.maximumZoomScale = 1.0
+    }
 
     private lazy var emptyStateView: ReaderPanelEmptyStateView = {
         return ReaderPanelEmptyStateView(windowUUID: self.windowUUID)

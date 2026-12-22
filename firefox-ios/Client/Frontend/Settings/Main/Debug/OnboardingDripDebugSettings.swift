@@ -28,6 +28,7 @@ class ResetOnboardingDripSetting: HiddenSetting {
         // Notification card state, so the day-2 decline / homepage card replay from scratch
         prefs.removeObjectForKey(PrefsKeys.onboardingNotificationsDeclined)
         prefs.removeObjectForKey(PrefsKeys.onboardingNotificationCardDismissed)
+        prefs.removeObjectForKey(PrefsKeys.onboardingLastCardActiveDay)
         settingsDelegate?.askedToReload()
     }
 }

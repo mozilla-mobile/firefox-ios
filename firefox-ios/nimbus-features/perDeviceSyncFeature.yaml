@@ -1,0 +1,18 @@
+features:
+  per-device-sync-feature:
+    no-lint: [MISSING_CONTACTS]
+    description: >
+      Controls per-device sync and the string updates across sync-related screens
+    variables:
+      enabled:
+        description: >
+          Whether per-device sync and the updated sync strings are enabled
+        type: Boolean
+        default: false
+    defaults:
+      - channel: beta
+        value:
+          enabled: false
+      - channel: developer
+        value:
+          enabled: false

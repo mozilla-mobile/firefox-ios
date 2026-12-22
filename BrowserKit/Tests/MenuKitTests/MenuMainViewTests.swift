@@ -113,6 +113,34 @@ final class MenuMainViewTests: XCTestCase {
         wait(for: [expectation], timeout: 1.0)
     }
 
+    func testTraitCollectionDidChange_withNewTextSize_shouldUpdateHeight() {
+        menuView.reloadDataView(with: [MenuSection(isExpanded: true, isHomepage: false, options: [])])
+        let expectation = XCTestExpectation(description: "Height should be updated")
+        menuView.onCalculatedHeight = { _ in
+            expectation.fulfill()
+        }
+
+        let currentCategory = menuView.traitCollection.preferredContentSizeCategory
+        let previousCategory: UIContentSizeCategory = currentCategory == .extraSmall ? .large : .extraSmall
+        menuView.traitCollectionDidChange(UITraitCollection(preferredContentSizeCategory: previousCategory))
+
+        wait(for: [expectation], timeout: 1.0)
+    }
+
+    func testTraitCollectionDidChange_withSameTextSize_shouldNotUpdateHeight() {
+        menuView.reloadDataView(with: [MenuSection(isExpanded: true, isHomepage: false, options: [])])
+        let expectation = XCTestExpectation(description: "Height should not be updated")
+        expectation.isInverted = true
+        menuView.onCalculatedHeight = { _ in
+            expectation.fulfill()
+        }
+
+        let currentCategory = menuView.traitCollection.preferredContentSizeCategory
+        menuView.traitCollectionDidChange(UITraitCollection(preferredContentSizeCategory: currentCategory))
+
+        wait(for: [expectation], timeout: 0.5)
+    }
+
     private func menuElement(a11yId: String, isOptional: Bool) -> MenuElement {
         MenuElement(
             title: a11yId,

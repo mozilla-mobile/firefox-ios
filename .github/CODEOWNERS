@@ -24,18 +24,77 @@
 /firefox-ios/firefox-ios-tests/Tests/ExperimentIntegrationTests @mozilla-mobile/fxios-automation-1
 /firefox-ios/firefox-ios-tests/Tests/SyncIntegrationTests @mozilla-mobile/fxios-automation-1
 /firefox-ios/firefox-ios-tests/Tests/*.xctestplan @mozilla-mobile/fxios-automation-1
-/firefox-ios/firefox-ios-tests/Tests/UnitTest.xctestplan @mozilla-mobile/fxios-general-owners
 /firefox-ios/Client.xcodeproj/project.pbxproj @mozilla-mobile/fxios-general-owners @mozilla-mobile/fxios-automation-1
 /focus-ios/focus-ios-tests @mozilla-mobile/fxios-automation-1
-/focus-ios/focus-ios-tests/ClientTests @mozilla-mobile/fxios-general-owners
 /bitrise.yml @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
 /bitrise/ @mozilla-mobile/fxios-automation-1
 /bitrise/release.yml @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
 /bitrise/common.yml @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
 .taskcluster.yml @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
 /taskcluster @mozilla-mobile/fxios-automation-1 @mozilla-mobile/releng
-.github/workflows @mozilla-mobile/fxios-automation-1
 /test-fixtures @mozilla-mobile/fxios-automation-1
 /test-fixtures/generate-metrics.sh @mozilla-mobile/fxios-general-owners
+
+# GitHub Actions workflows
+
+# Automation owns UI tests, localization screenshots, and Bitrise maintenance.
+/.github/workflows/firefox-ios-autofill-playwrite-tests.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/firefox-ios-ui-tests-previous-os.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/firefox-ios-ui-tests.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/firefox-ios-update.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/focus-ios-l10n-locales.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/focus-ios-l10n-screenshots.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/focus-ios-ui-tests-previous-os.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/focus-ios-ui-tests.yml @mozilla-mobile/fxios-automation-1
+/.github/workflows/update-bitrise-steps.yml @mozilla-mobile/fxios-automation-1
+
+# Release management and general owners share Firefox string imports and Application Services nightly updates.
+/.github/workflows/firefox-ios-import-strings.yml @mozilla-mobile/fxios-general-owners @mozilla-mobile/relman
+/.github/workflows/update-appservices-nightly.yml @mozilla-mobile/fxios-general-owners @mozilla-mobile/relman
+
+# General owners maintain app updates, localization, documentation, and repository tooling.
+/.github/workflows/ai-code-review.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/assign-tech-lead-review.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/auto-reviewer.md @mozilla-mobile/fxios-general-owners
+/.github/workflows/auto-reviewer.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/check-kingfisher-dependency.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/check-rust-component-dependency.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/contribution-guardrails.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-l10n-linter.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-nimbus-fml-lint.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-publish-docc.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-stale.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-sync-acorn-icons.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-update-effective-tld-names-file.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-update-nimbus-experiments.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-update-uri.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-update_credential_provider_script.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/firefox-ios-update_remote_settings_data_script.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/focus-ios-import-strings.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/focus-ios-l10n-linter.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/focus-ios-update-nimbus-experiments.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/glean-probe-scraper.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/issue-security-keyword-cc.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/pr-version-comment.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/security-pr-reminder.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/update_readme_current_tech_stack.yml @mozilla-mobile/fxios-general-owners
+/.github/workflows/validate-review-context.yml @mozilla-mobile/fxios-general-owners
+
+# Unit tests are the whole team's responsibility, reviewed by fxios-general-owners.
+# (Separated from fxios-automation-1)
+/firefox-ios/firefox-ios-tests/Tests/ClientTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/AccountTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/SharedTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/StorageTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/SyncTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/SyncTelemetryTests @mozilla-mobile/fxios-general-owners
+/firefox-ios/firefox-ios-tests/Tests/UnitTest.xctestplan @mozilla-mobile/fxios-general-owners
+/BrowserKit/Tests @mozilla-mobile/fxios-general-owners
+/BrowserKit/Sources/TestKit @mozilla-mobile/fxios-general-owners
+/MozillaRustComponents/Tests @mozilla-mobile/fxios-general-owners
+/focus-ios/focus-ios-tests/ClientTests @mozilla-mobile/fxios-general-owners
+/focus-ios/focus-ios-tests/UnitTests.xctestplan @mozilla-mobile/fxios-general-owners
+/focus-ios/BlockzillaPackage/Tests @mozilla-mobile/fxios-general-owners
+/focus-ios/Search/Tests @mozilla-mobile/fxios-general-owners
 
 /.github/CODEOWNERS @mozilla-mobile/firefox-ios-codeowners

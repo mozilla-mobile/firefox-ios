@@ -168,8 +168,7 @@ public final class OnboardingViewController: UIViewController {
     }
 
     private lazy var contentView: UIView = {
-        let view = UIView()
-        return view
+        return UIView()
     }()
 
     override public func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
