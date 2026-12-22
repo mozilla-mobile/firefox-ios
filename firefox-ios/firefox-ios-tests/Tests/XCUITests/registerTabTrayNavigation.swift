@@ -38,9 +38,9 @@ func registerTabTrayNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppl
     map.addScreenState(TabTray) { screenState in
         // Both iPad and iPhone use the same accessibility identifiers for buttons,
         // even thought they may be in separate locations design wise.
-        screenState.tap(app.buttons[AccessibilityIdentifiers.TabTray.newTabButton],
-                        forAction: Action.OpenNewTabFromTabTray,
-                        transitionTo: NewTabScreen)
+        screenState.gesture(forAction: Action.OpenNewTabFromTabTray, transitionTo: NewTabScreen) { _ in
+            tapNewTabButtonInTabTray(app: app)
+        }
 
         screenState.tap(app.buttons["closeAllTabsButtonTabTray"], to: CloseTabMenu)
 
