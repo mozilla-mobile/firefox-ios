@@ -16,6 +16,9 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         static let shadowOpacity: Float = 1
     }
 
+    // If set, we prefer this text color over the default theme text color
+    private var wallpaperTextColor: UIColor?
+
     private lazy var searchIconView: UIImageView = .build { view in
         view.image = UIImage.templateImageNamed(StandardImageIdentifiers.Large.search)
         view.contentMode = .scaleAspectFit
@@ -88,6 +91,11 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         accessibilityElementsHidden = true
     }
 
+    func applyTheme(theme: Theme, withWallpaperTextColor: UIColor?) {
+        wallpaperTextColor = withWallpaperTextColor
+        applyTheme(theme: theme)
+    }
+
     // MARK: - ThemeApplicable
     func applyTheme(theme: Theme) {
         if #available(iOS 26.0, *) {
@@ -98,7 +106,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
             layer.shadowOpacity = UX.shadowOpacity
             layer.shadowColor = theme.colors.shadowStrong.cgColor
         }
-        placeholderLabel.textColor = theme.colors.textSecondary
-        searchIconView.tintColor = theme.colors.iconPrimary
+        placeholderLabel.textColor = wallpaperTextColor ?? theme.colors.textSecondary
+        searchIconView.tintColor = wallpaperTextColor ?? theme.colors.iconPrimary
     }
 }

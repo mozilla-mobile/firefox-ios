@@ -527,7 +527,8 @@ final class HomepageViewController: UIViewController,
     func applyTheme() {
         let theme = themeManager.getCurrentTheme(for: windowUUID)
         view.backgroundColor = theme.colors.layer1
-        embeddedAddressBarView.applyTheme(theme: theme)
+        let wallpaperTextColor = homepageLens.homepageState.wallpaperState.wallpaperConfiguration.textColor
+        embeddedAddressBarView.applyTheme(theme: theme, withWallpaperTextColor: wallpaperTextColor)
     }
 
     // MARK: - Layout
