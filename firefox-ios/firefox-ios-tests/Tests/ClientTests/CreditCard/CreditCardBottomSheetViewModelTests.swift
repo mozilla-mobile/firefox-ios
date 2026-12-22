@@ -475,8 +475,17 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
 
         let items = subject.listItems
 
-        XCTAssertEqual(items.map(\.title), ["Allen Burges", "Jane Smith"])
+        XCTAssertEqual(items.map(\.title), ["Visa •••• 1111", "Mastercard •••• 4444"])
         XCTAssertTrue(items.allSatisfy { $0.action != nil })
+    }
+
+    @MainActor
+    func testListItems_withNickname_showsItInsteadOfTheBrand() {
+        var card = sampleCreditCard
+        card.ccLabel = "Travel card"
+        let subject = createSubject(state: .selectSavedCard, preloadedCreditCards: [card])
+
+        XCTAssertEqual(subject.listItems.first?.title, "Travel card •••• 1111")
     }
 
     @MainActor
@@ -520,7 +529,7 @@ class CreditCardBottomSheetViewModelTests: XCTestCase {
         let items = subject.listItems
 
         XCTAssertEqual(items.count, 1)
-        XCTAssertEqual(items.first?.title, "Allen Burges")
+        XCTAssertEqual(items.first?.title, "Visa •••• 1111")
         XCTAssertNil(items.first?.action)
     }
 

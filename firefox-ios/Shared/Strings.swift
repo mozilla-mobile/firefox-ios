@@ -815,6 +815,11 @@ extension String {
             }
         }
         public enum BottomSheet {
+            public static let UseASavedAddress = MZLocalizedString(
+                key: "Addresses.BottomSheet.UseSavedAddressBottomSheet.v124",
+                tableName: "BottomSheet",
+                value: "Use a saved address?",
+                comment: "When a user is in the process of entering an address, a screen pops up prompting the user if they want to use a saved address. This string is used as the title label of the screen.")
             public static let ManageAddressesButton = MZLocalizedString(
                 key: "Addresses.ManageAddressesButton.v130",
                 tableName: "Settings",
@@ -976,11 +981,21 @@ extension String {
                 tableName: "RememberCard",
                 value: "Securely save this card?",
                 comment: "This value is used as the title for the remember credit card page")
+            public static let Header = MZLocalizedString(
+                key: "CreditCard.RememberCard.Header.v122",
+                tableName: "RememberCard",
+                value: "%@ encrypts your card number. Your security code won’t be saved.",
+                comment: "This value is used as the header for the remember card page. %@ is the app name (e.g. Firefox).")
             public static let MainButtonTitle = MZLocalizedString(
                 key: "CreditCard.RememberCard.MainButtonTitle.v122",
                 tableName: "RememberCard",
                 value: "Save",
                 comment: "This value is used as the title for the Yes button in the remember credit card page")
+            public static let SecondaryButtonTitle = MZLocalizedString(
+                key: "CreditCard.RememberCard.SecondaryButtonTitle.v115",
+                tableName: "RememberCard",
+                value: "Not Now",
+                comment: "This value is used as the title for the Not Now button in the remember credit card page")
             public static let CreditCardSaveSuccessToastMessage = MZLocalizedString(
                 key: "CreditCard.RememberCard.SecondaryButtonTitle.v116",
                 tableName: "RememberCard",
@@ -1005,6 +1020,11 @@ extension String {
                 tableName: "UpdateCard",
                 value: "Update",
                 comment: "This value is used as the title for the button in the update credit card page. It indicates the action to update the details f9 the card.")
+            public static let SecondaryButtonTitle = MZLocalizedString(
+                key: "CreditCard.UpdateCard.NotNowButtonTitle.v115",
+                tableName: "UpdateCard",
+                value: "Not Now",
+                comment: "This value is used as the title for the Not Now button in the update credit card page")
             public static let CreditCardUpdateSuccessToastMessage = MZLocalizedString(
                 key: "CreditCard.RememberCard.SecondaryButtonTitle.v116",
                 tableName: "UpdateCard",
@@ -10559,6 +10579,11 @@ extension String {
             tableName: "PasswordAutofill",
             value: "Use saved password",
             comment: "Displayed inside the keyboard hint when a user is entering their login credentials and has at least one saved password. Indicates that there are stored passwords available for use in filling out the login form.")
+        public static let UseSavedPasswordFromHeader = MZLocalizedString(
+            key: "PasswordAutofill.UseSavedPasswordFromHeader.v124",
+            tableName: "PasswordAutofill",
+            value: "Use saved password?",
+            comment: "This label is used in the password list screen header as a question, prompting the user if they want to use a saved password for logging in.")
         public static let LoginListCellNoUsername = MZLocalizedString(
             key: "PasswordAutofill.LoginListCellNoUsername.v129",
             tableName: "PasswordAutofill",
@@ -10569,6 +10594,11 @@ extension String {
             tableName: "PasswordAutofill",
             value: "Manage passwords",
             comment: "This label is used for a button in the password list screen allowing users to manage their saved passwords. It's meant to direct users to where they can add, remove, or edit their saved passwords.")
+        public static let SignInWithSavedPassword = MZLocalizedString(
+            key: "PasswordAutofill.SignInWithSavedPassword.v124",
+            tableName: "PasswordAutofill",
+            value: "You’ll sign into %@",
+            comment: "This phrase is used as a subtitle in the header of password list screen, indicating to the user that they will be logging into a specific website (represented by %@) using a saved password. It's providing clarity on which website the saved credentials apply to.")
     }
 }
 
@@ -10590,6 +10620,11 @@ extension String {
             tableName: "PasswordGenerator",
             value: "Use Password",
             comment: "Label of a button that is part of a popup displayed when a user interacts with the password field in a signup form. A random password has been generated for the user and clicking this button fills in the password field of the signup form with this generated password.")
+        public static let CloseButtonA11yLabel = MZLocalizedString(
+            key: "PasswordGenerator.CloseButtonA11ylabel.v132",
+            tableName: "PasswordGenerator",
+            value: "Close",
+            comment: "Accessibility label describing the close button for the popup related to a feature that generates a password when the password field of a signup form is interacted with.")
         public static let RefreshPasswordButtonA11yLabel = MZLocalizedString(
             key: "PasswordGenerator.RefreshPasswordButtonA11yLabel.v132",
             tableName: "PasswordGenerator",
@@ -10656,43 +10691,6 @@ extension String {
     /// https://github.com/mozilla-mobile/firefox-ios/wiki/How-to-add-and-modify-Strings#oldstrings-struct
     /// periphery:ignore - These strings are getting removed every couple of months
     enum OldStrings {
-        enum v163 {
-            public static let RememberCreditCardHeader = MZLocalizedString(
-                key: "CreditCard.RememberCard.Header.v122",
-                tableName: "RememberCard",
-                value: "%@ encrypts your card number. Your security code won’t be saved.",
-                comment: "This value is used as the header for the remember card page. %@ is the app name (e.g. Firefox).")
-            public static let UseASavedAddress = MZLocalizedString(
-                key: "Addresses.BottomSheet.UseSavedAddressBottomSheet.v124",
-                tableName: "BottomSheet",
-                value: "Use a saved address?",
-                comment: "When a user is in the process of entering an address, a screen pops up prompting the user if they want to use a saved address. This string is used as the title label of the screen.")
-            public static let RememberCreditCardSecondaryButtonTitle = MZLocalizedString(
-                key: "CreditCard.RememberCard.SecondaryButtonTitle.v115",
-                tableName: "RememberCard",
-                value: "Not Now",
-                comment: "This value is used as the title for the Not Now button in the remember credit card page")
-            public static let UpdateCreditCardSecondaryButtonTitle = MZLocalizedString(
-                key: "CreditCard.UpdateCard.NotNowButtonTitle.v115",
-                tableName: "UpdateCard",
-                value: "Not Now",
-                comment: "This value is used as the title for the Not Now button in the update credit card page")
-            public static let UseSavedPasswordFromHeader = MZLocalizedString(
-                key: "PasswordAutofill.UseSavedPasswordFromHeader.v124",
-                tableName: "PasswordAutofill",
-                value: "Use saved password?",
-                comment: "This label is used in the password list screen header as a question, prompting the user if they want to use a saved password for logging in.")
-            public static let SignInWithSavedPassword = MZLocalizedString(
-                key: "PasswordAutofill.SignInWithSavedPassword.v124",
-                tableName: "PasswordAutofill",
-                value: "You’ll sign into %@",
-                comment: "This phrase is used as a subtitle in the header of password list screen, indicating to the user that they will be logging into a specific website (represented by %@) using a saved password. It's providing clarity on which website the saved credentials apply to.")
-            public static let PasswordGeneratorCloseButtonA11yLabel = MZLocalizedString(
-                key: "PasswordGenerator.CloseButtonA11ylabel.v132",
-                tableName: "PasswordGenerator",
-                value: "Close",
-                comment: "Accessibility label describing the close button for the popup related to a feature that generates a password when the password field of a signup form is interacted with.")
-        }
     }
 }
 

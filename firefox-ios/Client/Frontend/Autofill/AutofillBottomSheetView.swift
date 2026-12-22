@@ -31,6 +31,11 @@ extension AutofillBottomSheetModel {
 /// The content of an autofill bottom sheet: the entries, followed by the footer items.
 /// It always starts at the top, even when the sheet is taller than the content.
 struct AutofillBottomSheetView<Model: AutofillBottomSheetModel>: View {
+    private enum UX {
+        static var spacing: CGFloat { 12 }
+        static var topPadding: CGFloat { 8 }
+    }
+
     let windowUUID: WindowUUID
     @ObservedObject var model: Model
     @Environment(\.themeManager)
@@ -42,13 +47,14 @@ struct AutofillBottomSheetView<Model: AutofillBottomSheetModel>: View {
     }
 
     var body: some View {
-        VStack {
+        VStack(spacing: UX.spacing) {
             AutofillList(items: model.listItems, theme: currentTheme)
             ForEach(Array(model.footerItems.enumerated()), id: \.offset) { _, item in
                 footer(for: item)
             }
         }
-        .padding()
+        .padding([.horizontal, .bottom], AutofillUX.horizontalPadding)
+        .padding(.top, UX.topPadding)
         .frame(maxHeight: .infinity, alignment: .top)
         .task {
             await model.load()
@@ -66,10 +72,10 @@ struct AutofillBottomSheetView<Model: AutofillBottomSheetModel>: View {
     private func footer(for item: AutofillBottomSheetFooterItem) -> some View {
         switch item {
         case let .link(title, a11yIdentifier, action):
-            // `LinkButtonView` has the same horizontal inset as the list rows, so this lines it up with the titles.
-            LinkButtonView(title: title, accessibilityIdentifier: a11yIdentifier, action: action)
-                .tint(Color(currentTheme.colors.textAccent))
-                .padding(.leading, AutofillList.iconColumnWidth(for: model.listItems))
+            AutofillNavigationRow(title: title,
+                                  a11yIdentifier: a11yIdentifier,
+                                  theme: currentTheme,
+                                  action: action)
         case let .primaryButton(title, a11yIdentifier, action):
             Button(action: action) {
                 Text(title)

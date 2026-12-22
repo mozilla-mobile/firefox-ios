@@ -14,6 +14,20 @@ enum CreditCardType: String, Equatable, CaseIterable {
     case mir = "MIR"
     case unionpay = "UNIONPAY"
 
+    /// The brand name, which isn't localized.
+    var displayName: String {
+        switch self {
+        case .visa: return "Visa"
+        case .mastercard: return "Mastercard"
+        case .amex: return "Amex"
+        case .diners: return "Diners Club"
+        case .jcb: return "JCB"
+        case .discover: return "Discover"
+        case .mir: return "Mir"
+        case .unionpay: return "UnionPay"
+        }
+    }
+
     var imageName: String? {
         switch self {
         case .visa:

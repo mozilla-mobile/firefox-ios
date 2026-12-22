@@ -70,6 +70,9 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
     private enum UX {
         static let maxDefaultHeightRatio: CGFloat = 0.6
         static let contentDetentIdentifier = "autofillContent"
+        static let logoSize: CGFloat = 24
+        static let logoTitleSpacing: CGFloat = 6
+        static let maxContentWidth: CGFloat = 600
     }
 
     let child: BottomSheetChild
@@ -97,6 +100,27 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
         isResizable && maximumDetentValue > 0 && contentHeight > maximumDetentValue * UX.maxDefaultHeightRatio
     }
 
+    private lazy var titleLabel: UILabel = .build {
+        $0.font = FXFontStyles.Bold.body.scaledFont()
+        $0.adjustsFontForContentSizeCategory = true
+        $0.accessibilityTraits.insert(.header)
+    }
+
+    private lazy var titleView: UIStackView = {
+        let logo: UIImageView = .build {
+            $0.image = UIImage(named: ImageIdentifiers.homeHeaderLogoBall)
+            $0.contentMode = .scaleAspectFit
+        }
+        NSLayoutConstraint.activate([
+            logo.widthAnchor.constraint(equalToConstant: UX.logoSize),
+            logo.heightAnchor.constraint(equalToConstant: UX.logoSize)
+        ])
+        let stackView = UIStackView(arrangedSubviews: [logo, titleLabel])
+        stackView.alignment = .center
+        stackView.spacing = UX.logoTitleSpacing
+        return stackView
+    }()
+
     private lazy var scrollView: UIScrollView = .build {
         $0.showsHorizontalScrollIndicator = false
     }
@@ -115,6 +139,8 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
         self.notificationCenter = notificationCenter
         super.init(nibName: nil, bundle: nil)
         self.title = title
+        titleLabel.text = title
+        navigationItem.titleView = titleView
         navigationItem.largeTitleDisplayMode = .never
         let closeButton = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in
             self?.close()
@@ -129,6 +155,7 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
     }
 
     func configure(sheet: UISheetPresentationController) {
+        attachToBottom(sheet: sheet)
         guard #available(iOS 16.0, *) else {
             sheet.prefersGrabberVisible = isResizable
             sheet.detents = isResizable ? [.medium(), .large()] : [.medium()]
@@ -137,6 +164,14 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
         sheet.detents = makeDetents()
         sheet.prefersGrabberVisible = offersLargeDetent
         sheet.selectedDetentIdentifier = UISheetPresentationController.Detent.Identifier(UX.contentDetentIdentifier)
+    }
+
+    /// iPadOS floats sheets in the middle of the screen. One that doesn't use page sizing and asks to be wider than
+    /// the screen is attached to the bottom instead.
+    private func attachToBottom(sheet: UISheetPresentationController) {
+        guard #available(iOS 17.0, *) else { return }
+        sheet.prefersPageSizing = false
+        sheet.presentedViewController.preferredContentSize = UIView.layoutFittingExpandedSize
     }
 
     @available(iOS 16.0, *)
@@ -179,12 +214,15 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
         scrollView.addSubview(child.view)
         child.view.translatesAutoresizingMaskIntoConstraints = false
         scrollView.pinToSuperview()
+        let fullWidth = child.view.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
+        fullWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([
             child.view.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
             child.view.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            child.view.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-            child.view.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-            child.view.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
+            child.view.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            child.view.widthAnchor.constraint(lessThanOrEqualToConstant: UX.maxContentWidth),
+            fullWidth,
+            scrollView.contentLayoutGuide.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
         ])
         child.didMove(toParent: self)
         setContentScrollView(scrollView, for: .top)
@@ -220,7 +258,7 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
     private func updateContentHeight() {
         guard #available(iOS 16.0, *), view.bounds.width > 0 else { return }
         let childHeight = child.view.systemLayoutSizeFitting(
-            CGSize(width: view.bounds.width, height: UIView.layoutFittingCompressedSize.height),
+            CGSize(width: min(view.bounds.width, UX.maxContentWidth), height: UIView.layoutFittingCompressedSize.height),
             withHorizontalFittingPriority: .required,
             verticalFittingPriority: .fittingSizeLevel
         ).height
@@ -232,7 +270,9 @@ final class AutofillBottomSheetViewController: UIViewController, Themeable {
 
     // MARK: - Themeable
     func applyTheme() {
-        view.backgroundColor = themeManager.getCurrentTheme(for: windowUUID).colors.layer1
+        let colors = themeManager.getCurrentTheme(for: windowUUID).colors
+        view.backgroundColor = colors.layer1
+        titleLabel.textColor = colors.textPrimary
     }
 }
 

@@ -34,6 +34,10 @@ final class LoginBottomSheetViewModel: ObservableObject {
         self.manageLoginInfoAction = manageLoginInfoAction
     }
 
+    private var isFillingPassword: Bool {
+        field == .password
+    }
+
     func fetchLogins() async {
         do {
             let logins = try await loginStorage.listLogins()
@@ -61,14 +65,18 @@ final class LoginBottomSheetViewModel: ObservableObject {
 }
 
 extension LoginBottomSheetViewModel: AutofillBottomSheetModel {
+    /// Has a fixed length, to not reveal how long the password is.
+    private static let maskedPassword = String(repeating: "•", count: 13)
+
     var listItems: [AutofillListItem] {
         logins.enumerated().map { index, login in
             let username = login.username.isEmpty ? String.PasswordAutofill.LoginListCellNoUsername : login.username
+            let host = URL(string: login.origin)?.normalizedHost ?? login.origin
             return AutofillListItem(
-                icon: .symbol(StandardImageIdentifiers.Large.login),
-                title: login.origin,
-                description: username,
-                a11yLabel: AttributedString("\(login.origin), \(username)"),
+                icon: .favicon(siteURLString: login.origin),
+                title: isFillingPassword ? host : username,
+                description: isFillingPassword ? username : Self.maskedPassword,
+                a11yLabel: AttributedString("\(host), \(username)"),
                 a11yIdentifier: "loginCell_\(index)",
                 action: { [onLoginCellTap] in onLoginCellTap(login) }
             )

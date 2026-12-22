@@ -339,15 +339,20 @@ extension CreditCardBottomSheetViewModel: AutofillBottomSheetModel {
                 : nil
             return AutofillListItem(
                 icon: icon(for: creditCard),
-                title: creditCard.ccName,
-                description: "\(creditCard.ccType.uppercased()) ••••\(creditCard.ccNumberLast4)"
-                    + "\n\(String.CreditCard.DisplayCard.ExpiresLabel) "
-                    + "\(creditCard.ccExpMonth)/\(creditCard.ccExpYear % 100)",
+                title: "\(displayName(for: creditCard)) •••• \(creditCard.ccNumberLast4)",
+                description: "\(String.CreditCard.DisplayCard.ExpiresLabel) "
+                    + String(format: "%02lld/%02lld", creditCard.ccExpMonth, creditCard.ccExpYear % 100),
                 a11yLabel: a11yLabel(for: creditCard),
                 a11yIdentifier: "creditCardCell_\(row)",
                 action: action
             )
         }
+    }
+
+    /// The card's nickname, or its brand if it has none.
+    private func displayName(for creditCard: CreditCard) -> String {
+        if let nickname = creditCard.ccLabel, !nickname.isEmpty { return nickname }
+        return CreditCardType(rawValue: creditCard.ccType.uppercased())?.displayName ?? creditCard.ccType
     }
 
     /// The card vendor's logo, or a generic card icon for unknown vendors.

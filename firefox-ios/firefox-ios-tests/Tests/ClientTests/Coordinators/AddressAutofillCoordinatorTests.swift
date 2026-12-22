@@ -43,7 +43,7 @@ final class AddressAutofillCoordinatorTests: XCTestCase {
         XCTAssertEqual(router.presentCalled, 1)
         let navigationController = router.presentedViewController as? UINavigationController
         let bottomSheet = navigationController?.viewControllers.first as? AutofillBottomSheetViewController
-        XCTAssertEqual(bottomSheet?.title, .SettingsAddressAutofill)
+        XCTAssertEqual(bottomSheet?.title, .Addresses.Settings.UseSavedAddressFromKeyboard)
     }
 
     func testAddressSelection_dismissesBottomSheet() throws {

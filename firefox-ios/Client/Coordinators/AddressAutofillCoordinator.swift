@@ -84,7 +84,7 @@ class AddressAutofillCoordinator: BaseCoordinator {
         )
         AutofillBottomSheet.present(
             model: viewModel,
-            title: .SettingsAddressAutofill,
+            title: .Addresses.Settings.UseSavedAddressFromKeyboard,
             closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.addressCloseButton,
             windowUUID: tabManager.windowUUID,
             router: router,

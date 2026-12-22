@@ -115,7 +115,7 @@ class LoginBottomSheetViewModelTests: XCTestCase {
     }
 
     @MainActor
-    func testListItems_showsOriginAndUsername_andTapCallsOnLoginCellTap() throws {
+    func testListItems_forPasswordField_showsHostAndUsername_andTapCallsOnLoginCellTap() throws {
         var tappedLogin: Login?
         let viewModel = createListSubject(onLoginCellTap: { tappedLogin = $0 })
         let login = makeLogin(username: "test")
@@ -125,11 +125,22 @@ class LoginBottomSheetViewModelTests: XCTestCase {
         item.action?()
 
         XCTAssertEqual(viewModel.listItems.count, 1)
-        XCTAssertEqual(item.icon, .symbol(StandardImageIdentifiers.Large.login))
-        XCTAssertEqual(item.title, login.origin)
+        XCTAssertEqual(item.icon, .favicon(siteURLString: login.origin))
+        XCTAssertEqual(item.title, "example.com")
         XCTAssertEqual(item.description, "test")
         XCTAssertEqual(item.a11yIdentifier, "loginCell_0")
         XCTAssertEqual(tappedLogin?.username, "test")
+    }
+
+    @MainActor
+    func testListItems_forUsernameField_showsUsernameAndMaskedPassword() throws {
+        let viewModel = createListSubject(field: .username)
+        viewModel.logins = [makeLogin(username: "test")]
+
+        let item = try XCTUnwrap(viewModel.listItems.first)
+
+        XCTAssertEqual(item.title, "test")
+        XCTAssertEqual(item.description, String(repeating: "•", count: 13))
     }
 
     @MainActor
@@ -158,11 +169,12 @@ class LoginBottomSheetViewModelTests: XCTestCase {
     }
 
     @MainActor
-    private func createListSubject(onLoginCellTap: @escaping (Login) -> Void = { _ in },
+    private func createListSubject(field: FocusFieldType = .password,
+                                   onLoginCellTap: @escaping (Login) -> Void = { _ in },
                                    manageLoginInfoAction: @escaping () -> Void = {}) -> LoginBottomSheetViewModel {
         LoginBottomSheetViewModel(
             tabURL: URL(string: "https://example.com")!,
-            field: FocusFieldType.password,
+            field: field,
             loginStorage: MockLoginStorage(),
             logger: MockLogger(),
             onLoginCellTap: onLoginCellTap,

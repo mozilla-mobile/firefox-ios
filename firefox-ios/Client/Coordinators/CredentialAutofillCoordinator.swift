@@ -238,7 +238,7 @@ class CredentialAutofillCoordinator: BaseCoordinator {
         )
         AutofillBottomSheet.present(
             model: viewModel,
-            title: .Settings.Passwords.Title,
+            title: .PasswordAutofill.UseSavedPasswordFromKeyboard,
             closeButtonA11yIdentifier: AccessibilityIdentifiers.Autofill.loginCloseButton,
             windowUUID: windowUUID,
             router: router,

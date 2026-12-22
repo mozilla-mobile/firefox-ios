@@ -4,10 +4,8 @@
 
 import SwiftUI
 
-/// The SwiftUI counterpart of `LinkButton`: an underlined, leading aligned link with the same insets and font.
 public struct LinkButtonView: View {
-    let title: String
-    let accessibilityIdentifier: String
+    let viewModel: LinkInfoModel
     let action: () -> Void
 
     // MARK: – UX Constants
@@ -17,25 +15,18 @@ public struct LinkButtonView: View {
     }
 
     public init(viewModel: LinkInfoModel, action: @escaping () -> Void) {
-        self.init(title: viewModel.title, accessibilityIdentifier: viewModel.accessibilityIdentifier, action: action)
-    }
-
-    public init(title: String, accessibilityIdentifier: String, action: @escaping () -> Void) {
-        self.title = title
-        self.accessibilityIdentifier = accessibilityIdentifier
+        self.viewModel = viewModel
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.callout)
+            Text(viewModel.title)
                 .underline()
-                .multilineTextAlignment(.leading)
                 .padding(.vertical, UX.verticalPadding)
                 .padding(.horizontal, UX.horizontalPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibility(identifier: accessibilityIdentifier)
+        .accessibility(identifier: viewModel.accessibilityIdentifier)
     }
 }
