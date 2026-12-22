@@ -11,8 +11,8 @@ TYPE_LOG_FILE="$2"
 # those warnings are fixed.
 # Temporarily raised while the iOS 17 deployment target bump (FXIOS-17375) surfaces iOS 16/17
 # deprecation warnings. Restored to 18 once those are fixed further up the stack.
-THRESHOLD_UNIT_TEST=120
-THRESHOLD_XCUITEST=120
+THRESHOLD_UNIT_TEST=122
+THRESHOLD_XCUITEST=122
 
 
 WARNINGS=$(
