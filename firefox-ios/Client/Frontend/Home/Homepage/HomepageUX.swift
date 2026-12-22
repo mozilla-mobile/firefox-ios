@@ -20,7 +20,8 @@ enum HomepageUX {
     static let fallbackFaviconSize = CGSize(width: 36, height: 36)
 
     // Center search bar animation
-    static let centerSearchBarTapAnimationDuration: TimeInterval = 0.25
+    static let centerSearchBarTapAnimationDuration: TimeInterval = 2.0 // 0.25
     static let centerSearchBarSpringDamping: CGFloat = 0.9
     static let centerSearchBarSwapDuration: TimeInterval = 0.1
+    static let centerSearchBarHeight: CGFloat = 54
 }

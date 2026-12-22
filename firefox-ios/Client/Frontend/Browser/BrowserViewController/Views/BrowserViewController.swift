@@ -1132,23 +1132,41 @@ class BrowserViewController: UIViewController,
 
         dismissModalsIfStartAtHome()
 
-        // Center Search: Update address bar visibility
-        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
-
+        // Center Search: If animating the search bar to the top, start making space for the real address bar (if applicable)
         if state.homepageSearchBarState.embeddedSearchBarTranslation == .toTop {
-            makeRoomForAddressToolbar()
+            isRevealingAddressToolbarForCenterSearch = true
+
+            makeRoomForAddressToolbar { [weak self] in
+                self?.isRevealingAddressToolbarForCenterSearch = false
+            }
         }
 
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
         switch state.homepageSearchBarState.addressBarSwap {
         case .toTop:
-            animateAddressToolbarIn()
+            animateAddressToolbarIn { [weak self] in
+                guard let self else { return }
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .toTop),
+                    forWindowUUID: self.windowUUID
+                )
+            }
         case .backDown:
-            animateAddressToolbarOut()
+            animateAddressToolbarOut { [weak self] in
+                guard let self else { return }
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .backDown),
+                    forWindowUUID: windowUUID
+                )
+            }
         case nil:
             break
         }
+
+        // Center Search: Update address bar visibility
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
+
     }
 
     /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within
@@ -1170,6 +1188,7 @@ class BrowserViewController: UIViewController,
         // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
         let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
 
+        // Move isRevealingAddressToolbarForCenterSearch into Lens computation with one-shots
         if !isCenterSearchEmbeddedInHomepage {
             isRevealingAddressToolbarForCenterSearch = false
         }
@@ -1185,32 +1204,32 @@ class BrowserViewController: UIViewController,
         addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
     }
 
-    private func makeRoomForAddressToolbar() {
-        guard addressToolbarContainer.isHidden, !UIAccessibility.isReduceMotionEnabled else { return }
+    private func makeRoomForAddressToolbar(completion: @escaping () -> Void) {
+        guard addressToolbarContainer.isHidden,
+              !UIAccessibility.isReduceMotionEnabled else {
+//            addressToolbarContainer.alpha = 0
+//            addressToolbarContainer.isHidden = false
+            return
+        }
 
-        isRevealingAddressToolbarForCenterSearch = true
-        addressToolbarContainer.alpha = 0
+        // Add the address bar container back to the UI stack, but do not reveal it yet
         addressToolbarContainer.isHidden = false
+        addressToolbarContainer.alpha = 0
 
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
             delay: 0,
             usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
-            initialSpringVelocity: 0
-        ) {
-            self.view.layoutIfNeeded()
-        }
+            initialSpringVelocity: 0,
+            animations: {
+                self.view.layoutIfNeeded()
+            }, completion: { _ in
+                completion()
+            }
+        )
     }
 
-    private func animateAddressToolbarIn() {
-        let didFinish = { [weak self] in
-            guard let self else { return }
-            store.dispatch(
-                HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .toTop),
-                forWindowUUID: windowUUID
-            )
-        }
-
+    private func animateAddressToolbarIn(completion: @escaping () -> Void) {
 //        if addressToolbarContainer.isHidden {
 //            addressToolbarContainer.alpha = 0
 //        }
@@ -1219,30 +1238,25 @@ class BrowserViewController: UIViewController,
 
         guard !UIAccessibility.isReduceMotionEnabled else {
             addressToolbarContainer.alpha = 1
-            didFinish()
+            completion()
             return
         }
 
-        UIView.animate(withDuration: HomepageUX.centerSearchBarSwapDuration) {
-//            self.view.layoutIfNeeded()
-            self.addressToolbarContainer.alpha = 1
-        }
-        didFinish()
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarSwapDuration,
+            animations: {
+                self.addressToolbarContainer.alpha = 1
+            },
+            completion: { _ in
+                completion()
+            }
+        )
     }
 
-    private func animateAddressToolbarOut() {
-        guard addressToolbarContainer.isHidden else { return }
-
-        let didFinish = { [weak self] in
-            guard let self else { return }
-            store.dispatch(
-                HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .backDown),
-                forWindowUUID: windowUUID
-            )
-        }
-
+    private func animateAddressToolbarOut(completion: @escaping () -> Void) {
         guard !UIAccessibility.isReduceMotionEnabled else {
-            didFinish()
+            self.addressToolbarContainer.alpha = 0
+            completion()
             return
         }
 
@@ -1250,11 +1264,17 @@ class BrowserViewController: UIViewController,
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
             delay: 0,
             usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
-            initialSpringVelocity: 0
-        ) {
-            self.view.layoutIfNeeded()
-        }
-        didFinish()
+            initialSpringVelocity: 0,
+            animations: {
+                // IHC Might be we want to hide something else to keep nav area visible?
+                self.addressToolbarContainer.alpha = 0
+
+                self.view.layoutIfNeeded()
+            },
+            completion: { _ in
+                completion()
+            }
+        )
     }
 
     private func showToastType(toast: ToastType) {
@@ -2165,6 +2185,15 @@ class BrowserViewController: UIViewController,
                 viewController.view.clipsToBounds = false
                 viewController.view.subviews.forEach { $0.clipsToBounds = false }
             }
+        }
+
+        /// Center Search: Bring the homepage VC to the front of the UI stack so we can animate its embedded search bar
+        /// up and out of the bounds of the homepage to appear **above** the address bar container.
+        if viewController.isKind(of: HomepageViewController.self),
+           let homepageVC = viewController as? HomepageViewController {
+            view.bringSubviewToFront(contentContainer)
+            contentContainer.bringSubviewToFront(homepageVC.view)
+            homepageVC.view.bringSubviewToFront(homepageVC.embeddedAddressBarView)
         }
 
         UIAccessibility.post(notification: UIAccessibility.Notification.screenChanged, argument: nil)

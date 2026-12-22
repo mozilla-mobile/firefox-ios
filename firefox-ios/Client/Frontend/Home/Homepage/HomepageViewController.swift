@@ -7,6 +7,7 @@ import Common
 import Redux
 import Shared
 import Storage
+import ToolbarKit
 
 final class HomepageViewController: UIViewController,
                                     UICollectionViewDelegate,
@@ -61,12 +62,15 @@ final class HomepageViewController: UIViewController,
     private var wallpaperHeightConstraint: NSLayoutConstraint?
     private var centerSearchBarSnapshot: UIView?
     private var isCenterSearchBarMovingToTop = false
-    private lazy var embeddedAddressBarView: EmbeddedAddressBarView = .build { view in
+    lazy var embeddedAddressBarView: EmbeddedAddressBarView = .build { view in
         view.isHidden = true
         view.isUserInteractionEnabled = false
         view.layer.zPosition = 1
         view.accessibilityIdentifier = a11y.EmbeddedAddressBar.view
+        view.clipsToBounds = true
     }
+    private var isAnimatingEmbeddedAddressBarView = false
+    private var embeddedAddressBarViewTopLayoutConstraint: NSLayoutConstraint?
     private var embeddedAddressBarViewTopCellConstraint: NSLayoutConstraint?
     private var collectionViewTopContentInset: CGFloat = 0
 
@@ -457,9 +461,6 @@ final class HomepageViewController: UIViewController,
 
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
-        // Center Search: Update the embedded search bar's visibility, if needed
-        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
-
         if !state.shouldEmbedCenterSearch {
             isCenterSearchBarMovingToTop = false
         }
@@ -468,6 +469,8 @@ final class HomepageViewController: UIViewController,
         // address bar at the top of the screen.
         switch state.homepageState.searchBarState.embeddedSearchBarTranslation {
         case .toTop:
+            isAnimatingEmbeddedAddressBarView = true
+
             let isAnimatingCellRemoval = !UIAccessibility.isReduceMotionEnabled && !embeddedAddressBarView.isHidden
             animateCenterSearchBarToTop { [weak self] in
                 guard let self else { return }
@@ -490,23 +493,40 @@ final class HomepageViewController: UIViewController,
             }
 
         case .backDown:
-            animateCenterSearchBarBackDown()
-            store.dispatch(
-                HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBar(direction: .backDown),
-                forWindowUUID: windowUUID
-            )
+            animateCenterSearchBarBackDown { [weak self] in
+                guard let self else { return }
+                store.dispatch(
+                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBar(direction: .backDown),
+                    forWindowUUID: self.windowUUID
+                )
+            }
+
         case nil:
             break
         }
 
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation corresponds with a symmetric animation in the BVC.
-        if state.homepageState.searchBarState.addressBarSwap != nil {
-            fadeOutCenterSearchBarSnapshot()
-            // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
-            // two animations should be the same duration, but if not, whichever animation is longest should fire the
-            // completed event.
+        //
+        // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
+        // two animations should be the same duration, but if not, whichever animation is longest should fire the
+        // completed event.
+        switch state.homepageState.searchBarState.addressBarSwap {
+        case .toTop:
+            fadeOutCenterSearchBar { [weak self] in
+                self?.isAnimatingEmbeddedAddressBarView = false
+            }
+        case .backDown:
+            fadeInCenterSearchBar {
+                // ?
+            }
+        case nil:
+            break
         }
+
+        // Center Search: Update the embedded search bar's visibility, if needed (after animations complete)
+        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
+
 
         /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
         /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
@@ -591,66 +611,110 @@ final class HomepageViewController: UIViewController,
 
     private func animateCenterSearchBarToTop(completion: @escaping () -> Void) {
         guard !embeddedAddressBarView.isHidden,
-              !UIAccessibility.isReduceMotionEnabled,
-              let window = view.window,
-              let snapshot = embeddedAddressBarView.snapshotView(afterScreenUpdates: false)
+              !UIAccessibility.isReduceMotionEnabled
         else {
             completion()
             return
         }
 
-        centerSearchBarSnapshot?.removeFromSuperview()
-        snapshot.frame = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: window)
-        window.addSubview(snapshot)
-        centerSearchBarSnapshot = snapshot
-        embeddedAddressBarView.alpha = 0
+        // Disable the search cell scroll-matching constraint
+        embeddedAddressBarViewTopCellConstraint?.isActive = false
 
-        UIView.animate(
-            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
-            delay: 0,
-            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
-            initialSpringVelocity: 0
-        ) {
-            snapshot.frame.origin.y = window.safeAreaInsets.top
-        } completion: { _ in
-            completion()
+        // Create a new constraint to animate the embedded search bar to the BVC's top safe area where the address bar is.
+        // UI Hierarchy: Homepage's View > ContentContainer > BVC's View. The BVC's view is what is right beneath the
+        // status bar.
+        guard let parentContainerLayoutGuide = self.parent?.view.safeAreaLayoutGuide else {
+            return
         }
-    }
-
-    private func fadeOutCenterSearchBarSnapshot() {
-        guard let snapshot = centerSearchBarSnapshot else { return }
-        centerSearchBarSnapshot = nil
-
-        UIView.animate(withDuration: HomepageUX.centerSearchBarSwapDuration) {
-            snapshot.alpha = 0
-        } completion: { _ in
-            snapshot.removeFromSuperview()
-        }
-    }
-
-    private func animateCenterSearchBarBackDown() {
-        guard !embeddedAddressBarView.isHidden,
-              !UIAccessibility.isReduceMotionEnabled,
-              let window = view.window else { return }
-
-        let frameInWindow = embeddedAddressBarView.convert(embeddedAddressBarView.bounds, to: window)
-        embeddedAddressBarView.transform = CGAffineTransform(
-            translationX: 0,
-            y: window.safeAreaInsets.top - frameInWindow.minY
+        embeddedAddressBarViewTopLayoutConstraint = embeddedAddressBarView.topAnchor.constraint(
+            equalTo: parentContainerLayoutGuide.topAnchor
         )
+        embeddedAddressBarViewTopLayoutConstraint?.isActive = true
+
+        // Animate a change in height since the embedded search bar is larger than the real address bar
+        embeddedAddressBarView.heightConstraint?.constant = BrowserAddressToolbar.UX.locationHeight
 
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
             delay: 0,
             usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
-            initialSpringVelocity: 0
-        ) {
-            self.embeddedAddressBarView.transform = .identity
+            initialSpringVelocity: 0,
+            animations: {
+                // Remove the glass effect to make the embedded bar match the non-glass address bar
+                embeddedAddressBarView.removeGlassEffect()
+
+                // Update the view according to the adjusted constraints
+                self.view.layoutIfNeeded()
+            },
+            completion: { _ in
+                completion()
+            }
+        )
+    }
+
+    private func fadeOutCenterSearchBar(completion: @escaping () -> Void) {
+        // TODO skip animation accessibility
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarSwapDuration,
+            animations: {
+                self.embeddedAddressBarView.alpha = 0
+            }, completion: { _ in
+                completion()
+            }
+        )
+    }
+
+    private func fadeInCenterSearchBar(completion: @escaping () -> Void) {
+        // TODO skip animation accessibility
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarSwapDuration,
+            animations: {
+                self.embeddedAddressBarView.alpha = 1
+            }, completion: { _ in
+                completion()
+            }
+        )
+    }
+
+    private func animateCenterSearchBarBackDown(completion: @escaping () -> Void) {
+        guard !embeddedAddressBarView.isHidden,
+              !UIAccessibility.isReduceMotionEnabled
+        else {
+            completion()
+            return
         }
+
+        embeddedAddressBarView.alpha = 1
+
+        // Detach constraint to parent VC's top layout guide (allows the bar to slide down to its original place)
+        embeddedAddressBarViewTopLayoutConstraint?.isActive = false
+
+        // Animate a change in height since the embedded search bar is larger than the real address bar
+        embeddedAddressBarView.heightConstraint?.constant = HomepageUX.centerSearchBarHeight
+
+        // Enable the search cell scroll-matching constraint
+        embeddedAddressBarViewTopCellConstraint?.isActive = true
+
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0,
+            animations: {
+                // Add back the glass effect to the embedded address bar
+                embeddedAddressBarView.addGlassEffect()
+
+                // Update the view according to the adjusted constraints
+                self.view.layoutIfNeeded()
+            }, completion: { _ in
+                completion()
+            }
+        )
     }
 
     func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
         let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+                                      || isAnimatingEmbeddedAddressBarView
 
         // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
         // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
@@ -711,9 +775,9 @@ final class HomepageViewController: UIViewController,
                     equalTo: view.safeAreaLayoutGuide.leadingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
-                view.safeAreaLayoutGuide.trailingAnchor.constraint(
-                    equalTo: embeddedAddressBarView.trailingAnchor,
-                    constant: HomepageSectionLayoutProvider.UX.standardInset
+                embeddedAddressBarView.trailingAnchor.constraint(
+                    equalTo: view.safeAreaLayoutGuide.trailingAnchor,
+                    constant: -HomepageSectionLayoutProvider.UX.standardInset
                 ),
                 embeddedAddressBarView.topAnchor.constraint(
                     greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor
