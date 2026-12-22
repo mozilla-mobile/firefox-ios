@@ -4178,7 +4178,7 @@ class BrowserViewController: UIViewController,
         if UIDevice.current.userInterfaceIdiom == .pad {
             let windowManager: WindowManager = AppContainer.shared.resolve()
             let windowCountExtras = [
-                TelemetryWrapper.EventExtraKey.windowCount.rawValue: Int64(windowManager.windows.count)
+                TelemetryWrapper.EventExtraKey.windowCount.rawValue: UInt64(windowManager.windows.count)
             ]
             TelemetryWrapper.recordEvent(category: .information,
                                          method: .background,

@@ -171,7 +171,7 @@ private func individualBookmarksSync(hashedFxaUid: String, engineInfo: EngineInf
 
     if let validation = engineInfo.validation {
         for problemInfo in validation.problems {
-            BookmarksMetrics.remoteTreeProblems[problemInfo.name].add(Int32(problemInfo.count))
+            BookmarksMetrics.remoteTreeProblems[problemInfo.name].add(UInt32(clamping: problemInfo.count))
         }
     }
 }
@@ -367,23 +367,23 @@ class BaseGleanSyncPing {
     var uid: String
     var startedAt: Date
     var finishedAt: Date
-    var applied: Int32
-    var failedToApply: Int32
-    var reconciled: Int32
-    var uploaded: Int32
-    var failedToUpload: Int32
-    var outgoingBatches: Int32
+    var applied: UInt32
+    var failedToApply: UInt32
+    var reconciled: UInt32
+    var uploaded: UInt32
+    var failedToUpload: UInt32
+    var outgoingBatches: UInt32
     var failureReason: FailureReason?
 
     init(uid: String,
          startedAt: Date,
          finishedAt: Date,
-         applied: Int32,
-         failedToApply: Int32,
-         reconciled: Int32,
-         uploaded: Int32,
-         failedToUpload: Int32,
-         outgoingBatches: Int32,
+         applied: UInt32,
+         failedToApply: UInt32,
+         reconciled: UInt32,
+         uploaded: UInt32,
+         failedToUpload: UInt32,
+         outgoingBatches: UInt32,
          failureReason: FailureReason? = nil)
     {
         self.uid = uid
@@ -409,12 +409,12 @@ class BaseGleanSyncPing {
         let ping = BaseGleanSyncPing(uid: uid,
                                      startedAt: Date(timeIntervalSince1970: startedAt),
                                      finishedAt: Date(timeIntervalSince1970: finishedAt),
-                                     applied: Int32(info.incoming?.applied ?? 0),
-                                     failedToApply: Int32(failedToApply),
-                                     reconciled: Int32(info.incoming?.reconciled ?? 0),
-                                     uploaded: Int32(uploaded),
-                                     failedToUpload: Int32(failedToUpload),
-                                     outgoingBatches: Int32(info.outgoing.count),
+                                     applied: UInt32(clamping: info.incoming?.applied ?? 0),
+                                     failedToApply: UInt32(clamping: failedToApply),
+                                     reconciled: UInt32(clamping: info.incoming?.reconciled ?? 0),
+                                     uploaded: UInt32(clamping: uploaded),
+                                     failedToUpload: UInt32(clamping: failedToUpload),
+                                     outgoingBatches: UInt32(info.outgoing.count),
                                      failureReason: info.failureReason)
 
         return ping

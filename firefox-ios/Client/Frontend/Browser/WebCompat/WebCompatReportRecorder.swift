@@ -125,7 +125,7 @@ struct WebCompatReportRecorder {
         }
         if let memory = payload.memory {
             gleanWrapper.recordQuantity(for: GleanMetrics.BrokenSiteReportBrowserInfoSystem.memory,
-                                        value: Int64(memory))
+                                        value: UInt64(memory))
         }
     }
 }
