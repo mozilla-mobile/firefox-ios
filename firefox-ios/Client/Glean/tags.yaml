@@ -126,6 +126,12 @@ ShortcutsLibrary:
 Summarizer:
   description: Corresponds to the AI-powered feature that generates and displays concise summaries of webpage content.
 
+Sync:
+  description: Corresponds to syncing Firefox data across devices.
+
+SyncSettings:
+  description: Corresponds to interactions with Sync settings on the Account screen.
+
 System:
   description: Corresponds to interactions with iOS system functionality.
 

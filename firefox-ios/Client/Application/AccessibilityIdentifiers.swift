@@ -732,6 +732,8 @@ enum AccessibilityIdentifiers {
             static let qrButton = "QRCodeSignIn.button"
             static let qrScanFailedAlertOkButton = "qrCodeAlert.okButton"
             static let signInButton = "Sign in"
+            static let syncUpdateBannerLearnMore = "Account.SyncUpdateBanner.LearnMore"
+            static let syncUpdateBannerClose = "Account.SyncUpdateBanner.Close"
         }
 
         enum Search {
