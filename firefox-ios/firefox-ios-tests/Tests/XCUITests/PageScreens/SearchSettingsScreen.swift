@@ -4,6 +4,13 @@
 
 import XCTest
 
+/// Rows on Settings → Search that have no switch.
+enum SearchSettingsSwitchlessRow: String {
+    case defaultEngine
+    case addEngine
+    case suggestLearnMore
+}
+
 @MainActor
 final class SearchSettingsScreen {
     private let app: XCUIApplication
@@ -257,8 +264,52 @@ final class SearchSettingsScreen {
         assertNavBarVisible()
     }
 
-    func deleteCustomSearchEngine(named engineName: String) {
+    func tapEditButton() {
         sel.EDIT_BUTTON.element(in: app).waitAndTap()
+    }
+
+    func assertEditButton(isEnabled: Bool) {
+        assertNavBarButton(sel.EDIT_BUTTON, isEnabled: isEnabled)
+    }
+
+    func assertDoneButtonIsEnabled() {
+        assertNavBarButton(sel.DONE_BUTTON, isEnabled: true)
+    }
+
+    func assertDoneButtonDoesNotExist() {
+        BaseTestCase().mozWaitForElementToNotExist(sel.DONE_BUTTON.element(in: app))
+    }
+
+    func assertDeleteControlExists(forEngine engineName: String) {
+        BaseTestCase().mozWaitForElementToExist(sel.deleteEngineButton(named: engineName).element(in: app))
+    }
+
+    /// Opens the default engine picker and leaves it without choosing an engine.
+    func openAndCancelDefaultSearchEnginePicker() {
+        defaultSearchEngineRow.waitAndTap()
+        sel.ENGINE_PICKER_CANCEL_BUTTON.element(in: app).waitAndTap()
+        waitForSearchEngineSelectionComplete()
+    }
+
+    func assertAllRowsHaveSwitches(except switchlessRows: [SearchSettingsSwitchlessRow]) {
+        let cells = sel.SETTINGS_TABLE.element(in: app).cells
+        var switchCount = 0
+        var cellCount = 0
+        let outcome = pollUntil(timeout: TIMEOUT) {
+            switchCount = cells.switches.count
+            cellCount = cells.count
+            return cellCount > switchlessRows.count && switchCount == cellCount - switchlessRows.count
+        }
+        let excluded = switchlessRows.map(\.rawValue).joined(separator: ", ")
+        XCTAssertTrue(
+            outcome.satisfied,
+            "Expected a switch on every row except \(switchlessRows.count) (\(excluded)), "
+                + "but found \(switchCount) switches in \(cellCount) rows"
+        )
+    }
+
+    func deleteCustomSearchEngine(named engineName: String) {
+        tapEditButton()
         sel.deleteEngineButton(named: engineName).element(in: app).waitAndTap()
         sel.DELETE_ENGINE_CONFIRM_BUTTON.element(in: app).waitAndTap()
     }
@@ -268,6 +319,13 @@ final class SearchSettingsScreen {
             sel.CUSTOM_ENGINE_FORM_ERROR_ALERT.element(in: app),
             sel.CUSTOM_ENGINE_FORM_ERROR_MESSAGE.element(in: app)
         ])
+    }
+
+    private func assertNavBarButton(_ selector: Selector, isEnabled: Bool) {
+        let button = selector.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(button)
+        let matchesState = button.waitFor(NSPredicate(format: "enabled == %@", NSNumber(value: isEnabled)))
+        XCTAssertTrue(matchesState, "Expected '\(selector.description)' to be \(isEnabled ? "enabled" : "disabled")")
     }
 
     /// Rows further down the search settings table are only added to the accessibility tree once the

@@ -20,6 +20,9 @@ protocol SearchSettingsSelectorsSet {
     var ALTERNATIVE_SEARCH_ENGINES_SECTION_TITLE: Selector { get }
     var ADD_SEARCH_ENGINE_ROW: Selector { get }
     var EDIT_BUTTON: Selector { get }
+    var DONE_BUTTON: Selector { get }
+    var ENGINE_PICKER_CANCEL_BUTTON: Selector { get }
+    var SETTINGS_TABLE: Selector { get }
     var DELETE_ENGINE_CONFIRM_BUTTON: Selector { get }
     var CUSTOM_ENGINE_TITLE_FIELD: Selector { get }
     var CUSTOM_ENGINE_URL_FIELD: Selector { get }
@@ -62,7 +65,9 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
         static let googleLensFootnote = String.Settings.Search.GoogleLens.Footnote
         static let alternativeSearchEnginesSectionTitle = "Alternative Search Engines"
         static let addSearchEngineRow          = AccessibilityIdentifiers.Settings.Search.customEngineViewButton
-        static let editButton                  = "Edit"
+        static let editButton                  = String.SettingsSearchEditButton
+        static let doneButton                  = String.SettingsSearchDoneButton
+        static let enginePickerCancelButton    = String.SearchEnginePickerCancel
         static let deleteEngineConfirmButton   = AccessibilityIdentifiers.Settings.Search.deleteButton
         static let customEngineTitleField      = "customEngineTitle"
         static let customEngineUrlField        = "customEngineUrl"
@@ -180,6 +185,33 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
             groups: ["settings", "search"]
         )
     }
+
+    var DONE_BUTTON: Selector {
+        Selector.element(
+            .button,
+            in: NAVBAR,
+            matching: NSPredicate(format: "label == %@", IDs.doneButton),
+            value: IDs.doneButton,
+            description: "Done button replacing Edit in the Search settings navigation bar while editing",
+            groups: ["settings", "search"]
+        )
+    }
+
+    var ENGINE_PICKER_CANCEL_BUTTON: Selector {
+        Selector.element(
+            .button,
+            in: DEFAULT_SEARCH_ENGINE_NAVBAR,
+            matching: NSPredicate(format: "label == %@", IDs.enginePickerCancelButton),
+            value: IDs.enginePickerCancelButton,
+            description: "Cancel button of the default search engine picker",
+            groups: ["settings", "search"]
+        )
+    }
+
+    let SETTINGS_TABLE = Selector.firstTable(
+        description: "Table on Settings → Search",
+        groups: ["settings", "search"]
+    )
 
     let DELETE_ENGINE_CONFIRM_BUTTON = Selector.buttonByLabel(
         IDs.deleteEngineConfirmButton,
@@ -325,7 +357,8 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
             DEFAULT_SEARCH_ENGINE_NAVBAR, DEFAULT_SEARCH_ENGINE_SECTION_TITLE, DEFAULT_SEARCH_ENGINE_ROW, GOOGLE_LENS_ROW,
             GOOGLE_LENS_FOOTNOTE,
             ALTERNATIVE_SEARCH_ENGINES_SECTION_TITLE,
-            ADD_SEARCH_ENGINE_ROW, EDIT_BUTTON, DELETE_ENGINE_CONFIRM_BUTTON, CUSTOM_ENGINE_TITLE_FIELD,
+            ADD_SEARCH_ENGINE_ROW, EDIT_BUTTON, DONE_BUTTON, ENGINE_PICKER_CANCEL_BUTTON, SETTINGS_TABLE,
+            DELETE_ENGINE_CONFIRM_BUTTON, CUSTOM_ENGINE_TITLE_FIELD,
             CUSTOM_ENGINE_URL_FIELD, CUSTOM_ENGINE_SAVE_BUTTON, CUSTOM_ENGINE_PASTE_OPTION, CUSTOM_ENGINE_PASTE_BANNER,
             CUSTOM_ENGINE_FORM_ERROR_ALERT, CUSTOM_ENGINE_FORM_ERROR_MESSAGE, SHOW_SEARCH_SUGGESTIONS_SWITCH,
             SHOW_IN_PRIVATE_SESSIONS_SWITCH,
