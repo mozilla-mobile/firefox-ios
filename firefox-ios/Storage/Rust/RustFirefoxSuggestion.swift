@@ -78,7 +78,7 @@ public struct RustFirefoxSuggestion: Equatable {
             self.isSponsored = true
             self.iconImage = iconBytes.flatMap { UIImage(data: Data($0)) }
             self.telemetryInfo = .amp(
-                blockId: UInt64(blockId),
+                blockId: UInt64(clamping: blockId),
                 advertiser: advertiser.lowercased(),
                 iabCategory: iabCategory,
                 impressionReportingURL: URL(string: impressionUrlString),

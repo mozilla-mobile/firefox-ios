@@ -171,7 +171,7 @@ private func individualBookmarksSync(hashedFxaUid: String, engineInfo: EngineInf
 
     if let validation = engineInfo.validation {
         for problemInfo in validation.problems {
-            BookmarksMetrics.remoteTreeProblems[problemInfo.name].add(UInt32(problemInfo.count))
+            BookmarksMetrics.remoteTreeProblems[problemInfo.name].add(UInt32(clamping: problemInfo.count))
         }
     }
 }
@@ -409,11 +409,11 @@ class BaseGleanSyncPing {
         let ping = BaseGleanSyncPing(uid: uid,
                                      startedAt: Date(timeIntervalSince1970: startedAt),
                                      finishedAt: Date(timeIntervalSince1970: finishedAt),
-                                     applied: UInt32(info.incoming?.applied ?? 0),
-                                     failedToApply: UInt32(failedToApply),
-                                     reconciled: UInt32(info.incoming?.reconciled ?? 0),
-                                     uploaded: UInt32(uploaded),
-                                     failedToUpload: UInt32(failedToUpload),
+                                     applied: UInt32(clamping: info.incoming?.applied ?? 0),
+                                     failedToApply: UInt32(clamping: failedToApply),
+                                     reconciled: UInt32(clamping: info.incoming?.reconciled ?? 0),
+                                     uploaded: UInt32(clamping: uploaded),
+                                     failedToUpload: UInt32(clamping: failedToUpload),
                                      outgoingBatches: UInt32(info.outgoing.count),
                                      failureReason: info.failureReason)
 
