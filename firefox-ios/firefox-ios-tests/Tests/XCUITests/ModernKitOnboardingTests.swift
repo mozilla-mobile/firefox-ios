@@ -79,10 +79,23 @@ class ModernKitOnboardingTests: FeatureFlaggedTestSuite {
     // MARK: - Individual Screen Tests
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035806
+    // Smoketest
     func testModernTermsOfServiceScreen() {
         launchApp()
 
+        // Step 1: The ToS card shows the Continue button
         onboardingScreen.assertModernTermsOfServiceScreen()
+
+        // Step 2: Continue opens the next onboarding card
+        onboardingScreen.handleTermsOfService()
+        onboardingScreen.assertModernWelcomeScreen()
+
+        // Step 3: Both data collection toggles are on in Settings. Both default to ON,
+        // so this guards the defaults rather than a choice made in the Manage sheet.
+        onboardingScreen.closeTour()
+        firefoxHomePageScreen.dismissNewChangesPopupIfNeeded()
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.assertDataCollectionSwitchesAreOn()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4035799
