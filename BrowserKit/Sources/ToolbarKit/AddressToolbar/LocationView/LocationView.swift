@@ -81,11 +81,14 @@ final class LocationView: UIView,
         return CGFloat(width)
     }
 
+    /// The gradientView > gradientLayer is only shown when a website has a hostname that would exceed the size of the
+    /// address bar. The gradient "fades in" the leading side of the host name text and the UILabel displays the trailing
+    /// side. To test, visit https://www.ireallythinkthatthiswebsitenamehastobethelongestwebsitenameever.com/ (DNS limit).
     private lazy var gradientLayer = CAGradientLayer()
     private lazy var gradientView: UIView = .build()
     private lazy var containerView: UIView = .build()
 
-    private var containerViewConstraints: [NSLayoutConstraint] = []
+    private var containerViewHorizontalConstraints: [NSLayoutConstraint] = []
     private var urlTextFieldLeadingConstraint: NSLayoutConstraint?
     private var urlTextFieldTrailingConstraint: NSLayoutConstraint?
     private var iconContainerStackViewLeadingConstraint: NSLayoutConstraint?
@@ -116,9 +119,10 @@ final class LocationView: UIView,
         imageView.widthAnchor.constraint(equalToConstant: UX.searchIconImageViewSize.width).isActive = true
     }
 
+    // The effectView becomes a pill when the address bar is minimized during scrolling
     private lazy var glassEffect: UIVisualEffect? = if #available(iOS 26.0, *) { UIGlassEffect() } else { nil }
-    private lazy var effectView: UIVisualEffectView = .build {
-        $0.layer.cornerRadius = UX.effectViewCornerRadius
+    private lazy var effectView: UIVisualEffectView = .build { effectView in
+        effectView.layer.cornerRadius = UX.effectViewCornerRadius
     }
 
     var capsuleView: UIView {
@@ -259,9 +263,9 @@ final class LocationView: UIView,
         // Only update the constraints if necessary
         guard !newConstraints.isEmpty else { return }
 
-        NSLayoutConstraint.deactivate(containerViewConstraints)
-        containerViewConstraints = newConstraints
-        NSLayoutConstraint.activate(containerViewConstraints)
+        NSLayoutConstraint.deactivate(containerViewHorizontalConstraints)
+        containerViewHorizontalConstraints = newConstraints
+        NSLayoutConstraint.activate(containerViewHorizontalConstraints)
     }
 
     func setAutocompleteSuggestion(_ suggestion: String?) {
@@ -280,56 +284,70 @@ final class LocationView: UIView,
     }
 
     private func setupLayout() {
+        // We add a `UIVisualEffectView` into the hierarchy just for iOS 26+
         if #available(iOS 26.0, *) {
             addSubview(effectView)
             effectView.contentView.addSubview(containerView)
+            effectView.pinToSuperview()
         } else {
             addSubview(containerView)
         }
-        containerView.addSubviews(urlTextField, iconContainerStackView, gradientView)
-        if #available(iOS 26.0, *) {
-            NSLayoutConstraint.activate([
-                effectView.topAnchor.constraint(equalTo: urlTextField.topAnchor),
-                effectView.leadingAnchor.constraint(equalTo: iconContainerStackView.leadingAnchor,
-                                                    constant: UX.effectViewLeadingPadding),
-                effectView.trailingAnchor.constraint(equalTo: urlTextField.trailingAnchor,
-                                                     constant: UX.effectViewTrailingPadding),
-                effectView.bottomAnchor.constraint(equalTo: urlTextField.bottomAnchor)
-            ])
-        }
-        iconContainerStackView.addArrangedSubview(searchEngineContentView)
 
-        urlTextFieldLeadingConstraint = urlTextField.leadingAnchor.constraint(equalTo: iconContainerStackView.trailingAnchor)
-        urlTextFieldLeadingConstraint?.isActive = true
-
-        urlTextFieldTrailingConstraint = urlTextField.trailingAnchor.constraint(equalTo: containerView.trailingAnchor)
-        urlTextFieldTrailingConstraint?.isActive = true
-
-        iconContainerStackViewLeadingConstraint = iconContainerStackView.leadingAnchor.constraint(
-            equalTo: containerView.leadingAnchor
-        )
-        iconContainerStackViewLeadingConstraint?.isActive = true
-
-        containerViewConstraints = [
+        // The `contentContainer`'s horizontal constraints are changed depending on various conditions. The vertical
+        // constraints remain static.
+        let containerViewHorizontalConstraints = [
             containerView.leadingAnchor.constraint(equalTo: leadingAnchor),
             containerView.trailingAnchor.constraint(equalTo: trailingAnchor)
         ]
+        self.containerViewHorizontalConstraints = containerViewHorizontalConstraints
 
-        NSLayoutConstraint.activate(containerViewConstraints)
+        NSLayoutConstraint.activate(containerViewHorizontalConstraints)
         NSLayoutConstraint.activate([
+            containerView.topAnchor.constraint(equalTo: topAnchor),
+            containerView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+
+        // Set up the main container's children
+        containerView.addSubviews(urlTextField, iconContainerStackView, gradientView)
+        iconContainerStackView.addArrangedSubview(searchEngineContentView)
+
+        let iconContainerStackViewLeadingConstraint = iconContainerStackView.leadingAnchor.constraint(
+            equalTo: containerView.leadingAnchor
+        )
+        let urlTextFieldLeadingConstraint = urlTextField.leadingAnchor.constraint(
+            equalTo: iconContainerStackView.trailingAnchor
+        )
+        let urlTextFieldTrailingConstraint = urlTextField.trailingAnchor.constraint(
+            equalTo: containerView.trailingAnchor
+        )
+
+        self.iconContainerStackViewLeadingConstraint = iconContainerStackViewLeadingConstraint
+        self.urlTextFieldLeadingConstraint = urlTextFieldLeadingConstraint
+        self.urlTextFieldTrailingConstraint = urlTextFieldTrailingConstraint
+
+        // Avoid ambiguous horizontal/width constraints on `LocationView` when stack contents are empty (e.g. on homepage)
+        let emptyStackWidthConstraint = iconContainerStackView.widthAnchor.constraint(equalToConstant: 0)
+        emptyStackWidthConstraint.priority = .defaultLow
+        emptyStackWidthConstraint.isActive = true
+
+        NSLayoutConstraint.activate([
+            // Gradient overlaps the leading portion of the URL field text to create a fade effect for long host names
             gradientView.topAnchor.constraint(equalTo: urlTextField.topAnchor),
             gradientView.bottomAnchor.constraint(equalTo: urlTextField.bottomAnchor),
             gradientView.leadingAnchor.constraint(equalTo: iconContainerStackView.trailingAnchor),
             gradientView.widthAnchor.constraint(equalToConstant: UX.gradientViewWidth),
 
+            // Set up children vertical constraints
             urlTextField.topAnchor.constraint(equalTo: containerView.topAnchor),
             urlTextField.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
 
             iconContainerStackView.topAnchor.constraint(equalTo: containerView.topAnchor),
             iconContainerStackView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
 
-            containerView.topAnchor.constraint(equalTo: topAnchor),
-            containerView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            // Set up children horizontal constraints
+            iconContainerStackViewLeadingConstraint,
+            urlTextFieldLeadingConstraint,
+            urlTextFieldTrailingConstraint,
         ])
     }
 
