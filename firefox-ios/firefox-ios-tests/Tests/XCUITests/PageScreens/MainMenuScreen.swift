@@ -108,7 +108,7 @@ final class MainMenuScreen {
         bookmarks.waitAndTap()
     }
 
-    /// Taps "More" to show the expanded options; iOS 16 reopens the menu already expanded.
+    /// Taps "More" to show the expanded options, unless they are already shown.
     func expandMenuIfNeeded() {
         expandTabMenuIfNeeded(in: app)
     }

@@ -395,7 +395,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowHomepage_afterVPNOnboardingIsDismissed_showsWallpaperSheet() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("The VPN onboarding sheet requires iOS 17") }
         enableWallpaperEngagement()
         enableVPNOnboarding()
         tabManager.selectedTab = MockTab(profile: profile, windowUUID: windowUUID, isHomePage: false)

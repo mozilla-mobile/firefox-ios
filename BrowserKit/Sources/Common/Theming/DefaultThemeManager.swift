@@ -207,9 +207,8 @@ public final class DefaultThemeManager: ThemeManager, Notifiable {
     // MARK: - Private helper methods
 
     /// Windows pin `overrideUserInterfaceStyle`, so only their scene's traits follow the system appearance.
-    /// Below iOS 17 the app's scene delegate forwards `windowScene(_:didUpdate:interfaceOrientation:traitCollection:)`.
     private func observeSystemAppearanceChanges(of windowScene: UIWindowScene?, for window: WindowUUID) {
-        guard #available(iOS 17.0, *), let windowScene else { return }
+        guard let windowScene else { return }
         windowScene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindowScene, _) in
             self?.systemAppearanceDidChange(for: window)
         }

@@ -175,7 +175,6 @@ final class DefaultThemeManagerTests: XCTestCase {
     }
 
     func testDTM_sceneInterfaceStyleChanges_withSystemThemeOn_appliesNewSystemTheme() throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("Scene trait observation requires iOS 17") }
         let windowScene = try XCTUnwrap(windowScene)
         let notificationCenter = MockNotificationCenter()
         let sut = createSubject(with: userDefaults, notificationCenter: notificationCenter)

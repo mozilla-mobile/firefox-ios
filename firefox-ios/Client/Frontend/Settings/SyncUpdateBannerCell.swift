@@ -178,7 +178,6 @@ final class SyncUpdateBannerCell: ThemedTableViewCell, UITextViewDelegate {
         ]
     }
 
-    @available(iOS 17.0, *)
     func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
         guard case let .link(url) = textItem.content else { return defaultAction }
         return UIAction { [weak self] _ in self?.onLearnMore?(url) }

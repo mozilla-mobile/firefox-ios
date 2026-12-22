@@ -169,20 +169,6 @@ class SceneDelegate: UIResponder,
         handle(route: route)
     }
 
-    /// Scenes can only be observed for trait changes from iOS 17, where the theme manager does it itself.
-    func windowScene(
-        _ windowScene: UIWindowScene,
-        didUpdate previousCoordinateSpace: UICoordinateSpace,
-        interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
-        traitCollection previousTraitCollection: UITraitCollection
-    ) {
-        guard #unavailable(iOS 17.0),
-              let windowUUID = sceneCoordinator?.windowUUID,
-              windowScene.traitCollection.userInterfaceStyle != previousTraitCollection.userInterfaceStyle
-        else { return }
-        themeManager.systemAppearanceDidChange(for: windowUUID)
-    }
-
     func handleOpenURL(_ url: URL) {
         routeBuilder.configure(
             isPrivate: UserDefaults.standard.bool(

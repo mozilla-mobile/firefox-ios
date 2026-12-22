@@ -57,10 +57,7 @@ struct SystemLocaleProvider: LocaleProvider {
 
     /// Returns the current system region code with a safe fallback.
     ///
-    /// This property attempts to retrieve the region code from `Locale` using
-    /// the most appropriate API available for the current iOS version:
-    /// - On iOS 16 and later, it uses `Locale.region?.identifier`.
-    /// - On earlier versions, it falls back to `Locale.regionCode`.
+    /// This property retrieves the region code from `Locale.region?.identifier`.
     ///
     /// If all attempts fail, this method logs a fatal error and returns a specified fallback or by default `"und"`,
     /// the BCP-47 primary language subtag for *Undetermined* linguistic content.

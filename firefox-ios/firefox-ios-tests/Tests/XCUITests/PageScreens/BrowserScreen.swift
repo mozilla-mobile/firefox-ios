@@ -594,7 +594,7 @@ final class BrowserScreen {
         sel.CANCEL_BUTTON_URL_BAR.element(in: app).tapIfExists()
     }
 
-    /// On iOS 16 the first Cancel tap right after a new tab opens is swallowed, leaving the keyboard up,
+    /// Retries Cancel in case a tap right after a new tab opens is swallowed, leaving the keyboard up,
     /// which clips the lower homepage sections out of the accessibility tree.
     func dismissURLBarOverlay(maxAttempts: Int = 3) {
         for _ in 0..<maxAttempts {

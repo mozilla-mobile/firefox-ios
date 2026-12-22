@@ -367,7 +367,7 @@ class O_AddressesTests: BaseTestCase {
         app.switches.element(boundBy: 1).waitAndTap()
         navigator.goto(NewTabScreen)
         navigator.openURL("https://mozilla.github.io/form-fill-examples/basic.html")
-        // Using indexes to tap on text fields to accommodate with iOS 16 OS
+        // Using indexes to tap on text fields
         // https://github.com/mozilla-mobile/firefox-ios/issues/31076
         if #unavailable(iOS 26) {
             let addressAutofillButton = AccessibilityIdentifiers.Browser.KeyboardAccessory.addressAutofillButton
@@ -400,7 +400,7 @@ class O_AddressesTests: BaseTestCase {
         tapSave()
         navigator.goto(NewTabScreen)
         navigator.openURL("https://mozilla.github.io/form-fill-examples/basic.html")
-        // Using indexes to tap on text fields to accommodate with iOS 16 OS
+        // Using indexes to tap on text fields
         app.webViews.textFields.element(boundBy: indexField).waitAndTap()
         if iPad() {
             app.buttons["_previousTapped"].waitAndTap()
@@ -419,7 +419,7 @@ class O_AddressesTests: BaseTestCase {
     }
 
     private func validateAutofillAddressInfo() {
-        // Using indexes on text fields to comodate with iOS 16 OS
+        // Using indexes on text fields
         let addressInfo = ["Test", "organization test", "test address", "city test", "AL",
                            "123456", "US", "test@mozilla.com", "01234567"]
         for index in 0...addressInfo.count - 1 {

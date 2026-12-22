@@ -14,18 +14,15 @@ class ShareMenuTests: FeatureFlaggedTestBase {
         throw XCTSkip("Moved out of the full functional test suite")
         /*
         app.launch()
-        // Couldn't find a way to tap on reminders on iOS 16
-        if #available(iOS 17, *) {
-            reachShareMenuLayoutAndSelectOption(option: "Reminders")
-            // The URL of the website is added in a new reminder
-            waitForElementsToExist(
-                [
-                    app.navigationBars["Reminders"],
-                    app.links["http://" + url_3]
-                ],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        reachShareMenuLayoutAndSelectOption(option: "Reminders")
+        // The URL of the website is added in a new reminder
+        waitForElementsToExist(
+            [
+                app.navigationBars["Reminders"],
+                app.links["http://" + url_3]
+            ],
+            timeout: TIMEOUT_LONG
+        )
         */
     }
 
@@ -78,17 +75,15 @@ class ShareMenuTests: FeatureFlaggedTestBase {
         addLaunchArgument(jsonFileName: "defaultEnabledOff", featureName: "hosted-summarizer-feature")
         app.launchArguments.append(LaunchArguments.SkipAppleIntelligence)
         app.launch()
-        if #available(iOS 17, *) {
-            reachReaderModeShareMenuLayoutAndSelectOption(option: "Reminders")
-            // The URL of the website is added in a new reminder
-            waitForElementsToExist(
-                [
-                    app.navigationBars["Reminders"],
-                    app.links.elementContainingText(TestPages.mozillaBook)
-                ],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        reachReaderModeShareMenuLayoutAndSelectOption(option: "Reminders")
+        // The URL of the website is added in a new reminder
+        waitForElementsToExist(
+            [
+                app.navigationBars["Reminders"],
+                app.links.elementContainingText(TestPages.mozillaBook)
+            ],
+            timeout: TIMEOUT_LONG
+        )
         */
     }
 
