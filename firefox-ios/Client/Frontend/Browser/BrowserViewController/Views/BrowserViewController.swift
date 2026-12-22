@@ -154,7 +154,8 @@ class BrowserViewController: UIViewController,
         self?.navigationHandler?.presentVPNSettings()
     }
 
-    private var isRevealingAddressToolbarForCenterSearch = false
+    // FIXME: ? Move isAnimatingCenterSearch into Lens computation with one-shots
+    private var isAnimatingCenterSearch = false
 
     private var quickAnswersReturnPillLayoutContext: QuickAnswersReturnPillPresenter.LayoutContext {
         let isMinimized = store.state.componentState(
@@ -1134,10 +1135,8 @@ class BrowserViewController: UIViewController,
 
         // Center Search: If animating the search bar to the top, start making space for the real address bar (if applicable)
         if state.homepageSearchBarState.embeddedSearchBarTranslation == .toTop {
-            isRevealingAddressToolbarForCenterSearch = true
-
             makeRoomForAddressToolbar { [weak self] in
-                self?.isRevealingAddressToolbarForCenterSearch = false
+                // ?
             }
         }
 
@@ -1145,13 +1144,20 @@ class BrowserViewController: UIViewController,
         // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
         switch state.homepageSearchBarState.addressBarSwap {
         case .toTop:
+            isAnimatingCenterSearch = true
+
             animateAddressToolbarIn { [weak self] in
                 guard let self else { return }
+
+                // This is imperative, but newState() will be called again, which will call updateAddressBarVisibility
+                self.isAnimatingCenterSearch = false
+
                 store.dispatch(
                     HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap(direction: .toTop),
                     forWindowUUID: self.windowUUID
                 )
             }
+
         case .backDown:
             animateAddressToolbarOut { [weak self] in
                 guard let self else { return }
@@ -1188,15 +1194,15 @@ class BrowserViewController: UIViewController,
         // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
         let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
 
-        // Move isRevealingAddressToolbarForCenterSearch into Lens computation with one-shots
-        if !isCenterSearchEmbeddedInHomepage {
-            isRevealingAddressToolbarForCenterSearch = false
-        }
+//        // Move isAnimatingCenterSearch into Lens computation with one-shots
+//        if !isCenterSearchEmbeddedInHomepage {
+//            isAnimatingCenterSearch = false
+//        }
 
         let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
                                    && isDisplayingHomepage
                                    && isOrientationCompatible
-                                   && !isRevealingAddressToolbarForCenterSearch
+                                   && !isAnimatingCenterSearch
 
         guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
 
