@@ -50,11 +50,11 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
     }
 
-    func testUpdateInstallationHistory_whenUsagePreferenceIsMissing_waitsForConsent() throws {
+    func testUpdateInstallationHistory_whenUsagePreferenceIsMissing_waitsForConsent() async throws {
         profilePrefs.removeObjectForKey(AppConstants.prefSendUsageData)
         let subject = createSubject()
 
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.loadCalled, 0)
         XCTAssertEqual(mockHistoryStore.saveCalled, 0)
@@ -63,44 +63,44 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
 
         profilePrefs.setBool(true, forKey: AppConstants.prefSendUsageData)
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value?.installCounter, 1)
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
     }
 
-    func testUpdateInstallationHistory_whenTermsPreferenceIsMissing_waitsForAcceptance() throws {
+    func testUpdateInstallationHistory_whenTermsPreferenceIsMissing_waitsForAcceptance() async throws {
         profilePrefs.removeObjectForKey(PrefsKeys.TermsOfUseAccepted)
         let subject = createSubject()
 
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.loadCalled, 0)
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
 
         profilePrefs.setBool(true, forKey: PrefsKeys.TermsOfUseAccepted)
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
     }
 
-    func testUpdateInstallationHistory_whenTermsAreNotAccepted_waitsForAcceptance() throws {
+    func testUpdateInstallationHistory_whenTermsAreNotAccepted_waitsForAcceptance() async throws {
         profilePrefs.setBool(false, forKey: PrefsKeys.TermsOfUseAccepted)
         let subject = createSubject()
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         XCTAssertEqual(mockHistoryStore.loadCalled, 0)
 
         profilePrefs.setBool(true, forKey: PrefsKeys.TermsOfUseAccepted)
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
     }
 
-    func testUpdateInstallationHistory_whenFeatureIsDisabled_waitsForEnablement() throws {
+    func testUpdateInstallationHistory_whenFeatureIsDisabled_waitsForEnablement() async throws {
         mockFeatureFlags.enabledFlags = []
         let subject = createSubject()
         XCTAssertNil(installationPrefs.boolForKey(PrefsKeys.installationProcessedKey))
 
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.loadCalled, 0)
         XCTAssertEqual(mockHistoryStore.saveCalled, 0)
@@ -108,18 +108,18 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
 
         mockFeatureFlags.enabledFlags = [.checkForReinstalls]
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
     }
 
-    func testUpdateInstallationHistory_onFreshInstall_recordsMetricsOnce() throws {
+    func testUpdateInstallationHistory_onFreshInstall_recordsMetricsOnce() async throws {
         let subject = createSubject()
 
-        try subject.updateInstallationHistory()
-        try subject.updateInstallationHistory()
-        try createSubject().updateInstallationHistory()
+        try await subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
+        try await createSubject().updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value,
                        InstallationHistory(installCounter: 1, lastSeenDate: mockDateProvider.fixedDate))
@@ -131,10 +131,10 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertTrue(mockGleanWrapper.savedPing as? Ping<NoReasonCodes> === GleanMetrics.Pings.shared.installation)
     }
 
-    func testUpdateInstallationHistory_onReinstall_recordsPreviousDateAndUpdatesHistory() throws {
+    func testUpdateInstallationHistory_onReinstall_recordsPreviousDateAndUpdatesHistory() async throws {
         mockHistoryStore.value = InstallationHistory(installCounter: 3, lastSeenDate: Date(timeIntervalSince1970: 0))
 
-        try createSubject().updateInstallationHistory()
+        try await createSubject().updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.loadCalled, 1)
         XCTAssertEqual(mockHistoryStore.saveCalled, 1)
@@ -145,8 +145,8 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
     }
 
-    func testUpdateInstallationHistory_onExistingInstallation_initializesHistoryWithoutInstallationPing() throws {
-        try createSubject(hasSeenIntro: true).updateInstallationHistory()
+    func testUpdateInstallationHistory_onExistingInstallation_initializesHistoryWithoutInstallationPing() async throws {
+        try await createSubject(hasSeenIntro: true).updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value?.installCounter, 1)
         XCTAssertEqual(mockGleanWrapper.setBooleanCalled, 1)
@@ -155,10 +155,10 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
     }
 
-    func testUpdateInstallationHistory_onExistingInstallation_preservesCounter() throws {
+    func testUpdateInstallationHistory_onExistingInstallation_preservesCounter() async throws {
         mockHistoryStore.value = InstallationHistory(installCounter: 5, lastSeenDate: .distantPast)
 
-        try createSubject(hasSeenIntro: true).updateInstallationHistory()
+        try await createSubject(hasSeenIntro: true).updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.loadCalled, 1)
         XCTAssertEqual(mockHistoryStore.saveCalled, 1)
@@ -169,45 +169,48 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.recordDatetimeCalled, 0)
     }
 
-    func testUpdateInstallationHistory_whenConsentIsPending_preservesStateAcrossServiceRecreation() throws {
+    func testUpdateInstallationHistory_whenConsentIsPending_preservesStateAcrossServiceRecreation() async throws {
         profilePrefs.setBool(false, forKey: AppConstants.prefSendUsageData)
         let subject = createSubject()
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         XCTAssertEqual(mockHistoryStore.loadCalled, 0)
 
         let recreated = createSubject(hasSeenIntro: true)
         profilePrefs.setBool(true, forKey: AppConstants.prefSendUsageData)
-        try recreated.updateInstallationHistory()
+        try await recreated.updateInstallationHistory()
 
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
     }
 
-    func testUpdateInstallationHistory_whenAlreadyProcessed_doesNotRepeatWithUnfinishedOnboarding() throws {
-        try createSubject().updateInstallationHistory()
-        try createSubject(hasSeenIntro: false).updateInstallationHistory()
+    func testUpdateInstallationHistory_whenAlreadyProcessed_doesNotRepeatWithUnfinishedOnboarding() async throws {
+        try await createSubject().updateInstallationHistory()
+        let reader = MockReceiptReader(receiptExists: true)
 
+        try await createSubject(hasSeenIntro: false, receiptReader: reader).updateInstallationHistory()
+
+        XCTAssertEqual(reader.readCalled, 0)
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
     }
 
-    func testUpdateInstallationHistory_whenConsentIsReenabled_updatesDateWithoutRepeatingMetrics() throws {
+    func testUpdateInstallationHistory_whenConsentIsReenabled_updatesDateWithoutRepeatingMetrics() async throws {
         let subject = createSubject()
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         profilePrefs.setBool(false, forKey: AppConstants.prefSendUsageData)
         mockDateProvider.fixedDate = mockDateProvider.fixedDate.addingTimeInterval(86_400)
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         XCTAssertNotEqual(mockHistoryStore.value?.lastSeenDate, mockDateProvider.fixedDate)
 
         profilePrefs.setBool(true, forKey: AppConstants.prefSendUsageData)
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
         XCTAssertEqual(mockHistoryStore.value?.lastSeenDate, mockDateProvider.fixedDate)
     }
 
-    func testUpdateInstallationHistory_whenSaveFails_leavesProcessingPendingAcrossLaunches() throws {
+    func testUpdateInstallationHistory_whenSaveFails_leavesProcessingPendingAcrossLaunches() async throws {
         mockHistoryStore.saveError = InstallationHistoryError.keychain(-1)
         do {
-            try createSubject().updateInstallationHistory()
+            try await createSubject().updateInstallationHistory()
             XCTFail("Expected the storage failure")
         } catch InstallationHistoryError.keychain(-1) {
         } catch {
@@ -218,16 +221,16 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
 
         mockHistoryStore.saveError = nil
-        try createSubject(hasSeenIntro: true).updateInstallationHistory()
+        try await createSubject(hasSeenIntro: true).updateInstallationHistory()
         XCTAssertEqual(mockHistoryStore.value?.installCounter, 1)
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1, 1])
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
     }
 
-    func testUpdateInstallationHistory_whenLoadFails_doesNotProcessInstallation() throws {
+    func testUpdateInstallationHistory_whenLoadFails_doesNotProcessInstallation() async throws {
         mockHistoryStore.loadError = InstallationHistoryError.keychain(-1)
         do {
-            try createSubject().updateInstallationHistory()
+            try await createSubject().updateInstallationHistory()
             XCTFail("Expected the storage failure")
         } catch InstallationHistoryError.keychain(-1) {
         } catch {
@@ -240,12 +243,12 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.recordDatetimeCalled, 0)
     }
 
-    func testUpdateInstallationHistory_whenHistoryIsCorrupt_replacesHistory() throws {
+    func testUpdateInstallationHistory_whenHistoryIsCorrupt_replacesHistory() async throws {
         mockHistoryStore.isCorrupt = true
         let subject = createSubject()
 
-        try subject.updateInstallationHistory()
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value,
                        InstallationHistory(installCounter: 1, lastSeenDate: mockDateProvider.fixedDate))
@@ -256,10 +259,10 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
     }
 
-    func testUpdateInstallationHistory_whenProcessedHistoryIsCorrupt_resetsHistoryWithoutMetrics() throws {
+    func testUpdateInstallationHistory_whenProcessedHistoryIsCorrupt_resetsHistoryWithoutMetrics() async throws {
         mockHistoryStore.isCorrupt = true
 
-        try createSubject(hasSeenIntro: true).updateInstallationHistory()
+        try await createSubject(hasSeenIntro: true).updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value,
                        InstallationHistory(installCounter: 1, lastSeenDate: mockDateProvider.fixedDate))
@@ -267,12 +270,12 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 0)
     }
 
-    func testUpdateInstallationHistory_whenLastSeenRefreshFails_doesNotRepeatMetrics() throws {
+    func testUpdateInstallationHistory_whenLastSeenRefreshFails_doesNotRepeatMetrics() async throws {
         let subject = createSubject(hasSeenIntro: true)
         mockHistoryStore.saveError = InstallationHistoryError.keychain(-1)
 
         do {
-            try subject.updateInstallationHistory()
+            try await subject.updateInstallationHistory()
             XCTFail("Expected the storage failure")
         } catch InstallationHistoryError.keychain(-1) {} catch {
             XCTFail("Unexpected error: \(error)")
@@ -282,20 +285,20 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(installationPrefs.boolForKey(PrefsKeys.installationProcessedKey), true)
     }
 
-    func testUpdateInstallationHistory_whenCounterCanReachMaximum_recordsMaximumCounter() throws {
+    func testUpdateInstallationHistory_whenCounterCanReachMaximum_recordsMaximumCounter() async throws {
         mockHistoryStore.value = InstallationHistory(installCounter: Int64.max - 1, lastSeenDate: mockDateProvider.fixedDate)
 
-        try createSubject().updateInstallationHistory()
+        try await createSubject().updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value?.installCounter, Int64.max)
         XCTAssertEqual(mockHistoryStore.saveCalled, 1)
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [Int64.max])
     }
 
-    func testUpdateInstallationHistory_whenCounterIsAtMaximum_preservesMaximumCounter() throws {
+    func testUpdateInstallationHistory_whenCounterIsAtMaximum_preservesMaximumCounter() async throws {
         mockHistoryStore.value = InstallationHistory(installCounter: .max, lastSeenDate: .distantPast)
 
-        try createSubject().updateInstallationHistory()
+        try await createSubject().updateInstallationHistory()
 
         XCTAssertEqual(mockHistoryStore.value,
                        InstallationHistory(installCounter: .max, lastSeenDate: mockDateProvider.fixedDate))
@@ -305,14 +308,14 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(installationPrefs.boolForKey(PrefsKeys.installationProcessedKey), true)
     }
 
-    func testUpdateInstallationHistory_whenProfilePreferencesAreCleared_doesNotRepeatProcessing() throws {
-        try createSubject().updateInstallationHistory()
+    func testUpdateInstallationHistory_whenProfilePreferencesAreCleared_doesNotRepeatProcessing() async throws {
+        try await createSubject().updateInstallationHistory()
         profilePrefs.setInt(1, forKey: PrefsKeys.IntroSeen)
         profilePrefs.clearAll()
         profilePrefs.setBool(true, forKey: PrefsKeys.TermsOfUseAccepted)
         profilePrefs.setBool(true, forKey: AppConstants.prefSendUsageData)
 
-        try createSubject(hasSeenIntro: false).updateInstallationHistory()
+        try await createSubject(hasSeenIntro: false).updateInstallationHistory()
 
         XCTAssertEqual(mockGleanWrapper.savedQuantities, [1])
     }
@@ -339,7 +342,8 @@ final class InstallationTelemetryServiceTests: XCTestCase {
                                                    installationPrefs: installationPrefs,
                                                    history: mockHistoryStore,
                                                    featureFlagsProvider: mockFeatureFlags,
-                                                   dateProvider: mockDateProvider)
+                                                   dateProvider: mockDateProvider,
+                                                   receiptReader: MockReceiptReader(version: "12345"))
         let pingSubmitted = expectation(description: "The installation ping was sent")
         GleanMetrics.Pings.shared.installation.testBeforeNextSubmit { _ in
             XCTAssertEqual(self.mockHistoryStore.value,
@@ -350,7 +354,7 @@ final class InstallationTelemetryServiceTests: XCTestCase {
             pingSubmitted.fulfill()
         }
 
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         await fulfillment(of: [pingSubmitted], timeout: 5.0)
         XCTAssertNil(GleanMetrics.Installation.installCounter.testGetValue("installation"))
         XCTAssertNil(GleanMetrics.Installation.lastSeenDate.testGetValue("installation"))
@@ -363,20 +367,64 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         let metrics = try XCTUnwrap(json["metrics"] as? [String: Any])
         let quantities = try XCTUnwrap(metrics["quantity"] as? [String: Any])
         XCTAssertEqual(quantities["installation.install_counter"] as? Int, 2)
-        XCTAssertNil((metrics["string"] as? [String: Any])?["installation.original_app_version"])
+        let version = (metrics["string"] as? [String: Any])?["installation.original_app_version"] as? String
+        XCTAssertEqual(version, "12345")
         let datetimes = try XCTUnwrap(metrics["datetime"] as? [String: Any])
         let lastSeenDate = try XCTUnwrap(datetimes["installation.last_seen_date"] as? String)
         XCTAssertEqual(ISO8601DateFormatter().date(from: lastSeenDate), previousDate)
         XCTAssertNil(datetimes["installation.original_purchase_date"])
 
-        try subject.updateInstallationHistory()
+        try await subject.updateInstallationHistory()
         XCTAssertTrue(gleanSubmitPingByNameSync("baseline", nil))
         XCTAssertEqual(gleanGetStoredSubmittedPingsByName("installation").count, 1)
         let baselinePings = gleanGetStoredSubmittedPingsByName("baseline")
         XCTAssertFalse(baselinePings.contains { $0.payload?.contains("installation.install_counter") == true })
     }
 
-    private func createSubject(hasSeenIntro: Bool = false) -> InstallationTelemetryService {
+    func testUpdateInstallationHistory_whenUpdatesOverlap_submitsOnce() async throws {
+        let reader = MockReceiptReader(version: "12345")
+        let subject = createSubject(receiptReader: reader)
+        reader.onRead = { [weak subject, weak reader] in
+            reader?.onRead = nil
+            try await subject?.updateInstallationHistory()
+        }
+
+        try await subject.updateInstallationHistory()
+
+        XCTAssertEqual(reader.readCalled, 1)
+        XCTAssertEqual(mockHistoryStore.saveCalled, 1)
+        XCTAssertEqual(mockHistoryStore.value?.installCounter, 1)
+        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 1)
+        XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
+    }
+
+    func testUpdateInstallationHistory_whenReceiptMissing_skipsVersionLookup() async throws {
+        let reader = MockReceiptReader(receiptExists: false)
+
+        try await createSubject(receiptReader: reader).updateInstallationHistory()
+
+        XCTAssertEqual(reader.readCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.savedBooleans, [false])
+        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
+    }
+
+    func testUpdateInstallationHistory_whenReceiptFails_stillSubmitsPing() async throws {
+        let reader = MockReceiptReader()
+        reader.onRead = { throw CocoaError(.fileReadCorruptFile) }
+
+        try await createSubject(receiptReader: reader).updateInstallationHistory()
+
+        XCTAssertEqual(reader.readCalled, 1)
+        XCTAssertEqual(mockGleanWrapper.savedBooleans, [true])
+        XCTAssertEqual(mockGleanWrapper.recordStringCalled, 0)
+        XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
+    }
+
+    private func createSubject(
+        hasSeenIntro: Bool = false,
+        receiptReader: AppStoreReceiptReading = MockReceiptReader()
+    ) -> InstallationTelemetryService {
         if hasSeenIntro {
             profilePrefs.setInt(1, forKey: PrefsKeys.IntroSeen)
         } else {
@@ -387,7 +435,8 @@ final class InstallationTelemetryServiceTests: XCTestCase {
                                             history: mockHistoryStore,
                                             telemetry: InstallationTelemetry(gleanWrapper: mockGleanWrapper),
                                             featureFlagsProvider: mockFeatureFlags,
-                                            dateProvider: mockDateProvider)
+                                            dateProvider: mockDateProvider,
+                                            receiptReader: receiptReader)
     }
 }
 
@@ -423,5 +472,24 @@ private final class MockInstallationHistoryStore: InstallationHistoryStoring {
 private struct MockInstallationPingUploader: PingUploader {
     func upload(request: CapablePingUploadRequest, callback: @escaping @Sendable (UploadResult) -> Void) {
         callback(.httpStatus(code: 200))
+    }
+}
+
+@MainActor
+private final class MockReceiptReader: AppStoreReceiptReading {
+    let receiptExists: Bool
+    let version: String?
+    var onRead: (() async throws -> Void)?
+    private(set) var readCalled = 0
+
+    init(receiptExists: Bool = true, version: String? = nil) {
+        self.receiptExists = receiptExists
+        self.version = version
+    }
+
+    func originalAppVersion() async throws -> String? {
+        readCalled += 1
+        try await onRead?()
+        return version
     }
 }

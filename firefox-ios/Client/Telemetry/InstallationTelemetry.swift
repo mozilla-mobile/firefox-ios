@@ -16,6 +16,10 @@ struct InstallationTelemetry {
         gleanWrapper.setBoolean(for: GleanMetrics.Installation.appStoreReceiptExists, value: exists)
     }
 
+    func recordOriginalAppVersion(_ version: String) {
+        gleanWrapper.recordString(for: GleanMetrics.Installation.originalAppVersion, value: version)
+    }
+
     func recordInstallationHistory(count: Int64, lastSeenDate: Date?) {
         gleanWrapper.recordQuantity(
             for: GleanMetrics.Installation.installCounter,
