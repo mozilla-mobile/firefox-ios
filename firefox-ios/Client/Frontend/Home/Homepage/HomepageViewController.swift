@@ -1501,6 +1501,7 @@ final class HomepageViewController: UIViewController,
         guard view.window != nil else { return nil }
         let parameters = UIPreviewParameters()
         parameters.visiblePath = path
+        parameters.shadowPath = UIBezierPath()
         return UITargetedPreview(view: view, parameters: parameters)
     }
 
