@@ -141,10 +141,7 @@ class DesktopModeTestsIphone: BaseTestCase {
     // Regression
     func testChangeModeInSameTab() {
         if skipPlatform { return }
-        navigator.openURL(path(forTestPage: "test-user-agent.html"))
-        waitUntilPageLoad()
-
-        browserScreen.assertMobileUserAgentIsDisplayed()
+        browserScreen.navigateToURLAndAssertMobileUserAgent(path(forTestPage: "test-user-agent.html"))
 
         toolbarScreen.assertSettingsButtonExists()
         navigateToBrowserTabMenu()
@@ -256,10 +253,7 @@ class DesktopModeTestsIphone: BaseTestCase {
     // Smoketest
     func testLongPressReload() {
         if skipPlatform { return }
-        navigator.openURL(path(forTestPage: "test-user-agent.html"))
-        waitUntilPageLoad()
-        mozWaitForElementToExist(app.webViews.staticTexts.firstMatch)
-        browserScreen.assertMobileUserAgentIsDisplayed()
+        browserScreen.navigateToURLAndAssertMobileUserAgent(path(forTestPage: "test-user-agent.html"))
 
         navigator.nowAt(BrowserTab)
         switchToDesktopSite()

@@ -707,9 +707,9 @@ class NavigationTest: FeatureFlaggedTestSuite {
     }
 
     private func openContextMenuForArticleLink() {
+        browserScreen.navigateToURLAndAssertExampleDomain(path(forTestPage: TestPages.exampleHTML))
         navigator.nowAt(BrowserTab)
-        navigator.openURL(path(forTestPage: TestPages.exampleHTML))
-        mozWaitForElementToExist(app.webViews.links[website_2["link"]!], timeout: TIMEOUT_LONG)
+        mozWaitForElementToExist(app.webViews.links[website_2["link"]!])
         // Workaround: the Google Lens tip stays over the loaded page and swallows the long press.
         // Remove once https://github.com/mozilla-mobile/firefox-ios/issues/36249 is fixed.
         ToolbarScreen(app: app).dismissGoogleLensTipIfPresented()
