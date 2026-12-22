@@ -146,9 +146,16 @@ final class DebugSettingsTableViewController: SearchableDebugSettingsViewControl
                 .filter { !$0.isEmpty && $0.filter { $0 == "." }.count < 2 }
         ))
 
-        for domain in allDomains.shuffled().prefix(20) {
+        let randomDomains = Array(allDomains.shuffled().prefix(20))
+
+        let sites = Dictionary(uniqueKeysWithValues: randomDomains.map { domain in
             let title = domain.components(separatedBy: ".").first ?? domain
-            let visitObservation = VisitObservation(url: "https://\(domain)", title: title, visitType: .link)
+            let url = "https://\(domain)"
+            return (title, url)
+        })
+
+        for site in sites {
+            let visitObservation = VisitObservation(url: site.value, title: site.key, visitType: .link)
             _ = profile?.places.applyObservation(visitObservation: visitObservation)
         }
     }
