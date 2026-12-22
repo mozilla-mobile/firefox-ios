@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import MozillaAppServices
 import Storage
 import XCTest
 
@@ -9,6 +10,10 @@ import XCTest
 
 @MainActor
 final class HomeNativeMenuHelperTests: XCTestCase {
+    private let bookmarksHandlerDelegate = MockBookmarksHandlerDelegate()
+
+    // MARK: - Top sites
+
     func test_menu_forRegularTopSite_returnsExpectedActions() {
         let subject = createSubject()
         let site = Site.createBasicSite(url: "https://www.mozilla.org", title: "Mozilla")
@@ -108,12 +113,57 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertEqual(unpinImage.renderingMode, .alwaysTemplate)
     }
 
-    func test_menu_forNonTopSiteItem_returnsNil() {
+    // MARK: - Jump Back In
+
+    func test_menu_forJumpBackInItem_returnsExpectedActions() {
+        let subject = createSubject()
+
+        let menu = subject.menu(for: jumpBackInItem(url: "https://www.mozilla.org"), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .BookmarkContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_menu_forBookmarkedJumpBackInItem_showsRemoveBookmark() throws {
+        let profile = makeProfile()
+        let url = "https://www.mozilla.org"
+        let bookmarkGUID = profile.places.createBookmark(parentGUID: BookmarkRoots.MobileFolderGUID,
+                                                         url: url,
+                                                         title: "Mozilla",
+                                                         position: 0).value.successValue
+        XCTAssertNotNil(bookmarkGUID)
+        let subject = createSubject(profile: profile)
+
+        let menu = subject.menu(for: jumpBackInItem(url: url), sourceView: nil)
+
+        XCTAssertEqual(titles(of: menu), [
+            .OpenInNewTabContextMenuTitle,
+            .OpenInNewPrivateTabContextMenuTitle,
+            .RemoveBookmarkContextMenuTitle,
+            .ShareContextMenuTitle
+        ])
+    }
+
+    func test_menu_forJumpBackInItemWithInvalidURL_returnsNil() {
+        let subject = createSubject()
+
+        XCTAssertNil(subject.menu(for: jumpBackInItem(url: ""), sourceView: nil))
+    }
+
+    // MARK: - Other items
+
+    func test_menu_forItemWithoutMenu_returnsNil() {
         let subject = createSubject()
 
         XCTAssertNil(subject.menu(for: .searchBar, sourceView: nil))
         XCTAssertNil(subject.menu(for: .addShortcutTile(nil), sourceView: nil))
     }
+
+    // MARK: - Empty space
 
     func test_emptySpaceMenu_returnsChangeWallpaperAction() {
         let subject = createSubject()
@@ -123,14 +173,26 @@ final class HomeNativeMenuHelperTests: XCTestCase {
         XCTAssertEqual(titles(of: menu), [.FirefoxHomepage.ContextualMenu.ChangeWallpaper])
     }
 
-    private func createSubject() -> HomeNativeMenuHelper {
-        let subject = HomeNativeMenuHelper(windowUUID: .XCTestDefaultUUID, toastContainer: UIView())
+    // MARK: - Helpers
+
+    private func createSubject(profile: MockProfile? = nil) -> HomeNativeMenuHelper {
+        let subject = HomeNativeMenuHelper(windowUUID: .XCTestDefaultUUID,
+                                           toastContainer: UIView(),
+                                           profile: profile ?? makeProfile(),
+                                           bookmarksHandlerDelegate: bookmarksHandlerDelegate)
         trackForMemoryLeaks(subject)
         return subject
     }
 
     private func topSiteItem(_ site: Site) -> HomepageItem {
         .topSite(TopSiteConfiguration(site: site), nil)
+    }
+
+    private func jumpBackInItem(url: String) -> HomepageItem {
+        .jumpBackIn(JumpBackInTabConfiguration(tabUUID: "tab-uuid",
+                                               titleText: "Mozilla",
+                                               descriptionText: "mozilla.org",
+                                               siteURL: url))
     }
 
     private func titles(of menu: UIMenu?) -> [String] {

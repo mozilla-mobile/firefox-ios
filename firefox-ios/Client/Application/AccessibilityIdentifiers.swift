@@ -347,6 +347,14 @@ enum AccessibilityIdentifiers {
 
         enum JumpBackIn {
             static let itemCell = "JumpBackInCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "JumpBackIn.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "JumpBackIn.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "JumpBackIn.ContextMenu.Bookmark"
+                static let removeBookmark = "JumpBackIn.ContextMenu.RemoveBookmark"
+                static let share = "JumpBackIn.ContextMenu.Share"
+            }
         }
 
         enum Bookmarks {
