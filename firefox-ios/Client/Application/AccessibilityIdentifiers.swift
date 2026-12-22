@@ -359,6 +359,14 @@ enum AccessibilityIdentifiers {
 
         enum Bookmarks {
             static let itemCell = "BookmarksCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "Bookmarks.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "Bookmarks.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "Bookmarks.ContextMenu.Bookmark"
+                static let removeBookmark = "Bookmarks.ContextMenu.RemoveBookmark"
+                static let share = "Bookmarks.ContextMenu.Share"
+            }
         }
 
         enum SyncedTab {
