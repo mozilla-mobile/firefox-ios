@@ -391,7 +391,7 @@ final class BrowserScreen {
 
         XCTAssertTrue(addressBarElement.waitForKeyboardFocus(), "The URL should have focus when tab is opened.")
         BaseTestCase().mozWaitForElementToExist(app.keyboards.element)
-        XCTAssertTrue(app.keyboards.element.isVisible(), "The keyboard should be shown for a new tab.")
+        XCTAssertTrue(app.keyboards.element.waitUntilVisible(), "The keyboard should be shown for a new tab.")
     }
 
     func tapAddressBar() {

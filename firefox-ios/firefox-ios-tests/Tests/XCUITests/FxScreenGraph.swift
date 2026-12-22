@@ -343,7 +343,7 @@ extension MMNavigator where T == FxUserState {
     func createNewTab() {
         let app = XCUIApplication()
         self.goto(TabTray)
-        app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].waitAndTap()
+        tapNewTabButtonInTabTray(app: app)
         self.nowAt(NewTabScreen)
     }
 
