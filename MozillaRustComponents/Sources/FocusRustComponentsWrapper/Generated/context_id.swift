@@ -503,30 +503,6 @@ fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterBool : FfiConverter {
-    typealias FfiType = Int8
-    typealias SwiftType = Bool
-
-    public static func lift(_ value: Int8) throws -> Bool {
-        return value != 0
-    }
-
-    public static func lower(_ value: Bool) -> Int8 {
-        return value ? 1 : 0
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Bool {
-        return try lift(readInt(&buf))
-    }
-
-    public static func write(_ value: Bool, into buf: inout [UInt8]) {
-        writeInt(&buf, lower(value))
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
 fileprivate struct FfiConverterString: FfiConverter {
     typealias SwiftType = String
     typealias FfiType = RustBuffer
@@ -642,14 +618,13 @@ open class ContextIdComponent: ContextIdComponentProtocol, @unchecked Sendable {
      *
      * If no creation timestamp is provided, the current time will be used.
      */
-public convenience init(initContextId: String, creationTimestampS: Int64, runningInTestAutomation: Bool, callback: ContextIdCallback) {
+public convenience init(initContextId: String, creationTimestampS: Int64, callback: ContextIdCallback) {
     let handle =
         try! rustCall() {
         uniffiCallStatus in
     uniffi_context_id_fn_constructor_contextidcomponent_new(
         FfiConverterString.lower(initContextId),
         FfiConverterInt64.lower(creationTimestampS),
-        FfiConverterBool.lower(runningInTestAutomation),
         FfiConverterCallbackInterfaceContextIdCallback_lower(callback),uniffiCallStatus
     )
 }
@@ -1013,7 +988,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_context_id_checksum_method_contextidcomponent_unset_callback() != 20779) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_context_id_checksum_constructor_contextidcomponent_new() != 16770) {
+    if (uniffi_context_id_checksum_constructor_contextidcomponent_new() != 32266) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_context_id_checksum_method_contextidcallback_persist() != 24127) {
