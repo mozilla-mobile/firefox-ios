@@ -4,12 +4,13 @@
 
 import Common
 import Foundation
+import WebEngine
 
 enum WebCompatURLValidator {
-    /// `URIFixup` alone turns `.com` into `http://.com` and escapes inner spaces instead of
-    /// rejecting them, so hosts carrying an empty or whitespaced label are turned down too.
-    static func isReportable(_ text: String) -> Bool {
-        guard let url = URIFixup.getURL(text),
+    /// `URLFormatter` alone can accept hosts like `.com`, so hosts carrying an empty or
+    /// whitespaced label are turned down too.
+    static func isReportable(_ text: String, urlFormatter: URLFormatter = DefaultURLFormatter()) -> Bool {
+        guard let url = urlFormatter.getURL(entry: text),
               url.isWebPage(includeDataURIs: false),
               let host = url.host
         else { return false }

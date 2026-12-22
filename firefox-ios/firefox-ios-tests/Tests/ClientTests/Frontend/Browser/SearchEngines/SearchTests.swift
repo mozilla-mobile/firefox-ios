@@ -9,38 +9,6 @@ import XCTest
 @testable import Client
 
 class SearchTests: XCTestCase {
-    func testURIFixup() {
-        // Check valid URLs. We can load these after some fixup.
-        checkValidURL("http://www.mozilla.org", afterFixup: "http://www.mozilla.org")
-        checkValidURL("about:config", afterFixup: "about:config")
-        checkValidURL("about: config", afterFixup: "about:%20config")
-        checkValidURL("file:///f/o/o", afterFixup: "file:///f/o/o")
-        checkValidURL("ftp://ftp.mozilla.org", afterFixup: "ftp://ftp.mozilla.org")
-        checkValidURL("foo.bar", afterFixup: "http://foo.bar")
-        checkValidURL(" foo.bar ", afterFixup: "http://foo.bar")
-        checkValidURL("1.2.3", afterFixup: "http://1.2.3")
-
-        // Check invalid URLs. These are passed along to the default search engine.
-        checkInvalidURL("foobar")
-        checkInvalidURL("foo bar")
-        checkInvalidURL("mozilla. org")
-        checkInvalidURL("123")
-        checkInvalidURL("a/b")
-        checkInvalidURL("创业咖啡")
-        checkInvalidURL("创业咖啡 中国")
-        checkInvalidURL("创业咖啡. 中国")
-        checkInvalidURL("about:")
-        checkInvalidURL("javascript:")
-        checkInvalidURL("javascript:alert(%22hi%22)")
-        checkInvalidURL("ftp:")
-    }
-
-    func testURIFixupPunyCode() {
-        checkValidURL("http://创业咖啡.中国/", afterFixup: "http://xn--vhq70hq9bhxa.xn--fiqs8s/")
-        checkValidURL("创业咖啡.中国", afterFixup: "http://xn--vhq70hq9bhxa.xn--fiqs8s")
-        checkValidURL(" 创业咖啡.中国 ", afterFixup: "http://xn--vhq70hq9bhxa.xn--fiqs8s")
-    }
-
     @MainActor
     func testSuggestClient() {
         let webServerBase = startMockSuggestServer()
@@ -118,13 +86,5 @@ private extension SearchTests {
         }
 
         return "http://localhost:\(webServer.port)"
-    }
-
-    func checkValidURL(_ beforeFixup: String, afterFixup: String) {
-        XCTAssertEqual(URIFixup.getURL(beforeFixup)!.absoluteString, afterFixup)
-    }
-
-    func checkInvalidURL(_ beforeFixup: String) {
-        XCTAssertNil(URIFixup.getURL(beforeFixup))
     }
 }

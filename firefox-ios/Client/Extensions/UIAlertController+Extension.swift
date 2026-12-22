@@ -5,6 +5,7 @@
 import Common
 import Shared
 import UIKit
+import WebEngine
 
 typealias UIAlertActionCallback = (UIAlertAction) -> Void
 
@@ -102,7 +103,10 @@ extension UIAlertController {
     }
 
     /// FXIOS-15928 - App crashes when dynamic type changes on iOS 26
-    class func addShortcutAlert(saveHandler: @escaping (URL) -> Void) -> UIAlertController {
+    class func addShortcutAlert(
+        urlFormatter: URLFormatter = DefaultURLFormatter(),
+        saveHandler: @escaping (URL) -> Void
+    ) -> UIAlertController {
         let alert = UIAlertController(
             title: .FirefoxHomepage.Shortcuts.AddShortcut.AlertTitle,
             message: .FirefoxHomepage.Shortcuts.AddShortcut.AlertDescription,
@@ -119,7 +123,7 @@ extension UIAlertController {
             style: .default
         ) { [weak alert] _ in
             guard let text = alert?.textFields?.first?.text,
-                  let url = URIFixup.getURL(text)
+                  let url = urlFormatter.getURL(entry: text)
             else { return }
 
             saveHandler(url)
@@ -137,7 +141,7 @@ extension UIAlertController {
                 AccessibilityIdentifiers.FirefoxHomepage.TopSites.AddShortcutAlert.urlTextField
             textField.addAction(UIAction { [weak textField] _ in
                 let text = textField?.text ?? ""
-                saveAction?.isEnabled = URIFixup.getURL(text) != nil
+                saveAction?.isEnabled = urlFormatter.getURL(entry: text) != nil
             }, for: .editingChanged)
         }
 

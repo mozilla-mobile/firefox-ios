@@ -5,6 +5,7 @@
 import Common
 import Shared
 import UIKit
+import WebEngine
 
 enum SettingsUX {
     static let TableViewHeaderFooterHeight = CGFloat(44)
@@ -499,6 +500,7 @@ class StringPrefSetting: StringSetting {
 
 class WebPageSetting: StringPrefSetting {
     let isChecked: () -> Bool
+    private let urlFormatter: URLFormatter
 
     init(
         prefs: Prefs,
@@ -507,9 +509,11 @@ class WebPageSetting: StringPrefSetting {
         placeholder: String,
         accessibilityIdentifier: String,
         isChecked: @escaping () -> Bool = { return false },
-        settingDidChange: (@MainActor (String?) -> Void)? = nil
+        settingDidChange: (@MainActor (String?) -> Void)? = nil,
+        urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
         self.isChecked = isChecked
+        self.urlFormatter = urlFormatter
         super.init(prefs: prefs,
                    prefKey: prefKey,
                    defaultValue: defaultValue,
@@ -526,7 +530,7 @@ class WebPageSetting: StringPrefSetting {
 
     override func prepareValidValue(userInput value: String?) -> String? {
         guard let value = value else { return nil }
-        return URIFixup.getURL(value)?.absoluteString
+        return urlFormatter.getURL(entry: value)?.absoluteString
     }
 
     override func onConfigureCell(_ cell: UITableViewCell, theme: Theme) {

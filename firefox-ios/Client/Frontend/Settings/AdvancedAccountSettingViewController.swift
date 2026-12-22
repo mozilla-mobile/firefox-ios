@@ -4,6 +4,7 @@
 
 import UIKit
 import Shared
+import WebEngine
 
 import class Account.RustFirefoxAccounts
 
@@ -41,14 +42,16 @@ private class CustomFxAContentServerEnableSetting: BoolSetting {
         placeholder: String,
         accessibilityIdentifier: String,
         isChecked: @escaping () -> Bool = { return false },
-        settingDidChange: (@MainActor (String?) -> Void)? = nil
+        settingDidChange: (@MainActor (String?) -> Void)? = nil,
+        urlFormatter: URLFormatter = DefaultURLFormatter()
       ) {
           super.init(prefs: prefs,
                      prefKey: prefKey,
                      defaultValue: defaultValue,
                      placeholder: placeholder,
                      accessibilityIdentifier: accessibilityIdentifier,
-                     settingDidChange: settingDidChange)
+                     settingDidChange: settingDidChange,
+                     urlFormatter: urlFormatter)
           enableClearButtonForTextField()
       }
   }
