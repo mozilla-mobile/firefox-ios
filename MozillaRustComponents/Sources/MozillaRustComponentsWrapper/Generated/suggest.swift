@@ -514,14 +514,14 @@ fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
 @_documentation(visibility: private)
 #endif
 fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
-    typealias FfiType = Int64
-    typealias SwiftType = Int64
+    typealias FfiType = UInt64
+    typealias SwiftType = UInt64
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int64 {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt64 {
         return try lift(readInt(&buf))
     }
 
-    public static func write(_ value: Int64, into buf: inout [UInt8]) {
+    public static func write(_ value: UInt64, into buf: inout [UInt8]) {
         writeInt(&buf, lower(value))
     }
 }
@@ -1546,7 +1546,7 @@ public struct Geoname: Equatable, Hashable {
     /**
      * The `geonameid` straight from the geoname table.
      */
-    public var geonameId: Int64
+    public var geonameId: UInt64
     /**
      * The geoname type. This is derived from `feature_class` and
      * `feature_code` as a more convenient representation of the type.
@@ -1600,7 +1600,7 @@ public struct Geoname: Equatable, Hashable {
     public init(
         /**
          * The `geonameid` straight from the geoname table.
-         */geonameId: Int64, 
+         */geonameId: UInt64,
         /**
          * The geoname type. This is derived from `feature_class` and
          * `feature_code` as a more convenient representation of the type.
@@ -2868,11 +2868,11 @@ public func FfiConverterTypeSuggestProviderConfig_lower(_ value: SuggestProvider
 
 public enum Suggestion: Equatable, Hashable {
     
-    case amp(title: String, url: String, rawUrl: String, icon: Data?, iconMimetype: String?, fullKeyword: String, blockId: Int64, advertiser: String, iabCategory: String, categories: [Int32], impressionUrl: String, clickUrl: String, rawClickUrl: String, score: Double, ftsMatchInfo: FtsMatchInfo?, suggestionId: String
+    case amp(title: String, url: String, rawUrl: String, icon: Data?, iconMimetype: String?, fullKeyword: String, blockId: UInt64, advertiser: String, iabCategory: String, categories: [Int32], impressionUrl: String, clickUrl: String, rawClickUrl: String, score: Double, ftsMatchInfo: FtsMatchInfo?, suggestionId: String
     )
     case wikipedia(title: String, url: String, icon: Data?, iconMimetype: String?, fullKeyword: String
     )
-    case amo(title: String, url: String, iconUrl: String, description: String, rating: String?, numberOfRatings: Int64, guid: String, score: Double
+    case amo(title: String, url: String, iconUrl: String, description: String, rating: String?, numberOfRatings: UInt64, guid: String, score: Double
     )
     case yelp(url: String, title: String, icon: Data?, iconMimetype: String?, score: Double, hasLocationSign: Bool, subjectExactMatch: Bool, subjectType: YelpSubjectType, locationParam: String
     )
