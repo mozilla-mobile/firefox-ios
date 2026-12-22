@@ -624,10 +624,12 @@ final class HomepageViewController: UIViewController,
         // UI Hierarchy: Homepage's View > ContentContainer > BVC's View. The BVC's view is what is right beneath the
         // status bar.
         guard let parentContainerLayoutGuide = self.parent?.view.safeAreaLayoutGuide else {
+            assertionFailure("Could not get BVC top layout guide for Center Search animation")
             return
         }
         embeddedAddressBarViewTopLayoutConstraint = embeddedAddressBarView.topAnchor.constraint(
-            equalTo: parentContainerLayoutGuide.topAnchor
+            equalTo: parentContainerLayoutGuide.topAnchor,
+            constant: AddressToolbarUXConfiguration.locationViewVerticalPaddings(addressBarPosition: .top).top
         )
         embeddedAddressBarViewTopLayoutConstraint?.isActive = true
 
