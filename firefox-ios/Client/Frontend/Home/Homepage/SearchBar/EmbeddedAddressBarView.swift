@@ -35,11 +35,11 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         view.layer.zPosition = 1
 
         view.backgroundColor = .yellow
-        if #available(iOS 26.0, *) {
+//        if #available(iOS 26.0, *) {
 //            let glassEffect = UIGlassEffect()
 //            glassEffect.tintColor = .white
 //            view.effect = glassEffect
-        }
+//        }
     }
 
     public var heightConstraint: NSLayoutConstraint?

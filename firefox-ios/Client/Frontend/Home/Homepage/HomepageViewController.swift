@@ -527,7 +527,6 @@ final class HomepageViewController: UIViewController,
         // Center Search: Update the embedded search bar's visibility, if needed (after animations complete)
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
-
         /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
         /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
         ///
