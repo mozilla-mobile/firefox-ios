@@ -56,7 +56,7 @@ struct FxSuggestTelemetry {
         switch telemetryInfo {
         case let .amp(blockId, advertiser, iabCategory, _, clickReportingURL, suggestionId):
             gleanWrapper.recordQuantity(for: GleanMetrics.FxSuggest.blockId,
-                                        value: UInt64(blockId))
+                                        value: blockId)
             gleanWrapper.recordString(for: GleanMetrics.FxSuggest.advertiser,
                                       value: advertiser)
             gleanWrapper.recordString(for: GleanMetrics.FxSuggest.iabCategory,
@@ -113,7 +113,7 @@ struct FxSuggestTelemetry {
         switch telemetryInfo {
         case let .amp(blockId, advertiser, iabCategory, impressionReportingURL, _, suggestionId):
             gleanWrapper.recordQuantity(for: GleanMetrics.FxSuggest.blockId,
-                                        value: UInt64(blockId))
+                                        value: blockId)
             gleanWrapper.recordString(for: GleanMetrics.FxSuggest.advertiser,
                                       value: advertiser)
             gleanWrapper.recordString(for: GleanMetrics.FxSuggest.iabCategory,
