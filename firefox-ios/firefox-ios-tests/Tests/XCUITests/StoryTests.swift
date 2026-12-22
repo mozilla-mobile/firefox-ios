@@ -112,19 +112,9 @@ class StoryTests: FeatureFlaggedTestBase {
         app.partialSwipeUp(distance: 0.2)
         mozWaitForElementToExist(app.otherElements["News"])
         // Long tap on one of the stories
-        let newsCell = AccessibilityIdentifiers.FirefoxHomepage.Pocket.itemCell
-        app.collectionViews.cells.matching(identifier: newsCell).staticTexts.firstMatch.press(forDuration: 1.5)
+        newsScreen.longPressFirstStoryCell()
         // Validate Context menu
-        let contextMenuTable = app.tables["Context Menu"]
-        waitForElementsToExist(
-            [
-                contextMenuTable.otherElements.staticTexts.firstMatch,
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.plus],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.privateMode],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.bookmark],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.shareApple]
-            ]
-        )
+        newsScreen.assertStoryContextMenuExists()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4569812
