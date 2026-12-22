@@ -4,6 +4,13 @@
 
 import XCTest
 
+/// Rows on Settings → Search that have no switch.
+enum SearchSettingsSwitchlessRow: String {
+    case defaultEngine
+    case addEngine
+    case suggestLearnMore
+}
+
 @MainActor
 final class SearchSettingsScreen {
     private let app: XCUIApplication
@@ -284,9 +291,21 @@ final class SearchSettingsScreen {
         waitForSearchEngineSelectionComplete()
     }
 
-    func assertAllRowsHaveSwitches(exceptCount rowsWithoutSwitch: Int) {
+    func assertAllRowsHaveSwitches(except switchlessRows: [SearchSettingsSwitchlessRow]) {
         let cells = sel.SETTINGS_TABLE.element(in: app).cells
-        XCTAssertEqual(cells.switches.count, cells.count - rowsWithoutSwitch)
+        var switchCount = 0
+        var cellCount = 0
+        let outcome = pollUntil(timeout: TIMEOUT) {
+            switchCount = cells.switches.count
+            cellCount = cells.count
+            return cellCount > switchlessRows.count && switchCount == cellCount - switchlessRows.count
+        }
+        let excluded = switchlessRows.map(\.rawValue).joined(separator: ", ")
+        XCTAssertTrue(
+            outcome.satisfied,
+            "Expected a switch on every row except \(switchlessRows.count) (\(excluded)), "
+                + "but found \(switchCount) switches in \(cellCount) rows"
+        )
     }
 
     func deleteCustomSearchEngine(named engineName: String) {

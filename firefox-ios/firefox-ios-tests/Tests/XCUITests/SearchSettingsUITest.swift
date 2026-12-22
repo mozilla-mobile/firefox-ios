@@ -26,6 +26,7 @@ class SearchSettingsUITests: BaseTestCase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2435664
+    // Smoketest
     func testDefaultSearchEngine() {
         // Check the default browser
         searchSettingsScreen.assertDefaultSearchEngine(is: defaultSearchEngine1)
@@ -36,6 +37,7 @@ class SearchSettingsUITests: BaseTestCase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2353247
+    // Smoketest
     func testCustomSearchEngineIsEditable() {
         // Add a custom search engine and check that it appears on the list
         addCustomSearchEngine()
@@ -87,9 +89,10 @@ class SearchSettingsUITests: BaseTestCase {
         searchSettingsScreen.assertEditButton(isEnabled: true)
         searchSettingsScreen.assertDoneButtonDoesNotExist()
 
-        // Make sure switches are there. The default engine and add engine rows never have one, and
-        // Fennec also shows the Firefox Suggest "Learn more" row, which is turned off on Firefox
-        searchSettingsScreen.assertAllRowsHaveSwitches(exceptCount: isFennec ? 3 : 2)
+        // Make sure switches are there. Firefox Suggest is turned off on Firefox, so only Fennec has its row
+        searchSettingsScreen.assertAllRowsHaveSwitches(
+            except: isFennec ? [.defaultEngine, .addEngine, .suggestLearnMore] : [.defaultEngine, .addEngine]
+        )
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2353250

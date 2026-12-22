@@ -65,7 +65,7 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
         static let googleLensFootnote = String.Settings.Search.GoogleLens.Footnote
         static let alternativeSearchEnginesSectionTitle = "Alternative Search Engines"
         static let addSearchEngineRow          = AccessibilityIdentifiers.Settings.Search.customEngineViewButton
-        static let editButton                  = "Edit"
+        static let editButton                  = String.SettingsSearchEditButton
         static let doneButton                  = String.SettingsSearchDoneButton
         static let enginePickerCancelButton    = String.SearchEnginePickerCancel
         static let deleteEngineConfirmButton   = AccessibilityIdentifiers.Settings.Search.deleteButton
