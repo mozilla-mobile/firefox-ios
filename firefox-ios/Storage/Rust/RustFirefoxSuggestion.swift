@@ -11,7 +11,7 @@ import enum MozillaAppServices.Suggestion
 /// in telemetry when the user interacts with the suggestion
 public enum RustFirefoxSuggestionTelemetryInfo {
     case amp(
-        blockId: UInt64,
+        blockId: Int64,
         advertiser: String,
         iabCategory: String,
         impressionReportingURL: URL?,
@@ -78,7 +78,7 @@ public struct RustFirefoxSuggestion: Equatable {
             self.isSponsored = true
             self.iconImage = iconBytes.flatMap { UIImage(data: Data($0)) }
             self.telemetryInfo = .amp(
-                blockId: UInt64(blockId),
+                blockId: blockId,
                 advertiser: advertiser.lowercased(),
                 iabCategory: iabCategory,
                 impressionReportingURL: URL(string: impressionUrlString),
