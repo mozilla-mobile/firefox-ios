@@ -26,28 +26,27 @@ protocol ToolbarButtonCaching: AnyObject {
 // MARK: - Default Implementation
 extension ToolbarButtonCaching {
     func hasCachedButton(for toolbarElement: ToolbarElement) -> Bool {
-        let cacheKey = toolbarElement.cacheId ?? toolbarElement.a11yId
-        return cachedButtonReferences[cacheKey] != nil
+        cachedButton(for: toolbarElement) != nil
     }
 
     func getToolbarButton(for toolbarElement: ToolbarElement) -> ToolbarButton {
-        let cacheKey = toolbarElement.cacheId ?? toolbarElement.a11yId
-        let button: ToolbarButton
-
-        if let cachedButton = cachedButtonReferences[cacheKey] {
-            button = cachedButton
-        } else {
-            if toolbarElement.iconName == nil &&
-                toolbarElement.numberOfTabs != nil {
-                button = StackedTabButton()
-            } else if toolbarElement.numberOfTabs != nil {
-                button = TabNumberButton()
-            } else {
-                button = ToolbarButton()
-            }
-            cachedButtonReferences[cacheKey] = button
+        if let cachedButton = cachedButton(for: toolbarElement) {
+            return cachedButton
         }
-
+        let button = buttonType(for: toolbarElement).init(frame: .zero)
+        cachedButtonReferences[toolbarElement.cacheId ?? toolbarElement.a11yId] = button
         return button
+    }
+
+    /// The cached button for the element, unless the element now needs a different kind of button.
+    private func cachedButton(for toolbarElement: ToolbarElement) -> ToolbarButton? {
+        guard let button = cachedButtonReferences[toolbarElement.cacheId ?? toolbarElement.a11yId],
+              type(of: button) == buttonType(for: toolbarElement) else { return nil }
+        return button
+    }
+
+    private func buttonType(for toolbarElement: ToolbarElement) -> ToolbarButton.Type {
+        guard toolbarElement.numberOfTabs != nil else { return ToolbarButton.self }
+        return toolbarElement.iconName == nil ? StackedTabButton.self : TabNumberButton.self
     }
 }

@@ -80,6 +80,19 @@ final class ToolbarMiddleware {
 
     private func handleToolbarModernAction(_ action: ToolbarModernAction, windowUUID: WindowUUID, state: AppState) {
         switch action {
+        case .numberOfTabsChanged:
+            guard TabGroupsFeatureFlag.isEnabled,
+                  let tabManager = tabManager(for: windowUUID),
+                  let selectedTab = tabManager.selectedTab,
+                  !selectedTab.isPrivate,
+                  let previews = ToolbarPreviewTabs(tabManager: tabManager) else { return }
+            store.dispatch(
+                ToolbarModernAction.didSetTabScreenshot(
+                    previousTabScreenshot: previews.previous?.screenshot,
+                    nextTabScreenshot: previews.next?.screenshot
+                ),
+                forWindowUUID: windowUUID
+            )
         case .cancelEdit:
             // When editing ends, we need to also clear the address bar's search engine selection (if not default)
             store.dispatch(
