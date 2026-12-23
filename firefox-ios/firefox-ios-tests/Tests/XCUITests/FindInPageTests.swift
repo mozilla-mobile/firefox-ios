@@ -48,6 +48,13 @@ class FindInPageTests: BaseTestCase {
         }
     }
 
+    /// The system find bar fills in the match count a moment after the search field appears, and more slowly
+    /// on large documents, so wait for it instead of reading the label right away.
+    private func assertMatchCount(_ countLabel: XCUIElement, _ expected: String) {
+        countLabel.waitFor(NSPredicate(format: "label == %@", expected))
+        XCTAssertEqual(countLabel.label, expected, "The book word count does match")
+    }
+
     // https://mozilla.testrail.io/index.php?/cases/view/2323463
     // Regression
     func testFindInLargeDoc() {
@@ -61,11 +68,11 @@ class FindInPageTests: BaseTestCase {
         if #available(iOS 16, *) {
             app.searchFields["find.searchField"].typeText("Book")
             mozWaitForElementToExist(app.searchFields["Book"])
-            XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
+            assertMatchCount(app.staticTexts["find.resultLabel"], "1 of 1,000")
         } else {
             app.textFields["FindInPage.searchField"].typeText("Book")
             mozWaitForElementToExist(app.textFields["Book"])
-            XCTAssertEqual(app.staticTexts["FindInPage.matchCount"].label, "1/500+", "The book word count does match")
+            assertMatchCount(app.staticTexts["FindInPage.matchCount"], "1/500+")
         }
     }
 
@@ -101,7 +108,7 @@ class FindInPageTests: BaseTestCase {
     // Regression
     func testFindInPageFromMenuOption() {
         let searchTerm = "Mammon"
-        browserScreen.navigateToURL(path(forTestPage: TestPages.findInPage))
+        browserScreen.openURL(path(forTestPage: TestPages.findInPage))
         waitUntilPageLoad()
         toolbarScreen.tapSettingsMenuButton()
         mainMenuScreen.tapFindInPage()
@@ -150,11 +157,11 @@ class FindInPageTests: BaseTestCase {
         if #available(iOS 16, *) {
             app.searchFields["find.searchField"].typeText("The Book of")
             mozWaitForElementToExist(app.searchFields["The Book of"])
-            XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
+            assertMatchCount(app.staticTexts["find.resultLabel"], "1 of 1,000")
         } else {
             app.textFields["FindInPage.searchField"].typeText("The Book of")
             mozWaitForElementToExist(app.textFields["The Book of"])
-            XCTAssertEqual(app.staticTexts["FindInPage.matchCount"].label, "1/500+", "The book word count does match")
+            assertMatchCount(app.staticTexts["FindInPage.matchCount"], "1/500+")
         }
     }
 
@@ -237,45 +244,15 @@ class FindInPageTests: BaseTestCase {
         userState.url = path(forTestPage: TestPages.mozillaBook)
         openFindInPageFromMenu(openSite: userState.url!)
         let textToFind = "from"
-        var elementLabel = textToFind
-        if #available(iOS 27, *) {
-            elementLabel = "from The Book of Mozilla, 12:10"
-        }
-
-        // Long press at the start of the element, where the word to be found is
-        mozWaitForElementToExist(app.webViews.staticTexts[elementLabel])
-        let stringToFind = app.webViews.staticTexts.matching(identifier: elementLabel)
-        let firstStringToFind = stringToFind.element(boundBy: 0)
-        firstStringToFind.pressAtPoint(CGPoint(x: 10, y: 5), forDuration: 3)
-        mozWaitForElementToExist(app.menuItems["Copy"])
+        browserScreen.longPressWebPageWord(
+            textToFind,
+            inTextContaining: "from The Book of Mozilla, 12:10",
+            at: CGPoint(x: 10, y: 5)
+        )
+        browserScreen.assertTextSelectionMenuShown()
         // Find in page is correctly launched, bar with text pre-filled and
         // the buttons to find next and previous
-        if #available(iOS 26, *) {
-            while !app.buttons["Find in Page"].exists {
-                if #available(iOS 27, *) {
-                    app.buttons["Next Page"].firstMatch.waitAndTap()
-                } else {
-                    app.buttons["Forward"].firstMatch.waitAndTap()
-                }
-                mozWaitForElementToExist(app.collectionViews.firstMatch)
-            }
-            app.buttons["Find in Page"].waitAndTap()
-        } else {
-            while !app.menuItems["Find in Page"].exists {
-                if #available(iOS 16, *) {
-                    app.buttons["Forward"].firstMatch.waitAndTap()
-                } else {
-                    app.menuItems["show.next.items.menu.button"].waitAndTap()
-                }
-                mozWaitForElementToExist(app.menuItems.firstMatch)
-                if #available(iOS 16, *) {
-                    mozWaitForElementToExist(app.buttons["Forward"])
-                } else {
-                    mozWaitForElementToExist(app.menuItems["show.next.items.menu.button"])
-                }
-            }
-            app.menuItems["Find in Page"].waitAndTap()
-        }
+        browserScreen.tapTextSelectionMenuFindInPage()
         if #available(iOS 16, *) {
             mozWaitForElementToExist(app.searchFields[textToFind])
         } else {

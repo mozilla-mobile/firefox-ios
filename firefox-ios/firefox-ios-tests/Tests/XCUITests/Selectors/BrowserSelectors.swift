@@ -41,7 +41,7 @@ protocol BrowserSelectorsSet {
     var SPONSORED_LABEL: Selector { get }
     var FIREFOX_SUGGEST_HEADER: Selector { get }
     var KEYBOARD_GO_BUTTON: Selector { get }
-    var PASTE_BUTTON: Selector { get }
+    var ADDRESS_BAR_EDIT_MENU_PASTE: Selector { get }
     var OPEN_DESIGNATED_URL_BUTTON: Selector { get }
     var ADDRESS_BAR_CONTEXT_MENU: Selector { get }
     var CONTEXT_MENU_PASTE_AND_GO: Selector { get }
@@ -50,6 +50,8 @@ protocol BrowserSelectorsSet {
     var TEXT_SELECTION_MENU_COPY: Selector { get }
     var TEXT_SELECTION_MENU_SHARE: Selector { get }
     var TEXT_SELECTION_MENU_MORE: Selector { get }
+    var TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX: Selector { get }
+    var TEXT_SELECTION_MENU_FIND_IN_PAGE: Selector { get }
     var ADDRESS_BAR_LEADING_SKELETON: Selector { get }
     var ADDRESS_BAR_TRAILING_SKELETON: Selector { get }
     var WEB_VIEW: Selector { get }
@@ -58,6 +60,7 @@ protocol BrowserSelectorsSet {
     func linkElement(named name: String) -> Selector
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
+    func webPageTextContaining(_ text: String) -> Selector
     func suggestionRow(titled title: String) -> Selector
     func suggestResultTitle(beginningWith prefix: String) -> Selector
     func suggestResultRow(titleBeginningWith prefix: String) -> Selector
@@ -305,7 +308,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "webview"]
     )
 
-    let PASTE_BUTTON = Selector.otherElementsButtonByLabel(
+    let ADDRESS_BAR_EDIT_MENU_PASTE = Selector.menuItemOrButtonByLabel(
         "Paste",
         description: "Paste button in the address bar edit callout",
         groups: ["browser"]
@@ -355,13 +358,25 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "textSelectionMenu"]
     )
 
-    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button.
+    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button, named "Next Page" on iOS 27.
     // The toolbar's Forward button shares that label, so it is excluded by identifier.
     let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabelOrMenuItemId(
-        "Forward",
+        ["Forward", "Next Page"],
         excludingButtonId: AccessibilityIdentifiers.Toolbar.forwardButton,
         menuItemId: "show.next.items.menu.button",
         description: "Arrow showing the next page of the web page text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
+    let TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX = Selector.menuItemOrButtonByLabel(
+        "Search with Firefox",
+        description: "'Search with Firefox' option in the web page text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
+    let TEXT_SELECTION_MENU_FIND_IN_PAGE = Selector.menuItemOrButtonByLabel(
+        "Find in Page",
+        description: "'Find in Page' option in the web page text selection menu",
         groups: ["browser", "textSelectionMenu"]
     )
 
@@ -422,6 +437,15 @@ struct BrowserSelectors: BrowserSelectorsSet {
         )
     }
 
+    /// Matches by substring, as iOS 27 merges inline text such as "from" or "cloud" into the label of its paragraph.
+    func webPageTextContaining(_ text: String) -> Selector {
+        Selector.staticTextLabelContains(
+            text,
+            description: "Web page text containing '\(text)'",
+            groups: ["browser", "webview"]
+        )
+    }
+
     /// Unlike `webPageElement(with:)`, only matches inside the web view, as iPad tab titles can repeat page text.
     func webViewText(_ text: String) -> Selector {
         Selector.staticTextByExactLabel(
@@ -478,11 +502,12 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            TOPTABS_COLLECTIONVIEW, MICROSURVEY_CLOSE_BUTTON, BOOK_OF_MOZILLA_TEXT_IN_TABLE,
                            SAVE_BUTTON, CLIPBOARD_TOAST, PRIVATE_MODE_HOMEPAGE_TITLE,
                            PRIVATE_MODE_HOMEPAGE_BODY, PRIVATE_MODE_HOMEPAGE_LINK,
-                           PASTE_BUTTON, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
+                           ADDRESS_BAR_EDIT_MENU_PASTE, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
                            KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
-                           TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
+                           TEXT_SELECTION_MENU_MORE, TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX,
+                           TEXT_SELECTION_MENU_FIND_IN_PAGE, ADDRESS_BAR_LEADING_SKELETON,
                            ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW, WEB_VIEW_IMAGE, PROGRESS_INDICATOR,
                            COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }
