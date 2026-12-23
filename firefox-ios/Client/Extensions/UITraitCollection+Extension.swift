@@ -20,4 +20,14 @@ extension UITraitCollection {
         #endif
         return false
     }
+
+    /// Traits that affect `hasVerticalSystemBar`, for use with `registerForTraitChanges`.
+    static var verticalSystemBarTraits: [UITrait] {
+        #if compiler(>=6.4)
+        if #available(iOS 27.1, *) {
+            return systemTraitsAffectingVerticalBarEdge
+        }
+        #endif
+        return []
+    }
 }

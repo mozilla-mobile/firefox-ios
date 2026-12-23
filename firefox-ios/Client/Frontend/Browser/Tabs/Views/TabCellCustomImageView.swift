@@ -13,6 +13,10 @@ final class TabCellCustomImage: UIImageView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         contentMode = .scaleAspectFill
         clipsToBounds = true
     }
@@ -42,8 +46,7 @@ final class TabCellCustomImage: UIImageView {
         }
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         setNeedsLayout()
     }
 

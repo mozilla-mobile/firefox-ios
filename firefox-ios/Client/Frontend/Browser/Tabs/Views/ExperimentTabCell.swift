@@ -99,13 +99,11 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
         redrawExternalBorder()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         // Defers redraw via Task so the border updates after the rotation animation completes.
         guard isSelectedTab,
-              previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
-              || previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass
+              previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass
+              || previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass
         else { return }
 
         Task {
@@ -120,6 +118,10 @@ final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCe
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         animator = SwipeAnimator(animatingView: self)
         closeButton.addTarget(self, action: #selector(close), for: .touchUpInside)
 

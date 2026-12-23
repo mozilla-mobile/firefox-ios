@@ -58,14 +58,17 @@ class DownloadLiveActivityWrapper: DownloadProgressDelegate {
             let contentState = DownloadLiveActivityAttributes.ContentState(downloads: downloadsStates)
             await update()
             try? await Task.sleep(nanoseconds: durationToDismissal.rawValue)
-            await downloadLiveActivity?.end(using: contentState, dismissalPolicy: .immediate)
+            await downloadLiveActivity?.end(
+                ActivityContent(state: contentState, staleDate: nil),
+                dismissalPolicy: .immediate
+            )
         }
     }
 
     private func update() async {
         let downloadsStates = DownloadLiveActivityUtil.buildContentState(downloads: downloadProgressManager.downloads)
         let contentState = DownloadLiveActivityAttributes.ContentState(downloads: downloadsStates)
-        await self.downloadLiveActivity?.update(using: contentState)
+        await self.downloadLiveActivity?.update(ActivityContent(state: contentState, staleDate: nil))
     }
 
     func updateCombinedBytesDownloaded(value: Int64) {

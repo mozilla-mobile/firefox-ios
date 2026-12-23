@@ -133,6 +133,10 @@ public final class MenuSiteProtectionsHeader: UIView, ThemeApplicable {
 
     init() {
         super.init(frame: .zero)
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupViews()
         updateBadgesAxis()
     }
@@ -141,9 +145,8 @@ public final class MenuSiteProtectionsHeader: UIView, ThemeApplicable {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if previousTraitCollection.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
             updateBadgesAxis()
         }
     }

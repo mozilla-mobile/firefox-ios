@@ -791,7 +791,7 @@ final class SearchViewController: SiteTableViewController,
                     shouldShowAccessoryView: indexPath.row > 0
                 )
                 oneLineCell.configure(viewModel: oneLineCellViewModel)
-                if Locale.current.languageCode == "en",
+                if Locale.current.language.languageCode?.identifier == "en",
                    let attributedString = getAttributedBoldSearchSuggestions(
                     searchPhrase: site,
                     query: viewModel.savedQuery

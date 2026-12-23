@@ -190,7 +190,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
 
     func test_traitCollectionDidChange_triggersHomepageAction() throws {
         let subject = createSubject()
-        subject.traitCollectionDidChange(nil)
+        subject.handleTraitChange(previousTraitCollection: UITraitCollection())
 
         let actionCalled = try XCTUnwrap(
             mockStore.dispatchedActions.first(where: { $0 is HomepageAction }) as? HomepageAction
