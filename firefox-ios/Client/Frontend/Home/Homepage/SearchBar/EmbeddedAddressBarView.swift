@@ -18,6 +18,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
 
     // If set, we prefer this text color over the default theme text color
     private var wallpaperTextColor: UIColor?
+    private var lastTheme: Theme?
 
     private lazy var searchIconView: UIImageView = .build { view in
         view.image = UIImage.templateImageNamed(StandardImageIdentifiers.Large.search)
@@ -33,9 +34,6 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
 
     private lazy var glassView: UIVisualEffectView = .build { view in
         view.layer.cornerCurve = .continuous
-        if #available(iOS 26.0, *) {
-            view.effect = UIGlassEffect()
-        }
     }
 
     override init(frame: CGRect) {
@@ -91,21 +89,36 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         accessibilityElementsHidden = true
     }
 
-    func applyTheme(theme: Theme, withWallpaperTextColor: UIColor?) {
-        wallpaperTextColor = withWallpaperTextColor
-        applyTheme(theme: theme)
+    func configure(
+        withWallpaperTextColor wallpaperTextColor: UIColor?
+    ) {
+        self.wallpaperTextColor = wallpaperTextColor
+
+        // Wallpaper configuration overrides theme (e.g. wallpaper set or removed).
+        guard let lastTheme else { return }
+        applyTheme(theme: lastTheme)
     }
 
     // MARK: - ThemeApplicable
     func applyTheme(theme: Theme) {
+        lastTheme = theme
+
         if #available(iOS 26.0, *) {
             backgroundColor = .clear
             layer.shadowOpacity = 0
+
+            // Add a slight background tint to the search bar to keep text readable. Now all wallpaper configurations seem
+            // to come with a reasonable surface color, so we invert the wallpaperTextColor to keep the search bar visible
+            // and its internal UILabel readable over wallpapers.
+            let glassEffect = UIGlassEffect(style: .clear)
+            glassEffect.tintColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
+            glassView.effect = glassEffect
         } else {
             backgroundColor = theme.colors.layerSurfaceMedium
             layer.shadowOpacity = UX.shadowOpacity
             layer.shadowColor = theme.colors.shadowStrong.cgColor
         }
+
         placeholderLabel.textColor = wallpaperTextColor ?? theme.colors.textSecondary
         searchIconView.tintColor = wallpaperTextColor ?? theme.colors.iconPrimary
     }

@@ -463,6 +463,11 @@ final class HomepageViewController: UIViewController,
 
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
+        // A wallpaper config, if present, overrides default theme configurations
+        embeddedAddressBarView.configure(
+            withWallpaperTextColor: state.homepageState.wallpaperState.wallpaperConfiguration.textColor
+        )
+
         // Center Search: Update the embedded search bar's visibility, if needed
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
@@ -527,8 +532,7 @@ final class HomepageViewController: UIViewController,
     func applyTheme() {
         let theme = themeManager.getCurrentTheme(for: windowUUID)
         view.backgroundColor = theme.colors.layer1
-        let wallpaperTextColor = homepageLens.homepageState.wallpaperState.wallpaperConfiguration.textColor
-        embeddedAddressBarView.applyTheme(theme: theme, withWallpaperTextColor: wallpaperTextColor)
+        embeddedAddressBarView.applyTheme(theme: theme)
     }
 
     // MARK: - Layout
