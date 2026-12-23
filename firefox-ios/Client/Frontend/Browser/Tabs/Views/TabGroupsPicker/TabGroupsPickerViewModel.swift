@@ -5,6 +5,8 @@
 import SwiftUI
 
 struct TabGroupsPickerViewModel: Equatable {
+    static let ungroupedDestinationID = "mobile"
+
     struct Destination: Equatable, Identifiable {
         enum Kind: Equatable {
             case device

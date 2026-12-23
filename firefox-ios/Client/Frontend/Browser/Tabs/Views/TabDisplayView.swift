@@ -37,12 +37,16 @@ final class TabDisplayView: UIView,
 
     let panelType: TabTrayPanelType
     private(set) var tabsState: TabsPanelState
+    /// How many of the panel's tabs are in no tab group, including those the group filter hides.
+    private(set) var ungroupedTabCount = 0
     var showsOnlySelectedTabs = false {
         didSet { reviewedTabIDs = nil }
     }
     /// The tabs a selection review shows, captured when it first loads so that tabs deselected
     /// during the review stay visible until it closes.
     private var reviewedTabIDs: Set<TabUUID>?
+    /// Called each time the view shows a new panel state.
+    var onStateChange: (() -> Void)?
     private var performingChainedOperations = false
     private var tabsSectionManager: TabsSectionManager
     private let windowUUID: WindowUUID
@@ -166,6 +170,7 @@ final class TabDisplayView: UIView,
                 tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils()) {
         self.panelType = panelType
         self.tabsState = state
+        self.ungroupedTabCount = state.tabs.filter { $0.groupID == nil }.count
         self.tabsSectionManager = TabsSectionManager()
         self.windowUUID = windowUUID
         self.tabTrayUtils = tabTrayUtils
@@ -192,6 +197,7 @@ final class TabDisplayView: UIView,
         }
 
         updateDisplayedTabs(from: state)
+        onStateChange?()
 
         // The scroll target indexes every tab of the panel, so find it again among the shown tabs.
         if let scrollState = state.scrollState,
@@ -223,6 +229,7 @@ final class TabDisplayView: UIView,
             reviewedTabIDs = reviewedIDs
             displayedState.tabs = displayedState.tabs.filter { reviewedIDs.contains($0.tabUUID) }
         }
+        ungroupedTabCount = state.tabs.filter { $0.groupID == nil }.count
         let isFiltered = displayedState.tabs.count != state.tabs.count
         tabsState = displayedState
         collectionView.dragInteractionEnabled = !state.isSelectingTabs && !isFiltered
