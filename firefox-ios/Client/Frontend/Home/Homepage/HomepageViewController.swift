@@ -463,6 +463,11 @@ final class HomepageViewController: UIViewController,
 
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
+        // A wallpaper config, if present, overrides default theme configurations
+        embeddedAddressBarView.configure(
+            withWallpaperTextColor: state.homepageState.wallpaperState.wallpaperConfiguration.textColor
+        )
+
         // Center Search: Update the embedded search bar's visibility, if needed
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
 
