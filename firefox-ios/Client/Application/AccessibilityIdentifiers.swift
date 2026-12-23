@@ -507,10 +507,18 @@ enum AccessibilityIdentifiers {
             static let panelSelector = "tabGroupsTray.panelSelector"
             static let addTab = "tabGroupsTray.addTab"
             static let done = "tabGroupsTray.done"
+            static let showSelections = "tabGroupsTray.showSelections"
+            static let toggleSelectAll = "tabGroupsTray.toggleSelectAll"
+            static let finishSelection = "tabGroupsTray.finishSelection"
 
             static func panel(_ name: String) -> String {
                 "tabGroupsTray.panel.\(name)"
             }
+        }
+
+        enum Selection {
+            static let indicator = "tabGroupsSelection.indicator"
+            static let checkmark = "tabGroupsSelection.checkmark"
         }
     }
 
