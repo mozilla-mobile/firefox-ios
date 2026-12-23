@@ -40,6 +40,10 @@ final class SyncScreen {
         BaseTestCase().mozWaitForElementToExist(sel.FXA_EMAIL_FIELD.element(in: app), timeout: TIMEOUT_LONG)
     }
 
+    var firstPasswordRuleLabel: String {
+        sel.PASSWORD_RULE_ICON.element(in: app).label
+    }
+
     func assertEmailFieldPlaceholder(_ expected: String = "Enter your email") {
         if #available(iOS 17, *) {
             XCTAssertEqual(sel.FXA_EMAIL_FIELD.element(in: app).label,
