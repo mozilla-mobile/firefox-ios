@@ -114,7 +114,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
             glassEffect.tintColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
             glassView.effect = glassEffect
         } else {
-            backgroundColor = theme.colors.layerSurfaceMedium
+            backgroundColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
             layer.shadowOpacity = UX.shadowOpacity
             layer.shadowColor = theme.colors.shadowStrong.cgColor
         }
