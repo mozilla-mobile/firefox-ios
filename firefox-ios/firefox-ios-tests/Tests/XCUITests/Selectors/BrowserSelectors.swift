@@ -47,6 +47,8 @@ protocol BrowserSelectorsSet {
     var CONTEXT_MENU_PASTE_AND_GO: Selector { get }
     var CONTEXT_MENU_PASTE: Selector { get }
     var CONTEXT_MENU_COPY_ADDRESS: Selector { get }
+    var VPN_ONBOARDING_CLOSE_BUTTON: Selector { get }
+    var TEXT_SELECTION_MENU_SELECT_ALL: Selector { get }
     var TEXT_SELECTION_MENU_COPY: Selector { get }
     var TEXT_SELECTION_MENU_SHARE: Selector { get }
     var TEXT_SELECTION_MENU_MORE: Selector { get }
@@ -346,9 +348,21 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "addressBarContextMenu"]
     )
 
+    let VPN_ONBOARDING_CLOSE_BUTTON = Selector.buttonId(
+        AccessibilityIdentifiers.VPNOnboardingSheet.closeButton,
+        description: "Close button on the VPN onboarding sheet",
+        groups: ["browser", "vpn"]
+    )
+
+    let TEXT_SELECTION_MENU_SELECT_ALL = Selector.menuItemOrButtonByLabel(
+        "Select All",
+        description: "'Select All' option in the text selection menu",
+        groups: ["browser", "textSelectionMenu"]
+    )
+
     let TEXT_SELECTION_MENU_COPY = Selector.menuItemOrButtonByLabel(
         "Copy",
-        description: "'Copy' option in the web page text selection menu",
+        description: "'Copy' option in the text selection menu",
         groups: ["browser", "textSelectionMenu"]
     )
 
@@ -505,7 +519,8 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            ADDRESS_BAR_EDIT_MENU_PASTE, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
                            KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
-                           CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
+                           CONTEXT_MENU_COPY_ADDRESS, VPN_ONBOARDING_CLOSE_BUTTON,
+                           TEXT_SELECTION_MENU_SELECT_ALL, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
                            TEXT_SELECTION_MENU_MORE, TEXT_SELECTION_MENU_SEARCH_WITH_FIREFOX,
                            TEXT_SELECTION_MENU_FIND_IN_PAGE, ADDRESS_BAR_LEADING_SKELETON,
                            ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW, WEB_VIEW_IMAGE, PROGRESS_INDICATOR,
