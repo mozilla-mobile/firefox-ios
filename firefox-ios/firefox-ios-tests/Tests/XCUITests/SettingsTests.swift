@@ -20,39 +20,30 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    // Regression
     func testDebugMenuNavigationAndSearch() {
+        let debugMenu = DebugMenuScreen(app: app)
         launchIntoSettings()
         navigator.performAction(Action.OpenSecretSettings)
-        let debugMenu = app.cells[AccessibilityIdentifiers.Settings.Debug.menu]
-        let review = app.cells[AccessibilityIdentifiers.Settings.RateOnAppStore.title]
-        XCTAssertTrue(debugMenu.isAbove(element: review))
+        debugMenu.assertMenuIsAboveRateOnAppStore()
 
         navigator.goto(DebugSettingsScreen)
-        let searchField = app.searchFields[AccessibilityIdentifiers.Settings.Debug.search]
-        searchField.waitAndTap()
-        searchField.typeText("remote settings")
-        mozWaitForElementToExist(app.cells["Remote Settings Server"])
-        XCTAssertFalse(app.cells["Experiments"].exists)
+        debugMenu.typeSearch("remote settings")
+        debugMenu.assertRemoteSettingsSearchResults()
+        debugMenu.openRemoteSettingsServerAndSelectProduction()
 
-        app.cells["Remote Settings Server"].waitAndTap()
-        let alert = app.alerts["Remote Settings Server"]
-        mozWaitForElementToExist(alert)
-        alert.buttons["Production"].waitAndTap()
-
-        searchField.waitAndTap()
-        searchField.typeText(" no match")
-        mozWaitForElementToExist(app.staticTexts["No results"])
-        app.buttons["Clear text"].waitAndTap()
-        mozWaitForElementToExist(app.cells["Experiments"])
+        debugMenu.typeSearch(" no match")
+        debugMenu.assertNoResults()
+        debugMenu.clearSearch()
+        debugMenu.assertExperimentsResultShown()
 
         navigator.goto(SettingsScreen)
-        mozWaitForElementToExist(debugMenu)
+        debugMenu.assertMenuRowShown()
 
         navigator.goto(DebugSettingsScreen)
-        searchField.waitAndTap()
-        searchField.typeText("experiments")
+        debugMenu.typeSearch("experiments")
         navigator.goto(ExperimentsScreen)
-        mozWaitForElementToExist(app.navigationBars["Experiments"])
+        debugMenu.assertExperimentsScreenShown()
     }
 
     private func checkShowImages(showImages: Bool = true) {

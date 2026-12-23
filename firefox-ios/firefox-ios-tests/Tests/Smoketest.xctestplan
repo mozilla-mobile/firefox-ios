@@ -530,6 +530,7 @@
         "SettingsTests\/testBrowsingSettingsOptionSubtitles()",
         "SettingsTests\/testBrowsingSettingsOptionSubtitles_tabTrayExperimentOff()",
         "SettingsTests\/testCopiedLinks()",
+        "SettingsTests\/testDebugMenuNavigationAndSearch()",
         "SettingsTests\/testHelpOpensSUMOInTab()",
         "SettingsTests\/testOpenMailAppSettings()",
         "SettingsTests\/testOpenSiriOption()",
