@@ -21,4 +21,7 @@ enum HomepageUX {
 
     // Center Search
     static let centerSearchBarHeight: CGFloat = 54
+    static let centerSearchBarSwapDuration: TimeInterval = 0.2
+    static let centerSearchBarTapAnimationDuration: TimeInterval = 0.25
+    static let centerSearchBarSpringDamping: CGFloat = 0.9
 }

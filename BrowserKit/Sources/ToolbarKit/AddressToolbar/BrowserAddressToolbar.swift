@@ -19,14 +19,14 @@ public class BrowserAddressToolbar: UIView,
                                     LocationViewDelegate,
                                     UIContextMenuInteractionDelegate,
                                     UIDragInteractionDelegate {
-    private enum UX {
+    public enum UX {
+        public static let locationHeight: CGFloat = 44
+        public static let locationMaxHeight: CGFloat = 54 // Depends on the toolbar's a11y UX design
+
         static let horizontalSpace: CGFloat = 8
         static let borderHeight: CGFloat = 1
         static let actionSpacing: CGFloat = 0
         static let buttonSize = CGSize(width: 44, height: 44)
-        static let locationHeight: CGFloat = 44
-        // This could be changed at some point, depending on the a11y UX design.
-        static let locationMaxHeight: CGFloat = 54
         static let toolbarAnimationTime: CGFloat = 0.15
         static let iconsAnimationTime: CGFloat = 0.1
         static let iconsAnimationDelay: CGFloat = 0.075

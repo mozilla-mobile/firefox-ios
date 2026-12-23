@@ -126,6 +126,12 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         applyTheme(theme: lastTheme)
     }
 
+    public func addGlassEffect() {
+    }
+
+    public func removeGlassEffect() {
+    }
+
     // MARK: - ThemeApplicable
     func applyTheme(theme: Theme) {
         lastTheme = theme
