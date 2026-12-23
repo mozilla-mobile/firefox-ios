@@ -487,6 +487,22 @@ fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterInt32: FfiConverterPrimitive {
+    typealias FfiType = Int32
+    typealias SwiftType = Int32
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int32, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
     typealias FfiType = UInt64
     typealias SwiftType = UInt64
@@ -496,6 +512,22 @@ fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
     }
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
+    typealias FfiType = Int64
+    typealias SwiftType = Int64
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int64 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int64, into buf: inout [UInt8]) {
         writeInt(&buf, lower(value))
     }
 }
@@ -925,6 +957,12 @@ public protocol MozAdsClientBuilderProtocol: AnyObject, Sendable {
     func environment(environment: MozAdsEnvironment)  -> MozAdsClientBuilder
     
     /**
+     * Settings driven by Nimbus. They override the other settings, whatever
+     * the call order.
+     */
+    func nimbusConfig(nimbusConfig: MozAdsNimbusConfig)  -> MozAdsClientBuilder
+    
+    /**
      * Sets defaults for request-level options (OHTTP, etc.). These are overridable on a per-request basis.
      * Each new request is another patch (eg: calling this repeatedly for each individual setting, or
      * calling it once with all of them, should result in the same behavior).
@@ -1047,6 +1085,20 @@ open func environment(environment: MozAdsEnvironment) -> MozAdsClientBuilder  {
     uniffi_ads_client_fn_method_mozadsclientbuilder_environment(
             self.uniffiCloneHandle(),
         FfiConverterTypeMozAdsEnvironment_lower(environment),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Settings driven by Nimbus. They override the other settings, whatever
+     * the call order.
+     */
+open func nimbusConfig(nimbusConfig: MozAdsNimbusConfig) -> MozAdsClientBuilder  {
+    return try!  FfiConverterTypeMozAdsClientBuilder_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_ads_client_fn_method_mozadsclientbuilder_nimbus_config(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeMozAdsNimbusConfig_lower(nimbusConfig),uniffiCallStatus
     )
 })
 }
@@ -1496,7 +1548,7 @@ public func FfiConverterTypeMozAdsIABContent_lower(_ value: MozAdsIabContent) ->
  */
 public struct MozAdsImage: Equatable, Hashable {
     public var altText: String?
-    public var blockKey: String
+    public var blockKey: String?
     public var callbacks: MozAdsCallbacks
     public var format: String
     public var imageUrl: AdsClientUrl
@@ -1504,7 +1556,7 @@ public struct MozAdsImage: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(altText: String?, blockKey: String, callbacks: MozAdsCallbacks, format: String, imageUrl: AdsClientUrl, url: AdsClientUrl) {
+    public init(altText: String?, blockKey: String?, callbacks: MozAdsCallbacks, format: String, imageUrl: AdsClientUrl, url: AdsClientUrl) {
         self.altText = altText
         self.blockKey = blockKey
         self.callbacks = callbacks
@@ -1530,7 +1582,7 @@ public struct FfiConverterTypeMozAdsImage: FfiConverterRustBuffer {
         return
             try MozAdsImage(
                 altText: FfiConverterOptionString.read(from: &buf), 
-                blockKey: FfiConverterString.read(from: &buf), 
+                blockKey: FfiConverterOptionString.read(from: &buf), 
                 callbacks: FfiConverterTypeMozAdsCallbacks.read(from: &buf), 
                 format: FfiConverterString.read(from: &buf), 
                 imageUrl: FfiConverterTypeAdsClientUrl.read(from: &buf), 
@@ -1540,7 +1592,7 @@ public struct FfiConverterTypeMozAdsImage: FfiConverterRustBuffer {
 
     public static func write(_ value: MozAdsImage, into buf: inout [UInt8]) {
         FfiConverterOptionString.write(value.altText, into: &buf)
-        FfiConverterString.write(value.blockKey, into: &buf)
+        FfiConverterOptionString.write(value.blockKey, into: &buf)
         FfiConverterTypeMozAdsCallbacks.write(value.callbacks, into: &buf)
         FfiConverterString.write(value.format, into: &buf)
         FfiConverterTypeAdsClientUrl.write(value.imageUrl, into: &buf)
@@ -1561,6 +1613,64 @@ public func FfiConverterTypeMozAdsImage_lift(_ buf: RustBuffer) throws -> MozAds
 #endif
 public func FfiConverterTypeMozAdsImage_lower(_ value: MozAdsImage) -> RustBuffer {
     return FfiConverterTypeMozAdsImage.lower(value)
+}
+
+
+public struct MozAdsNimbusConfig: Equatable, Hashable {
+    public var booleanFlags: [String: Bool]
+    public var integerFlags: [String: Int64]
+    public var stringFlags: [String: String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(booleanFlags: [String: Bool] = [:], integerFlags: [String: Int64] = [:], stringFlags: [String: String] = [:]) {
+        self.booleanFlags = booleanFlags
+        self.integerFlags = integerFlags
+        self.stringFlags = stringFlags
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MozAdsNimbusConfig: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMozAdsNimbusConfig: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MozAdsNimbusConfig {
+        return
+            try MozAdsNimbusConfig(
+                booleanFlags: FfiConverterDictionaryStringBool.read(from: &buf), 
+                integerFlags: FfiConverterDictionaryStringInt64.read(from: &buf), 
+                stringFlags: FfiConverterDictionaryStringString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MozAdsNimbusConfig, into buf: inout [UInt8]) {
+        FfiConverterDictionaryStringBool.write(value.booleanFlags, into: &buf)
+        FfiConverterDictionaryStringInt64.write(value.integerFlags, into: &buf)
+        FfiConverterDictionaryStringString.write(value.stringFlags, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMozAdsNimbusConfig_lift(_ buf: RustBuffer) throws -> MozAdsNimbusConfig {
+    return try FfiConverterTypeMozAdsNimbusConfig.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMozAdsNimbusConfig_lower(_ value: MozAdsNimbusConfig) -> RustBuffer {
+    return FfiConverterTypeMozAdsNimbusConfig.lower(value)
 }
 
 
@@ -1761,7 +1871,7 @@ public func FfiConverterTypeMozAdsRequestOptions_lower(_ value: MozAdsRequestOpt
  * A sponsored content (spoc) ad returned by MARS.
  */
 public struct MozAdsSpoc: Equatable, Hashable {
-    public var blockKey: String
+    public var blockKey: String?
     public var callbacks: MozAdsCallbacks
     public var caps: MozAdsSpocFrequencyCaps
     public var domain: String
@@ -1776,7 +1886,7 @@ public struct MozAdsSpoc: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blockKey: String, callbacks: MozAdsCallbacks, caps: MozAdsSpocFrequencyCaps, domain: String, excerpt: String, format: String, imageUrl: AdsClientUrl, ranking: MozAdsSpocRanking, sponsor: String, sponsoredByOverride: String?, title: String, url: AdsClientUrl) {
+    public init(blockKey: String?, callbacks: MozAdsCallbacks, caps: MozAdsSpocFrequencyCaps, domain: String, excerpt: String, format: String, imageUrl: AdsClientUrl, ranking: MozAdsSpocRanking, sponsor: String, sponsoredByOverride: String?, title: String, url: AdsClientUrl) {
         self.blockKey = blockKey
         self.callbacks = callbacks
         self.caps = caps
@@ -1807,7 +1917,7 @@ public struct FfiConverterTypeMozAdsSpoc: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MozAdsSpoc {
         return
             try MozAdsSpoc(
-                blockKey: FfiConverterString.read(from: &buf), 
+                blockKey: FfiConverterOptionString.read(from: &buf), 
                 callbacks: FfiConverterTypeMozAdsCallbacks.read(from: &buf), 
                 caps: FfiConverterTypeMozAdsSpocFrequencyCaps.read(from: &buf), 
                 domain: FfiConverterString.read(from: &buf), 
@@ -1823,7 +1933,7 @@ public struct FfiConverterTypeMozAdsSpoc: FfiConverterRustBuffer {
     }
 
     public static func write(_ value: MozAdsSpoc, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.blockKey, into: &buf)
+        FfiConverterOptionString.write(value.blockKey, into: &buf)
         FfiConverterTypeMozAdsCallbacks.write(value.callbacks, into: &buf)
         FfiConverterTypeMozAdsSpocFrequencyCaps.write(value.caps, into: &buf)
         FfiConverterString.write(value.domain, into: &buf)
@@ -1917,11 +2027,11 @@ public func FfiConverterTypeMozAdsSpocFrequencyCaps_lower(_ value: MozAdsSpocFre
 public struct MozAdsSpocRanking: Equatable, Hashable {
     public var itemScore: Double
     public var personalizationModels: [String: UInt32]
-    public var priority: UInt32
+    public var priority: Int32
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(itemScore: Double, personalizationModels: [String: UInt32], priority: UInt32) {
+    public init(itemScore: Double, personalizationModels: [String: UInt32], priority: Int32) {
         self.itemScore = itemScore
         self.personalizationModels = personalizationModels
         self.priority = priority
@@ -1945,14 +2055,14 @@ public struct FfiConverterTypeMozAdsSpocRanking: FfiConverterRustBuffer {
             try MozAdsSpocRanking(
                 itemScore: FfiConverterDouble.read(from: &buf), 
                 personalizationModels: FfiConverterDictionaryStringUInt32.read(from: &buf), 
-                priority: FfiConverterUInt32.read(from: &buf)
+                priority: FfiConverterInt32.read(from: &buf)
         )
     }
 
     public static func write(_ value: MozAdsSpocRanking, into buf: inout [UInt8]) {
         FfiConverterDouble.write(value.itemScore, into: &buf)
         FfiConverterDictionaryStringUInt32.write(value.personalizationModels, into: &buf)
-        FfiConverterUInt32.write(value.priority, into: &buf)
+        FfiConverterInt32.write(value.priority, into: &buf)
     }
 }
 
@@ -2029,7 +2139,7 @@ public func FfiConverterTypeMozAdsStoreConfig_lower(_ value: MozAdsStoreConfig) 
  * A tile ad returned by MARS.
  */
 public struct MozAdsTile: Equatable, Hashable {
-    public var blockKey: String
+    public var blockKey: String?
     public var callbacks: MozAdsCallbacks
     public var format: String
     public var imageUrl: AdsClientUrl
@@ -2038,7 +2148,7 @@ public struct MozAdsTile: Equatable, Hashable {
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(blockKey: String, callbacks: MozAdsCallbacks, format: String, imageUrl: AdsClientUrl, name: String, url: AdsClientUrl) {
+    public init(blockKey: String?, callbacks: MozAdsCallbacks, format: String, imageUrl: AdsClientUrl, name: String, url: AdsClientUrl) {
         self.blockKey = blockKey
         self.callbacks = callbacks
         self.format = format
@@ -2063,7 +2173,7 @@ public struct FfiConverterTypeMozAdsTile: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MozAdsTile {
         return
             try MozAdsTile(
-                blockKey: FfiConverterString.read(from: &buf), 
+                blockKey: FfiConverterOptionString.read(from: &buf), 
                 callbacks: FfiConverterTypeMozAdsCallbacks.read(from: &buf), 
                 format: FfiConverterString.read(from: &buf), 
                 imageUrl: FfiConverterTypeAdsClientUrl.read(from: &buf), 
@@ -2073,7 +2183,7 @@ public struct FfiConverterTypeMozAdsTile: FfiConverterRustBuffer {
     }
 
     public static func write(_ value: MozAdsTile, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.blockKey, into: &buf)
+        FfiConverterOptionString.write(value.blockKey, into: &buf)
         FfiConverterTypeMozAdsCallbacks.write(value.callbacks, into: &buf)
         FfiConverterString.write(value.format, into: &buf)
         FfiConverterTypeAdsClientUrl.write(value.imageUrl, into: &buf)
@@ -3282,6 +3392,32 @@ fileprivate struct FfiConverterDictionaryStringUInt32: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterDictionaryStringInt64: FfiConverterRustBuffer {
+    public static func write(_ value: [String: Int64], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for (key, value) in value {
+            FfiConverterString.write(key, into: &buf)
+            FfiConverterInt64.write(value, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String: Int64] {
+        let len: Int32 = try readInt(&buf)
+        var dict = [String: Int64]()
+        dict.reserveCapacity(Int(len))
+        for _ in 0..<len {
+            let key = try FfiConverterString.read(from: &buf)
+            let value = try FfiConverterInt64.read(from: &buf)
+            dict[key] = value
+        }
+        return dict
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterDictionaryStringDouble: FfiConverterRustBuffer {
     public static func write(_ value: [String: Double], into buf: inout [UInt8]) {
         let len = Int32(value.count)
@@ -3325,6 +3461,32 @@ fileprivate struct FfiConverterDictionaryStringBool: FfiConverterRustBuffer {
         for _ in 0..<len {
             let key = try FfiConverterString.read(from: &buf)
             let value = try FfiConverterBool.read(from: &buf)
+            dict[key] = value
+        }
+        return dict
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterDictionaryStringString: FfiConverterRustBuffer {
+    public static func write(_ value: [String: String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for (key, value) in value {
+            FfiConverterString.write(key, into: &buf)
+            FfiConverterString.write(value, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String: String] {
+        let len: Int32 = try readInt(&buf)
+        var dict = [String: String]()
+        dict.reserveCapacity(Int(len))
+        for _ in 0..<len {
+            let key = try FfiConverterString.read(from: &buf)
+            let value = try FfiConverterString.read(from: &buf)
             dict[key] = value
         }
         return dict
@@ -3527,6 +3689,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ads_client_checksum_method_mozadsclientbuilder_environment() != 57301) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_ads_client_checksum_method_mozadsclientbuilder_nimbus_config() != 51494) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_ads_client_checksum_method_mozadsclientbuilder_request_options() != 28149) {
