@@ -113,10 +113,7 @@ class ThirdPartySearchTest: BaseTestCase {
         searchSettingsScreen.pasteCustomEngineURL("http://www.google.com/search?q=&btnI")
         searchSettingsScreen.tapSaveCustomEngine()
 
-        // The alert appears on iOS 15 but it disappears by itself immediately.
-        if #available(iOS 16, *) {
-            searchSettingsScreen.assertCustomEngineFormErrorAlertShown()
-        }
+        searchSettingsScreen.assertCustomEngineFormErrorAlertShown()
     }
 
     private func openSearchSettings() {

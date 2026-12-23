@@ -24,9 +24,7 @@ final class HeroImageFetcherTests: XCTestCase {
     override func tearDown() async throws {
         metadataProvider = nil
         network = nil
-        if #available(iOS 17.0, *) {
-            VPNProxySessionProvider.shared.update([])
-        }
+        VPNProxySessionProvider.shared.update([])
         try await super.tearDown()
     }
 
@@ -99,7 +97,6 @@ final class HeroImageFetcherTests: XCTestCase {
     // MARK: - VPN proxy active
 
     func testHeroImageLoads_whenProxyActiveAndNoMetaTags_throwsNoHeroImage() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("Requires iOS 17.0") }
         VPNProxySessionProvider.shared.update([makeProxyConfiguration()])
         network.data = html(head: "<title>No image</title>")
         let subject = createSubject()
@@ -118,7 +115,6 @@ final class HeroImageFetcherTests: XCTestCase {
     }
 
     func testHeroImageLoads_whenProxyActiveAndNetworkFails_throwsError() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("Requires iOS 17.0") }
         VPNProxySessionProvider.shared.update([makeProxyConfiguration()])
         network.error = SiteImageError.invalidHTML
         let subject = createSubject()
@@ -136,7 +132,6 @@ final class HeroImageFetcherTests: XCTestCase {
     }
 
     func testHeroImageLoads_whenProxyActiveAndURLIsImage_returnsImage() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("Requires iOS 17.0") }
         VPNProxySessionProvider.shared.update([makeProxyConfiguration()])
         network.data = pngData(size: CGSize(width: 4, height: 2))
         let subject = createSubject()
@@ -242,7 +237,6 @@ final class HeroImageFetcherTests: XCTestCase {
         Data("<html><head>\(head)</head><body></body></html>".utf8)
     }
 
-    @available(iOS 17.0, *)
     private func makeProxyConfiguration() -> ProxyConfiguration {
         let hop = ProxyConfiguration.RelayHop(
             http2RelayEndpoint: .url(URL(string: "https://proxy.example.invalid/")!)

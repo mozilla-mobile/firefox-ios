@@ -17,14 +17,11 @@ protocol WebsiteDataSelectorsSet {
     var EXAMPLE_EQUAL: Selector { get }
     var EXAMPLE_CONTAINS: Selector { get }
     var CIRCLE_IMAGE_ANYWHERE: Selector { get }
-    var STATIC_TEXT_EXAMPLE_IN_CELL: Selector { get }
 
     @MainActor
     func clearAllLabel(in app: XCUIApplication) -> XCUIElement
     @MainActor
     func circleImageInsideCells(_ app: XCUIApplication) -> XCUIElement
-    @MainActor
-    func anyTableButton(_ app: XCUIApplication) -> XCUIElement
     @MainActor
     func websiteDataRowImages(_ app: XCUIApplication) -> XCUIElementQuery
 
@@ -45,7 +42,6 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
         static let settings         = "Settings"
         static let backButton       = "BackButton"
         static let doneButton       = "Done"
-        static let exampleUrl       = "example.com"
     }
 
     let TABLE_WEBSITE_DATA = Selector.tableOtherById(
@@ -121,12 +117,6 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
         groups: ["settings", "websitedata"]
     )
 
-    let STATIC_TEXT_EXAMPLE_IN_CELL = Selector.cellStaticTextLabelContains(
-        IDs.exampleUrl,
-        description: "StaticText 'example.com' inside Website Data cell",
-        groups: ["settings", "websitedata"]
-    )
-
     @MainActor
     func clearAllLabel(in app: XCUIApplication) -> XCUIElement {
         app.tables.cells[IDs.clearAllCell].staticTexts[IDs.clearAllLabel]
@@ -135,11 +125,6 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
     @MainActor
     func circleImageInsideCells(_ app: XCUIApplication) -> XCUIElement {
         return app.cells.images.matching(identifier: IDs.circleImageId).firstMatch
-    }
-
-    @MainActor
-    func anyTableButton(_ app: XCUIApplication) -> XCUIElement {
-        return app.tables.buttons.firstMatch
     }
 
     /// Scoped to `tables` on purpose: Settings is presented as a form sheet, so an unscoped `app.cells`
@@ -162,7 +147,7 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
             TABLE_WEBSITE_DATA, CELL_CLEAR_ALL, ALERT_OK_BUTTON,
             BUTTON_DATA_MANAGEMENT, BUTTON_SETTINGS, BUTTON_BACK, NAVBAR_DATA_MANAGEMENT, BUTTON_DONE,
             CELL_SHOW_MORE, EXAMPLE_EQUAL, EXAMPLE_CONTAINS,
-            CIRCLE_IMAGE_ANYWHERE, STATIC_TEXT_EXAMPLE_IN_CELL
+            CIRCLE_IMAGE_ANYWHERE
         ]
     }
 }

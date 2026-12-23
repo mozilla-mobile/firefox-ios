@@ -24,8 +24,6 @@ final class TranslationsTests: FeatureFlaggedTestBase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3211480
-    // Expected failure: iOS 15
-    // https://github.com/mozilla-mobile/firefox-ios/issues/35608
     // Regression
     func testTranslationFlow_withDifferentStates_translationExperimentOn() {
         launchWithTranslationsEnabled()
@@ -76,8 +74,6 @@ final class TranslationsTests: FeatureFlaggedTestBase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3486262
-    // Expected failure: iOS 15
-    // https://github.com/mozilla-mobile/firefox-ios/issues/35608
     // Regression
     func testLongPressActiveTranslateButtonShowsTranslatedLanguagePicker_translationExperimentOn() {
         launchWithTranslationsEnabled()
@@ -136,8 +132,6 @@ final class TranslationsTests: FeatureFlaggedTestBase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3210769
-    // Expected failure: iOS 15
-    // https://github.com/mozilla-mobile/firefox-ios/issues/35608
     // Regression
     func testTranslationSettingsFromToggleOnToOff_translationExperimentOn() {
         launchWithTranslationsEnabled()

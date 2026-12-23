@@ -24,11 +24,7 @@ struct TabGroupsDestinationMenuView<Label: View>: View {
     }
 
     var body: some View {
-        if #available(iOS 16.0, *) {
-            menu.menuOrder(.fixed)
-        } else {
-            menu
-        }
+        menu.menuOrder(.fixed)
     }
 
     private var menu: some View {

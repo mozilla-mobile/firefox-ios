@@ -74,21 +74,13 @@ struct TabGroupsContextMenuView: View {
 
     @ViewBuilder
     private var groupQuickActions: some View {
-        if #available(iOS 16.4, *) {
-            ControlGroup {
-                groupButtons
-            } label: {
-                Text(viewModel.manageTitle)
-            }
-            .controlGroupStyle(.menu)
-            .labelStyle(.titleAndIcon)
-        } else {
-            Section {
-                groupButtons
-            } header: {
-                Text(viewModel.manageTitle)
-            }
+        ControlGroup {
+            groupButtons
+        } label: {
+            Text(viewModel.manageTitle)
         }
+        .controlGroupStyle(.menu)
+        .labelStyle(.titleAndIcon)
     }
 
     @ViewBuilder

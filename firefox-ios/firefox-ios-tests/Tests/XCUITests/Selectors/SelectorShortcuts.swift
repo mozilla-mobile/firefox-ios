@@ -214,18 +214,6 @@ extension Selector {
                         groups: groups)
     }
 
-    static func cellStaticTextLabelContains(_ text: String, description: String, groups: [String] = []) -> Selector {
-        let predicate = NSPredicate(
-            format: "elementType == %d AND label CONTAINS[c] %@",
-            XCUIElement.ElementType.staticText.rawValue,
-            text
-        )
-        return Selector(strategy: .predicate(predicate),
-                        value: text,
-                        description: description,
-                        groups: groups)
-    }
-
     static func searchFieldById(_ id: String, description: String, groups: [String] = []) -> Selector {
         Selector(strategy: .predicate(
             NSPredicate(format: "elementType == %d AND identifier == %@", XCUIElement.ElementType.searchField.rawValue, id)
@@ -695,21 +683,16 @@ extension Selector {
         return Selector(strategy: .predicate(p), value: label, description: description, groups: groups)
     }
 
-    /// Matches a button by label, skipping the button with `excludedButtonId`,
-    /// or the menu item with `menuItemId` (older iOS surfaces the same control as a menu item).
-    static func buttonByLabelOrMenuItemId(_ label: String,
-                                          excludingButtonId excludedButtonId: String,
-                                          menuItemId: String,
-                                          description: String,
-                                          groups: [String] = []) -> Selector {
+    /// Matches a button by label, skipping the button with `excludedButtonId`.
+    static func buttonByLabel(_ label: String,
+                              excludingButtonId excludedButtonId: String,
+                              description: String,
+                              groups: [String] = []) -> Selector {
         let p = NSPredicate(
-            format: "(elementType == %d AND label == %@ AND identifier != %@) " +
-                    "OR (elementType == %d AND identifier == %@)",
+            format: "elementType == %d AND label == %@ AND identifier != %@",
             XCUIElement.ElementType.button.rawValue,
             label,
-            excludedButtonId,
-            XCUIElement.ElementType.menuItem.rawValue,
-            menuItemId
+            excludedButtonId
         )
         return Selector(strategy: .predicate(p), value: label, description: description, groups: groups)
     }

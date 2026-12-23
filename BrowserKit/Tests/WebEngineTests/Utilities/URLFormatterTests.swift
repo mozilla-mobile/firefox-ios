@@ -367,40 +367,6 @@ final class URLFormatterTests: XCTestCase {
         XCTAssertEqual(result?.absoluteString, "http://\(initialUrl)")
     }
 
-    // MARK: - Percent encoding before iOS 17
-
-    func testPercentEncodedHTTPURLGivenSpaceInPathThenEncodedURL() {
-        let subject = DefaultURLFormatter()
-
-        let result = subject.percentEncodedHTTPURL(from: "https://example.com/a b")
-
-        XCTAssertEqual(result?.absoluteString, "https://example.com/a%20b")
-    }
-
-    func testPercentEncodedHTTPURLGivenSpacesInQueryAndFragmentThenEncodedURL() {
-        let subject = DefaultURLFormatter()
-
-        let result = subject.percentEncodedHTTPURL(from: "http://example.com:8080?q=a b#frag ment")
-
-        XCTAssertEqual(result?.absoluteString, "http://example.com:8080?q=a%20b#frag%20ment")
-    }
-
-    func testPercentEncodedHTTPURLGivenAlreadyEncodedPathThenUnchangedURL() {
-        let subject = DefaultURLFormatter()
-
-        let result = subject.percentEncodedHTTPURL(from: "https://example.com/a%20b?q=1")
-
-        XCTAssertEqual(result?.absoluteString, "https://example.com/a%20b?q=1")
-    }
-
-    func testPercentEncodedHTTPURLGivenNoSchemeSeparatorThenInvalidURL() {
-        let subject = DefaultURLFormatter()
-
-        let result = subject.percentEncodedHTTPURL(from: "example.com/a b")
-
-        XCTAssertNil(result)
-    }
-
     // MARK: - Invalid cases
 
     func testGetURLGivenEmptyURLThenInvalidURL() {

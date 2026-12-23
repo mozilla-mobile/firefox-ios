@@ -9,8 +9,10 @@ TYPE_LOG_FILE="$2"
 # @Sendable on type aliases) on unchanged code, taking the count from 3 to 52.
 # Tracked in https://mozilla-hub.atlassian.net/browse/FXIOS-16729 - restore to 3 once
 # those warnings are fixed.
-THRESHOLD_UNIT_TEST=18
-THRESHOLD_XCUITEST=18
+# Temporarily raised while the iOS 17 deployment target bump (FXIOS-17375) surfaces iOS 16/17
+# deprecation warnings. Restored to 18 once those are fixed further up the stack.
+THRESHOLD_UNIT_TEST=122
+THRESHOLD_XCUITEST=122
 
 
 WARNINGS=$(

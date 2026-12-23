@@ -238,8 +238,7 @@ class SecurityTests: BaseTestCase {
         browserScreen.assertAddressBarDoesNotContain(WebStrings.spoofClickMeHost)
     }
 
-    /// The form fields are matched through their rendered labels: iOS 16 WebKit does not apply the
-    /// `<label for=>` association to the input itself, leaving the field with no accessibility label.
+    /// The form fields are matched through their rendered labels.
     private func validateURLAndPageContent(URL: String, elementsShouldExists: Bool) {
         browserScreen.assertAddressBarContains(value: URL)
         browserScreen.assertWebViewElements(

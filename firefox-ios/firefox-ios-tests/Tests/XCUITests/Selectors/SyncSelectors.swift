@@ -12,7 +12,6 @@ protocol SyncSelectorsSet {
     var FXA_WEBVIEW_CLOSE_BUTTON: Selector { get }
     var SETTINGS_SYNC_AND_SAVE_DATA_ROW: Selector { get }
     var EMAIL_SIGN_IN_BUTTON: Selector { get }
-    var EMAIL_PLACEHOLDER_TEXT: Selector { get }
     var FXA_WEBVIEW: Selector { get }
     var FXA_EMAIL_FIELD: Selector { get }
     var all: [Selector] { get }
@@ -27,7 +26,6 @@ struct SyncSelectors: SyncSelectorsSet {
         static let closeButton = String.CloseButtonTitle
         static let settingsSyncAndSaveDataRow = AccessibilityIdentifiers.Settings.FirefoxAccount.fxaSettingsButton
         static let emailSignInButton = AccessibilityIdentifiers.Settings.FirefoxAccount.fxaSignInButton
-        static let emailPlaceholder = AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField
     }
 
     let FIREFOX_SYNC_TITLE = Selector.staticTextByLabel(
@@ -75,12 +73,6 @@ struct SyncSelectors: SyncSelectorsSet {
         groups: ["sync"]
     )
 
-    let EMAIL_PLACEHOLDER_TEXT = Selector.staticTextId(
-        IDs.emailPlaceholder,
-        description: "Email field placeholder of the Firefox Account web view, exposed as text on iOS 16 and below",
-        groups: ["sync"]
-    )
-
     let FXA_WEBVIEW = Selector.webView(
         description: "Firefox Account web view",
         groups: ["sync"]
@@ -97,6 +89,6 @@ struct SyncSelectors: SyncSelectorsSet {
     var all: [Selector] {
         [FIREFOX_SYNC_TITLE, SYNC_AND_SAVE_DATA_BUTTON, SYNC_AND_SAVE_DATA_NAVIGATION_BAR,
          FXA_WEBVIEW_NAVIGATION_BAR, FXA_WEBVIEW_CLOSE_BUTTON, SETTINGS_SYNC_AND_SAVE_DATA_ROW,
-         EMAIL_SIGN_IN_BUTTON, EMAIL_PLACEHOLDER_TEXT, FXA_WEBVIEW, FXA_EMAIL_FIELD]
+         EMAIL_SIGN_IN_BUTTON, FXA_WEBVIEW, FXA_EMAIL_FIELD]
     }
 }

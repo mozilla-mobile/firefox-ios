@@ -4,7 +4,6 @@
 
 import SwiftUI
 
-@available(iOS 14, *)
 public struct CardBannerView: View {
     let config: CardBannerViewConfig
     let primaryAction: () -> Void
@@ -95,21 +94,19 @@ public struct CardBannerView: View {
 
 struct CardBannerView_Previews: PreviewProvider {
     static var previews: some View {
-        if #available(iOS 14, *) {
-            ZStack {
-                Color("GradientSecond", bundle: .module).ignoresSafeArea()
-                CardBannerView(
-                    config: .init(
-                        title: "Browsing history cleared! 🎉",
-                        subtitle: "We’ll leave you to your private browsing, but get a quicker start next time with the Focus widget on your Home screen.",
-                        actionButtonTitle: "Show Me How",
-                        widget: .init(
-                            title: "Search in Focus"
-                        )),
-                    primaryAction: {},
-                    dismiss: {}
-                )
-            }
+        ZStack {
+            Color("GradientSecond", bundle: .module).ignoresSafeArea()
+            CardBannerView(
+                config: .init(
+                    title: "Browsing history cleared! 🎉",
+                    subtitle: "We’ll leave you to your private browsing, but get a quicker start next time with the Focus widget on your Home screen.",
+                    actionButtonTitle: "Show Me How",
+                    widget: .init(
+                        title: "Search in Focus"
+                    )),
+                primaryAction: {},
+                dismiss: {}
+            )
         }
     }
 }

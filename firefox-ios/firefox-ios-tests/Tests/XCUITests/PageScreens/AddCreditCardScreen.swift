@@ -155,10 +155,7 @@ final class AddCreditCardScreen {
     }
 
     func interactWithCreditCardForm() {
-        var cardField = creditCard_CardNumberField
-        if #unavailable(iOS 17) {
-            cardField = creditCard_CardNumberField
-        }
+        let cardField = creditCard_CardNumberField
 
         BaseTestCase().mozWaitForElementToExist(cardField)
 

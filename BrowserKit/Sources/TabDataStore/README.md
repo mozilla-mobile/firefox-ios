@@ -14,7 +14,7 @@ Contains the saved tab data used to restore the Tab information. TabData contain
 
 # TabSessionData
 
-Saves the session data associated with a tab used during the process of tab restoration. Using the new API available from iOS 15 forwards the App doesn't need to handle previously saved session data.
+Saves the session data associated with a tab used during the process of tab restoration. The App doesn't need to handle previously saved session data.
 
 # TabFileManager 
 

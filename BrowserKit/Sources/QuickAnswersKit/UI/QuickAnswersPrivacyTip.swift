@@ -8,7 +8,6 @@ import TipKit
 import UIKit
 
 /// The tip presented when the user taps the "About your privacy" link of the Quick Answers content view.
-@available(iOS 17.0, *)
 struct QuickAnswersPrivacyTip: Tip {
     /// TipKit invalidates a tip for good once its close button is tapped, and a tip that is already
     /// invalidated can no longer be shown. Since the link can be tapped any number of times, every

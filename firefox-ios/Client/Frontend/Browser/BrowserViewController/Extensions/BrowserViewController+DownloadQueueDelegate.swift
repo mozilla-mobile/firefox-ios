@@ -25,9 +25,8 @@ extension BrowserViewController: DownloadQueueDelegate {
         let downloadProgressManager = DownloadProgressManager(downloads: [download])
         self.downloadProgressManager = downloadProgressManager
 
-        if #available(iOS 17, *),
-            featureFlagsProvider.isEnabled(.downloadLiveActivities),
-            tabManager.selectedTab?.isPrivate == false {
+        if featureFlagsProvider.isEnabled(.downloadLiveActivities),
+           tabManager.selectedTab?.isPrivate == false {
             let downloadLiveActivityWrapper = DownloadLiveActivityWrapper(
                 downloadProgressManager: downloadProgressManager,
                 windowUUID: windowUUID.uuidString)
@@ -42,9 +41,8 @@ extension BrowserViewController: DownloadQueueDelegate {
     }
 
     private func dismissDownloadLiveActivity() {
-        if #available(iOS 17, *),
-           featureFlagsProvider.isEnabled(.downloadLiveActivities),
-            let downloadLiveActivityWrapper = self.downloadLiveActivityWrapper {
+        if featureFlagsProvider.isEnabled(.downloadLiveActivities),
+           let downloadLiveActivityWrapper = self.downloadLiveActivityWrapper {
             downloadLiveActivityWrapper.end(durationToDismissal: .none)
             self.downloadLiveActivityWrapper = nil
         }
@@ -89,7 +87,7 @@ extension BrowserViewController: DownloadQueueDelegate {
             else { return }
 
             downloadToast.dismiss(false)
-            if #available(iOS 17, *), let downloadLiveActivityWrapper = downloadLiveActivityWrapper {
+            if let downloadLiveActivityWrapper = downloadLiveActivityWrapper {
                 downloadLiveActivityWrapper.end(durationToDismissal: .delayed)
                 self.downloadLiveActivityWrapper = nil
             }
@@ -108,8 +106,7 @@ extension BrowserViewController: DownloadQueueDelegate {
         // We only care about download errors specific to our window's downloads
         DispatchQueue.main.async {
             downloadToast.dismiss(false)
-            if #available(iOS 17, *),
-               let downloadLiveActivityWrapper = self.downloadLiveActivityWrapper {
+            if let downloadLiveActivityWrapper = self.downloadLiveActivityWrapper {
                 downloadLiveActivityWrapper.end(durationToDismissal: .delayed)
                 self.downloadLiveActivityWrapper = nil
             }

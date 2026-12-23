@@ -189,8 +189,7 @@ class HomepageHeaderCell: UICollectionViewCell, ReusableCell, ThemeApplicable, F
     }
 
     private func observeQuickAnswersTip() {
-        guard #available(iOS 17.0, *),
-              tipObservationTask == nil else { return }
+        guard tipObservationTask == nil else { return }
 
         tipObservationTask = Task { @MainActor [weak self] in
             let tip = QuickAnswersTip()

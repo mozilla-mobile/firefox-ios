@@ -36,11 +36,8 @@ class LoginTest: BaseTestCase {
 
     override func setUp() async throws {
         // Fresh install the app
-        // removeApp() does not work on iOS 15 and 16 intermittently
         if name.contains("testLoginFreshInstallMessage") {
-            if #available(iOS 17, *) {
-                removeApp()
-            }
+            removeApp()
         }
         // The app is correctly installed
         try await super.setUp()
@@ -63,11 +60,6 @@ class LoginTest: BaseTestCase {
     }
 
     private func openLoginsSettings() {
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            navigator.goto(BrowserTabMenu)
-            app.swipeUp()
-        }
         navigator.goto(SettingsScreen)
         settingsScreen.connectSettingSwipeUp()
         navigator.goto(LoginsSettings)
@@ -108,11 +100,6 @@ class LoginTest: BaseTestCase {
         app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].waitAndTap()
         saveLogin(givenUrl: testLoginPage)
         // Make sure you can access populated Login List from Browser Tab Menu
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            navigator.goto(BrowserTabMenu)
-            app.swipeUp()
-        }
         navigator.goto(LoginsSettings)
         unlockLoginsView()
         waitForElementsToExist(
@@ -134,26 +121,23 @@ class LoginTest: BaseTestCase {
         // Initially the login list should be empty
         openLoginsSettingsFromBrowserTab()
         loginSettingsScreen.assertLoginCount(is: defaultNumRowsLoginsList)
-        // iOS 15 may show "Toolbar" instead of "Settings" intermittently.
-        if #available(iOS 16, *) {
-            // Check to see how it works with multiple entries in the list- in this case, two for now
-            navigator.goto(HomePanelsScreen)
-            navigator.nowAt(HomePanelsScreen)
-            saveLogin(givenUrl: testLoginPage)
-            openLoginsSettings()
-            loginSettingsScreen.waitForLoginList()
-            loginSettingsScreen.assertDomainVisible(domain)
-            loginSettingsScreen.assertLoginCount(is: defaultNumRowsLoginsList + 1)
+        // Check to see how it works with multiple entries in the list- in this case, two for now
+        navigator.goto(HomePanelsScreen)
+        navigator.nowAt(HomePanelsScreen)
+        saveLogin(givenUrl: testLoginPage)
+        openLoginsSettings()
+        loginSettingsScreen.waitForLoginList()
+        loginSettingsScreen.assertDomainVisible(domain)
+        loginSettingsScreen.assertLoginCount(is: defaultNumRowsLoginsList + 1)
 
-            // Check to see how it works with multiple entries in the list- in this case, two for now
-            navigator.goto(HomePanelsScreen)
-            navigator.nowAt(HomePanelsScreen)
-            saveLogin(givenUrl: testSecondLoginPage)
-            openLoginsSettings()
-            loginSettingsScreen.waitForLoginList()
-            loginSettingsScreen.assertDomainVisible(domain)
-            loginSettingsScreen.assertLoginCount(is: defaultNumRowsLoginsList + 2)
-        }
+        // Check to see how it works with multiple entries in the list- in this case, two for now
+        navigator.goto(HomePanelsScreen)
+        navigator.nowAt(HomePanelsScreen)
+        saveLogin(givenUrl: testSecondLoginPage)
+        openLoginsSettings()
+        loginSettingsScreen.waitForLoginList()
+        loginSettingsScreen.assertDomainVisible(domain)
+        loginSettingsScreen.assertLoginCount(is: defaultNumRowsLoginsList + 2)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306965
@@ -327,11 +311,7 @@ class LoginTest: BaseTestCase {
         loginSettingsScreen.waitForInitialState()
         loginSettingsScreen.assertInitialButtonStates()
         loginSettingsScreen.createLoginManually()
-        if #unavailable(iOS 16) {
-            loginSettingsScreen.assertLoginCreatedFirstMatch()
-        } else {
-            loginSettingsScreen.assertLoginCreated(for: "https://testweb")
-        }
+        loginSettingsScreen.assertLoginCreated(for: "https://testweb")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306954
@@ -400,27 +380,18 @@ class LoginTest: BaseTestCase {
     // Smoketest
     // Regression
     func testVerifyUpdatedPasswordIsSaved() throws {
-        guard #available(iOS 16, *) else {
-            throw XCTSkip("Test not supported on iOS versions prior to iOS 16")
-        }
         validateChangedPasswordSavedState()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2798598
     // Regression
     func testVerifyUpdatedPasswordIsNotSaved() throws {
-        guard #available(iOS 16, *) else {
-            throw XCTSkip("Test not supported on iOS versions prior to iOS 16")
-        }
         validateChangedPasswordSavedState(isPasswordSaved: false)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3001341
     // Regression
     func testLoginFreshInstallMessage() throws {
-        if #unavailable(iOS 17) {
-            throw XCTSkip("setUp() fails to remove app intermittently")
-        }
         if #available(iOS 26, *) {
             throw XCTSkip("setUp() fails to remove app intermittently")
         }
@@ -499,9 +470,6 @@ class LoginTest: BaseTestCase {
     func testLoginCopyPaste() throws {
         openLoginsSettingsFromBrowserTab()
         createLoginManually()
-        guard #available(iOS 16, *) else {
-            throw XCTSkip("Test not supported on iOS versions prior to iOS 16")
-        }
         validateLoginTextFieldsCanBeCopied(indexField: 0, copiedText: "https://testweb", field: "website")
         if #available(iOS 26, *) {
             if iPad() {
@@ -573,12 +541,7 @@ class LoginTest: BaseTestCase {
         app.buttons["Passwords"].waitAndTap()
         let passwordSearchField = app.searchFields[passwordssQuery.searchPasswords]
         revealCalloutMenuItem(labelled: "Paste") {
-            if #available(iOS 17, *) {
-                passwordSearchField.press(forDuration: 1.5)
-            } else {
-                passwordSearchField.waitAndTap()
-                passwordSearchField.waitAndTap()
-            }
+            passwordSearchField.press(forDuration: 1.5)
         }.waitAndTap()
         mozWaitForElementToExist(passwordSearchField)
         XCTAssertEqual(passwordSearchField.value! as? String,

@@ -113,7 +113,6 @@ class BrowserViewController: UIViewController,
     /// Set when a widget search opens the address bar (cleared when editing session ends)
     private var pendingSearchAccessPoint: SearchAccessPoint?
     var searchLoader: SearchLoader?
-    var iOS15FindInPageBar: FindInPageBar? /* TODO: Remove once we drop iOS 15 support */
     var zoomPageBar: ZoomPageBar?
     var tabSwipeGestureHandler: TabSwipeGestureHandler?
     var microsurvey: MicrosurveyPromptView?
@@ -129,16 +128,7 @@ class BrowserViewController: UIViewController,
     let recordVisitManager: RecordVisitObserving
     let relayController: RelayControllerProtocol
 
-    private var _downloadLiveActivityWrapper: Any?
-
-    @available(iOS 17, *)
-    var downloadLiveActivityWrapper: DownloadLiveActivityWrapper? {
-        get {
-            return _downloadLiveActivityWrapper as? DownloadLiveActivityWrapper
-        } set(newValue) {
-            _downloadLiveActivityWrapper = newValue
-        }
-    }
+    var downloadLiveActivityWrapper: DownloadLiveActivityWrapper?
 
     // popover rotation handling
     var displayedPopoverController: UIViewController?
@@ -494,7 +484,6 @@ class BrowserViewController: UIViewController,
 
     var toolbarHelper: ToolbarHelperInterface = ToolbarHelper()
 
-    @available(iOS 13.4, *)
     func keyboardPressesHandler() -> KeyboardPressesHandler {
         if let existingHandler = keyboardPressesHandlerValue as? KeyboardPressesHandler {
             return existingHandler
@@ -678,8 +667,7 @@ class BrowserViewController: UIViewController,
                                                                                   traitCollection: traitCollection)
 
         isBottomSearchBar = effectiveSearchBarPosition == .bottom
-        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
-                                              doesFindInPageBarExist: iOS15FindInPageBar != nil)
+        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar)
         let newParent = isBottomSearchBar ? overKeyboardContainer : header
 
         addressToolbarContainer.progressBarAnchorView = nil
@@ -1314,17 +1302,10 @@ class BrowserViewController: UIViewController,
         applyTheme()
         setupAccessibleActions()
 
-        if #available(iOS 16.0, *) {
-            let clipboardHandler = DefaultClipboardBarDisplayHandler(prefs: profile.prefs,
-                                                                     windowUUID: windowUUID)
-            clipboardHandler.delegate = self
-            self.clipboardBarDisplayHandler = clipboardHandler
-        } else {
-            let clipboardHandler = LegacyClipboardBarDisplayHandler(prefs: profile.prefs,
-                                                                    tabManager: tabManager)
-            clipboardHandler.delegate = self
-            self.clipboardBarDisplayHandler = clipboardHandler
-        }
+        let clipboardHandler = DefaultClipboardBarDisplayHandler(prefs: profile.prefs,
+                                                                 windowUUID: windowUUID)
+        clipboardHandler.delegate = self
+        self.clipboardBarDisplayHandler = clipboardHandler
 
         navigationToolbarContainer.toolbarDelegate = self
         if let scrollController = scrollController as? LegacyTabScrollProvider {
@@ -1481,8 +1462,6 @@ class BrowserViewController: UIViewController,
             openRecentlyClosedTabs()
         case .StopDownloads:
             onStopDownloads(notificationWindowUUID: windowUUID)
-        case .SettingsDismissed:
-            onSettingsDismissed()
         case .ReadingListUpdated:
             updateReaderModeBar()
         default: break
@@ -1511,21 +1490,9 @@ class BrowserViewController: UIViewController,
                 .PageZoomSettingsChanged,
                 .RemoteTabNotificationTapped,
                 .StopDownloads,
-                .SettingsDismissed,
                 .ReadingListUpdated
             ]
         )
-    }
-
-    private func onSettingsDismissed() {
-        // FXIOS-13959: Changing address toolbar position from settings prevents content interaction homepage/webpage
-        // This bug is only happening in iOS 15 + 16
-        // Trigger a layout refresh to correctly position mask for translucent toolbars
-        // Remove when support for iOS 15 + 16 is dropped: FXIOS-14024
-        if #unavailable(iOS 17) {
-            view.setNeedsLayout()
-            view.layoutIfNeeded()
-        }
     }
 
     private func onStopDownloads(notificationWindowUUID: WindowUUID?) {
@@ -4442,32 +4409,7 @@ class BrowserViewController: UIViewController,
      }
 }
 
-extension BrowserViewController: LegacyClipboardBarDisplayHandlerDelegate {
-    func shouldDisplay(clipBoardURL url: URL) {
-        let viewModel = ButtonToastViewModel(
-            labelText: .GoToCopiedLink,
-            descriptionText: url.absoluteDisplayString,
-            buttonText: .GoButtonTittle
-        )
-
-        let toast = ButtonToast(
-            viewModel: viewModel,
-            theme: currentTheme(),
-            completion: { [weak self] buttonPressed in
-                if buttonPressed {
-                    let isPrivate = self?.tabManager.selectedTab?.isPrivate ?? false
-                    self?.openURLInNewTab(url, isPrivate: isPrivate)
-                }
-            }
-        )
-
-        clipboardBarDisplayHandler?.clipboardToast = toast
-        show(toast: toast, duration: LegacyClipboardBarDisplayHandler.UX.toastDelay)
-    }
-}
-
 extension BrowserViewController: ClipboardBarDisplayHandlerDelegate {
-    @available(iOS 16.0, *)
     func shouldDisplay() {
         let viewModel = ButtonToastViewModel(
             labelText: .GoToCopiedLink,
@@ -4595,10 +4537,6 @@ extension BrowserViewController: LegacyTabDelegate {
         let errorHelper = ErrorPageHelper(certStore: profile.certStore)
         tab.addContentScript(errorHelper, name: ErrorPageHelper.name())
 
-        let findInPageHelper = FindInPageHelper(tab: tab)
-        findInPageHelper.delegate = self
-        tab.addContentScript(findInPageHelper, name: FindInPageHelper.name())
-
         let adsHelper = AdsTelemetryHelper(tab: tab)
         tab.addContentScript(adsHelper, name: AdsTelemetryHelper.name())
 
@@ -4687,7 +4625,6 @@ extension BrowserViewController: LegacyTabDelegate {
 
     func tab(_ tab: Tab, didSelectFindInPageForSelection selection: String) {
         updateFindInPageVisibility(isVisible: true, withSearchText: selection)
-        iOS15FindInPageBar?.text = selection
     }
 
     func tab(_ tab: Tab, didSelectSearchWithFirefoxForSelection selection: String) {
@@ -5025,7 +4962,7 @@ extension BrowserViewController: TabManagerDelegate {
             bottomContentStackView.addArrangedViewToBottom(alert, completion: { self.view.layoutIfNeeded() })
         }
 
-        updateFindInPageVisibility(isVisible: false, tab: previousTab)
+        updateFindInPageVisibility(isVisible: false)
         dispatchBackForwardToolbarAction(canGoBack: selectedTab.canGoBack,
                                          canGoForward: selectedTab.canGoForward,
                                          windowUUID: windowUUID)
@@ -5327,8 +5264,7 @@ extension BrowserViewController: KeyboardHelperDelegate {
         if !isEditing {
             store.dispatch(ToolbarModernAction.didKeyboardRequestChange(shouldShow: false), forWindowUUID: windowUUID)
         }
-        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
-                                              doesFindInPageBarExist: iOS15FindInPageBar != nil)
+        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar)
         guard isSwipingTabsEnabled else { return }
         tabSwipeGestureHandler?.enablePanGestureOnHomepageIfNeeded()
     }

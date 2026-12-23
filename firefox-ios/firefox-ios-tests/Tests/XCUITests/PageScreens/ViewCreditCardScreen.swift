@@ -37,14 +37,10 @@ final class ViewCreditCardScreen {
                 let textField = app.textFields[detail]
                 BaseTestCase().mozWaitForElementToExist(textField)
                 XCTAssertTrue(textField.exists, "\(detail) does not exist (textField)")
-            } else if #available(iOS 16, *) {
+            } else {
                 let button = app.buttons[detail]
                 BaseTestCase().mozWaitForElementToExist(button)
                 XCTAssertTrue(button.exists, "\(detail) does not exist (button)")
-            } else {
-                let label = app.staticTexts[detail]
-                BaseTestCase().mozWaitForElementToExist(label)
-                XCTAssertTrue(label.exists, "\(detail) does not exist (label)")
             }
         }
     }

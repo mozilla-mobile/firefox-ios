@@ -336,16 +336,9 @@ struct SearchSettingsSelectors: SearchSettingsSelectorsSet {
         )
     }
 
-    /// Below iOS 17 the edit-mode delete control is labelled "Delete <name>" instead of "Remove <name>".
     func deleteEngineButton(named engineName: String) -> Selector {
-        let label: String
-        if #available(iOS 17, *) {
-            label = "Remove \(engineName)"
-        } else {
-            label = "Delete \(engineName)"
-        }
         return Selector.buttonByLabel(
-            label,
+            "Remove \(engineName)",
             description: "Edit-mode delete control of the '\(engineName)' search engine row",
             groups: ["settings", "search"]
         )

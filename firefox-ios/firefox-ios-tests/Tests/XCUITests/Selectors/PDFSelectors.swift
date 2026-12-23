@@ -27,8 +27,7 @@ struct PDFSelectors: PDFSelectorsSet {
 
         static var copy: String {
             if #available(iOS 26, *) { return "Copy" }
-            if #available(iOS 16, *) { return "Copy Link" }
-            return "Copy"
+            return "Copy Link"
         }
     }
 
