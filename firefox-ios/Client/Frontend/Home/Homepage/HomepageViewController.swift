@@ -81,7 +81,14 @@ final class HomepageViewController: UIViewController,
         return view.frame.size.width
     }
 
-    private lazy var nativeMenuHelper = HomeNativeMenuHelper(windowUUID: windowUUID, toastContainer: toastContainer)
+    private lazy var nativeMenuHelper = HomeNativeMenuHelper(
+        windowUUID: windowUUID,
+        toastContainer: toastContainer,
+        profile: profile,
+        bookmarksHandlerDelegate: bookmarksHandlerDelegate
+    )
+
+    private weak var bookmarksHandlerDelegate: BookmarksHandlerDelegate?
 
     // MARK: - Private constants
     private let profile: Profile
@@ -107,7 +114,8 @@ final class HomepageViewController: UIViewController,
          toastContainer: UIView,
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          logger: Logger = DefaultLogger.shared,
-         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5)
+         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5),
+         bookmarksHandlerDelegate: BookmarksHandlerDelegate? = nil,
     ) {
         self.windowUUID = windowUUID
         self.themeManager = themeManager
@@ -120,6 +128,7 @@ final class HomepageViewController: UIViewController,
         self.toastContainer = toastContainer
         self.logger = logger
         self.trackingImpressionsThrottler = throttler
+        self.bookmarksHandlerDelegate = bookmarksHandlerDelegate
 
         // FXIOS-11490: This should be refactored when we refactor CFR to adhere to Redux
         let jumpBackInContextualViewProvider = ContextualHintViewProvider(
@@ -641,7 +650,6 @@ final class HomepageViewController: UIViewController,
 
         collectionView.keyboardDismissMode = .onDrag
         collectionView.contentInsetAdjustmentBehavior = .never
-        collectionView.addGestureRecognizer(longPressRecognizer)
         collectionView.showsVerticalScrollIndicator = false
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.backgroundColor = .clear
@@ -1139,37 +1147,6 @@ final class HomepageViewController: UIViewController,
         overlayManager.cancelEditing(shouldCancelLoading: false)
     }
 
-    // MARK: Long Press (Photon Action Sheet)
-    private lazy var longPressRecognizer: UILongPressGestureRecognizer = {
-        return UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress))
-    }()
-
-    @objc
-    private func handleLongPress(_ longPressGestureRecognizer: UILongPressGestureRecognizer) {
-        guard longPressGestureRecognizer.state == .began else { return }
-        let point = longPressGestureRecognizer.location(in: collectionView)
-        guard let indexPath = collectionView?.indexPathForItem(at: point),
-              let item = dataSource?.itemIdentifier(for: indexPath),
-              let section = dataSource?.sectionIdentifier(for: indexPath.section),
-              let sourceView = collectionView?.cellForItem(at: indexPath)
-        else {
-            self.logger.log(
-                "Context menu handling skipped: No valid indexPath, item, section or sourceView found at \(point)",
-                level: .debug,
-                category: .homepage
-            )
-            return
-        }
-
-        // Skip top sites since it uses native UIMenu
-        if case .topSites = section {
-            return
-        }
-        if section.canHandleLongPress && item.canHandleLongPress {
-            navigateToContextMenu(for: item, sourceView: sourceView)
-        }
-    }
-
     private func navigateToPocketLearnMore() {
         store.dispatch(
             NavigationBrowserAction(
@@ -1180,22 +1157,6 @@ final class HomepageViewController: UIViewController,
                 ),
                 windowUUID: self.windowUUID,
                 actionType: NavigationBrowserActionType.tapOnLink
-            )
-        )
-    }
-
-    private func navigateToContextMenu(for item: HomepageItem, sourceView: UIView? = nil) {
-        let configuration = ContextMenuConfiguration(
-            site: getSiteForContextMenu(for: item),
-            menuType: MenuType(homepageItem: item),
-            sourceView: sourceView,
-            toastContainer: toastContainer
-        )
-        store.dispatch(
-            NavigationBrowserAction(
-                navigationDestination: NavigationDestination(.contextMenu, contextMenuConfiguration: configuration),
-                windowUUID: windowUUID,
-                actionType: NavigationBrowserActionType.longPressOnCell
             )
         )
     }
@@ -1431,23 +1392,6 @@ final class HomepageViewController: UIViewController,
         ) as? NewsTransitionHeaderCell
     }
 
-    private func getSiteForContextMenu(for item: HomepageItem) -> Site? {
-        switch item {
-        case .topSite(let state, _):
-            return state.site
-        case .jumpBackIn(let config):
-            return Site.createBasicSite(url: config.siteURL, title: config.titleText)
-        case .jumpBackInSyncedTab(let config):
-            return Site.createBasicSite(url: config.url.absoluteString, title: config.titleText)
-        case .bookmark(let state):
-            return Site.createBasicSite(url: state.site.url, title: state.site.title)
-        case .merino(let state, _):
-            return Site.createBasicSite(url: state.url?.absoluteString ?? "", title: state.title)
-        default:
-            return nil
-        }
-    }
-
     // MARK: - UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let item = dataSource?.itemIdentifier(for: indexPath) else {
@@ -1519,38 +1463,57 @@ final class HomepageViewController: UIViewController,
         }
     }
 
-    func collectionView(
-        _ collectionView: UICollectionView,
-        previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
-    ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
         return targetedPreview(for: indexPath)
     }
 
-    func collectionView(
-        _ collectionView: UICollectionView,
-        previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
-    ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
         return targetedPreview(for: indexPath)
     }
 
     private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
-        guard let topSiteCell = collectionView?.cellForItem(at: indexPath) as? TopSiteCell else {
+        let cell = collectionView?.cellForItem(at: indexPath)
+        let view: UIView
+        let path: UIBezierPath
+
+        switch cell {
+        case let topSiteCell as TopSiteCell:
+            view = topSiteCell.rootContainer
+            path = topSiteCell.contextMenuPreviewPath
+        case let jumpBackInCell as JumpBackInCell:
+            view = jumpBackInCell.contentView
+            path = jumpBackInCell.contextMenuPreviewPath
+        case let bookmarksCell as BookmarksCell:
+            view = bookmarksCell.contentView
+            path = bookmarksCell.contextMenuPreviewPath
+        case let storyCell as StoryCell:
+            view = storyCell.contentView
+            path = storyCell.contextMenuPreviewPath
+        default:
             return nil
         }
 
-        let view = topSiteCell.rootContainer
         // `UITargetedPreview(view:)` throws if the view isn't in a window.
         guard view.window != nil else { return nil }
         let parameters = UIPreviewParameters()
-        parameters.visiblePath = topSiteCell.contextMenuPreviewPath
+        parameters.visiblePath = path
+        parameters.shadowPath = UIBezierPath()
         return UITargetedPreview(view: view, parameters: parameters)
     }
 
     func collectionView(_ collectionView: UICollectionView,
-                        contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first else {
+            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
+            let menu = nativeMenuHelper.emptySpaceMenu()
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+        }
+
         guard let dataSource,
               let section = dataSource.sectionIdentifier(for: indexPath.section),
               section.canHandleLongPress,
@@ -1560,19 +1523,6 @@ final class HomepageViewController: UIViewController,
         else { return nil }
 
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
-    }
-
-    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` means empty space was long pressed.
-    @available(iOS 16.0, *)
-    func collectionView(_ collectionView: UICollectionView,
-                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
-                        point: CGPoint) -> UIContextMenuConfiguration? {
-        guard let indexPath = indexPaths.first else {
-            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
-            let menu = nativeMenuHelper.emptySpaceMenu()
-            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
-        }
-        return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
     }
 
     private func presentAddShortcutAlert() {

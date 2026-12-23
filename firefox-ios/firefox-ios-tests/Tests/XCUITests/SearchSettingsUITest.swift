@@ -26,114 +26,86 @@ class SearchSettingsUITests: BaseTestCase {
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2435664
+    // Smoketest
     func testDefaultSearchEngine() {
         // Check the default browser
-        let defaultSearchEngine = app.tables.cells.element(boundBy: 0)
-        mozWaitForElementToExist(app.tables.cells.staticTexts[defaultSearchEngine1])
+        searchSettingsScreen.assertDefaultSearchEngine(is: defaultSearchEngine1)
 
         // Change to another browser and check it is set as default
-        defaultSearchEngine.waitAndTap()
-        let listOfEngines = app.tables
-        listOfEngines.staticTexts[defaultSearchEngine2].waitAndTap()
-        mozWaitForElementToExist(app.tables.cells.staticTexts[defaultSearchEngine2])
+        searchSettingsScreen.selectDefaultSearchEngine(named: defaultSearchEngine2)
+        searchSettingsScreen.assertDefaultSearchEngine(is: defaultSearchEngine2)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2353247
+    // Smoketest
     func testCustomSearchEngineIsEditable() {
-        // Add a custom search engine
+        // Add a custom search engine and check that it appears on the list
         addCustomSearchEngine()
-        // Check that the custom search appears on the list
-        mozWaitForElementToExist(app.tables.cells.staticTexts[customSearchEngine["name"]!])
 
         // Check that it can be edited
-        XCTAssertTrue(app.buttons["Edit"].isEnabled)
-        app.buttons["Edit"].waitAndTap()
-        XCTAssertTrue(app.buttons["Done"].isEnabled)
-        if #unavailable(iOS 17) {
-            mozWaitForElementToExist(app.tables.buttons["Delete \(customSearchEngine["name"]!)"])
-        } else {
-            mozWaitForElementToExist(app.tables.buttons["Remove \(customSearchEngine["name"]!)"])
-        }
+        searchSettingsScreen.assertEditButton(isEnabled: true)
+        searchSettingsScreen.tapEditButton()
+        searchSettingsScreen.assertDoneButtonIsEnabled()
+        searchSettingsScreen.assertDeleteControlExists(forEngine: customSearchEngine["name"]!)
     }
 
     private func addCustomSearchEngine() {
-        app.tables.cells[AccessibilityIdentifiers.Settings.Search.customEngineViewButton].waitAndTap()
-        mozWaitForElementToExist(app.tables.cells.staticTexts["Search Engine"])
-        app.tables.cells.textViews["customEngineTitle"].tapAndTypeText(customSearchEngine["name"]!)
-
-        app.tables.cells.textViews["customEngineUrl"].tapAndTypeText(customSearchEngine["url"]!)
-        app.buttons["Save"].waitAndTap(timeout: 5)
+        searchSettingsScreen.addCustomSearchEngine(title: customSearchEngine["name"]!, url: customSearchEngine["url"]!)
         // Check that custom engine has been added successfully
-        mozWaitForElementToExist(app.tables.cells.staticTexts[customSearchEngine["name"]!])
+        searchSettingsScreen.assertSearchEngineExists(named: customSearchEngine["name"]!)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2353248
     // Regression
     func testCustomSearchEngineAsDefaultIsNotEditable() {
         // Edit is disabled
-        XCTAssertFalse(app.buttons["Edit"].isEnabled)
+        searchSettingsScreen.assertEditButton(isEnabled: false)
 
         addCustomSearchEngine()
         // Edit is enabled
-        XCTAssertTrue(app.buttons["Edit"].isEnabled)
+        searchSettingsScreen.assertEditButton(isEnabled: true)
 
         // Select the custom engine as the default one
-        let defaultSearchEngine = app.tables.cells.element(boundBy: 0)
-        defaultSearchEngine.waitAndTap()
-        let listOfEngines = app.tables
-        listOfEngines.staticTexts[customSearchEngine["name"]!].waitAndTap()
+        searchSettingsScreen.selectDefaultSearchEngine(named: customSearchEngine["name"]!)
         // Edit is disabled
-        XCTAssertFalse(app.buttons["Edit"].isEnabled)
+        searchSettingsScreen.assertEditButton(isEnabled: false)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2353249
     func testNavigateToSearchPickerTurnsOffEditing() {
         // Edit is disabled
-        XCTAssertFalse(app.buttons["Edit"].isEnabled)
+        searchSettingsScreen.assertEditButton(isEnabled: false)
 
         addCustomSearchEngine()
         // Edit is enabled
-        XCTAssertTrue(app.buttons["Edit"].isEnabled)
-        app.buttons["Edit"].waitAndTap()
-        XCTAssertTrue(app.buttons["Done"].isEnabled)
+        searchSettingsScreen.assertEditButton(isEnabled: true)
+        searchSettingsScreen.tapEditButton()
+        searchSettingsScreen.assertDoneButtonIsEnabled()
 
         // Navigate to the search engine picker and back
-        let defaultSearchEngine = app.tables.cells.element(boundBy: 0)
-        defaultSearchEngine.waitAndTap()
-        app.buttons["Cancel"].waitAndTap()
+        searchSettingsScreen.openAndCancelDefaultSearchEnginePicker()
 
         // Check to see we're not in editing state, edit is enable and done does not appear
-        XCTAssertTrue(app.buttons["Edit"].isEnabled)
-        mozWaitForElementToNotExist(app.buttons["Done"])
+        searchSettingsScreen.assertEditButton(isEnabled: true)
+        searchSettingsScreen.assertDoneButtonDoesNotExist()
 
-        // Make sure switches are there
-        if isFennec {
-            XCTAssertEqual(app.tables.cells.switches.count, app.tables.cells.count - 3)
-        } else {
-            // Enhanced search suggestion experiment is turned off on firefox
-            // Suggestion switches are not available
-            XCTAssertEqual(app.tables.cells.switches.count, app.tables.cells.count - 2)
-        }
+        // Make sure switches are there. Firefox Suggest is turned off on Firefox, so only Fennec has its row
+        searchSettingsScreen.assertAllRowsHaveSwitches(
+            except: isFennec ? [.defaultEngine, .addEngine, .suggestLearnMore] : [.defaultEngine, .addEngine]
+        )
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2353250
     // Regression
     func testDeletingLastCustomEngineExitsEditing() {
         // Edit is disabled
-        XCTAssertFalse(app.buttons["Edit"].isEnabled)
+        searchSettingsScreen.assertEditButton(isEnabled: false)
         // Add a custom search engine
         addCustomSearchEngine()
-        XCTAssertTrue(app.buttons["Edit"].isEnabled)
-        app.buttons["Edit"].waitAndTap()
+        searchSettingsScreen.assertEditButton(isEnabled: true)
         // Remove the custom search engine and check that edit is disabled
-        let tablesQuery = app.tables
-        if #unavailable(iOS 17) {
-            tablesQuery.buttons["Delete \(customSearchEngine["name"]!)"].waitAndTap()
-        } else {
-            tablesQuery.buttons["Remove \(customSearchEngine["name"]!)"].waitAndTap()
-        }
-        tablesQuery.buttons[AccessibilityIdentifiers.Settings.Search.deleteButton].waitAndTap()
-        XCTAssertFalse(app.buttons["Edit"].isEnabled)
+        searchSettingsScreen.deleteCustomSearchEngine(named: customSearchEngine["name"]!)
+        searchSettingsScreen.assertEditButton(isEnabled: false)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4146325
@@ -178,6 +150,7 @@ class SearchSettingsSuggestUITests: BaseTestCase {
     private var settingScreen: SettingScreen!
     private var searchSettingsScreen: SearchSettingsScreen!
     private var browserScreen: BrowserScreen!
+    private var tabTrayScreen: TabTrayScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -186,6 +159,7 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         settingScreen = SettingScreen(app: app)
         searchSettingsScreen = SearchSettingsScreen(app: app)
         browserScreen = BrowserScreen(app: app)
+        tabTrayScreen = TabTrayScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2753086
@@ -341,18 +315,17 @@ class SearchSettingsSuggestUITests: BaseTestCase {
     /// Leaves one page in browsing history and another bookmarked, with no tab open for either, so
     /// that each row in the address bar can only come from the source being asserted on.
     private func seedHistoryAndBookmark() {
-        navigator.openURL(path(forTestPage: TestPages.mozillaBook))
+        browserScreen.openURL(path(forTestPage: TestPages.mozillaBook))
         waitUntilPageLoad()
-        navigator.nowAt(BrowserTab)
 
-        navigator.openNewURL(urlString: path(forTestPage: TestPages.exampleHTML))
+        toolbarScreen.openNewTabFromTabTray()
+        browserScreen.openTypedURL(path(forTestPage: TestPages.exampleHTML))
         waitUntilPageLoad()
-        navigator.nowAt(BrowserTab)
-        navigator.performAction(Action.Bookmark)
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.tapBookmarkPage()
 
-        waitForTabsButton()
-        navigator.goto(CloseTabMenu)
-        navigator.performAction(Action.AcceptRemovingAllTabs)
+        toolbarScreen.openTabTray()
+        tabTrayScreen.closeAllTabs()
     }
 
     private func openSearchSettings() {
@@ -362,12 +335,9 @@ class SearchSettingsSuggestUITests: BaseTestCase {
         searchSettingsScreen.assertNavBarVisible()
     }
 
-    /// Backs out with direct taps, as the screen graph has no route out of SearchSettings: settings
-    /// was opened by tapping rather than through the navigator, so no return path was recorded.
     private func openNewTabFromSearchSettings() {
         searchSettingsScreen.tapOnBackButton()
         settingScreen.closeSettingsWithDoneButton()
-        navigator.nowAt(NewTabScreen)
-        navigator.createNewTab()
+        toolbarScreen.openNewTabFromTabTray()
     }
 }

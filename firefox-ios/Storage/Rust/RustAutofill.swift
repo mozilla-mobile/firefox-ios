@@ -318,7 +318,7 @@ public class RustAutofill: KeyManager, @unchecked Sendable {
                  let result = try storage.scrubUndecryptableCreditCardDataForRemoteReplacement()
 
                 if result.totalScrubbedRecords > 0 {
-                    GleanMetrics.UserCreditCards.undecryptableCount.add(Int32(result.totalScrubbedRecords))
+                    GleanMetrics.UserCreditCards.undecryptableCount.add(UInt32(clamping: result.totalScrubbedRecords))
                 }
                 completionHandler(true)
             } catch let err as NSError {

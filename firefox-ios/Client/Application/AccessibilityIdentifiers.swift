@@ -343,14 +343,38 @@ enum AccessibilityIdentifiers {
             static let category = "Category"
             static let itemCell = "PocketCell"
             static let footerLearnMoreLabel = "Pocket.footerLearnMoreLabel"
+
+            enum ContextMenu {
+                static let openInNewTab = "Pocket.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "Pocket.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "Pocket.ContextMenu.Bookmark"
+                static let removeBookmark = "Pocket.ContextMenu.RemoveBookmark"
+                static let share = "Pocket.ContextMenu.Share"
+            }
         }
 
         enum JumpBackIn {
             static let itemCell = "JumpBackInCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "JumpBackIn.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "JumpBackIn.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "JumpBackIn.ContextMenu.Bookmark"
+                static let removeBookmark = "JumpBackIn.ContextMenu.RemoveBookmark"
+                static let share = "JumpBackIn.ContextMenu.Share"
+            }
         }
 
         enum Bookmarks {
             static let itemCell = "BookmarksCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "Bookmarks.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "Bookmarks.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "Bookmarks.ContextMenu.Bookmark"
+                static let removeBookmark = "Bookmarks.ContextMenu.RemoveBookmark"
+                static let share = "Bookmarks.ContextMenu.Share"
+            }
         }
 
         enum SyncedTab {
@@ -1082,6 +1106,8 @@ enum AccessibilityIdentifiers {
     enum Alert {
         static let cancelDownloadResume = "cancelDownloadAlert.resume"
         static let cancelDownloadCancel = "cancelDownloadAlert.cancel"
+        static let downloadNow = "downloadAlert.downloadNow"
+        static let downloadCancel = "downloadAlert.cancel"
     }
 
     enum ZoomPageBar {

@@ -59,8 +59,8 @@ class DownloadHelper: NSObject {
     }
 
     @MainActor
-    func downloadViewModel(windowUUID: WindowUUID,
-                           okAction: @MainActor @escaping (HTTPDownload) -> Void) -> PhotonActionSheetViewModel? {
+    func downloadAlert(windowUUID: WindowUUID,
+                       okAction: @MainActor @escaping (HTTPDownload) -> Void) -> UIAlertController? {
         var requestUrl = request.url
         if let url = requestUrl, url.scheme == "blob" {
             requestUrl = url.removeBlobFromUrl()
@@ -74,43 +74,20 @@ class DownloadHelper: NSObject {
                                           request: request)
         else { return nil }
 
-        let expectedSize = download.totalBytesExpected != nil ? ByteCountFormatter.string(
-            fromByteCount: download.totalBytesExpected!,
-            countStyle: .file
-        ) : nil
-
-        var filenameItem: SingleActionViewModel
-        var modelText = host
-
         // This size reflects the (possibly compressed) download size of the file, not necessarily its true size.
         // e.g. In the case of gzip content (FXIOS-9039)
-        if let expectedSize = expectedSize {
-            modelText = "\(expectedSize) — \(host)"
+        let expectedSize = download.totalBytesExpected.map {
+            ByteCountFormatter.string(fromByteCount: $0, countStyle: .file)
         }
+        let message = expectedSize.map { "\($0) — \(host)" } ?? host
 
-        filenameItem = SingleActionViewModel(title: download.filename,
-                                             text: modelText,
-                                             iconString: "file",
-                                             iconAlignment: .right,
-                                             bold: true,
-                                             customRender: { label, contentView in
-            label.numberOfLines = 2
-            label.font = FXFontStyles.Bold.body.scaledFont()
-            label.lineBreakMode = .byCharWrapping
-        }, customHeight: { _ in
-            return 80
-        })
-
-        let downloadFileItem = SingleActionViewModel(title: .OpenInDownloadHelperAlertDownloadNow,
-                                                     iconString: StandardImageIdentifiers.Large.download) { _ in
+        let alert = AlertController(title: download.filename, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: .OpenInDownloadHelperAlertDownloadNow, style: .default) { _ in
             okAction(download)
             TelemetryWrapper.recordEvent(category: .action, method: .tap, object: .downloadNowButton)
-        }
-
-        let actions = [[filenameItem.items], [downloadFileItem.items]]
-        return PhotonActionSheetViewModel(actions: actions,
-                                          closeButtonTitle: .CancelString,
-                                          title: download.filename,
-                                          modalStyle: .overCurrentContext)
+        }, accessibilityIdentifier: AccessibilityIdentifiers.Alert.downloadNow)
+        alert.addAction(UIAlertAction(title: .CancelString, style: .cancel),
+                        accessibilityIdentifier: AccessibilityIdentifiers.Alert.downloadCancel)
+        return alert
     }
 }

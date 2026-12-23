@@ -4178,7 +4178,7 @@ class BrowserViewController: UIViewController,
         if UIDevice.current.userInterfaceIdiom == .pad {
             let windowManager: WindowManager = AppContainer.shared.resolve()
             let windowCountExtras = [
-                TelemetryWrapper.EventExtraKey.windowCount.rawValue: Int64(windowManager.windows.count)
+                TelemetryWrapper.EventExtraKey.windowCount.rawValue: UInt64(windowManager.windows.count)
             ]
             TelemetryWrapper.recordEvent(category: .information,
                                          method: .background,
@@ -5168,10 +5168,10 @@ extension BrowserViewController: TabManagerDelegate {
     }
 
     func updateTabCountUsingTabManager(_ tabManager: TabManager, animated: Bool = true) {
-        if let selectedTab = tabManager.selectedTab {
-            let count = selectedTab.isPrivate ? tabManager.privateTabs.count : tabManager.normalTabs.count
-            updateToolbarTabCount(count)
+        if tabManager.selectedTab != nil {
+            updateToolbarTabCount(tabManager.tabsInCurrentGroup.count)
         }
+        updateTabGroupsToolbarButton(TabGroupsToolbarButtonConfiguration(tabManager: tabManager))
     }
 
     func tabManagerUpdateCount() {
@@ -5186,6 +5186,15 @@ extension BrowserViewController: TabManagerDelegate {
         else { return }
 
         store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: count), forWindowUUID: windowUUID)
+    }
+
+    private func updateTabGroupsToolbarButton(_ configuration: TabGroupsToolbarButtonConfiguration?) {
+        guard let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID),
+              toolbarState.tabGroupsButton != configuration
+        else { return }
+
+        store.dispatch(ToolbarModernAction.tabGroupsButtonChanged(configuration: configuration),
+                       forWindowUUID: windowUUID)
     }
 }
 

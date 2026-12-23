@@ -56,7 +56,7 @@ class TelemetryWrapperTests: XCTestCase {
 
     func test_mobileBookmarksQuantity_GleanIsCalled() {
         let quantityKey = TelemetryWrapper.EventExtraKey.mobileBookmarksQuantity.rawValue
-        let expectedQuantity: Int64 = 13
+        let expectedQuantity: UInt64 = 13
         let extras = [quantityKey: expectedQuantity]
 
         TelemetryWrapper.recordEvent(category: .information,
@@ -352,7 +352,7 @@ class TelemetryWrapperTests: XCTestCase {
     }
 
     func test_loginsSavedAll_GleanIsCalled() {
-        let expectedLoginsCount: Int64 = 5
+        let expectedLoginsCount: UInt64 = 5
         let extra = [TelemetryWrapper.EventExtraKey.loginsQuantity.rawValue: expectedLoginsCount]
         TelemetryWrapper.recordEvent(
             category: .information,
@@ -391,8 +391,8 @@ class TelemetryWrapperTests: XCTestCase {
     // MARK: - Address autofill
 
     func test_addressSavedAll_GleanIsCalledWithQuantity() {
-        let expectedAddressesCount: Int64 = 5
-        let extras: [String: Any] = [TelemetryWrapper.EventExtraKey.AddressTelemetry.count.rawValue: Int64(5)]
+        let expectedAddressesCount: UInt64 = 5
+        let extras: [String: Any] = [TelemetryWrapper.EventExtraKey.AddressTelemetry.count.rawValue: UInt64(5)]
         TelemetryWrapper.recordEvent(
             category: .information,
             method: .foreground,
@@ -555,7 +555,7 @@ class TelemetryWrapperTests: XCTestCase {
     }
 
     func test_creditCardSavedAll_GleanIsCalled() {
-        let expectedCreditCardsCount: Int64 = 5
+        let expectedCreditCardsCount: UInt64 = 5
         let extra = [TelemetryWrapper.EventExtraKey.creditCardsQuantity.rawValue: expectedCreditCardsCount]
         TelemetryWrapper.recordEvent(
             category: .information,
@@ -795,7 +795,7 @@ extension XCTestCase {
     }
 
     func testCounterMetricRecordingSuccess(metric: CounterMetricType,
-                                           value: Int32 = 1,
+                                           value: UInt32 = 1,
                                            file: StaticString = #filePath,
                                            line: UInt = #line) {
         XCTAssertNotNil(metric.testGetValue(), "Should have value on counter metric \(metric)", file: file, line: line)
@@ -817,7 +817,7 @@ extension XCTestCase {
     }
 
     func testQuantityMetricSuccess(metric: QuantityMetricType,
-                                   expectedValue: Int64,
+                                   expectedValue: UInt64,
                                    failureMessage: String,
                                    file: StaticString = #filePath,
                                    line: UInt = #line) {

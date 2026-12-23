@@ -286,13 +286,16 @@ final class InstallationTelemetryServiceTests: XCTestCase {
     }
 
     func testUpdateInstallationHistory_whenCounterCanReachMaximum_recordsMaximumCounter() async throws {
-        mockHistoryStore.value = InstallationHistory(installCounter: Int64.max - 1, lastSeenDate: mockDateProvider.fixedDate)
+        mockHistoryStore.value = InstallationHistory(
+            installCounter: UInt64.max - 1,
+            lastSeenDate: mockDateProvider.fixedDate
+        )
 
         try await createSubject().updateInstallationHistory()
 
-        XCTAssertEqual(mockHistoryStore.value?.installCounter, Int64.max)
+        XCTAssertEqual(mockHistoryStore.value?.installCounter, UInt64.max)
         XCTAssertEqual(mockHistoryStore.saveCalled, 1)
-        XCTAssertEqual(mockGleanWrapper.savedQuantities, [Int64.max])
+        XCTAssertEqual(mockGleanWrapper.savedQuantities, [UInt64.max])
     }
 
     func testUpdateInstallationHistory_whenCounterIsAtMaximum_preservesMaximumCounter() async throws {
@@ -303,7 +306,7 @@ final class InstallationTelemetryServiceTests: XCTestCase {
         XCTAssertEqual(mockHistoryStore.value,
                        InstallationHistory(installCounter: .max, lastSeenDate: mockDateProvider.fixedDate))
         XCTAssertEqual(mockHistoryStore.saveCalled, 1)
-        XCTAssertEqual(mockGleanWrapper.savedQuantities, [Int64.max])
+        XCTAssertEqual(mockGleanWrapper.savedQuantities, [UInt64.max])
         XCTAssertEqual(mockGleanWrapper.submitPingCalled, 1)
         XCTAssertEqual(installationPrefs.boolForKey(PrefsKeys.installationProcessedKey), true)
     }

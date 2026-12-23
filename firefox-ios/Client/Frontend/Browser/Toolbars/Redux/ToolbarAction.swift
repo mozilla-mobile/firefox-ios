@@ -37,6 +37,9 @@ enum ToolbarModernAction: ModernAction {
     /// The number of tabs in the window changed.
     case numberOfTabsChanged(count: Int)
 
+    /// The tab count or selected group that the Tab Groups tabs button shows changed.
+    case tabGroupsButtonChanged(configuration: TabGroupsToolbarButtonConfiguration?)
+
     /// Enables or disables address bar animations. Disabled by the tab tray and tab swipes, and stays
     /// disabled until a non-homepage URL change or the next edit session re-enables it.
     case animationStateChanged(shouldAnimate: Bool)

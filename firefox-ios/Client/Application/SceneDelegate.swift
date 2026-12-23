@@ -22,6 +22,7 @@ class SceneDelegate: UIResponder,
     var routeBuilder = RouteBuilder()
     lazy var browserDataTransferActivityHandler = BrowserDataTransferActivityHandler()
     var shareTelemetry: ShareTelemetry = AppContainer.shared.resolve()
+    lazy var themeManager: ThemeManager = AppContainer.shared.resolve()
 
     private let logger: Logger = DefaultLogger.shared
     private let tabErrorTelemetryHelper = TabErrorTelemetryHelper.shared
@@ -166,6 +167,20 @@ class SceneDelegate: UIResponder,
                                                  tabSetting: NewTabAccessors.getNewTabPage(profile.prefs))
         else { return }
         handle(route: route)
+    }
+
+    /// Scenes can only be observed for trait changes from iOS 17, where the theme manager does it itself.
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        didUpdate previousCoordinateSpace: UICoordinateSpace,
+        interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
+        traitCollection previousTraitCollection: UITraitCollection
+    ) {
+        guard #unavailable(iOS 17.0),
+              let windowUUID = sceneCoordinator?.windowUUID,
+              windowScene.traitCollection.userInterfaceStyle != previousTraitCollection.userInterfaceStyle
+        else { return }
+        themeManager.systemAppearanceDidChange(for: windowUUID)
     }
 
     func handleOpenURL(_ url: URL) {

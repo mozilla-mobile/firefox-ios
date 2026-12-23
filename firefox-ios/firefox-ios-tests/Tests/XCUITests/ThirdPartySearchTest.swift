@@ -70,11 +70,32 @@ class ThirdPartySearchTest: BaseTestCase {
         addCustomSearchEngine()
         closeSearchSettings()
 
+        // Search with the added engine
         browserScreen.searchFromAddressBar(term: "window")
-        searchScreen.assertSearchEngineButtonExists(named: customEngineName)
-        browserScreen.tapCancelButtonOnUrlBarExist()
+        searchScreen.tapSearchEngineButton(named: customEngineName)
+        waitUntilPageLoad()
+        browserScreen.assertAddressBarValueEquals("developer.mozilla.org")
 
+        // Make the added engine the default and search with Go
         openSearchSettings()
+        searchSettingsScreen.selectDefaultSearchEngine(named: customEngineName)
+        searchSettingsScreen.assertDefaultSearchEngine(is: customEngineName)
+        closeSearchSettings()
+        browserScreen.searchFromAddressBar(term: "window")
+        browserScreen.typeOnSearchBar(text: "\n")
+        waitUntilPageLoad()
+        browserScreen.assertAddressBarValueEquals("developer.mozilla.org")
+
+        // Search with another listed engine
+        browserScreen.searchFromAddressBar(term: "window")
+        searchScreen.tapSearchEngineButton(named: defaultSearchEngine2)
+        waitUntilPageLoad()
+        browserScreen.assertAddressBarValueEquals("bing.com")
+
+        // The default engine can't be deleted, so restore Google as the default first
+        openSearchSettings()
+        searchSettingsScreen.selectDefaultSearchEngine(named: defaultSearchEngine1)
+        searchSettingsScreen.assertDefaultSearchEngine(is: defaultSearchEngine1)
         searchSettingsScreen.deleteCustomSearchEngine(named: customEngineName)
         closeSearchSettings()
 

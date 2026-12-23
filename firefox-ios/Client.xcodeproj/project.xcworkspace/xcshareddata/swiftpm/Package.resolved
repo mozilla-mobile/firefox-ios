@@ -1,5 +1,5 @@
 {
-  "originHash" : "601382e9a30ef5a3b1b57638217bc733ac3b7e88f057f2e1658e4b50c6e03b44",
+  "originHash" : "24ec05467765b1535a738fedf2a712ab022a8756c47a4961f0f5243ae5c0bfd9",
   "pins" : [
     {
       "identity" : "a-star",
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mozilla/glean-swift",
       "state" : {
-        "revision" : "69cfeb8513a17d86c560e6df6dfefd97aa5cc700",
-        "version" : "71.0.0"
+        "revision" : "b5e3d9f79f74d22200c7a3357c6fd1c6d86c5c53",
+        "version" : "72.1.1"
       }
     },
     {

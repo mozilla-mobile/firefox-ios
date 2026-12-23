@@ -137,6 +137,64 @@ final class DefaultThemeManagerTests: XCTestCase {
         XCTAssertEqual(sut.getCurrentTheme(for: windowUUID).type, expectedResult)
     }
 
+    func testDTM_systemAppearanceDidChange_withSystemThemeOn_reappliesThemeToThatWindowOnly() throws {
+        let notificationCenter = MockNotificationCenter()
+        let sut = createSubject(with: userDefaults, notificationCenter: notificationCenter)
+        sut.setWindow(UIWindow(windowScene: try XCTUnwrap(windowScene)), for: WindowUUID())
+        sut.setSystemTheme(isOn: true)
+        notificationCenter.postCallCount = 0
+
+        sut.systemAppearanceDidChange(for: windowUUID)
+
+        XCTAssertEqual(notificationCenter.postCallCount, 1)
+        XCTAssertEqual(notificationCenter.savePostName, .ThemeDidChange)
+        let userInfo = try XCTUnwrap(notificationCenter.saveUserInfo as? [AnyHashable: Any])
+        XCTAssertEqual(userInfo[WindowUUID.userInfoKey] as? WindowUUID, windowUUID)
+    }
+
+    func testDTM_systemAppearanceDidChange_withSystemThemeOff_doesNotReapplyTheme() {
+        let notificationCenter = MockNotificationCenter()
+        let sut = createSubject(with: userDefaults, notificationCenter: notificationCenter)
+        sut.setSystemTheme(isOn: false)
+        notificationCenter.postCallCount = 0
+
+        sut.systemAppearanceDidChange(for: windowUUID)
+
+        XCTAssertEqual(notificationCenter.postCallCount, 0)
+    }
+
+    func testDTM_systemAppearanceDidChange_forUnknownWindow_doesNotReapplyTheme() {
+        let notificationCenter = MockNotificationCenter()
+        let sut = createSubject(with: userDefaults, notificationCenter: notificationCenter)
+        sut.setSystemTheme(isOn: true)
+        notificationCenter.postCallCount = 0
+
+        sut.systemAppearanceDidChange(for: WindowUUID())
+
+        XCTAssertEqual(notificationCenter.postCallCount, 0)
+    }
+
+    func testDTM_sceneInterfaceStyleChanges_withSystemThemeOn_appliesNewSystemTheme() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("Scene trait observation requires iOS 17") }
+        let windowScene = try XCTUnwrap(windowScene)
+        let notificationCenter = MockNotificationCenter()
+        let sut = createSubject(with: userDefaults, notificationCenter: notificationCenter)
+        sut.setSystemTheme(isOn: true)
+        let themeDidChange = expectation(description: "Theme is reapplied after the scene style changes")
+        notificationCenter.postCalled = { name in
+            if name == .ThemeDidChange { themeDidChange.fulfill() }
+        }
+        addTeardownBlock { @MainActor in
+            windowScene.traitOverrides.remove(UITraitUserInterfaceStyle.self)
+        }
+
+        let isSystemDark = windowScene.traitCollection.userInterfaceStyle == .dark
+        windowScene.traitOverrides.userInterfaceStyle = isSystemDark ? .light : .dark
+
+        wait(for: [themeDidChange], timeout: 2)
+        XCTAssertEqual(sut.getCurrentTheme(for: windowUUID).type, isSystemDark ? .light : .dark)
+    }
+
     // MARK: - Private theme tests
 
     func testDTM_privateModeEnabled_returnsPrivateTheme() {
@@ -330,12 +388,14 @@ final class DefaultThemeManagerTests: XCTestCase {
     // MARK: - Helper methods
 
     private func createSubject(with userDefaults: UserDefaultsInterface,
+                               notificationCenter: NotificationProtocol = NotificationCenter.default,
                                isNovaDesignOn: Bool = false,
                                isPrivateThemeOverrideOn: Bool = false,
                                file: StaticString = #filePath,
                                line: UInt = #line) -> DefaultThemeManager {
         let subject = DefaultThemeManager(
             userDefaults: userDefaults,
+            notificationCenter: notificationCenter,
             sharedContainerIdentifier: "",
             isNovaDesignOnClosure: { isNovaDesignOn },
             isPrivateThemeOverrideEnabledClosure: { isPrivateThemeOverrideOn }
