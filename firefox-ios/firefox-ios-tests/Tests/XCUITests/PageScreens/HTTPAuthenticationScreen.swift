@@ -47,7 +47,15 @@ final class HTTPAuthenticationScreen {
     func logIn(username: String, password: String) {
         sel.USERNAME_FIELD.element(in: app).typeText(username)
         sel.PASSWORD_FIELD.element(in: app).tapAndTypeText(password)
-        logInButton.waitAndTap()
+        // On iOS 27 the alert is still sliding up to clear the keyboard when its buttons first appear, so a tap
+        // right away lands where "Log in" used to be. Wait for the alert to settle and retry if it stays.
+        let alert = app.alerts.firstMatch
+        for _ in 0..<3 {
+            alert.waitForFrameToSettle()
+            logInButton.waitUntilHittable()
+            logInButton.tap()
+            if alert.waitUntilGone(timeout: 3) { break }
+        }
     }
 
     func assertAuthenticatedResponse() {
