@@ -128,9 +128,6 @@ class BrowserViewController: UIViewController,
     let vpnTelemetry: VPNClientTelemetry
     let recordVisitManager: RecordVisitObserving
     let relayController: RelayControllerProtocol
-    /// If true, the BVC is currently animating the homepage Center Search proxy bar / real address bar swap.
-    /// FIXME: Possibly move this to the lens?
-    private var isAnimatingCenterSearchBar = false
     private var _downloadLiveActivityWrapper: Any?
 
     @available(iOS 17, *)
@@ -1147,13 +1144,10 @@ class BrowserViewController: UIViewController,
         // Center Search: If translating the homepage's embedded proxy bar, start/stop making space for the real address bar
         switch state.homepageSearchBarState.startTranslationAnimation {
         case .startEditing:
-            // Will remain true until the two-part appearance animation finishes with the swap
-            isAnimatingCenterSearchBar = true
             makeRoomForAddressToolbar()
 
         case .stopEditing:
-            isAnimatingCenterSearchBar = false
-            // TODO: Do we need to clean up extra spacing now?
+            removeRoomForAddressToolbar()
 
         case nil:
             break
@@ -1166,10 +1160,6 @@ class BrowserViewController: UIViewController,
             animateAddressToolbarIn { [weak self] in
                 guard let self else { return }
 
-                /// This is imperative animation state; the next `store.dispatch` will ensure `newState()` is called again,
-                /// which will call `updateAddressBarVisibility()`.
-                self.isAnimatingCenterSearchBar = false
-
                 store.dispatch(
                     HomepageModernAction.didFinishAnimatingCenterSearchBarSwap(direction: .startEditing),
                     forWindowUUID: self.windowUUID
@@ -1177,8 +1167,6 @@ class BrowserViewController: UIViewController,
             }
 
         case .stopEditing:
-            // Will remain true until the two-part hiding animation finishes with the translation
-            isAnimatingCenterSearchBar = true
             animateAddressToolbarOut { [weak self] in
                 guard let self else { return }
                 store.dispatch(
@@ -1203,44 +1191,71 @@ class BrowserViewController: UIViewController,
     /// necessary to call this method on all imperative paths that update the content container's embedded content inside the
     /// BVC. For the same reason, we call this on rotations (since the Center Search is only embedded in portrait).
     private func updateAddressBarVisibility(givenViewSize viewSize: CGSize) {
-        let isCenterSearchEmbeddedInHomepage = browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false
+        guard let lens = browserViewControllerLens else { return }
 
-        // Imperative path check; the logic of what is currently embedded in the BVC's content container is not logic that
-        // has been fully migrated to Redux yet
-        let isDisplayingHomepage = contentContainer.hasHomepage
+        // Ideally this computation would live in the Lens, but because of:
+        //  A) imperative device rotations (i.e. no Redux events signalling orientation changes)
+        //  B) imperative navigations changing BVC's contentContainer (i.e. Redux isn't updated on all nav paths)
+        // we have to make a compromise here for an app that's not fully on Redux.
+        let areCenterSearchFeatureRequirementsMet = CenterSearchVisibilityHelper.areFeatureRequirementsMet(
+            isCenterSearchEnabled: lens.homepageSearchBarState.isCenterSearchEnabled,
+            isHomepage: contentContainer.hasHomepage,
+            isAddressBarTop: lens.isAddressBarTop,
+            frameSize: viewSize
+        )
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
-        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+        // If the requirements of the Center Search feature are not met, we must always show the real address bar.
+        guard areCenterSearchFeatureRequirementsMet else {
+            addressToolbarContainer.alpha = 1.0
+            addressToolbarContainer.isHidden = false
+            addressToolbarContainer.accessibilityElementsHidden = false
+            return
+        }
 
-        // Part of this view controller's imperative animations state. We don't want to hide the bar when we're in the middle
-        // of animating it.
-        let isAnimatingCenterSearchBar = self.isAnimatingCenterSearchBar
+        let shouldShowRealAddressBar = CenterSearchVisibilityHelper.shouldShowRealAddressBar(
+            areFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet,
+            isAddressBarEditing: lens.isEditingAddressBar,
+            isAnimatingCenterSearch: lens.homepageSearchBarState.isAnimating
+        )
 
-        let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
-                                   && isDisplayingHomepage
-                                   && isOrientationCompatible
-                                   && !isAnimatingCenterSearchBar
-
-        guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
-
-        print("🐉 IHC - shouldHideAddressBar \(shouldHideAddressBar)")
-        addressToolbarContainer.alpha = shouldHideAddressBar ? 0.10 : 1.0
-//        addressToolbarContainer.isHidden = shouldHideAddressBar
-//        addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
+        addressToolbarContainer.isHidden = !shouldShowRealAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = !shouldShowRealAddressBar
     }
 
     private func makeRoomForAddressToolbar(completion: (() -> Void)? = nil) {
-        guard addressToolbarContainer.isHidden,
-              !UIAccessibility.isReduceMotionEnabled else {
+        guard !UIAccessibility.isReduceMotionEnabled else {
             self.view.layoutIfNeeded()
             completion?()
             return
         }
 
-        // FIXME still needed?
-        // Add the address bar container back to the UI stack, but do not reveal it yet
+        // Prerequisites for start of two-part animation to reveal the real address bar
         addressToolbarContainer.alpha = 0
+        addressToolbarContainer.isHidden = false
+
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0,
+            animations: {
+                self.view.layoutIfNeeded()
+            }, completion: { _ in
+                completion?()
+            }
+        )
+    }
+
+    private func removeRoomForAddressToolbar(completion: (() -> Void)? = nil) {
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            self.view.layoutIfNeeded()
+            completion?()
+            return
+        }
+
+        // Prerequisites for end of two-part animation to reveal the real address bar
+        addressToolbarContainer.alpha = 0
+        addressToolbarContainer.isHidden = true
 
         UIView.animate(
             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
@@ -1256,45 +1271,48 @@ class BrowserViewController: UIViewController,
     }
 
     private func animateAddressToolbarIn(completion: (() -> Void)? = nil) {
-         guard !UIAccessibility.isReduceMotionEnabled else {
-             addressToolbarContainer.alpha = 1
-             completion?()
-             return
-         }
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            addressToolbarContainer.alpha = 1
+            completion?()
+            return
+        }
 
-         UIView.animate(
-             withDuration: HomepageUX.centerSearchBarSwapDuration,
-             animations: {
-                 self.addressToolbarContainer.alpha = 1
-             },
-             completion: { _ in
-                 completion?()
-             }
-         )
-     }
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarSwapDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0,
+            animations: {
+                self.addressToolbarContainer.alpha = 1
+            },
+            completion: { _ in
+                completion?()
+            }
+        )
+    }
 
-     private func animateAddressToolbarOut(completion: (() -> Void)? = nil) {
-         guard !UIAccessibility.isReduceMotionEnabled else {
-             self.addressToolbarContainer.alpha = 0
-             completion?()
-             return
-         }
+    private func animateAddressToolbarOut(completion: (() -> Void)? = nil) {
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            self.addressToolbarContainer.alpha = 0
+            completion?()
+            return
+        }
 
-         UIView.animate(
-             withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
-             delay: 0,
-             usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
-             initialSpringVelocity: 0,
-             animations: {
-                 self.addressToolbarContainer.alpha = 0.10
+        UIView.animate(
+            withDuration: HomepageUX.centerSearchBarTapAnimationDuration,
+            delay: 0,
+            usingSpringWithDamping: HomepageUX.centerSearchBarSpringDamping,
+            initialSpringVelocity: 0,
+            animations: {
+                self.addressToolbarContainer.alpha = 0 // FIXME: Testing, should be 0
 
-                 self.view.layoutIfNeeded()
-             },
-             completion: { _ in
-                 completion?()
-             }
-         )
-     }
+                self.view.layoutIfNeeded()
+            },
+            completion: { _ in
+                completion?()
+            }
+        )
+    }
 
     private func showToastType(toast: ToastType) {
         // This toast is generated from GeneralBrowserActionType.showToast
@@ -1883,7 +1901,7 @@ class BrowserViewController: UIViewController,
             searchController?.view.layoutIfNeeded()
 
             // Center Search: Update visibility on imperative (non-Redux) device rotations
-            if CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: size) {
+            if CenterSearchVisibilityHelper.isOrientationCompatibleWithCenterSearch(givenSize: size) {
                 // If going from iPhone landscape -> portrait, don't animate; immediately hide the address bar because the
                 // homepage's Center Search bar will become visible
                 UIView.performWithoutAnimation {

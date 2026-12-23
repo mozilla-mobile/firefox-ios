@@ -305,7 +305,7 @@ final class HomepageViewController: UIViewController,
         activeTabUUID = selectedTabUUID
         guard let activeTabUUID,
               let homepageScrollOffset = homepageTabStateStore.state(for: activeTabUUID).scrollOffsetY
-        else {
+                else {
             scrollToTop()
             return
         }
@@ -330,7 +330,7 @@ final class HomepageViewController: UIViewController,
         // Pinned header mode lets BVC represent its status bar overlay as homepage content inset.
         // When disabled, use the legacy zero-inset layout so collection view offsets are not adjusted.
         let shouldPinNewsHeader = featureFlagsProvider.isEnabled(.homepagePinnedHeader)
-                                  && featureFlagsProvider.isEnabled(.homepageStoryCategories)
+        && featureFlagsProvider.isEnabled(.homepageStoryCategories)
         let effectiveTopInset = shouldPinNewsHeader ? topInset : 0
         guard collectionViewTopContentInset != effectiveTopInset else { return }
         let previousAdjustedTopInset = collectionView?.adjustedContentInset.top ?? collectionViewTopContentInset
@@ -417,7 +417,7 @@ final class HomepageViewController: UIViewController,
 
     private func handleToolbarStateOnScroll() {
         // When the user scrolls the homepage (not overlaid on a webpage when searching) we cancel edit mode
-        store.dispatch(ToolbarModernAction.cancelEdit(url: nil), forWindowUUID: windowUUID)
+        //        store.dispatch(ToolbarModernAction.cancelEdit(url: nil), forWindowUUID: windowUUID)
     }
 
     /// Calculates the number of tiles that can fit in a single row based on the available width.
@@ -527,10 +527,11 @@ final class HomepageViewController: UIViewController,
         /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
         /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
         ///
-        /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
-        /// `HomepageState`, so we check for changes there as well.
+        /// Note: The homepage sections also change depending the `isAddressBarTop` and `isEditingAddressBar` lens properties
+        ///  outside the `HomepageState`, so we check for changes there as well.
         if previousLens.homepageState != state.homepageState
-           || previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch {
+            || previousLens.isAddressBarTop != state.isAddressBarTop
+            || previousLens.isEditingAddressBar != previousLens.isEditingAddressBar {
             let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
                                        == homepageLens.homepageState.wallpaperState.availableContentHeight
 
@@ -591,18 +592,50 @@ final class HomepageViewController: UIViewController,
         view.sendSubviewToBack(wallpaperView)
     }
 
+    /// Ideally this computation would live in the Lens, but because of:
+    ///  A) imperative device rotations (i.e. no Redux events signalling orientation changes)
+    ///  B) imperative navigations changing BVC's contentContainer (i.e. Redux isn't updated on all nav paths)
+    /// we have to make a compromise here for an app that's not fully on Redux.
+    private func areCenterSearchFeatureRequirementsMet(givenViewSize viewSize: CGSize) -> Bool {
+        return CenterSearchVisibilityHelper.areFeatureRequirementsMet(
+            isCenterSearchEnabled: homepageLens.homepageState.searchBarState.isCenterSearchEnabled,
+            isHomepage: true,
+            isAddressBarTop: homepageLens.isAddressBarTop,
+            frameSize: viewSize
+        )
+    }
+
+    private func shouldShowProxyBar(areCenterSearchFeatureRequirementsMet: Bool) -> Bool {
+        guard areCenterSearchFeatureRequirementsMet else {
+            return false
+        }
+
+        return CenterSearchVisibilityHelper.shouldShowProxyBar(
+            areFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet,
+            isAddressBarEditing: homepageLens.isEditingAddressBar
+        )
+    }
+
     func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
-        let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+        let areCenterSearchFeatureRequirementsMet = areCenterSearchFeatureRequirementsMet(givenViewSize: viewSize)
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
-        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+        // If the requirements of the Center Search feature are not met, we must always hide the proxy bar.
+        guard areCenterSearchFeatureRequirementsMet else {
+            embeddedAddressBarView.isHidden = true
+            embeddedAddressBarView.accessibilityElementsHidden = true
 
-        let isShowingCenterSearch = shouldEmbedCenterSearch
-                                    && isOrientationCompatible
+            print("🐉 IHC - embeddedAddressBarView.isHidden GUARD true")
+            return
+        }
 
-        embeddedAddressBarView.isHidden = !isShowingCenterSearch
-        embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
+        let shouldShowProxyBar = shouldShowProxyBar(
+            areCenterSearchFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet
+        )
+
+        print("🐉 IHC - embeddedAddressBarView.isHidden \(!shouldShowProxyBar)")
+
+        embeddedAddressBarView.isHidden = !shouldShowProxyBar
+        embeddedAddressBarView.accessibilityElementsHidden = !shouldShowProxyBar
     }
 
     private func animateCenterSearchBarToTop(completion: (() -> Void)? = nil) {
@@ -620,6 +653,7 @@ final class HomepageViewController: UIViewController,
             equalTo: parentContainerLayoutGuide.topAnchor,
             constant: AddressToolbarUXConfiguration.locationViewVerticalPaddings(addressBarPosition: .top).top
         )
+        embeddedAddressBarViewTopLayoutConstraint?.priority = HomepageUX.centerSearchEmbeddedBarBrowserTopSafeAreaPriority
         embeddedAddressBarViewTopLayoutConstraint?.isActive = true
 
         // Animate a change in height since the embedded search bar is larger than the real address bar
@@ -759,6 +793,13 @@ final class HomepageViewController: UIViewController,
 
         view.addSubview(embeddedAddressBarView)
 
+        // Make sure when we scroll, the SearchBarCell top constraint breaks, but also that moving to the BVC safe area still
+        // supersedes this constraint.
+        let embeddedAddressBarViewTopConstraint = embeddedAddressBarView.topAnchor.constraint(
+            greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor,
+        )
+        embeddedAddressBarViewTopConstraint.priority = HomepageUX.centerSearchEmbeddedBarHomepageTopSafeAreaPriority
+
         NSLayoutConstraint.activate(
             [
                 embeddedAddressBarView.leadingAnchor.constraint(
@@ -769,9 +810,7 @@ final class HomepageViewController: UIViewController,
                     equalTo: embeddedAddressBarView.trailingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
-                embeddedAddressBarView.topAnchor.constraint(
-                    greaterThanOrEqualTo: view.safeAreaLayoutGuide.topAnchor
-                )
+                embeddedAddressBarViewTopConstraint
             ]
         )
     }
@@ -781,7 +820,7 @@ final class HomepageViewController: UIViewController,
         embeddedAddressBarViewTopCellConstraint?.isActive = false
 
         let constraint = embeddedAddressBarView.centerYAnchor.constraint(equalTo: cell.centerYAnchor)
-        constraint.priority = UILayoutPriority(999)
+        constraint.priority = HomepageUX.centerSearchEmbeddedBarSearchCellConstraintPriority
         embeddedAddressBarViewTopCellConstraint = constraint
         constraint.isActive = true
     }
@@ -1460,13 +1499,17 @@ final class HomepageViewController: UIViewController,
                                                    completion: (() -> Void)? = nil) {
         // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
         // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(
-            givenSize: self.view.bounds.size
+        let areCenterSearchFeatureRequirementsMet = areCenterSearchFeatureRequirementsMet(
+            givenViewSize: self.view.bounds.size
+        )
+        let shouldShowProxyBar = shouldShowProxyBar(
+            areCenterSearchFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet
         )
 
+        print("🐉 IHC - snapshot shouldShowProxyBar \(shouldShowProxyBar)")
         dataSource?.updateSnapshot(
             lens: homepageLens,
-            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
+            shouldShowProxyBar: shouldShowProxyBar,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
@@ -1574,6 +1617,8 @@ final class HomepageViewController: UIViewController,
                 actionType: TopSitesActionType.tapOnHomepageTopSitesCell
             )
         case .searchBar:
+            // FIXME: FXIOS-17691 The embedded search bar ONLY should listen to tap events, not the invisible SearchBarCell
+            // placeholder. Otherwise, when you scroll and the proxy bar pins to the top, it cannot be tapped.
             dispatchDidSelectCardItemAction(with: item)
             // Center Search: Start animating the proxy center search bar up to replace the real address bar.
              store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)

@@ -29,15 +29,8 @@ struct SearchBarState: StateType, Equatable {
     /// One-shot trigger for the animation to swap the proxy and real address bars (cross fade).
     let startSwapAnimation: AnimationDirection?
 
-    // FIXME: Only use this if we want to move active animation imperative state to lens?
-    /// If the search bar translation is currently animating. May be used to override real address bar or proxy center
-    /// search bar visibility requirements.
-    let isAnimatingTranslation: Bool
-
-    // FIXME: Only use this if we want to move active animation imperative state to lens?
-    /// If the search bar swap is currently animating. May be used to override real address bar or proxy center search bar
-    /// visibility requirements.
-    let isAnimatingSwap: Bool
+    // True if the Center Search proxy bar is actively animating to/from visibility states.
+    let isAnimating: Bool
 
     init(windowUUID: WindowUUID) {
         self.init(
@@ -45,8 +38,7 @@ struct SearchBarState: StateType, Equatable {
             isCenterSearchEnabled: false,
             startTranslationAnimation: nil,
             startSwapAnimation: nil,
-            isAnimatingTranslation: false,
-            isAnimatingSwap: false
+            isAnimating: false
         )
     }
 
@@ -55,15 +47,13 @@ struct SearchBarState: StateType, Equatable {
         isCenterSearchEnabled: Bool,
         startTranslationAnimation: AnimationDirection?,
         startSwapAnimation: AnimationDirection?,
-        isAnimatingTranslation: Bool,
-        isAnimatingSwap: Bool
+        isAnimating: Bool
     ) {
         self.windowUUID = windowUUID
         self.isCenterSearchEnabled = isCenterSearchEnabled
         self.startTranslationAnimation = startTranslationAnimation
         self.startSwapAnimation = startSwapAnimation
-        self.isAnimatingTranslation = isAnimatingTranslation
-        self.isAnimatingSwap = isAnimatingSwap
+        self.isAnimating = isAnimating
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -113,7 +103,7 @@ struct SearchBarState: StateType, Equatable {
             return state
                 .resetTransientState()
                 .copy(startTranslationAnimation: .startEditing)
-                .copy(isAnimatingTranslation: true)
+                .copy(isAnimating: true)
 
         case .didFinishAnimatingCenterSearchBarTranslation(let direction):
             switch direction {
@@ -121,13 +111,12 @@ struct SearchBarState: StateType, Equatable {
                 return state
                     .resetTransientState()
                     .copy(startSwapAnimation: .startEditing)
-                    .copy(isAnimatingTranslation: false)
-                    .copy(isAnimatingSwap: true)
 
             case .stopEditing:
+                // Two-part animation for ending editing is complete after the proxy search bar is moved back into homepage
                 return state
                     .resetTransientState()
-                    .copy(isAnimatingTranslation: false)
+                    .copy(isAnimating: false)
             }
 
         case .didFinishAnimatingCenterSearchBarSwap(let direction):
@@ -135,13 +124,11 @@ struct SearchBarState: StateType, Equatable {
             case .startEditing:
                 return state
                     .resetTransientState()
-                    .copy(isAnimatingSwap: false)
 
             case .stopEditing:
                 return state
                     .resetTransientState()
                     .copy(startTranslationAnimation: .stopEditing)
-                    .copy(isAnimatingTranslation: true)
             }
 
         default:
@@ -159,7 +146,13 @@ struct SearchBarState: StateType, Equatable {
             return state
                 .resetTransientState()
                 .copy(startSwapAnimation: .stopEditing)
-                .copy(isAnimatingSwap: true)
+                .copy(isAnimating: true)
+
+        case .didStartEditingUrl:
+            // Two-part animation for starting editing is complete after we start editing the URL
+            return state
+                .resetTransientState()
+                .copy(isAnimating: false)
 
         default:
             return defaultState(from: state)
@@ -172,8 +165,7 @@ struct SearchBarState: StateType, Equatable {
             isCenterSearchEnabled: state.isCenterSearchEnabled,
             startTranslationAnimation: nil,
             startSwapAnimation: nil,
-            isAnimatingTranslation: state.isAnimatingTranslation,
-            isAnimatingSwap: state.isAnimatingSwap
+            isAnimating: state.isAnimating,
         )
     }
 }
