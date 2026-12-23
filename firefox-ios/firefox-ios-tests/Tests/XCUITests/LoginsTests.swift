@@ -527,7 +527,6 @@ class LoginTest: BaseTestCase {
 
     private func validateChangedPasswordSavedState(isPasswordSaved: Bool = true) {
         let password = "password"
-        let selectAll = "Select All"
         let submit = "submit"
         saveLogin(givenUrl: testLoginPage)
         openLoginsSettings()
@@ -539,11 +538,13 @@ class LoginTest: BaseTestCase {
         navigator.performAction(Action.OpenNewTabFromTabTray)
         navigator.openURL(testLoginPage)
         waitUntilPageLoad()
+        browserScreen.dismissMicrosurveyIfExists()
         let passworField = app.secureTextFields.firstMatch
         mozWaitForElementToExist(passworField)
         passworField.waitAndTap()
-        passworField.press(forDuration: 1.5)
-        app.staticTexts[selectAll].waitAndTap()
+        revealCalloutMenuItem(labelled: "Select All") {
+            passworField.press(forDuration: 1.5)
+        }.waitAndTap()
         passworField.typeText(password)
         app.buttons[submit].waitAndTap()
 
