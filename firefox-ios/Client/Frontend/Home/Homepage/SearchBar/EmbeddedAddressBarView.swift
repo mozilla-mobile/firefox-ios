@@ -8,7 +8,6 @@ import UIKit
 final class EmbeddedAddressBarView: UIView, ThemeApplicable {
     private enum UX {
         static let horizontalPadding: CGFloat = 16
-        static let verticalPadding: CGFloat = 17
         static let contentSpacing: CGFloat = 8
         static let searchIconSize = CGSize(width: 20, height: 20)
         static let shadowRadius: CGFloat = 14
@@ -135,7 +134,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
             backgroundColor = .clear
             layer.shadowOpacity = 0
 
-            // Add a slight background tint to the search bar to keep text readable. Now all wallpaper configurations seem
+            // Add a slight background tint to the search bar to keep text readable. Not all wallpaper configurations seem
             // to come with a reasonable surface color, so we invert the wallpaperTextColor to keep the search bar visible
             // and its internal UILabel readable over wallpapers.
             let glassEffect = UIGlassEffect(style: .clear)
