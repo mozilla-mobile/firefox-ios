@@ -122,17 +122,22 @@ final class IOSSettingsAppScreen {
     /// screen the selection was made on.
     private func leaveDefaultBrowserPicker() {
         let backButton = settingsBackButton
-        if backButton.exists {
+        if backButton.exists, backButton.waitUntilHittable(timeout: TIMEOUT_PICKER_PROBE) {
             backButton.tap()
         }
     }
 
     /// Taps the navigation back button until the root of Settings is reached (no back button left).
     private func popToSettingsRoot() {
-        var attempts = 0
-        while settingsBackButton.exists && attempts < 8 {
-            settingsBackButton.tap()
-            attempts += 1
+        for _ in 0..<8 {
+            // Resolve the button once: it is computed from the live screen, so reading it again for the tap
+            // can find the root already reached, where there is no back button, and fail.
+            let backButton = settingsBackButton
+            guard backButton.exists else { return }
+            if backButton.waitUntilHittable(timeout: TIMEOUT_PICKER_PROBE) {
+                backButton.tap()
+                _ = backButton.waitUntilGone(timeout: 1)
+            }
         }
     }
 
