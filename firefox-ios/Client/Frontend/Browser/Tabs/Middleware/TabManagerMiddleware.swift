@@ -408,6 +408,8 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
             }
         case let .updateTabGroup(groupID, name, icon, color):
             tabManager.updateTabGroup(groupID, name: name, icon: icon, color: color)
+        case let .moveTab(tabID, groupID):
+            tabManager.moveTabs([tabID], toGroup: groupID)
         case let .moveSelectedTabs(tabIDs, groupID):
             tabManager.moveTabs(tabIDs, toGroup: groupID)
             tabManager.selectTabGroup(groupID, selectingTab: false)
@@ -446,6 +448,17 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         }
         let configuration = TabGroupsToolbarButtonConfiguration(tabManager: tabManager)
         store.dispatch(ToolbarModernAction.tabGroupsButtonChanged(configuration: configuration), forWindowUUID: windowUUID)
+    }
+
+    /// The tray shows only the selected group's tabs, so this finds the moved tab and the tab
+    /// at its destination among all normal tabs.
+    private func moveTabInSelectedTabGroup(_ moveTabData: MoveTabData, tabManager: TabManager) {
+        let shownTabs = tabManager.tabsInSelectedTabGroup
+        guard let tab = shownTabs[safe: moveTabData.originIndex],
+              let destinationTab = shownTabs[safe: moveTabData.destinationIndex],
+              let fromIndex = tabManager.normalTabs.firstIndex(of: tab),
+              let toIndex = tabManager.normalTabs.firstIndex(of: destinationTab) else { return }
+        tabManager.reorderTabs(isPrivate: false, fromIndex: fromIndex, toIndex: toIndex)
     }
 
     /// The window's tab manager when its normal tabs are shown in groups.
@@ -493,9 +506,13 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                                      method: .drop,
                                      object: .tab,
                                      value: .tabTray)
-        tabManager?.reorderTabs(isPrivate: moveTabData.isPrivate,
-                                fromIndex: moveTabData.originIndex,
-                                toIndex: moveTabData.destinationIndex)
+        if let groupedTabManager = groupedTabManager(for: uuid, isPrivateMode: moveTabData.isPrivate) {
+            moveTabInSelectedTabGroup(moveTabData, tabManager: groupedTabManager)
+        } else {
+            tabManager?.reorderTabs(isPrivate: moveTabData.isPrivate,
+                                    fromIndex: moveTabData.originIndex,
+                                    toIndex: moveTabData.destinationIndex)
+        }
 
         let model = getTabsDisplayModel(for: moveTabData.isPrivate, uuid: uuid)
         let action = TabPanelMiddlewareAction(tabDisplayModel: model,

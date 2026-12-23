@@ -129,6 +129,7 @@ enum TabGroupsAction: ModernAction, Equatable {
     case selectTabGroup(TabGroupID?)
     case createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID])
     case updateTabGroup(TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor)
+    case moveTab(TabUUID, toGroup: TabGroupID?)
     /// Moves the tabs picked in selection mode, then shows the group they moved to.
     case moveSelectedTabs([TabUUID], toGroup: TabGroupID?)
     /// Closes the tabs, or only those last used before the given date.

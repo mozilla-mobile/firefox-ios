@@ -39,6 +39,9 @@ extension TabTrayViewController {
         for panelType in [TabTrayPanelType.tabs, .privateTabs] {
             tabDisplayView(for: panelType)?.onStateChange = { [weak self] in self?.refreshTabGroupsUI() }
         }
+        normalTabsView?.onCreateGroupForTab = { [weak self] id in
+            self?.showGroupEditor(tabIDs: [id])
+        }
         tabGroupsNativeToolbar = TabGroupsTrayNativeToolbar { [weak self] in self?.handleTabGroupsBarAction($0) }
         let host = UIHostingController(rootView: AnyView(EmptyView()))
         tabGroupsTopHost = host

@@ -33,6 +33,7 @@ final class TabDisplayView: UIView,
                       InsetUpdatable {
     enum UX {
         static let cornerRadius: CGFloat = 6.0
+        static let tabGroupsPreviewSize = CGSize(width: 214, height: 257)
     }
 
     let panelType: TabTrayPanelType
@@ -47,6 +48,7 @@ final class TabDisplayView: UIView,
     private var reviewedTabIDs: Set<TabUUID>?
     /// Called each time the view shows a new panel state.
     var onStateChange: (() -> Void)?
+    var onCreateGroupForTab: ((TabUUID) -> Void)?
     private var performingChainedOperations = false
     private var tabsSectionManager: TabsSectionManager
     private let windowUUID: WindowUUID
@@ -125,6 +127,11 @@ final class TabDisplayView: UIView,
         guard let group = selectedGroup else { return nil }
         guard let theme else { return group.color.uiColor }
         return TabGroupColorPalette.color(for: group.color, theme: theme)
+    }
+
+    private var selectedGroupGradient: Gradient? {
+        guard let group = selectedGroup, let theme else { return nil }
+        return TabGroupColorPalette.borderGradient(for: group.color, theme: theme)
     }
 
     private var selectionStyle: TabSelectionStyle {
@@ -220,6 +227,7 @@ final class TabDisplayView: UIView,
     func updateDisplayedTabs(from state: TabsPanelState) {
         let didSelectionChange = tabsState.isSelectingTabs != state.isSelectingTabs
             || tabsState.selectedTabIDs != state.selectedTabIDs
+        let didGroupColorChange = tabsState.selectedTabGroup?.color != state.selectedTabGroup?.color
         var displayedState = state
         if panelType == .tabs {
             displayedState.tabs = state.tabsInSelectedTabGroup
@@ -230,24 +238,27 @@ final class TabDisplayView: UIView,
             displayedState.tabs = displayedState.tabs.filter { reviewedIDs.contains($0.tabUUID) }
         }
         ungroupedTabCount = state.tabs.filter { $0.groupID == nil }.count
-        let isFiltered = displayedState.tabs.count != state.tabs.count
         tabsState = displayedState
-        collectionView.dragInteractionEnabled = !state.isSelectingTabs && !isFiltered
+        collectionView.dragInteractionEnabled = !state.isSelectingTabs && !showsOnlySelectedTabs
         // Off screen (e.g. preloaded before the tab tray is presented) there is nothing to animate,
         // so let UIKit reload instead of diffing.
         dataSource.updateSnapshot(state: tabsState, animatingDifferences: window != nil)
-        if didSelectionChange {
+        if didSelectionChange || didGroupColorChange {
             updateSelectionAppearance()
         }
     }
 
     private func configureSelectionAppearance(_ cell: UICollectionViewCell, for tabID: TabUUID) {
+        let color = selectedGroupColor
+        let gradient = selectedGroupGradient
         let isSelectingTabs = tabsState.isSelectingTabs
         let isSelected = tabsState.selectedTabIDs.contains(tabID)
         let style = selectionStyle
         if let cell = cell as? TabCell {
+            cell.setSelectedGroupColor(color, gradient: gradient, theme: theme)
             cell.setTabSelectionMode(isSelectingTabs, isSelected: isSelected, style: style, theme: theme)
         } else if let cell = cell as? ExperimentTabCell {
+            cell.setSelectedGroupColor(color, gradient: gradient, theme: theme)
             cell.setTabSelectionMode(isSelectingTabs, isSelected: isSelected, style: style, theme: theme)
         }
     }
@@ -394,10 +405,49 @@ final class TabDisplayView: UIView,
         guard !tabsState.isSelectingTabs, getSection(for: indexPath.section) == .tabs
         else { return nil }
 
-        let tabVC = TabPeekViewController(tab: tabsState.tabs[indexPath.row], windowUUID: windowUUID)
+        let tab = tabsState.tabs[indexPath.row]
+        let tabVC = TabPeekViewController(tab: tab, windowUUID: windowUUID)
+        if TabGroupsFeatureFlag.isEnabled {
+            tabVC.preferredContentSize = UX.tabGroupsPreviewSize
+            tabVC.tabGroupAction = tabGroupMoveAction(for: tab.tabUUID)
+        }
         return UIContextMenuConfiguration(identifier: nil,
                                           previewProvider: { return tabVC },
                                           actionProvider: tabVC.contextActions)
+    }
+
+    func tabGroupMoveAction(for tabID: TabUUID) -> UIMenuElement? {
+        guard panelType == .tabs else { return nil }
+        guard !tabsState.tabGroups.isEmpty else {
+            return newTabGroupAction(for: tabID, title: String.TabGroups.MoveTabToNewGroup)
+        }
+        let currentGroupID = groupID(of: tabID)
+        let destinations = TabGroupsMenuFactory.destinations(
+            groups: tabsState.tabGroups,
+            ungroupedCount: ungroupedTabCount,
+            newGroup: newTabGroupAction(for: tabID, title: String.TabGroups.NewTabGroupMenu),
+            isCurrent: { $0 == currentGroupID },
+            onSelect: { [weak self] in self?.moveTabFromCard(tabID, to: $0) })
+        return UIMenu(title: String.TabGroups.MoveTab, image: UIImage(systemName: "arrow.right"), children: destinations)
+    }
+
+    private func newTabGroupAction(for tabID: TabUUID, title: String) -> UIAction {
+        let hasGroups = !tabsState.tabGroups.isEmpty
+        let image = hasGroups
+            ? UIImage.templateImageNamed(StandardImageIdentifiers.Large.newTabGroup)
+            : UIImage(systemName: "arrow.right")
+        return UIAction(title: title, image: image) { [weak self] _ in
+            self?.onCreateGroupForTab?(tabID)
+        }
+    }
+
+    private func moveTabFromCard(_ tabID: TabUUID, to groupID: TabGroupID?) {
+        guard self.groupID(of: tabID) != groupID else { return }
+        store.dispatch(TabGroupsAction.moveTab(tabID, toGroup: groupID), forWindowUUID: windowUUID)
+    }
+
+    private func groupID(of tabID: TabUUID) -> TabGroupID? {
+        tabsState.tabs.first { $0.tabUUID == tabID }?.groupID
     }
 
     // MARK: - TabCellDelegate
