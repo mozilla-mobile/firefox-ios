@@ -14,6 +14,8 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         static let shadowRadius: CGFloat = 14
         static let shadowOffset = CGSize(width: 0, height: 2)
         static let shadowOpacity: Float = 1
+        static let frontZPosition: CGFloat = 9
+        static let backZPosition: CGFloat = 1
     }
 
     // If set, we prefer this text color over the default theme text color
@@ -23,6 +25,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
     private lazy var searchIconView: UIImageView = .build { view in
         view.image = UIImage.templateImageNamed(StandardImageIdentifiers.Large.search)
         view.contentMode = .scaleAspectFit
+        view.layer.zPosition = UX.frontZPosition
     }
 
     private lazy var placeholderLabel: UILabel = .build { label in
@@ -30,15 +33,21 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         label.font = FXFontStyles.Regular.body.scaledFont()
         label.adjustsFontForContentSizeCategory = true
         label.setContentCompressionResistancePriority(.required, for: .vertical)
+        label.layer.zPosition = UX.frontZPosition
     }
 
-    private lazy var glassView: UIVisualEffectView = .build { view in
+    private lazy var visualEffectView: UIVisualEffectView = .build { view in
         view.layer.cornerCurve = .continuous
+        view.layer.zPosition = UX.backZPosition
     }
+
+    /// The height constraint defining the center search bar's height.
+    public var heightConstraint: NSLayoutConstraint?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupView()
+        setupLayout()
         setupAccessibility()
     }
 
@@ -50,21 +59,26 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         super.layoutSubviews()
         let radius = bounds.height / 2
         layer.cornerRadius = radius
-        glassView.layer.cornerRadius = radius
+        visualEffectView.layer.cornerRadius = radius
         layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: radius).cgPath
     }
 
     private func setupView() {
         layer.shadowRadius = UX.shadowRadius
         layer.shadowOffset = UX.shadowOffset
-        addSubview(glassView)
+    }
+
+    private func setupLayout() {
+        layoutGlassEffect()
+
         addSubviews(searchIconView, placeholderLabel)
 
+        // The real address bar grows the label for dynamic type but keeps a fixed height. We do the same.
+        let heightConstraint = heightAnchor.constraint(equalToConstant: HomepageUX.centerSearchBarHeight)
+        self.heightConstraint = heightConstraint
+
         NSLayoutConstraint.activate([
-            glassView.topAnchor.constraint(equalTo: topAnchor),
-            glassView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            glassView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            glassView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            heightConstraint,
 
             searchIconView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: UX.horizontalPadding),
             searchIconView.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -75,12 +89,26 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
                 equalTo: searchIconView.trailingAnchor,
                 constant: UX.contentSpacing
             ),
-            placeholderLabel.topAnchor.constraint(equalTo: topAnchor, constant: UX.verticalPadding),
-            bottomAnchor.constraint(equalTo: placeholderLabel.bottomAnchor, constant: UX.verticalPadding),
-            trailingAnchor.constraint(
-                greaterThanOrEqualTo: placeholderLabel.trailingAnchor,
-                constant: UX.horizontalPadding
-            )
+            placeholderLabel.trailingAnchor.constraint(
+                equalTo: trailingAnchor,
+                constant: -UX.horizontalPadding
+            ),
+            placeholderLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            placeholderLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor),
+            placeholderLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor)
+        ])
+    }
+
+    private func layoutGlassEffect() {
+        guard visualEffectView.superview == nil else { return }
+
+        addSubview(visualEffectView)
+
+        NSLayoutConstraint.activate([
+            visualEffectView.topAnchor.constraint(equalTo: topAnchor),
+            visualEffectView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            visualEffectView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            visualEffectView.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
     }
 
@@ -112,7 +140,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
             // and its internal UILabel readable over wallpapers.
             let glassEffect = UIGlassEffect(style: .clear)
             glassEffect.tintColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
-            glassView.effect = glassEffect
+            visualEffectView.effect = glassEffect
         } else {
             backgroundColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
             layer.shadowOpacity = UX.shadowOpacity
