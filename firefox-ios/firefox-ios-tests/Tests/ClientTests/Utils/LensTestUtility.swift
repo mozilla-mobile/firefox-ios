@@ -16,11 +16,15 @@ enum LensTestUtility {
     // MARK: Basic Factory methods
 
     @MainActor
-    static func homepageViewControllerLensFactory(withHomepageState homepageState: HomepageState? = nil) -> HomepageLens {
+    static func homepageViewControllerLensFactory(
+        withHomepageState homepageState: HomepageState? = nil,
+        isAddressBarTop: Bool = false,
+        isEditingAddressBar: Bool = false
+    ) -> HomepageLens {
         return HomepageLens(
             homepageState: homepageState ?? HomepageState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarTop: false,
-            isEditingAddressBar: false
+            isAddressBarTop: isAddressBarTop,
+            isEditingAddressBar: isEditingAddressBar
         )
     }
 

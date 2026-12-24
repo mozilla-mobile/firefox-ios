@@ -838,10 +838,14 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
         )
 
-        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: visibleState)
+        let lens = LensTestUtility.homepageViewControllerLensFactory(
+            withHomepageState: visibleState,
+            isAddressBarTop: true,
+            isEditingAddressBar: false
+        )
         dataSource.updateSnapshot(
             lens: lens,
-            shouldShowProxyBar: false,
+            shouldShowProxyBar: shouldEmbedCenterSearch,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
