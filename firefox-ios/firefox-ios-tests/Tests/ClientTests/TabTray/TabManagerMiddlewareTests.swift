@@ -966,6 +966,7 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         let groupID = TabGroupID()
         let actions: [TabGroupsAction] = [
             .updateTabGroup(groupID, name: "Renamed", icon: TabGroup.defaultIcon, color: TabGroup.defaultColor),
+            .moveTab("tab", toGroup: groupID),
             .ungroupTabGroup(groupID),
             .deleteTabGroup(groupID)
         ]
@@ -974,6 +975,8 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
 
         XCTAssertEqual(mockTabManager.updateTabGroupCalledWith.map(\.groupID), [groupID])
         XCTAssertEqual(mockTabManager.updateTabGroupCalledWith.map(\.name), ["Renamed"])
+        XCTAssertEqual(mockTabManager.moveTabsCalledWith.map(\.tabIDs), [["tab"]])
+        XCTAssertEqual(mockTabManager.moveTabsCalledWith.map(\.groupID), [groupID])
         XCTAssertEqual(mockTabManager.ungroupedTabGroupIDs, [groupID])
         XCTAssertEqual(mockTabManager.deletedTabGroupIDs, [groupID])
         XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
@@ -1208,6 +1211,54 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         subject.modernProvider(appState, TabPanelViewModernAction.addNewTab(ofType: .private), .XCTestDefaultUUID)
 
         XCTAssertEqual(mockTabManager.addedTabs.map(\.groupID), [groupID, nil])
+    }
+
+    @MainActor
+    func testGroupReorder_movesTheTabToItsDestinationAmongAllNormalTabs() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let groups = TabGroupManager()
+        groups.load([])
+        let groupID = try groups.createGroup(title: "Work")
+        mockTabManager.tabGroupManager = groups
+        let first = Tab(profile: mockProfile, groupID: groupID, windowUUID: .XCTestDefaultUUID)
+        let second = Tab(profile: mockProfile, groupID: groupID, windowUUID: .XCTestDefaultUUID)
+        mockTabManager.normalTabs = [first, createTab(profile: mockProfile), second]
+        mockTabManager.selectedTabGroupID = groupID
+        let move = MoveTabData(originIndex: 1, destinationIndex: 0, isPrivate: false)
+        let action = TabPanelViewAction(panelType: .tabs,
+                                        moveTabData: move,
+                                        windowUUID: .XCTestDefaultUUID,
+                                        actionType: TabPanelViewActionType.moveTab)
+
+        createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+        let reorder = try XCTUnwrap(mockTabManager.reorderTabsCalledWith.first)
+        XCTAssertEqual(reorder.originIndex, 2)
+        XCTAssertEqual(reorder.destinationIndex, 0)
+        XCTAssertFalse(reorder.isPrivate)
+        let refresh = mockStore.dispatchedActions.last as? TabPanelMiddlewareAction
+        XCTAssertEqual(refresh?.actionType as? TabPanelMiddlewareActionType, .refreshTabs)
+    }
+
+    @MainActor
+    func testLegacyReorder_keepsIndexBasedPathWithoutGroupsOrForPrivateTabs() {
+        let scenarios = [(false, false), (true, true)]
+        for (enabled, isPrivate) in scenarios {
+            setFeatureFlag(.tabGroups, isEnabled: enabled)
+            mockTabManager.reorderTabsCalledWith.removeAll()
+            let move = MoveTabData(originIndex: 2, destinationIndex: 0, isPrivate: isPrivate)
+            let action = TabPanelViewAction(panelType: isPrivate ? .privateTabs : .tabs,
+                                            moveTabData: move,
+                                            windowUUID: .XCTestDefaultUUID,
+                                            actionType: TabPanelViewActionType.moveTab)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.count, 1)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.isPrivate, isPrivate)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.originIndex, 2)
+            XCTAssertEqual(mockTabManager.reorderTabsCalledWith.first?.destinationIndex, 0)
+        }
     }
 
     // MARK: - Helpers

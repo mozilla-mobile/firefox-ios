@@ -12,6 +12,8 @@ final class TabPeekViewController: UIViewController,
     typealias SubscriberStateType = TabPeekState
 
     var tabPeekState: TabPeekState
+    /// Shown after the bookmark actions, such as the Tab Groups "Move Tab" menu.
+    var tabGroupAction: UIMenuElement?
     private let windowUUID: WindowUUID
 
     private var tabModel: TabModel
@@ -89,7 +91,7 @@ final class TabPeekViewController: UIViewController,
     }
 
     private func makeMenuActions() -> UIMenu {
-        var actions = [UIAction]()
+        var actions = [UIMenuElement]()
 
         if tabPeekState.showAddToBookmarks {
             actions.append(UIAction(title: .TabPeekAddToBookmarks,
@@ -115,6 +117,9 @@ final class TabPeekViewController: UIViewController,
                 return
             })
         }
+        if let tabGroupAction {
+            actions.append(tabGroupAction)
+        }
         if tabPeekState.showCopyURL {
             actions.append(UIAction(title: .TabPeekCopyUrl,
                                     image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.link),
@@ -130,7 +135,8 @@ final class TabPeekViewController: UIViewController,
         if tabPeekState.showCloseTab {
             actions.append(UIAction(title: .TabPeekCloseTab,
                                     image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.cross),
-                                    identifier: nil) { [weak self] _ in
+                                    identifier: nil,
+                                    attributes: TabGroupsFeatureFlag.isEnabled ? .destructive : []) { [weak self] _ in
                 guard let self else { return }
                 let action = TabPeekAction(tabUUID: self.tabModel.tabUUID,
                                            windowUUID: self.windowUUID,
