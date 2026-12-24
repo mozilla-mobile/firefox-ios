@@ -11,6 +11,13 @@ import Shared
 /// State for the Center Search bar that is embedded in the homepage when the Center Search feature is enabled.
 @Copyable
 struct SearchBarState: StateType, Equatable {
+    /// Direction the Center Search animation plays when the user taps the bar (starts editing) or exits typing in the real
+    /// address bar (stops editing).
+    enum AnimationDirection: Equatable, Sendable {
+        case startEditing
+        case stopEditing
+    }
+
     var windowUUID: WindowUUID
 
     /// Whether the embedded center search bar feature is enabled on the homepage
