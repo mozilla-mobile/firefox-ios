@@ -1,5 +1,5 @@
 /* This label is meant to signify the section containing a group of items that are older than thirty days. */
-"LibraryPanel.Section.Older" = "Ескілеу";
+"LibraryPanel.Section.Older" = "Ертеректегі";
 
 /* Section title that, when expanded, shows all web browsing history entries for the last 4 weeks beneath it (not including entries from the less inclusive sections) */
 "LibraryPanel.Sections.LastFourWeeks.v138" = "Соңғы 4 апта";

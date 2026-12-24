@@ -242,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "分享群組";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "顯示已選擇的 %@ 個分頁";
+"TabGroups.ShowSelectedTabs.v163" = "顯示選擇的分頁（%@）";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "切換分頁群組";
@@ -254,7 +254,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "取消群組";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "所有分頁（%@）";
+"TabGroups.UngroupedTabsCountTitle.v163" = "分頁（%@）";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "將保持開啟所有共 %@ 個分頁，但會永久刪除群組。";

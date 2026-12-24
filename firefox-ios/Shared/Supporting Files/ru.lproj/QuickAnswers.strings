@@ -62,10 +62,10 @@
 "QuickAnswers.Errors.OK.v158" = "Ок";
 
 /* Button label on the permission alert that opens the iOS Settings app so the user can grant permissions. */
-"QuickAnswers.Errors.OpenSettings.v158" = "Открыть Параметры";
+"QuickAnswers.Errors.OpenSettings.v158" = "Открыть Настройки";
 
 /* Title of the alert shown when the user has denied microphone or speech recognition permissions needed for Quick Answers. */
-"QuickAnswers.Errors.PermissionAlertTitle.v158" = "Изменить Параметры для Быстрых ответов";
+"QuickAnswers.Errors.PermissionAlertTitle.v158" = "Изменить Настройки для Быстрых ответов";
 
 /* Message shown in the permission alert when speech recognition access has been denied for the Quick Answers feature. %@ is the name of the app (e.g. Firefox). */
 "QuickAnswers.Errors.SpeechRecognitionPermissionMessage.v158" = "Разрешить %@ доступ к распознаванию речи.";

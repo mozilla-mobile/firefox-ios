@@ -73,11 +73,20 @@
 /* Quick action in tab group management menu. Opens the tab group editing panel. */
 "TabGroups.EditGroup.v163" = "Upravit";
 
+/* Title of the panel for editing an existing tab group. */
+"TabGroups.EditTabGroupTitle.v163" = "Úprava skupiny panelů";
+
+/* Placeholder for the required name field in the new or edit tab group panel. */
+"TabGroups.GroupName.v163" = "Název skupiny";
+
 /* VoiceOver label for the artist’s paint palette icon in the tab group icon picker. */
 "TabGroups.IconNames.ArtPalette.v163" = "Malířská paleta";
 
 /* VoiceOver label for the bed icon option in the tab group icon picker. */
 "TabGroups.IconNames.Bed.v163" = "Postel";
+
+/* VoiceOver label for the lightning bolt icon in the tab group icon picker. */
+"TabGroups.IconNames.Bolt.v163" = "Blesk";
 
 /* VoiceOver label for the book icon option in the tab group icon picker. */
 "TabGroups.IconNames.Book.v163" = "Kniha";
@@ -99,6 +108,15 @@
 
 /* VoiceOver label for the game controller icon in the tab group icon picker. */
 "TabGroups.IconNames.Controller.v163" = "Ovladač";
+
+/* VoiceOver label for the dumbbell icon option in the tab group icon picker. */
+"TabGroups.IconNames.Dumbbell.v163" = "Činka";
+
+/* VoiceOver label for the graduation cap icon in the tab group icon picker. */
+"TabGroups.IconNames.Education.v163" = "Studium";
+
+/* VoiceOver label for the soccer ball icon in the tab group icon picker. */
+"TabGroups.IconNames.Field.v163" = "Fotbalový míč";
 
 /* VoiceOver label for the fire icon option in the tab group icon picker. */
 "TabGroups.IconNames.Fire.v163" = "Plamen";
@@ -127,6 +145,15 @@
 /* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
 "TabGroups.IconNames.Lightbulb.v163" = "Žárovka";
 
+/* VoiceOver label for the list icon option in the tab group icon picker. */
+"TabGroups.IconNames.List.v163" = "Odrážkový seznam";
+
+/* VoiceOver label for the map icon option in the tab group icon picker. */
+"TabGroups.IconNames.Map.v163" = "Mapa";
+
+/* VoiceOver label for the party popper icon option in the tab group icon picker. */
+"TabGroups.IconNames.PartyPopper.v163" = "Konfety";
+
 /* VoiceOver label for the paw icon option in the tab group icon picker. */
 "TabGroups.IconNames.Paw.v163" = "Tlapka";
 
@@ -139,11 +166,23 @@
 /* VoiceOver label for the popcorn icon option in the tab group icon picker. */
 "TabGroups.IconNames.Popcorn.v163" = "Popcorn";
 
+/* VoiceOver label for the heartbeat line icon in the tab group icon picker. */
+"TabGroups.IconNames.PulseLine.v163" = "Pulsní linka";
+
+/* VoiceOver label for the smiling face icon in the tab group icon picker. */
+"TabGroups.IconNames.Smiley.v163" = "Smajlík";
+
+/* VoiceOver label for the sparkles icon option in the tab group icon picker. */
+"TabGroups.IconNames.Sparkles.v163" = "Jiskra";
+
 /* VoiceOver label for the star icon option in the tab group icon picker. */
 "TabGroups.IconNames.Star.v163" = "Hvězdička";
 
 /* VoiceOver label for the wallet icon option in the tab group icon picker. */
 "TabGroups.IconNames.Wallet.v163" = "Peněženka";
+
+/* Heading of the management menu. %@ is the group name entered by the user, or the localized label for the default tab list, such as “All Tabs (20)”. */
+"TabGroups.ManageTitle.v163" = "Správa skupiny „%@“";
 
 /* Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu. */
 "TabGroups.MoveSelectionButton.v163" = "Přesunout";
@@ -151,6 +190,36 @@
 /* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
 "TabGroups.MoveTab.v163" = "Přesunout panel";
 
+/* Toolbar menu item. Opens a secondary menu that allows the user to move the current tab into another tab group. */
+"TabGroups.MoveToTabGroup.v163" = "Přesunout do skupiny panelů";
+
+/* Menu item for creating a group as part of another action, such as moving tabs or opening a link. The ellipsis indicates that the user creates the group before the original action is completed. */
+"TabGroups.NewTabGroupMenu.v163" = "Nová skupina panelů…";
+
+/* Menu item in the tab group switcher that starts creating an empty tab group. */
+"TabGroups.NewTabGroupSwitcherMenu.v163" = "Nová skupina panelů";
+
+/* Title of the panel for creating a new tab group. */
+"TabGroups.NewTabGroupTitle.v163" = "Nová skupina panelů";
+
+/* Context menu item for a web link. Opens the panel to create a new tab group, then opens the link in a new tab in the newly created group. */
+"TabGroups.OpenInNewTabGroup.v163" = "Otevřít v nové skupině panelů…";
+
+/* Context menu item for a web link. Opens a secondary menu that allows the user to choose the tab group in which to open the link. */
+"TabGroups.OpenInTabGroup.v163" = "Otevřít ve skupině panelů";
+
 /* Tab selection mode - Button that selects all the tabs in the current group (or in the list of ungrouped tabs). */
 "TabGroups.SelectAll.v163" = "Vybrat vše";
+
+/* Item in tab group management menu. Switches the interface to tab selection mode (tapping a tab marks it as selected instead of opening it). Batch actions (like Close or Move) can then be applied to selected tabs. */
+"TabGroups.SelectTabs.v163" = "Vybrat panely";
+
+/* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
+"TabGroups.SelectTabsPrompt.v163" = "Vyberte panely";
+
+/* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
+"TabGroups.ShareGroup.v163" = "Sdílet skupinu";
+
+/* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.ShowSelectedTabs.v163" = "Zobrazit označené panely (%@)";
 

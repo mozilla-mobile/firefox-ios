@@ -242,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "Condividi gruppo";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Mostra selezionate (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Mostra selezionate (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Cambia gruppo di schede";
@@ -254,7 +254,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Separa";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Tutte le schede (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Schede (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "Tutte le schede (%@) resteranno aperte, ma il gruppo verrà eliminato definitivamente.";

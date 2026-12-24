@@ -26,7 +26,7 @@
 "Alerts.ConfigurationProfile.Title.v160.1" = "Конфигурация профилін жүктеп алу керек пе?";
 
 /* When tapping the fire icon in private mode, an alert comes up asking to confirm if you want to delete all browsing data and end your private session. This is the body text for the alert. */
-"Alerts.FeltDeletion.Body.v122" = "Барлық жекелік беттерін жауып, тарихты, cookie файлдарын және басқа сайт деректерін өшіру.";
+"Alerts.FeltDeletion.Body.v122" = "Барлық жекелік шолу беттерін жауып, шолу тарихын, cookie файлдарын және сайттардың қалған деректерін өшіру.";
 
 /* When tapping the fire icon in private mode, an alert comes up asking to confirm if you want to delete all browsing data and end your private session. This is the cancel action for the alert, cancelling ending your session. */
 "Alerts.FeltDeletion.Button.Cancel.v122" = "Бас тарту";
@@ -38,7 +38,7 @@
 "Alerts.FeltDeletion.Button.Confirm.v122" = "Сессия деректерін өшіру";
 
 /* When tapping the fire icon in private mode, an alert comes up asking to confirm if you want to delete all browsing data and end your private session. This is the title for the alert. */
-"Alerts.FeltDeletion.Title.v122" = "Жекелік сессияңызды аяқтау керек пе?";
+"Alerts.FeltDeletion.Title.v122" = "Жекелік шолу сеансын аяқтау керек пе?";
 
 /* The title for the negative action of the restore tabs pop-up alert. This alert is displayed when opening up Firefox after it crashed, and will reject the action of restoring tabs. */
 "Alerts.RestoreTabs.Button.No.v109" = "Жоқ";
@@ -47,8 +47,8 @@
 "Alerts.RestoreTabs.Button.Yes.v109" = "Беттерді қалпына келтіру";
 
 /* The body of the restore tabs pop-up alert. This alert is displayed when opening up Firefox after it crashed. */
-"Alerts.RestoreTabs.Message.v109" = "Бұл үшін кешіріңіз. Тоқтаған жерден жалғастыру үшін беттерді қалпына келтіріңіз.";
+"Alerts.RestoreTabs.Message.v109" = "Кешіріңіз. Тоқтаған жерден жалғастыру үшін беттерді қалпына келтіріңіз.";
 
 /* The title of the restore tabs pop-up alert. This alert is displayed when opening up Firefox after it crashed. %@ is the name of the app (e.g. Firefox). */
-"Alerts.RestoreTabs.Title.v109.v2" = "%@ құлады. Беттерді қалпына келтіру керек пе?";
+"Alerts.RestoreTabs.Title.v109.v2" = "%@ жұмысы күтпеген жерден тоқтады. Беттерді қалпына келтіру керек пе?";
 

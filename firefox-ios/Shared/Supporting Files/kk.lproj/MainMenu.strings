@@ -1,14 +1,14 @@
 /* Contextual hints are little popups that appear for the users informing them of new features. When a user opens the new menu design for the first time, this contextual hint appears. This is the body text for the hint. */
-"ContextualHints.MainMenu.MenuRedesign.Body.v142" = "Бетбелгілер, тарих және параметрлер — барлығы сіздің қол астыңызда.";
+"ContextualHints.MainMenu.MenuRedesign.Body.v142" = "Бетбелгілер, тарих пен баптаулар бір жерге жиналды.";
 
 /* Contextual hints are little popups that appear for the users informing them of new features. When a user opens the new menu design for the first time, this contextual hint appears. This is the title for the hint. */
-"ContextualHints.MainMenu.MenuRedesign.Title.v142" = "Жаңа мәзір, реттелген";
+"ContextualHints.MainMenu.MenuRedesign.Title.v142" = "Ықшам жаңа мәзір";
 
 /* Contextual hints are little popups that appear for the users informing them of new features. When a user opens the new menu design for the first time, this contextual hint appears. This is the body text for the hint. */
-"ContextualHints.MainMenu.NewMenu.Body.v132" = "Жекелік шолудан бастап әрекеттерді сақтауға дейін қажет нәрсені жылдам табыңыз.";
+"ContextualHints.MainMenu.NewMenu.Body.v132" = "Жекелік шолу мен бетті сақтау сияқты қажет әрекеттерді жылдамырақ табыңыз.";
 
 /* Contextual hints are little popups that appear for the users informing them of new features. When a user opens the new menu design for the first time, this contextual hint appears. This is the title for the hint. */
-"ContextualHints.MainMenu.NewMenu.Title.v132" = "Жаңа: жеңілдетілген мәзір";
+"ContextualHints.MainMenu.NewMenu.Title.v132" = "Жаңа ықшам мәзір";
 
 /* On the main menu, the accessibility label for the menu component that allows a user to save a bookmark for this particular page.. */
 "MainMenu.AccessibilityLabels.BookmarkPage.Title.v41" = "Бетті бетбелгілерге қосу";
@@ -20,7 +20,7 @@
 "MainMenu.AccessibilityLabels.DismissBanner.142" = "Баннерді жабу";
 
 /* On the main menu, the accessibility label hint for any action/option inside the menu, that is disabled. For example: 'Save to Reading List' option, from Menu, in some cases is disabled and the voice over should indicate that. 'Save To Reading List dimmed' */
-"MainMenu.AccessibilityLabels.OptionDisabled.Hint.v133" = "Күңгірттенген";
+"MainMenu.AccessibilityLabels.OptionDisabled.Hint.v133" = "Қолжетімсіз";
 
 /* The accessibility label for the back button in the Main menu header navigation view. */
 "MainMenu.Account.AccessibilityLabels.BackButton.v132" = "Артқа";
@@ -32,43 +32,43 @@
 "MainMenu.Account.AccessibilityLabels.CloseButton.v142" = "Жабу";
 
 /* The accessibility label for the sign in button in the Main menu header view. */
-"MainMenu.Account.AccessibilityLabels.MainButton.v132" = "Парольдер, беттер және т.б. синхрондау үшін жүйеге кіріңіз";
+"MainMenu.Account.AccessibilityLabels.MainButton.v132" = "Парольдерді, беттерді және басқа деректерді синхрондау үшін кіру";
 
 /* On the main menu, when the user is signed in. */
-"MainMenu.Account.SignedIn.Description.v141" = "Сақтық көшірмесін жасап, синхрондайтын нәрселерді басқару";
+"MainMenu.Account.SignedIn.Description.v141" = "Сақтық көшірмеге және синхрондауға қосылатын деректерді басқару";
 
 /* On the main menu, at the top, when the user is signed out. The description for the sign in action */
-"MainMenu.Account.SignedOut.Description.v131" = "Парольдер, беттер және т.б. синхрондау";
+"MainMenu.Account.SignedOut.Description.v131" = "Парольдерді, беттерді және басқа деректерді синхрондау";
 
 /* On the main menu, when the user is signed out. The description for the sign in action */
-"MainMenu.Account.SignedOut.Description.v141" = "Бетбелгілер, парольдер, беттер және т.б. синхрондау";
+"MainMenu.Account.SignedOut.Description.v141" = "Бетбелгілерді, парольдерді, беттерді және басқа деректерді синхрондау";
 
 /* On the main menu, at the top, when the user is signed out. The title for the sign in action */
 "MainMenu.Account.SignedOut.Title.v131" = "Кіру";
 
 /* On the main menu account header, shown transiently while the user is being signed out of their account. */
-"MainMenu.Account.SigningOut.Title.v154" = "Шығу…";
+"MainMenu.Account.SigningOut.Title.v154" = "Тіркелгіден шығуда…";
 
 /* On the main menu, at the top, when the user is signed in but there was an error syncing. The description subtitle for the sync error state. */
-"MainMenu.Account.SyncError.Description.v131" = "Синхрондау аялдатылды";
+"MainMenu.Account.SyncError.Description.v131" = "Синхрондау кідіртілді";
 
 /* On the main menu, at the top, when the user is signed in but there was an error syncing. The title for this state. */
-"MainMenu.Account.SyncError.Title.v131" = "Синхрондау ішіне қайта кіру";
+"MainMenu.Account.SyncError.Title.v131" = "Синхрондау үшін қайта кіру";
 
 /* On the main menu,the title for the menu component that allows a user to save a bookmark for this particular page.. */
 "MainMenu.BookmarkPage.Title.v141" = "Бетті бетбелгілерге қосу";
 
 /* On the main menu, a title for a label that indicate the Desktop Site option from menu, is OFF. */
-"MainMenu.DesktopSiteOff.Title.v142" = "Сөндірілген";
+"MainMenu.DesktopSiteOff.Title.v142" = "Сөндірулі";
 
 /* On the main menu, a title for a label that indicate the Desktop Site option from menu, is ON. */
-"MainMenu.DesktopSiteOn.Title.v142" = "Іске қосылған";
+"MainMenu.DesktopSiteOn.Title.v142" = "Іске қосулы";
 
 /* On the main menu, at the top, subtitle for the banner which suggest user can set Firefox as default browser. */
-"MainMenu.HeaderBanner.Subtitle.v142" = "Бірнеше секундты алады. Кез келген уақытта өзгертуге болады.";
+"MainMenu.HeaderBanner.Subtitle.v142" = "Бірнеше секунд қана кетеді. Кез келген уақытта өзгертуге болады.";
 
 /* On the main menu, at the top, title for the banner which suggest user can set Firefox as default browser. %@ is the app name */
-"MainMenu.HeaderBanner.Title.v142" = "%@ негізгі браузер қылу";
+"MainMenu.HeaderBanner.Title.v142" = "%@ браузерін әдепкі браузер ретінде орнату";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Bookmarks panel. */
 "MainMenu.PanelLinkSection.AccessibilityLabels.Bookmarks.v132" = "Бетбелгілер";
@@ -89,13 +89,13 @@
 "MainMenu.PanelLinkSection.Downloads.Title.v131" = "Жүктемелер";
 
 /* On the main menu, the title for the action that will take the user to the History panel. */
-"MainMenu.PanelLinkSection.History.Title.v131" = "Тарихы";
+"MainMenu.PanelLinkSection.History.Title.v131" = "Тарих";
 
 /* On the main menu, the title for the action that will take the user to the Passwords panel in the settings screen. */
 "MainMenu.PanelLinkSection.Passwords.Title.v131" = "Парольдер";
 
 /* On the main menu, the accessibility labels for the action that will take the user to the Customize Homepage section in the settings screen. */
-"MainMenu.SettingsSection.AccessibilityLabels.CustomizeHomepage.v132" = "Үй бетін баптау";
+"MainMenu.SettingsSection.AccessibilityLabels.CustomizeHomepage.v132" = "Басты бетті баптау";
 
 /* On the main menu, the accessibility labels for the action that will take the user to a website to get help from Mozilla. */
 "MainMenu.SettingsSection.AccessibilityLabels.GetHelp.v132" = "Көмек алу";
@@ -107,7 +107,7 @@
 "MainMenu.SettingsSection.AccessibilityLabels.WhatsNew.v132" = "%@ жаңалықтары";
 
 /* On the main menu, the title for the action that will take the user to the Customize Hopegape section in the settings screen. */
-"MainMenu.SettingsSection.CustomizeHomepage.Title.v131" = "Үй бетін баптау";
+"MainMenu.SettingsSection.CustomizeHomepage.Title.v131" = "Басты бетті баптау";
 
 /* On the main menu, the title for the action that will take the user to a website to get help from Mozilla. */
 "MainMenu.SettingsSection.GetHelp.Title.v131" = "Көмек алу";
@@ -128,22 +128,22 @@
 "MainMenu.SiteProtection.Protections.ReaderModeSubtitle.v162" = "Оқу көрінісі";
 
 /* On the main menu, at the top, title for a badge that opens site protection settings. */
-"MainMenu.SiteProtection.Protections.Title.v153" = "Қорғаныстар";
+"MainMenu.SiteProtection.Protections.Title.v153" = "Қорғаныс";
 
 /* On the main menu, at the top, title for a button that open site protection settings. State of the button indicate that the protections are OFF. */
-"MainMenu.SiteProtection.ProtectionsOff.Title.v141" = "Қорғаныс СӨНДІРІЛГЕН";
+"MainMenu.SiteProtection.ProtectionsOff.Title.v141" = "Қорғаныс сөндірулі";
 
 /* On the main menu, at the top, title for a button that open site protection settings. State of the button indicate that the protections are ON. */
-"MainMenu.SiteProtection.ProtectionsOn.Title.v141" = "Қорғаныс ІСКЕ ҚОСЫЛҒАН";
+"MainMenu.SiteProtection.ProtectionsOn.Title.v141" = "Қорғаныс қосулы";
 
 /* On the main menu, at the top, title for a badge next to Protections that opens the VPN settings. */
 "MainMenu.SiteProtection.VPN.Title.v162" = "VPN";
 
 /* On the main menu, a string below the Save submenu accessibility label, indicating what kind of tools are available in that menu. This string is for the Add to Home screen tool for iOS Home screen. */
-"MainMenu.Submenus.Save.AccessibilityLabels.AddToHomeScreen.Subtitle.v132" = "Үй";
+"MainMenu.Submenus.Save.AccessibilityLabels.AddToHomeScreen.Subtitle.v132" = "Негізгі экран";
 
 /* On the main menu, in the Save submenu, the accessibility label for the menu component that allows a user to add a website to the iOS home screen. */
-"MainMenu.Submenus.Save.AccessibilityLabels.AddToHomeScreen.Title.v132" = "Үй экранына қосу";
+"MainMenu.Submenus.Save.AccessibilityLabels.AddToHomeScreen.Title.v132" = "Негізгі экранға қосу";
 
 /* On the main menu, a string below the Save submenu accessibility label, indicating what kind of tools are available in that menu. This string is for the Shortcuts tool. */
 "MainMenu.Submenus.Save.AccessibilityLabels.AddToShortcuts.Subtitle.v132" = "Жарлық";
@@ -179,10 +179,10 @@
 "MainMenu.Submenus.Save.AccessibilityLabels.SaveToReadingList.Title.v132" = "Оқу тізіміне сақтау";
 
 /* On the main menu, a string below the Save submenu title, indicating what kind of tools are available in that menu. This string is for the Add to Homescreen tool. */
-"MainMenu.Submenus.Save.AddToHomeScreen.Subtitle.v131" = "Үй беті";
+"MainMenu.Submenus.Save.AddToHomeScreen.Subtitle.v131" = "Негізгі экран";
 
 /* On the main menu, in the Save submenu, the title for the menu component that allows a user to add a website to the home screen. */
-"MainMenu.Submenus.Save.AddToHomeScreen.Title.v131" = "Үй бетіне қосу";
+"MainMenu.Submenus.Save.AddToHomeScreen.Title.v131" = "Негізгі экранға қосу";
 
 /* On the main menu, a string below the Save submenu title, indicating what kind of tools are available in that menu. This string is for the Shortcuts tool. */
 "MainMenu.Submenus.Save.AddToShortcuts.Subtitle.v131" = "Жарлық";
@@ -245,7 +245,7 @@
 "MainMenu.Submenus.Tools.AccessibilityLabels.ReportBrokenSite.Subtitle.v132" = "Хабарлау";
 
 /* On the main menu, the accessibility label for the action that will take the user to the site where they can report a broken website to our web compatibility team. */
-"MainMenu.Submenus.Tools.AccessibilityLabels.ReportBrokenSite.Title.v132" = "Сынған сайт туралы хабарлау";
+"MainMenu.Submenus.Tools.AccessibilityLabels.ReportBrokenSite.Title.v132" = "Дұрыс жұмыс істемейтін сайт туралы хабарлау";
 
 /* On the main menu, a string below the Tool submenu accessibility label, indicating what kind of tools are available in that menu. This string is for the Share tool and is indicating that under the Tools submenu, a Share (to someone else) action is available. */
 "MainMenu.Submenus.Tools.AccessibilityLabels.Share.Subtitle.v132" = "Бөлісу";
@@ -293,7 +293,7 @@
 "MainMenu.Submenus.Tools.ReportBrokenSite.Subtitle.v131" = "Хабарлау";
 
 /* On the main menu, the title for the action that will take the user to the site where they can report a broken website to our web compatibility team. */
-"MainMenu.Submenus.Tools.ReportBrokenSite.Title.v133" = "Сынған сайт туралы хабарлау…";
+"MainMenu.Submenus.Tools.ReportBrokenSite.Title.v133" = "Дұрыс жұмыс істемейтін сайт туралы хабарлау…";
 
 /* On the main menu, a string below the Tool submenu tiitle, indicating what kind of tools are available in that menu. This string is for the Report Share tool. */
 "MainMenu.Submenus.Tools.Share.Subtitle.v131" = "Бөлісу";
@@ -323,13 +323,13 @@
 "MainMenu.TabsSection.AccessibilityLabels.MainMenu.v132" = "Басты мәзір";
 
 /* On the main menu, the accessibility label for the action that will create a new private tab. */
-"MainMenu.TabsSection.AccessibilityLabels.NewPrivateTab.v132" = "Жаңа жекелік беті";
+"MainMenu.TabsSection.AccessibilityLabels.NewPrivateTab.v132" = "Жаңа жекелік шолу беті";
 
 /* On the main menu, the accessibility label for the action that will create a new, non-private, tab. */
 "MainMenu.TabsSection.AccessibilityLabels.NewTab.v132" = "Жаңа бет";
 
 /* On the main menu, the title for the action that will create a new private tab. */
-"MainMenu.TabsSection.NewPrivateTab.Title.v131" = "Жаңа жекелік беті";
+"MainMenu.TabsSection.NewPrivateTab.Title.v131" = "Жаңа жекелік шолу беті";
 
 /* On the main menu, the title for the action that will create a new, non-private, tab. */
 "MainMenu.TabsSection.NewTab.Title.v131" = "Жаңа бет";
@@ -338,10 +338,10 @@
 "MainMenu.ToolsSection.AccessibilityLabels.CollapsedHint.v142" = "Бүктелген";
 
 /* On the main menu, the accessibility label for the action that will switch a site user agent value, if available. */
-"MainMenu.ToolsSection.AccessibilityLabels.DesktopSite.Title.v141" = "Жұмыс үстелі сайты";
+"MainMenu.ToolsSection.AccessibilityLabels.DesktopSite.Title.v141" = "Сайттың компьютерлік нұсқасы";
 
 /* On the main menu, the accessibility label hint for the action that will show more menu options in the current section of the menu. Hint will be called when menu is expanded. */
-"MainMenu.ToolsSection.AccessibilityLabels.ExpandedHint.v142" = "Жазық етілген";
+"MainMenu.ToolsSection.AccessibilityLabels.ExpandedHint.v142" = "Жайылған";
 
 /* On the main menu, the accessibility label for the action that will bring up the Search menu, so the user can search for a word or a pharse on the current page. */
 "MainMenu.ToolsSection.AccessibilityLabels.FindInPage.v132" = "Беттен табу";
@@ -350,10 +350,10 @@
 "MainMenu.ToolsSection.AccessibilityLabels.LessOptions.v141" = "Азырақ";
 
 /* On the main menu, the accessibility label for a group of items in menu. (items like Downloads, History, Passwords...) */
-"MainMenu.ToolsSection.AccessibilityLabels.LibraryOptions.v142" = "Жинақ";
+"MainMenu.ToolsSection.AccessibilityLabels.LibraryOptions.v142" = "Кітапхана";
 
 /* On the main menu, the accessibility label for the action that will show more menu options in the current section of the menu. */
-"MainMenu.ToolsSection.AccessibilityLabels.MoreOptions.v141" = "Көбірек";
+"MainMenu.ToolsSection.AccessibilityLabels.MoreOptions.v141" = "Қосымша";
 
 /* On the main menu, the accessibility label for the action that will open the page zoom tool. */
 "MainMenu.ToolsSection.AccessibilityLabels.PageZoom.Title.v142" = "Бет масштабы";
@@ -362,34 +362,34 @@
 "MainMenu.ToolsSection.AccessibilityLabels.ReaderView.v150" = "Оқу көрінісі";
 
 /* On the main menu, the accessibility label for the action that lets the user report that the current website is broken or not working correctly. */
-"MainMenu.ToolsSection.AccessibilityLabels.ReportBrokenSite.v154" = "Сынған сайт туралы хабарлау";
+"MainMenu.ToolsSection.AccessibilityLabels.ReportBrokenSite.v154" = "Дұрыс жұмыс істемейтін сайт туралы хабарлау";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Save submenu in the menu. In the main menu, there is an option called Save that is taking the user to the Save submenu where user can share, bookmark the page and so on. */
 "MainMenu.ToolsSection.AccessibilityLabels.Save.v132" = "Сақтау";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Save submenu in the menu. In the main menu, there is an option called Save that is taking the user to the Save submenu where user can share, bookmark the page and so on. */
-"MainMenu.ToolsSection.AccessibilityLabels.Save.v133" = "Ішкі мәзірді сақтау";
+"MainMenu.ToolsSection.AccessibilityLabels.Save.v133" = "«Сақтау» ішкі мәзірі";
 
 /* On the main menu, the accessibility label for the action that will summarize the content of the webpage. */
 "MainMenu.ToolsSection.AccessibilityLabels.SummarizePage.v142" = "Бетті қорытындылау";
 
 /* On the main menu, the accessibility label for the action that will switch a site from mobile version to the desktop version, if available. */
-"MainMenu.ToolsSection.AccessibilityLabels.SwitchToDesktopSite.v132" = "Жұмыс үстелі сайтына ауысу";
+"MainMenu.ToolsSection.AccessibilityLabels.SwitchToDesktopSite.v132" = "Сайттың компьютерлік нұсқасына ауысу";
 
 /* On the main menu, the accessibility label for the action that will switch a site from the desktop version to the mobile version. */
-"MainMenu.ToolsSection.AccessibilityLabels.SwitchToMobileSite.v132" = "Мобильді сайтқа ауысу";
+"MainMenu.ToolsSection.AccessibilityLabels.SwitchToMobileSite.v132" = "Сайттың мобильді нұсқасына ауысу";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Tools submenu in the menu. */
 "MainMenu.ToolsSection.AccessibilityLabels.Tools.v132" = "Құралдар";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Tools submenu in the menu. */
-"MainMenu.ToolsSection.AccessibilityLabels.Tools.v133" = "Құралдар ішкі мәзірі";
+"MainMenu.ToolsSection.AccessibilityLabels.Tools.v133" = "«Құралдар» ішкі мәзірі";
 
 /* On the main menu, the accessibility label for the action that will switch dark mode to on or off. */
 "MainMenu.ToolsSection.AccessibilityLabels.WebsiteDarkMode.Title.v142" = "Веб-сайттың қараңғы режимі";
 
 /* On the main menu, the title for the action that will switch a site from the desktop version to the mobile version. */
-"MainMenu.ToolsSection.DesktopSite.Title.v141" = "Жұмыс үстелі сайты";
+"MainMenu.ToolsSection.DesktopSite.Title.v141" = "Сайттың компьютерлік нұсқасы";
 
 /* On the main menu, the title for the action that will bring up the Search menu, so the user can search for a word or a pharse on the current page. */
 "MainMenu.ToolsSection.FindInPage.Title.v131" = "Беттен табу…";
@@ -401,7 +401,7 @@
 "MainMenu.ToolsSection.LessOptions.Title.v141" = "Азырақ";
 
 /* On the main menu, the title for the action that will show more menu options in the current section of the menu. */
-"MainMenu.ToolsSection.MoreOptions.Title.v141" = "Көбірек";
+"MainMenu.ToolsSection.MoreOptions.Title.v141" = "Қосымша";
 
 /* On the main menu, the title for the action that will show the reader view for the webpage. */
 "MainMenu.ToolsSection.ReaderView.Title.v149" = "Оқу көрінісі";
@@ -413,7 +413,7 @@
 "MainMenu.ToolsSection.ReaderViewOn.Title.v150" = "Іске қосулы";
 
 /* On the main menu, the title for the action that lets the user report that the current website is broken or not working correctly. */
-"MainMenu.ToolsSection.ReportBrokenSite.Title.v154" = "Сынған сайт туралы хабарлау";
+"MainMenu.ToolsSection.ReportBrokenSite.Title.v154" = "Дұрыс жұмыс істемейтін сайт туралы хабарлау";
 
 /* On the main menu, the title for the action that will take the user to the Save submenu in the menu. */
 "MainMenu.ToolsSection.SaveSubmenu.Title.v131" = "Сақтау";
@@ -422,10 +422,10 @@
 "MainMenu.ToolsSection.SummarizePage.Title.v142" = "Бетті қорытындылау";
 
 /* On the main menu, the title for the action that will switch a site from mobile version to the desktop version, if available. */
-"MainMenu.ToolsSection.SwitchToDesktopSite.Title.v131" = "Жұмыс үстелі сайтына ауысу";
+"MainMenu.ToolsSection.SwitchToDesktopSite.Title.v131" = "Сайттың компьютерлік нұсқасына ауысу";
 
 /* On the main menu, the title for the action that will switch a site from the desktop version to the mobile version. */
-"MainMenu.ToolsSection.SwitchToMobileSite.Title.v131" = "Мобильді сайтқа ауысу";
+"MainMenu.ToolsSection.SwitchToMobileSite.Title.v131" = "Сайттың мобильді нұсқасына ауысу";
 
 /* On the main menu, the title for the action that will take the user to the Tools submenu in the menu. */
 "MainMenu.ToolsSection.ToolsSubmenu.Title.v131" = "Құралдар";
@@ -452,8 +452,8 @@
 "MainMenu.ToolsSection.Translation.Translated.Title.v151" = "Аударылған…";
 
 /* On the main menu, a title for a label that indicate the Website Dark Mode option from menu, is OFF. */
-"MainMenu.WebsiteDarkModeOffV2.Title.v142" = "Сөндірілген";
+"MainMenu.WebsiteDarkModeOffV2.Title.v142" = "Сөндірулі";
 
 /* On the main menu, a title for a label that indicate the Website Dark Mode option from menu, is ON. */
-"MainMenu.WebsiteDarkModeOnV2.Title.v142" = "Іске қосылған";
+"MainMenu.WebsiteDarkModeOnV2.Title.v142" = "Іске қосулы";
 

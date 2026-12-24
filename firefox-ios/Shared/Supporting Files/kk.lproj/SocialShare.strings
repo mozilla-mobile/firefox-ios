@@ -1,8 +1,8 @@
 /* On the Settings screen, this is the subtitle text for a toggle which controls adding additional text to links shared to social media apps. %1$@ is the app name (e.g. Firefox). %2$@ is the social media app name (e.g. WhatsApp). */
-"SentFromFirefox.SocialShare.SettingsToggle.Subtitle.v134" = "%2$@ арқылы сілтемені бөліскен сайын %1$@ туралы хабарды таратыңыз.";
+"SentFromFirefox.SocialShare.SettingsToggle.Subtitle.v134" = "%2$@ арқылы сілтеме бөліскен сайын %1$@ қолданбасы туралы айтыңыз.";
 
 /* On the Settings screen, this is the title text for a toggle which controls adding additional text to links shared to social media apps. %1$@ is the app name (e.g. Firefox). %2$@ is the social media app name (e.g. WhatsApp). */
-"SentFromFirefox.SocialShare.SettingsToggle.Title.v134" = "%1$@ жүктеп алу сілтемесін %2$@ бөлісу сілтемелеріне қосыңыз";
+"SentFromFirefox.SocialShare.SettingsToggle.Title.v134" = "%2$@ арқылы бөліскенде %1$@ қолданбасын жүктеп алу сілтемесін қосу";
 
 /* When a user shares a link to social media, this is the shared text they'll see in the social media app. %1$@  is the shared website's URL. %2$@ is the app name (e.g. Firefox). %3$@ is the link to download the app. */
 "SentFromFirefox.SocialShare.ShareMessageA.Title.v134" = "%1$@, %2$@ арқылы жіберілді 🦊 Мобильді браузерді қолданып көріңіз: %3$@";
@@ -12,9 +12,9 @@
 "SentFromFirefox.SocialShare.ShareMessageA.Title.v137" = "%1$@\n\n%2$@ арқылы жіберілді 🦊 Мобильді браузерді қолданып көріңіз: %3$@";
 
 /* When a user shares a link to social media, this is the shared text they'll see in the social media app. %1$@  is the shared website's URL. %2$@ is the app name (e.g. Firefox). %3$@ is the link to download the app. */
-"SentFromFirefox.SocialShare.ShareMessageB.Title.v134" = "%1$@, %2$@ арқылы жіберілді🦊 %3$@";
+"SentFromFirefox.SocialShare.ShareMessageB.Title.v134" = "%1$@ %2$@ арқылы жіберілді 🦊 %3$@";
 
 /* When a user shares a link to social media, this is the shared text they'll see in the social media app. %1$@  is the shared website's URL. %2$@ is the app name (e.g. Firefox). %3$@ is the link to download the app. The '
 ' symbols denote empty lines separating the first link parameter from the rest of the text. */
-"SentFromFirefox.SocialShare.ShareMessageB.Title.v137" = "%1$@\n\n%2$@ арқылы жіберілді🦊 %3$@";
+"SentFromFirefox.SocialShare.ShareMessageB.Title.v137" = "%1$@\n\n%2$@ арқылы жіберілді 🦊 %3$@";
 

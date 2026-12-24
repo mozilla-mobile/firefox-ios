@@ -241,9 +241,6 @@
 /* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
 "TabGroups.ShareGroup.v163" = "ჯგუფის გაზიარება";
 
-/* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "მონიშნულების ჩვენება (%@)";
-
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "ჩანართების ჯგუფებზე გადართვა";
 
@@ -252,9 +249,6 @@
 
 /* Button in the confirmation dialogue that removes the tab group and keeps its tabs open. */
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "განჯგუფება";
-
-/* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "ყველა ჩანართი (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "შედეგად, ჯგუფის ყველა ჩანართი (%@) შენარჩუნდება, მაგრამ ჯგუფი სამუდამოდ წაიშლება.";

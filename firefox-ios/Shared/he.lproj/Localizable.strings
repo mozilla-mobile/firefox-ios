@@ -821,7 +821,7 @@
 "Menu.TrackingProtectionBlockedContent.Title" = "תוכן מעקב";
 
 /* The title that shows the number of social URLs blocked */
-"Menu.TrackingProtectionBlockedSocial.Title" = "רכיבי מעקב של מדיה חברתית";
+"Menu.TrackingProtectionBlockedSocial.Title" = "רכיבי מעקב של רשתות חברתיות";
 
 /* The title that shows the number of cross-site URLs blocked */
 "Menu.TrackingProtectionCrossSiteTrackers.Title" = "רכיבי מעקב חוצי אתרים";

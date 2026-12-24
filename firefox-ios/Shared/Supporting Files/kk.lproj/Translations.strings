@@ -2,7 +2,7 @@
 "Translations.AutoTranslatePrompt.EnableButton.v151" = "Іске қосу";
 
 /* Persistent prompt shown above the address bar after the user's first manual translation, asking if they want to enable auto-translate. */
-"Translations.AutoTranslatePrompt.Message.v151" = "Қолжетімді болған кезде беттерді автоматты түрде аудару керек пе?";
+"Translations.AutoTranslatePrompt.Message.v151" = "Аударма қолжетімді болса, беттерді автоматты түрде аудару керек пе?";
 
 /* On top of the bottom toolbar, there can be a translations banner, this is the accessibility label for the close button that appears on the banner that allows the user to dismiss the translations banner. */
 "Translations.Banner.Close.Button.AccessibilityLabel.v145" = "Аударма панелін жабу";
@@ -11,7 +11,7 @@
 "Translations.Banner.ConfirmationTitleLabel.v145" = "%1$@ тілінен %2$@ тіліне аударылды";
 
 /* On top of the bottom toolbar, there can be a translations banner, this is the title for the text that appears on the banner to inform the user that they hit an error or issue when trying to translate the page. */
-"Translations.Banner.ErrorMessage.TitleLabel.v145" = "Бетті аудару мүмкін болмады";
+"Translations.Banner.ErrorMessage.TitleLabel.v145" = "Бет аударылмады";
 
 /* On top of the bottom toolbar, there can be a translations banner, this is the accessibility label for the loading button that appears when the page is being translated. */
 "Translations.Banner.Loading.Button.AccessibilityLabel.v145" = "Бет аударылуда";
@@ -29,16 +29,16 @@
 "Translations.Banner.TranslateButton.v145" = "Аудару";
 
 /* Title for the action sheet shown when the page has already been translated. %@ is replaced with the target language name (e.g. 'English'). */
-"Translations.LanguagePicker.PageTranslatedTitle.v151" = "Бет %@ тіліне аударылған";
+"Translations.LanguagePicker.PageTranslatedTitle.v151" = "Бет %@ тіліне аударылды";
 
 /* Menu item at the bottom of the translate language picker that navigates the user to the Translation Preferred Languages settings screen. */
-"Translations.LanguagePicker.PreferredLanguages.v151" = "Таңдамалы тілдер…";
+"Translations.LanguagePicker.PreferredLanguages.v151" = "Таңдалған тілдер…";
 
 /* Button in the translation action sheet to restore the page to its original language. */
 "Translations.LanguagePicker.ShowOriginal.v151" = "Түпнұсқаны көрсету";
 
 /* Title for the action sheet that appears when the user taps the translate toolbar button. Lists the preferred target languages the user can translate the page into. */
-"Translations.LanguagePicker.Title.v151" = "Бетті аудару келесі тілге аудару…";
+"Translations.LanguagePicker.Title.v151" = "Бетті аудару үшін тіл таңдау…";
 
 /* This is the text on the button used to translate a page from one language to another and the button is shown on the translation feature bottom sheet view. */
 "Translations.Sheet.Button.v145" = "Аудару";
@@ -50,7 +50,7 @@
 "Translations.Sheet.Error.GeneralSubtitle.v145" = "Қайталап көріңіз.";
 
 /* On the translation feature bottom sheet, this is the text that describes that an error has occurred. */
-"Translations.Sheet.Error.GeneralTitle.v145" = "Бетті аудару мүмкін болмады";
+"Translations.Sheet.Error.GeneralTitle.v145" = "Бет аударылмады";
 
 /* On the translation feature bottom sheet, this is the title for the button that allows the user to try to translate a page again after facing an error. */
 "Translations.Sheet.Error.RetryButton.v145" = "Қайталау";
@@ -59,7 +59,7 @@
 "Translations.Sheet.Error.SubtitleLabel.v145" = "Интернет байланысын тексеріп, әрекетті қайталаңыз.";
 
 /* On the translation feature bottom sheet, this is the text for the error message that appears when a user has no internet connection when trying to translate a page. */
-"Translations.Sheet.Error.TitleLabel.v145" = "Тілдерді жүктеу мүмкін болмады";
+"Translations.Sheet.Error.TitleLabel.v145" = "Тілдер жүктелмеді";
 
 /* This is a less descriptive text for the cell that allows users to select what language they want to translate the page from, as part of the bottom sheet view for the translations feature. */
 "Translations.Sheet.FromLabel.v145" = "Қай тілден";
@@ -89,5 +89,5 @@
 "Translations.Sheet.TranslateTo.AccessibilityLabel.v145" = "%@ тіліне аудару";
 
 /* This is the text for the cell that allows users to select what language they want to translate the page to, as part of the bottom sheet view for the translations feature. */
-"Translations.Sheet.TranslateToLabel.v145" = "Мақсат тілі:";
+"Translations.Sheet.TranslateToLabel.v145" = "Аударма тілі:";
 

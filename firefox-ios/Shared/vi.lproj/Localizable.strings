@@ -107,7 +107,7 @@
 "Bookmarks.Menu.DesktopBookmarks" = "Dấu trang trên máy tính";
 
 /* The button to create a new bookmark */
-"Bookmarks.NewBookmark.Label" = "Đánh dấu mới";
+"Bookmarks.NewBookmark.Label" = "Dấu trang mới";
 
 /* The button to create a new folder */
 "Bookmarks.NewFolder.Label" = "Thư mục mới";
@@ -704,7 +704,7 @@
 "Mark as Unread" = "Đánh dấu là chưa đọc";
 
 /* Toast displayed to the user after a bookmark has been added. */
-"Menu.AddBookmark.Confirm" = "Đã thêm đánh dấu";
+"Menu.AddBookmark.Confirm" = "Đã thêm dấu trang";
 
 /* Label for the add bookmark button in the menu. Pressing this button bookmarks the current page. Please keep the text as short as possible for this label. */
 "Menu.AddBookmark.Label.v99" = "Thêm";
@@ -779,7 +779,7 @@
 "Menu.ReloadWithTrackingProtection.Title" = "Tải lại với trình chống theo dõi";
 
 /* Toast displayed to the user after a bookmark has been removed. */
-"Menu.RemoveBookmark.Confirm" = "Đã xóa đánh dấu";
+"Menu.RemoveBookmark.Confirm" = "Đã xóa dấu trang";
 
 /* Label for the remove bookmark button in the menu. Pressing this button remove the current page from the bookmarks. Please keep the text as short as possible for this label. */
 "Menu.RemoveBookmark.Label.v99" = "Xóa";
@@ -938,7 +938,7 @@
 "Reader View" = "Chế độ đọc";
 
 /* Accessibility message e.g. spoken by VoiceOver when Reader Mode becomes available. */
-"ReaderMode.Available.VoiceOverAnnouncement" = "Chế độ đọc sách có sẵn";
+"ReaderMode.Available.VoiceOverAnnouncement" = "Chế độ đọc có sẵn";
 
 /* Name for Mark as read button in reader mode */
 "ReaderModeBar.MarkAsRead.v106" = "Đánh dấu là đã đọc";
@@ -1310,7 +1310,7 @@
 "Settings.Home.Option.Wallpaper.Accessibility.AmethystWallpaper.v99" = "Hình nền Firefox, mẫu thạch anh tím.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the beach hills firefox wallpaper. */
-"Settings.Home.Option.Wallpaper.Accessibility.BeachHillsWallpaper.v100" = "Hình nền Firefox, mô hình đồi bãi biển.";
+"Settings.Home.Option.Wallpaper.Accessibility.BeachHillsWallpaper.v100" = "Hình nền Firefox, mẫu đồi bãi biển.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the cerulean firefox wallpaper. */
 "Settings.Home.Option.Wallpaper.Accessibility.CeruleanWallpaper.v99" = "Hình nền Firefox, mẫu cerulean.";

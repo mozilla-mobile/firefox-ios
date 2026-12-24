@@ -17,7 +17,7 @@
 "TabGroups.Accessibility.NewTabButton.v163" = "Nouvel onglet";
 
 /* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
-"TabGroups.Accessibility.OptionsButton.v163" = "Options des groupes d’onglets";
+"TabGroups.Accessibility.OptionsButton.v163" = "Options du groupe d’onglets";
 
 /* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
 "TabGroups.Cancel.v163" = "Annuler";
@@ -242,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "Partager le groupe";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Voir les onglets sélectionnés (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Afficher les éléments sélectionnés %@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Changer de groupe d’onglets";
@@ -254,7 +254,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Dissocier";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Tous les onglets (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Onglets (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "Tous les onglets (%@) resteront ouverts, mais le groupe sera définitivement supprimé.";

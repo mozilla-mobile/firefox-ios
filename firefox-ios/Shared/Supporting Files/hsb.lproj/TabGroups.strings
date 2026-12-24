@@ -242,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "Skupinu dźělić";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Wuběry pokazać (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Wubrane pokazać (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Skupiny rajtarkow přepinać";
@@ -254,7 +254,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Skupinu zběhnyć";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Wšě rajtarki (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Rajtarki (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "To wšě rajtarki (%@) wočinjene wostaja a skupinu na přeco zhaša.";

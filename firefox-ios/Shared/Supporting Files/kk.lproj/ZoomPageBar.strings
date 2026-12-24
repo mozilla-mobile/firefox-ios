@@ -1,12 +1,12 @@
 /* Accessibility label for closing the zoom panel in Zoom Page Bar */
-"Menu.ZoomPage.Close.AccessibilityLabel.v113" = "Масштабтау панелін жабу";
+"Menu.ZoomPage.Close.AccessibilityLabel.v113" = "Масштаб панелін жабу";
 
 /* Accessibility label for current zoom level in Zoom Page Bar. %@ represents the zoom level */
-"Menu.ZoomPage.CurrentZoomLevel.AccessibilityLabel.v113" = "Ағымдағы масштабтау деңгейі: %@";
+"Menu.ZoomPage.CurrentZoomLevel.AccessibilityLabel.v113" = "Ағымдағы масштаб деңгейі: %@";
 
 /* Accessibility label for decreasing the zoom level in Zoom Page Bar */
-"Menu.ZoomPage.DecreaseZoom.AccessibilityLabel.v113" = "Масштабтау деңгейін азайту";
+"Menu.ZoomPage.DecreaseZoom.AccessibilityLabel.v113" = "Масштабты кішірейту";
 
 /* Accessibility label for increasing the zoom level in Zoom Page Bar */
-"Menu.ZoomPage.IncreaseZoom.AccessibilityLabel.v113" = "Масштабтау деңгейін үлкейту";
+"Menu.ZoomPage.IncreaseZoom.AccessibilityLabel.v113" = "Масштабты үлкейту";
 

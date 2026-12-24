@@ -8,10 +8,10 @@
 "TermsOfUse.CloseButton.v150" = "Жабу";
 
 /* Introductory message in the Terms of Use sheet that mentions updated Terms of Use and Privacy Notice. %@ will be replaced with the app name (e.g., Firefox). */
-"TermsOfUse.Description.v142" = "Біз %@ қолдану шарттарын енгіздік және жекелік ескертуімізді жаңарттық.";
+"TermsOfUse.Description.v142" = "%@ қолданбасының Пайдалану шарттарын енгіздік және Жекелік ескертуін жаңарттық.";
 
 /* Text shown in the Terms of Use bottom sheet for variants 1 and 2. %@ is replaced with the localized 'here' link text. */
-"TermsOfUse.LearnMoreHere.v147" = "Толығырақ %@ біле аласыз.";
+"TermsOfUse.LearnMoreHere.v147" = "Толығырақ %@ білуге болады.";
 
 /* Link text for 'here' in the phrase 'You can learn more here.' shown in the Terms of Use sheet for variants 1 and 2. */
 "TermsOfUse.Link.HereText.v147" = "осында";
@@ -23,23 +23,23 @@
 "TermsOfUse.Link.PrivacyNotice.v142" = "Жекелік ескертуі";
 
 /* Hyperlink label for the Terms of Use document. %@ is replaced with the app name (e.g., Firefox). */
-"TermsOfUse.Link.TermsOfUse.v142" = "%@ қолдану шарттары";
+"TermsOfUse.Link.TermsOfUse.v142" = "%@ қолданбасының пайдалану шарттары";
 
 /* Label for the button that allows the user to postpone accepting the Terms of Use. */
 "TermsOfUse.RemindMeLaterButton.v142" = "Кейінірек еске салу";
 
 /* Descriptive text shown before user accepts the Terms of Use. Includes link text for 'Learn more'. */
-"TermsOfUse.ReviewAndAcceptText.v142" = "Қарап шығуға және қабылдауға біраз уақыт бөліңіз. Көбірек білу";
+"TermsOfUse.ReviewAndAcceptText.v142" = "Шарттарды оқып, қабылдауға уақыт бөліңіз. Көбірек білу";
 
 /* Accessibility notification that is triggered when the Terms of Use sheet is presented. */
-"TermsOfUse.TermsOfUseHasOpened.v142" = "Пайдалану шарттары парағы ашылды";
+"TermsOfUse.TermsOfUseHasOpened.v142" = "Пайдалану шарттарының терезесі ашылды";
 
 /* Title shown at the top of the Terms of Use bottom sheet, indicating that there is an update to terms of use. */
-"TermsOfUse.Title.v142" = "Бізде жаңарту бар";
+"TermsOfUse.Title.v142" = "Шарттар жаңарды";
 
 /* Title shown at the top of the Terms of Use bottom sheet for variant 1. */
-"TermsOfUse.TitleValue1.v147" = "Қолдану шарттары";
+"TermsOfUse.TitleValue1.v147" = "Пайдалану шарттары";
 
 /* Title shown at the top of the Terms of Use bottom sheet for variant 2. %@ is replaced with the app name (e.g., Firefox). */
-"TermsOfUse.TitleValue2.v147" = "%@ хабарландыруы";
+"TermsOfUse.TitleValue2.v147" = "%@ хабарламасы";
 

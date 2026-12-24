@@ -119,7 +119,7 @@
 "WebCompatReporter.SubOption.ImagesNotLoaded.v154" = "Bilderna har inte laddats";
 
 /* A specific sub-option under the 'Design is broken' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.ItemsMisaligned.v154" = "Föremålen är feljusterade";
+"WebCompatReporter.SubOption.ItemsMisaligned.v154" = "Objekten är feljusterade";
 
 /* A specific sub-option under the 'Design is broken' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.ItemsNotVisible.v154" = "Föremål som inte är helt synliga";
@@ -131,7 +131,7 @@
 "WebCompatReporter.SubOption.MediaControlsBroken.v154" = "Mediekontrollerna är trasiga eller saknas";
 
 /* A specific sub-option under the 'Site is not usable' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.MissingItems.v154" = "Föremål saknas";
+"WebCompatReporter.SubOption.MissingItems.v154" = "Objekt saknas";
 
 /* A specific sub-option under the 'Video or audio does not play' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.NoAudio.v154" = "Det finns inget ljud";

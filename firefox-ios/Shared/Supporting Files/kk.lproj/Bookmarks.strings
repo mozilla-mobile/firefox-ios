@@ -1,17 +1,17 @@
 /* The body text for the placeholder screen shown when there are no saved bookmarks, located within a nested subfolder of the bookmarks panel within the library modal. */
-"Bookmarks.EmptyState.Nested.Body.v135" = "Таңдаулы сайттарды кейінірек табу үшін шолу кезінде бетбелгілерді қосыңыз.";
+"Bookmarks.EmptyState.Nested.Body.v135" = "Таңдаулы сайттарды кейін оңай табу үшін шолу кезінде бетбелгі қосыңыз.";
 
 /* The title for the placeholder screen shown when there are no saved bookmarks, located within a nested subfolder of the bookmarks panel within the library modal. */
 "Bookmarks.EmptyState.Nested.Title.v135" = "Бұл бума бос";
 
 /* The body text for the placeholder screen shown when there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. */
-"Bookmarks.EmptyState.Root.Body.v135" = "Шолу кезінде сайттарды сақтаңыз. Басқа синхрондалған құрылғылардан да бетбелгілерді аламыз.";
+"Bookmarks.EmptyState.Root.Body.v135" = "Шолу кезінде сайттарды сақтаңыз. Басқа синхрондалған құрылғылардағы бетбелгілер де осы жерде көрінеді.";
 
 /* The body text for the placeholder screen shown when the user is signed out and there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. */
-"Bookmarks.EmptyState.Root.BodySignedOut.v135" = "Шолу кезінде сайттарды сақтаңыз. Басқа синхрондалған құрылғылардан бетбелгілерді алу үшін жүйеге кіріңіз.";
+"Bookmarks.EmptyState.Root.BodySignedOut.v135" = "Шолу кезінде сайттарды сақтаңыз. Басқа синхрондалған құрылғылардағы бетбелгілерді алу үшін жүйеге кіріңіз.";
 
 /* The button title for the sign in button on the placeholder screen shown when there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. This button triggers the sign in flow, allowing users to sign in to their Mozilla Account to sync data. In this string, "Sync" is used as a verb, and is capitalized as per convention to title case text for buttons in iOS */
-"Bookmarks.EmptyState.Root.ButtonTitle.v136" = "Синхрондау ішіне кіру";
+"Bookmarks.EmptyState.Root.ButtonTitle.v136" = "Синхрондау үшін кіру";
 
 /* The title for the placeholder screen shown when there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. */
 "Bookmarks.EmptyState.Root.Title.v135" = "Бетбелгілер әлі жоқ";
@@ -26,7 +26,7 @@
 "Bookmarks.Menu.DeleteBookmark.v132" = "Бетбелгіні өшіру";
 
 /* Label of toast displayed after a bookmark is deleted in the Bookmarks menu. %@ is the name of the bookmark. */
-"Bookmarks.Menu.DeletedBookmark.v131" = "\"%@\" өшірілді";
+"Bookmarks.Menu.DeletedBookmark.v131" = "«%@» өшірілді";
 
 /* When a folder is longpressed in the bookmarks menu, a `Delete Folder` button is present. */
 "Bookmarks.Menu.DeleteFolder.v131" = "Буманы өшіру";
@@ -38,25 +38,25 @@
 "Bookmarks.Menu.EditBookmarkAllFoldersLabel.v154" = "Барлық бумалар";
 
 /* Link that expands the collapsed Location summary into the full folder picker in the New/Edit Folder screen. */
-"Bookmarks.Menu.EditBookmarkChangeLocationLabel.v154" = "Орналасуды өзгерту";
+"Bookmarks.Menu.EditBookmarkChangeLocationLabel.v154" = "Орнын өзгерту";
 
 /* Header denoting that the proceeding folders in the parent folder selector table of the Edit Bookmarks Screen are folders shared with desktop. */
-"Bookmarks.Menu.EditBookmarkDesktopBookmarksLabel.v136" = "ЖҰМЫС ҮСТЕЛІ БЕТБЕЛГІЛЕРІ";
+"Bookmarks.Menu.EditBookmarkDesktopBookmarksLabel.v136" = "Компьютердегі бетбелгілер";
 
 /* Collapsible header for the group of desktop bookmark folders in the New/Edit Folder location picker. */
-"Bookmarks.Menu.EditBookmarkDesktopGroupLabel.v154" = "Жұмыс үстелі";
+"Bookmarks.Menu.EditBookmarkDesktopGroupLabel.v154" = "Компьютер";
 
 /* VoiceOver accessibility value read for a collapsed folder group header in the New/Edit Folder location picker. */
-"Bookmarks.Menu.EditBookmarkGroupCollapsedValue.v154" = "Жиналған";
+"Bookmarks.Menu.EditBookmarkGroupCollapsedValue.v154" = "Бүктелген";
 
 /* VoiceOver accessibility value read for an expanded folder group header in the New/Edit Folder location picker. */
-"Bookmarks.Menu.EditBookmarkGroupExpandedValue.v154" = "Жазық етілген";
+"Bookmarks.Menu.EditBookmarkGroupExpandedValue.v154" = "Жайылған";
 
 /* Caption shown above the collapsed folder summary row in the New/Edit Folder location picker. */
-"Bookmarks.Menu.EditBookmarkLocationLabel.v154" = "Орналасу";
+"Bookmarks.Menu.EditBookmarkLocationLabel.v154" = "Сақтау орны";
 
 /* Header denoting that the following folders in the parent folder selector table of the Edit Bookmarks Screen are mobile-only folders, shown alongside a 'DESKTOP BOOKMARKS' header so the two categories are clearly separated. */
-"Bookmarks.Menu.EditBookmarkMobileBookmarksLabel.v154" = "МОБИЛЬДІ БЕТБЕЛГІЛЕР";
+"Bookmarks.Menu.EditBookmarkMobileBookmarksLabel.v154" = "Мобильді бетбелгілер";
 
 /* Collapsible header for the group of mobile bookmark folders in the New/Edit Folder location picker. */
 "Bookmarks.Menu.EditBookmarkMobileGroupLabel.v154" = "Мобильді";
@@ -68,7 +68,7 @@
 "Bookmarks.Menu.EditBookmarkSave.v135" = "Сақтау";
 
 /* When editing a bookmark, you can select the folder that the bookmark will be saved in. The label for this section of the view is `Save in`. */
-"Bookmarks.Menu.EditBookmarkSaveIn.v131" = "Қайда сақтау";
+"Bookmarks.Menu.EditBookmarkSaveIn.v131" = "Сақтайтын бума";
 
 /* Label on the top of the `Edit Bookmarks` screen. */
 "Bookmarks.Menu.EditBookmarkTitle.v131" = "Бетбелгіні түзету";
@@ -77,16 +77,16 @@
 "Bookmarks.Menu.EditFolder.v131" = "Буманы түзету";
 
 /* Accessibility label for the "..." disclosure button located within every bookmark site cell in the bookmarks panel. Pressing this button opens a modal with more actions. */
-"Bookmarks.Menu.MoreOptionsA11yLabel.v136" = "Көбірек опциялар";
+"Bookmarks.Menu.MoreOptionsA11yLabel.v136" = "Қосымша опциялар";
 
 /* The title for the unpinning shortcut action in the context menu when tapping on the bookmark's item menu button */
 "Bookmarks.Menu.RemoveFromShortcutsTitle.v139" = "Жарлықтардан өшіру";
 
 /* The label displayed in the toast notification when saving a bookmark via the menu to the default folder. "Bookmarks" is the name of the default folder where the bookmark will be saved to. */
-"Bookmarks.Menu.SavedBookmarkToastDefaultFolderLabel.v136" = "\"Бетбелгілер\" ішіне сақталды";
+"Bookmarks.Menu.SavedBookmarkToastDefaultFolderLabel.v136" = "«Бетбелгілер» бумасына сақталды";
 
 /* The label displayed in the toast notification when saving a bookmark via the menu to a custom folder. %@ represents the custom name of the folder, created by the user, where the bookmark will be saved to. */
-"Bookmarks.Menu.SavedBookmarkToastLabel.v136" = "\"%@\" ішіне сақталды";
+"Bookmarks.Menu.SavedBookmarkToastLabel.v136" = "«%@» бумасына сақталды";
 
 /* Placeholder text for the search field in the bookmarks panel, used to filter bookmarks by title or URL. */
 "Bookmarks.Search.Placeholder.v151" = "Бетбелгілерден іздеу";
