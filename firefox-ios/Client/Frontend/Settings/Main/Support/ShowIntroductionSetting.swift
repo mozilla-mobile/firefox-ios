@@ -6,14 +6,14 @@ import Foundation
 
 /// Opens the on-boarding screen again
 class ShowIntroductionSetting: Setting {
-    private weak var settingsDelegate: DebugSettingsDelegate?
+    private weak var settingsDelegate: AppSettingsDebugDelegate?
 
     override var accessibilityIdentifier: String? {
         return AccessibilityIdentifiers.Settings.ShowIntroduction.title
     }
 
     init(settings: SettingsTableViewController,
-         settingsDelegate: DebugSettingsDelegate?) {
+         settingsDelegate: AppSettingsDebugDelegate?) {
         self.settingsDelegate = settingsDelegate
         let theme = settings.currentTheme()
         let attributes = [NSAttributedString.Key.foregroundColor: theme.colors.textPrimary]
