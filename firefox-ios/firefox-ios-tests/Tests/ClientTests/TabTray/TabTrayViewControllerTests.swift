@@ -60,8 +60,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     func testBottomToolbarItems_ForTabsInCompact() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let viewController = createSubject()
+        let viewController = createSubject(displaysExperimentUI: false)
 
         viewController.layout = .compact
         viewController.viewWillAppear(false)
@@ -70,8 +69,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     func testBottomToolbarItems_ForPrivateTabsInCompact() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let viewController = createSubject(selectedSegment: .privateTabs)
+        let viewController = createSubject(selectedSegment: .privateTabs, displaysExperimentUI: false)
 
         viewController.layout = .compact
         viewController.viewWillAppear(false)
@@ -80,8 +78,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     func testBottomToolbarItems_ForSyncTabsEnabledInCompact() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let viewController = createSubject(selectedSegment: .syncedTabs)
+        let viewController = createSubject(selectedSegment: .syncedTabs, displaysExperimentUI: false)
         viewController.layout = .compact
         viewController.viewWillAppear(false)
 
@@ -89,8 +86,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     func testBottomToolbarItemsWithExperiment_ForTabsInCompact() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
-        let viewController = createSubject()
+        let viewController = createSubject(displaysExperimentUI: true)
 
         viewController.layout = .compact
         viewController.viewWillAppear(false)
@@ -99,8 +95,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     func testBottomToolbarItemsWithExperiment_ForPrivateTabsInCompact() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
-        let viewController = createSubject(selectedSegment: .privateTabs)
+        let viewController = createSubject(selectedSegment: .privateTabs, displaysExperimentUI: true)
 
         viewController.layout = .compact
         viewController.viewWillAppear(false)
@@ -109,8 +104,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     func testBottomToolbarItemsWithExperiment_ForSyncTabsEnabledInCompact() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
-        let viewController = createSubject(selectedSegment: .syncedTabs)
+        let viewController = createSubject(selectedSegment: .syncedTabs, displaysExperimentUI: true)
         viewController.layout = .compact
         viewController.viewWillAppear(false)
 
@@ -135,9 +129,12 @@ final class TabTrayViewControllerTests: XCTestCase {
 
     // MARK: - Private
     private func createSubject(selectedSegment: TabTrayPanelType = .tabs,
+                               displaysExperimentUI: Bool = true,
                                file: StaticString = #filePath,
                                line: UInt = #line) -> TabTrayViewController {
-        let subject = TabTrayViewController(panelType: selectedSegment, windowUUID: .XCTestDefaultUUID)
+        let subject = TabTrayViewController(panelType: selectedSegment,
+                                            tabTrayUtils: MockTabTrayUtils(displaysExperimentUI: displaysExperimentUI),
+                                            windowUUID: .XCTestDefaultUUID)
         subject.delegate = delegate
         subject.childPanelControllers = makeChildPanels()
         subject.setupOpenPanel(panelType: selectedSegment)
@@ -171,14 +168,6 @@ final class TabTrayViewControllerTests: XCTestCase {
             ThemedNavigationController(rootViewController: privateTabsPanel, windowUUID: windowUUID),
             ThemedNavigationController(rootViewController: syncTabs, windowUUID: windowUUID)
         ]
-    }
-
-    private func setupNimbusTabTrayUIExperimentTesting(isEnabled: Bool) {
-        FxNimbus.shared.features.tabTrayUiExperiments.with { _ in
-            return TabTrayUiExperiments(
-                enabled: isEnabled
-            )
-        }
     }
 }
 

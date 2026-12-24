@@ -19,7 +19,6 @@ class RemoteTabsViewController: UIViewController,
                                 Themeable,
                                 CollapsibleTableViewSection,
                                 LibraryPanelContextMenu,
-                                FeatureFlaggable,
                                 UITableViewDelegate,
                                 UITableViewDataSource {
     enum UX {
@@ -32,9 +31,8 @@ class RemoteTabsViewController: UIViewController,
     private var hiddenSections = Set<Int>()
     private let logger: Logger
 
-    private var isTabTrayUIExperimentsEnabled: Bool {
-        return featureFlagsProvider.isEnabled(.tabTrayUIExperiments)
-        && UIDevice.current.userInterfaceIdiom != .pad
+    private var isTabTrayExperimentUIEnabled: Bool {
+        return UIDevice.current.userInterfaceIdiom != .pad
     }
 
     var themeManager: ThemeManager
@@ -55,7 +53,7 @@ class RemoteTabsViewController: UIViewController,
         return state.clientAndTabs
     }
     private lazy var emptyView: RemoteTabsEmptyViewProtocol = {
-        if isTabTrayUIExperimentsEnabled {
+        if isTabTrayExperimentUIEnabled {
             let view = ExperimentRemoteTabsEmptyView()
             view.translatesAutoresizingMaskIntoConstraints = false
             return view

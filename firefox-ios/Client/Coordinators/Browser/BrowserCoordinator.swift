@@ -1253,12 +1253,7 @@ final class BrowserCoordinator: BaseCoordinator,
         }
         let navigationController = DismissableNavigationViewController()
         let isPad = browserViewController.traitCollection.userInterfaceIdiom == .pad
-        let modalPresentationStyle: UIModalPresentationStyle
-        if featureFlagsProvider.isEnabled(.tabTrayUIExperiments) {
-            modalPresentationStyle = .fullScreen
-        } else {
-            modalPresentationStyle = isPad ? .fullScreen: .formSheet
-        }
+        let modalPresentationStyle: UIModalPresentationStyle = .fullScreen
         navigationController.modalPresentationStyle = modalPresentationStyle
 
         let tabTrayCoordinator = TabTrayCoordinator(
@@ -1285,8 +1280,7 @@ final class BrowserCoordinator: BaseCoordinator,
         }
 
         // FXIOS-13305: We don't handle animations properly for synced tabs, so we will use default presentation
-        if featureFlagsProvider.isEnabled(.tabTrayUIExperiments) &&
-            browserViewController.traitCollection.userInterfaceIdiom != .pad && selectedPanel != .syncedTabs {
+        if !isPad && selectedPanel != .syncedTabs {
             guard let tabTrayVC = tabTrayCoordinator.tabTrayViewController else { return }
             // Present on the next runloop turn so setup and tap feedback render first,
             // keeping each main-thread turn short and reducing the risk of a hang during presentation.
@@ -1310,7 +1304,7 @@ final class BrowserCoordinator: BaseCoordinator,
         browserViewController.ratingPromptManager.showRatingPromptIfNeeded()
     }
 
-    // This implementation of present is specifically for the animation on .tabTrayUIExperiments
+    // This implementation of present is specifically for the custom tab tray animation
     private func present(_ viewController: UIViewController,
                          customTransition: UIViewControllerTransitioningDelegate,
                          style: UIModalPresentationStyle) {

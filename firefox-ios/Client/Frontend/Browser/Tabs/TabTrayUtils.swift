@@ -6,8 +6,6 @@ import Foundation
 
 protocol TabTrayUtils {
     @MainActor
-    var isTabTrayUIExperimentsEnabled: Bool { get }
-    @MainActor
     var isTabTrayIpadUIExperimentsEnabled: Bool { get }
     @MainActor
     var isTabTrayTranslucencyEnabled: Bool { get }
@@ -32,10 +30,6 @@ struct DefaultTabTrayUtils: FeatureFlaggable, TabTrayUtils {
         static let segmentedControlHeightIOS26: CGFloat = segmentedControlHeight + 16
     }
 
-    var isTabTrayUIExperimentsEnabled: Bool {
-        return featureFlagsProvider.isEnabled(.tabTrayUIExperiments)
-    }
-
     var isTabTrayIpadUIExperimentsEnabled: Bool {
         return featureFlagsProvider.isEnabled(.tabTrayiPadUIExperiments)
     }
@@ -57,8 +51,7 @@ struct DefaultTabTrayUtils: FeatureFlaggable, TabTrayUtils {
     }
 
     func shouldDisplayExperimentUI() -> Bool {
-        return isTabTrayUIExperimentsEnabled && UIDevice.current.userInterfaceIdiom != .pad ||
-            isTabTrayIpadUIExperimentsEnabled && UIDevice.current.userInterfaceIdiom == .pad
+        return UIDevice.current.userInterfaceIdiom != .pad || isTabTrayIpadUIExperimentsEnabled
     }
 
     func shouldBlur() -> Bool {

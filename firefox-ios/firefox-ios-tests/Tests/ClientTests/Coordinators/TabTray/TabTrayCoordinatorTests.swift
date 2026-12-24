@@ -94,8 +94,7 @@ final class TabTrayCoordinatorTests: XCTestCase {
     }
 
     // MARK: - Preloading before presentation
-    func testStartWith_withExperiment_loadsTrayAndSelectedTabsPanel() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
+    func testStartWith_loadsTrayAndSelectedTabsPanel() throws {
         let subject = createSubject()
 
         subject.start(with: .tabs)
@@ -108,21 +107,7 @@ final class TabTrayCoordinatorTests: XCTestCase {
         XCTAssertTrue(tabsPanel.isViewLoaded)
     }
 
-    func testStartWith_withoutExperiment_loadsTrayAndSelectedTabsPanel() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let subject = createSubject(panelType: .privateTabs)
-
-        subject.start(with: .privateTabs)
-
-        let tray = try XCTUnwrap(subject.tabTrayViewController)
-        let panel = try XCTUnwrap(tray.currentPanel)
-        let tabsPanel = try XCTUnwrap(panel.topViewController as? TabDisplayPanelViewController)
-        XCTAssertTrue(tray.isViewLoaded)
-        XCTAssertTrue(tabsPanel.isViewLoaded)
-    }
-
     func testStartWith_syncedTabs_doesNotPreloadRemoteTabsPanel() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
         let subject = createSubject(panelType: .syncedTabs)
 
         subject.start(with: .syncedTabs)
@@ -146,11 +131,5 @@ final class TabTrayCoordinatorTests: XCTestCase {
 
         trackForMemoryLeaks(subject, file: file, line: line)
         return subject
-    }
-
-    private func setupNimbusTabTrayUIExperimentTesting(isEnabled: Bool) {
-        FxNimbus.shared.features.tabTrayUiExperiments.with { _ in
-            return TabTrayUiExperiments(enabled: isEnabled)
-        }
     }
 }

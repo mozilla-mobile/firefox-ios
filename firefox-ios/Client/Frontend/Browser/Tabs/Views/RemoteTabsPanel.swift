@@ -26,7 +26,6 @@ final class RemoteTabsPanel: UIViewController,
                        RemoteTabsClientAndTabsDataSourceDelegate,
                        RemoteTabsEmptyViewDelegate,
                        StoreSubscriber,
-                       FeatureFlaggable,
                        TabTrayThemeable,
                        Notifiable {
     typealias SubscriberStateType = RemoteTabsPanelState
@@ -41,9 +40,8 @@ final class RemoteTabsPanel: UIViewController,
     var themeListenerCancellable: Any?
     var notificationCenter: NotificationProtocol
     private let windowUUID: WindowUUID
-    private var isTabTrayUIExperimentsEnabled: Bool {
-        return featureFlagsProvider.isEnabled(.tabTrayUIExperiments)
-        && UIDevice.current.userInterfaceIdiom != .pad
+    private var isTabTrayExperimentUIEnabled: Bool {
+        return UIDevice.current.userInterfaceIdiom != .pad
     }
 
     private lazy var statusBarBackground: UIView = .build()
@@ -128,7 +126,7 @@ final class RemoteTabsPanel: UIViewController,
         view.addSubview(tabsDisplayViewController.view)
         tabsDisplayViewController.didMove(toParent: self)
 
-        if isTabTrayUIExperimentsEnabled {
+        if isTabTrayExperimentUIEnabled {
             view.addSubview(statusBarBackground)
 
             NSLayoutConstraint.activate([

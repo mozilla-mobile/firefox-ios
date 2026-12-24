@@ -78,7 +78,6 @@ enum FeatureFlagID: String, CaseIterable {
     case tabTrayiPadUIExperiments
     case tabTrayScreenshotButtonStyle
     case tabTrayTranslucency
-    case tabTrayUIExperiments
     case tosFeature
     case touFeature
     case touNotificationRedesign
@@ -177,7 +176,6 @@ enum FeatureFlagID: String, CaseIterable {
                 .tabGroups,
                 .tabScrollRefactorFeature,
                 .tabTrayScreenshotButtonStyle,
-                .tabTrayUIExperiments,
                 .touFeature,
                 .translation,
                 .translationLanguagePicker,
