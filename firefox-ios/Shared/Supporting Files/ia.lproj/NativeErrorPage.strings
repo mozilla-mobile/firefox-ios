@@ -103,6 +103,12 @@
 /* On error page, title shown when a site sends back an empty page. */
 "NativeErrorPage.NoResponse.TitleLabel.v162" = "Il pare que il ha un problema con iste sito";
 
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Contracte";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Expanse";
+
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Pro saper plus…";
 

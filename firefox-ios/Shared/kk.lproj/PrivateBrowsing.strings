@@ -1,11 +1,11 @@
 /* Setting for closing private tabs */
-"Close Private Tabs" = "Жекелік беттерді жабу";
+"Close Private Tabs" = "Жекелік шолу беттерін жабу";
 
 /* Context menu option for opening a link in a new private tab */
-"ContextMenu.OpenInNewPrivateTabButtonTitle" = "Жаңа жекелік бетте ашу";
+"ContextMenu.OpenInNewPrivateTabButtonTitle" = "Жаңа жекелік шолу бетінде ашу";
 
 /* Description text displayed when there are no open tabs while in private mode */
-"Firefox won’t remember any of your history or cookies, but new bookmarks will be saved." = "Firefox сіздің шолу тарихыңызды немесе cookies сақтамайды, бірақ, жаңа бетбелгілер сақталатын болады.";
+"Firefox won’t remember any of your history or cookies, but new bookmarks will be saved." = "Firefox шолу тарихы мен cookie файлдарын сақтамайды. Жаңа бетбелгілер сақталады.";
 
 /* Text button displayed when there are no tabs open while in private mode */
 "Learn More" = "Көбірек білу";
@@ -26,8 +26,8 @@
 "PrivateBrowsing.Toggle.A11y.Label.v132" = "Жекелік шолу";
 
 /* Accessiblity hint for toggling on/off private mode */
-"Turns private mode on or off" = "Жекелік режимін іске қосады немесе сөндіреді";
+"Turns private mode on or off" = "Жекелік шолу режимін қосады немесе сөндіреді";
 
 /* Will be displayed in Settings under 'Close Private Tabs' */
-"When Leaving Private Browsing" = "Жекелік шолудан шығу кезінде";
+"When Leaving Private Browsing" = "Жекелік шолудан шыққанда";
 

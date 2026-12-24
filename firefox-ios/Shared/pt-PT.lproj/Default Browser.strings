@@ -1,5 +1,5 @@
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.BetterInternet.Description.v108" = "Tornar o Firefox no seu navegador padrão é um voto por uma Internet aberta e acessível.";
+"DefaultBrowserCard.BetterInternet.Description.v108" = "Tornar o Firefox no seu navegador predefinido é um voto por uma Internet aberta e acessível.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
 "DefaultBrowserCard.BetterInternet.Title.v108" = "Por padrão uma Internet Melhor";
@@ -11,13 +11,13 @@
 "DefaultBrowserCard.Description" = "Configure as ligações de sites, e-mails e mensagens para serem abertas automaticamente no Firefox.";
 
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.NextLevel.Description.v108" = "Escolha o Firefox como o seu navegador padrão para tornar a velocidade, a segurança e a privacidade automáticas.";
+"DefaultBrowserCard.NextLevel.Description.v108" = "Escolha o Firefox como o seu navegador predefinido para tornar a velocidade, a segurança e a privacidade automáticas.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
 "DefaultBrowserCard.NextLevel.Title.v108" = "Eleve a navegação diária";
 
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.PeaceOfMind.Description.v108" = "O Firefox bloqueia, em média, mais de 3000 rastreadores por utilizador por mês. Torne-nos no seu navegador padrão para estar tranquilo relativamente à privacidade.";
+"DefaultBrowserCard.PeaceOfMind.Description.v108" = "O Firefox bloqueia, em média, mais de 3000 rastreadores por utilizador por mês. Torne-nos no seu navegador predefinido para estar tranquilo relativamente à privacidade.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
 "DefaultBrowserCard.PeaceOfMind.Title.v108" = "O Firefox tem a privacidade coberta";

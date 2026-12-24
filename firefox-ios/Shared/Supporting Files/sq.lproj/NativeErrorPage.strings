@@ -1,8 +1,14 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "URL-ja %1$@ e përdorur për llogarinë tuajMozilla s’po funksionon.\n\nMund të provoni të bëni hyrjen dhe të ktheheni te %1$@ pas kësaj.";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "Duket sikur ka një problem me hyrjen";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Të mëtejshme";
 
 /* On certificate error page, this is the advanced information explaining why the certificate is invalid. %1$@ is the app name (e.g. Firefox). %2$@ is the site URL. */
-"NativeErrorPage.BadCertDomain.AdvancedInfo.v149" = "%1$@ s’i zë besë këtij sajti, ngaqë dëshmia e gjetur s’është e vlefshme për %2$@.";
+"NativeErrorPage.BadCertDomain.AdvancedInfo.v149" = "%1$@-i s’i zë besë këtij sajti, ngaqë dëshmia e gjetur s’është e vlefshme për %2$@.";
 
 /* On certificate error page, this is the security information shown in the advanced section. */
 "NativeErrorPage.BadCertDomain.AdvancedSecurityInfo.v149" = "Ky sajt s’lejon lidhje që s’janë të siguruara.";
@@ -46,6 +52,15 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "Të dhënat celulare janë çaktivizuar për %@.";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "Kod gabimi: %@";
+
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "%1$@ s’u lidh dot me %2$@. Sajti mund të jetë përkohësisht jashtë funksionimi, mund të ketë kaluar te një adresë tjetër, ose firewall-i apo ndërmjetësi juaj mund të jetë duke bllokuar lidhjen.\n\nKontrolloni rregullimet tuaja për lidhjen dhe riprovoni.";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "Duket se ka një problem me këtë sajt";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "I zoti i %@ s’e ka ujdisur si duhet dhe s’mund të krijohet një lidhje e siguruar.";
 
@@ -67,11 +82,107 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "Shko Mbrapsht (E këshilluar)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "Shko Mbrapsht (E këshilluar)";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "Provoni të lidheni që nga një pajisje tjetër. Shihni modemin, ose rrugëzuesin tuaj. Shkëputuni dhe rilidhuni me Wi-Fi-n.";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "Duket se ka një problem me lidhjen tuaj në internet";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "Provoni të lidheni që nga një pajisje tjetër. Shihni modemin ose rrugëzuesin tuaj. Shkëputuni dhe rilidhuni me Wi-Fi-n.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "Duket se ka një problem me lidhjen tuaj në internet.";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "%@ dërgoi një faqe të zbrazët.\n\nShihni për t’u siguruar se e keni shtypur saktë adresën e sajtit dhe riprovoni pas pak çastesh.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "Duket se ka një problem me këtë sajt";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "I tkurrur";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "I zgjeruar";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Mësoni më tepër…";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "Vazhdo te Sajti (E rrezikshme)";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "Ky sajt s’lejon lidhje që s’janë të siguruara.";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "Të mëtejshme";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "Shihni Dëshmi Sajti";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "Dikush që pretendon të jetë sajti, mund të provojë të vjedhë informacion tuajin personal. Mundet edhe që rregullimet tuaja të lidhjes të jenë ujdisur jo saktë.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "%1$@-i s’i zë besë %2$@, ngaqë s’provoi dot se pajtohet me domosdoshmëri tejdukshmërie dëshmish publike.";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "Dikush që hiqet se është sajti mund të provonte të vidhte gjëra të tilla si hollësi karte krediti, fjalëkalime, ose email-e.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "Sahati i pajisjes tuaj është vënë si %1$@ %2$@. Nëse kjo është e saktë, problemi ka gjasa të jetë me sajtin. Nëse është gabim, ndryshojeni te rregullimet e pajisjes tuaj.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@-i s’i zë besë këtij sajti, ngaqë duket se lëshuesi i dëshmisë skadoi më %2$@ %3$@.";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "Ose sajti s’është ujdisur si duhet, ose sahati i pajisjes tuaj është vënë në datë/kohë të gabuar.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "I zoti i %@ s’e ka ujdisur si duhet dhe s’mund të krijohet një lidhje e siguruar.";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "Mund t’ju duhet të bëni hyrjen në rrjetin tuaj Wi-Fi, ose të kontrolloni rregullimet tuaja për VPN-në. Nëse gjendeni në një rrjet korporate, ekipi juaj i asistencës mund të ketë më tepër informacion.";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "%1$@-i s’i zë besë këtij sajti, ngaqë dëshmia e gjetur s’është e vlefshme për %2$@.";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "%1$@-i s’i zë besë këtij sajti, ngaqë duhet se dëshmia e dhënë s’është e vlefshme para %2$@ më %3$@.";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "Ky sajt s’është ujdisur saktë. Dikush mund të jetë në gjendje të shohë se po vizitoni %@.";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "%@-i s’e ngarkoi këtë faqe, ngaqë duket se formësimi i sigurisë s’përkon me faqen e mëparshme.\n\nNdonjëherë sajtet ujdisin mbrojtje për veten dhe persona si ju, nga ndërveprime të padëshiruara me sajte të tjerë.";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "Mësoni më tepër mbi Cross Origin Opener Policies (COOP)…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "Ky sajt lyp një lidhje të siguruar dhe s’mund të shtoni një përjashtim, për ta vizituar.";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Dikush që hiqet se është sajti mund të provonte të vidhte gjëra të tilla si emrin juaj i përdoruesit, fjalëkalimin, ose email-in.";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@-i s’i zë besë %2$@, ngaqë lidhja s’është e siguruar. Provoni të ndryshoni URL-në si HTTPS.";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ s’mund të krijojë një lidhje të siguruar me shërbyesin te %2$@.";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Ky sajt lyp një lidhje të siguruar dhe s’do të lejojë një përjashtim.";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "Hapni sytë.\nDiçka s’duket siç duhet.";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "Riprovoni";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "Po kontrollohet Arkivi…";

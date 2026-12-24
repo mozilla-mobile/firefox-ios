@@ -1,6 +1,6 @@
 /* Text displayed above the input field when changing the existing passcode */
-"Enter passcode" = "Кілттік кодты енгізіңіз";
+"Enter passcode" = "Кодты енгізіңіз";
 
 /* Touch ID prompt subtitle when accessing logins */
-"Use your fingerprint to access Logins now." = "Логиндерге қатынау үшін саусақ баспасын қолданыңыз.";
+"Use your fingerprint to access Logins now." = "Логиндерге қол жеткізу үшін саусақ ізін пайдаланыңыз.";
 

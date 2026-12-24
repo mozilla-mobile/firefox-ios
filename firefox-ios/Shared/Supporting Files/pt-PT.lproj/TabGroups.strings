@@ -233,7 +233,7 @@
 "TabGroups.SelectedTabsTitle.v163" = "Separadores selecionados (%@)";
 
 /* Item in tab group management menu. Switches the interface to tab selection mode (tapping a tab marks it as selected instead of opening it). Batch actions (like Close or Move) can then be applied to selected tabs. */
-"TabGroups.SelectTabs.v163" = "Selecione os separadores";
+"TabGroups.SelectTabs.v163" = "Selecionar separadores";
 
 /* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
 "TabGroups.SelectTabsPrompt.v163" = "Selecione os separadores";
@@ -242,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "Partilhar grupo";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Mostrar seleções (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Mostrar selecionado (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Mudar grupos de separadores";
@@ -254,7 +254,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Desagrupar";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Todos os separadores (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Separadores (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "Isto mantém todos os separadores (%@) abertos, mas apaga o grupo de forma permanente.";

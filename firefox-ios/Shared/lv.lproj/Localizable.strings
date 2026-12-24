@@ -599,7 +599,7 @@
 "LibraryPanel.History.ClearGroupedTabsTitle.v100" = "Izdzēst visas %@ vietnes?";
 
 /* Within the History Panel, users can open an action menu to clear recent history. */
-"LibraryPanel.History.ClearHistoryMenuTitle.v100" = "Noņem vēsturi (tostarp vēsturi, kas sinhronizēta no citām ierīcēm), sīkfailus un citus pārlūkošanas datus.";
+"LibraryPanel.History.ClearHistoryMenuTitle.v100" = "Noņem vēsturi (tostarp vēsturi, kas vienādota no citām ierīcēm), sīkdatnes un citus pārlūkošanas datus.";
 
 /* Within the history panel, a user can navigate into a screen with only grouped history items. Within that screen, a user can now swipe to delete a single item in the list. This label informs the user of a deletion action on the item. */
 "LibraryPanel.History.DeleteGroupedItem.v104" = "Dzēst";
@@ -775,6 +775,9 @@
 /* Label for the remove bookmark button in the menu. Pressing this button remove the current page from the bookmarks. Please keep the text as short as possible for this label. */
 "Menu.RemoveBookmark.Label.v99" = "Noņemt";
 
+/* Label for the remove from shortcuts button in the menu. Pressing this button removes the current website from the shortcut pins on the home page. */
+"Menu.RemovedFromShortcuts.v99" = "Noņemt no saīsnēm";
+
 /* Toast displayed to the user after removing the item to the Shortcuts. */
 "Menu.RemovePin.Confirm2.v99" = "Noņemts no saīsnēm";
 
@@ -783,6 +786,63 @@
 
 /* Label for the remove from reading list button in the menu. Pressing this button removes the current page from the reading list. Please keep the text as short as possible for this label. */
 "Menu.RemoveReadingList.Label.v99" = "Noņemt";
+
+/* Label for the share button in the menu page. Pressing this button open the share menu to share the current website. */
+"Menu.Share.v99" = "Kopīgot";
+
+/* Label for the Firefox Sync button in the menu page. Pressing this button open the sign in to Firefox page service to sync and save data. */
+"Menu.SyncAndSaveData.v103" = "Vienādot un saglabāt datus";
+
+/* Toast displayed to the user after a tab has been sent successfully. */
+"Menu.TabSent.Confirm" = "Cilne nosūtīta";
+
+/* Accessibility label for the Bookmark button on the toolbar. Pressing this button opens the bookmarks menu */
+"Menu.Toolbar.Bookmarks.AccessibilityLabel.v99" = "Grāmatzīmes";
+
+/* Accessibility label for the Home button on the toolbar. Pressing this button brings the user to the home page. */
+"Menu.Toolbar.Home.AccessibilityLabel.v99" = "Sākums";
+
+/* String to let users know the site verifier, where %@ represents the SSL certificate signer. */
+"Menu.TrackingProtection.Details.Verifier" = "Pārbaudījis %@";
+
+/* The title for tracking protection settings */
+"Menu.TrackingProtection.ProtectionSettings.Title" = "Aizsardzības iestatījumi";
+
+/* The title that shows the number of content cookies blocked */
+"Menu.TrackingProtectionBlockedContent.Title" = "Satura izsekošana";
+
+/* The title that shows the number of social URLs blocked */
+"Menu.TrackingProtectionBlockedSocial.Title" = "Sociālo tīklu izsekotāji";
+
+/* The title that shows the number of cross-site URLs blocked */
+"Menu.TrackingProtectionCrossSiteTrackers.Title" = "Starpvietņu izsekotāji";
+
+/* The title that shows the number of cryptomining scripts blocked */
+"Menu.TrackingProtectionCryptominersBlocked.Title" = "Kriptovalūtu ieguvēji";
+
+/* Description of content trackers. */
+"Menu.TrackingProtectionDescription.ContentTrackers" = "Tīmekļa vietnes var ielādēt ārējās reklāmas, videoklipus un citu saturu, kas satur slēptus izsekotājus. To bloķēšana var paātrināt tīmekļa vietņu ielādi, taču dažas pogas, veidlapas un pieteikšanās lauki var nedarboties.";
+
+/* Description of cross-site trackers. */
+"Menu.TrackingProtectionDescription.CrossSiteNew" = "Šīs sīkdantes seko Tev no vietnes uz vietni, lai ievāktu datus par to, ko dari tiešsaistē. Tās ievieto trešās puses, piemēram, reklāmdevēji un izpētes uzņēmumi.";
+
+/* Description of cryptominers. */
+"Menu.TrackingProtectionDescription.CryptominersNew" = "Kriptovalūtu ieguves programmas slepeni izmanto jūsu sistēmas skaitļošanas jaudu, lai iegūtu digitālo naudu. Kriptovalūtu ieguves skripti izlādē akumulatoru, palēnina datora darbību un var palielināt jūsu elektrības rēķinu.";
+
+/* Description of fingerprinters. */
+"Menu.TrackingProtectionDescription.Fingerprinters" = "Jūsu pārlūks un datora iestatījumi ir unikāli. Pirkstu nospiedumu lasītāji apkopo dažādus šos unikālos iestatījumus, lai izveidotu jūsu profilu, ko var izmantot, lai izsekotu jūs pārlūkošanas laikā.";
+
+/* Description of social network trackers. */
+"Menu.TrackingProtectionDescription.SocialNetworksNew" = "Sociālie tīkli izvieto izsekotājus citās tīmekļa vietnēs, lai izveidotu pilnīgāku un mērķtiecīgāku jūsu profilu. Šo izsekotāju bloķēšana samazina to, cik daudz sociālo mediju uzņēmumi var redzēt jūsu darbības tiešsaistē.";
+
+/* The title that shows the number of fingerprinting scripts blocked */
+"Menu.TrackingProtectionFingerprintersBlocked.Title" = "Pirkstu nospiedumu noņēmēji";
+
+/* The title for the option to view the What's new page. */
+"Menu.WhatsNew.Title" = "Kas jauns";
+
+/* Label for the zoom page button in the menu, used to show the Zoom Page bar. %@ shows the current zoom level in percent. */
+"Menu.ZoomPage.Title.v113" = "Tālummaiņa (%@)";
 
 /* Accessibility label for Mobile Device image in remote tabs list */
 "mobile device" = "mobilā ierīce";
@@ -811,6 +871,9 @@
 /* Restore Tabs Affirmative Action */
 "Okay" = "Labi";
 
+/* On the onboarding card letting users know what's new in this version of Firefox, this is the title for the button, on the bottom of the card, used to get back to browsing on Firefox by dismissing the onboarding card */
+"Onboarding.WhatsNew.Button.Title" = "Sākt pārlūkošanu";
+
 /* Title for prompt displayed to user after the app crashes */
 "Oops! Firefox crashed" = "Ak vai! Firefox avarēja";
 
@@ -831,6 +894,9 @@
 
 /* Password textbox in Authentication prompt */
 "Password" = "Parole";
+
+/* See http://mzl.la/1G7uHo7 */
+"PhotoLibrary.FirefoxWouldLikeAccessMessage" = "Tas ļauj saglabāt attēlu Kameras Rullī.";
 
 /* Button for closing the menu action sheet */
 "PhotonMenu.close" = "Aizvērt";

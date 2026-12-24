@@ -1,17 +1,17 @@
 /* Body of notification sent to user after inactivity to encourage them to use the search feature. */
-"Engagement.Notification.Body.v112" = "Жақын жерден бірдеңе табыңыз. Немесе қызықты нәрсе табыңыз.";
+"Engagement.Notification.Body.v112" = "Жақын жерден бірдеңе табыңыз. Немесе қызықты жаңалық ашып көріңіз.";
 
 /* Title of notification sent to user after inactivity to encourage them to use the search feature. */
-"Engagement.Notification.Title.v112" = "Бірінші іздеуді бастаңыз";
+"Engagement.Notification.Title.v112" = "Алғашқы іздеуді бастаңыз";
 
 /* Body of notification sent to user after inactivity to encourage them to use the private browsing feature. %@ is the app name (e.g. Firefox). */
-"Engagement.Notification.Treatment.A.Body.v114" = "%@ ішіндегі жекелік шолу сіздің ақпаратыңызды сақтаймайды және жасырын трекерлерді блоктайды.";
+"Engagement.Notification.Treatment.A.Body.v114" = "%@ браузеріндегі жекелік шолу деректерді сақтамайды және жасырын трекерлерді бұғаттайды.";
 
 /* Title of notification sent to user after inactivity to encourage them to use the private browsing feature. */
 "Engagement.Notification.Treatment.A.Title.v114" = "Із қалдырмай шолу";
 
 /* Body of notification sent to user after inactivity to encourage them to use the private browsing feature. %@ is the app name (e.g. Firefox). */
-"Engagement.Notification.Treatment.B.Body.v114" = "%@ ішінде сақталған cookie файлдарсыз және тарихсыз шолыңыз.";
+"Engagement.Notification.Treatment.B.Body.v114" = "%@ браузерінде шолыңыз. Cookie файлдары мен шолу тарихы сақталмайды.";
 
 /* Title of notification sent to user after inactivity to encourage them to use the private browsing feature. */
 "Engagement.Notification.Treatment.B.Title.v114" = "Жекелік шолуды қолданып көріңіз";

@@ -103,6 +103,12 @@
 /* On error page, title shown when a site sends back an empty page. */
 "NativeErrorPage.NoResponse.TitleLabel.v162" = "此網站可能有點問題";
 
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "已摺疊";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "已展開";
+
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "更多資訊…";
 
@@ -131,7 +137,7 @@
 "NativeErrorPage.Security.BadCert.DeviceClock.v162" = "您裝置的時間目前設為 %2$@ %1$@。如果此時間正確，問題可能出在網站；如果不正確，請到裝置設定調整。";
 
 /* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
-"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "因為憑證的簽發者似乎已於 %3$@ %2$@ 過期，%1$@ 無法信任此網站。";
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "因為簽發者的憑證似乎已於 %3$@ %2$@ 過期，%1$@ 無法信任此網站。";
 
 /* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
 "NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "可能是網站設定不正確，或您裝置的日期與時間錯誤。";

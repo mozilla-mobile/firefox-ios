@@ -103,6 +103,12 @@
 /* On error page, title shown when a site sends back an empty page. */
 "NativeErrorPage.NoResponse.TitleLabel.v162" = "Zdá sa, že s touto stránkou je problém";
 
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Zbalená";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Rozbalená";
+
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Ďalšie informácie…";
 
@@ -161,7 +167,7 @@
 "NativeErrorPage.Security.HSTSNotice.v162" = "Táto stránka vyžaduje zabezpečené pripojenie a na jej návštevu nie je možné pridať výnimku.";
 
 /* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
-"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Niekto, kto predstiera, že je webom, by sa mohol pokúsiť ukradnúť veci, ako je vaše používateľské meno, heslo alebo e‑mailovú adresu.";
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Niekto, kto predstiera, že je webom, by sa mohol pokúsiť ukradnúť veci, ako je vaše používateľské meno, heslo alebo e‑mailová adresa.";
 
 /* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
 "NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@ nedôveruje lokalite %2$@, pretože pripojenie nie je zabezpečené. Skúste v adrese URL zmeniť protokol na HTTPS.";

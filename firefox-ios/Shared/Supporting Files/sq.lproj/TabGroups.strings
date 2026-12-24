@@ -16,8 +16,14 @@
 /* VoiceOver label for the plus button in the toolbar below the grid of open tabs. Opens a new tab. */
 "TabGroups.Accessibility.NewTabButton.v163" = "Skedë e re";
 
+/* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
+"TabGroups.Accessibility.OptionsButton.v163" = "Mundësi grupi skedash";
+
 /* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
 "TabGroups.Cancel.v163" = "Anuloje";
+
+/* Menu action in the open tabs screen and the browser toolbar. Closes all tabs in the current group, or all ungrouped tabs when viewing that list. %@ is the number of tabs. It can be 1. */
+"TabGroups.CloseAllTabs.v163" = "Mbylli Krejt Skedat (%@)";
 
 /* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
 "TabGroups.CloseSelectionButton.v163" = "Mbylle";
@@ -46,6 +52,9 @@
 /* VoiceOver label for the pink color swatch in the tab group color picker. */
 "TabGroups.ColorNames.Pink.v163" = "E trëndafiltë";
 
+/* VoiceOver label for the purple color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Purple.v163" = "E purpur";
+
 /* VoiceOver label for the red color swatch in the tab group color picker. */
 "TabGroups.ColorNames.Red.v163" = "E kuqe";
 
@@ -58,6 +67,12 @@
 /* Item in tab group management menu. Destructive action that deletes the tab group and closes its tabs. */
 "TabGroups.DeleteGroup.v163" = "Fshije";
 
+/* Message of the dialogue window to confirm deleting a tab group. %@ is the number of tabs that will be closed when the group is deleted; it can be 1. */
+"TabGroups.DeleteGroupMessage.v163" = "Kjo mbyll krejt skedat (%@) te grupi dhe fshin përgjithnjë grupin.";
+
+/* Title of the dialogue window to confirm deleting a tab group. %@ is the name of the tab group as defined by the user. */
+"TabGroups.DeleteGroupTitle.v163" = "Të fshihet “%@”?";
+
 /* Tab selection mode - Button that clears the current tab selection. */
 "TabGroups.DeselectAll.v163" = "Shpërzgjidhi Krejt";
 
@@ -69,6 +84,9 @@
 
 /* Placeholder for the required name field in the new or edit tab group panel. */
 "TabGroups.GroupName.v163" = "Emër Grupi";
+
+/* VoiceOver label for the artist’s paint palette icon in the tab group icon picker. */
+"TabGroups.IconNames.ArtPalette.v163" = "Paletë Piktori";
 
 /* VoiceOver label for the bed icon option in the tab group icon picker. */
 "TabGroups.IconNames.Bed.v163" = "Shtrat";
@@ -85,11 +103,20 @@
 /* VoiceOver label for the car icon option in the tab group icon picker. */
 "TabGroups.IconNames.Car.v163" = "Automjet";
 
+/* VoiceOver label for the shopping cart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cart.v163" = "Shportë";
+
+/* VoiceOver label for the bar chart icon in the tab group icon picker. */
+"TabGroups.IconNames.Chart.v163" = "Grafik me shtylla";
+
 /* VoiceOver label for the cloud icon option in the tab group icon picker. */
 "TabGroups.IconNames.Cloud.v163" = "Re";
 
 /* VoiceOver label for the game controller icon in the tab group icon picker. */
 "TabGroups.IconNames.Controller.v163" = "Kontrollor";
+
+/* VoiceOver label for the default tab stack icon option in the tab group icon picker. */
+"TabGroups.IconNames.Default.v163" = "Parazgjedhje, kapicë skedash";
 
 /* VoiceOver label for the graduation cap icon in the tab group icon picker. */
 "TabGroups.IconNames.Education.v163" = "Arsim";
@@ -139,6 +166,12 @@
 /* VoiceOver label for the airplane icon option in the tab group icon picker. */
 "TabGroups.IconNames.Plane.v163" = "Avion";
 
+/* VoiceOver label for the heartbeat line icon in the tab group icon picker. */
+"TabGroups.IconNames.PulseLine.v163" = "Vijë Pulsi";
+
+/* VoiceOver label for the smiling face icon in the tab group icon picker. */
+"TabGroups.IconNames.Smiley.v163" = "Emotikon";
+
 /* VoiceOver label for the sparkles icon option in the tab group icon picker. */
 "TabGroups.IconNames.Sparkles.v163" = "Xixë";
 
@@ -157,14 +190,53 @@
 /* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
 "TabGroups.MoveTab.v163" = "Lëvize Skedën";
 
+/* Tab selection mode. Heading of the menu for choosing where to move the selected tabs. The menu lists available tab groups and the ungrouped tab list. %@ is the number of selected tabs. It can be 1. Keep the heading short, for example “Destination for tabs (3)…”. */
+"TabGroups.MoveTabsToTitle.v163" = "Kalojini Skedat (%@) te…";
+
+/* Tab context menu item. Displayed when no tab groups exist. Opens the panel to create a new group, and moves the tab into it. */
+"TabGroups.MoveTabToNewGroup.v163" = "Kalojeni Skedën te Grup i Ri…";
+
+/* Toolbar menu item. Displayed when there are no existing tab groups. Opens the panel to create a new group and moves the current tab into it. */
+"TabGroups.MoveToNewTabGroup.v163" = "Kalojeni te Grup i Ri Skedash…";
+
+/* Toolbar menu item. Opens a secondary menu that allows the user to move the current tab into another tab group. */
+"TabGroups.MoveToTabGroup.v163" = "Kaloje te Grup Skedash";
+
+/* Menu item for creating a group as part of another action, such as moving tabs or opening a link. The ellipsis indicates that the user creates the group before the original action is completed. */
+"TabGroups.NewTabGroupMenu.v163" = "Grup i Ri Skedash…";
+
+/* Menu item in the tab group switcher that starts creating an empty tab group. */
+"TabGroups.NewTabGroupSwitcherMenu.v163" = "Grup i Ri Skedash";
+
+/* Title of the panel for creating a new tab group. */
+"TabGroups.NewTabGroupTitle.v163" = "Grup i Ri Skedash";
+
+/* Context menu item for a web link. Opens the panel to create a new tab group, then opens the link in a new tab in the newly created group. */
+"TabGroups.OpenInNewTabGroup.v163" = "Hape në Ggrup të Ri Skedash…";
+
+/* Context menu item for a web link. Opens a secondary menu that allows the user to choose the tab group in which to open the link. */
+"TabGroups.OpenInTabGroup.v163" = "Hape në Grup Skedash";
+
 /* Tab selection mode - Button that selects all the tabs in the current group (or in the list of ungrouped tabs). */
 "TabGroups.SelectAll.v163" = "Përzgjidhe Krejt";
+
+/* Tab selection mode - Title of the panel containing selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.SelectedTabsTitle.v163" = "Skeda të Përzgjedhura (%@)";
 
 /* Item in tab group management menu. Switches the interface to tab selection mode (tapping a tab marks it as selected instead of opening it). Batch actions (like Close or Move) can then be applied to selected tabs. */
 "TabGroups.SelectTabs.v163" = "Përzgjidhni Skeda";
 
 /* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
 "TabGroups.SelectTabsPrompt.v163" = "Përzgjidhni Skeda";
+
+/* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
+"TabGroups.ShareGroup.v163" = "Ndani Grupin Me të Tjerë";
+
+/* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.ShowSelectedTabs.v163" = "Shfaq të Përzgjedhurat (%@)";
+
+/* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
+"TabGroups.SwitchTabGroups.v163" = "Ndërroni Grupe Skedash";
 
 /* Item in the tab group management menu. Deletes a tab group but keeps its tabs open. */
 "TabGroups.Ungroup.v163" = "Hiqua grupin";
@@ -173,5 +245,11 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Hiqua grupin";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Krejt Skedat (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Skeda (%@)";
+
+/* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
+"TabGroups.UngroupMessage.v163" = "Kjo i mban hapur krejt skedat (%@), por fshin përgjithnjë grupin.";
+
+/* Title of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the name of the group as defined by the user. */
+"TabGroups.UngroupTitle.v163" = "Të hiqet grupi “%@”?";
 

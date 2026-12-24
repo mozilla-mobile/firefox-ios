@@ -887,7 +887,7 @@
 "Oops! Firefox crashed" = "Hoppá! A Firefox összeomlott";
 
 /* See http://mzl.la/1LXbDOL */
-"Open articles in Reader View by tapping the book icon when it appears in the title bar." = "Nyissa meg a cikkeket olvasó nézetben a könyv ikonra kattintva a címsávban.";
+"Open articles in Reader View by tapping the book icon when it appears in the title bar." = "Nyissa meg a cikkeket olvasó nézetben a könyv ikonra koppintva a címsávban.";
 
 /* See http://mzl.la/1G7uHo7 */
 "Open Settings" = "Beállítások megnyitása";
@@ -983,7 +983,7 @@
 "Sans-serif" = "Talpatlan";
 
 /* See http://mzl.la/1LXbDOL */
-"Save pages to your Reading List by tapping the book plus icon in the Reader View controls." = "Mentse az oldalakat az olvasási listájára, a könyv plusz ikonra kattintva az olvasó nézet vezérlőelemei közt.";
+"Save pages to your Reading List by tapping the book plus icon in the Reader View controls." = "Mentse az oldalakat az olvasási listájára, a könyv plusz ikonra koppintva az olvasó nézet vezérlőelemei közt.";
 
 /* OK button to dismiss the error prompt. */
 "ScanQRCode.Error.OK.Button" = "OK";
@@ -1571,7 +1571,7 @@
 "Settings.TrackingProtection.SectionName" = "Követés elleni védelem";
 
 /* Tracking protection settings option for using the basic blocklist. */
-"Settings.TrackingProtectionOption.BasicBlockList" = "Normál (alapértelmezett)";
+"Settings.TrackingProtectionOption.BasicBlockList" = "Szokásos (alapértelmezett)";
 
 /* Tracking protection settings status showing the current option selected. */
 "Settings.TrackingProtectionOption.BasicBlockList.Status" = "Szokásos";

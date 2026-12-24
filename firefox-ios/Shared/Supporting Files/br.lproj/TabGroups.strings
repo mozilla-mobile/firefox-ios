@@ -1,0 +1,135 @@
+/* VoiceOver label for a checkmark button. It returns to browsing from the open tabs screen, finishes tab selection, closes the selected tabs panel, or saves changes in the tab group editor. */
+"TabGroups.Accessibility.DoneButton.v163" = "Graet";
+
+/* VoiceOver label for the set of tab group color options; only one color can be selected. */
+"TabGroups.Accessibility.GroupColor.v163" = "Liv ar strollad";
+
+/* VoiceOver label for the plus button in the toolbar below the grid of open tabs. Opens a new tab. */
+"TabGroups.Accessibility.NewTabButton.v163" = "Ivinell nevez";
+
+/* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
+"TabGroups.Accessibility.OptionsButton.v163" = "Dibarzhioù ar strollad ivinelloù";
+
+/* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
+"TabGroups.Cancel.v163" = "Nullañ";
+
+/* Menu action in the open tabs screen and the browser toolbar. Closes all tabs in the current group, or all ungrouped tabs when viewing that list. %@ is the number of tabs. It can be 1. */
+"TabGroups.CloseAllTabs.v163" = "Serriñ an holl ivinelloù (%@)";
+
+/* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
+"TabGroups.CloseSelectionButton.v163" = "Serriñ";
+
+/* Item in the tab group management menu. Opens a secondary menu to close tabs older than a given time. Time options such as “1 Day Ago” are separate menu items. */
+"TabGroups.CloseTabsOlderThan.v163" = "Serriñ an ivinelloù koshoc’h eget…";
+
+/* Tab selection mode - Button that clears the current tab selection. */
+"TabGroups.DeselectAll.v163" = "Diziuzañ pep tra";
+
+/* Quick action in tab group management menu. Opens the tab group editing panel. */
+"TabGroups.EditGroup.v163" = "Kemmañ";
+
+/* Title of the panel for editing an existing tab group. */
+"TabGroups.EditTabGroupTitle.v163" = "Kemmañ ar strollad ivinelloù";
+
+/* Placeholder for the required name field in the new or edit tab group panel. */
+"TabGroups.GroupName.v163" = "Anv ar strollad";
+
+/* VoiceOver label for the bed icon option in the tab group icon picker. */
+"TabGroups.IconNames.Bed.v163" = "Gwele";
+
+/* VoiceOver label for the lightning bolt icon in the tab group icon picker. */
+"TabGroups.IconNames.Bolt.v163" = "Luc’hed";
+
+/* VoiceOver label for the book icon option in the tab group icon picker. */
+"TabGroups.IconNames.Book.v163" = "Levr";
+
+/* VoiceOver label for the briefcase icon option in the tab group icon picker. */
+"TabGroups.IconNames.Briefcase.v163" = "Malizenn";
+
+/* VoiceOver label for the car icon option in the tab group icon picker. */
+"TabGroups.IconNames.Car.v163" = "Karr-tan";
+
+/* VoiceOver label for the cloud icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cloud.v163" = "Koumoulenn";
+
+/* VoiceOver label for the graduation cap icon in the tab group icon picker. */
+"TabGroups.IconNames.Education.v163" = "Deskadurezh";
+
+/* VoiceOver label for the fire icon option in the tab group icon picker. */
+"TabGroups.IconNames.Fire.v163" = "Tan";
+
+/* VoiceOver label for the flower icon option in the tab group icon picker. */
+"TabGroups.IconNames.Flower.v163" = "Bleunienn";
+
+/* VoiceOver label for the gift icon option in the tab group icon picker. */
+"TabGroups.IconNames.Gift.v163" = "Prof";
+
+/* VoiceOver label for the hammer icon option in the tab group icon picker. */
+"TabGroups.IconNames.Hammer.v163" = "Morzhol";
+
+/* VoiceOver label for the heart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Heart.v163" = "Kalon";
+
+/* VoiceOver label for the house icon option in the tab group icon picker. */
+"TabGroups.IconNames.House.v163" = "Ti";
+
+/* VoiceOver label for the photograph icon in the tab group icon picker. */
+"TabGroups.IconNames.Image.v163" = "Skeudenn";
+
+/* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
+"TabGroups.IconNames.Lightbulb.v163" = "Klogorenn";
+
+/* VoiceOver label for the map icon option in the tab group icon picker. */
+"TabGroups.IconNames.Map.v163" = "Kartenn";
+
+/* VoiceOver label for the paw icon option in the tab group icon picker. */
+"TabGroups.IconNames.Paw.v163" = "Pav";
+
+/* VoiceOver label for the people icon option in the tab group icon picker. */
+"TabGroups.IconNames.People.v163" = "Tud";
+
+/* VoiceOver label for the airplane icon option in the tab group icon picker. */
+"TabGroups.IconNames.Plane.v163" = "Karr-nij";
+
+/* VoiceOver label for the sparkles icon option in the tab group icon picker. */
+"TabGroups.IconNames.Sparkles.v163" = "Fulenn";
+
+/* VoiceOver label for the star icon option in the tab group icon picker. */
+"TabGroups.IconNames.Star.v163" = "Steredenn";
+
+/* VoiceOver label for the wallet icon option in the tab group icon picker. */
+"TabGroups.IconNames.Wallet.v163" = "Doug-paperioù";
+
+/* Heading of the management menu. %@ is the group name entered by the user, or the localized label for the default tab list, such as “All Tabs (20)”. */
+"TabGroups.ManageTitle.v163" = "Merañ “%@”";
+
+/* Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu. */
+"TabGroups.MoveSelectionButton.v163" = "Dilec’hiañ";
+
+/* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
+"TabGroups.MoveTab.v163" = "Dilec’hiañ an ivinell";
+
+/* Tab selection mode. Heading of the menu for choosing where to move the selected tabs. The menu lists available tab groups and the ungrouped tab list. %@ is the number of selected tabs. It can be 1. Keep the heading short, for example “Destination for tabs (3)…”. */
+"TabGroups.MoveTabsToTitle.v163" = "Dilec’hiañ an ivinelloù (%@) da…";
+
+/* Tab context menu item. Displayed when no tab groups exist. Opens the panel to create a new group, and moves the tab into it. */
+"TabGroups.MoveTabToNewGroup.v163" = "Dilec’hiañ an ivinell d’ur strollad nevez…";
+
+/* Toolbar menu item. Displayed when there are no existing tab groups. Opens the panel to create a new group and moves the current tab into it. */
+"TabGroups.MoveToNewTabGroup.v163" = "Dilec’hiañ d’ur strollad ivinelloù nevez…";
+
+/* Toolbar menu item. Opens a secondary menu that allows the user to move the current tab into another tab group. */
+"TabGroups.MoveToTabGroup.v163" = "Dilec’hiañ d’ur strollad ivinelloù";
+
+/* Menu item for creating a group as part of another action, such as moving tabs or opening a link. The ellipsis indicates that the user creates the group before the original action is completed. */
+"TabGroups.NewTabGroupMenu.v163" = "Strollad ivinelloù nevez…";
+
+/* Menu item in the tab group switcher that starts creating an empty tab group. */
+"TabGroups.NewTabGroupSwitcherMenu.v163" = "Strollad ivinelloù nevez";
+
+/* Title of the panel for creating a new tab group. */
+"TabGroups.NewTabGroupTitle.v163" = "Strollad ivinelloù nevez";
+
+/* Context menu item for a web link. Opens the panel to create a new tab group, then opens the link in a new tab in the newly created group. */
+"TabGroups.OpenInNewTabGroup.v163" = "Digeriñ e-barzh ur strollad ivinelloù nevez…";
+

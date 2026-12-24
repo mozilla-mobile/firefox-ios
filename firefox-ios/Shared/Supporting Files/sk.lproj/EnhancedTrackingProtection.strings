@@ -86,7 +86,7 @@
 "Menu.EnhancedTrackingProtection.Details.TrackersStandardModeFooterText.v150" = "Štandardná úroveň blokuje bežné sledovacie prvky po začatí načítavania stránky, čo môže viesť k vyššiemu počtu sledovacích prvkov. %@";
 
 /* Text to let users know how strict mode for Tracking Protection work. %@ is a tappable text which contains a link with more information about current Tracking Protection mode. e.g Learn more */
-"Menu.EnhancedTrackingProtection.Details.TrackersStrictModeFooterText.v150" = "Prísna úroveň blokuje bežné sledovacie prvky ešte pred načítaním stránky, čo vedie k nižšiemu počtu sledovacích prvkov. %@";
+"Menu.EnhancedTrackingProtection.Details.TrackersStrictModeFooterText.v150" = "Prísna úroveň blokuje viac sledovacích prvkov tým, že ich zastaví ešte pred načítaním stránky, takže môžete zaznamenať nižší počet sledovacích prvkov. %@";
 
 /* Text to let users know the site verifier, where %@ represents the SSL certificate signer which is on the enhanced tracking protection screen after the user taps on the connection details. */
 "Menu.EnhancedTrackingProtection.Details.Verifier.v128" = "Overil ju %@";

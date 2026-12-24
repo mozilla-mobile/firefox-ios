@@ -67,6 +67,9 @@
 /* Item in tab group management menu. Destructive action that deletes the tab group and closes its tabs. */
 "TabGroups.DeleteGroup.v163" = "Suprimeix";
 
+/* Message of the dialogue window to confirm deleting a tab group. %@ is the number of tabs that will be closed when the group is deleted; it can be 1. */
+"TabGroups.DeleteGroupMessage.v163" = "Això tanca totes les pestanyes del grup (%@) i suprimeix el grup permanentment.";
+
 /* Title of the dialogue window to confirm deleting a tab group. %@ is the name of the tab group as defined by the user. */
 "TabGroups.DeleteGroupTitle.v163" = "Voleu suprimir «%@»?";
 
@@ -239,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "Comparteix el grup";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Mostra les seleccions (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Mostra les seleccionades (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Canvia de grup de pestanyes";
@@ -251,7 +254,10 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Desagrupa";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Totes les pestanyes (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Pestanyes (%@)";
+
+/* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
+"TabGroups.UngroupMessage.v163" = "Això manté obertes totes les pestanyes (%@), però suprimeix el grup permanentment.";
 
 /* Title of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the name of the group as defined by the user. */
 "TabGroups.UngroupTitle.v163" = "Voleu desagrupar «%@»?";

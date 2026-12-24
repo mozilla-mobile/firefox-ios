@@ -2,13 +2,13 @@
 "TabGroups.Accessibility.DoneButton.v163" = "Дайын";
 
 /* VoiceOver label for the set of tab group color options; only one color can be selected. */
-"TabGroups.Accessibility.GroupColor.v163" = "Топ түсі";
+"TabGroups.Accessibility.GroupColor.v163" = "Беттер тобының түсі";
 
 /* VoiceOver label for the set of tab group icon options; only one icon can be selected. */
-"TabGroups.Accessibility.GroupIcon.v163" = "Топ таңбашасы";
+"TabGroups.Accessibility.GroupIcon.v163" = "Беттер тобының таңбашасы";
 
 /* VoiceOver label for the tab group name field, not a validation error. The field must be filled in; its typed value is announced separately. */
-"TabGroups.Accessibility.GroupNameRequired.v163" = "Топ атауы керек";
+"TabGroups.Accessibility.GroupNameRequired.v163" = "Топ атауын енгізу қажет";
 
 /* VoiceOver label for the button above the grid of open tabs. Opens a menu for switching between tab groups and ungrouped tabs. */
 "TabGroups.Accessibility.MenuButton.v163" = "Беттер топтарының мәзірі";
@@ -23,13 +23,13 @@
 "TabGroups.Cancel.v163" = "Бас тарту";
 
 /* Menu action in the open tabs screen and the browser toolbar. Closes all tabs in the current group, or all ungrouped tabs when viewing that list. %@ is the number of tabs. It can be 1. */
-"TabGroups.CloseAllTabs.v163" = "Барлық беттерді жабу (%@)";
+"TabGroups.CloseAllTabs.v163" = "Барлық бетті жабу (%@)";
 
 /* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
 "TabGroups.CloseSelectionButton.v163" = "Жабу";
 
 /* Item in the tab group management menu. Opens a secondary menu to close tabs older than a given time. Time options such as “1 Day Ago” are separate menu items. */
-"TabGroups.CloseTabsOlderThan.v163" = "Мерзімі келесіден үлкен беттерді жабу…";
+"TabGroups.CloseTabsOlderThan.v163" = "Бұрынырақ ашылған беттерді жабу…";
 
 /* VoiceOver label for the blue color swatch in the tab group color picker. */
 "TabGroups.ColorNames.Blue.v163" = "Көк";
@@ -38,7 +38,7 @@
 "TabGroups.ColorNames.Cyan.v163" = "Көгілдір";
 
 /* VoiceOver label for the default, no-color option in the tab group color picker. */
-"TabGroups.ColorNames.Default.v163" = "Үнсіз келісім бойынша, түссіз";
+"TabGroups.ColorNames.Default.v163" = "Әдепкі, түссіз";
 
 /* VoiceOver label for the gray color swatch in the tab group color picker. */
 "TabGroups.ColorNames.Gray.v163" = "Сұр";
@@ -53,7 +53,7 @@
 "TabGroups.ColorNames.Pink.v163" = "Қызғылт";
 
 /* VoiceOver label for the purple color swatch in the tab group color picker. */
-"TabGroups.ColorNames.Purple.v163" = "Қызыл көк";
+"TabGroups.ColorNames.Purple.v163" = "Күлгін";
 
 /* VoiceOver label for the red color swatch in the tab group color picker. */
 "TabGroups.ColorNames.Red.v163" = "Қызыл";
@@ -68,13 +68,13 @@
 "TabGroups.DeleteGroup.v163" = "Өшіру";
 
 /* Message of the dialogue window to confirm deleting a tab group. %@ is the number of tabs that will be closed when the group is deleted; it can be 1. */
-"TabGroups.DeleteGroupMessage.v163" = "Бұл топтағы барлық беттерді (%@) жауып, топты біржола өшіреді.";
+"TabGroups.DeleteGroupMessage.v163" = "Топтағы барлық бет (%@) жабылады, ал топ біржола өшіріледі.";
 
 /* Title of the dialogue window to confirm deleting a tab group. %@ is the name of the tab group as defined by the user. */
-"TabGroups.DeleteGroupTitle.v163" = "«%@» өшіру керек пе?";
+"TabGroups.DeleteGroupTitle.v163" = "«%@» тобын өшіру керек пе?";
 
 /* Tab selection mode - Button that clears the current tab selection. */
-"TabGroups.DeselectAll.v163" = "Барлығынан таңдауды алып тастау";
+"TabGroups.DeselectAll.v163" = "Барлық таңдаудан бас тарту";
 
 /* Quick action in tab group management menu. Opens the tab group editing panel. */
 "TabGroups.EditGroup.v163" = "Түзету";
@@ -86,7 +86,7 @@
 "TabGroups.GroupName.v163" = "Топ атауы";
 
 /* VoiceOver label for the artist’s paint palette icon in the tab group icon picker. */
-"TabGroups.IconNames.ArtPalette.v163" = "Өнер палитрасы";
+"TabGroups.IconNames.ArtPalette.v163" = "Суретші палитрасы";
 
 /* VoiceOver label for the bed icon option in the tab group icon picker. */
 "TabGroups.IconNames.Bed.v163" = "Төсек";
@@ -116,19 +116,19 @@
 "TabGroups.IconNames.Controller.v163" = "Контроллер";
 
 /* VoiceOver label for the default tab stack icon option in the tab group icon picker. */
-"TabGroups.IconNames.Default.v163" = "Үнсіз келісім бойыша, беттер дестесі";
+"TabGroups.IconNames.Default.v163" = "Әдепкі, беттер дестесі";
 
 /* VoiceOver label for the dumbbell icon option in the tab group icon picker. */
 "TabGroups.IconNames.Dumbbell.v163" = "Гантель";
 
 /* VoiceOver label for the graduation cap icon in the tab group icon picker. */
-"TabGroups.IconNames.Education.v163" = "Білім алу";
+"TabGroups.IconNames.Education.v163" = "Түлек қалпағы";
 
 /* VoiceOver label for the soccer ball icon in the tab group icon picker. */
 "TabGroups.IconNames.Field.v163" = "Футбол добы";
 
 /* VoiceOver label for the fire icon option in the tab group icon picker. */
-"TabGroups.IconNames.Fire.v163" = "Өрт";
+"TabGroups.IconNames.Fire.v163" = "Жалын";
 
 /* VoiceOver label for the flower icon option in the tab group icon picker. */
 "TabGroups.IconNames.Flower.v163" = "Гүл";
@@ -140,7 +140,7 @@
 "TabGroups.IconNames.Hammer.v163" = "Балға";
 
 /* VoiceOver label for the headphones icon option in the tab group icon picker. */
-"TabGroups.IconNames.Headphones.v163" = "Құлаққаптар";
+"TabGroups.IconNames.Headphones.v163" = "Құлаққап";
 
 /* VoiceOver label for the heart icon option in the tab group icon picker. */
 "TabGroups.IconNames.Heart.v163" = "Жүрек";
@@ -152,7 +152,7 @@
 "TabGroups.IconNames.Image.v163" = "Сурет";
 
 /* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
-"TabGroups.IconNames.Lightbulb.v163" = "Жарық шамы";
+"TabGroups.IconNames.Lightbulb.v163" = "Шам";
 
 /* VoiceOver label for the list icon option in the tab group icon picker. */
 "TabGroups.IconNames.List.v163" = "Маркерленген тізім";
@@ -176,13 +176,13 @@
 "TabGroups.IconNames.Popcorn.v163" = "Попкорн";
 
 /* VoiceOver label for the heartbeat line icon in the tab group icon picker. */
-"TabGroups.IconNames.PulseLine.v163" = "Пульстік сызық";
+"TabGroups.IconNames.PulseLine.v163" = "Жүрек соғысының сызығы";
 
 /* VoiceOver label for the smiling face icon in the tab group icon picker. */
 "TabGroups.IconNames.Smiley.v163" = "Смайлик";
 
 /* VoiceOver label for the sparkles icon option in the tab group icon picker. */
-"TabGroups.IconNames.Sparkles.v163" = "Шоқ";
+"TabGroups.IconNames.Sparkles.v163" = "Жарқыл";
 
 /* VoiceOver label for the star icon option in the tab group icon picker. */
 "TabGroups.IconNames.Star.v163" = "Жұлдызша";
@@ -191,7 +191,7 @@
 "TabGroups.IconNames.Wallet.v163" = "Әмиян";
 
 /* Heading of the management menu. %@ is the group name entered by the user, or the localized label for the default tab list, such as “All Tabs (20)”. */
-"TabGroups.ManageTitle.v163" = "«%@» басқару";
+"TabGroups.ManageTitle.v163" = "«%@» тобын басқару";
 
 /* Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu. */
 "TabGroups.MoveSelectionButton.v163" = "Жылжыту";
@@ -200,13 +200,13 @@
 "TabGroups.MoveTab.v163" = "Бетті жылжыту";
 
 /* Tab selection mode. Heading of the menu for choosing where to move the selected tabs. The menu lists available tab groups and the ungrouped tab list. %@ is the number of selected tabs. It can be 1. Keep the heading short, for example “Destination for tabs (3)…”. */
-"TabGroups.MoveTabsToTitle.v163" = "Беттерді (%@) келесіге жылжыту…";
+"TabGroups.MoveTabsToTitle.v163" = "Беттерді (%@) жылжыту…";
 
 /* Tab context menu item. Displayed when no tab groups exist. Opens the panel to create a new group, and moves the tab into it. */
 "TabGroups.MoveTabToNewGroup.v163" = "Бетті жаңа топқа жылжыту…";
 
 /* Toolbar menu item. Displayed when there are no existing tab groups. Opens the panel to create a new group and moves the current tab into it. */
-"TabGroups.MoveToNewTabGroup.v163" = "Жатта беттер тобына жылжыту…";
+"TabGroups.MoveToNewTabGroup.v163" = "Жаңа беттер тобына жылжыту…";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to move the current tab into another tab group. */
 "TabGroups.MoveToTabGroup.v163" = "Беттер тобына жылжыту";
@@ -221,7 +221,7 @@
 "TabGroups.NewTabGroupTitle.v163" = "Жаңа беттер тобы";
 
 /* Context menu item for a web link. Opens the panel to create a new tab group, then opens the link in a new tab in the newly created group. */
-"TabGroups.OpenInNewTabGroup.v163" = "Жатта беттер тобында ашу…";
+"TabGroups.OpenInNewTabGroup.v163" = "Жаңа беттер тобында ашу…";
 
 /* Context menu item for a web link. Opens a secondary menu that allows the user to choose the tab group in which to open the link. */
 "TabGroups.OpenInTabGroup.v163" = "Беттер тобында ашу";
@@ -239,10 +239,10 @@
 "TabGroups.SelectTabsPrompt.v163" = "Беттерді таңдау";
 
 /* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
-"TabGroups.ShareGroup.v163" = "Топты бөлісу";
+"TabGroups.ShareGroup.v163" = "Топпен бөлісу";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Таңдалғандарды көрсету (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Таңдалған беттерді көрсету (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Беттер топтарын ауыстыру";
@@ -254,11 +254,11 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Топтан шығару";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Барлық беттер (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Беттер (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
-"TabGroups.UngroupMessage.v163" = "Бұл барлық беттерді (%@) ашық қалдырады, бірақ топты біржола өшіреді.";
+"TabGroups.UngroupMessage.v163" = "Барлық бет (%@) ашық қалады, ал топ біржола өшіріледі.";
 
 /* Title of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the name of the group as defined by the user. */
-"TabGroups.UngroupTitle.v163" = "«%@» тобынан шығару керек пе?";
+"TabGroups.UngroupTitle.v163" = "Беттерді «%@» тобынан шығару керек пе?";
 

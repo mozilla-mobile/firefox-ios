@@ -2,31 +2,31 @@
 "DefaultBrowserPopup.ButtonTitle.v114" = "Баптауларға өту";
 
 /* The footer label on the Default Browser Popup, which is below all the instructions asking the users if their browser is the default browser. %@ is the app name (e.g. Firefox). If it is then close this message and tap skip. The *text inside asterisks* denotes part of the string to bold, please leave the text inside the '*' so that it is bolded correctly. */
-"DefaultBrowserPopup.DescriptionFooter.v124" = "*%@ сіздің негізгі браузеріңіз болып тұр ма?* Бұл хабарламаны жауып, Аттап кетуді шертіңіз.";
+"DefaultBrowserPopup.DescriptionFooter.v124" = "*%@ әдепкі браузеріңіз болып тұр ма?* Бұл хабарламаны жауып, «Аттап кету» батырмасын түртіңіз.";
 
 /* The first label on the Default Browser Popup, which is a card with instructions telling the user how to set Firefox as their default browser. The *text inside asterisks* denotes part of the string to bold, please leave the text inside the '*' so that it is bolded correctly. */
-"DefaultBrowserPopup.FirstLabel.v114" = "1. *Баптаулар* ішіне өтіңіз";
+"DefaultBrowserPopup.FirstLabel.v114" = "1. *Баптаулар* бөліміне өтіңіз";
 
 /* The second label on the Default Browser Popup, which is a card with instructions telling the user how to set Firefox as their default browser. The *text inside asterisks* denotes part of the string to bold, please leave the text inside the '*' so that it is bolded correctly. */
-"DefaultBrowserPopup.SecondLabel.v114" = "2. *Негізгі браузер қолданбасы* шертіңіз";
+"DefaultBrowserPopup.SecondLabel.v114" = "2. *Әдепкі браузер қолданбасы* тармағын түртіңіз";
 
 /* The third label on the Default Browser Popup, which is a card with instructions telling the user how to set Firefox as their default browser. %@ is the app name (e.g. Firefox). The *text inside asterisks* denotes part of the string to bold, please leave the text inside the '*' so that it is bolded correctly. */
-"DefaultBrowserPopup.ThirdLabel.v114" = "3. *%@* таңдаңыз";
+"DefaultBrowserPopup.ThirdLabel.v114" = "3. *%@* қолданбасын таңдаңыз";
 
 /* The title on the Default Browser Popup, which is a card with instructions telling the user how to set Firefox as their default browser. */
-"DefaultBrowserPopup.Title.v114" = "Негізгі браузерды ауыстыру";
+"DefaultBrowserPopup.Title.v114" = "Әдепкі браузерді ауыстыру";
 
 /* String used to describe the option to continue to the next onboarding card in Firefox Onboarding screens. %@ is the app name (e.g. Firefox). */
-"Onboarding.Customization.Intro.Continue.Action.v123" = "%@ баптау";
+"Onboarding.Customization.Intro.Continue.Action.v123" = "%@ браузерін баптау";
 
 /* String used to describe the description label of the customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Intro.Description.v123" = "Теманы және құралдар тақтасын сіздің бірегей шолу стиліңізге сәйкестендіру үшін баптаңыз.";
+"Onboarding.Customization.Intro.Description.v123" = "Тема мен құралдар панелін өзіңізге ыңғайлап баптаңыз.";
 
 /* String used to describe the option to skip the customization cards in Firefox Onboarding screens and start browsing. */
 "Onboarding.Customization.Intro.Skip.Action.v123" = "Шолуды бастау";
 
 /* String used to describe the title of the customization onboarding page in our Onboarding screens. %@ is the app name (e.g. Firefox). */
-"Onboarding.Customization.Intro.Title.v123" = "%@ басқаруды қолыңызға береді.";
+"Onboarding.Customization.Intro.Title.v123" = "%@ браузерін өзіңізге ыңғайлап баптаңыз";
 
 /* String used to describe the option to save the user setting and continue to the next onboarding in Firefox Onboarding screens. */
 "Onboarding.Customization.Theme.Continue.Action.v123" = "Сақтау және жалғастыру";
@@ -35,64 +35,64 @@
 "Onboarding.Customization.Theme.Dark.Action.v123" = "Күңгірт";
 
 /* String used to describe the description label of the theme customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Theme.Description.v123" = "Интернетті ең жақсы жағынан қараңыз.";
+"Onboarding.Customization.Theme.Description.v123" = "Вебті өзіңізге ыңғайлы түстермен шолыңыз.";
 
 /* On the theme customization onboarding card, the string used to describe the option to set the theme to light theme from the available choices. */
-"Onboarding.Customization.Theme.Light.Action.v123" = "Ашық түсті";
+"Onboarding.Customization.Theme.Light.Action.v123" = "Ашық";
 
 /* String used to describe the option to skip the theme customization in Firefox Onboarding screens. */
 "Onboarding.Customization.Theme.Skip.Action.v123" = "Аттап кету";
 
 /* On the theme customization onboarding card, the string used to describe the option to set the theme to system theme from the available choices. */
-"Onboarding.Customization.Theme.System.Action.v123" = "Жүйелік автоматты түрде";
+"Onboarding.Customization.Theme.System.Action.v123" = "Жүйелік (автоматты)";
 
 /* String used to describe the title of the theme customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Theme.Title.v123" = "Теманы таңдау";
+"Onboarding.Customization.Theme.Title.v123" = "Теманы таңдаңыз";
 
 /* String used to describe the title of the theme customization onboarding page in our Onboarding screens. */
 "Onboarding.Customization.Theme.Title.v143" = "Теманы таңдау";
 
 /* On the toolbar customization onboarding card, the string used to describe the option to set the toolbar at the bottom of the screen. */
-"Onboarding.Customization.Toolbar.Bottom.Action.v123" = "Астынан";
+"Onboarding.Customization.Toolbar.Bottom.Action.v123" = "Төменде";
 
 /* String used to describe the option to save set preferences and leave onboarding to start browsing in the app. */
 "Onboarding.Customization.Toolbar.Continue.Action.v123" = "Сақтау және шолуды бастау";
 
 /* String used to describe the description label of the toolbar customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Toolbar.Description.v123" = "Іздеулерді қол жетімді жерде ұстаңыз.";
+"Onboarding.Customization.Toolbar.Description.v123" = "Іздеу жолағы қолыңызға ыңғайлы жерде тұрсын.";
 
 /* String used to describe the option to skip the toolbar customization in Firefox Onboarding screens and start browisg in the app. */
 "Onboarding.Customization.Toolbar.Skip.Action.v123" = "Аттап кету";
 
 /* String used to describe the title of the toolbar customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Toolbar.Title.v123" = "Құралдар панелінің орналасуын таңдау";
+"Onboarding.Customization.Toolbar.Title.v123" = "Құралдар панелінің орнын таңдау";
 
 /* On the toolbar customization onboarding card, the string used to describe the option to set the toolbar at the top of the screen. */
-"Onboarding.Customization.Toolbar.Top.Action.v123" = "Жоғары";
+"Onboarding.Customization.Toolbar.Top.Action.v123" = "Жоғарыда";
 
 /* String used to describes what Firefox is on the first onboarding page in our Onboarding screens. Indie means small independant. */
 "Onboarding.IntroDescriptionPart1.v114" = "Тәуелсіз. Коммерциялық емес. Жақсылық үшін.";
 
 /* String used to describes what Firefox is on the first onboarding page in our Onboarding screens. */
-"Onboarding.IntroDescriptionPart2.v114" = "Барлығы үшін жақсырақ Интернет туралы уәдеге берік болады.";
+"Onboarding.IntroDescriptionPart2.v114" = "Біз Интернетті баршаға жақсартуға күш саламыз.";
 
 /* Describes an action on some of the Onboarding screen, including the wallpaper onboarding screen. This string will be on a button so user can skip that onboarding page. */
 "Onboarding.LaterAction.v115" = "Аттап кету";
 
 /* Option for the automatic theme in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Customization.Theme.Automatic.v148" = "Автоматты түрде";
+"Onboarding.Modern.BrandRefresh.Customization.Theme.Automatic.v148" = "Автоматты";
 
 /* Continue button on the theme selection card in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Customization.Theme.Continue.Action.v148" = "Жалғастыру";
 
 /* Option for the dark theme in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Customization.Theme.Dark.v148" = "Күңгірт түсті";
+"Onboarding.Modern.BrandRefresh.Customization.Theme.Dark.v148" = "Күңгірт";
 
 /* Description for the theme selection card in the v148 brand refresh onboarding flow. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.BrandRefresh.Customization.Theme.Description.v148" = "Өзіңізге ұнайтын теманы таңдаңыз немесе %@ құрылғыңызға сай болсын - бәрі өз қолыңызда.";
+"Onboarding.Modern.BrandRefresh.Customization.Theme.Description.v148" = "Ұнайтын теманы таңдаңыз немесе %@ браузерін құрылғы темасына сәйкестендіріңіз.";
 
 /* Option for the light theme in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Customization.Theme.Light.v148" = "Ашық түсті";
+"Onboarding.Modern.BrandRefresh.Customization.Theme.Light.v148" = "Ашық";
 
 /* Title for the theme selection card in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Customization.Theme.Title.v148" = "Теманы таңдаңыз";
@@ -101,16 +101,16 @@
 "Onboarding.Modern.BrandRefresh.Customization.Toolbar.Continue.Action.v148" = "Жалғастыру";
 
 /* Description for the toolbar customization card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Customization.Toolbar.Description.v148" = "Іздеу ұсыныстары, таңдамалы сайттар, бетбелгілер, тарих және іздеу жүйелерін - барлығын бір жерден алу үшін тере бастаңыз.";
+"Onboarding.Modern.BrandRefresh.Customization.Toolbar.Description.v148" = "Тере бастағанда іздеу ұсыныстары, жиі кіретін сайттар, бетбелгілер, шолу тарихы және іздеу жүйелері бір жерден көрінеді.";
 
 /* Title for the toolbar customization card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Customization.Toolbar.Title.v148" = "Адрестік жолағыңызды таңдаңыз";
+"Onboarding.Modern.BrandRefresh.Customization.Toolbar.Title.v148" = "Адрес жолағының орнын таңдаңыз";
 
 /* Description for the marketing data sharing card in the v148 brand refresh onboarding flow. %1$@ is the app name (e.g. Firefox), %2$@ is the company name (e.g. Mozilla). */
-"Onboarding.Modern.BrandRefresh.Marketing.Description.v148" = "%1$@-ты өзіңіз үшін қалай ашқаныңызды және оны қалай пайдаланғаныңызды %2$@ маркетинг серіктестерімен бөлісіңіз. Бұл деректер ешқашан сатылмайды.";
+"Onboarding.Modern.BrandRefresh.Marketing.Description.v148" = "%1$@ қолданбасы туралы қайдан білгеніңізді және оны қолданып жүргеніңізді %2$@ ұйымының маркетинг серіктестеріне хабарлауға болады. Бұл деректер ешқашан сатылмайды.";
 
 /* Link text for learning more about how marketing data is used in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Marketing.LearnMoreLink.v148" = "Біз деректерді қалай қолданамыз";
+"Onboarding.Modern.BrandRefresh.Marketing.LearnMoreLink.v148" = "Деректерді қалай пайдаланамыз";
 
 /* Button to skip the marketing data sharing card in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Marketing.Skip.Action.v148" = "Қазір емес";
@@ -119,19 +119,19 @@
 "Onboarding.Modern.BrandRefresh.Marketing.Title.v148" = "Интернетті жақсартуға көмектесіңіз";
 
 /* Description for the notification card in the v148 brand refresh onboarding flow. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.BrandRefresh.Notification.Description.v148" = "%@ ішіндегі жекелік мүмкіндіктерін ашыңыз және беттерді құрылғыларыңыз арасында қауіпсіз жіберіңіз.";
+"Onboarding.Modern.BrandRefresh.Notification.Description.v148" = "%@ браузеріндегі жекелік мүмкіндіктерімен танысыңыз және беттерді құрылғыларыңыз арасында қауіпсіз жіберіңіз.";
 
 /* Button to skip the notification card in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Notification.Skip.Action.v148" = "Қазір емес";
 
 /* Title for the notification card in the v148 brand refresh onboarding flow. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.BrandRefresh.Notification.Title.v148" = "Хабарландырулар %@ көмегімен қауіпсіз болып қалуға көмектеседі";
+"Onboarding.Modern.BrandRefresh.Notification.Title.v148" = "%@ хабарландырулары қауіпсіздігіңізді сақтауға көмектеседі";
 
 /* Button to turn on notifications in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Notification.TurnOn.Action.v148" = "Хабарламаларды іске қосу";
+"Onboarding.Modern.BrandRefresh.Notification.TurnOn.Action.v148" = "Хабарландыруларды қосу";
 
 /* Description for the sync card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Sync.Description.v148" = "Кез келген құрылғыдан бетбелгілерді, парольдерді және т.б. деректерді лезде алыңыз. Жеке деректеріңіз шифрлеу арқылы қауіпсіз әрі сенімді сақталады.";
+"Onboarding.Modern.BrandRefresh.Sync.Description.v148" = "Бетбелгілерге, парольдерге және басқа деректерге кез келген құрылғыдан бірден қол жеткізіңіз. Жеке деректер шифрлеу арқылы қорғалады.";
 
 /* Button to start the sync setup process in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Sync.SignIn.Action.v148" = "Синхрондауды бастау";
@@ -149,34 +149,34 @@
 "Onboarding.Modern.BrandRefresh.TermsOfUse.AgreementButtonTitle.v148.v2" = "Жалғастыру";
 
 /* Description for the Terms of Use card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.TermsOfUse.Description.v148" = "Жылдам, қауіпсіз және сізді сатпайды. Интернетті шолу енді бұрынғыдан да жақсырақ.";
+"Onboarding.Modern.BrandRefresh.TermsOfUse.Description.v148" = "Жылдам шолыңыз. Деректеріңіз қорғалады және сатылмайды.";
 
 /* The text for the manage settings link button in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.TermsOfUse.ManageLink.v148" = "Баптауларды басқару";
 
 /* Agreement text for sending diagnostic and interaction data in the v148 brand refresh onboarding flow. %1$@ is the app name (e.g. Firefox), %2$@ is the company name (e.g. Mozilla), %3$@ is the manage settings link button that redirects the user to manage data collection preferences. */
-"Onboarding.Modern.BrandRefresh.TermsOfUse.ManagePreferenceAgreement.v148" = "Браузерді жақсартуға көмектесу үшін %1$@ %2$@ адресіне диагностикалық және өзара әрекеттесу деректерін жібереді. %3$@";
+"Onboarding.Modern.BrandRefresh.TermsOfUse.ManagePreferenceAgreement.v148" = "Браузерді жақсарту үшін %1$@ қолданбасы %2$@ ұйымына диагностика және пайдалану деректерін жібереді. %3$@";
 
 /* Agreement text for Privacy Notice in the v148 brand refresh onboarding flow. %1$@ is the app name (e.g. Firefox), %2$@ is the Privacy Notice link button that redirects the user to the Privacy Notice page. */
-"Onboarding.Modern.BrandRefresh.TermsOfUse.PrivacyNoticeAgreement.v148" = "%1$@ сіздің жекелігіңізге мән береді. Толығырақ біздің %2$@ бөлімінен оқыңыз";
+"Onboarding.Modern.BrandRefresh.TermsOfUse.PrivacyNoticeAgreement.v148" = "%1$@ жекелігіңізге мән береді. Толығырақ мына құжаттан оқыңыз: %2$@";
 
 /* The text for the Privacy Notice link button in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.TermsOfUse.PrivacyNoticeLink.v148" = "Жекелік ескертуі";
 
 /* Agreement text for Terms of Use in the v148 brand refresh onboarding flow. %@ is the Terms of Use link button that redirects the user to the Terms of Use page. */
-"Onboarding.Modern.BrandRefresh.TermsOfUse.TermsOfUseAgreement.v148" = "Жалғастыру арқылы сіз %@ келісесіз";
+"Onboarding.Modern.BrandRefresh.TermsOfUse.TermsOfUseAgreement.v148" = "Жалғастырсаңыз, мына шарттармен келісесіз: %@";
 
 /* The text for the Terms of Use link button in the v148 brand refresh onboarding flow. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.BrandRefresh.TermsOfUse.TermsOfUseLink.v148" = "%@ қолдану шарттары";
+"Onboarding.Modern.BrandRefresh.TermsOfUse.TermsOfUseLink.v148" = "%@ қолданбасының пайдалану шарттары";
 
 /* Title for the Terms of Use card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.TermsOfUse.Title.v148" = "Еркін жүгіруге дайындалыңыз";
+"Onboarding.Modern.BrandRefresh.TermsOfUse.Title.v148" = "Интернетті еркін шолуға дайындалыңыз";
 
 /* Action button to set the app as the default browser in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Welcome.ActionTreatmentA.v148" = "Негізгі браузер қылу";
+"Onboarding.Modern.BrandRefresh.Welcome.ActionTreatmentA.v148" = "Әдепкі браузер ретінде орнату";
 
 /* Description for the welcome card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Welcome.Description.v148" = "Біз деректеріңізді қорғаймыз және компаниялардың әрбір шертуіңізді аңдуына автоматты түрде бұғаттау қоямыз.";
+"Onboarding.Modern.BrandRefresh.Welcome.Description.v148" = "Деректеріңізді қорғаймыз және компаниялардың сайттардағы әрекеттеріңізді бақылауын автоматты түрде бұғаттаймыз.";
 
 /* Button to skip the welcome card in the v148 brand refresh onboarding flow. */
 "Onboarding.Modern.BrandRefresh.Welcome.Skip.v148" = "Қазір емес";
@@ -185,25 +185,25 @@
 "Onboarding.Modern.BrandRefresh.Welcome.Title.v148" = "Жағымсыз трекерлермен қоштасыңыз";
 
 /* Title for the welcome card in the v148 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Welcome.Title.v148.v2" = "Сілтемелеріңізді кіріктірілген жекелікпен ашыңыз";
+"Onboarding.Modern.BrandRefresh.Welcome.Title.v148.v2" = "Жекелік қорғанысы қосулы браузерде сілтемелерді ашыңыз";
 
 /* Title for the welcome card in the v149 brand refresh onboarding flow. */
-"Onboarding.Modern.BrandRefresh.Welcome.TitleV3.v149" = "Барлық сілтемелеріңізді кіріктірілген жекелікпен ашыңыз";
+"Onboarding.Modern.BrandRefresh.Welcome.TitleV3.v149" = "Кірістірілген жекелік қорғанысымен кез келген сілтемені ашыңыз";
 
 /* Option for the automatic theme. */
-"Onboarding.Modern.Customization.Theme.Automatic.v145" = "Автоматты түрде";
+"Onboarding.Modern.Customization.Theme.Automatic.v145" = "Автоматты";
 
 /* String used to describe the option to save the user setting and continue to the next onboarding in Firefox Onboarding screens. */
 "Onboarding.Modern.Customization.Theme.Continue.Action.v140" = "Жалғастыру";
 
 /* Option for the dark theme. */
-"Onboarding.Modern.Customization.Theme.Dark.v145" = "Күңгірт түсті";
+"Onboarding.Modern.Customization.Theme.Dark.v145" = "Күңгірт";
 
 /* Description for the theme selection card. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.Customization.Theme.Description.v145" = "Өзіңізге ұнайтын теманы таңдаңыз немесе %@ құрылғыңызға сай болсын - бәрі өз қолыңызда.";
+"Onboarding.Modern.Customization.Theme.Description.v145" = "Ұнайтын теманы таңдаңыз немесе %@ браузерін құрылғы темасына сәйкестендіріңіз.";
 
 /* Option for the light theme. */
-"Onboarding.Modern.Customization.Theme.Light.v145" = "Ашық түсті";
+"Onboarding.Modern.Customization.Theme.Light.v145" = "Ашық";
 
 /* Title for the theme selection card. */
 "Onboarding.Modern.Customization.Theme.Title.v145" = "Теманы таңдаңыз";
@@ -212,19 +212,19 @@
 "Onboarding.Modern.Customization.Toolbar.Bottom.Action.v140" = "Төменде";
 
 /* Action to set the toolbar to the bottom. */
-"Onboarding.Modern.Customization.Toolbar.Bottom.Action.v145" = "Астында";
+"Onboarding.Modern.Customization.Toolbar.Bottom.Action.v145" = "Төменде";
 
 /* Continue button on the toolbar customization card. */
 "Onboarding.Modern.Customization.Toolbar.Continue.Action.v145" = "Жалғастыру";
 
 /* Description for the toolbar customization card. */
-"Onboarding.Modern.Customization.Toolbar.Description.v145" = "Іздеу ұсыныстары, таңдамалы сайттар, бетбелгілер, тарих және іздеу жүйелерін - барлығын бір жерден алу үшін тере бастаңыз.";
+"Onboarding.Modern.Customization.Toolbar.Description.v145" = "Тере бастағанда іздеу ұсыныстары, жиі кіретін сайттар, бетбелгілер, шолу тарихы және іздеу жүйелері бір жерден көрінеді.";
 
 /* String used to describe the title of the toolbar customization onboarding page in our Onboarding screens. */
-"Onboarding.Modern.Customization.Toolbar.Title.v140" = "Адрестік жолағын қайда қою керектігін таңдаңыз";
+"Onboarding.Modern.Customization.Toolbar.Title.v140" = "Адрес жолағының орнын таңдаңыз";
 
 /* Title for the toolbar customization card. */
-"Onboarding.Modern.Customization.Toolbar.Title.v145" = "Адрестік жолағыңызды таңдаңыз";
+"Onboarding.Modern.Customization.Toolbar.Title.v145" = "Адрес жолағының орнын таңдаңыз";
 
 /* On the toolbar customization onboarding card, the string used to describe the option to set the toolbar at the top of the screen. */
 "Onboarding.Modern.Customization.Toolbar.Top.Action.v140" = "Жоғарыда";
@@ -236,10 +236,10 @@
 "Onboarding.Modern.General.Skip.v145" = "Аттап кету";
 
 /* String used to describe Firefox on the Sync onboarding page for the current version of our onboarding screens. */
-"Onboarding.Modern.Sync.Description.v140" = "Бетбелгілер, шолу тарихы және парольдерді кез келген құрылғыңызда алыңыз.";
+"Onboarding.Modern.Sync.Description.v140" = "Бетбелгілерге, шолу тарихына және парольдерге кез келген құрылғыдан қол жеткізіңіз.";
 
 /* Description for the Sync card in the v2 onboarding flow. */
-"Onboarding.Modern.Sync.Description.v145" = "Бетбелгілер, парольдер және т.б. кез келген құрылғыда синхрондалады. Барлығы шифрлеумен қорғалған, сондықтан оған тек сіз қол жеткізе аласыз.";
+"Onboarding.Modern.Sync.Description.v145" = "Бетбелгілер, парольдер және басқа деректер барлық құрылғыларыңызда синхрондалады. Олар шифрленеді, сондықтан оларға тек өзіңіз қол жеткізе аласыз.";
 
 /* String used to describes the option to skip the Sync sign in during onboarding for the current version in Firefox Onboarding screens. */
 "Onboarding.Modern.Sync.SignIn.Action.v140" = "Синхрондауды бастау";
@@ -257,7 +257,7 @@
 "Onboarding.Modern.Sync.Title.v140" = "Тоқтаған жерден бірден жалғастырыңыз";
 
 /* Title for the Sync card in the v2 onboarding flow. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.Sync.Title.v145" = "Барлық шолу оқиғаларында %@ алып жүріңіз";
+"Onboarding.Modern.Sync.Title.v145" = "%@ браузерінде кез келген құрылғыдан шолыңыз";
 
 /* Title for the confirmation button for Terms of Service agreement, in the Terms of Service screen. */
 "Onboarding.Modern.TermsOfService.AgreementButtonTitle.v140" = "Жалғастыру";
@@ -266,7 +266,7 @@
 "Onboarding.Modern.TermsOfService.AgreementButtonTitle.v145" = "Жалғастыру";
 
 /* Description for the Terms of Service screen in the v2 onboarding flow. The '\n' symbols denote line breaks. %@ is the company name (e.g. Mozilla) */
-"Onboarding.Modern.TermsOfService.Description.v145" = "Жеке ақпаратыңызды автоматты түрде қорғау\nСайттарды жылдам жүктеп, ақылдырақ іздеу\nСізге 20 жылдан астам сенімді %@ коммерциялық емес ұйымы ұсынды";
+"Onboarding.Modern.TermsOfService.Description.v145" = "Жеке ақпаратты автоматты түрде қорғау\nСайттарды жылдам жүктеу және тиімді іздеу\n20 жылдан астам сенімге ие %@ коммерциялық емес ұйымы ұсынады";
 
 /* Title for the Manage button link, in the Terms of Service screen for redirecting the user to the Manage data collection preferences screen. */
 "Onboarding.Modern.TermsOfService.ManageLink.v140" = "Басқару";
@@ -275,16 +275,16 @@
 "Onboarding.Modern.TermsOfService.ManageLink.v145" = "Баптауларды басқару";
 
 /* Agreement text for sending diagnostic and interaction data to Mozilla in the Terms of Service screen. %1$@ is the app name (e.g. Firefox), %2$@ is company name (e.g. Mozilla), %3$@ is a Manage link button which redirect the user to another screen in order to manage the data collection preferences. */
-"Onboarding.Modern.TermsOfService.ManagePreferenceAgreement.v140" = "Браузерді жақсартуға көмектесу үшін %1$@ %2$@ адресіне диагностикалық және өзара әрекеттесу деректерін жібереді. %3$@";
+"Onboarding.Modern.TermsOfService.ManagePreferenceAgreement.v140" = "Браузерді жақсарту үшін %1$@ қолданбасы %2$@ ұйымына диагностика және пайдалану деректерін жібереді. %3$@";
 
 /* Agreement text for sending data. %1$@ is the app name, %2$@ is the company name, %3$@ is the placeholder for the Manage settings link. */
-"Onboarding.Modern.TermsOfService.ManagePreferenceAgreement.v145" = "Браузерді жақсартуға көмектесу үшін %1$@ %2$@ адресіне диагностикалық және өзара әрекеттесу деректерін жібереді. %3$@";
+"Onboarding.Modern.TermsOfService.ManagePreferenceAgreement.v145" = "Браузерді жақсарту үшін %1$@ қолданбасы %2$@ ұйымына диагностика және пайдалану деректерін жібереді. %3$@";
 
 /* Agreement text for Privacy Notice in the Terms of Service screen. %1$@ is the app name (e.g. Firefox), %2$@ is for the Privacy Notice link button that redirect the user to the Privacy Notice page. */
-"Onboarding.Modern.TermsOfService.PrivacyNoticeAgreement.v140" = "%1$@ сіздің жекелігіңізге мән береді. Толығырақ біздің %2$@ бөлімінен оқыңыз";
+"Onboarding.Modern.TermsOfService.PrivacyNoticeAgreement.v140" = "%1$@ жекелігіңізге мән береді. Толығырақ мына құжаттан оқыңыз: %2$@";
 
 /* Agreement text for Privacy Notice. %1$@ is the app name (e.g. Firefox), %2$@ is the placeholder for the Privacy Notice link. */
-"Onboarding.Modern.TermsOfService.PrivacyNoticeAgreement.v145" = "%1$@ сіздің жекелігіңізге мән береді. Толығырақ біздің %2$@ бөлімінен оқыңыз";
+"Onboarding.Modern.TermsOfService.PrivacyNoticeAgreement.v145" = "%1$@ жекелігіңізге мән береді. Толығырақ мына құжаттан оқыңыз: %2$@";
 
 /* Title for the Privacy Notice button link, in the Terms of Service screen for redirecting the user to the Privacy Notice page. */
 "Onboarding.Modern.TermsOfService.PrivacyNoticeLink.v140" = "Жекелік ескертуі.";
@@ -296,52 +296,52 @@
 "Onboarding.Modern.TermsOfService.PrivacyPreferences.LearnMore.v140" = "Көбірек білу";
 
 /* Description for the send crash reports switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is for the Learn more button link, to open a link where user can find more information about this send crash reports option. */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsDescription.v140" = "Құлау хабарламалары бізге браузердегі ақауларды анықтауға және түзетуге мүмкіндік береді. %@";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsDescription.v140" = "Ақау туралы есептер браузердегі мәселелерді анықтауға және түзетуге көмектеседі. %@";
 
 /* Title for the send crash reports switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v140" = "Құлау хабарламаларын автоматты түрде жіберу";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v140" = "Браузердің істен шығуы туралы есептерді автоматты түрде жіберу";
 
 /* Description for the technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %1$@ is the app name (e.g. Firefox), %2$@ is for the Learn more button link, to open a link where user can find more information about this send technical and interaction data option. */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v140" = "Құрылғыңыз, жабдық конфигурациясы және %1$@ пайдалану жолы туралы деректер барлық пайдаланушылар үшін мүмкіндіктерді, өнімділікті және тұрақтылықты жақсартуға көмектеседі. %2$@";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v140" = "Құрылғыңыз, жабдық баптаулары және %1$@ қолданбасын қалай пайдаланатыныңыз туралы деректер мүмкіндік, өнімділік пен тұрақтылықты баршаға жақсартуға көмектеседі. %2$@";
 
 /* Title for the send technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is the company name (e.g. Mozilla). */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataTitle.v140" = "Техникалық және өзара әрекеттесу деректерін %@ адресіне жіберу";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendTechnicalDataTitle.v140" = "Техникалық және өзара әрекеттесу деректерін %@ ұйымына жіберу";
 
 /* Title for the Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. Data like crash reports or technical and interaction data. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.Title.v140" = "Бізге %@ жақсартуға көмектесіңіз";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.Title.v140" = "%@ қолданбасын жақсартуға көмектесіңіз";
 
 /* Subtitle for the Terms of Service screen in the onboarding process. The '\n' symbols denote empty lines separating the first link parameter from the rest of the text. */
-"Onboarding.Modern.TermsOfService.Subtitle.v140" = "Сайттарды жылдам жүктеу\nАвтоматты бақылаудан қорғаныс\nБарлық құрылғыларда синхрондау";
+"Onboarding.Modern.TermsOfService.Subtitle.v140" = "Сайттарды лезде жүктеу\nБақылаудан автоматты түрде қорғану\nБарлық құрылғыда синхрондау";
 
 /* Agreement text for Terms of Service in the Terms of Service screen. %@ is the Terms of Service link button that redirect the user to the Terms of Service page. */
-"Onboarding.Modern.TermsOfService.TermsOfServiceAgreement.v140" = "Жалғастыру арқылы сіз %@ келісесіз";
+"Onboarding.Modern.TermsOfService.TermsOfServiceAgreement.v140" = "Жалғастырсаңыз, мына шарттармен келісесіз: %@";
 
 /* Agreement text for Terms of Service. %@ is the placeholder for the Terms of Use link. */
-"Onboarding.Modern.TermsOfService.TermsOfServiceAgreement.v145" = "Жалғастыру арқылы сіз %@ келісесіз";
+"Onboarding.Modern.TermsOfService.TermsOfServiceAgreement.v145" = "Жалғастырсаңыз, мына шарттармен келісесіз: %@";
 
 /* The text for the Terms of Use link button. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.TermsOfService.TermsOfUseLink.v145" = "%@ қолдану шарттары.";
+"Onboarding.Modern.TermsOfService.TermsOfUseLink.v145" = "%@ қолданбасының пайдалану шарттары.";
 
 /* Title for the Terms of Service screen in the onboarding process. */
-"Onboarding.Modern.TermsOfService.Title.v140" = "Шолуды жаңартыңыз";
+"Onboarding.Modern.TermsOfService.Title.v140" = "Шолу мүмкіндіктерін жақсартыңыз";
 
 /* Title for the Terms of Service screen in the v2 onboarding flow. */
-"Onboarding.Modern.TermsOfService.Title.v145" = "Интернетті басқаруды өз қолыңызға алыңыз";
+"Onboarding.Modern.TermsOfService.Title.v145" = "Интернетті өз қалауыңызша шолыңыз";
 
 /* Title for the Terms of Use button link, in the Terms of Use screen for redirecting the user to the Terms of Use page. %@ is the app name (e.g. Firefox). */
-"Onboarding.Modern.TermsOfUse.TermsOfUseLink.v140" = "%@ қолдану шарттары.";
+"Onboarding.Modern.TermsOfUse.TermsOfUseLink.v140" = "%@ қолданбасының пайдалану шарттары.";
 
 /* Describes the action on the first onboarding page in our Onboarding screen. This indicates that the user will set their default browser to Firefox. */
-"Onboarding.Modern.Welcome.ActionTreatementA.v140" = "Негізгі браузер қылу";
+"Onboarding.Modern.Welcome.ActionTreatementA.v140" = "Әдепкі браузер ретінде орнату";
 
 /* Action button to set the app as the default browser. */
-"Onboarding.Modern.Welcome.ActionTreatmentA.v145" = "Негізгі браузер қылу";
+"Onboarding.Modern.Welcome.ActionTreatmentA.v145" = "Әдепкі браузер ретінде орнату";
 
 /* String used to describe Firefox on the welcome onboarding page for the current version of our onboarding screens. */
-"Onboarding.Modern.Welcome.Description.v140" = "Бір таңдау интернетте кез келген жерде сізді қорғайды. Оны кейінірек өзгертуге болады.";
+"Onboarding.Modern.Welcome.Description.v140" = "Бір рет таңдасаңыз, вебті қай жерде шолсаңыз да қорғаныс қосулы болады. Бұл таңдауды кейін өзгерте аласыз.";
 
 /* Description for the welcome card in the v2 onboarding flow. */
-"Onboarding.Modern.Welcome.Description.v145" = "Бір таңдау интернетте кез келген жерде сізді қорғайды. Оны кейінірек өзгертуге болады.";
+"Onboarding.Modern.Welcome.Description.v145" = "Бір рет таңдасаңыз, вебті қай жерде шолсаңыз да қорғаныс қосулы болады. Бұл таңдауды кейін өзгерте аласыз.";
 
 /* Describes the action on the first onboarding page in our Onboarding screen. This string will be on a button so user can skip this onboarding card. */
 "Onboarding.Modern.Welcome.Skip.v140" = "Қазір емес";
@@ -359,19 +359,19 @@
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.BodyText.v159" = "%@ соңғы жаңалықтарынан хабардар болып отырыңыз.";
 
 /* Button on the home screen popup requesting notification permissions. Tapping this button accepts the permission request. */
-"Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableButtonText.v158" = "Хабарландыруларды іске қосу";
+"Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableButtonText.v158" = "Хабарландыруларды қосу";
 
 /* Voiceover text for the close button on the home screen popup requesting notification permissions. Tapping this button dismisses the popup. */
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableCloseButtonText.v159" = "Жабу";
 
 /* Title of the home screen popup requesting permission to send notifications. It emphasizes how notifications keep you updated on privacy features. */
-"Onboarding.MultiDay.HomeScreenNotificationsPopup.Title.v159" = "Жаңа жекелік мүмкіндіктерін алыңыз";
+"Onboarding.MultiDay.HomeScreenNotificationsPopup.Title.v159" = "Жекелікті қорғаудың жаңа мүмкіндіктері";
 
 /* Primary button on the onboarding card requesting permission to send notifications. Tapping this button accepts the permission request. */
-"Onboarding.MultiDay.NotificationCard.AcceptButtonText.v159" = "Хабарландыруларды іске қосу";
+"Onboarding.MultiDay.NotificationCard.AcceptButtonText.v159" = "Хабарландыруларды қосу";
 
 /* Body of the onboarding card requesting permissions to send notifications, with examples of notifications the user will receive. %@ is the name of the app (e.g., Firefox). */
-"Onboarding.MultiDay.NotificationCard.BodyText.v159" = "%@ қорғаныс жаңартуларын, кеңестерін және жекелік туралы есепті алыңыз.";
+"Onboarding.MultiDay.NotificationCard.BodyText.v159" = "%@ қолданбасынан қорғаныс жаңалықтарын, кеңестерді және жекелік туралы есепті алыңыз.";
 
 /* Secondary button on the onboarding card requesting permission to send notifications. Tapping this button declines the permission request.
 Secondary button on the onboarding card that prompts users to enable syncing for their account data. Tapping this button dismisses the prompt and closes the card. */
@@ -381,10 +381,10 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.MultiDay.NotificationCard.Title.v159" = "Хабардар болып отырыңыз";
 
 /* Primary button on the onboarding card that prompts users to enable syncing for their account data. Tapping it directs the user sign into to their Mozilla account to access the feature. */
-"Onboarding.MultiDay.SyncCard.AcceptButtonText.v159" = "Синхрондау ішіне кіру";
+"Onboarding.MultiDay.SyncCard.AcceptButtonText.v159" = "Синхрондау үшін кіру";
 
 /* Body of the onboarding card that prompts users to enable syncing for their account data so they can access it across devices (e.g., history, passwords, payment information). */
-"Onboarding.MultiDay.SyncCard.BodyText.v159" = "Кез келген құрылғыда парольдер, тарихты және т.б. лезде алыңыз.";
+"Onboarding.MultiDay.SyncCard.BodyText.v159" = "Парольдерге, шолу тарихына және басқа деректерге кез келген құрылғыдан бірден қол жеткізіңіз.";
 
 /* Title of the onboarding card that prompts users to enable syncing for their account data so they can access it across devices (e.g., history, passwords, payment information). */
 "Onboarding.MultiDay.SyncCard.Title.v159" = "Деректеріңізді синхрондаңыз";
@@ -393,19 +393,19 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Notification.Continue.Action.v114" = "Жалғастыру";
 
 /* String used to describe the description of the notification onboarding page in our Onboarding screens. %@ is the app name (e.g. Firefox). */
-"Onboarding.Notification.Description.v120" = "Құрылғылар арасында беттерді қауіпсіз жіберіңіз және %@ қолданбасының басқа жекелік мүмкіндіктерін өзіңіз үшін ашыңыз.";
+"Onboarding.Notification.Description.v120" = "Құрылғыларыңыз арасында беттерді қауіпсіз жіберіңіз және %@ қолданбасындағы жекелікті қорғаудың басқа мүмкіндіктерімен танысыңыз.";
 
 /* String used to describe the option to skip the notification permission in Firefox Onboarding screens. */
 "Onboarding.Notification.Skip.Action.v115" = "Аттап кету";
 
 /* String used to describe the title of the notification onboarding page in our Onboarding screens. %@ is the app name (e.g. Firefox). */
-"Onboarding.Notification.Title.v120" = "Хабарландырулар %@ көмегімен қауіпсіз болып қалуға көмектеседі";
+"Onboarding.Notification.Title.v120" = "%@ хабарландырулары қауіпсіздігіңізді сақтауға көмектеседі";
 
 /* String used to describe the option to continue to ask for the notification permission in Firefox Onboarding screens. */
-"Onboarding.Notification.TurnOnNotifications.Action.v114" = "Хабарламаларды іске қосу";
+"Onboarding.Notification.TurnOnNotifications.Action.v114" = "Хабарландыруларды қосу";
 
 /* String used to describes the description of what Firefox is on the Sync onboarding page for current version in our Onboarding screens. %@ is the app name (e.g. Firefox). */
-"Onboarding.Sync.Description.v123" = "Синхрондалған кезде %@ парольдерді, бетбелгілерді және т.б. шифрлейді.";
+"Onboarding.Sync.Description.v123" = "Синхрондау кезінде %@ парольдерді, бетбелгілерді және басқа деректерді шифрлейді.";
 
 /* String used to describes the option to skip the Sync sign in during onboarding for the current version in Firefox Onboarding screens. */
 "Onboarding.Sync.SignIn.Action.v114" = "Кіру";
@@ -414,7 +414,7 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Sync.Skip.Action.v114" = "Аттап кету";
 
 /* String used to describes the title of what Firefox is on the Sync onboarding page for current version in our Onboarding screens. */
-"Onboarding.Sync.Title.v120" = "Құрылғылар арасында өткенде шифрленген күйде қала беріңіз";
+"Onboarding.Sync.Title.v120" = "Басқа құрылғыға ауысқанда да деректеріңіз шифрленген күйде қалады";
 
 /* Title for the confirmation button for Terms of Service agreement, in the Terms of Service screen. */
 "Onboarding.TermsOfService.AgreementButtonTitle.v140" = "Жалғастыру";
@@ -423,10 +423,10 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.TermsOfService.ManageLink.v135" = "Басқару";
 
 /* Agreement text for sending diagnostic and interaction data to Mozilla in the Terms of Service screen. %1$@ is the app name (e.g. Firefox), %2$@ is company name (e.g. Mozilla), %3$@ is a Manage link button which redirect the user to another screen in order to manage the data collection preferences. */
-"Onboarding.TermsOfService.ManagePreferenceAgreement.v135" = "Браузерді жақсартуға көмектесу үшін %1$@ %2$@ адресіне диагностикалық және өзара әрекеттесу деректерін жібереді. %3$@";
+"Onboarding.TermsOfService.ManagePreferenceAgreement.v135" = "Браузерді жақсарту үшін %1$@ қолданбасы %2$@ ұйымына диагностика және пайдалану деректерін жібереді. %3$@";
 
 /* Agreement text for Privacy Notice in the Terms of Service screen. %1$@ is the app name (e.g. Firefox), %2$@ is for the Privacy Notice link button that redirect the user to the Privacy Notice page. */
-"Onboarding.TermsOfService.PrivacyNoticeAgreement.v135" = "%1$@ сіздің жекелігіңізге мән береді. Толығырақ біздің %2$@ бөлімінен оқыңыз";
+"Onboarding.TermsOfService.PrivacyNoticeAgreement.v135" = "%1$@ жекелігіңізге мән береді. Толығырақ мына құжаттан оқыңыз: %2$@";
 
 /* Title for the Privacy Notice button link, in the Terms of Service screen for redirecting the user to the Privacy Notice page. */
 "Onboarding.TermsOfService.PrivacyNoticeLink.v135" = "Жекелік ескертуі.";
@@ -435,37 +435,37 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.TermsOfService.PrivacyPreferences.LearnMore.v136" = "Көбірек білу";
 
 /* Description for the send crash reports switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is for the Learn more button link, to open a link where user can find more information about this send crash reports option. */
-"Onboarding.TermsOfService.PrivacyPreferences.SendCrashReportsDescription.v135" = "Құлау хабарламалары бізге браузердегі ақауларды анықтауға және түзетуге мүмкіндік береді. %@";
+"Onboarding.TermsOfService.PrivacyPreferences.SendCrashReportsDescription.v135" = "Ақау туралы есептер браузердегі мәселелерді анықтауға және түзетуге көмектеседі. %@";
 
 /* Title for the send crash reports switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. */
-"Onboarding.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v135" = "Құлау хабарламаларын автоматты түрде жіберу";
+"Onboarding.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v135" = "Браузердің істен шығуы туралы есептерді автоматты түрде жіберу";
 
 /* Description for the technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %1$@ is the app name (e.g. Firefox), %2$@ is for the Learn more button link, to open a link where user can find more information about this send technical and interaction data option. */
-"Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v135" = "Құрылғыңыз, жабдық конфигурациясы және %1$@ пайдалану жолы туралы деректер барлық пайдаланушылар үшін мүмкіндіктерді, өнімділікті және тұрақтылықты жақсартуға көмектеседі. %2$@";
+"Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataDescription.v135" = "Құрылғыңыз, жабдық баптаулары және %1$@ қолданбасын қалай пайдаланатыныңыз туралы деректер мүмкіндік, өнімділік пен тұрақтылықты баршаға жақсартуға көмектеседі. %2$@";
 
 /* Title for the send technical and interaction data switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is the company name (e.g. Mozilla). */
-"Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataTitle.v135" = "Техникалық және өзара әрекеттесу деректерін %@ адресіне жіберу";
+"Onboarding.TermsOfService.PrivacyPreferences.SendTechnicalDataTitle.v135" = "Техникалық және өзара әрекеттесу деректерін %@ ұйымына жіберу";
 
 /* Title for the Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. Data like crash reports or technical and interaction data. %@ is the app name (e.g. Firefox). */
-"Onboarding.TermsOfService.PrivacyPreferences.Title.v135" = "Бізге %@ жақсартуға көмектесіңіз";
+"Onboarding.TermsOfService.PrivacyPreferences.Title.v135" = "%@ қолданбасын жақсартуға көмектесіңіз";
 
 /* Subtitle for the Terms of Service screen in the onboarding process. */
-"Onboarding.TermsOfService.Subtitle.v136" = "Интернетті жылдам және қауіпсіз шолу";
+"Onboarding.TermsOfService.Subtitle.v136" = "Вебті жылдам және қауіпсіз шолу";
 
 /* Agreement text for Terms of Service in the Terms of Service screen. %@ is the Terms of Service link button that redirect the user to the Terms of Service page. */
-"Onboarding.TermsOfService.TermsOfServiceAgreement.v135" = "Жалғастыру арқылы сіз %@ келісесіз";
+"Onboarding.TermsOfService.TermsOfServiceAgreement.v135" = "Жалғастырсаңыз, мына шарттармен келісесіз: %@";
 
 /* Title for the Terms of Service screen in the onboarding process. %@ is the app name (e.g. Firefox). */
-"Onboarding.TermsOfService.Title.v135" = "%@ өніміне қош келдіңіз";
+"Onboarding.TermsOfService.Title.v135" = "%@ қолданбасына қош келдіңіз";
 
 /* Title for the Terms of Use button link, in the Terms of Use screen for redirecting the user to the Terms of Use page. %@ is the app name (e.g. Firefox). */
-"Onboarding.TermsOfUse.TermsOfUseLink.v136" = "%@ қолдану шарттары.";
+"Onboarding.TermsOfUse.TermsOfUseLink.v136" = "%@ қолданбасының пайдалану шарттары.";
 
 /* Accessibility label for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that which type of wallpaper they are seeing. */
 "Onboarding.Wallpaper.Accessibility.Classic.v114" = "Классикалық тұсқағаз";
 
 /* Accessibility label for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that which type of wallpaper they are seeing. */
-"Onboarding.Wallpaper.Accessibility.LimitedEdition.v114" = "Шектеулі шығарылым тұсқағазы";
+"Onboarding.Wallpaper.Accessibility.LimitedEdition.v114" = "Шектеулі топтамадағы тұсқағаз";
 
 /* Description for the wallpaper onboarding page in our Onboarding screens. This describes to the user that they can set a wallpaper. */
 "Onboarding.Wallpaper.Action.v114" = "Тұсқағазды орнату";
@@ -474,25 +474,25 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Wallpaper.Description.v114" = "Өз талғамыңызға сай тұсқағазды таңдаңыз.";
 
 /* Title for the wallpaper onboarding modal displayed on top of the homepage. This describes to the user that they can choose different wallpapers. */
-"Onboarding.Wallpaper.SelectorTitle.v114" = "Түстер шашырауын қолданып көріңіз";
+"Onboarding.Wallpaper.SelectorTitle.v114" = "Жарқын түстерді қолданып көріңіз";
 
 /* Title for the wallpaper onboarding page in our Onboarding screens. This describes to the user that they can choose different wallpapers. %@ is the app name (e.g. Firefox). */
-"Onboarding.Wallpaper.Title.v114" = "%@ тұсқағазын таңдаңыз";
+"Onboarding.Wallpaper.Title.v114" = "«%@» тұсқағазын таңдаңыз";
 
 /* Describes the action on the first onboarding page in our Onboarding screen. This string will be on a button so user can continue the onboarding. */
 "Onboarding.Welcome.Action.v114" = "Бастау";
 
 /* Describes the action on the first onboarding page in our Onboarding screen. This indicates that the user will set their default browser to Firefox. */
-"Onboarding.Welcome.ActionTreatementA.v114" = "Негізгі браузер қылу";
+"Onboarding.Welcome.ActionTreatementA.v114" = "Әдепкі браузер ретінде орнату";
 
 /* Accessibility label for close button that dismisses the welcome onboarding screen. %@ is the app name (e.g. Firefox). */
-"Onboarding.Welcome.Close.AccessibilityLabel.v121" = "Жабу және %@ таныстыру экранынан шығу";
+"Onboarding.Welcome.Close.AccessibilityLabel.v121" = "%@ қолданбасының таныстыру экранын жабу";
 
 /* String used to describes the description of what Firefox is on the welcome onboarding page for current version in our Onboarding screens. */
-"Onboarding.Welcome.Description.TreatementA.v120" = "Коммерциялық емес ұйымы қолдауымен жасалатын біздің браузер компанияларды интернетте сізді жасырын түрде бақылауын автоматты түрде тоқтатуға көмектеседі.";
+"Onboarding.Welcome.Description.TreatementA.v120" = "Коммерциялық емес ұйым қолдайтын браузеріміз компаниялардың вебтегі әрекеттеріңізді жасырын қадағалауына кедергі жасайды.";
 
 /* String used to describes the description of what Firefox is on the welcome onboarding page for current version in our Onboarding screens. %@ is the app name (e.g. Firefox). */
-"Onboarding.Welcome.Description.v120" = "Коммерциялық емес ұйымы қолдауымен жасалатын біздің браузер компанияларды интернетте сізді жасырын түрде бақылауын автоматты түрде тоқтатуға көмектеседі.";
+"Onboarding.Welcome.Description.v120" = "Коммерциялық емес ұйым қолдайтын браузеріміз компаниялардың вебтегі әрекеттеріңізді жасырын қадағалауына кедергі жасайды.";
 
 /* String used to describe the title of link button is on the welcome onboarding page for current version in our Onboarding screens. */
 "Onboarding.Welcome.Link.Action.v114" = "Жекелік ескертуімізден толығырақ біліңіз";
@@ -501,35 +501,35 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Welcome.Skip.v114" = "Аттап кету";
 
 /* String used to describes the title of what Firefox is on the welcome onboarding page for current version in our Onboarding screens. */
-"Onboarding.Welcome.Title.TreatementA.v120" = "Біз сіздің қауіпсіздігіңізді қамтамасыз етуді жақсы көреміз";
+"Onboarding.Welcome.Title.TreatementA.v120" = "Қауіпсіздігіңізді ойлаймыз";
 
 /* String used to describes the title of what Firefox is on the welcome onboarding page for current version in our Onboarding screens. */
-"Onboarding.Welcome.Title.v114" = "Тәуелсіз интернетке қош келдіңіз";
+"Onboarding.Welcome.Title.v114" = "Тәуелсіз Интернетке қош келдіңіз";
 
 /* Body text below the “5 GB, Free Every Month” (VPN.Onboarding.LimitSubheading.v160) subheading on the VPN onboarding card. Explains that the user can start using the VPN without signing in to an account. “it” refers to the VPN. */
-"VPN.Onboarding.LimitBody.v160" = "Жүйеге кірмей-ақ пайдалана бастау";
+"VPN.Onboarding.LimitBody.v160" = "Тіркелгіге кірмей-ақ пайдалана беріңіз.";
 
 /* Subheading on the VPN onboarding card. Explains how much VPN data the user gets every month at no cost. %1$@ is the monthly data limit in gigabytes (for example, 5). “GB” stands for gigabytes. */
-"VPN.Onboarding.LimitSubheading.v160" = "%1$@ ГБ, ай сайын тегін";
+"VPN.Onboarding.LimitSubheading.v160" = "Ай сайын %1$@ ГБ тегін";
 
 /* Body text below the “Browse From Multiple Locations” (VPN.Onboarding.LocationsSubheading.v160) subheading on the VPN onboarding card. Explains that choosing a VPN location makes it harder to tell where the user really is. “yours” refers to the user’s location. */
-"VPN.Onboarding.LocationsBody.v160" = "Өзіңіздің орналасуыңызды бақылауды қиындату үшін VPN орналасуын таңдаңыз.";
+"VPN.Onboarding.LocationsBody.v160" = "Нақты орналасқан жеріңізді анықтау қиынырақ болуы үшін VPN серверінің орнын таңдаңыз.";
 
 /* Subheading on the VPN onboarding card. Explains that the user can choose which country their browsing appears to come from. */
-"VPN.Onboarding.LocationsSubheading.v160" = "Бірнеше орналасудан шолу";
+"VPN.Onboarding.LocationsSubheading.v160" = "Әртүрлі жерден вебті шолу";
 
 /* Subtitle text on the VPN onboarding card. Explains that the VPN helps hide where the user is from the websites they visit. */
 "VPN.Onboarding.Subheading.v162" = "Шолу кезінде орналасқан жеріңізді веб-сайттардан жасыруға көмектеседі.";
 
 /* Title of an onboarding card that introduces the built-in VPN. %1$@ is the app name (for example, Firefox). */
-"VPN.Onboarding.Title.v160" = "%1$@ ішіндегі кіріктірілген VPN қызметін қолданып көріңіз";
+"VPN.Onboarding.Title.v160" = "%1$@ браузерінің кірістірілген VPN мүмкіндігін қолданып көріңіз";
 
 /* Text on a button on the VPN onboarding card. Tapping it turns on the VPN. */
-"VPN.Onboarding.TurnOnVPNButton.v162" = "VPN іске қосу";
+"VPN.Onboarding.TurnOnVPNButton.v162" = "VPN-ді іске қосу";
 
 /* Body text below the “More Privacy On Public Wi-Fi” (VPN.Onboarding.WifiSubheading.v160) subheading on the VPN onboarding card. %1$@ is the app name (for example, Firefox). */
-"VPN.Onboarding.WifiBody.v160" = "Жолда жүргенде шолу жасаған кезде %1$@ ішіне қосымша қорғаныс қосыңыз.";
+"VPN.Onboarding.WifiBody.v160" = "Жолда вебті шолғанда %1$@ қолданбасында қосымша қорғанысты пайдаланыңыз.";
 
 /* Subheading on the VPN onboarding card. Explains that the VPN gives the user more privacy when they use public Wi-Fi networks. */
-"VPN.Onboarding.WifiSubheading.v160" = "Ашық Wi-Fi желілерінде көбірек жекелік";
+"VPN.Onboarding.WifiSubheading.v160" = "Ашық Wi-Fi желілерінде қосымша жекелік қорғанысы";
 

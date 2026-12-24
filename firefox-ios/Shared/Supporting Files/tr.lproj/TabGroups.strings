@@ -245,5 +245,8 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Gruptan çıkar";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Tüm sekmeler (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Sekmeler (%@)";
+
+/* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
+"TabGroups.UngroupMessage.v163" = "Bu işlem tüm sekmeleri (%@) açık bırakır ancak grubu kalıcı olarak siler.";
 

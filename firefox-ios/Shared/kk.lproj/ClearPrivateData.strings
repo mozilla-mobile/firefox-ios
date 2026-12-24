@@ -5,13 +5,13 @@
 "Cache" = "Кэш";
 
 /* Settings item for clearing cookies */
-"Cookies" = "Cookies";
+"Cookies" = "Cookie файлдары";
 
 /* Settings item for deleting downloaded files */
 "Downloaded Files" = "Жүктеліп алынған файлдар";
 
 /* Settings item for clearing website data */
-"Offline Website Data" = "Дербес веб-сайттар ақпараты";
+"Offline Website Data" = "Веб-сайттардың офлайн деректері";
 
 /* Settings item for clearing passwords and login data */
 "Saved Logins" = "Сақталған логиндер";

@@ -1,8 +1,8 @@
 /* Explanatory caption below the Additional Info section. %1$@ is the app name (e.g. Firefox). %2$@ is replaced by the tappable 'Learn more' link, in the Report a Website Issue form. */
-"WebCompatReporter.AdditionalInfo.FooterText.v154" = "Есептеме жіберу %1$@ жүйесіндегі мәселелерді түсінуге және оны барлығы үшін жақсартуға көмектеседі. %2$@";
+"WebCompatReporter.AdditionalInfo.FooterText.v154" = "Есебіңіз %1$@ браузеріндегі мәселелерді анықтап, шешуге және браузерді баршаға жақсартуға көмектеседі. %2$@";
 
 /* Label of the toggle that includes the list of trackers blocked on the page with the report, in the Report a Website Issue form. */
-"WebCompatReporter.AdditionalInfo.IncludeBlockedList.v154" = "Бақылаудан қорғаныс блоктаған нәрселер адрестерін жіберу";
+"WebCompatReporter.AdditionalInfo.IncludeBlockedList.v154" = "Бақылаудан қорғаныс бұғаттаған элементтердің тізімін жіберу";
 
 /* Label of the toggle that includes a screenshot of the page with the report, in the Report a Website Issue form. */
 "WebCompatReporter.AdditionalInfo.IncludeScreenshot.v154" = "Мәселені көрсету үшін скриншотты автоматты түрде қосу";
@@ -14,13 +14,13 @@
 "WebCompatReporter.AdditionalInfo.Title.v154" = "Қосымша ақпарат";
 
 /* Title of the issue category a user picks when a site's layout or design is broken, in the Report a Website Issue form. */
-"WebCompatReporter.Category.DesignBroken.v154" = "Дизайн сынған";
+"WebCompatReporter.Category.DesignBroken.v154" = "Бет дұрыс көрсетілмейді";
 
 /* Title of the issue category a user picks for problems not covered by the other options, in the Report a Website Issue form. */
 "WebCompatReporter.Category.Other.v154" = "Басқа";
 
 /* Title of the issue category a user picks when a site does not work at all, in the Report a Website Issue form. */
-"WebCompatReporter.Category.SiteNotUsable.v154" = "Сайт пайдалануға жарамсыз";
+"WebCompatReporter.Category.SiteNotUsable.v154" = "Сайтты пайдалану мүмкін емес";
 
 /* Title of the issue category a user picks when video or audio does not play on a site, in the Report a Website Issue form. */
 "WebCompatReporter.Category.VideoOrAudio.v154" = "Видео немесе аудио ойнатылмайды";
@@ -29,10 +29,10 @@
 "WebCompatReporter.Fields.ChooseIssueTypeAccessibilityHint.v156" = "Алдымен мәселе түрін таңдаңыз";
 
 /* Accessibility hint spoken on the Preview and Send Report buttons when they are disabled because no specific problem has been selected yet, in the Report a Website Issue form. */
-"WebCompatReporter.Fields.ChooseSubOptionAccessibilityHint.v156" = "Таңдалған мәселе түрі үшін нақты мәселені таңдаңыз";
+"WebCompatReporter.Fields.ChooseSubOptionAccessibilityHint.v156" = "Таңдаған санаттан нақты мәселені таңдаңыз";
 
 /* Placeholder shown in the optional multiline field where the user can describe the website problem in their own words, in the Report a Website Issue form. */
-"WebCompatReporter.Fields.DetailsPlaceholder.v154" = "Мәселені толықтай сипаттаңыз (қосымша түрде)";
+"WebCompatReporter.Fields.DetailsPlaceholder.v154" = "Мәселені толық сипаттаңыз (міндетті емес)";
 
 /* Error message shown under the URL field when the address entered has an invalid format, in the Report a Website Issue form. */
 "WebCompatReporter.Fields.URLError.v155" = "Жарамды URL адресін енгізіңіз";
@@ -41,64 +41,64 @@
 "WebCompatReporter.Fields.URLLabel.v154" = "URL";
 
 /* Placeholder shown in the issue-type pull-down before the user has picked a website problem category, in the Report a Website Issue form. */
-"WebCompatReporter.IssueSection.CategoryPlaceholder.v154" = "Мәселе түрін таңдаңыз…";
+"WebCompatReporter.IssueSection.CategoryPlaceholder.v154" = "Мәселе түрін таңдау…";
 
 /* Header of the section where the user picks the type of website problem they are reporting, in the Report a Website Issue form. */
-"WebCompatReporter.IssueSection.Title.v154" = "Сайт мәселесі";
+"WebCompatReporter.IssueSection.Title.v154" = "Сайттағы мәселе";
 
 /* Bullet on the Report Preview screen, for the amount of memory the device has. */
 "WebCompatReporter.Preview.Data.AvailableMemory.v155" = "Құрылғыңыздың қолжетімді жады";
 
 /* Bullet on the Report Preview screen, for trackers blocked on the reported page. */
-"WebCompatReporter.Preview.Data.BlockedTrackers.v155" = "Бұл бетте блокталған трекерлердің хост атаулары";
+"WebCompatReporter.Preview.Data.BlockedTrackers.v155" = "Осы бетте бұғатталған трекерлердің хост атаулары";
 
 /* Bullet on the Report Preview screen, for the device's own language and region settings. */
-"WebCompatReporter.Preview.Data.DeviceLocale.v155" = "Құрылғыңыздың негізгі тілі және елі";
+"WebCompatReporter.Preview.Data.DeviceLocale.v155" = "Құрылғының негізгі тілі мен ел баптауы";
 
 /* Bullet on the Report Preview screen, for whether the device has a touchscreen. */
-"WebCompatReporter.Preview.Data.HasTouchscreen.v155" = "Құрылғыңызда сенсорлық экран бар ма";
+"WebCompatReporter.Preview.Data.HasTouchscreen.v155" = "Құрылғыда сенсорлық экранның бар-жоғы";
 
 /* Bullet on the Report Preview screen, for the problem picked and the details typed. */
-"WebCompatReporter.Preview.Data.IssueAndDescription.v155" = "Сіз таңдаған мәселе түрі және қосқан кез келген сипаттама";
+"WebCompatReporter.Preview.Data.IssueAndDescription.v155" = "Таңдалған мәселе түрі және қосылған сипаттама";
 
 /* Bullet on the Report Preview screen. Only tablet or not is sent, no device make or model. */
-"WebCompatReporter.Preview.Data.IsTablet.v155" = "Құрылғыңыз планшет пе, жоқ па";
+"WebCompatReporter.Preview.Data.IsTablet.v155" = "Құрылғының планшет екені не еместігі";
 
 /* Bullet on the Report Preview screen, for web frameworks known to break mobile pages. */
-"WebCompatReporter.Preview.Data.PageElements.v155" = "Сайт мәселелерін тудыратыны белгілі бет элементтері туралы ақпарат";
+"WebCompatReporter.Preview.Data.PageElements.v155" = "Сайт ақауларына себеп болуы мүмкін бет элементтері туралы ақпарат";
 
 /* Bullet on the Report Preview screen, for a list of the user's preferred languages for websites as they were communicated by the browser to the page */
-"WebCompatReporter.Preview.Data.PageLanguages.v155" = "Бұл бетке жіберілген тіл параметрлері";
+"WebCompatReporter.Preview.Data.PageLanguages.v155" = "Осы бетке жіберілген тіл баптаулары";
 
 /* Bullet on the Report Preview screen. The reported page's address is shown underneath it. */
-"WebCompatReporter.Preview.Data.PageURL.v155" = "Беттің URL сілтемесі";
+"WebCompatReporter.Preview.Data.PageURL.v155" = "Беттің URL адресі";
 
 /* Bullet on the Report Preview screen, for the screen's physical pixels per layout point. */
 "WebCompatReporter.Preview.Data.PixelDensity.v155" = "Экраныңыздың пиксель тығыздығы";
 
 /* Bullet on the Report Preview screen, for whether the page was open in private browsing. */
-"WebCompatReporter.Preview.Data.PrivateBrowsingStatus.v155" = "Жекелік шолу күйі: іске қосулы немесе сөндірулі";
+"WebCompatReporter.Preview.Data.PrivateBrowsingStatus.v155" = "Жекелік шолу күйі: қосулы немесе сөндірулі";
 
 /* Bullet on the Report Preview screen, for the tracking protection strength the user has chosen. */
-"WebCompatReporter.Preview.Data.TrackingProtectionSetting.v155" = "Бұл сайт үшін Бақылаудан кеңейтілген қорғаныс баптауы";
+"WebCompatReporter.Preview.Data.TrackingProtectionSetting.v155" = "Осы сайттағы Бақылаудан кеңейтілген қорғаныс баптауы";
 
 /* Bullet on the Report Preview screen. Those three versions are only ever sent as tokens inside the user agent, never as fields of their own. %@ is the app name (e.g. Firefox). */
-"WebCompatReporter.Preview.Data.UserAgent.v155" = "Браузеріңіздің пайдаланушы агенті, оның ішінде iOS нұсқасы, %@ нұсқасы және браузер қозғалтқышының нұсқасы бар";
+"WebCompatReporter.Preview.Data.UserAgent.v155" = "Браузердің пайдаланушы агенті, оның құрамында iOS, %@ және браузер қозғалтқышының нұсқалары бар";
 
 /* Accessibility label for the page screenshot thumbnail on the Report Preview screen. */
-"WebCompatReporter.Preview.ScreenshotAccessibilityLabel.v154" = "Сіз хабарлап отырған беттің скриншоты. Толық экранды көру үшін екі рет шертіңіз.";
+"WebCompatReporter.Preview.ScreenshotAccessibilityLabel.v154" = "Мәселе туралы хабарланып жатқан беттің скриншоты. Толық экранда көру үшін екі рет түртіңіз.";
 
 /* Accessibility label for the button that closes the full-screen screenshot viewer on the Report Preview screen. */
 "WebCompatReporter.Preview.ScreenshotCloseAccessibilityLabel.v154" = "Жабу";
 
 /* Row on the Report Preview screen that opens the Technical Data screen, and that screen's title. */
-"WebCompatReporter.Preview.TechnicalData.v155" = "Техникалық ақпарат";
+"WebCompatReporter.Preview.TechnicalData.v155" = "Техникалық деректер";
 
 /* Title of the Report Preview screen, which shows the data that will be sent with a website issue report. */
-"WebCompatReporter.Preview.Title.v154" = "Есептеменің алдын ала көрінісі";
+"WebCompatReporter.Preview.Title.v154" = "Есепті алдын ала қарау";
 
 /* Title of the button that submits the website issue report, in the Report a Website Issue form. */
-"WebCompatReporter.SendButton.Title.v154" = "Есептемені жіберу";
+"WebCompatReporter.SendButton.Title.v154" = "Есепті жіберу";
 
 /* Accessibility label for the navigation bar button that dismisses the Report a Website Issue form without sending a report. */
 "WebCompatReporter.Sheet.CloseButtonAccessibilityLabel.v154" = "Жабу";
@@ -107,13 +107,13 @@
 "WebCompatReporter.Sheet.PreviewButton.v154" = "Алдын ала қарау";
 
 /* A specific sub-option under the 'Site is not usable' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.BrowserBlocked.v154" = "Браузер блокталған немесе оған қолдау көрсетілмейді";
+"WebCompatReporter.SubOption.BrowserBlocked.v154" = "Браузер бұғатталған немесе оған қолдау көрсетілмейді";
 
 /* A specific sub-option under the 'Site is not usable' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.ButtonsNotWorking.v154" = "Батырмалар немесе сілтемелер жұмыс істемейді";
 
 /* A specific sub-option under the 'Video or audio does not play' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.CaptionsMissing.v154" = "Жазулар жоқ";
+"WebCompatReporter.SubOption.CaptionsMissing.v154" = "Субтитрлер жоқ";
 
 /* A specific sub-option under the 'Design is broken' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.ImagesNotLoaded.v154" = "Суреттер жүктелмеді";
@@ -122,16 +122,16 @@
 "WebCompatReporter.SubOption.ItemsMisaligned.v154" = "Элементтер дұрыс орналаспаған";
 
 /* A specific sub-option under the 'Design is broken' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.ItemsNotVisible.v154" = "Элементтер толық емес түрде көрсетіледі";
+"WebCompatReporter.SubOption.ItemsNotVisible.v154" = "Элементтер толық көрінбейді";
 
 /* A specific sub-option under the 'Design is broken' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.ItemsOverlapped.v154" = "Элементтер қабаттасып жатыр";
+"WebCompatReporter.SubOption.ItemsOverlapped.v154" = "Элементтер қабаттасқан";
 
 /* A specific sub-option under the 'Video or audio does not play' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.MediaControlsBroken.v154" = "Медиа басқару элементтері сынған немесе жоқ";
+"WebCompatReporter.SubOption.MediaControlsBroken.v154" = "Медиа басқару элементтері істемейді немесе жоқ";
 
 /* A specific sub-option under the 'Site is not usable' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.MissingItems.v154" = "Элменттер жетіспейді";
+"WebCompatReporter.SubOption.MissingItems.v154" = "Элементтер жетіспейді";
 
 /* A specific sub-option under the 'Video or audio does not play' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.NoAudio.v154" = "Аудио жоқ";
@@ -146,5 +146,5 @@
 "WebCompatReporter.SubOption.PlaybackFails.v154" = "Видео немесе аудио ойнатылмайды";
 
 /* Message of the toast shown after the user successfully submits a website issue report. */
-"WebCompatReporter.Toast.ReportSent.v155" = "Есептеме жіберілді";
+"WebCompatReporter.Toast.ReportSent.v155" = "Есеп жіберілді";
 

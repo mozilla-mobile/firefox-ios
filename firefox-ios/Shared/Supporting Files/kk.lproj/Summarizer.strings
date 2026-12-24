@@ -8,22 +8,22 @@
 "Summarizer.CloseButton.Label.v142" = "Жабу";
 
 /* The error message displayed when the summarizer encounters missing page content while summarizing a page (e.g the page is still loading). */
-"Summarizer.Error.MissingPageContent.Message.v142" = "Бет әлі жүктелуде. Оның аяқталуын күтіңіз, содан кейін қорытындылау үшін шертіңіз.";
+"Summarizer.Error.MissingPageContent.Message.v142" = "Бет әлі жүктелуде. Жүктеліп болған соң, қорытындылау батырмасын түртіңіз.";
 
 /* The error message displayed when the summarizer encounters a rate limit while summarizing a page. */
-"Summarizer.Error.RateLimited.Message.v142" = "Қазір бұл тапсырманы орындау мүмкін емес. Кейінірек қайталап көріңіз!";
+"Summarizer.Error.RateLimited.Message.v142" = "Бұл бетті қазір қорытындылау мүмкін емес. Кейінірек қайталап көріңіз!";
 
 /* The error message displayed when the summarizer encounters an unknown error while summarizing a page. */
-"Summarizer.Error.Unknown.Message.v142" = "Бетті қорытындылау қатесі. Әрекетті кейінірек қайталаңыз.";
+"Summarizer.Error.Unknown.Message.v142" = "Бетті қорытындылау кезінде қате шықты. Кейінірек қайталап көріңіз.";
 
 /* The error message displayed when the summarizer encounters unsafe content while summarizing a page. */
-"Summarizer.Error.UnsafeWebsite.Message.v142" = "Шектеулі мазмұн анықталды. Бұл бет шектелген немесе негізінен визуалды болуы мүмкін.";
+"Summarizer.Error.UnsafeWebsite.Message.v142" = "Қорытынды жасауға мазмұн аз. Бетке қол жеткізу шектелген немесе онда негізінен суреттер болуы мүмкін.";
 
 /* The error message displayed when the summarizer encounters unsupported content while summarizing a page (e.g unsupported language, content too long). */
-"Summarizer.Error.UnsupportedContent.Message.v142" = "Бұл веб-сайт мазмұнды қорытындылауға рұқсат бермейді. Басқа бетті қолданып көріңіз.";
+"Summarizer.Error.UnsupportedContent.Message.v142" = "Бұл веб-сайт мазмұнды қорытындылауға рұқсат бермейді. Басқа бетті ашып көріңіз.";
 
 /* The description is displayed at the end of the summary report as a footnote to the users in that the report can contain errors. */
-"Summarizer.Footnote.Label.v144" = "Ескерту: Қорытындылау қате жіберуі мүмкін.";
+"Summarizer.Footnote.Label.v144" = "Ескерту: Қорытындыда қате болуы мүмкін.";
 
 /* The label displayed in the summary report when the summary was generated using by a third-party service. %@ refers to the name of the service/app (e.g Firefox). */
 "Summarizer.HostedBrand.Label.v142" = "%@ қорытындылаған";
@@ -32,31 +32,31 @@
 "Summarizer.Loading.Accessibility.Label.v145" = "Қорытынды жүктелуде";
 
 /* When the user uses the summarizing feature, this is the loading label that is shown while the summarization is being performed. */
-"Summarizer.Loading.Label.v142" = "Қорытындылау…";
+"Summarizer.Loading.Label.v142" = "Бет қорытындылануда…";
 
 /* The a11y label for the retry button in the summary view when the summarizer fails with an error that allows retrying to summarize the page. */
-"Summarizer.RetryButton.Accessibility.Label.v145" = "Веб-бетті қорытындылауды қайталап көру";
+"Summarizer.RetryButton.Accessibility.Label.v145" = "Веб-бетті қорытындылауды қайталау";
 
 /* The label for the error button that allows the user to retry summarizing the page. */
 "Summarizer.RetryButton.Label.v142" = "Қайталау";
 
 /* The a11y label for the web page view that shows on top of the summary view. Tapping or dragging on the view will close the summary page. */
-"Summarizer.TabSnapshot.Accessibility.Label.v145" = "Қорытындыны жабу үшін веб-бетті сүйреңіз немесе шертіңіз";
+"Summarizer.TabSnapshot.Accessibility.Label.v145" = "Қорытындыны жабу үшін веб-бетті сүйреңіз немесе түртіңіз";
 
 /* The label for the toast that shows when shaking and the summary is not available for that page. */
-"Summarizer.ToastLabel.v149" = "Қорытынды ақпарат қолжетімді емес";
+"Summarizer.ToastLabel.v149" = "Қорытынды қолжетімсіз";
 
 /* The label for the learn more link button on the Terms of Service alert for the summarizer. */
-"Summarizer.ToS.InfoLabel.LearnMoreButton.Label.v143" = "Ол қалай жұмыс істейді";
+"Summarizer.ToS.InfoLabel.LearnMoreButton.Label.v143" = "Бұл қалай жұмыс істейді";
 
 /* The a11y label for the allow button on the info panel when the user has not yet accepted the ToS. */
-"Summarizer.ToS.InfoPanel.AllowButton.Accessibility.Label.v145" = "Келісімді қабылдау";
+"Summarizer.ToS.InfoPanel.AllowButton.Accessibility.Label.v145" = "Келісім беру";
 
 /* The label for the accept button in the info panel in the summarizer when the user has not yet accepted the ToS. */
 "Summarizer.ToS.InfoPanel.ContinueButton.Label.v143" = "Жалғастыру";
 
 /* The message for the Terms of Service alert that asks the user if they want to continue to summarize the page. %@ is the app name (e.g Firefox). */
-"Summarizer.ToS.InfoPanel.Label.v143" = "Басты тұстарды %@ көмегімен бірнеше секундта-ақ көріңіз.";
+"Summarizer.ToS.InfoPanel.Label.v143" = "Негізгі ойларды %@ көмегімен бірнеше секундта біліңіз.";
 
 /* The title for the Terms of Service information panel that asks the user if they want to summarize this page. */
 "Summarizer.ToS.InfoPanel.Title.Label.v143" = "Бетті қорытындылау керек пе?";

@@ -242,7 +242,7 @@
 "TabGroups.ShareGroup.v163" = "Поделиться группой";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Показать выделенное (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Показать выбранные (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Переключить группы вкладок";
@@ -254,7 +254,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Разгруппировать";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Все вкладки (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Вкладки (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "Это действие оставит все вкладки (%@) открытыми, но навсегда удалит группу.";

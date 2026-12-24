@@ -62,7 +62,7 @@
 "Address and Search" = "Adress och sökfunktion";
 
 /* Accessibility label for action adding current page to reading list. */
-"Address.Bar.ReadingList.v106" = "Lägg till i läslista";
+"Address.Bar.ReadingList.v106" = "Lägg till i läslistan";
 
 /* Accessibility label for the Address Bar, where a user can enter the search they wish to make */
 "Address.Bar.v99" = "Adressfält";
@@ -716,7 +716,7 @@
 "Menu.AddReadingList.Label.v99" = "Lägg till";
 
 /* Toast displayed to the user after adding the item to their reading list. */
-"Menu.AddToReadingList.Confirm" = "Tillagd till läsningslistan";
+"Menu.AddToReadingList.Confirm" = "Tillagd till läslistan";
 
 /* Label for the add to shortcuts button in the menu. Pressing this button pins the current website as a shortcut on the home page. */
 "Menu.AddToShortcuts.v99" = "Lägg till i genvägar";

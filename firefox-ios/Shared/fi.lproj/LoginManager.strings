@@ -22,11 +22,17 @@
 /* Label for the button used to delete the current login. */
 "DeleteLoginAlert.DeleteButton.Title.v122" = "Poista";
 
+/* Primary button in the password deletion confirmation dialog. Tapping it deletes the saved password. */
+"DeleteLoginAlert.DeleteButton.Title.v162" = "Poista";
+
 /* Prompt message warning the user that deleting non-synced logins will permanently remove them, when they attempt to do so */
 "DeleteLoginAlert.Message.Local.v122" = "Tätä toimintoa ei voi peruuttaa.";
 
 /* Prompt message warning the user that deleted logins will remove logins from all connected devices */
 "DeleteLoginAlert.Message.Synced.v122" = "Tämä poistaa salasanan kaikista synkronoiduista laitteistasi.";
+
+/* Title of the confirmation dialog shown when the user deletes a saved password. */
+"DeleteLoginAlert.Title.v162" = "Poistetaanko salasana?";
 
 /* Title for the prompt that appears when the user deletes a login. */
 "DeleteLoginsAlert.Title.v122" = "Poistetaanko salasana?";

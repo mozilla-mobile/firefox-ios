@@ -199,8 +199,53 @@
 /* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
 "TabGroups.MoveTab.v163" = "Flytt fane";
 
+/* Tab selection mode. Heading of the menu for choosing where to move the selected tabs. The menu lists available tab groups and the ungrouped tab list. %@ is the number of selected tabs. It can be 1. Keep the heading short, for example “Destination for tabs (3)…”. */
+"TabGroups.MoveTabsToTitle.v163" = "Flytt faner (%@) til…";
+
 /* Tab context menu item. Displayed when no tab groups exist. Opens the panel to create a new group, and moves the tab into it. */
 "TabGroups.MoveTabToNewGroup.v163" = "Flytt fane til ny gruppe…";
+
+/* Toolbar menu item. Displayed when there are no existing tab groups. Opens the panel to create a new group and moves the current tab into it. */
+"TabGroups.MoveToNewTabGroup.v163" = "Flytt til ny fanegruppe…";
+
+/* Toolbar menu item. Opens a secondary menu that allows the user to move the current tab into another tab group. */
+"TabGroups.MoveToTabGroup.v163" = "Flytt til fanegruppe";
+
+/* Menu item for creating a group as part of another action, such as moving tabs or opening a link. The ellipsis indicates that the user creates the group before the original action is completed. */
+"TabGroups.NewTabGroupMenu.v163" = "Ny fanegruppe…";
+
+/* Menu item in the tab group switcher that starts creating an empty tab group. */
+"TabGroups.NewTabGroupSwitcherMenu.v163" = "Ny fanegruppe";
+
+/* Title of the panel for creating a new tab group. */
+"TabGroups.NewTabGroupTitle.v163" = "Ny fanegruppe";
+
+/* Context menu item for a web link. Opens the panel to create a new tab group, then opens the link in a new tab in the newly created group. */
+"TabGroups.OpenInNewTabGroup.v163" = "Opne i ny fanegruppe…";
+
+/* Context menu item for a web link. Opens a secondary menu that allows the user to choose the tab group in which to open the link. */
+"TabGroups.OpenInTabGroup.v163" = "Opne i fanegruppe";
+
+/* Tab selection mode - Button that selects all the tabs in the current group (or in the list of ungrouped tabs). */
+"TabGroups.SelectAll.v163" = "Vel alle";
+
+/* Tab selection mode - Title of the panel containing selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.SelectedTabsTitle.v163" = "Valde faner (%@)";
+
+/* Item in tab group management menu. Switches the interface to tab selection mode (tapping a tab marks it as selected instead of opening it). Batch actions (like Close or Move) can then be applied to selected tabs. */
+"TabGroups.SelectTabs.v163" = "Vel faner";
+
+/* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
+"TabGroups.SelectTabsPrompt.v163" = "Vel faner";
+
+/* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
+"TabGroups.ShareGroup.v163" = "Del gruppe";
+
+/* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.ShowSelectedTabs.v163" = "Vis valde faner (%@)";
+
+/* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
+"TabGroups.SwitchTabGroups.v163" = "Byt fanegrupper";
 
 /* Item in the tab group management menu. Deletes a tab group but keeps its tabs open. */
 "TabGroups.Ungroup.v163" = "Avgrupper";
@@ -209,7 +254,10 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Avgrupper";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Alle faner (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Faner (%@)";
+
+/* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
+"TabGroups.UngroupMessage.v163" = "Dette held alle faner (%@) opne, men slettar gruppa permanent.";
 
 /* Title of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the name of the group as defined by the user. */
 "TabGroups.UngroupTitle.v163" = "Avgruppere “%@”?";
