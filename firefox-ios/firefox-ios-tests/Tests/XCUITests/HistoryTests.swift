@@ -55,6 +55,7 @@ class HistoryTests: BaseTestCase {
                                LaunchArguments.SkipDefaultBrowserOnboarding,
                                LaunchArguments.LoadDatabasePrefix + historyDB,
                                LaunchArguments.SkipContextualHints,
+                               LaunchArguments.SkipTermsOfUse,
                                LaunchArguments.DisableAnimations]
         }
         try await super.setUp()
