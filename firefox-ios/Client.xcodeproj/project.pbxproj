@@ -2392,6 +2392,10 @@
 		EB1C84BF212EFFBF001489DF /* BrowserViewController+ReaderMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1C84B6212EFFBF001489DF /* BrowserViewController+ReaderMode.swift */; };
 		EB3A38A02032673E004C6E67 /* DatabaseFixtureTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB3A38912032673D004C6E67 /* DatabaseFixtureTest.swift */; };
 		EB63CA51228F0539005FD0EF /* DesktopModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB63CA4F228F0538005FD0EF /* DesktopModeTests.swift */; };
+		EB912467AB1299CCDDEE0001 /* AppStoreReceiptReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB912467AB1299CCDDEE0000 /* AppStoreReceiptReader.swift */; };
+		EB912467AB1299CCDDEE0003 /* AppStoreReceiptParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB912467AB1299CCDDEE0002 /* AppStoreReceiptParser.swift */; };
+		EB912467AB1299CCDDEE0005 /* AppStoreReceiptReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB912467AB1299CCDDEE0004 /* AppStoreReceiptReaderTests.swift */; };
+		EB912467AB1299CCDDEE0007 /* AppStoreReceiptParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB912467AB1299CCDDEE0006 /* AppStoreReceiptParserTests.swift */; };
 		EB9854FF2422686F0040F24B /* AppDelegate+PushNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9854FD2422686F0040F24B /* AppDelegate+PushNotifications.swift */; };
 		EB98550124226EF70040F24B /* AppDelegate+SyncSentTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB98550024226EF60040F24B /* AppDelegate+SyncSentTabs.swift */; };
 		EB9A179D20E69A7F00B12184 /* PrivateModeUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB9A179A20E69A7E00B12184 /* PrivateModeUI.swift */; };
@@ -12880,6 +12884,10 @@
 		EB3A38912032673D004C6E67 /* DatabaseFixtureTest.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DatabaseFixtureTest.swift; sourceTree = "<group>"; };
 		EB63CA4F228F0538005FD0EF /* DesktopModeTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DesktopModeTests.swift; sourceTree = "<group>"; };
 		EB7A651020699BD200B52A5F /* WebPagesForTesting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebPagesForTesting.swift; sourceTree = "<group>"; };
+		EB912467AB1299CCDDEE0000 /* AppStoreReceiptReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreReceiptReader.swift; sourceTree = "<group>"; };
+		EB912467AB1299CCDDEE0002 /* AppStoreReceiptParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreReceiptParser.swift; sourceTree = "<group>"; };
+		EB912467AB1299CCDDEE0004 /* AppStoreReceiptReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreReceiptReaderTests.swift; sourceTree = "<group>"; };
+		EB912467AB1299CCDDEE0006 /* AppStoreReceiptParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreReceiptParserTests.swift; sourceTree = "<group>"; };
 		EB9854FD2422686F0040F24B /* AppDelegate+PushNotifications.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "AppDelegate+PushNotifications.swift"; sourceTree = "<group>"; };
 		EB98550024226EF60040F24B /* AppDelegate+SyncSentTabs.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "AppDelegate+SyncSentTabs.swift"; sourceTree = "<group>"; };
 		EB9A179A20E69A7E00B12184 /* PrivateModeUI.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PrivateModeUI.swift; sourceTree = "<group>"; };
@@ -16134,6 +16142,8 @@
 				C7F051572D9F098200EC52C0 /* ContextMenuTelemetryTests.swift */,
 				B23192B2250C11D976E97558 /* DefaultVPNTelemetryTests.swift */,
 				A1B2C3D40000000000000003 /* GoogleLensTelemetryTests.swift */,
+				EB912467AB1299CCDDEE0004 /* AppStoreReceiptReaderTests.swift */,
+				EB912467AB1299CCDDEE0006 /* AppStoreReceiptParserTests.swift */,
 				BC719121FA324FF09EDF9A8E /* InstallationHistoryStoreTests.swift */,
 				EDB9435130C22F3500CA894E /* InstallationFlowPreparerTests.swift */,
 				9265DC73B6F84B12B461E19B /* InstallationTelemetryServiceTests.swift */,
@@ -18530,6 +18540,15 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
+		EB912467AB1299CCDDEE0008 /* AppStoreReceipt */ = {
+			isa = PBXGroup;
+			children = (
+				EB912467AB1299CCDDEE0000 /* AppStoreReceiptReader.swift */,
+				EB912467AB1299CCDDEE0002 /* AppStoreReceiptParser.swift */,
+			);
+			path = AppStoreReceipt;
+			sourceTree = "<group>";
+		};
 		EB9A179720E69A7E00B12184 /* Theme */ = {
 			isa = PBXGroup;
 			children = (
@@ -18847,6 +18866,7 @@
 				C87D8B7E2818331900A6307D /* Nimbus */,
 				DFACDFAD274D4D4B00A94EEC /* Protocols */,
 				216A0D6F2A40D0E4008077BA /* Redux */,
+				EB912467AB1299CCDDEE0008 /* AppStoreReceipt */,
 				534CBF2B114244B6A7A81ABB /* Redownloads */,
 				8A590C6228C13E1D0032F1AA /* TabManagement */,
 				E69DB0B91E97E301008A67E6 /* Telemetry */,
@@ -21374,6 +21394,8 @@
 				C7F051562D9EF87D00EC52C0 /* ContextMenuTelemetry.swift in Sources */,
 				2703CEDB30ADFBB700831691 /* ReaderNativeMenuHelper.swift in Sources */,
 				A1B2C3D40000000000000002 /* GoogleLensTelemetry.swift in Sources */,
+				EB912467AB1299CCDDEE0001 /* AppStoreReceiptReader.swift in Sources */,
+				EB912467AB1299CCDDEE0003 /* AppStoreReceiptParser.swift in Sources */,
 				B4588BA31C3B41B0A4564FDE /* InstallationHistoryStore.swift in Sources */,
 				30FCD8FF0BB79BB6A12B5F11 /* DefaultVPNTelemetry.swift in Sources */,
 				CDD7D2B885574E4CB64841D5 /* InstallationTelemetryService.swift in Sources */,
@@ -22402,6 +22424,8 @@
 				C25018E72ECC88440071506F /* BridgeTests.swift in Sources */,
 				C7F051582D9F098200EC52C0 /* ContextMenuTelemetryTests.swift in Sources */,
 				A1B2C3D40000000000000004 /* GoogleLensTelemetryTests.swift in Sources */,
+				EB912467AB1299CCDDEE0005 /* AppStoreReceiptReaderTests.swift in Sources */,
+				EB912467AB1299CCDDEE0007 /* AppStoreReceiptParserTests.swift in Sources */,
 				ADDE0E48932B4A3AAED26477 /* InstallationHistoryStoreTests.swift in Sources */,
 				C4FED8DFA7EBAA3CCD75C951 /* DefaultVPNTelemetryTests.swift in Sources */,
 				575F2A83BBC44B708183F928 /* InstallationTelemetryServiceTests.swift in Sources */,
