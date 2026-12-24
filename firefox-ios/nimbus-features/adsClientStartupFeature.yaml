@@ -1,0 +1,23 @@
+# The configuration for the adsClientStartup feature
+features:
+  adsClientStartup:
+    contacts:
+      - ads-client@mozilla.com
+    description: >
+      Settings passed to the Mozilla Ads Client when it is created. See the ads-client USAGE.md in
+      application-services for the supported keys. Several experiments and rollouts can set this feature
+      at the same time and their maps are merged, so two live enrollments should not set the same key.
+    allow-coenrollment: true
+    variables:
+      booleanFlags:
+        description: Boolean settings, keyed by name.
+        type: Map<String, Boolean>
+        default: {}
+      integerFlags:
+        description: Integer settings, keyed by name.
+        type: Map<String, Int>
+        default: {}
+      stringFlags:
+        description: String settings, keyed by name.
+        type: Map<String, String>
+        default: {}

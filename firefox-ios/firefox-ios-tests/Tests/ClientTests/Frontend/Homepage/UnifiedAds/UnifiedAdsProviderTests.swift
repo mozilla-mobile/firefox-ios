@@ -77,6 +77,24 @@ class UnifiedAdsProviderTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testAdsClientStartupFeature_isCoenrolling() {
+        XCTAssertTrue(FxNimbus.shared.getCoenrollingFeatureIds().contains("adsClientStartup"))
+    }
+
+    func testNimbusConfig_passesAllFlags() {
+        let feature = AdsClientStartup(
+            booleanFlags: ["ohttp": true, "unknown": false],
+            integerFlags: ["cacheTtlSeconds": 900],
+            stringFlags: ["cacheMode": "networkFirst"]
+        )
+
+        let config = MozAdsNimbusConfig(feature)
+
+        XCTAssertEqual(config.booleanFlags, ["ohttp": true, "unknown": false])
+        XCTAssertEqual(config.integerFlags, ["cacheTtlSeconds": 900])
+        XCTAssertEqual(config.stringFlags, ["cacheMode": "networkFirst"])
+    }
+
     func testFetchTiles_whenSuccessful_thenReturnsTiles() {
         let adTile1 = MozAdsTile(
             blockKey: "12345",

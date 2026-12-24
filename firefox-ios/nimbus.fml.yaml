@@ -17,6 +17,7 @@ include:
   - nimbus-features/adBlockerFeature.yaml
   - nimbus-features/addressAutofillFeature.yaml
   - nimbus-features/addressBarGestureToOpenTabTrayFeature.yaml
+  - nimbus-features/adsClientStartupFeature.yaml
   - nimbus-features/aiKillSwitchFeature.yaml
   - nimbus-features/backgroundAudioFeature.yaml
   - nimbus-features/bookmarksSearchFeature.yaml
