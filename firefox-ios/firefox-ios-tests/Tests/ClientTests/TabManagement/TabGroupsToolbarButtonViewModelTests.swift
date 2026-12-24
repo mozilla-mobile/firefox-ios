@@ -154,6 +154,24 @@ final class TabGroupsToolbarButtonViewModelTests: TabManagerTestsBase {
         XCTAssertNil(ungrouped.selectedGroup)
     }
 
+    @MainActor
+    func testButtonState_whenGroupIsRemovedWithoutChangingTabCount_dropsTheGroup() throws {
+        let groups = TabGroupManager()
+        groups.load([])
+        let tabs = generateTabs(count: 2)
+        let manager = createSubject(tabs: tabs, groupManager: groups)
+        let groupID = try XCTUnwrap(manager.createTabGroup(name: "Work", tabIDs: [tabs[0].tabUUID]))
+        let groupedState = try XCTUnwrap(TabGroupsToolbarButtonConfiguration(tabManager: manager))
+
+        try manager.ungroupTabGroup(groupID)
+        let ungroupedState = try XCTUnwrap(TabGroupsToolbarButtonConfiguration(tabManager: manager))
+
+        XCTAssertEqual(manager.normalTabs.count, 2)
+        XCTAssertEqual(groupedState.selectedGroup?.id, groupID)
+        XCTAssertNil(ungroupedState.selectedGroup)
+        XCTAssertNotEqual(ungroupedState, groupedState)
+    }
+
     // MARK: - Helpers
 
     @MainActor

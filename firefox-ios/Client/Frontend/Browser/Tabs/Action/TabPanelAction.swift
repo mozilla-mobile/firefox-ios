@@ -123,4 +123,18 @@ enum TabSelectionAction: ModernAction, Equatable {
     case endSelection
 }
 
+/// Tab group changes requested from the tab tray, applied to the window's tab manager by `TabManagerMiddleware`.
+enum TabGroupsAction: ModernAction, Equatable {
+    /// Shows the group, or All Tabs when nil.
+    case selectTabGroup(TabGroupID?)
+    case createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID])
+    case updateTabGroup(TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor)
+    /// Moves the tabs picked in selection mode, then shows the group they moved to.
+    case moveSelectedTabs([TabUUID], toGroup: TabGroupID?)
+    /// Closes the tabs, or only those last used before the given date.
+    case closeTabs([TabUUID], lastUsedBefore: Date? = nil)
+    case ungroupTabGroup(TabGroupID)
+    case deleteTabGroup(TabGroupID)
+}
+
 // MARK: ModernAction Payload Types
