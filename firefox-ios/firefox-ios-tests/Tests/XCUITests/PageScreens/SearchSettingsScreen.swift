@@ -234,7 +234,10 @@ final class SearchSettingsScreen {
 
     func typeCustomEngineTitle(_ title: String) {
         let titleField = sel.CUSTOM_ENGINE_TITLE_FIELD.element(in: app)
-        XCTAssertTrue(titleField.tapAndTypeTextWhenFocused(title), "The custom engine title field never got focus")
+        // iOS 27 never reports this field as hittable, so tap it without checking hittability first.
+        titleField.waitAndTap()
+        XCTAssertTrue(titleField.waitForKeyboardFocus(), "The custom engine title field never got focus")
+        titleField.typeText(title)
     }
 
     func pasteCustomEngineURL(_ url: String) {
