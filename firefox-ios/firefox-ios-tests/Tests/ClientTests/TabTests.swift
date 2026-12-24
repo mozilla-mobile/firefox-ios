@@ -680,6 +680,31 @@ class TabTests: XCTestCase {
         await subject.close()
     }
 
+    // MARK: - Page Zoom
+    @MainActor
+    func testCreateWebview_appliesExistingPageZoom() async {
+        let subject = createSubject()
+        subject.pageZoom = 1.5
+
+        subject.createWebview(configuration: WKWebViewConfiguration())
+
+        XCTAssertEqual(subject.webView?.value(forKey: "viewScale") as? CGFloat, 1.5)
+        await subject.close()
+    }
+
+    @MainActor
+    func testCreateWebview_afterOffload_keepsPageZoom() async {
+        let subject = createSubject()
+        subject.createWebview(configuration: WKWebViewConfiguration())
+        subject.pageZoom = 1.25
+
+        await subject.offloadWebView()
+        subject.createWebview(configuration: WKWebViewConfiguration())
+
+        XCTAssertEqual(subject.webView?.value(forKey: "viewScale") as? CGFloat, 1.25)
+        await subject.close()
+    }
+
     // MARK: - loadBlankPage
     @MainActor
     func testLoadBlankPage_whenWebViewIsNil_doesNotCrash() async {
