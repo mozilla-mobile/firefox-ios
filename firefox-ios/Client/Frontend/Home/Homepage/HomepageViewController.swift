@@ -481,12 +481,12 @@ final class HomepageViewController: UIViewController,
 
         // Center Search: Start part one of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen.
-        if state.homepageState.searchBarState.startAnimatingEmbeddedSearchBarToTop {
+        if state.homepageState.searchBarState.startTranslationAnimation == .startEditing {
             // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
                 // TODO: FXIOS-16914 After animation completes, fire this action.
                 store.dispatch(
-                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,
+                    HomepageModernAction.didFinishAnimatingCenterSearchBarTranslation(direction: .startEditing),
                     forWindowUUID: self.windowUUID
                 )
             })
@@ -494,7 +494,7 @@ final class HomepageViewController: UIViewController,
 
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation corresponds with a symmetric animation in the BVC.
-        if state.homepageState.searchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+        if state.homepageState.searchBarState.startSwapAnimation == .startEditing {
             // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
             // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
             // two animations should be the same duration, but if not, whichever animation is longest should fire the

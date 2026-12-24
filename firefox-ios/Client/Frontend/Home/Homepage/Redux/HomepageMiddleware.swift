@@ -54,7 +54,8 @@ final class HomepageMiddleware: FeatureFlaggable, Notifiable {
             case .didUpdateCenterSearchPreference(let isEnabled):
                 self.initializeCenterSearch(withWindowUUID: actionWindowUUID)
 
-            case .didFinishAnimatingEmbeddedToRealAddressBarSwap:
+            case .didFinishAnimatingCenterSearchBarSwap(let direction):
+                guard direction == .startEditing else { break }
                 // Trigger editing in the toolbar once the embedded search bar has completed its animation to the top
                 // address bar area.
                 let action = ToolbarModernAction.didStartEditingUrl(searchTerm: nil)
