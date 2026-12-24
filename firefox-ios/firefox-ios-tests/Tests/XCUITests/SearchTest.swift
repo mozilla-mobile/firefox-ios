@@ -555,6 +555,8 @@ class SearchTests: FeatureFlaggedTestBase {
         tabTrayScreen.closeTab(title: TestLabels.mozillaBook)
         tabTrayScreen.assertNewTabButtonExist()
         tabTrayScreen.tapOnNewTabButton()
+        // The new tab raises the keyboard, which hides the tabs button on iPhone
+        browserScreen.leaveAddressBarEditingIfActive()
 
         for orientation in [UIDeviceOrientation.portrait, UIDeviceOrientation.landscapeLeft] {
             XCUIDevice.shared.orientation = orientation
