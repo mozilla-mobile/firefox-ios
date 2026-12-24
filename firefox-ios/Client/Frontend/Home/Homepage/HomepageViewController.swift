@@ -520,8 +520,8 @@ final class HomepageViewController: UIViewController,
         /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
         /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
         ///
-        /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
-        /// `HomepageState`, so we check for changes there as well.
+        /// Note: The homepage sections also change depending the `isAddressBarTop` and `isEditingAddressBar` lens properties
+        /// outside the `HomepageState`, so we check for changes there as well.
         if previousLens.homepageState != state.homepageState
             || previousLens.isAddressBarTop != state.isAddressBarTop
             || previousLens.isEditingAddressBar != previousLens.isEditingAddressBar {
