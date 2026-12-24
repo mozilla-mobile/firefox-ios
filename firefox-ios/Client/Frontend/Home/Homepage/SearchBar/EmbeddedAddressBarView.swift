@@ -19,7 +19,7 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
 
     // If set, we prefer this text color over the default theme text color
     private var wallpaperTextColor: UIColor?
-    private var lastTheme: Theme?
+    private var lastTheme: Theme = NovaLightTheme()
 
     private lazy var searchIconView: UIImageView = .build { view in
         view.image = UIImage.templateImageNamed(StandardImageIdentifiers.Large.search)
@@ -122,14 +122,38 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         self.wallpaperTextColor = wallpaperTextColor
 
         // Wallpaper configuration overrides theme (e.g. wallpaper set or removed).
-        guard let lastTheme else { return }
         applyTheme(theme: lastTheme)
     }
 
+    /// Remove the glass effect styling on the embedded address bar. To be used when animating the bar to match the style of
+    /// the real address bar, which currently isn't using glass.
     public func addGlassEffect() {
+        if #available(iOS 26.0, *) {
+            clearRegularNonGlassStyle()
+
+            // Add a slight background tint to the search bar to keep text readable. Not all wallpaper configurations seem
+            // to come with a reasonable surface color, so we invert the wallpaperTextColor to keep the search bar visible
+            // and its internal UILabel readable over wallpapers.
+            let glassEffect = UIGlassEffect(style: .clear)
+            glassEffect.tintColor = wallpaperTextColor?.inverted.greyscale ?? lastTheme.colors.layerSurfaceMedium
+            visualEffectView.effect = glassEffect
+        }
     }
 
     public func removeGlassEffect() {
+        visualEffectView.effect = nil
+        setRegularNonGlassStyle()
+    }
+
+    private func clearRegularNonGlassStyle() {
+        backgroundColor = .clear
+        layer.shadowOpacity = 0
+    }
+
+    private func setRegularNonGlassStyle() {
+        backgroundColor = wallpaperTextColor?.inverted.greyscale ?? lastTheme.colors.layerSurfaceMedium
+        layer.shadowOpacity = UX.shadowOpacity
+        layer.shadowColor = lastTheme.colors.shadowStrong.cgColor
     }
 
     // MARK: - ThemeApplicable
@@ -137,19 +161,9 @@ final class EmbeddedAddressBarView: UIView, ThemeApplicable {
         lastTheme = theme
 
         if #available(iOS 26.0, *) {
-            backgroundColor = .clear
-            layer.shadowOpacity = 0
-
-            // Add a slight background tint to the search bar to keep text readable. Not all wallpaper configurations seem
-            // to come with a reasonable surface color, so we invert the wallpaperTextColor to keep the search bar visible
-            // and its internal UILabel readable over wallpapers.
-            let glassEffect = UIGlassEffect(style: .clear)
-            glassEffect.tintColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
-            visualEffectView.effect = glassEffect
+            addGlassEffect()
         } else {
-            backgroundColor = wallpaperTextColor?.inverted.greyscale ?? theme.colors.layerSurfaceMedium
-            layer.shadowOpacity = UX.shadowOpacity
-            layer.shadowColor = theme.colors.shadowStrong.cgColor
+            setRegularNonGlassStyle()
         }
 
         placeholderLabel.textColor = wallpaperTextColor ?? theme.colors.textSecondary

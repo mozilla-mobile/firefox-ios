@@ -623,16 +623,12 @@ final class HomepageViewController: UIViewController,
         guard areCenterSearchFeatureRequirementsMet else {
             embeddedAddressBarView.isHidden = true
             embeddedAddressBarView.accessibilityElementsHidden = true
-
-            print("🐉 IHC - embeddedAddressBarView.isHidden GUARD true")
             return
         }
 
         let shouldShowProxyBar = shouldShowProxyBar(
             areCenterSearchFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet
         )
-
-        print("🐉 IHC - embeddedAddressBarView.isHidden \(!shouldShowProxyBar)")
 
         embeddedAddressBarView.isHidden = !shouldShowProxyBar
         embeddedAddressBarView.accessibilityElementsHidden = !shouldShowProxyBar
@@ -1506,7 +1502,6 @@ final class HomepageViewController: UIViewController,
             areCenterSearchFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet
         )
 
-        print("🐉 IHC - snapshot shouldShowProxyBar \(shouldShowProxyBar)")
         dataSource?.updateSnapshot(
             lens: homepageLens,
             shouldShowProxyBar: shouldShowProxyBar,
