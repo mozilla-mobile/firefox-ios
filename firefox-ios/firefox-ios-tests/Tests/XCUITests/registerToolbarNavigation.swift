@@ -14,6 +14,25 @@ private func configureURLBarAvailable(_ screenState: MMScreenStateNode<FxUserSta
     }
 }
 
+/// A new tab focuses the address bar only once the tab tray has finished dismissing, so this waits for that
+/// focus before returning, to keep the next step from racing the keyboard.
+@MainActor
+func tapNewTabButtonInTabTray(app: XCUIApplication) {
+    app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].waitAndTap()
+    app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
+        .waitForKeyboardFocus(timeout: TIMEOUT_PICKER_PROBE)
+}
+
+/// Address bar editing hides the iPhone bottom toolbar, so editing is left before tapping a toolbar button.
+@MainActor
+func leaveAddressBarEditingIfNeeded(app: XCUIApplication) {
+    guard !isTablet else { return }
+    let addressBar = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
+    guard addressBar.exists, addressBar.hasKeyboardFocus else { return }
+    app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].tapIfExists(timeout: TIMEOUT_PICKER_PROBE)
+    addressBar.waitUntilKeyboardFocusLost(timeout: TIMEOUT_PICKER_PROBE)
+}
+
 @MainActor
 private func configureToolBarAvailable(_ screenState: MMScreenStateNode<FxUserState>, app: XCUIApplication) {
     let settingButton = app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton]
@@ -25,6 +44,7 @@ private func configureToolBarAvailable(_ screenState: MMScreenStateNode<FxUserSt
         screenState.tap(tabsButton, to: TabTray)
     } else {
         screenState.gesture(to: TabTray) {
+            leaveAddressBarEditingIfNeeded(app: app)
             tabsButton.waitAndTap()
         }
     }
@@ -37,6 +57,7 @@ func makeToolBarAvailable(_ screenState: MMScreenStateNode<FxUserState>, app: XC
         screenState.tap(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton], to: TabTray)
     } else {
         screenState.gesture(to: TabTray) {
+            leaveAddressBarEditingIfNeeded(app: app)
             app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].waitAndTap()
         }
     }
@@ -60,11 +81,15 @@ func registerToolBarNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppl
             screenState.tap(tabsButtonSelector, to: TabTray)
         } else {
             screenState.gesture(to: TabTray) {
+                leaveAddressBarEditingIfNeeded(app: app)
                 tabsButtonSelector.waitAndTap()
             }
         }
         makeURLBarAvailable(screenState, app: app)
-        screenState.tap(app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton], to: BrowserTabMenu)
+        screenState.gesture(to: BrowserTabMenu) {
+            leaveAddressBarEditingIfNeeded(app: app)
+            app.buttons[AccessibilityIdentifiers.Toolbar.settingsMenuButton].waitAndTap()
+        }
 
         if isTablet {
             screenState.tap(
@@ -119,6 +144,7 @@ func registerToolBarNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppl
             screenState.tap(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton], to: TabTray)
         } else {
             screenState.gesture(to: TabTray) {
+                leaveAddressBarEditingIfNeeded(app: app)
                 app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].waitAndTap()
             }
         }

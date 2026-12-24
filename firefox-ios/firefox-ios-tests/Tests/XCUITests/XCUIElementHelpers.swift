@@ -93,6 +93,15 @@ extension XCUIElement {
         return self.exists && isPartiallyIncluded(rectangleArea: visibleScreenFrame, rectangleToBeIncluded: self.frame)
     }
 
+    /// Waits until `isVisible()` is true, e.g. for a keyboard that exists but is still animating on screen.
+    /// Returns false on timeout instead of failing.
+    @discardableResult
+    func waitUntilVisible(app: XCUIApplication = XCUIApplication(), timeout: TimeInterval = TIMEOUT) -> Bool {
+        let predicate = NSPredicate { _, _ in self.isVisible(app: app) }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
     func tapWithRetry() {
         waitAndTap()
         var nrOfTaps = 5

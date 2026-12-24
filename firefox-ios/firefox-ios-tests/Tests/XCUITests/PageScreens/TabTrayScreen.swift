@@ -97,8 +97,11 @@ final class TabTrayScreen {
         XCTAssertEqual(tabCell.label, expectedLabel, "The tab cell label is incorrect.")
     }
 
+    /// The new tab focuses the address bar once the tab tray has dismissed, so this waits for that focus
+    /// to keep the next step from racing the keyboard.
     func tapOnNewTabButton() {
         newTabButton.waitAndTap()
+        browserSel.ADDRESS_BAR.element(in: app).waitForKeyboardFocus(timeout: TIMEOUT_PICKER_PROBE)
     }
 
     func switchToPrivateMode() {
