@@ -1130,21 +1130,33 @@ class BrowserViewController: UIViewController,
 
         dismissModalsIfStartAtHome()
 
-        // Center Search: Update address bar visibility
-        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
-
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
-        if state.homepageSearchBarState.startSwapAnimation == .startEditing {
-            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                // TODO: FXIOS-16914 After animation completes, fire this action.
+        switch state.homepageSearchBarState.startSwapAnimation {
+        case .startEditing:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: { [weak self] in
+                guard let self else { return }
+
                 store.dispatch(
                     HomepageModernAction.didFinishAnimatingCenterSearchBarSwap(direction: .startEditing),
                     forWindowUUID: self.windowUUID
                 )
             })
+
+        case .stopEditing:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: { [weak self] in
+                guard let self else { return }
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingCenterSearchBarSwap(direction: .stopEditing),
+                    forWindowUUID: windowUUID
+                )
+            })
+        case nil:
+            break
         }
+
+        // Center Search: Update address bar visibility
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
     }
 
     /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within

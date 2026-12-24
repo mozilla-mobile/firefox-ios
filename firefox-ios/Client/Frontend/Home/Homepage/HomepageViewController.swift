@@ -481,15 +481,31 @@ final class HomepageViewController: UIViewController,
 
         // Center Search: Start part one of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen.
-        if state.homepageState.searchBarState.startTranslationAnimation == .startEditing {
+        switch state.homepageState.searchBarState.startTranslationAnimation {
+        case .startEditing:
             // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                // TODO: FXIOS-16914 After animation completes, fire this action.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: { [weak self] in
+                guard let self else { return }
                 store.dispatch(
                     HomepageModernAction.didFinishAnimatingCenterSearchBarTranslation(direction: .startEditing),
+                    forWindowUUID: windowUUID
+                )
+            })
+
+            // TODO: FXIOS-16914: Animate cell removal from diffable data source
+
+        case .stopEditing:
+                // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: { [weak self] in
+                guard let self else { return }
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingCenterSearchBarTranslation(direction: .stopEditing),
                     forWindowUUID: self.windowUUID
                 )
             })
+
+        case nil:
+            break
         }
 
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
