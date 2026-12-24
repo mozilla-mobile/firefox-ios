@@ -37,6 +37,12 @@ final class TabDisplayView: UIView,
 
     let panelType: TabTrayPanelType
     private(set) var tabsState: TabsPanelState
+    var showsOnlySelectedTabs = false {
+        didSet { reviewedTabIDs = nil }
+    }
+    /// The tabs a selection review shows, captured when it first loads so that tabs deselected
+    /// during the review stay visible until it closes.
+    private var reviewedTabIDs: Set<TabUUID>?
     private var performingChainedOperations = false
     private var tabsSectionManager: TabsSectionManager
     private let windowUUID: WindowUUID
@@ -65,6 +71,7 @@ final class TabDisplayView: UIView,
 
                     let a11yId = "\(AccessibilityIdentifiers.TabTray.tabCell)_\(indexPath.section)_\(indexPath.row)"
                     cell.configure(with: tab, theme: theme, delegate: self, a11yId: a11yId, newTabTitle: newTabTitle)
+                    configureSelectionAppearance(cell, for: tab.tabUUID)
                     if tab.tabUUID == self.minimizingTabUUID {
                         cell.isHidden = true
                     }
@@ -77,6 +84,7 @@ final class TabDisplayView: UIView,
 
                     let a11yId = "\(AccessibilityIdentifiers.TabTray.tabCell)_\(indexPath.section)_\(indexPath.row)"
                     cell.configure(with: tab, theme: theme, delegate: self, a11yId: a11yId, newTabTitle: newTabTitle)
+                    configureSelectionAppearance(cell, for: tab.tabUUID)
                     return cell
                 }
             }
@@ -102,6 +110,27 @@ final class TabDisplayView: UIView,
             }
         }
         return started
+    }
+
+    private var selectedGroup: TabGroup? {
+        guard panelType == .tabs else { return nil }
+        return tabsState.selectedTabGroup
+    }
+
+    private var selectedGroupColor: UIColor? {
+        guard let group = selectedGroup else { return nil }
+        guard let theme else { return group.color.uiColor }
+        return TabGroupColorPalette.color(for: group.color, theme: theme)
+    }
+
+    private var selectionStyle: TabSelectionStyle {
+        let color = selectedGroupColor ?? theme?.colors.actionPrimary ?? .systemBlue
+        let isDefaultGroup = selectedGroup.map { TabGroupColorPalette.isDefault($0.color) } == true
+        let checkmarkColor = isDefaultGroup ? theme?.colors.iconPrimary : theme?.colors.iconOnColor
+        return TabSelectionStyle(ringColor: isDefaultGroup ? theme?.colors.iconSecondary ?? .secondaryLabel : color,
+                                 fillColor: color,
+                                 checkmarkColor: checkmarkColor ?? .white,
+                                 shadowColor: theme?.colors.shadowStrong ?? .clear)
     }
 
     lazy var collectionView: UICollectionView = {
@@ -162,14 +191,13 @@ final class TabDisplayView: UIView,
             return
         }
 
-        tabsState = state
+        updateDisplayedTabs(from: state)
 
-        // Off screen (e.g. preloaded before the tab tray is presented) there is nothing to animate,
-        // so let UIKit reload instead of diffing.
-        dataSource.updateSnapshot(state: tabsState, animatingDifferences: window != nil)
-
-        if let scrollState = state.scrollState {
-            scrollToTab(scrollState)
+        // The scroll target indexes every tab of the panel, so find it again among the shown tabs.
+        if let scrollState = state.scrollState,
+           let tabID = state.tabs[safe: scrollState.toIndex]?.tabUUID,
+           let shownIndex = tabsState.tabs.firstIndex(where: { $0.tabUUID == tabID }) {
+            scrollToTab(TabsPanelState.ScrollState(toIndex: shownIndex, withAnimation: scrollState.withAnimation))
         }
 
         // Users can only create tabs for normal and private tab panel types, but not synced tab panel type
@@ -178,6 +206,53 @@ final class TabDisplayView: UIView,
                 TabPanelViewModernAction.addNewTab(ofType: type),
                 forWindowUUID: self.windowUUID
             )
+        }
+    }
+
+    /// Shows the panel's tabs, or only the selected tab group's tabs in the normal tabs panel.
+    /// A selection review follows its panel's state through this, without scrolling or adding tabs.
+    func updateDisplayedTabs(from state: TabsPanelState) {
+        let didSelectionChange = tabsState.isSelectingTabs != state.isSelectingTabs
+            || tabsState.selectedTabIDs != state.selectedTabIDs
+        var displayedState = state
+        if panelType == .tabs {
+            displayedState.tabs = state.tabsInSelectedTabGroup
+        }
+        if showsOnlySelectedTabs {
+            let reviewedIDs = reviewedTabIDs ?? state.selectedTabIDs
+            reviewedTabIDs = reviewedIDs
+            displayedState.tabs = displayedState.tabs.filter { reviewedIDs.contains($0.tabUUID) }
+        }
+        let isFiltered = displayedState.tabs.count != state.tabs.count
+        tabsState = displayedState
+        collectionView.dragInteractionEnabled = !state.isSelectingTabs && !isFiltered
+        // Off screen (e.g. preloaded before the tab tray is presented) there is nothing to animate,
+        // so let UIKit reload instead of diffing.
+        dataSource.updateSnapshot(state: tabsState, animatingDifferences: window != nil)
+        if didSelectionChange {
+            updateSelectionAppearance()
+        }
+    }
+
+    private func configureSelectionAppearance(_ cell: UICollectionViewCell, for tabID: TabUUID) {
+        let isSelectingTabs = tabsState.isSelectingTabs
+        let isSelected = tabsState.selectedTabIDs.contains(tabID)
+        let style = selectionStyle
+        if let cell = cell as? TabCell {
+            cell.setTabSelectionMode(isSelectingTabs, isSelected: isSelected, style: style, theme: theme)
+        } else if let cell = cell as? ExperimentTabCell {
+            cell.setTabSelectionMode(isSelectingTabs, isSelected: isSelected, style: style, theme: theme)
+        }
+    }
+
+    private func updateSelectionAppearance() {
+        for cell in collectionView.visibleCells {
+            guard let indexPath = collectionView.indexPath(for: cell),
+                  let item = dataSource.itemIdentifier(for: indexPath),
+                  case .tab(let tab) = item else {
+                continue
+            }
+            configureSelectionAppearance(cell, for: tab.tabUUID)
         }
     }
 
@@ -250,8 +325,10 @@ final class TabDisplayView: UIView,
 
     func applyTheme(theme: Theme) {
         self.theme = theme
-        collectionView.backgroundColor = theme.isNova ? theme.colors.layer1 : theme.colors.layer3
+        let background = theme.isNova ? theme.colors.layer1 : theme.colors.layer3
+        collectionView.backgroundColor = showsOnlySelectedTabs ? .clear : background
         collectionView.visibleCells.forEach { ($0 as? ThemeApplicable)?.applyTheme(theme: theme) }
+        updateSelectionAppearance()
         collectionView.visibleSupplementaryViews(ofKind: TabTitleSupplementaryView.cellIdentifier)
             .compactMap { $0 as? TabTitleSupplementaryView }
             .forEach { $0.applyTheme(theme: theme) }
@@ -267,11 +344,23 @@ final class TabDisplayView: UIView,
         return snapshot.sectionIdentifiers[sectionIndex]
     }
 
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+        guard tabsState.isSelectingTabs, showsOnlySelectedTabs, TabGroupsFeatureFlag.isEnabled else { return true }
+        guard let item = dataSource.itemIdentifier(for: indexPath), case .tab(let tab) = item else { return false }
+        store.dispatch(TabSelectionAction.toggleTab(tab.tabUUID), forWindowUUID: windowUUID)
+        return false
+    }
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if let selectedItem = dataSource.itemIdentifier(for: indexPath) {
             switch selectedItem {
             case .tab(let tabModel):
                 let tabUUID = tabModel.tabUUID
+                if tabsState.isSelectingTabs {
+                    collectionView.deselectItem(at: indexPath, animated: false)
+                    store.dispatch(TabSelectionAction.toggleTab(tabUUID), forWindowUUID: windowUUID)
+                    return
+                }
                 let action = TabPanelViewAction(panelType: panelType,
                                                 tabUUID: tabUUID,
                                                 selectedTabIndex: indexPath.item,
@@ -286,13 +375,16 @@ final class TabDisplayView: UIView,
                         willDisplay cell: UICollectionViewCell,
                         forItemAt indexPath: IndexPath) {
         guard let tab = tabsState.tabs[safe: indexPath.row] else { return }
+        if tabsState.isSelectingTabs {
+            configureSelectionAppearance(cell, for: tab.tabUUID)
+        }
         dispatchPrefetchScreenshot(for: tab.tabUUID)
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         contextMenuConfigurationForItemAt indexPath: IndexPath,
                         point: CGPoint) -> UIContextMenuConfiguration? {
-        guard getSection(for: indexPath.section) == .tabs
+        guard !tabsState.isSelectingTabs, getSection(for: indexPath.section) == .tabs
         else { return nil }
 
         let tabVC = TabPeekViewController(tab: tabsState.tabs[indexPath.row], windowUUID: windowUUID)
@@ -303,7 +395,7 @@ final class TabDisplayView: UIView,
 
     // MARK: - TabCellDelegate
     func tabCellDidClose(for tabUUID: TabUUID) {
-        if !isDragging {
+        if !tabsState.isSelectingTabs && !isDragging {
             let action = TabPanelViewAction(panelType: panelType,
                                             tabUUID: tabUUID,
                                             windowUUID: windowUUID,
@@ -314,7 +406,8 @@ final class TabDisplayView: UIView,
 
     // MARK: - SwipeAnimatorDelegate
     func swipeAnimator(_ animator: SwipeAnimator) {
-        guard let tabCell = animator.animatingView as? UICollectionViewCell,
+        guard !tabsState.isSelectingTabs,
+              let tabCell = animator.animatingView as? UICollectionViewCell,
               let indexPath = collectionView.indexPath(for: tabCell) else { return }
 
         let tab = tabsState.tabs[indexPath.item]
@@ -328,7 +421,7 @@ final class TabDisplayView: UIView,
     }
 
     func swipeAnimatorIsAnimateAwayEnabled(_ animator: SwipeAnimator) -> Bool {
-        return !isDragging
+        return !tabsState.isSelectingTabs && !isDragging
     }
 
     // MARK: - InsetUpdatable
@@ -361,7 +454,7 @@ extension TabDisplayView: UICollectionViewDragDelegate, UICollectionViewDropDele
     func collectionView(_ collectionView: UICollectionView,
                         itemsForBeginning session: UIDragSession,
                         at indexPath: IndexPath) -> [UIDragItem] {
-        guard getSection(for: indexPath.section) == .tabs else { return [] }
+        guard !tabsState.isSelectingTabs, getSection(for: indexPath.section) == .tabs else { return [] }
 
         let itemProvider = NSItemProvider()
         let dragItem = UIDragItem(itemProvider: itemProvider)

@@ -38,19 +38,16 @@ private struct FullPageScreenshotPreview: UIViewControllerRepresentable {
     func updateUIViewController(_ viewController: WebCompatFullPageScreenshotViewController, context: Context) {}
 }
 
-@available(iOS 17.0, *)
 #Preview("Tall page") {
     FullPageScreenshotPreview(pageLength: .tall)
         .ignoresSafeArea()
 }
 
-@available(iOS 17.0, *)
 #Preview("Short page") {
     FullPageScreenshotPreview(pageLength: .short)
         .ignoresSafeArea()
 }
 
-@available(iOS 17.0, *)
 #Preview("Long page") {
     FullPageScreenshotPreview(pageLength: .long)
         .ignoresSafeArea()

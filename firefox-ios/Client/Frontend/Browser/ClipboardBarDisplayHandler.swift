@@ -21,12 +21,10 @@ extension UIPasteboard: ClipboardPasteboard {}
 
 protocol ClipboardBarDisplayHandlerDelegate: AnyObject {
     @MainActor
-    @available(iOS 16.0, *)
     func shouldDisplay()
 }
 
 @MainActor
-@available(iOS 16.0, *)
 final class DefaultClipboardBarDisplayHandler: ClipboardBarDisplayHandler, Notifiable {
     enum UX {
         static let toastDelay = DispatchTimeInterval.milliseconds(10000)

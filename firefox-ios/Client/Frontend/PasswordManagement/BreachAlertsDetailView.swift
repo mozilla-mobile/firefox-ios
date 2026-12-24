@@ -90,6 +90,10 @@ class BreachAlertsDetailView: UIView, ThemeApplicable {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         configureLayerAppearance()
         setupUI()
         setupLayout()
@@ -182,9 +186,8 @@ class BreachAlertsDetailView: UIView, ThemeApplicable {
     }
 
     // MARK: - Dynamic Type Support
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != self.traitCollection.preferredContentSizeCategory {
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if previousTraitCollection.preferredContentSizeCategory != self.traitCollection.preferredContentSizeCategory {
             configureView(for: self.traitCollection)
         }
     }

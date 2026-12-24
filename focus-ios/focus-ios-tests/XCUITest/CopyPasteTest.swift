@@ -59,12 +59,8 @@ class CopyPasteTest: BaseTestCase {
 
         // Tap URL field, check for paste & go menu
         if iPad() {
-            if #unavailable(iOS 17) {
-                throw XCTSkip("Intermittent failures on iOS 15 and 16")
-            } else {
-                searchOrEnterAddressTextField.tap()
-                sleep(1)
-            }
+            searchOrEnterAddressTextField.tap()
+            sleep(1)
         }
         searchOrEnterAddressTextField.tap()
         waitForExistence(app.keyboards.keys.element(at: 0))
@@ -73,9 +69,7 @@ class CopyPasteTest: BaseTestCase {
         // On iOS 27 the edit menu's ">" button is "Next Page"; "Forward" would match the
         // browser toolbar button hidden behind the keyboard.
         let editMenuElement: XCUIElement
-        if #unavailable(iOS 16) {
-            editMenuElement = app.menuItems["show.next.items.menu.button"].firstMatch
-        } else if #available(iOS 27, *) {
+        if #available(iOS 27, *) {
             editMenuElement = iPad() ? app.buttons["Next Page"] : app.menuItems["Copy"]
         } else {
             editMenuElement = app.buttons["Forward"].firstMatch

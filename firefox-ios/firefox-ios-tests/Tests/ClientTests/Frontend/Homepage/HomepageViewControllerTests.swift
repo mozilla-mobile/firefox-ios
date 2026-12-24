@@ -190,7 +190,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
 
     func test_traitCollectionDidChange_triggersHomepageAction() throws {
         let subject = createSubject()
-        subject.traitCollectionDidChange(nil)
+        subject.handleTraitChange(previousTraitCollection: UITraitCollection())
 
         let actionCalled = try XCTUnwrap(
             mockStore.dispatchedActions.first(where: { $0 is HomepageAction }) as? HomepageAction
@@ -721,7 +721,6 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         }))
     }
 
-    @available(iOS 16.0, *)
     private func emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: Bool) throws -> UIContextMenuConfiguration? {
         let featureFlags = MockNimbusFeatureFlags()
         if isCustomWallpapersEnabled {
@@ -749,14 +748,12 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     // MARK: - Empty space context menu
-    @available(iOS 16.0, *)
     func test_contextMenuForEmptySpace_withCustomWallpapersEnabled_returnsMenu() throws {
         let configuration = try emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: true)
 
         XCTAssertNotNil(configuration)
     }
 
-    @available(iOS 16.0, *)
     func test_contextMenuForEmptySpace_withCustomWallpapersDisabled_returnsNil() throws {
         let configuration = try emptySpaceContextMenuConfiguration(isCustomWallpapersEnabled: false)
 

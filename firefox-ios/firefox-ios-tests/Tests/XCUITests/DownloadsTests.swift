@@ -146,7 +146,7 @@ class DownloadsTests: BaseTestCase {
                     app.collectionViews.cells["Save to Files"]
                 ]
             )
-        } else if #available(iOS 17, *) {
+        } else {
             waitForElementsToExist(
                 [
                     app.collectionViews.cells["Copy"],
@@ -154,10 +154,6 @@ class DownloadsTests: BaseTestCase {
                     app.collectionViews.cells["Save to Files"]
                 ]
             )
-        } else if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.collectionViews.cells["Copy"])
-        } else {
-            mozWaitForElementToExist(app.collectionViews.buttons["Copy"])
         }
         if #available(iOS 26, *) {
             app.buttons["Done"].waitAndTap()
@@ -193,7 +189,7 @@ class DownloadsTests: BaseTestCase {
                     app.collectionViews.cells["Save to Files"]
                 ]
             )
-        } else if #available(iOS 17, *) {
+        } else {
             waitForElementsToExist(
                 [
                     app.collectionViews.cells["Copy"],
@@ -201,10 +197,6 @@ class DownloadsTests: BaseTestCase {
                     app.collectionViews.cells["Save to Files"]
                 ]
             )
-        } else if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.collectionViews.cells["Copy"])
-        } else {
-            mozWaitForElementToExist(app.collectionViews.buttons["Copy"])
         }
         if #available(iOS 26, *) {
             app.buttons["Done"].waitAndTap()

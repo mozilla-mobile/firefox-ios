@@ -191,7 +191,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
                                                heightDimension: .estimated(itemHeight))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: 1)
 
         let section = NSCollectionLayoutSection(group: group)
 
@@ -217,7 +217,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1),
                                                heightDimension: .estimated(UX.standardSingleItemHeight))
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: 1)
 
         let section = NSCollectionLayoutSection(group: group)
 
@@ -238,7 +238,6 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
     private func createStoriesSectionLayout(
         for environment: NSCollectionLayoutEnvironment
     ) -> NSCollectionLayoutSection {
-        let itemSize: NSCollectionLayoutSize
         let traitCollection = environment.traitCollection
         let sectionHeaderConfiguration = SectionHeaderConfiguration.merino
 
@@ -247,21 +246,12 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
         let cellCount = HomepageDimensionCalculator.numberOfCellsThatFit(in: containerWidth,
                                                                          horizontalInset: horizontalInset)
 
-        // For iOS 17+ we use uniform height across cells in the same group (row) which is the height of the tallest cell
+        // We use uniform height across cells in the same group (row) which is the height of the tallest cell
         // in the group.
-        // For iOS 16 and earlier, we allow the cell to grow as big as it needs to show it's content, often resulting in
-        // groups of cells with uneven heights
-        if #available(iOS 17.0, *) {
-            itemSize = NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1.0),
-                heightDimension: .uniformAcrossSiblings(estimate: UX.PocketConstants.preferredCellSize.height)
-            )
-        } else {
-            itemSize = NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1.0),
-                heightDimension: .estimated(UX.PocketConstants.preferredCellSize.height)
-            )
-        }
+        let itemSize = NSCollectionLayoutSize(
+            widthDimension: .fractionalWidth(1.0),
+            heightDimension: .uniformAcrossSiblings(estimate: UX.PocketConstants.preferredCellSize.height)
+        )
 
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
 
@@ -272,7 +262,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
 
         let group = NSCollectionLayoutGroup.horizontal(
             layoutSize: groupSize,
-            subitem: item,
+            repeatingSubitem: item,
             count: cellCount
         )
         group.interItemSpacing = NSCollectionLayoutSpacing.fixed(UX.PocketConstants.interItemSpacing)
@@ -463,7 +453,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             heightDimension: .absolute(getTrackerBlockerModuleCellHeight(environment: environment))
         )
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, repeatingSubitem: item, count: 1)
         let section = NSCollectionLayoutSection(group: group)
 
         let leadingInset = UX.leadingInset(traitCollection: environment.traitCollection)
@@ -485,7 +475,7 @@ final class HomepageSectionLayoutProvider: FeatureFlaggable {
             heightDimension: .absolute(WebWidgetCell.UX.defaultHeight)
         )
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
-        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitem: item, count: 1)
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, repeatingSubitem: item, count: 1)
         let section = NSCollectionLayoutSection(group: group)
 
         let horizontalInset = webWidgetHorizontalInset(

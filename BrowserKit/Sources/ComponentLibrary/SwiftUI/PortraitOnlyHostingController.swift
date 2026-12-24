@@ -7,7 +7,6 @@ import SwiftUI
 /// A UIHostingController that locks the interface to portrait orientation only.
 ///
 /// Usage: `PortraitOnlyHostingController(rootView: MySwiftUIView())`
-@available(iOS 13.0, *)
 public final class PortraitOnlyHostingController<Content: View>: UIHostingController<Content> {
     override public init(rootView: Content) {
         super.init(rootView: rootView)

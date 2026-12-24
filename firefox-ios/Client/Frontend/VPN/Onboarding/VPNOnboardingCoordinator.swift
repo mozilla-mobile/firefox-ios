@@ -8,7 +8,6 @@ import Observation
 import Shared
 import UIKit
 
-@available(iOS 17.0, *)
 @MainActor
 final class VPNOnboardingCoordinator: BaseCoordinator {
     private enum UX {

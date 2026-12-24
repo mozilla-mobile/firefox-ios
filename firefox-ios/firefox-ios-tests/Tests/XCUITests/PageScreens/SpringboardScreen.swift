@@ -84,7 +84,6 @@ final class SpringboardScreen {
 
     /// Delivers `url` through the system, the way a deeplink tapped in another app reaches Firefox.
     /// iOS may ask to confirm opening the app, so accept that prompt when it appears.
-    @available(iOS 16.4, *)
     func openDeeplinkFromOutsideApp(_ url: URL) {
         XCUIDevice.shared.system.open(url)
         if openAppConfirmationButton.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {

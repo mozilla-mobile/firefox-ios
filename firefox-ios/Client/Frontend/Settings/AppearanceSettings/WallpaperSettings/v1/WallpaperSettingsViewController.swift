@@ -85,6 +85,10 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
     // MARK: - View setup & lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Fixes bug where selection state gets lost when switching themes
+        registerForTraitChanges(UITraitCollection.systemTraitsAffectingColorAppearance) { (self: Self, _) in
+            self.collectionView.selectItem(at: self.viewModel.selectedIndexPath, animated: false, scrollPosition: [])
+        }
         setupView()
         setupAddPhotoButton()
         startObservingNotifications(
@@ -106,13 +110,6 @@ class WallpaperSettingsViewController: WallpaperBaseViewController, Themeable {
         super.viewWillAppear(animated)
         applyTheme()
 
-        collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
-    }
-
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        // Fixes bug where selection state gets lost when switching themes
         collectionView.selectItem(at: viewModel.selectedIndexPath, animated: false, scrollPosition: [])
     }
 

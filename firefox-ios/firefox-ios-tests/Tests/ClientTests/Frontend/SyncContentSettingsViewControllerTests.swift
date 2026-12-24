@@ -286,9 +286,7 @@ class SyncContentSettingsViewControllerTests: XCTestCase {
         let subject = try XCTUnwrap(syncContentSettingsVC)
         let banner = try makeBannerCell(in: subject)
         banner.semanticContentAttribute = .forceRightToLeft
-        if #available(iOS 17, *) {
-            banner.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
-        }
+        banner.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
 
         let width: CGFloat = 320
         banner.bounds.size.width = width

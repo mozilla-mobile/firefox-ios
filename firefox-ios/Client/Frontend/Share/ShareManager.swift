@@ -95,7 +95,7 @@ class ShareManager: NSObject, FeatureFlaggable {
             }
 
             // Add the webview for an option to add a website to the iOS home screen
-            if #available(iOS 16.4, *), let webView = tab.webView {
+            if let webView = tab.webView {
                 activityItems.append(HomePageActivity(url: webView.url,
                                                       title: webView.title))
             }

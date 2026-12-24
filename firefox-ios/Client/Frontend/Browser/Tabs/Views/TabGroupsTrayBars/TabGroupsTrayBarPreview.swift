@@ -13,15 +13,17 @@ private struct TabGroupsTrayBarPreviewHost: View {
     @State private var isGroupSelected: Bool
     @State private var selectedPanel: TabTrayPanelType = .tabs
     @State private var tabCount: Int
+    @State private var selectedTabCount: Int?
 
     private var theme: any Theme {
         if colorScheme == .dark { return NovaDarkTheme() }
         return NovaLightTheme()
     }
 
-    init(isGroupSelected: Bool = false, tabCount: Int = 3) {
+    init(isGroupSelected: Bool = false, tabCount: Int = 3, selectedTabCount: Int? = nil) {
         _isGroupSelected = State(initialValue: isGroupSelected)
         _tabCount = State(initialValue: tabCount)
+        _selectedTabCount = State(initialValue: selectedTabCount)
     }
 
     var body: some View {
@@ -34,7 +36,8 @@ private struct TabGroupsTrayBarPreviewHost: View {
             addTabAccessibilityLabel: String.TabGroups.Accessibility.NewTabButton,
             colors: .themed(theme),
             groupIcon: isGroupSelected ? .sfSymbol("house.fill") : nil,
-            groupColor: isGroupSelected ? Color(theme.colors.tabGroupOrange) : nil
+            groupColor: isGroupSelected ? Color(theme.colors.tabGroupOrange) : nil,
+            selectedTabCount: selectedTabCount
         )
 
         VStack(spacing: 0) {
@@ -65,12 +68,19 @@ private struct TabGroupsTrayBarPreviewHost: View {
             .tabGroupsDestinationGlass(viewModel)
         } moreControl: {
             Menu {
-                Button(String.TabGroups.NewTabGroupMenu) { isGroupSelected = true }
+                Button(String.TabGroups.ManagementMenu.SelectTabs) { selectedTabCount = 0 }
             } label: {
                 TabGroupsMoreControlLabel(color: viewModel.colors.primaryText)
             }
             .tabGroupsMoreGlass(fallbackTint: viewModel.colors.glassTint)
             .accessibilityLabel(String.TabGroups.Accessibility.OptionsButton)
+        } selectionControls: {
+            HStack(spacing: 0) {
+                TabGroupsSelectionActionLabel(title: String.TabGroups.CloseSelectionButton,
+                                              color: viewModel.colors.primaryText)
+                TabGroupsSelectionActionLabel(title: String.TabGroups.MoveSelectionButton,
+                                              color: viewModel.colors.primaryText)
+            }
         }
     }
 
@@ -93,7 +103,11 @@ private struct TabGroupsTrayBarPreviewHost: View {
             tabCount += 1
         case .selectPanel(let panel):
             selectedPanel = panel
-        case .done:
+        case .finishSelection:
+            selectedTabCount = nil
+        case .toggleSelectAll:
+            selectedTabCount = (selectedTabCount ?? 0) > 0 ? 0 : tabCount
+        case .done, .showSelections, .createGroupFromSelection:
             break
         }
     }
@@ -138,6 +152,10 @@ struct TabGroupsNativeToolbarPreview: UIViewRepresentable {
 
 #Preview("Selected group") {
     TabGroupsTrayBarPreviewHost(isGroupSelected: true, tabCount: 1)
+}
+
+#Preview("Selecting tabs") {
+    TabGroupsTrayBarPreviewHost(selectedTabCount: 2)
 }
 
 #Preview("Dark") {

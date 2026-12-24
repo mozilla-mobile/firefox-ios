@@ -64,20 +64,12 @@ final class WebCompatLearnMoreFooterView: UICollectionReusableView, ThemeApplica
 
     // The coordinator owns navigation, so hand the tapped URL up rather than
     // letting the text view open it.
-    @available(iOS 17.0, *)
     func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
         guard case let .link(url) = textItem.content else { return defaultAction }
-        return UIAction { [weak self] _ in self?.tapHandler?(url) }
+        return UIAction { [weak self] _ in self?.handleLinkTap(url: url) }
     }
 
-    // iOS 15/16 fallback; replaced by textView(_:primaryActionFor:) on iOS 17+.
-    func textView(
-        _ textView: UITextView,
-        shouldInteractWith url: URL,
-        in characterRange: NSRange,
-        interaction: UITextItemInteraction
-    ) -> Bool {
+    func handleLinkTap(url: URL) {
         tapHandler?(url)
-        return false
     }
 }

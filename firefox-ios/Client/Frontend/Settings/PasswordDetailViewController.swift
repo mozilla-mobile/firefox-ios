@@ -18,6 +18,7 @@ class PasswordDetailViewController: SensitiveViewController,
     var themeManager: ThemeManager
     var themeListenerCancellable: Any?
     var notificationCenter: NotificationProtocol
+    private lazy var editMenuInteraction = UIEditMenuInteraction(delegate: self)
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
 
@@ -85,6 +86,7 @@ class PasswordDetailViewController: SensitiveViewController,
         tableView.accessibilityIdentifier = "Login Detail List"
         tableView.delegate = self
         tableView.dataSource = self
+        tableView.addInteraction(editMenuInteraction)
         // Add empty footer view to prevent separators from being drawn past the last item.
         tableView.tableFooterView = UIView()
         tableView.register(cellType: LoginDetailTableViewCell.self)
@@ -366,15 +368,21 @@ extension PasswordDetailViewController: UITableViewDataSource {
 // MARK: - UITableViewDelegate
 extension PasswordDetailViewController: UITableViewDelegate {
     private func showMenuOnSingleTap(forIndexPath indexPath: IndexPath) {
-        guard let cellType = viewModel.cellType(atIndexPath: indexPath),
-            cellType.shouldShowMenu,
-            let cell = tableView.cellForRow(at: indexPath) as? LoginDetailTableViewCell
-        else { return }
+        guard let cell = menuCell(at: indexPath) else { return }
 
         cell.becomeFirstResponder()
 
-        let menu = UIMenuController.shared
-        menu.showMenu(from: tableView, rect: cell.frame)
+        let sourcePoint = CGPoint(x: cell.frame.midX, y: cell.frame.minY)
+        let configuration = UIEditMenuConfiguration(identifier: indexPath as NSIndexPath, sourcePoint: sourcePoint)
+        editMenuInteraction.presentEditMenu(with: configuration)
+    }
+
+    private func menuCell(at indexPath: IndexPath?) -> LoginDetailTableViewCell? {
+        guard !isEditingFieldData,
+              let indexPath,
+              viewModel.cellType(atIndexPath: indexPath)?.shouldShowMenu == true
+        else { return nil }
+        return tableView.cellForRow(at: indexPath) as? LoginDetailTableViewCell
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -508,6 +516,43 @@ extension PasswordDetailViewController {
                 }
             }
         }
+    }
+}
+
+// MARK: - UIEditMenuInteractionDelegate
+extension PasswordDetailViewController: @MainActor UIEditMenuInteractionDelegate {
+    func editMenuInteraction(
+        _ interaction: UIEditMenuInteraction,
+        menuFor configuration: UIEditMenuConfiguration,
+        suggestedActions: [UIMenuElement]
+    ) -> UIMenu? {
+        guard let cell = menuCell(for: configuration) else { return nil }
+        let actions = menuActions(for: cell)
+        return actions.isEmpty ? nil : UIMenu(children: actions)
+    }
+
+    /// Taps identify their row through the configuration's identifier. Menus UIKit presents itself,
+    /// such as on a secondary click, only carry the location in the table view.
+    private func menuCell(for configuration: UIEditMenuConfiguration) -> LoginDetailTableViewCell? {
+        let indexPath = configuration.identifier as? IndexPath
+            ?? tableView.indexPathForRow(at: configuration.sourcePoint)
+        return menuCell(at: indexPath)
+    }
+
+    func menuActions(for cell: LoginDetailTableViewCell) -> [UIAction] {
+        let items: [(action: Selector, title: String)] = [
+            (MenuHelperLoginModel.selectorOpenAndFill, .MenuHelperOpenAndFill),
+            (MenuHelperLoginModel.selectorReveal, .MenuHelperReveal),
+            (MenuHelperLoginModel.selectorHide, .MenuHelperHide),
+            (MenuHelperLoginModel.selectorCopy, .MenuHelperCopy)
+        ]
+        return items
+            .filter { canPerform(action: $0.action, for: cell) }
+            .map { item in
+                UIAction(title: item.title) { [weak cell] _ in
+                    cell?.perform(item.action)
+                }
+            }
     }
 }
 

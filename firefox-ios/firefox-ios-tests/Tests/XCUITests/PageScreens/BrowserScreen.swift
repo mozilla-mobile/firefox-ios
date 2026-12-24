@@ -494,21 +494,11 @@ final class BrowserScreen {
         } else {
             addressBar.press(forDuration: 1)
         }
-        if #unavailable(iOS 16) {
-            // The edit callout is a system menu item on iOS 15 rather than an otherElements
-            // button, and a longer press starts a drag lift instead of showing the callout.
-            let pasteMenuItem = app.menuItems["Paste"]
-            if !pasteMenuItem.exists {
-                addressBar.press(forDuration: 0.8)
-            }
-            pasteMenuItem.waitAndTap()
-        } else {
-            let pasteButton = sel.PASTE_BUTTON.element(in: app)
-            if !pasteButton.exists {
-                addressBar.press(forDuration: 1)
-            }
-            pasteButton.waitAndTap()
+        let pasteButton = sel.PASTE_BUTTON.element(in: app)
+        if !pasteButton.exists {
+            addressBar.press(forDuration: 1)
         }
+        pasteButton.waitAndTap()
         BaseTestCase().mozWaitForValueContains(addressBar, value: value)
     }
 
@@ -604,7 +594,7 @@ final class BrowserScreen {
         sel.CANCEL_BUTTON_URL_BAR.element(in: app).tapIfExists()
     }
 
-    /// On iOS 16 the first Cancel tap right after a new tab opens is swallowed, leaving the keyboard up,
+    /// Retries Cancel in case a tap right after a new tab opens is swallowed, leaving the keyboard up,
     /// which clips the lower homepage sections out of the accessibility tree.
     func dismissURLBarOverlay(maxAttempts: Int = 3) {
         for _ in 0..<maxAttempts {

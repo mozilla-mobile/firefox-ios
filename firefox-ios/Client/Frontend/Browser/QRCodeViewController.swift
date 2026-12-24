@@ -246,19 +246,15 @@ class QRCodeViewController: UIViewController {
     }
 
     private func setupVideoPreviewLayer() {
-        guard let videoPreviewLayer = self.videoPreviewLayer else { return }
-        switch UIDevice.current.orientation {
-        case .portrait:
-            videoPreviewLayer.connection?.videoOrientation = AVCaptureVideoOrientation.portrait
-        case .landscapeLeft:
-            videoPreviewLayer.connection?.videoOrientation = AVCaptureVideoOrientation.landscapeRight
-        case .landscapeRight:
-            videoPreviewLayer.connection?.videoOrientation = AVCaptureVideoOrientation.landscapeLeft
-        case .portraitUpsideDown:
-            videoPreviewLayer.connection?.videoOrientation = AVCaptureVideoOrientation.portraitUpsideDown
-        default:
-            videoPreviewLayer.connection?.videoOrientation = AVCaptureVideoOrientation.portrait
+        guard let connection = self.videoPreviewLayer?.connection else { return }
+        let rotationAngle: CGFloat = switch UIDevice.current.orientation {
+        case .landscapeLeft: 0
+        case .landscapeRight: 180
+        case .portraitUpsideDown: 270
+        default: 90
         }
+        guard connection.isVideoRotationAngleSupported(rotationAngle) else { return }
+        connection.videoRotationAngle = rotationAngle
     }
 
     @objc
@@ -353,13 +349,7 @@ class QRCodeViewController: UIViewController {
     // MARK: - Utilities
 
     private func promptPreviewURL(for url: URL) -> String? {
-        let websiteHost: String?
-        if #available(iOS 16.0, *) {
-            websiteHost = url.host()
-        } else {
-            websiteHost = url.host
-        }
-        return websiteHost
+        return url.host()
     }
 }
 

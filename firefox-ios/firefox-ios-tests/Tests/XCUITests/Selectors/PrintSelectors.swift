@@ -18,8 +18,7 @@ struct PrintSelectors: PrintSelectorsSet {
         static let pagePreview = "Page 1 of 1"
 
         static var navigationBarTitle: String {
-            if #available(iOS 17, *) { return "Options" }
-            return "Print Options"
+            return "Options"
         }
 
         static var closeButton: String {
@@ -32,10 +31,7 @@ struct PrintSelectors: PrintSelectorsSet {
             if #available(iOS 26, *) {
                 return ["Printer", "Copies", "Paper Size", "US Letter", "Orientation", "Portrait", "Scaling", "Layout"]
             }
-            if #available(iOS 16, *) {
-                return ["Printer", "Copies", "Paper Size", "Letter", "Orientation", "Portrait", "Scaling", "Layout"]
-            }
-            return ["Printer", "1 Copy", "Paper Size", "Orientation"]
+            return ["Printer", "Copies", "Paper Size", "Letter", "Orientation", "Portrait", "Scaling", "Layout"]
         }
     }
 

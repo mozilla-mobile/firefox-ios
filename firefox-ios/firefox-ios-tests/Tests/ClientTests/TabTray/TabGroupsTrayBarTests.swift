@@ -10,6 +10,22 @@ import XCTest
 @testable import Client
 
 final class TabGroupsTrayBarTests: XCTestCase {
+    func testSelectionLabels_withNoSelection_promptAndSelectAll() {
+        let model = makeViewModel(selectedTabCount: 0)
+
+        XCTAssertEqual(model.selectionToggleTitle, String.TabGroups.SelectAll)
+        XCTAssertEqual(model.selectionReviewTitle, String.TabGroups.SelectTabsPrompt)
+        XCTAssertFalse(model.hasSelectedTabs)
+    }
+
+    func testSelectionLabels_withPartialSelection_showCountAndDeselectAll() {
+        let model = makeViewModel(selectedTabCount: 2)
+
+        XCTAssertEqual(model.selectionToggleTitle, String.TabGroups.DeselectAll)
+        XCTAssertEqual(model.selectionReviewTitle, String(format: String.TabGroups.ShowSelections, "2"))
+        XCTAssertTrue(model.hasSelectedTabs)
+    }
+
     func testActiveTint_onlyUsesGroupTintWhenGroupSelected() {
         var model = makeViewModel()
         model.groupColor = .orange
@@ -164,6 +180,30 @@ final class TabGroupsTrayBarTests: XCTestCase {
     }
 
     @MainActor
+    func testNativeToolbar_selectionReviewDisablesAtZeroAndRestoresStandardItems() throws {
+        var receivedAction: TabGroupsTrayBarAction?
+        let toolbar = TabGroupsTrayNativeToolbar { receivedAction = $0 }
+        toolbar.update(viewModel: makeViewModel(selectedTabCount: 0))
+
+        XCTAssertEqual(toolbar.items.count, 3)
+        let reviewButton = try XCTUnwrap(toolbar.items.first {
+            $0.accessibilityIdentifier == "tabGroupsTray.showSelections"
+        })
+        XCTAssertFalse(reviewButton.isEnabled)
+        XCTAssertNil(reviewButton.customView)
+
+        toolbar.update(viewModel: makeViewModel(selectedTabCount: 2))
+        XCTAssertTrue(reviewButton.isEnabled)
+        XCTAssertEqual(reviewButton.title, String(format: String.TabGroups.ShowSelections, "2"))
+        send(reviewButton)
+        XCTAssertEqual(receivedAction, .showSelections)
+
+        toolbar.update(viewModel: makeViewModel())
+        XCTAssertEqual(toolbar.items.count, 5)
+        XCTAssertFalse(toolbar.items.contains(reviewButton))
+    }
+
+    @MainActor
     func testRender_topBarAndControlLabelsForUngroupedAndGroupedTabs() {
         var groupModel = makeViewModel(isGroupSelected: true, groupColor: .orange)
         groupModel.groupIcon = .sfSymbol("house.fill")
@@ -184,6 +224,8 @@ final class TabGroupsTrayBarTests: XCTestCase {
                     TabGroupsMoreControlLabel(color: model.colors.primaryText)
                 }
                 .tabGroupsMoreGlass(fallbackTint: model.colors.glassTint)
+            } selectionControls: {
+                EmptyView()
             })
 
             XCTAssertFalse(view.subviews.isEmpty)
@@ -212,6 +254,35 @@ final class TabGroupsTrayBarTests: XCTestCase {
     }
 
     @MainActor
+    func testRender_selectionHeaderWithAndWithoutSelectedTabs() {
+        for count in [0, 3] {
+            let model = makeViewModel(selectedTabCount: count)
+            let view = render(TabGroupsTrayTopBar(viewModel: model) { _ in } destinationControl: {
+                EmptyView()
+            } moreControl: {
+                EmptyView()
+            } selectionControls: {
+                TabGroupsSelectionActionLabel(title: model.selectionReviewTitle)
+            })
+
+            XCTAssertFalse(view.subviews.isEmpty)
+        }
+    }
+
+    @MainActor
+    func testRender_selectedTabsSheet() {
+        let model = makeViewModel(isGroupSelected: true, groupColor: .orange)
+        let view = render(TabGroupsSelectedTabsSheet(selectedTabCount: 2,
+                                                     colors: model.colors,
+                                                     tint: model.activeTint,
+                                                     onDone: {}) {
+            Text(verbatim: "Tabs")
+        })
+
+        XCTAssertFalse(view.subviews.isEmpty)
+    }
+
+    @MainActor
     private func send(_ item: UIBarButtonItem) {
         guard let action = item.action else { return XCTFail("Missing action") }
         UIApplication.shared.sendAction(action, to: item.target, from: item, for: nil)
@@ -231,13 +302,15 @@ final class TabGroupsTrayBarTests: XCTestCase {
     private func makeViewModel(
         isGroupSelected: Bool = false,
         groupColor: Color? = nil,
-        selectedPanel: TabTrayPanelType = .tabs
+        selectedPanel: TabTrayPanelType = .tabs,
+        selectedTabCount: Int? = nil
     ) -> TabGroupsTrayBarViewModel {
         TabGroupsTrayBarViewModel(destinationTitle: "20 Tabs",
                                   isGroupSelected: isGroupSelected,
                                   selectedPanel: selectedPanel,
                                   doneAccessibilityLabel: String.TabGroups.Accessibility.DoneButton,
                                   addTabAccessibilityLabel: String.TabGroups.Accessibility.NewTabButton,
-                                  groupColor: groupColor)
+                                  groupColor: groupColor,
+                                  selectedTabCount: selectedTabCount)
     }
 }

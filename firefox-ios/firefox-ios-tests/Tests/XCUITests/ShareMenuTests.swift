@@ -14,18 +14,15 @@ class ShareMenuTests: FeatureFlaggedTestBase {
         throw XCTSkip("Moved out of the full functional test suite")
         /*
         app.launch()
-        // Couldn't find a way to tap on reminders on iOS 16
-        if #available(iOS 17, *) {
-            reachShareMenuLayoutAndSelectOption(option: "Reminders")
-            // The URL of the website is added in a new reminder
-            waitForElementsToExist(
-                [
-                    app.navigationBars["Reminders"],
-                    app.links["http://" + url_3]
-                ],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        reachShareMenuLayoutAndSelectOption(option: "Reminders")
+        // The URL of the website is added in a new reminder
+        waitForElementsToExist(
+            [
+                app.navigationBars["Reminders"],
+                app.links["http://" + url_3]
+            ],
+            timeout: TIMEOUT_LONG
+        )
         */
     }
 
@@ -78,17 +75,15 @@ class ShareMenuTests: FeatureFlaggedTestBase {
         addLaunchArgument(jsonFileName: "defaultEnabledOff", featureName: "hosted-summarizer-feature")
         app.launchArguments.append(LaunchArguments.SkipAppleIntelligence)
         app.launch()
-        if #available(iOS 17, *) {
-            reachReaderModeShareMenuLayoutAndSelectOption(option: "Reminders")
-            // The URL of the website is added in a new reminder
-            waitForElementsToExist(
-                [
-                    app.navigationBars["Reminders"],
-                    app.links.elementContainingText(TestPages.mozillaBook)
-                ],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        reachReaderModeShareMenuLayoutAndSelectOption(option: "Reminders")
+        // The URL of the website is added in a new reminder
+        waitForElementsToExist(
+            [
+                app.navigationBars["Reminders"],
+                app.links.elementContainingText(TestPages.mozillaBook)
+            ],
+            timeout: TIMEOUT_LONG
+        )
         */
     }
 
@@ -173,20 +168,18 @@ class ShareMenuTests: FeatureFlaggedTestBase {
     // Regression
     func testSharePdfFileSaveToFile() {
         app.launch()
-        if #available(iOS 17, *) {
-            reachShareMenuLayoutAndSelectOption(option: "Save to Files", url: pdfUrl)
-            let saveButton = app.buttons["Save"]
-            var attempts = 2
-            while !saveButton.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && attempts > 0 {
-                let saveToFilesCell = app.collectionViews.cells["Save to Files"]
-                guard saveToFilesCell.exists else { break }
-                saveToFilesCell.tapOnApp()
-                attempts -= 1
-            }
-            mozWaitForElementToExist(saveButton, timeout: TIMEOUT_LONG)
-            saveButton.waitAndTap()
-            waitForTabsButton()
+        reachShareMenuLayoutAndSelectOption(option: "Save to Files", url: pdfUrl)
+        let saveButton = app.buttons["Save"]
+        var attempts = 2
+        while !saveButton.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && attempts > 0 {
+            let saveToFilesCell = app.collectionViews.cells["Save to Files"]
+            guard saveToFilesCell.exists else { break }
+            saveToFilesCell.tapOnApp()
+            attempts -= 1
         }
+        mozWaitForElementToExist(saveButton, timeout: TIMEOUT_LONG)
+        saveButton.waitAndTap()
+        waitForTabsButton()
     }
 
     private func validatePrintLayout() {
@@ -198,14 +191,8 @@ class ShareMenuTests: FeatureFlaggedTestBase {
             ],
             timeout: TIMEOUT_LONG
         )
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.staticTexts["Layout"], timeout: TIMEOUT_LONG)
-        }
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(app.staticTexts["Options"], timeout: TIMEOUT_LONG)
-        } else {
-            mozWaitForElementToExist(app.staticTexts["Print Options"], timeout: TIMEOUT_LONG)
-        }
+        mozWaitForElementToExist(app.staticTexts["Layout"], timeout: TIMEOUT_LONG)
+        mozWaitForElementToExist(app.staticTexts["Options"], timeout: TIMEOUT_LONG)
     }
 
     private func validateMarkupTool() {
@@ -243,13 +230,9 @@ class ShareMenuTests: FeatureFlaggedTestBase {
                 app.scrollViews.cells["View More"].waitAndTap(timeout: 10)
             }
         }
-        if #available(iOS 16, *) {
-            let optionCell = app.collectionViews.cells[option]
-            mozWaitForElementToExist(optionCell)
-            optionCell.waitForFrameToSettle()
-            optionCell.tapOnApp()
-        } else {
-            app.buttons[option].waitAndTap()
-        }
+        let optionCell = app.collectionViews.cells[option]
+        mozWaitForElementToExist(optionCell)
+        optionCell.waitForFrameToSettle()
+        optionCell.tapOnApp()
     }
 }

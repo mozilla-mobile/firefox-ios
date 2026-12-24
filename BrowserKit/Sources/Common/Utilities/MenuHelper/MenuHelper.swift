@@ -4,47 +4,59 @@
 
 import UIKit
 
-/// Used to add menu controller items in different parts of our applications, mainly on different textfields type
+/// Adds custom edit menu items in different parts of our applications, mainly on different textfields type.
+/// Items are inserted as responder-chain `UICommand`s, so they only show when a responder in the chain
+/// can perform their action (see `canPerformAction(_:withSender:)`).
 public protocol MenuHelper {
     @MainActor
-    func setItems(webViewModel: MenuHelperWebViewModel?,
-                  loginModel: MenuHelperLoginModel?,
-                  urlBarModel: MenuHelperURLBarModel?)
+    func buildMenu(with builder: UIMenuBuilder)
 }
 
-public final class DefaultMenuHelper: NSObject, MenuHelper {
+public final class DefaultMenuHelper: MenuHelper {
+    private let webViewModel: MenuHelperWebViewModel?
+    private let loginModel: MenuHelperLoginModel?
+    private let urlBarModel: MenuHelperURLBarModel?
+
+    public init(webViewModel: MenuHelperWebViewModel?,
+                loginModel: MenuHelperLoginModel?,
+                urlBarModel: MenuHelperURLBarModel?) {
+        self.webViewModel = webViewModel
+        self.loginModel = loginModel
+        self.urlBarModel = urlBarModel
+    }
+
     @MainActor
-    public func setItems(webViewModel: MenuHelperWebViewModel?,
-                         loginModel: MenuHelperLoginModel?,
-                         urlBarModel: MenuHelperURLBarModel?) {
-        var menuItems = [UIMenuItem]()
+    public func buildMenu(with builder: UIMenuBuilder) {
+        guard builder.system == .context else { return }
+
+        let menu = UIMenu(options: .displayInline, children: commands())
+        builder.insertChild(menu, atEndOfMenu: .root)
+    }
+
+    @MainActor
+    func commands() -> [UICommand] {
+        var commands = [UICommand]()
 
         if let webViewModel {
-            let searchItem = UIMenuItem(title: webViewModel.searchTitle,
-                                        action: MenuHelperWebViewModel.selectorSearchWith)
-            let findInPageItem = UIMenuItem(title: webViewModel.findInPageTitle,
-                                            action: MenuHelperWebViewModel.selectorFindInPage)
-            menuItems.append(contentsOf: [searchItem, findInPageItem])
+            commands.append(contentsOf: [
+                UICommand(title: webViewModel.searchTitle, action: MenuHelperWebViewModel.selectorSearchWith),
+                UICommand(title: webViewModel.findInPageTitle, action: MenuHelperWebViewModel.selectorFindInPage)
+            ])
         }
 
         if let loginModel {
-            let openAndFillItem = UIMenuItem(title: loginModel.openAndFillTitle,
-                                             action: MenuHelperLoginModel.selectorOpenAndFill)
-            let revealPasswordItem = UIMenuItem(title: loginModel.revealPasswordTitle,
-                                                action: MenuHelperLoginModel.selectorReveal)
-            let hidePasswordItem = UIMenuItem(title: loginModel.hidePasswordTitle,
-                                              action: MenuHelperLoginModel.selectorHide)
-            let copyItem = UIMenuItem(title: loginModel.copyItemTitle,
-                                      action: MenuHelperLoginModel.selectorCopy)
-            menuItems.append(contentsOf: [openAndFillItem, revealPasswordItem, hidePasswordItem, copyItem])
+            commands.append(contentsOf: [
+                UICommand(title: loginModel.openAndFillTitle, action: MenuHelperLoginModel.selectorOpenAndFill),
+                UICommand(title: loginModel.revealPasswordTitle, action: MenuHelperLoginModel.selectorReveal),
+                UICommand(title: loginModel.hidePasswordTitle, action: MenuHelperLoginModel.selectorHide),
+                UICommand(title: loginModel.copyItemTitle, action: MenuHelperLoginModel.selectorCopy)
+            ])
         }
 
         if let urlBarModel {
-            let pasteAndGoItem = UIMenuItem(title: urlBarModel.pasteAndGoTitle,
-                                            action: MenuHelperURLBarModel.selectorPasteAndGo)
-            menuItems.append(contentsOf: [pasteAndGoItem])
+            commands.append(UICommand(title: urlBarModel.pasteAndGoTitle, action: MenuHelperURLBarModel.selectorPasteAndGo))
         }
 
-        UIMenuController.shared.menuItems = menuItems
+        return commands
     }
 }

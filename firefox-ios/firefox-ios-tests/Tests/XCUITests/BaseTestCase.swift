@@ -237,8 +237,7 @@ class BaseTestCase: XCTestCase {
     func setUpLaunchArguments() {
         // iOS 17 XCTest crashes the app once it is quarantined for high logging volume
         // https://mozilla-hub.atlassian.net/browse/MTE-6254
-        if #available(iOS 18, *) {
-        } else if #available(iOS 17, *) {
+        if #unavailable(iOS 18) {
             app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable"
         }
         if !launchArguments.contains("FIREFOX_PERFORMANCE_TEST") {
@@ -320,15 +319,6 @@ class BaseTestCase: XCTestCase {
     var skipPlatform: Bool {
         guard let platform = specificForPlatform else { return false }
         return UIDevice.current.userInterfaceIdiom != platform
-    }
-
-    /// Below iOS 17 the locale check drops the News section and the Stories setting.
-    /// https://github.com/mozilla-mobile/firefox-ios/issues/35618
-    var isStoriesBrokenByLocaleBug: Bool {
-        if #available(iOS 17, *) {
-            return false
-        }
-        return true
     }
 
     func restart(_ app: XCUIApplication, args: [String] = []) {
@@ -440,11 +430,7 @@ class BaseTestCase: XCTestCase {
         toolbarScreen.tapSettingsMenuButton()
         mainMenu.tapBookmarks()
         app.buttons["Edit"].waitAndTap()
-        if #available(iOS 17, *) {
-            app.buttons["Remove " + url].waitAndTap()
-        } else {
-            app.buttons["Delete " + url].waitAndTap()
-        }
+        app.buttons["Remove " + url].waitAndTap()
         app.buttons["Delete"].waitAndTap()
         app.buttons["Done"].waitAndTap()
     }
@@ -521,12 +507,12 @@ class BaseTestCase: XCTestCase {
 
     /// Launches the app straight into a Settings screen by using a deeplink as the launch, which skips
     /// the menu taps. A deeplink sent to an already running app costs more than the taps it replaces,
-    /// so this only pays off as the launch. Falls back to `app.launch()` and the menu below iOS 16.4 and on devices.
+    /// so this only pays off as the launch. Falls back to `app.launch()` and the menu on devices.
     /// With `.general` the navigator ends at `SettingsScreen` and can route anywhere from there.
     /// With `.theme` it ends at `DisplaySettings` with no route out: go back with
     /// `SettingScreen.tapBackToSettings()`, then call `settingsRootReachedByDeeplink()`.
     func launchIntoSettings(_ section: SettingsDeeplink = .general) {
-        guard #available(iOS 16.4, *), launchesWithDeeplink else {
+        guard launchesWithDeeplink else {
             app.launch()
             waitForTabsButton()
             navigator.nowAt(NewTabScreen)
@@ -554,9 +540,9 @@ class BaseTestCase: XCTestCase {
 
     /// Launches the app with `url` already loaded through an `open-url` deeplink, instead of launching
     /// and typing it. The URL opens in a new tab next to the start page, so there is one more regular
-    /// tab than when typing it. Below iOS 16.4 and on devices it opens a new tab and types the URL, keeping that count.
+    /// tab than when typing it. On devices it opens a new tab and types the URL, keeping that count.
     func launchOpening(_ url: String, isPrivate: Bool = false) {
-        guard #available(iOS 16.4, *), launchesWithDeeplink else {
+        guard launchesWithDeeplink else {
             app.launch()
             waitForTabsButton()
             navigator.nowAt(NewTabScreen)
@@ -594,7 +580,7 @@ class BaseTestCase: XCTestCase {
     /// Launches the app straight into the Reading List panel through a deeplink, which skips the menu taps,
     /// and waits for the empty panel that a cleared profile shows.
     func launchIntoReadingList() {
-        guard #available(iOS 16.4, *), launchesWithDeeplink else {
+        guard launchesWithDeeplink else {
             app.launch()
             waitForTabsButton()
             navigator.nowAt(NewTabScreen)
@@ -621,7 +607,6 @@ class BaseTestCase: XCTestCase {
         deeplink.url(scheme: currentScheme.internalURLScheme)
     }
 
-    @available(iOS 16.4, *)
     private func launchWithDeeplink(_ deeplink: Deeplink) {
         // An app already launched by setUp would be relaunched by `app.open`, silently losing the time saving.
         // The experiment plan activates the app on purpose before relaunching it, as `setUpApp()` does.

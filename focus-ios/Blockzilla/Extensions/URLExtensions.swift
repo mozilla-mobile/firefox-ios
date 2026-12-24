@@ -59,11 +59,7 @@ private var etldEntries: TLDEntryMap? = {
 // MARK: - Local Resource URL Extensions
 extension URL {
     public init?(string: String, invalidCharacters: Bool) {
-        if #available(iOS 17, *) {
-            self.init(string: string, encodingInvalidCharacters: invalidCharacters)
-        } else {
-            self.init(string: string)
-        }
+        self.init(string: string, encodingInvalidCharacters: invalidCharacters)
     }
 
     public func allocatedFileSize() -> Int64 {

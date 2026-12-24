@@ -179,6 +179,14 @@ final class HomepageViewController: UIViewController,
     // MARK: - View lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [
+            UITraitHorizontalSizeClass.self,
+            UITraitVerticalSizeClass.self,
+            UITraitPreferredContentSizeCategory.self
+        ]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         configureWallpaperView()
         configureCollectionView()
         setupLayout()
@@ -462,6 +470,11 @@ final class HomepageViewController: UIViewController,
         self.homepageLens = state
 
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
+
+        // A wallpaper config, if present, overrides default theme configurations
+        embeddedAddressBarView.configure(
+            withWallpaperTextColor: state.homepageState.wallpaperState.wallpaperConfiguration.textColor
+        )
 
         // Center Search: Update the embedded search bar's visibility, if needed
         updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
@@ -1111,10 +1124,8 @@ final class HomepageViewController: UIViewController,
         return screenshot(bounds: view.bounds)
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        if traitCollection.preferredContentSizeCategory != previousTraitCollection?.preferredContentSizeCategory {
+    func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if traitCollection.preferredContentSizeCategory != previousTraitCollection.preferredContentSizeCategory {
             // Wait for a layout pass so the header has its correct height before determining
             // whether the transition should be enabled.
             DispatchQueue.main.async { [weak self] in

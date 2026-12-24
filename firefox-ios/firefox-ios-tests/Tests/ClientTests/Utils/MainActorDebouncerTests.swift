@@ -81,41 +81,21 @@ class MainActorDebouncerTests: XCTestCase {
         wait(for: [supersededAction, latestAction], timeout: 0.5)
     }
 
-    // MARK: - TimeInterval.nanoseconds
+    // MARK: - Delay
 
-    func testSubSecondInterval_convertsWithoutTruncating() {
-        let interval: TimeInterval = 0.5
-
-        XCTAssertEqual(interval.nanoseconds, 500_000_000)
+    func testInit_subSecondDelay_keepsPrecision() {
+        XCTAssertEqual(MainActorDebouncer(delay: 0.5).delay, .milliseconds(500))
     }
 
-    func testFractionalInterval_converts() {
-        let interval: TimeInterval = 0.1
-
-        XCTAssertEqual(interval.nanoseconds, 100_000_000)
+    func testInit_wholeSecondDelay_converts() {
+        XCTAssertEqual(MainActorDebouncer(delay: 5).delay, .seconds(5))
     }
 
-    func testWholeSecondInterval_converts() {
-        let interval: TimeInterval = 5
-
-        XCTAssertEqual(interval.nanoseconds, 5_000_000_000)
+    func testInit_negativeDelay_clampsToZero() {
+        XCTAssertEqual(MainActorDebouncer(delay: -1).delay, .zero)
     }
 
-    func testZeroInterval_returnsZero() {
-        let interval: TimeInterval = 0
-
-        XCTAssertEqual(interval.nanoseconds, 0)
-    }
-
-    func testNegativeInterval_clampsToZero() {
-        let interval: TimeInterval = -1
-
-        XCTAssertEqual(interval.nanoseconds, 0)
-    }
-
-    func testNotANumberInterval_clampsToZero() {
-        let interval = TimeInterval.nan
-
-        XCTAssertEqual(interval.nanoseconds, 0)
+    func testInit_notANumberDelay_clampsToZero() {
+        XCTAssertEqual(MainActorDebouncer(delay: .nan).delay, .zero)
     }
 }

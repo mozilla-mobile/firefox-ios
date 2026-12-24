@@ -6,18 +6,19 @@ import Foundation
 
 @MainActor
 final class MainActorDebouncer {
-    private let delayInNanoseconds: UInt64
+    /// The delay, with negative and NaN intervals clamped to zero.
+    let delay: Duration
     private var task: Task<Void, Never>?
 
     init(delay: TimeInterval) {
-        self.delayInNanoseconds = delay.nanoseconds
+        self.delay = .seconds(max(0, delay))
     }
 
     func call(action: @escaping @MainActor () -> Void) {
         task?.cancel()
 
-        task = Task { [delayInNanoseconds] in
-            try? await Task.sleep(nanoseconds: delayInNanoseconds)
+        task = Task { [delay] in
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             action()
         }
@@ -25,13 +26,5 @@ final class MainActorDebouncer {
 
     func cancel() {
         task?.cancel()
-    }
-}
-
-/// Remove once the deployment target reaches iOS 16 and `Task.sleep(for:)` is available.
-extension TimeInterval {
-    /// Nanoseconds for `Task.sleep(nanoseconds:)`, clamping negative intervals to zero.
-    var nanoseconds: UInt64 {
-        return UInt64(max(0, self) * Double(NSEC_PER_SEC))
     }
 }

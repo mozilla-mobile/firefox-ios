@@ -18,11 +18,7 @@ final class WebCompatCheckboxCellTests: XCTestCase {
         XCTAssertEqual(subject.accessibilityLabel, "Send blocked list")
         XCTAssertEqual(subject.accessibilityIdentifier, "blocklist")
         XCTAssertTrue(subject.accessibilityTraits.contains(.selected))
-        if #available(iOS 17.0, *) {
-            XCTAssertTrue(subject.accessibilityTraits.contains(.toggleButton))
-        } else {
-            XCTAssertTrue(subject.accessibilityTraits.contains(.button))
-        }
+        XCTAssertTrue(subject.accessibilityTraits.contains(.toggleButton))
 
         // Reconfiguring in place must drop .selected, not leave it stuck on.
         subject.configure(title: "Send blocked list", isChecked: false, a11yIdentifier: "blocklist")

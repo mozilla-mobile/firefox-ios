@@ -6,12 +6,6 @@ import UIKit
 import Common
 
 class SettingsNavigationController: ThemedNavigationController {
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-
-        NotificationCenter.default.post(name: .SettingsDismissed, object: self)
-    }
-
     override var shouldUsePrivateOverride: Bool {
         return true
     }

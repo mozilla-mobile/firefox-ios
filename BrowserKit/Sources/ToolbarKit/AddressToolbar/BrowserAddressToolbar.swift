@@ -227,7 +227,9 @@ public class BrowserAddressToolbar: UIView,
         locationContainer.layer.cornerRadius = config.toolbarCornerRadius
         locationContainer.updateShadowOpacityBasedOn(isAddressBarMinimized: config.isAddressBarMinimized)
         dividerWidthConstraint?.constant = config.browserActionsAddressBarDividerWidth
-        let locationViewPaddings = config.locationViewVerticalPaddings(addressBarPosition: toolbarPosition)
+        let locationViewPaddings = AddressToolbarUXConfiguration.locationViewVerticalPaddings(
+            addressBarPosition: toolbarPosition
+        )
         toolbarBottomConstraint?.constant = -locationViewPaddings.bottom
         toolbarTopConstraint?.constant = locationViewPaddings.top
         updateToolbarContainerHorizontalConstraints(for: toolbarPosition)
@@ -651,9 +653,7 @@ public class BrowserAddressToolbar: UIView,
         let configuration = UIContextMenuConfiguration(actionProvider: { _ in
             return menu
         })
-        if #available(iOS 16.0, *) {
-            configuration.preferredMenuElementOrder = .fixed
-        }
+        configuration.preferredMenuElementOrder = .fixed
         return configuration
     }
 

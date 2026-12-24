@@ -63,6 +63,14 @@ class AppDelegate: UIResponder,
     private static let webServerShutdownTaskName = "WebServerShutdown"
     private var widgetManager: TopSitesWidgetManager?
     private var menuBuilderHelper: MenuBuilderHelper?
+    private lazy var editMenuHelper: MenuHelper = DefaultMenuHelper(
+        webViewModel: nil,
+        loginModel: MenuHelperLoginModel(revealPasswordTitle: .MenuHelperReveal,
+                                         hidePasswordTitle: .MenuHelperHide,
+                                         copyItemTitle: .MenuHelperCopy,
+                                         openAndFillTitle: .MenuHelperOpenAndFill),
+        urlBarModel: MenuHelperURLBarModel(pasteAndGoTitle: .MenuHelperPasteAndGo)
+    )
     private lazy var metricKitWrapper = MetricKitWrapper()
     private let wallpaperMetadataQueue = DispatchQueue(label: "com.moz.wallpaperVerification.queue")
 
@@ -167,15 +175,13 @@ class AppDelegate: UIResponder,
 
         startVPNAtLaunch()
 
-        if #available(iOS 17.0, *) {
-            ResetTipsSetting.resetDatastoreIfNeeded(prefs: profile.prefs)
-            do {
-                try Tips.configure()
-            } catch {
-                logger.log("Failed to configure TipKit: \(error.localizedDescription)",
-                           level: .warning,
-                           category: .lifecycle)
-            }
+        ResetTipsSetting.resetDatastoreIfNeeded(prefs: profile.prefs)
+        do {
+            try Tips.configure()
+        } catch {
+            logger.log("Failed to configure TipKit: \(error.localizedDescription)",
+                       level: .warning,
+                       category: .lifecycle)
         }
 
         logger.log("didFinishLaunchingWithOptions end",
@@ -405,8 +411,7 @@ class AppDelegate: UIResponder,
     private func startVPNAtLaunch() {
         let userPreferences: UserFeaturePreferring = AppContainer.shared.resolve()
 
-        guard #available(iOS 17.0, *),
-              featureFlagsProvider.isEnabled(.vpnFeature),
+        guard featureFlagsProvider.isEnabled(.vpnFeature),
               featureFlagsProvider.isEnabled(.vpnReconnectAtLaunch),
               userPreferences.getPreferenceFor(.vpnFeature) else {
             dispatchVPNAction(.resetVPNAtLaunch)
@@ -417,14 +422,12 @@ class AppDelegate: UIResponder,
     }
 
     private func dispatchVPNAction(_ action: VPNModernAction) {
-        guard #available(iOS 17.0, *),
-              featureFlagsProvider.isEnabled(.vpnFeature) else { return }
+        guard featureFlagsProvider.isEnabled(.vpnFeature) else { return }
         store.dispatch(action, forWindowUUID: .unavailable)
     }
 
     private func refreshVPNUsageIfResetDue() {
-        guard #available(iOS 17.0, *),
-              featureFlagsProvider.isEnabled(.vpnFeature) else { return }
+        guard featureFlagsProvider.isEnabled(.vpnFeature) else { return }
         store.dispatch(VPNModernAction.refreshUsageIfResetDue, forWindowUUID: .unavailable)
     }
 
@@ -490,9 +493,14 @@ extension AppDelegate {
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
 
-        guard builder.system == .main else { return }
-
-        menuBuilderHelper?.mainMenu(for: builder)
+        switch builder.system {
+        case .main:
+            menuBuilderHelper?.mainMenu(for: builder)
+        case .context:
+            editMenuHelper.buildMenu(with: builder)
+        default:
+            break
+        }
     }
 }
 

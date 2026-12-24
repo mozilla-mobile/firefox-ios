@@ -40,6 +40,8 @@ private struct TabGroupsContextMenuPreviewHost: View {
                     .tabGroupsDestinationGlass(barModel)
             } moreControl: {
                 TabGroupsContextMenuView(viewModel: menuModel) { _ in }
+            } selectionControls: {
+                EmptyView()
             }
 
             RoundedRectangle(cornerRadius: 14)

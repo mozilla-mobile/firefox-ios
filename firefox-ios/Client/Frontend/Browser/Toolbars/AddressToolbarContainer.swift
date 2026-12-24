@@ -491,8 +491,9 @@ final class AddressToolbarContainer: UIView,
             isUnifiedSearchEnabled: isUnifiedSearchEnabled,
             animated: shouldAnimate)
 
-        let addressBarVerticalPaddings = newModel.addressToolbarConfig.uxConfiguration
-            .locationViewVerticalPaddings(addressBarPosition: toolbarState.toolbarPosition)
+        let addressBarVerticalPaddings = AddressToolbarUXConfiguration.locationViewVerticalPaddings(
+            addressBarPosition: toolbarState.toolbarPosition
+        )
         addNewTabTopConstraint?.constant = addressBarVerticalPaddings.top
         addNewTabBottomConstraint?.constant = -addressBarVerticalPaddings.bottom
         addNewTabView.configure(newModel.addressToolbarConfig.uxConfiguration)
