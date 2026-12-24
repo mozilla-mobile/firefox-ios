@@ -31,6 +31,12 @@ final class SearchScreen {
         BaseTestCase().mozWaitForElementToExist(suggestion, timeout: timeout)
     }
 
+    /// Only search engine suggestions have an append arrow, so a Firefox Suggest row is not counted.
+    func assertTypedTextAndSearchSuggestions(count: Int) {
+        XCTAssertEqual(searchTable.cells.firstMatch.buttons.count, 0, "The first row should be the typed text")
+        XCTAssertEqual(searchTable.cells.buttons.count, count, "There should be \(count) search suggestions")
+    }
+
     func tapOnFirstCell() {
         searchTable.cells.firstMatch.waitAndTap()
     }
