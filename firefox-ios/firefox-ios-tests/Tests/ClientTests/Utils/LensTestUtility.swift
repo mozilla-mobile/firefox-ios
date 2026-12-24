@@ -13,7 +13,29 @@ enum LensTestUtility {
         case noState
     }
 
-    // MARK: Randomly populated states for tests (so you can ensure non-default states are returned)
+    // MARK: Basic Factory methods
+
+    @MainActor
+    static func homepageViewControllerLensFactory(withHomepageState homepageState: HomepageState? = nil) -> HomepageLens {
+        return HomepageLens(
+            homepageState: homepageState ?? HomepageState(windowUUID: .XCTestDefaultUUID),
+            isAddressBarTop: false,
+            isEditingAddressBar: false
+        )
+    }
+
+    @MainActor
+    static func browserViewControllerLensFactory(
+        withBrowserViewControllerState state: BrowserViewControllerState? = nil
+    ) -> BrowserViewControllerLens {
+        return BrowserViewControllerLens(
+            browserViewControllerState: state ?? BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
+            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
+            isAddressBarMinimized: false,
+            isAddressBarTop: false,
+            isEditingAddressBar: false
+        )
+    }
 
     static func searchBarStateFactory(isCenterSearchEnabled: Bool) -> SearchBarState {
         return SearchBarState(
@@ -24,6 +46,8 @@ enum LensTestUtility {
             animationStep: nil
         )
     }
+
+    // MARK: Randomly populated states for tests (so you can ensure non-default states are returned)
 
     static func populatedHomepageStateFactory(withSearchBarState: SearchBarState? = nil) -> HomepageState {
         let searchBarState = withSearchBarState ?? searchBarStateFactory(isCenterSearchEnabled: true)
