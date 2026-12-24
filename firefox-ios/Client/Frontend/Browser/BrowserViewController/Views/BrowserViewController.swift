@@ -1215,7 +1215,7 @@ class BrowserViewController: UIViewController,
         let shouldShowRealAddressBar = CenterSearchVisibilityHelper.shouldShowRealAddressBar(
             areFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet,
             isAddressBarEditing: lens.isEditingAddressBar,
-            isAnimatingCenterSearch: lens.homepageSearchBarState.isAnimating
+            animationStep: lens.homepageSearchBarState.animationStep
         )
 
         addressToolbarContainer.isHidden = !shouldShowRealAddressBar

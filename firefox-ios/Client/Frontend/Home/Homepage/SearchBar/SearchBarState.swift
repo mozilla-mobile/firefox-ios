@@ -18,6 +18,25 @@ struct SearchBarState: StateType, Equatable {
         case stopEditing
     }
 
+    enum AnimationStep: Equatable {
+        // Two-part animation sequence animating the proxy bar into the real address bar editing state
+        case translateUp
+        case crossfadeToRealBar
+
+        // Two-part animation sequence animating the real address bar back to the proxy bar inside the homepage
+        case crossfadeToProxyBar
+        case translateDown
+
+        var animationDirection: AnimationDirection {
+            switch self {
+            case .translateUp, .crossfadeToRealBar:
+                return .startEditing
+            case .crossfadeToProxyBar, .translateDown:
+                return .stopEditing
+            }
+        }
+    }
+
     var windowUUID: WindowUUID
 
     /// Whether the embedded center search bar feature is enabled on the homepage
@@ -29,8 +48,9 @@ struct SearchBarState: StateType, Equatable {
     /// One-shot trigger for the animation to swap the proxy and real address bars (cross fade).
     let startSwapAnimation: AnimationDirection?
 
-    // True if the Center Search proxy bar is actively animating to/from visibility states.
-    let isAnimating: Bool
+    // Set if the Center Search proxy bar is actively animating to/from visibility states. Should not be used to trigger
+    // animations, but rather to know that an animation is actively underway.
+    let animationStep: AnimationStep?
 
     init(windowUUID: WindowUUID) {
         self.init(
@@ -38,7 +58,7 @@ struct SearchBarState: StateType, Equatable {
             isCenterSearchEnabled: false,
             startTranslationAnimation: nil,
             startSwapAnimation: nil,
-            isAnimating: false
+            animationStep: nil
         )
     }
 
@@ -47,13 +67,13 @@ struct SearchBarState: StateType, Equatable {
         isCenterSearchEnabled: Bool,
         startTranslationAnimation: AnimationDirection?,
         startSwapAnimation: AnimationDirection?,
-        isAnimating: Bool
+        animationStep: AnimationStep?
     ) {
         self.windowUUID = windowUUID
         self.isCenterSearchEnabled = isCenterSearchEnabled
         self.startTranslationAnimation = startTranslationAnimation
         self.startSwapAnimation = startSwapAnimation
-        self.isAnimating = isAnimating
+        self.animationStep = animationStep
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
@@ -103,7 +123,7 @@ struct SearchBarState: StateType, Equatable {
             return state
                 .resetTransientState()
                 .copy(startTranslationAnimation: .startEditing)
-                .copy(isAnimating: true)
+                .copy(animationStep: .translateUp)
 
         case .didFinishAnimatingCenterSearchBarTranslation(let direction):
             switch direction {
@@ -111,17 +131,20 @@ struct SearchBarState: StateType, Equatable {
                 return state
                     .resetTransientState()
                     .copy(startSwapAnimation: .startEditing)
+                    .copy(animationStep: .crossfadeToRealBar)
 
             case .stopEditing:
                 // Two-part animation for ending editing is complete after the proxy search bar is moved back into homepage
                 return state
                     .resetTransientState()
-                    .copy(isAnimating: false)
+                    .copy(animationStep: nil)
             }
 
         case .didFinishAnimatingCenterSearchBarSwap(let direction):
             switch direction {
             case .startEditing:
+                // NOTE: Look below for where we handle the `ToolbarModernAction.didStartEditingUrl`. This is where we
+                // define the animation as "complete".
                 return state
                     .resetTransientState()
 
@@ -129,6 +152,7 @@ struct SearchBarState: StateType, Equatable {
                 return state
                     .resetTransientState()
                     .copy(startTranslationAnimation: .stopEditing)
+                    .copy(animationStep: .translateDown)
             }
 
         default:
@@ -146,13 +170,13 @@ struct SearchBarState: StateType, Equatable {
             return state
                 .resetTransientState()
                 .copy(startSwapAnimation: .stopEditing)
-                .copy(isAnimating: true)
+                .copy(animationStep: .crossfadeToProxyBar)
 
         case .didStartEditingUrl:
             // Two-part animation for starting editing is complete after we start editing the URL
             return state
                 .resetTransientState()
-                .copy(isAnimating: false)
+                .copy(animationStep: nil)
 
         default:
             return defaultState(from: state)
@@ -165,7 +189,7 @@ struct SearchBarState: StateType, Equatable {
             isCenterSearchEnabled: state.isCenterSearchEnabled,
             startTranslationAnimation: nil,
             startSwapAnimation: nil,
-            isAnimating: state.isAnimating,
+            animationStep: state.animationStep,
         )
     }
 }

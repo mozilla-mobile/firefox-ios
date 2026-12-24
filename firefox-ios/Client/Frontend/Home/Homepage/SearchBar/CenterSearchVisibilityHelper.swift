@@ -39,22 +39,25 @@ enum CenterSearchVisibilityHelper {
     /// - Parameters:
     ///   - areFeatureRequirementsMet: Whether all the Center Search feature preconditions are met.
     ///   - isAddressBarEditing: Whether the user is actively typing in the real address bar.
-    ///   - isAnimatingCenterSearch: Whether the Center Search's embedded proxy bar is currently animating. Animations happen
-    ///                              in two directions (start editing, stop editing) and involve two animation parts (Y
-    ///                              translation, crossfade).
+    ///   - animationStep: Non-nil if the Center Search's embedded proxy bar is currently animating. Animations happen in
+    ///                    in two directions (start editing, stop editing) and involve two-part animations (Y translation,
+    ///                    crossfade). We hide the address bar depending on the animation step.
     static func shouldShowRealAddressBar(
         areFeatureRequirementsMet: Bool,
         isAddressBarEditing: Bool,
-        isAnimatingCenterSearch: Bool
+        animationStep: SearchBarState.AnimationStep?
     ) -> Bool {
         // Always show the address bar if requirements of the Center Search feature are not met
         guard areFeatureRequirementsMet else {
             return true
         }
 
+        let isAnimating = animationStep != nil
+        let isLastStepStopEditingAnimation = animationStep == .translateDown
+
         // As long as the Center Search feature requirements are met, we only show the address bar when the user is animating
         // between the proxy and real address bar and when the user is typing in the real address bar.
-        return isAddressBarEditing || isAnimatingCenterSearch
+        return (isAddressBarEditing || isAnimating) && !isLastStepStopEditingAnimation
     }
 
     /// Returns true if the proxy address bar should be visible on the screen.
