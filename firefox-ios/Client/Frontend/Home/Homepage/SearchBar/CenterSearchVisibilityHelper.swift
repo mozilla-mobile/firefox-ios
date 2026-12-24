@@ -57,6 +57,8 @@ enum CenterSearchVisibilityHelper {
 
         // As long as the Center Search feature requirements are met, we only show the address bar when the user is animating
         // between the proxy and real address bar and when the user is typing in the real address bar.
+        // Since we want to start hiding the address bar at the last step of the .stopEditing translation, we also hide it
+        // when `isLastStepStopEditingAnimation` == true.
         return (isAddressBarEditing || isAnimating) && !isLastStepStopEditingAnimation
     }
 
