@@ -1130,21 +1130,33 @@ class BrowserViewController: UIViewController,
 
         dismissModalsIfStartAtHome()
 
-        // Center Search: Update address bar visibility
-        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
-
         // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
         // address bar at the top of the screen. This animation has a symmetric animation in HomepageViewController.
-        if state.homepageSearchBarState.startSwapAnimation == .startEditing {
-            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
-                // TODO: FXIOS-16914 After animation completes, fire this action.
+        switch state.homepageSearchBarState.startSwapAnimation {
+        case .startEditing:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: { [weak self] in
+                guard let self else { return }
+
                 store.dispatch(
                     HomepageModernAction.didFinishAnimatingCenterSearchBarSwap(direction: .startEditing),
                     forWindowUUID: self.windowUUID
                 )
             })
+
+        case .stopEditing:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: { [weak self] in
+                guard let self else { return }
+                store.dispatch(
+                    HomepageModernAction.didFinishAnimatingCenterSearchBarSwap(direction: .stopEditing),
+                    forWindowUUID: windowUUID
+                )
+            })
+        case nil:
+            break
         }
+
+        // Center Search: Update address bar visibility
+        updateAddressBarVisibility(givenViewSize: self.view.bounds.size)
     }
 
     /// Shows and hides the address bar. This is necessary for coordinating with the Center Search bar proxy embedded within
@@ -1156,24 +1168,35 @@ class BrowserViewController: UIViewController,
     /// necessary to call this method on all imperative paths that update the content container's embedded content inside the
     /// BVC. For the same reason, we call this on rotations (since the Center Search is only embedded in portrait).
     private func updateAddressBarVisibility(givenViewSize viewSize: CGSize) {
-        let isCenterSearchEmbeddedInHomepage = browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false
+        guard let lens = browserViewControllerLens else { return }
 
-        // Imperative path check; the logic of what is currently embedded in the BVC's content container is not logic that
-        // has been fully migrated to Redux yet
-        let isDisplayingHomepage = contentContainer.hasHomepage
+        // Ideally this computation would live in the Lens, but because of:
+        //  A) imperative device rotations (i.e. no Redux events signalling orientation changes)
+        //  B) imperative navigations changing BVC's contentContainer (i.e. Redux isn't updated on all nav paths)
+        // we have to make a compromise here for an app that's not fully on Redux.
+        let areCenterSearchFeatureRequirementsMet = CenterSearchVisibilityHelper.areFeatureRequirementsMet(
+            isCenterSearchEnabled: lens.homepageSearchBarState.isCenterSearchEnabled,
+            isHomepage: contentContainer.hasHomepage,
+            isAddressBarTop: lens.isAddressBarTop,
+            frameSize: viewSize
+        )
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
-        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+        // If the requirements of the Center Search feature are not met, we must always show the real address bar.
+        guard areCenterSearchFeatureRequirementsMet else {
+            addressToolbarContainer.alpha = 1.0
+            addressToolbarContainer.isHidden = false
+            addressToolbarContainer.accessibilityElementsHidden = false
+            return
+        }
 
-        let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
-                                   && isDisplayingHomepage
-                                   && isOrientationCompatible
+        let shouldShowRealAddressBar = CenterSearchVisibilityHelper.shouldShowRealAddressBar(
+            areFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet,
+            isAddressBarEditing: lens.isEditingAddressBar,
+            animationStep: lens.homepageSearchBarState.animationStep
+        )
 
-        guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
-
-        addressToolbarContainer.isHidden = shouldHideAddressBar
-        addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
+        addressToolbarContainer.isHidden = !shouldShowRealAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = !shouldShowRealAddressBar
     }
 
     private func showToastType(toast: ToastType) {
@@ -1748,7 +1771,7 @@ class BrowserViewController: UIViewController,
             searchController?.view.layoutIfNeeded()
 
             // Center Search: Update visibility on imperative (non-Redux) device rotations
-            if CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: size) {
+            if CenterSearchVisibilityHelper.isOrientationCompatibleWithCenterSearch(givenSize: size) {
                 // If going from iPhone landscape -> portrait, don't animate; immediately hide the address bar because the
                 // homepage's Center Search bar will become visible
                 UIView.performWithoutAnimation {
