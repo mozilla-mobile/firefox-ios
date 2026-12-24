@@ -1156,24 +1156,35 @@ class BrowserViewController: UIViewController,
     /// necessary to call this method on all imperative paths that update the content container's embedded content inside the
     /// BVC. For the same reason, we call this on rotations (since the Center Search is only embedded in portrait).
     private func updateAddressBarVisibility(givenViewSize viewSize: CGSize) {
-        let isCenterSearchEmbeddedInHomepage = browserViewControllerLens?.isCenterSearchEmbeddedInHomepage ?? false
+        guard let lens = browserViewControllerLens else { return }
 
-        // Imperative path check; the logic of what is currently embedded in the BVC's content container is not logic that
-        // has been fully migrated to Redux yet
-        let isDisplayingHomepage = contentContainer.hasHomepage
+        // Ideally this computation would live in the Lens, but because of:
+        //  A) imperative device rotations (i.e. no Redux events signalling orientation changes)
+        //  B) imperative navigations changing BVC's contentContainer (i.e. Redux isn't updated on all nav paths)
+        // we have to make a compromise here for an app that's not fully on Redux.
+        let areCenterSearchFeatureRequirementsMet = CenterSearchVisibilityHelper.areFeatureRequirementsMet(
+            isCenterSearchEnabled: lens.homepageSearchBarState.isCenterSearchEnabled,
+            isHomepage: contentContainer.hasHomepage,
+            isAddressBarTop: lens.isAddressBarTop,
+            frameSize: viewSize
+        )
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
-        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+        // If the requirements of the Center Search feature are not met, we must always show the real address bar.
+        guard areCenterSearchFeatureRequirementsMet else {
+            addressToolbarContainer.alpha = 1.0
+            addressToolbarContainer.isHidden = false
+            addressToolbarContainer.accessibilityElementsHidden = false
+            return
+        }
 
-        let shouldHideAddressBar = isCenterSearchEmbeddedInHomepage
-                                   && isDisplayingHomepage
-                                   && isOrientationCompatible
+        let shouldShowRealAddressBar = CenterSearchVisibilityHelper.shouldShowRealAddressBar(
+            areFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet,
+            isAddressBarEditing: lens.isEditingAddressBar,
+            animationStep: lens.homepageSearchBarState.animationStep
+        )
 
-        guard addressToolbarContainer.isHidden != shouldHideAddressBar else { return }
-
-        addressToolbarContainer.isHidden = shouldHideAddressBar
-        addressToolbarContainer.accessibilityElementsHidden = shouldHideAddressBar
+        addressToolbarContainer.isHidden = !shouldShowRealAddressBar
+        addressToolbarContainer.accessibilityElementsHidden = !shouldShowRealAddressBar
     }
 
     private func showToastType(toast: ToastType) {
@@ -1748,7 +1759,7 @@ class BrowserViewController: UIViewController,
             searchController?.view.layoutIfNeeded()
 
             // Center Search: Update visibility on imperative (non-Redux) device rotations
-            if CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: size) {
+            if CenterSearchVisibilityHelper.isOrientationCompatibleWithCenterSearch(givenSize: size) {
                 // If going from iPhone landscape -> portrait, don't animate; immediately hide the address bar because the
                 // homepage's Center Search bar will become visible
                 UIView.performWithoutAnimation {

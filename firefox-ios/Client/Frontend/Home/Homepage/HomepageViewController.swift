@@ -507,9 +507,12 @@ final class HomepageViewController: UIViewController,
         /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
         /// `HomepageState`, so we check for changes there as well.
         if previousLens.homepageState != state.homepageState
-           || previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch {
+            || previousLens.isAddressBarTop != state.isAddressBarTop
+            || previousLens.isEditingAddressBar != previousLens.isEditingAddressBar {
             let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
                                        == homepageLens.homepageState.wallpaperState.availableContentHeight
+
+            // TODO: FXIOS-16914: Animate the change in diffable data source (space reserve)
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -566,18 +569,46 @@ final class HomepageViewController: UIViewController,
         view.sendSubviewToBack(wallpaperView)
     }
 
+    /// Ideally this computation would live in the Lens, but because of:
+    ///  A) imperative device rotations (i.e. no Redux events signalling orientation changes)
+    ///  B) imperative navigations changing BVC's contentContainer (i.e. Redux isn't updated on all nav paths)
+    /// we have to make a compromise here for an app that's not fully on Redux.
+    private func areCenterSearchFeatureRequirementsMet(givenViewSize viewSize: CGSize) -> Bool {
+        return CenterSearchVisibilityHelper.areFeatureRequirementsMet(
+            isCenterSearchEnabled: homepageLens.homepageState.searchBarState.isCenterSearchEnabled,
+            isHomepage: true,
+            isAddressBarTop: homepageLens.isAddressBarTop,
+            frameSize: viewSize
+        )
+    }
+
+    private func shouldShowProxyBar(areCenterSearchFeatureRequirementsMet: Bool) -> Bool {
+        guard areCenterSearchFeatureRequirementsMet else {
+            return false
+        }
+
+        return CenterSearchVisibilityHelper.shouldShowProxyBar(
+            areFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet,
+            isAddressBarEditing: homepageLens.isEditingAddressBar
+        )
+    }
+
     func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
-        let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+        let areCenterSearchFeatureRequirementsMet = areCenterSearchFeatureRequirementsMet(givenViewSize: viewSize)
 
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
-        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+        // If the requirements of the Center Search feature are not met, we must always hide the proxy bar.
+        guard areCenterSearchFeatureRequirementsMet else {
+            embeddedAddressBarView.isHidden = true
+            embeddedAddressBarView.accessibilityElementsHidden = true
+            return
+        }
 
-        let isShowingCenterSearch = shouldEmbedCenterSearch
-                                    && isOrientationCompatible
+        let shouldShowProxyBar = shouldShowProxyBar(
+            areCenterSearchFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet
+        )
 
-        embeddedAddressBarView.isHidden = !isShowingCenterSearch
-        embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
+        embeddedAddressBarView.isHidden = !shouldShowProxyBar
+        embeddedAddressBarView.accessibilityElementsHidden = !shouldShowProxyBar
     }
 
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {
@@ -1315,15 +1346,16 @@ final class HomepageViewController: UIViewController,
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
-        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
-        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
-        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(
-            givenSize: self.view.bounds.size
+        let areCenterSearchFeatureRequirementsMet = areCenterSearchFeatureRequirementsMet(
+            givenViewSize: self.view.bounds.size
+        )
+        let shouldShowProxyBar = shouldShowProxyBar(
+            areCenterSearchFeatureRequirementsMet: areCenterSearchFeatureRequirementsMet
         )
 
         dataSource?.updateSnapshot(
             lens: homepageLens,
-            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
+            shouldShowProxyBar: shouldShowProxyBar,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
@@ -1431,6 +1463,8 @@ final class HomepageViewController: UIViewController,
                 actionType: TopSitesActionType.tapOnHomepageTopSitesCell
             )
         case .searchBar:
+            // FIXME: FXIOS-17691 The embedded search bar ONLY should listen to tap events, not the invisible SearchBarCell
+            // placeholder. Otherwise, when you scroll and the proxy bar pins to the top, it cannot be tapped.
             dispatchDidSelectCardItemAction(with: item)
             // Center Search: Start animating the proxy center search bar up to replace the real address bar.
              store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
