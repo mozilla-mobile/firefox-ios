@@ -428,8 +428,14 @@ extension BrowserViewController {
         let identifier = UIAction.Identifier(AccessibilityIdentifiers.TabGroups.Toolbar.newGroup)
         return UIAction(title: title, image: image, identifier: identifier) { [weak self] _ in
             guard TabGroupsFeatureFlag.isEnabled else { return }
-            self?.navigationHandler?.showNewTabGroupEditor(movingTabID: tabID)
+            self?.navigationHandler?.showNewTabGroupEditor(url: nil, movingTabID: tabID)
         }
+    }
+
+    func openLinkInTabGroup(url: URL, groupID: TabGroupID?) {
+        guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true,
+              tabManager.canMoveTabs(toGroup: groupID) else { return }
+        store.dispatch(TabGroupsAction.openURLInTabGroup(url, groupID: groupID), forWindowUUID: windowUUID)
     }
 
     private func switchToToolbarGroup(_ groupID: UUID?) {
