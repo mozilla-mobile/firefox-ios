@@ -75,6 +75,7 @@ class AppSettingsTableViewController: SettingsTableViewController,
     private var hasAppearedBefore = false
     private let searchEnginesManager: SearchEnginesManagerProvider
     private let summarizerNimbusUtils: SummarizerNimbusUtils
+    private let defaultBrowserUtility: DefaultBrowserUtility
 
     weak var parentCoordinator: SettingsFlowDelegate?
 
@@ -97,7 +98,8 @@ class AppSettingsTableViewController: SettingsTableViewController,
         summarizerNimbusUtils: SummarizerNimbusUtils = DefaultSummarizerNimbusUtils(),
         logger: Logger = DefaultLogger.shared,
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
-        installationTelemetryService: InstallationTelemetryService = AppContainer.shared.resolve()
+        installationTelemetryService: InstallationTelemetryService = AppContainer.shared.resolve(),
+        defaultBrowserUtility: DefaultBrowserUtility = DefaultBrowserUtility()
     ) {
         self.summarizerNimbusUtils = summarizerNimbusUtils
         self.appAuthenticator = appAuthenticator
@@ -106,6 +108,7 @@ class AppSettingsTableViewController: SettingsTableViewController,
         self.gleanUsageReportingMetricsService = gleanUsageReportingMetricsService
         self.installationTelemetryService = installationTelemetryService
         self.searchEnginesManager = searchEnginesManager
+        self.defaultBrowserUtility = defaultBrowserUtility
 
         super.init(windowUUID: tabManager.windowUUID)
         self.profile = profile
@@ -341,6 +344,9 @@ class AppSettingsTableViewController: SettingsTableViewController,
     }
 
     private func getDefaultBrowserSetting() -> [SettingSection] {
+        // FXIOS-17063 Once Firefox is the default browser, prompting to set it again is noise.
+        guard !defaultBrowserUtility.isDefaultBrowser else { return [] }
+
         let footerTitle = NSAttributedString(
             string: String.FirefoxHomepage.HomeTabBanner.EvergreenMessage.HomeTabBannerDescription)
 
