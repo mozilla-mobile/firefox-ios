@@ -63,7 +63,7 @@ final class TabDisplayView: UIView,
             switch sectionItem {
             case .tab(let tab):
                 let newTabTitle = tab.url == nil ? String.TabsTray.TabsSelectorBlankTabsTitle : nil
-                if isTabTrayUIExperimentsEnabled {
+                if isTabTrayExperimentUIEnabled {
                     guard let cell = collectionView.dequeueReusableCell(
                         withReuseIdentifier: ExperimentTabCell.cellIdentifier,
                         for: indexPath
@@ -90,7 +90,7 @@ final class TabDisplayView: UIView,
             }
         })
 
-    private var isTabTrayUIExperimentsEnabled: Bool {
+    private var isTabTrayExperimentUIEnabled: Bool {
         return tabTrayUtils.shouldDisplayExperimentUI()
     }
 
@@ -137,7 +137,7 @@ final class TabDisplayView: UIView,
         let collectionView = UICollectionView(frame: bounds,
                                               collectionViewLayout: createLayout())
         collectionView.translatesAutoresizingMaskIntoConstraints = false
-        if isTabTrayUIExperimentsEnabled {
+        if isTabTrayExperimentUIEnabled {
             collectionView.register(cellType: ExperimentTabCell.self)
             collectionView.register(
                 TabTitleSupplementaryView.self,
@@ -315,7 +315,7 @@ final class TabDisplayView: UIView,
         return UICollectionViewCompositionalLayout { [weak self] (sectionIndex: Int, layoutEnvironment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection? in
             // swiftlint:enable line_length
             guard let self else { return nil }
-            if isTabTrayUIExperimentsEnabled {
+            if isTabTrayExperimentUIEnabled {
                 return self.tabsSectionManager.experimentLayoutSection(layoutEnvironment)
             } else {
                 return self.tabsSectionManager.layoutSection(layoutEnvironment)

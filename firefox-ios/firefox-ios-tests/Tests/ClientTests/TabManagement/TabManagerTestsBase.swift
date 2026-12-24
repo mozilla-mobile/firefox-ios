@@ -96,12 +96,6 @@ class TabManagerTestsBase: XCTestCase {
         }
     }
 
-    func setupNimbusTabTrayUIExperimentTesting(isEnabled: Bool) {
-        FxNimbus.shared.features.tabTrayUiExperiments.with { _ in
-            return TabTrayUiExperiments(enabled: isEnabled)
-        }
-    }
-
     enum TabType {
         case normal
         case normalOlderLastMonth

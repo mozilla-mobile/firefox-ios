@@ -8,7 +8,7 @@ import UIKit
 import Shared
 import SiteImageView
 
-/// Tab cell used in the tab tray under the .tabTrayUIExperiments Nimbus experiment
+/// Tab cell used in the tab tray experiment UI
 final class ExperimentTabCell: UICollectionViewCell, ThemeApplicable, ReusableCell {
     enum UX {
         static let selectedBorderWidth: CGFloat = 3.0

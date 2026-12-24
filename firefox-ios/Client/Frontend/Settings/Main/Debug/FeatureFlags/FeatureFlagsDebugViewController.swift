@@ -432,13 +432,6 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
-                with: .tabTrayUIExperiments,
-                titleText: format(string: "Tab Tray UI Experiment"),
-                statusText: format(string: "Toggle to use the new tab tray UI")
-            ) { [weak self] _ in
-                self?.reloadView()
-            },
-            FeatureFlagsBoolSetting(
                 with: .touFeature,
                 titleText: format(string: "Terms of Use"),
                 statusText: format(string: "Toggle to enable Terms of Use feature")

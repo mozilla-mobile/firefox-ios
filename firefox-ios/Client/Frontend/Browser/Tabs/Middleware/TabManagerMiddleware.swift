@@ -15,7 +15,7 @@ import struct Storage.ShareItem
 import struct Storage.Site
 
 @MainActor
-final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark {
+final class TabManagerMiddleware: CanRemoveQuickActionBookmark {
     private let profile: Profile
     private let logger: Logger
     private let windowManager: WindowManager
@@ -25,10 +25,6 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
     private let tabsPanelTelemetry: TabsPanelTelemetryProtocol
     var bookmarksHandler: BookmarksHandler
 
-    private var isTabTrayUIExperimentsEnabled: Bool {
-        return featureFlagsProvider.isEnabled(.tabTrayUIExperiments)
-        && UIDevice.current.userInterfaceIdiom != .pad
-    }
     private var isSummarizerEnabled: Bool {
         return summarizerNimbusUtils.isSummarizeFeatureToggledOn
     }
@@ -410,7 +406,7 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
                                           actionType: TabTrayActionType.dismissTabTray)
         store.dispatch(dismissAction)
 
-        if !isTabTrayUIExperimentsEnabled {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             let overlayAction = GeneralBrowserAction(showOverlay: showOverlay,
                                                      windowUUID: uuid,
                                                      actionType: GeneralBrowserActionType.showOverlay)

@@ -337,11 +337,6 @@ class BrowserViewController: UIViewController,
 
     private var swipeGestureFeatureFlagProvider: SwipeGestureFeatureFlagProvider
 
-    private var isTabTrayUIExperimentsEnabled: Bool {
-        let featureFlagStatus = featureFlagsProvider.isEnabled(.tabTrayUIExperiments)
-        return featureFlagStatus && UIDevice.current.userInterfaceIdiom != .pad
-    }
-
     var isUnifiedSearchEnabled: Bool {
         return featureFlagsProvider.isEnabled(.unifiedSearch)
     }
