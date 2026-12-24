@@ -15,8 +15,8 @@ protocol GroupedParentFolderSelector: AnyObject {
     func selectFolderCreatedFromChild(folder: GroupedFolder)
 }
 
-// FIXME: FXIOS-16473 Make GroupedEditBookmarkViewModel actually Sendable
-class GroupedEditBookmarkViewModel: GroupedParentFolderSelector, @unchecked Sendable {
+@MainActor
+class GroupedEditBookmarkViewModel: GroupedParentFolderSelector {
     static let mobileHeaderPlaceholderGuid = "EditBookmarkViewModel.mobileHeaderPlaceholder"
     static let desktopHeaderPlaceholderGuid = "EditBookmarkViewModel.desktopHeaderPlaceholder"
 
@@ -81,7 +81,6 @@ class GroupedEditBookmarkViewModel: GroupedParentFolderSelector, @unchecked Send
         return folder.indentation
     }
 
-    @MainActor
     func selectFolder(_ folder: GroupedFolder) {
         isFolderCollapsed.toggle()
         selectedFolder = folder
@@ -93,7 +92,6 @@ class GroupedEditBookmarkViewModel: GroupedParentFolderSelector, @unchecked Send
         }
     }
 
-    @MainActor
     func createNewFolder() {
         bookmarkCoordinatorDelegate?.showBookmarkDetail(
             bookmarkType: .folder,
@@ -156,7 +154,6 @@ class GroupedEditBookmarkViewModel: GroupedParentFolderSelector, @unchecked Send
         }
     }
 
-    @MainActor
     func didFinish() {
         bookmarkCoordinatorDelegate?.didFinish()
     }
