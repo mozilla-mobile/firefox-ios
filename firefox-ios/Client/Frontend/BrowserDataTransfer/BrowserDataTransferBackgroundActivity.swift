@@ -21,7 +21,7 @@ final class BrowserDataTransferBackgroundActivity {
         taskID = UIApplication.shared.beginBackgroundTask(withName: "BrowserDataTransfer") { [weak self] in
             self?.end()
         }
-        _ = places.reopenIfClosed()
+        places.reopenIfClosed()
     }
 
     func end() {

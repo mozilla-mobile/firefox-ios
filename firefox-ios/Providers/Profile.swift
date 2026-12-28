@@ -353,7 +353,7 @@ open class BrowserProfile: Profile,
         // lets make sure that if the places connection is already open
         // we don't try to reopen it
         if !places.isOpen {
-            _ = places.reopenIfClosed()
+            places.reopenIfClosed()
         }
         _ = tabs.reopenIfClosed()
         _ = autofill.reopenIfClosed()

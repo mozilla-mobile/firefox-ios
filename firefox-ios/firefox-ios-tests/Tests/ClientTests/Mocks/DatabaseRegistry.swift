@@ -12,7 +12,14 @@ protocol Reopenable: AnyObject {
     func forceClose() -> LifecycleResult
 }
 
-extension RustPlaces: Reopenable {}
+extension RustPlaces: Reopenable {
+    /// Places only opens asynchronously. Reads and writes issued afterwards queue behind the open,
+    /// so the registry doesn't need to wait for it.
+    func reopenIfClosed() -> NSError? {
+        reopenIfClosed(completion: nil)
+        return nil
+    }
+}
 extension RustLogins: Reopenable {}
 extension RustRemoteTabs: Reopenable {}
 extension RustAutofill: Reopenable {}
