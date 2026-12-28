@@ -49,6 +49,7 @@ func registerTabMenuNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppl
     }
 
     map.addScreenState(BrowserTabMenu) { screenState in
+        screenState.onEnterWaitFor(element: app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.bookmarks])
         // Bookmarks
         screenState.tap(app.tables.cells.buttons[AccessibilityIdentifiers.MainMenu.bookmarks], to: LibraryPanel_Bookmarks)
         // History

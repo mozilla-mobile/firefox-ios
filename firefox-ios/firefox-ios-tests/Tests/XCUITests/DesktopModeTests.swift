@@ -214,7 +214,7 @@ class DesktopModeTestsIphone: BaseTestCase {
         // is now off in private, mode, confirm it is off in normal mode
 
         navigator.nowAt(BrowserTab)
-        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentRegularMode)
         navigator.openURL(path(forTestPage: "test-user-agent.html"))
         waitUntilPageLoad()
         mozWaitForElementToExist(app.webViews.staticTexts["DESKTOP_UA"])
