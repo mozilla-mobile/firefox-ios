@@ -18,6 +18,7 @@ enum TabGroupsTrayUIAction {
 @MainActor
 struct TabGroupsTrayUI {
     let model: TabGroupsTrayBarViewModel
+    let telemetry: TabGroupsTelemetry
     let menuModel: TabGroupsContextMenuViewModel
     let pickerModel: TabGroupsPickerViewModel
     let privateTabCount: Int
@@ -89,6 +90,10 @@ struct TabGroupsTrayUI {
                     TabGroupsDestinationControlLabel(viewModel: model)
                 }
                 .tabGroupsDestinationGlass(model)
+                // The native menu consumes the tap on release, so observe the initial press.
+                .simultaneousGesture(LongPressGesture(minimumDuration: 0).onEnded { _ in
+                    telemetry.menuTapped()
+                })
             }
         } moreControl: {
             if model.selectedPanel == .privateTabs {

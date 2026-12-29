@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Glean
 import SwiftUI
 import XCTest
 @testable import Client
@@ -167,7 +168,8 @@ final class TabTrayCoordinatorTests: XCTestCase {
 
     // MARK: - Tab Groups
     func testShowTabGroupEditor_closesTheEditorAfterSavingOrCancelling() throws {
-        let subject = createSubject()
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
         var saved: [String] = []
 
         subject.showTabGroupEditor(group: TabGroup(title: "Work")) { name, _, _ in saved.append(name) }
@@ -179,8 +181,22 @@ final class TabTrayCoordinatorTests: XCTestCase {
         XCTAssertFalse(createHost.rootView.isEditing)
         createHost.rootView.onCancel()
 
+        XCTAssertEqual(gleanWrapper.savedEvents.count, 3)
+        XCTAssertTrue(gleanWrapper.savedEvents.last as AnyObject === GleanMetrics.TabGroups.creationFlowCancelled)
         XCTAssertEqual(saved, ["Home"])
         XCTAssertEqual(mockRouter.dismissCalled, 2)
+    }
+
+    func testShowTabGroupEditor_swipingDownCancelsTheEdit() throws {
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+
+        subject.showTabGroupEditor(group: TabGroup(title: "Work")) { _, _, _ in XCTFail("Unexpected save") }
+        let dismiss = try XCTUnwrap(mockRouter.savedCompletion)
+        dismiss()
+
+        XCTAssertEqual(gleanWrapper.savedEvents.count, 2)
+        XCTAssertTrue(gleanWrapper.savedEvents.last as AnyObject === GleanMetrics.TabGroups.editFlowCancelled)
     }
 
     func testShowSelectedTabs_presentsTheSheetAndDismissSelectedTabsClosesIt() {
@@ -195,17 +211,25 @@ final class TabTrayCoordinatorTests: XCTestCase {
     }
 
     func testShareTabGroup_presentsTheShareSheetFromTheSourceView() throws {
-        let subject = createSubject()
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
         let sourceView = UIView()
 
         subject.shareTabGroup(urls: [URL(string: "https://example.com")!], sourceView: sourceView)
 
         let activity = try XCTUnwrap(mockRouter.presentedViewController as? UIActivityViewController)
         XCTAssertTrue(activity.popoverPresentationController?.sourceView === sourceView)
+        let completion = try XCTUnwrap(activity.completionWithItemsHandler)
+        completion(nil, false, nil, nil)
+        XCTAssertTrue(gleanWrapper.savedEvents.isEmpty)
+        completion(.copyToPasteboard, true, nil, nil)
+        XCTAssertEqual(gleanWrapper.savedEvents.count, 1)
+        XCTAssertTrue(gleanWrapper.savedEvents.first as AnyObject === GleanMetrics.TabGroups.shared)
     }
 
     func testShowTabGroupConfirmation_presentsTheConfirmationAlert() throws {
-        let subject = createSubject()
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
         let model = TabGroupsConfirmationViewModel(groupName: "Work", tabCount: 2, kind: .delete)
 
         subject.showTabGroupConfirmation(model) {}
@@ -213,19 +237,33 @@ final class TabTrayCoordinatorTests: XCTestCase {
         let navigationController = try XCTUnwrap(mockRouter.navigationController as? MockNavigationController)
         let alert = try XCTUnwrap(navigationController.presentedViewController as? UIAlertController)
         XCTAssertEqual(mockRouter.presentCalled, 0)
+        XCTAssertEqual(gleanWrapper.savedEvents.count, 1)
+        XCTAssertTrue(gleanWrapper.savedEvents.first as AnyObject === GleanMetrics.TabGroups.deletionFlowStarted)
         XCTAssertEqual(alert.title, model.title)
         XCTAssertEqual(alert.message, model.message)
         XCTAssertEqual(alert.actions.map(\.title), [model.cancelTitle, model.actionTitle])
     }
 
+    func testShowTabGroupConfirmation_ungroupDoesNotStartDeletion() {
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+        let model = TabGroupsConfirmationViewModel(groupName: "Work", tabCount: 2, kind: .ungroup)
+
+        subject.showTabGroupConfirmation(model) {}
+
+        XCTAssertTrue(gleanWrapper.savedEvents.isEmpty)
+    }
+
     // MARK: - Helpers
     private func createSubject(panelType: TabTrayPanelType = .tabs,
+                               gleanWrapper: MockGleanWrapper = MockGleanWrapper(),
                                file: StaticString = #filePath,
                                line: UInt = #line) -> TabTrayCoordinator {
         let subject = TabTrayCoordinator(router: mockRouter,
                                          tabTraySection: panelType,
                                          profile: profile,
-                                         tabManager: tabManager)
+                                         tabManager: tabManager,
+                                         tabGroupsTelemetry: TabGroupsTelemetry(gleanWrapper: gleanWrapper))
         subject.parentCoordinator = parentCoordinator
 
         trackForMemoryLeaks(subject, file: file, line: line)

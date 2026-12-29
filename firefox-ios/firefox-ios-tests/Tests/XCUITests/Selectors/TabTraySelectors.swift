@@ -9,6 +9,10 @@ protocol TabTraySelectorsSet {
     var COLLECTION_VIEW: Selector { get }
     var IPHONE_TAB_TRAY_COLLECTION_VIEW: Selector { get }
     var FIRST_CELL: Selector { get }
+    var GROUPS_MENU: Selector { get }
+    var NEW_GROUP_BUTTON: Selector { get }
+    var GROUP_NAME_FIELD: Selector { get }
+    var SAVE_GROUP_BUTTON: Selector { get }
     var NEW_TAB_BUTTON: Selector { get }
     var DONE_BUTTON: Selector { get }
     var CLOSE_ALL_TABS_BUTTON: Selector { get }
@@ -66,6 +70,30 @@ struct TabTraySelectors: TabTraySelectorsSet {
         IDs.doneButton,
         description: "Done button that dismisses the tab tray",
         groups: ["tabTray"]
+    )
+
+    let GROUPS_MENU = Selector.buttonId(
+        AccessibilityIdentifiers.TabGroups.DestinationMenu.groupsMenu,
+        description: "Tab groups menu in the tab tray",
+        groups: ["tabtray"]
+    )
+
+    let NEW_GROUP_BUTTON = Selector.buttonId(
+        AccessibilityIdentifiers.TabGroups.DestinationMenu.createGroup,
+        description: "Create a group from the tab groups menu",
+        groups: ["tabtray"]
+    )
+
+    let GROUP_NAME_FIELD = Selector.textFieldId(
+        AccessibilityIdentifiers.TabGroups.Editor.nameField,
+        description: "Group name in the tab group editor",
+        groups: ["tabtray"]
+    )
+
+    let SAVE_GROUP_BUTTON = Selector.buttonId(
+        AccessibilityIdentifiers.TabGroups.Editor.saveButton,
+        description: "Save a tab group",
+        groups: ["tabtray"]
     )
 
     let NEW_TAB_BUTTON = Selector.buttonId(
@@ -155,6 +183,7 @@ struct TabTraySelectors: TabTraySelectorsSet {
 
     var all: [Selector] { [TABSTRAY_CONTAINER, COLLECTION_VIEW,
                            IPHONE_TAB_TRAY_COLLECTION_VIEW, FIRST_CELL, NEW_TAB_BUTTON, DONE_BUTTON,
+                           GROUPS_MENU, NEW_GROUP_BUTTON, GROUP_NAME_FIELD, SAVE_GROUP_BUTTON,
                            CLOSE_ALL_TABS_BUTTON, CONFIRM_CLOSE_ALL_TABS_BUTTON,
                            PRIVATE_EMPTY_STATE_TITLE, CONTEXT_MENU_ADD_TO_BOOKMARKS,
                            CONTEXT_MENU_COPY_URL, CONTEXT_MENU_CLOSE_TAB] }

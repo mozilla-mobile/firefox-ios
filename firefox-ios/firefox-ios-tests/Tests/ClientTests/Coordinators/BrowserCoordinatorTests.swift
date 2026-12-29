@@ -548,7 +548,11 @@ final class BrowserCoordinatorTests: XCTestCase,
 
         host.rootView.onSave(" Work ", icon, color)
 
-        XCTAssertEqual(groupRequests(), [.createTabGroup(name: " Work ", icon: icon, color: color, tabIDs: [])])
+        XCTAssertEqual(groupRequests(), [.createTabGroup(name: " Work ",
+                                                         icon: icon,
+                                                         color: color,
+                                                         tabIDs: [],
+                                                         source: .tabTrayIconLongPress)])
         XCTAssertEqual(mockRouter.dismissCalled, 1)
     }
 
@@ -563,7 +567,8 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(groupRequests(), [.createTabGroup(name: "Work",
                                                          icon: TabGroup.defaultIcon,
                                                          color: TabGroupColorPalette.defaultColor,
-                                                         tabIDs: [movedTab.tabUUID])])
+                                                         tabIDs: [movedTab.tabUUID],
+                                                         source: .tabTrayIconLongPress)])
         XCTAssertEqual(mockRouter.dismissCalled, 1)
     }
 
@@ -579,7 +584,8 @@ final class BrowserCoordinatorTests: XCTestCase,
                                                          icon: TabGroup.defaultIcon,
                                                          color: TabGroupColorPalette.defaultColor,
                                                          tabIDs: [],
-                                                         url: url)])
+                                                         url: url,
+                                                         source: .openInTabGroup)])
         XCTAssertEqual(mockRouter.dismissCalled, 1)
     }
 

@@ -121,7 +121,7 @@ final class TabGroupsTabCardMenuTests: TabManagerTestsBase {
         action.performWithSender(nil, target: nil)
 
         let moves = recorder.dispatchedModernActions.compactMap { action -> (TabUUID, TabGroupID?)? in
-            guard case .moveTab(let tabID, let groupID) = action as? TabGroupsAction else { return nil }
+            guard case .moveTab(let tabID, let groupID, _) = action as? TabGroupsAction else { return nil }
             return (tabID, groupID)
         }
         XCTAssertEqual(moves.map(\.0), [id])

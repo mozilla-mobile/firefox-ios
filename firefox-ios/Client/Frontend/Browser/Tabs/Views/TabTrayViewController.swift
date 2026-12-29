@@ -348,6 +348,7 @@ final class TabTrayViewController: UIViewController,
         UIAccessibility.isReduceTransparencyEnabled
     }
 
+    let tabGroupsTelemetry: TabGroupsTelemetry
     let windowUUID: WindowUUID
     var currentWindowUUID: UUID? { windowUUID }
 
@@ -355,12 +356,14 @@ final class TabTrayViewController: UIViewController,
          tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils(),
          themeManager: ThemeManager = AppContainer.shared.resolve(),
          logger: Logger = DefaultLogger.shared,
+         tabGroupsTelemetry: TabGroupsTelemetry = TabGroupsTelemetry(),
          windowUUID: WindowUUID,
          and notificationCenter: NotificationProtocol = NotificationCenter.default) {
         self.tabTrayState = TabTrayState(windowUUID: windowUUID, panelType: panelType)
         self.tabTrayUtils = tabTrayUtils
         self.themeManager = themeManager
         self.logger = logger
+        self.tabGroupsTelemetry = tabGroupsTelemetry
         self.notificationCenter = notificationCenter
         self.windowUUID = windowUUID
 

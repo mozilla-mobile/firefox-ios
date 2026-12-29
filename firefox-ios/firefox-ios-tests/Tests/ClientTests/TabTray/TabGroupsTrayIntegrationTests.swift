@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import Glean
 import Redux
 import Shared
 import struct SwiftUI.AnyView
@@ -198,24 +199,94 @@ final class TabGroupsTrayIntegrationTests: XCTestCase {
         XCTAssertEqual(subject.tabGroupShareURLs, [articleURL, URL(string: "https://example.com/private")!])
     }
 
+    func testCreateGroupFromSelection_recordsOnlyChangedTabsAndNewlyEmptiedGroups() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let windows = WindowManagerImplementation()
+        let manager = makeTabManager(in: windows)
+        defer { windows.windowWillClose(uuid: manager.windowUUID) }
+        let source = try groupManager.createGroup(title: "Work")
+        let first = manager.addTab(zombie: true, groupID: source)
+        let second = manager.addTab(zombie: true, groupID: source)
+        let glean = MockGleanWrapper()
+        let middleware = TabManagerMiddleware(windowManager: windows,
+                                              tabGroupsTelemetry: TabGroupsTelemetry(gleanWrapper: glean))
+        let create = TabGroupsAction.createTabGroup(name: "Home",
+                                                    icon: .sfSymbol("house"),
+                                                    color: TabGroupColorPalette.defaultColor,
+                                                    tabIDs: [first.tabUUID, first.tabUUID, "missing"],
+                                                    source: .tabSelected)
+
+        middleware.modernProvider(AppState(), create, manager.windowUUID)
+        let destination = try XCTUnwrap(first.groupID)
+        let noChange = TabGroupsAction.moveTab(first.tabUUID, toGroup: destination, source: .tabGroupsMenu)
+        middleware.modernProvider(AppState(), noChange, manager.windowUUID)
+
+        XCTAssertEqual(glean.savedEvents.count, 3)
+        XCTAssertTrue(glean.savedEvents.contains { $0 as AnyObject === GleanMetrics.TabGroups.customizedInCreation })
+        let move = TabGroupsAction.moveTab(second.tabUUID, toGroup: destination, source: .tabSelectorLongPress)
+        middleware.modernProvider(AppState(), move, manager.windowUUID)
+
+        let moves = glean.savedExtras.compactMap { $0 as? GleanMetrics.TabGroups.TabMovedExtra }
+        XCTAssertEqual(moves.map(\.source), ["selected_and_moved", "tab_selector_long_press"])
+        let deletions = glean.savedExtras.compactMap { $0 as? GleanMetrics.TabGroups.DeletedExtra }
+        XCTAssertEqual(deletions.map(\.source), ["all_tabs_moved_out"])
+    }
+
+    func testMoveSelectedTabs_recordsOneMovePerTabAndOneDeletionForTheEmptiedGroup() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let windows = WindowManagerImplementation()
+        let manager = makeTabManager(in: windows)
+        defer { windows.windowWillClose(uuid: manager.windowUUID) }
+        let group = try groupManager.createGroup(title: "Work")
+        let first = manager.addTab(zombie: true, groupID: group)
+        let second = manager.addTab(zombie: true, groupID: group)
+        let glean = MockGleanWrapper()
+        let middleware = TabManagerMiddleware(windowManager: windows,
+                                              tabGroupsTelemetry: TabGroupsTelemetry(gleanWrapper: glean))
+        let action = TabGroupsAction.moveSelectedTabs([first.tabUUID, second.tabUUID], toGroup: nil)
+
+        middleware.modernProvider(AppState(), action, manager.windowUUID)
+
+        XCTAssertEqual(glean.savedEvents.count, 3)
+        let moves = glean.savedExtras.compactMap { $0 as? GleanMetrics.TabGroups.TabMovedExtra }
+        XCTAssertEqual(moves.map(\.source), ["selected_and_moved", "selected_and_moved"])
+        let deletions = glean.savedExtras.compactMap { $0 as? GleanMetrics.TabGroups.DeletedExtra }
+        XCTAssertEqual(deletions.map(\.source), ["all_tabs_moved_out"])
+    }
+
+    func testGroupChanges_recordOnlySuccessfulEditsUngroupingAndDeletion() throws {
+        FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: true) }
+        let windows = WindowManagerImplementation()
+        let manager = makeTabManager(in: windows)
+        defer { windows.windowWillClose(uuid: manager.windowUUID) }
+        let work = try groupManager.createGroup(title: "Work")
+        let home = try groupManager.createGroup(title: "Home")
+        let glean = MockGleanWrapper()
+        let middleware = TabManagerMiddleware(windowManager: windows,
+                                              tabGroupsTelemetry: TabGroupsTelemetry(gleanWrapper: glean))
+        let actions: [TabGroupsAction] = [
+            .updateTabGroup(work, name: "Renamed", icon: TabGroup.defaultIcon, color: TabGroup.defaultColor),
+            .ungroupTabGroup(work),
+            .deleteTabGroup(home)
+        ]
+
+        for action in actions {
+            middleware.modernProvider(AppState(), action, manager.windowUUID)
+            middleware.modernProvider(AppState(), action, manager.windowUUID)
+        }
+
+        XCTAssertEqual(glean.savedEvents.count, 3)
+        XCTAssertTrue(glean.savedEvents.contains { $0 as AnyObject === GleanMetrics.TabGroups.edited })
+        XCTAssertTrue(glean.savedEvents.contains { $0 as AnyObject === GleanMetrics.TabGroups.ungrouped })
+        let deletion = try XCTUnwrap(glean.savedExtras.first as? GleanMetrics.TabGroups.DeletedExtra)
+        XCTAssertEqual(deletion.source, "three_dot_menu_setting")
+    }
+
     func testDeletingTheShownGroup_rebuildsTheGridAndRedrawsTheToolbarBadge() throws {
         let profile: Profile = AppContainer.shared.resolve()
         let windows = WindowManagerImplementation()
-        let manager = TabManagerImplementation(profile: profile,
-                                               imageStore: MockDiskImageStore(),
-                                               uuid: ReservedWindowUUID(uuid: .XCTestDefaultUUID, isNew: false),
-                                               tabDataStore: MockTabDataStore(),
-                                               tabGroupManager: groupManager,
-                                               isTabGroupsEnabled: true,
-                                               tabSessionStore: MockTabSessionStore(),
-                                               windowManager: windows)
-        DependencyHelperMock().bootstrapDependencies(injectedProfile: profile,
-                                                     injectedWindowManager: windows,
-                                                     injectedTabManager: manager)
-        StoreTestUtilityHelper.setupStore(with: recorder)
-        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: manager), uuid: manager.windowUUID)
+        let manager = makeTabManager(in: windows)
         defer { windows.windowWillClose(uuid: manager.windowUUID) }
-        trackForMemoryLeaks(manager)
         let survivor = manager.addTab(zombie: true)
         let group = try groupManager.createGroup(title: "Audit")
         let removed = manager.addTab(zombie: true, groupID: group)
@@ -364,13 +435,33 @@ final class TabGroupsTrayIntegrationTests: XCTestCase {
         XCTAssertEqual(groupRequests(), [.createTabGroup(name: "Work",
                                                          icon: TabGroup.defaultIcon,
                                                          color: TabGroupColorPalette.defaultColor,
-                                                         tabIDs: [tabs[1].tabUUID])])
+                                                         tabIDs: [tabs[1].tabUUID],
+                                                         source: .tabSelected)])
     }
 
     private func normalDisplayView(in subject: TabTrayViewController) throws -> TabDisplayView {
         try XCTUnwrap(subject.childPanelControllers.compactMap {
             $0.topViewController as? TabDisplayPanelViewController
         }.first { $0.panelType == .tabs }?.tabDisplayView)
+    }
+
+    private func makeTabManager(in windows: WindowManagerImplementation) -> TabManagerImplementation {
+        let profile: Profile = AppContainer.shared.resolve()
+        let manager = TabManagerImplementation(profile: profile,
+                                               imageStore: MockDiskImageStore(),
+                                               uuid: ReservedWindowUUID(uuid: .XCTestDefaultUUID, isNew: false),
+                                               tabDataStore: MockTabDataStore(),
+                                               tabGroupManager: groupManager,
+                                               isTabGroupsEnabled: true,
+                                               tabSessionStore: MockTabSessionStore(),
+                                               windowManager: windows)
+        DependencyHelperMock().bootstrapDependencies(injectedProfile: profile,
+                                                     injectedWindowManager: windows,
+                                                     injectedTabManager: manager)
+        StoreTestUtilityHelper.setupStore(with: recorder)
+        windows.newBrowserWindowConfigured(AppWindowInfo(tabManager: manager), uuid: manager.windowUUID)
+        trackForMemoryLeaks(manager)
+        return manager
     }
 
     private func makeNormalTabs(count: Int) -> [Tab] {
@@ -427,6 +518,7 @@ final class TabGroupsTrayIntegrationTests: XCTestCase {
     private func createSubject(featureEnabled: Bool,
                                selectedPanel: TabTrayPanelType = .tabs,
                                theme: Theme = LightTheme(),
+                               gleanWrapper: MockGleanWrapper = MockGleanWrapper(),
                                file: StaticString = #filePath,
                                line: UInt = #line) -> (TabTrayViewController, UINavigationController) {
         FxNimbus.shared.features.tabGroupsFeature.with { _ in TabGroupsFeature(enabled: featureEnabled) }
@@ -435,6 +527,7 @@ final class TabGroupsTrayIntegrationTests: XCTestCase {
         let subject = TabTrayViewController(panelType: selectedPanel,
                                             tabTrayUtils: utils,
                                             themeManager: MockThemeManager(currentTheme: theme),
+                                            tabGroupsTelemetry: TabGroupsTelemetry(gleanWrapper: gleanWrapper),
                                             windowUUID: .XCTestDefaultUUID)
         subject.layout = .compact
         subject.usesTabGroups = featureEnabled

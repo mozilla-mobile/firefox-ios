@@ -22,6 +22,7 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
     private let bookmarksSaver: BookmarksSaver
     private let summarizerNimbusUtils: SummarizerNimbusUtils
     private let summarizerConfigFactory: SummarizerConfigFactory
+    private let tabGroupsTelemetry: TabGroupsTelemetry
     private let tabsPanelTelemetry: TabsPanelTelemetryProtocol
     var bookmarksHandler: BookmarksHandler
 
@@ -45,7 +46,8 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
          summarizerNimbusUtility: SummarizerNimbusUtils = DefaultSummarizerNimbusUtils(),
          summarizerConfigFactory: SummarizerConfigFactory = SummarizerMiddleware(),
          bookmarksSaver: BookmarksSaver? = nil,
-         tabsPanelTelemetry: TabsPanelTelemetryProtocol = TabsPanelTelemetry()
+         tabsPanelTelemetry: TabsPanelTelemetryProtocol = TabsPanelTelemetry(),
+         tabGroupsTelemetry: TabGroupsTelemetry = TabGroupsTelemetry()
     ) {
         self.summarizerNimbusUtils = summarizerNimbusUtility
         self.summarizerConfigFactory = summarizerConfigFactory
@@ -55,6 +57,7 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         self.windowManager = windowManager
         self.bookmarksSaver = bookmarksSaver ?? DefaultBookmarksSaver(profile: profile)
         self.tabsPanelTelemetry = tabsPanelTelemetry
+        self.tabGroupsTelemetry = tabGroupsTelemetry
     }
 
     lazy var tabsPanelProvider: Middleware<AppState> = (legacyProvider, modernProvider)
@@ -394,25 +397,43 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         guard let tabManager = groupedTabManager(for: windowUUID, isPrivateMode: false) else { return }
         let isBrowsingNormally = tabManager.selectedTab?.isPrivate != true
         switch action {
-        case .selectTabGroup(let groupID):
+        case let .selectTabGroup(groupID, source):
+            let previous = source == .tabTrayIconLongPress
+                ? tabManager.selectedTab.flatMap(tabManager.tabGroupID(of:))
+                : tabManager.selectedTabGroupID
             tabManager.selectTabGroup(groupID, selectingTab: isBrowsingNormally)
-        case let .createTabGroup(name, icon, color, tabIDs, url):
+            if previous != groupID, tabManager.selectedTabGroupID == groupID {
+                tabGroupsTelemetry.switched(source: source)
+            }
+        case let .createTabGroup(name, icon, color, tabIDs, url, source):
+            let moves = TabGroupsTelemetry.Moves(tabIDs, in: tabManager)
             guard let groupID = tabManager.createTabGroup(name: name, icon: icon, color: color, tabIDs: tabIDs) else {
                 return
             }
+            let customized = icon != TabGroup.defaultIcon || !TabGroupColorPalette.isDefault(color)
+            tabGroupsTelemetry.created(source: source, customized: customized)
             if tabIDs.isEmpty {
                 let request = url.map { URLRequest(url: $0) }
                 let tab = tabManager.addTab(request, afterTab: nil, zombie: false, isPrivate: false, groupID: groupID)
                 if isBrowsingNormally { tabManager.selectTab(tab) }
-            } else if isBrowsingNormally {
-                tabManager.selectTabGroup(groupID, selectingTab: true)
+            } else {
+                tabGroupsTelemetry.recordMoves(moves, in: tabManager, source: source.moveSource)
+                if isBrowsingNormally { tabManager.selectTabGroup(groupID, selectingTab: true) }
             }
         case let .updateTabGroup(groupID, name, icon, color):
+            let previous = tabManager.tabGroupManager?.group(withID: groupID)
             tabManager.updateTabGroup(groupID, name: name, icon: icon, color: color)
-        case let .moveTab(tabID, groupID):
+            if let previous, let updated = tabManager.tabGroupManager?.group(withID: groupID), updated != previous {
+                tabGroupsTelemetry.edited()
+            }
+        case let .moveTab(tabID, groupID, source):
+            let moves = TabGroupsTelemetry.Moves([tabID], in: tabManager)
             tabManager.moveTabs([tabID], toGroup: groupID)
+            tabGroupsTelemetry.recordMoves(moves, in: tabManager, source: source)
         case let .moveSelectedTabs(tabIDs, groupID):
+            let moves = TabGroupsTelemetry.Moves(tabIDs, in: tabManager)
             tabManager.moveTabs(tabIDs, toGroup: groupID)
+            tabGroupsTelemetry.recordMoves(moves, in: tabManager, source: .selectedAndMoved)
             tabManager.selectTabGroup(groupID, selectingTab: false)
             if isBrowsingNormally, let tabID = tabIDs.last, let tab = tabManager.getTabForUUID(uuid: tabID) {
                 tabManager.selectTab(tab)
@@ -431,12 +452,14 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         case .ungroupTabGroup(let groupID):
             do {
                 try tabManager.ungroupTabGroup(groupID)
+                tabGroupsTelemetry.ungrouped()
             } catch {
                 logger.log("Could not ungroup tab group: \(error)", level: .warning, category: .tabs)
             }
         case .deleteTabGroup(let groupID):
             do {
                 try tabManager.deleteTabGroup(groupID)
+                tabGroupsTelemetry.deleted(source: .threeDotMenuSetting)
             } catch {
                 logger.log("Could not delete tab group: \(error)", level: .warning, category: .tabs)
             }

@@ -135,6 +135,9 @@ SyncSettings:
 System:
   description: Corresponds to interactions with iOS system functionality.
 
+TabGroups:
+  description: Corresponds to creating, managing and switching tab groups.
+
 TabsPanel:
   description: Corresponds to all things related to the tab panel.
 

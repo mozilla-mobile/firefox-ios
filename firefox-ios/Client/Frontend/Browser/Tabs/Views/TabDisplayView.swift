@@ -443,7 +443,8 @@ final class TabDisplayView: UIView,
 
     private func moveTabFromCard(_ tabID: TabUUID, to groupID: TabGroupID?) {
         guard self.groupID(of: tabID) != groupID else { return }
-        store.dispatch(TabGroupsAction.moveTab(tabID, toGroup: groupID), forWindowUUID: windowUUID)
+        let action = TabGroupsAction.moveTab(tabID, toGroup: groupID, source: .tabGroupsMenu)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 
     private func groupID(of tabID: TabUUID) -> TabGroupID? {
