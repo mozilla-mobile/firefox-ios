@@ -97,6 +97,16 @@ final class TabTrayScreen {
         XCTAssertEqual(tabCell.label, expectedLabel, "The tab cell label is incorrect.")
     }
 
+    func createTabGroup(named name: String) {
+        sel.GROUPS_MENU.element(in: app).waitAndTap()
+        sel.NEW_GROUP_BUTTON.element(in: app).waitAndTap()
+        let field = sel.GROUP_NAME_FIELD.element(in: app)
+        field.waitAndTap()
+        field.typeText(name)
+        sel.SAVE_GROUP_BUTTON.element(in: app).waitAndTap()
+        BaseTestCase().mozWaitForElementToNotExist(field)
+    }
+
     func tapOnNewTabButton() {
         newTabButton.waitAndTap()
     }

@@ -92,6 +92,7 @@ extension TabTrayViewController {
             moreAccessibilityLabel: String.TabGroups.Accessibility.OptionsButton,
             colors: colors)
         topHost.rootView = TabGroupsTrayUI(model: model,
+                                           telemetry: tabGroupsTelemetry,
                                            menuModel: menuModel,
                                            pickerModel: makeTabGroupsPickerModel(),
                                            privateTabCount: tabDisplayView(for: .privateTabs)?.tabsState.tabs.count ?? 0,
@@ -156,7 +157,7 @@ extension TabTrayViewController {
             showSelectedTabs()
         case .createGroupFromSelection:
             let ids = orderedSelectedTabIDs
-            if !ids.isEmpty { showGroupEditor(tabIDs: ids) }
+            if !ids.isEmpty { showGroupEditor(tabIDs: ids, source: .tabSelected) }
         }
     }
 
@@ -231,16 +232,23 @@ extension TabTrayViewController {
     }
 
     func selectTabGroup(_ groupID: TabGroupID?) {
-        store.dispatch(TabGroupsAction.selectTabGroup(groupID), forWindowUUID: windowUUID)
+        let action = TabGroupsAction.selectTabGroup(groupID, source: .tabGroupsMenu)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 
-    private func showGroupEditor(group: TabGroup? = nil, tabIDs: [TabUUID] = []) {
+    private func showGroupEditor(group: TabGroup? = nil,
+                                 tabIDs: [TabUUID] = [],
+                                 source: TabGroupsTelemetry.CreationSource = .tabGroupsMenu) {
         navigationHandler?.showTabGroupEditor(group: group) { [weak self] name, icon, color in
             guard let self else { return }
             let action: TabGroupsAction = if let group {
                 .updateTabGroup(group.id, name: name, icon: icon, color: color)
             } else {
-                .createTabGroup(name: name, icon: icon, color: color, tabIDs: tabIDs)
+                .createTabGroup(name: name,
+                                icon: icon,
+                                color: color,
+                                tabIDs: tabIDs,
+                                source: source)
             }
             store.dispatch(TabSelectionAction.endSelection, forWindowUUID: self.windowUUID)
             store.dispatch(action, forWindowUUID: self.windowUUID)
@@ -264,6 +272,7 @@ extension TabTrayViewController {
         case .deleteGroup:
             if let group { confirmGroupOperation(group, kind: .delete) }
         case .shareGroup:
+            guard group != nil else { return }
             let urls = tabGroupShareURLs
             guard !urls.isEmpty else { return }
             navigationHandler?.shareTabGroup(urls: urls, sourceView: tabGroupsTopHost?.view ?? view)

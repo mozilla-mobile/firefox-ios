@@ -1,0 +1,254 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# This file defines the metrics that are recorded by the Glean SDK. They are
+# automatically converted to Swift code at build time using the `glean_parser`
+# PyPI package.
+
+# This file is organized (roughly) alphabetically by metric names
+# for easy navigation
+
+---
+$schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
+
+$tags:
+  - TabGroups
+
+tab_groups:
+  created:
+    type: event
+    description: |
+      Recorded when the user saves a new tab group. Editing an existing group does not count.
+    extra_keys:
+      source:
+        type: string
+        description: |
+          Where the user started creating the group (TabGroupsTelemetry.CreationSource).
+          - tab_tray_icon_long_press — long-press the tabs button in the toolbar.
+          - tab_selected — create a group from selected tabs in the tab tray.
+          - tab_groups_menu — use the group picker or a tab card's context menu.
+          - open_in_tab_group — open a link in a new group from the link's context menu.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - TabsPanel
+        - Toolbar
+        - ContextMenu
+
+  creation_flow_cancelled:
+    type: event
+    description: |
+      Recorded when the user cancels creation or swipes down to dismiss the new group editor without saving.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  creation_flow_started:
+    type: event
+    description: |
+      Recorded when the user opens the new group editor.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  customized_in_creation:
+    type: event
+    description: |
+      Recorded when the user saves a new group with a non-default icon or color.
+      Recorded once alongside created, even if both the icon and color changed.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  deleted:
+    type: event
+    description: |
+      Recorded once per group when the user confirms deletion or moves the last tab out.
+      Closing tabs and ungrouping do not count as deletion.
+    extra_keys:
+      source:
+        type: string
+        description: |
+          How the group was removed (TabGroupsTelemetry.DeletionSource).
+          - all_tabs_moved_out — the user moved the last tab out of the group.
+          - three_dot_menu_setting — the user confirmed deletion of the group and its tabs in the three-dot menu.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  deletion_flow_cancelled:
+    type: event
+    description: |
+      Recorded when the user chooses Cancel in the delete group alert.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  deletion_flow_started:
+    type: event
+    description: |
+      Recorded when the user chooses Delete in the group's three-dot menu, before confirming.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  edit_flow_cancelled:
+    type: event
+    description: |
+      Recorded when the user cancels an edit or swipes down to dismiss the editor without saving.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  edit_flow_started:
+    type: event
+    description: |
+      Recorded when the user opens the editor for an existing group.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  edited:
+    type: event
+    description: |
+      Recorded when the user changes the title, icon or color of an existing group.
+      Saving unchanged values records neither an edit nor a cancellation.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+
+  shared:
+    type: event
+    description: |
+      Recorded when the user completes a share action for a tab group in the iOS share sheet.
+      Dismissing the sheet without sharing does not count.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - ShareSheet
+
+  switched:
+    type: event
+    description: |
+      Recorded when the user switches groups or returns to All Tabs using the group picker
+      or the toolbar long-press menu. Creating a group or moving tabs does not count as a switch.
+    extra_keys:
+      source:
+        type: string
+        description: |
+          Where the user chose the destination (TabGroupsTelemetry.SwitchSource).
+          - tab_tray_icon_long_press — the toolbar tabs button's long-press menu.
+          - tab_groups_menu — the group picker in the tab tray.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - TabsPanel
+        - Toolbar
+
+  tab_groups_menu_tapped:
+    type: event
+    description: |
+      Recorded when the user presses the group picker in the tab tray, even if no group is selected.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - TabsPanel
+
+  tab_moved:
+    type: event
+    description: |
+      Recorded once for each tab the user moves into, out of or between groups,
+      including moves into a newly created group. Tabs that stay in the same group do not count.
+    extra_keys:
+      source:
+        type: string
+        description: |
+          Where the user started the move (TabGroupsTelemetry.MoveSource).
+          - selected_and_moved — selection mode in the tab tray.
+          - tab_groups_menu — a tab card's context menu.
+          - tab_selector_long_press — the toolbar tabs button's long-press menu.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+    metadata:
+      tags:
+        - TabsPanel
+        - Toolbar
+        - ContextMenu
+
+  ungrouped:
+    type: event
+    description: |
+      Recorded when the user confirms Ungroup. The tabs stay open.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17697
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37319
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never

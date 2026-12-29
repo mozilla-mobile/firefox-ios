@@ -1012,6 +1012,7 @@ final class BrowserCoordinator: BaseCoordinator,
               !router.isPresenting else { return }
         let editor = TabGroupEditorView(windowUUID: windowUUID,
                                         themeManager: themeManager,
+                                        telemetry: TabGroupsTelemetry(gleanWrapper: glean),
                                         onCancel: { [weak self] in self?.router.dismiss(animated: true) }
         ) { [weak self] name, icon, color in
             guard TabGroupsFeatureFlag.isEnabled, let self else { return }
@@ -1025,11 +1026,12 @@ final class BrowserCoordinator: BaseCoordinator,
                                                           icon: icon,
                                                           color: color,
                                                           tabIDs: movingTabID.map { [$0] } ?? [],
-                                                          url: url),
+                                                          url: url,
+                                                          source: url == nil ? .tabTrayIconLongPress : .openInTabGroup),
                            forWindowUUID: self.windowUUID)
             self.router.dismiss(animated: true)
         }
-        router.present(editor.sheet(), animated: true)
+        editor.present(in: router)
     }
 
     func openInNewTab(url: URL, isPrivate: Bool, selectNewTab: Bool) {

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Common
 import XCTest
 
 class TelemetryTabsPanelTests: TelemetryTestCase {
@@ -12,6 +13,14 @@ class TelemetryTabsPanelTests: TelemetryTestCase {
         try await super.setUp()
         toolBarScreen = ToolbarScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
+    }
+
+    override func setUpLaunchArguments() {
+        if name.contains("testCreatingGroupFromTrayRecordsMenuTapAndCreationSource") {
+            launchArguments += ["\(LaunchArguments.LoadExperiment)defaultEnabledOn",
+                                "\(LaunchArguments.ExperimentFeatureName)tab-groups-feature"]
+        }
+        super.setUpLaunchArguments()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/4567972
@@ -38,6 +47,21 @@ class TelemetryTabsPanelTests: TelemetryTestCase {
             extras: ["mode": "normal"],
             count: 2
         )
+    }
+
+    func testCreatingGroupFromTrayRecordsMenuTapAndCreationSource() throws {
+        try XCTSkipIf(isFirefox || isFirefoxBeta, "Requires a local Tab Groups experiment override.")
+        toolBarScreen.assertTabsButtonExists()
+        toolBarScreen.tapOnTabsButton()
+        tabTrayScreen.createTabGroup(named: "Work")
+
+        telemetry.assertEventRecorded(
+            category: "tab_groups",
+            name: "created",
+            extras: ["source": "tab_groups_menu"]
+        )
+        telemetry.assertEventRecorded(category: "tab_groups", name: "tab_groups_menu_tapped", submission: .appSubmitted)
+        telemetry.assertEventRecorded(category: "tab_groups", name: "creation_flow_started", submission: .appSubmitted)
     }
 
     private func openNewTabFromTabTray() {

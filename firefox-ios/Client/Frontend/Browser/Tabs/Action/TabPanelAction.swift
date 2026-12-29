@@ -126,11 +126,16 @@ enum TabSelectionAction: ModernAction, Equatable {
 /// Tab group changes requested from the tab tray, applied to the window's tab manager by `TabManagerMiddleware`.
 enum TabGroupsAction: ModernAction, Equatable {
     /// Shows the group, or All Tabs when nil.
-    case selectTabGroup(TabGroupID?)
+    case selectTabGroup(TabGroupID?, source: TabGroupsTelemetry.SwitchSource)
     /// Creates a group with the tabs, or with a new tab opening `url` when there are none.
-    case createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID], url: URL? = nil)
+    case createTabGroup(name: String,
+                        icon: TabGroupIcon,
+                        color: CodableColor,
+                        tabIDs: [TabUUID],
+                        url: URL? = nil,
+                        source: TabGroupsTelemetry.CreationSource)
     case updateTabGroup(TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor)
-    case moveTab(TabUUID, toGroup: TabGroupID?)
+    case moveTab(TabUUID, toGroup: TabGroupID?, source: TabGroupsTelemetry.MoveSource)
     /// Moves the tabs picked in selection mode, then shows the group they moved to.
     case moveSelectedTabs([TabUUID], toGroup: TabGroupID?)
     /// Opens a link in a new tab of the group, or of All Tabs when nil, and shows it.

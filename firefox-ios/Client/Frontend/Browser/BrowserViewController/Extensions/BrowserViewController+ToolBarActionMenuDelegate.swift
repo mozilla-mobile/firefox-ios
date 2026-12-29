@@ -440,12 +440,14 @@ extension BrowserViewController {
 
     private func switchToToolbarGroup(_ groupID: UUID?) {
         guard TabGroupsFeatureFlag.isEnabled, tabManager.selectedTab?.isPrivate != true else { return }
-        store.dispatch(TabGroupsAction.selectTabGroup(groupID), forWindowUUID: windowUUID)
+        let action = TabGroupsAction.selectTabGroup(groupID, source: .tabTrayIconLongPress)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 
     private func moveTab(_ tabID: TabUUID?, toGroup groupID: UUID?) {
         guard TabGroupsFeatureFlag.isEnabled, let tabID, tabManager.selectedTab?.isPrivate == false,
               tabManager.canMoveTabs(toGroup: groupID) else { return }
-        store.dispatch(TabGroupsAction.moveTab(tabID, toGroup: groupID), forWindowUUID: windowUUID)
+        let action = TabGroupsAction.moveTab(tabID, toGroup: groupID, source: .tabSelectorLongPress)
+        store.dispatch(action, forWindowUUID: windowUUID)
     }
 }

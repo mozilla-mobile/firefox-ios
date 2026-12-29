@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import Glean
 import Redux
 import XCTest
 import TestKit
@@ -884,12 +885,48 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         setFeatureFlag(.tabGroups, isEnabled: false)
         let groupID = TabGroupID()
 
-        createSubject().modernProvider(appState, TabGroupsAction.selectTabGroup(groupID), .XCTestDefaultUUID)
-        createSubject().modernProvider(appState, TabGroupsAction.deleteTabGroup(groupID), .XCTestDefaultUUID)
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+        let action = TabGroupsAction.selectTabGroup(groupID, source: .tabGroupsMenu)
+        subject.modernProvider(appState, action, .XCTestDefaultUUID)
+        subject.modernProvider(appState, TabGroupsAction.deleteTabGroup(groupID), .XCTestDefaultUUID)
 
+        XCTAssertTrue(gleanWrapper.savedEvents.isEmpty)
         XCTAssertTrue(mockTabManager.selectTabGroupCalledWith.isEmpty)
         XCTAssertTrue(mockTabManager.deletedTabGroupIDs.isEmpty)
         XCTAssertTrue(mockStore.dispatchedActions.isEmpty)
+    }
+
+    @MainActor
+    func testSelectTabGroup_recordsOnlyChangesFromTheCurrentDestination() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+        let groupID = TabGroupID()
+        let action = TabGroupsAction.selectTabGroup(groupID, source: .tabGroupsMenu)
+
+        subject.modernProvider(appState, action, .XCTestDefaultUUID)
+        subject.modernProvider(appState, action, .XCTestDefaultUUID)
+
+        XCTAssertEqual(gleanWrapper.savedEvents.count, 1)
+        let extra = try XCTUnwrap(gleanWrapper.savedExtras.first as? GleanMetrics.TabGroups.SwitchedExtra)
+        XCTAssertEqual(extra.source, "tab_groups_menu")
+    }
+
+    @MainActor
+    func testSwitchFromToolbar_comparesWithBrowserTabWhenTheTrayAlreadyShowsTheDestination() throws {
+        setFeatureFlag(.tabGroups, isEnabled: true)
+        let gleanWrapper = MockGleanWrapper()
+        let subject = createSubject(gleanWrapper: gleanWrapper)
+        let groupID = TabGroupID()
+        mockTabManager.selectedTabGroupID = groupID
+        mockTabManager.selectedTab = createTab(profile: mockProfile)
+        let action = TabGroupsAction.selectTabGroup(groupID, source: .tabTrayIconLongPress)
+
+        subject.modernProvider(appState, action, .XCTestDefaultUUID)
+
+        let extra = try XCTUnwrap(gleanWrapper.savedExtras.first as? GleanMetrics.TabGroups.SwitchedExtra)
+        XCTAssertEqual(extra.source, "tab_tray_icon_long_press")
     }
 
     @MainActor
@@ -900,7 +937,8 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
             mockTabManager.selectTabGroupCalledWith.removeAll()
             mockTabManager.selectedTab = Tab(profile: mockProfile, isPrivate: isPrivate, windowUUID: .XCTestDefaultUUID)
 
-            createSubject().modernProvider(appState, TabGroupsAction.selectTabGroup(groupID), .XCTestDefaultUUID)
+            let action = TabGroupsAction.selectTabGroup(groupID, source: .tabGroupsMenu)
+            createSubject().modernProvider(appState, action, .XCTestDefaultUUID)
 
             XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.groupID), [groupID])
             XCTAssertEqual(mockTabManager.selectTabGroupCalledWith.map(\.selectingTab), [!isPrivate])
@@ -939,7 +977,8 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
                                                     icon: TabGroup.defaultIcon,
                                                     color: TabGroup.defaultColor,
                                                     tabIDs: [],
-                                                    url: url)
+                                                    url: url,
+                                                    source: .openInTabGroup)
 
         createSubject().modernProvider(appState, action, .XCTestDefaultUUID)
 
@@ -1018,8 +1057,11 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
     func testCreateTabGroup_thatTheTabManagerRejectsAddsNoTab() {
         setFeatureFlag(.tabGroups, isEnabled: true)
         mockTabManager.createTabGroupResult = nil
+        let gleanWrapper = MockGleanWrapper()
 
-        createSubject().modernProvider(appState, createGroupAction(tabIDs: []), .XCTestDefaultUUID)
+        createSubject(gleanWrapper: gleanWrapper).modernProvider(appState, createGroupAction(tabIDs: []), .XCTestDefaultUUID)
+
+        XCTAssertTrue(gleanWrapper.savedEvents.isEmpty)
 
         XCTAssertFalse(mockTabManager.addTabWasCalled)
         XCTAssertTrue(mockTabManager.lastSelectedTabs.isEmpty)
@@ -1032,7 +1074,7 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         let groupID = TabGroupID()
         let actions: [TabGroupsAction] = [
             .updateTabGroup(groupID, name: "Renamed", icon: TabGroup.defaultIcon, color: TabGroup.defaultColor),
-            .moveTab("tab", toGroup: groupID),
+            .moveTab("tab", toGroup: groupID, source: .tabGroupsMenu),
             .ungroupTabGroup(groupID),
             .deleteTabGroup(groupID)
         ]
@@ -1108,7 +1150,8 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
             let panel = TabsPanelState(windowUUID: .XCTestDefaultUUID, isPrivateMode: isPrivatePanel)
             let state = AppState(presentedComponents: PresentedComponentsState(components: [.tabsPanel(panel)]))
 
-            createSubject().modernProvider(state, TabGroupsAction.selectTabGroup(nil), .XCTestDefaultUUID)
+            let action = TabGroupsAction.selectTabGroup(nil, source: .tabGroupsMenu)
+            createSubject().modernProvider(state, action, .XCTestDefaultUUID)
 
             let refresh = try XCTUnwrap(mockStore.dispatchedActions.last as? TabPanelMiddlewareAction)
             XCTAssertEqual(refresh.actionType as? TabPanelMiddlewareActionType, .refreshTabs)
@@ -1134,7 +1177,8 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         for groupToShow in [TabGroupID?.none, groupID] {
             mockStore.dispatchedModernActions.removeAll()
 
-            createSubject().modernProvider(appState, TabGroupsAction.selectTabGroup(groupToShow), .XCTestDefaultUUID)
+            let action = TabGroupsAction.selectTabGroup(groupToShow, source: .tabGroupsMenu)
+            createSubject().modernProvider(appState, action, .XCTestDefaultUUID)
 
             let actions = mockStore.dispatchedModernActions
             let configurations = actions.compactMap { action -> TabGroupsToolbarButtonConfiguration? in
@@ -1329,15 +1373,20 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
 
     // MARK: - Helpers
     private func createGroupAction(tabIDs: [TabUUID]) -> TabGroupsAction {
-        .createTabGroup(name: "Work", icon: TabGroup.defaultIcon, color: TabGroup.defaultColor, tabIDs: tabIDs)
+        .createTabGroup(name: "Work",
+                        icon: TabGroup.defaultIcon,
+                        color: TabGroup.defaultColor,
+                        tabIDs: tabIDs,
+                        source: tabIDs.isEmpty ? .tabGroupsMenu : .tabSelected)
     }
 
-    private func createSubject() -> TabManagerMiddleware {
+    private func createSubject(gleanWrapper: MockGleanWrapper = MockGleanWrapper()) -> TabManagerMiddleware {
         return TabManagerMiddleware(
             profile: mockProfile,
             windowManager: mockWindowManager,
             summarizerConfigFactory: mockSummarizerConfigFactory,
-            tabsPanelTelemetry: mockTabsPanelTelemetry
+            tabsPanelTelemetry: mockTabsPanelTelemetry,
+            tabGroupsTelemetry: TabGroupsTelemetry(gleanWrapper: gleanWrapper)
         )
     }
 

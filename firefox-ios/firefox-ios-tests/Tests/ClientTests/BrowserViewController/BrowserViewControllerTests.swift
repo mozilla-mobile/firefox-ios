@@ -941,9 +941,11 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         try XCTUnwrap(menuActions(in: moveMenu).first { $0.title == "Work" }).performWithSender(nil, target: nil)
         try XCTUnwrap(menuActions(in: moveMenu).first).performWithSender(nil, target: nil)
 
-        XCTAssertEqual(groupRequests(), [.selectTabGroup(groupID),
-                                         .moveTab(mobileTab.tabUUID, toGroup: groupID),
-                                         .moveTab(mobileTab.tabUUID, toGroup: nil)])
+        XCTAssertEqual(groupRequests(), [
+            .selectTabGroup(groupID, source: .tabTrayIconLongPress),
+            .moveTab(mobileTab.tabUUID, toGroup: groupID, source: .tabSelectorLongPress),
+            .moveTab(mobileTab.tabUUID, toGroup: nil, source: .tabSelectorLongPress)
+        ])
     }
 
     func testNativeToolbarTabsMenu_usesBrowserGroupWhenTrayDestinationDiffers() async throws {

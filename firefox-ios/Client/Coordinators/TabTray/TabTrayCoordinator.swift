@@ -43,18 +43,21 @@ final class TabTrayCoordinator: BaseCoordinator,
     private let tabManager: TabManager
     private let tabTrayUtils: TabTrayUtils
     private let themeManager: ThemeManager
+    private let tabGroupsTelemetry: TabGroupsTelemetry
 
     init(router: Router,
          tabTraySection: TabTrayPanelType,
          profile: Profile,
          tabManager: TabManager,
          tabTrayUtils: TabTrayUtils = DefaultTabTrayUtils(),
-         themeManager: ThemeManager = AppContainer.shared.resolve()
+         themeManager: ThemeManager = AppContainer.shared.resolve(),
+         tabGroupsTelemetry: TabGroupsTelemetry = TabGroupsTelemetry()
     ) {
         self.profile = profile
         self.tabManager = tabManager
         self.tabTrayUtils = tabTrayUtils
         self.themeManager = themeManager
+        self.tabGroupsTelemetry = tabGroupsTelemetry
         super.init(router: router)
         initializeTabTrayViewController(panelType: tabTraySection)
     }
@@ -66,7 +69,9 @@ final class TabTrayCoordinator: BaseCoordinator,
     }
 
     private func initializeTabTrayViewController(panelType: TabTrayPanelType) {
-        let tabTrayViewController = TabTrayViewController(panelType: panelType, windowUUID: tabManager.windowUUID)
+        let tabTrayViewController = TabTrayViewController(panelType: panelType,
+                                                          tabGroupsTelemetry: tabGroupsTelemetry,
+                                                          windowUUID: tabManager.windowUUID)
         router.setRootViewController(tabTrayViewController)
         self.tabTrayViewController = tabTrayViewController
         tabTrayViewController.childPanelControllers = makeChildPanels(dragAndDropDelegate: tabTrayViewController)
@@ -168,12 +173,13 @@ final class TabTrayCoordinator: BaseCoordinator,
                                         icon: group?.icon ?? TabGroup.defaultIcon,
                                         color: group?.color ?? TabGroupColorPalette.defaultColor,
                                         isEditing: group != nil,
+                                        telemetry: tabGroupsTelemetry,
                                         onCancel: { [weak self] in self?.router.dismiss(animated: true) }
         ) { [weak self] name, icon, color in
             onSave(name, icon, color)
             self?.router.dismiss(animated: true)
         }
-        router.present(editor.sheet(), animated: true)
+        editor.present(in: router)
     }
 
     @discardableResult
@@ -192,6 +198,9 @@ final class TabTrayCoordinator: BaseCoordinator,
 
     func shareTabGroup(urls: [URL], sourceView: UIView) {
         let activity = UIActivityViewController(activityItems: urls, applicationActivities: nil)
+        activity.completionWithItemsHandler = { [tabGroupsTelemetry] _, completed, _, _ in
+            if completed { tabGroupsTelemetry.shared() }
+        }
         activity.popoverPresentationController?.sourceView = sourceView
         activity.popoverPresentationController?.sourceRect = sourceView.bounds
         router.present(activity, animated: true)
@@ -199,7 +208,11 @@ final class TabTrayCoordinator: BaseCoordinator,
 
     func showTabGroupConfirmation(_ model: TabGroupsConfirmationViewModel, onConfirm: @escaping @MainActor () -> Void) {
         let alert = UIAlertController(title: model.title, message: model.message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: model.cancelTitle, style: .cancel))
+        let isDeleting = model.kind == .delete
+        if isDeleting { tabGroupsTelemetry.deletionFlowStarted() }
+        alert.addAction(UIAlertAction(title: model.cancelTitle, style: .cancel) { [tabGroupsTelemetry] _ in
+            if isDeleting { tabGroupsTelemetry.deletionFlowCancelled() }
+        })
         alert.addAction(UIAlertAction(title: model.actionTitle, style: .destructive) { _ in
             Task { @MainActor in onConfirm() }
         })

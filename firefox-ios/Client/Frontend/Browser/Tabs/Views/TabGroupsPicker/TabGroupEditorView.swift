@@ -102,6 +102,7 @@ struct TabGroupEditorView: ThemeableView {
                    localizedName: String.TabGroups.IconNames.Chart)
     ]
 
+    private let telemetry: TabGroupsTelemetry
     let isEditing: Bool
     let onCancel: () -> Void
     let onSave: (String, TabGroupIcon, CodableColor) -> Void
@@ -123,13 +124,18 @@ struct TabGroupEditorView: ThemeableView {
          icon: TabGroupIcon = TabGroup.defaultIcon,
          color: CodableColor = TabGroupColorPalette.defaultColor,
          isEditing: Bool = false,
+         telemetry: TabGroupsTelemetry = TabGroupsTelemetry(),
          onCancel: @escaping () -> Void,
          onSave: @escaping (String, TabGroupIcon, CodableColor) -> Void) {
         self.isEditing = isEditing
         self.windowUUID = windowUUID
         self.themeManager = themeManager
         self.theme = themeManager.resolveTheme(for: windowUUID, privateOverride: false)
-        self.onCancel = onCancel
+        self.telemetry = telemetry
+        self.onCancel = {
+            telemetry.editorCancelled(isEditing: isEditing)
+            onCancel()
+        }
         self.onSave = onSave
         _name = State(initialValue: name)
         _icon = State(initialValue: icon)
@@ -447,11 +453,14 @@ extension CodableColor {
 }
 
 extension TabGroupEditorView {
-    func sheet() -> UIHostingController<TabGroupEditorView> {
+    func present(in router: Router) {
         let host = UIHostingController(rootView: self)
         host.modalPresentationStyle = .pageSheet
         host.sheetPresentationController?.detents = [.large()]
-        return host
+        telemetry.editorOpened(isEditing: isEditing)
+        router.present(host, animated: true) { [telemetry, isEditing] in
+            telemetry.editorCancelled(isEditing: isEditing)
+        }
     }
 }
 
