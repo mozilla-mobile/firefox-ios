@@ -40,6 +40,7 @@ enum FeatureFlagID: String, CaseIterable {
     case homepageAnimatedCenterSearchBar
     case homepageStoryCategories
     case homepageTrackerBlockerModule
+    case homepageWebWidget
     case hostedSummarizer
     case hostedSummarizerShakeGesture
     case hostedSummarizerToolbarEntrypoint
@@ -90,6 +91,7 @@ enum FeatureFlagID: String, CaseIterable {
     case vpnLeakGuardToast
     case vpnOnboardingSheet
     case vpnReconnectAtLaunch
+    case vpnReloadAfterExpiredPass
     case vpnStatusPill
     case wallpaperEngagementSheet
     case waybackMachine
@@ -147,6 +149,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .homepageAnimatedCenterSearchBar,
                 .homepageStoryCategories,
                 .homepageTrackerBlockerModule,
+                .homepageWebWidget,
                 .hostedSummarizer,
                 .httpsUpgrade,
                 .improvedAppStoreReviewTriggerFeature,
@@ -184,6 +187,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .vpnLeakGuardToast,
                 .vpnOnboardingSheet,
                 .vpnReconnectAtLaunch,
+                .vpnReloadAfterExpiredPass,
                 .vpnStatusPill,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:

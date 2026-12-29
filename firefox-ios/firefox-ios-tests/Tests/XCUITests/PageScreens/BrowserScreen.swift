@@ -53,6 +53,19 @@ final class BrowserScreen {
         }
     }
 
+    /// Negative variant of `assertAddressBarValueEquals`: waits for `expected`, then checks it holds for
+    /// `stableDuration`, so a late inline autocompletion still fails the check.
+    func assertAddressBarValueStaysEqual(_ expected: String, for stableDuration: TimeInterval = 2) {
+        assertAddressBarValueEquals(expected)
+        let changes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", expected),
+                                                object: addressBar)
+        changes.isInverted = true
+        guard XCTWaiter().wait(for: [changes], timeout: stableDuration) == .completed else {
+            XCTFail("Expected the address bar to stay '\(expected)', found '\(addressBar.value as? String ?? "nil")'")
+            return
+        }
+    }
+
     /// Typing over a selected URL replaces it, so the field starts with `typedText`, possibly followed by an
     /// inline autocompletion, and none of `previousValue` is left.
     func assertAddressBarReplaced(_ previousValue: String, byTyping typedText: String, timeout: TimeInterval = TIMEOUT) {
@@ -481,21 +494,11 @@ final class BrowserScreen {
         } else {
             addressBar.press(forDuration: 1)
         }
-        if #unavailable(iOS 16) {
-            // The edit callout is a system menu item on iOS 15 rather than an otherElements
-            // button, and a longer press starts a drag lift instead of showing the callout.
-            let pasteMenuItem = app.menuItems["Paste"]
-            if !pasteMenuItem.exists {
-                addressBar.press(forDuration: 0.8)
-            }
-            pasteMenuItem.waitAndTap()
-        } else {
-            let pasteButton = sel.PASTE_BUTTON.element(in: app)
-            if !pasteButton.exists {
-                addressBar.press(forDuration: 1)
-            }
-            pasteButton.waitAndTap()
+        let pasteButton = sel.PASTE_BUTTON.element(in: app)
+        if !pasteButton.exists {
+            addressBar.press(forDuration: 1)
         }
+        pasteButton.waitAndTap()
         BaseTestCase().mozWaitForValueContains(addressBar, value: value)
     }
 
@@ -591,7 +594,7 @@ final class BrowserScreen {
         sel.CANCEL_BUTTON_URL_BAR.element(in: app).tapIfExists()
     }
 
-    /// On iOS 16 the first Cancel tap right after a new tab opens is swallowed, leaving the keyboard up,
+    /// Retries Cancel in case a tap right after a new tab opens is swallowed, leaving the keyboard up,
     /// which clips the lower homepage sections out of the accessibility tree.
     func dismissURLBarOverlay(maxAttempts: Int = 3) {
         for _ in 0..<maxAttempts {

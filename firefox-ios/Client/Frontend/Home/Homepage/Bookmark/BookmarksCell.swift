@@ -33,6 +33,10 @@ final class BookmarksCell: UICollectionViewCell, ReusableCell, ThemeApplicable, 
         label.numberOfLines = 2
     }
 
+    var contextMenuPreviewPath: UIBezierPath {
+        UIBezierPath(roundedRect: contentView.bounds, cornerRadius: UX.generalCornerRadius)
+    }
+
     // MARK: - Inits
 
     override init(frame: CGRect) {

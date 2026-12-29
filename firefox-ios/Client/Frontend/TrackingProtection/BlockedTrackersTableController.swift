@@ -72,6 +72,10 @@ final class BlockedTrackersTableViewController: UIViewController,
     // MARK: View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupView()
         setupDataSource()
         applySnapshot()
@@ -210,18 +214,34 @@ final class BlockedTrackersTableViewController: UIViewController,
         return UITableView.automaticDimension
     }
 
-    func textView(_ textView: UITextView,
-                  shouldInteractWith URL: URL,
-                  in characterRange: NSRange,
-                  interaction: UITextItemInteraction) -> Bool {
+    func textView(
+        _ textView: UITextView,
+        primaryActionFor textItem: UITextItem,
+        defaultAction: UIAction
+    ) -> UIAction? {
+        guard case let .link(url) = textItem.content else { return defaultAction }
+        return UIAction { [weak self] _ in
+            self?.showLearnMore(url: url)
+        }
+    }
+
+    func textView(
+        _ textView: UITextView,
+        menuConfigurationFor textItem: UITextItem,
+        defaultMenu: UIMenu
+    ) -> UITextItem.MenuConfiguration? {
+        guard case .link = textItem.content else { return UITextItem.MenuConfiguration(menu: defaultMenu) }
+        return nil
+    }
+
+    private func showLearnMore(url: URL) {
         let viewController = BlockedTrackersLearnMoreViewController(
             windowUUID: windowUUID,
             notificationCenter: notificationCenter,
             themeManager: themeManager,
-            url: URL
+            url: url
         )
         navigationController?.pushViewController(viewController, animated: true)
-        return false
     }
 
     @objc
@@ -262,8 +282,7 @@ final class BlockedTrackersTableViewController: UIViewController,
     }
 
     // MARK: View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         adjustLayout()
     }
 

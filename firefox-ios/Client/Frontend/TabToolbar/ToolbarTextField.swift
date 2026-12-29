@@ -63,11 +63,10 @@ class ToolbarTextField: AutocompleteTextField {
     override func clearButtonRect(forBounds bounds: CGRect) -> CGRect {
         let rect = super.clearButtonRect(forBounds: bounds)
         let grow: CGFloat = 16
-        let rect2 = CGRect(x: rect.minX - grow/2,
-                           y: rect.minY - grow/2,
-                           width: rect.width + grow,
-                           height: rect.height + grow)
-        return rect2
+        return CGRect(x: rect.minX - grow/2,
+                      y: rect.minY - grow/2,
+                      width: rect.width + grow,
+                      height: rect.height + grow)
     }
 }
 
@@ -75,13 +74,12 @@ class ToolbarTextField: AutocompleteTextField {
 
 extension ToolbarTextField {
     override var keyCommands: [UIKeyCommand]? {
-        let commands = [
+        return [
             UIKeyCommand(action: #selector(handleKeyboardArrowKey(sender:)),
                          input: UIKeyCommand.inputRightArrow),
             UIKeyCommand(action: #selector(handleKeyboardArrowKey(sender:)),
                          input: UIKeyCommand.inputLeftArrow),
         ]
-        return commands
     }
 
     @objc

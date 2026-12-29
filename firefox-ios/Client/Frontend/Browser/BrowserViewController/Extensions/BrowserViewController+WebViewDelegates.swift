@@ -349,7 +349,7 @@ extension BrowserViewController: WKUIDelegate {
     }
 
     private func contextMenuPreviewProvider(for url: URL, webView: WKWebView) -> UIContextMenuContentPreviewProvider? {
-        let provider: UIContextMenuContentPreviewProvider = {
+        return {
             guard self.profile.prefs.boolForKey(PrefsKeys.ContextMenuShowLinkPreviews) ?? true else { return nil }
 
             let previewViewController = ContextMenuPreviewViewController()
@@ -365,7 +365,6 @@ extension BrowserViewController: WKUIDelegate {
 
             return previewViewController
         }
-        return provider
     }
 
     /// Builds the configuration for the link preview web view from the tab's web view.
@@ -987,7 +986,6 @@ extension BrowserViewController: WKNavigationDelegate {
 
         if navigationResponse.isForMainFrame {
             tabManager[webView]?.mimeType = response.mimeType
-            notificationCenter.post(name: .TabMimeTypeDidSet, withUserInfo: windowUUID.userInfo)
         }
 
         // Check for google lens web navigation response to record http status code extra
@@ -1235,26 +1233,10 @@ extension BrowserViewController: WKNavigationDelegate {
         }
 
         // Open our helper and cancel this response from the webview.
-        if let downloadViewModel = downloadHelper.downloadViewModel(windowUUID: windowUUID,
-                                                                    okAction: downloadAction) {
-            presentSheetWith(viewModel: downloadViewModel, from: addressToolbarContainer)
+        guard let alert = downloadHelper.downloadAlert(windowUUID: windowUUID, okAction: downloadAction) else {
+            return
         }
-    }
-
-    private func presentSheetWith(viewModel: PhotonActionSheetViewModel, from view: UIView) {
-        guard let uuid = view.currentWindowUUID else { return }
-
-        let sheet = PhotonActionSheet(viewModel: viewModel, windowUUID: uuid)
-        sheet.modalPresentationStyle = viewModel.modalStyle
-        sheet.photonTransitionDelegate = PhotonActionSheetAnimator()
-
-        if let popover = sheet.popoverPresentationController, sheet.modalPresentationStyle == .popover {
-            popover.delegate = self
-            popover.sourceView = view
-            popover.sourceRect = view.bounds
-            popover.permittedArrowDirections = viewModel.getPossibleArrowDirections(trait: traitCollection)
-        }
-        present(sheet, animated: true)
+        present(alert, animated: true)
     }
 
     /// Tells the delegate that an error occurred during navigation.
@@ -1313,21 +1295,12 @@ extension BrowserViewController: WKNavigationDelegate {
 
         if error.code == Int(CFNetworkErrors.cfurlErrorCancelled.rawValue) {
             if let tab = tabManager[webView], tab === tabManager.selectedTab {
-                let action = ToolbarAction(
-                    url: tab.url?.displayURL,
-                    isPrivate: tab.isPrivate,
-                    canGoBack: tab.canGoBack,
-                    canGoForward: tab.canGoForward,
-                    windowUUID: windowUUID,
-                    actionType: ToolbarActionType.urlDidChange
-                )
-                store.dispatch(action)
-                let middlewareAction = ToolbarMiddlewareAction(
-                    scrollOffset: scrollController.contentOffset,
-                    windowUUID: windowUUID,
-                    actionType: ToolbarMiddlewareActionType.urlDidChange
-                )
-                store.dispatch(middlewareAction)
+                let configuration = URLDidChangeConfiguration(url: tab.url?.displayURL,
+                                                              isPrivate: tab.isPrivate,
+                                                              canGoBack: tab.canGoBack,
+                                                              canGoForward: tab.canGoForward,
+                                                              scrollOffset: scrollController.contentOffset)
+                store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
             }
             return
         }

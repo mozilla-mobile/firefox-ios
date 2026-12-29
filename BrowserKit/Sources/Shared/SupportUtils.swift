@@ -18,6 +18,11 @@ public enum SupportUtils {
         return URL(string: "https://support.mozilla.org/products/ios")
     }
 
+    public static func URLForSyncUpdateLearnMore(locale: String = Locale.preferredLanguages.first ?? "en-US") -> URL? {
+        let articlePath = "kb/how-sync-choices-work-across-your-devices"
+        return URL(string: "https://support.mozilla.org/\(locale)/\(articlePath)?as=u&utm_source=inproduct")
+    }
+
     public static var URLForPocketLearnMore: URL? {
         // Returns the predefined URL associated to homepage Pocket's Learn more action.
         return URL(string: "https://www.mozilla.org/firefox/pocket/?utm_source=ff_ios")

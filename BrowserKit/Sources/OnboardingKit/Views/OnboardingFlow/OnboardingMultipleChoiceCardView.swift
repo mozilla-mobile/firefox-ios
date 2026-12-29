@@ -101,7 +101,7 @@ struct OnboardingMultipleChoiceCardView<ViewModel: OnboardingCardInfoModelProtoc
             items: viewModel.multipleChoiceButtons,
             a11yIdRoot: viewModel.a11yIdRoot
         )
-        .onChange(of: selectedAction) { newAction in
+        .onChange(of: selectedAction) { _, newAction in
             onMultipleChoiceAction(newAction, viewModel.name)
         }
     }

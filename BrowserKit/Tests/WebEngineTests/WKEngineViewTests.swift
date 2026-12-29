@@ -6,7 +6,6 @@ import XCTest
 @testable import WebEngine
 
 @MainActor
-@available(iOS 16.0, *)
 final class WKEngineViewTests: XCTestCase {
     private var engineSession: WKEngineSession!
 
@@ -40,7 +39,6 @@ final class WKEngineViewTests: XCTestCase {
     }
 
     func createSubject() -> WKEngineView {
-        let subject = WKEngineView.factory(frame: .zero)
-        return subject
+        return WKEngineView.factory(frame: .zero)
     }
 }

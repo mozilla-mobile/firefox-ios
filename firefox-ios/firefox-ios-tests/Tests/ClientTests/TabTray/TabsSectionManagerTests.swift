@@ -87,11 +87,11 @@ final class TabsSectionManagerTests: XCTestCase {
     private func createTraitCollection(idiom: UIUserInterfaceIdiom,
                                        horizontalSizeClass: UIUserInterfaceSizeClass,
                                        verticalSizeClass: UIUserInterfaceSizeClass) -> UITraitCollection {
-        return UITraitCollection(traitsFrom: [
-            UITraitCollection(userInterfaceIdiom: idiom),
-            UITraitCollection(horizontalSizeClass: horizontalSizeClass),
-            UITraitCollection(verticalSizeClass: verticalSizeClass)
-        ])
+        return UITraitCollection {
+            $0.userInterfaceIdiom = idiom
+            $0.horizontalSizeClass = horizontalSizeClass
+            $0.verticalSizeClass = verticalSizeClass
+        }
     }
 
     private func createEnvironment(size: CGSize,

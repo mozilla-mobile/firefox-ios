@@ -31,7 +31,7 @@ final class TabNumberButton: ToolbarButton, TabCountable {
     private var countLabelCenterYAnchor: NSLayoutConstraint?
 
     // MARK: - Init
-    override init(frame: CGRect) {
+    required init(frame: CGRect) {
         super.init(frame: frame)
         setupLayout()
     }

@@ -20,6 +20,32 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    // Regression
+    func testDebugMenuNavigationAndSearch() {
+        let debugMenu = DebugMenuScreen(app: app)
+        launchIntoSettings()
+        navigator.performAction(Action.OpenSecretSettings)
+        debugMenu.assertMenuIsAboveRateOnAppStore()
+
+        navigator.goto(DebugSettingsScreen)
+        debugMenu.typeSearch("remote settings")
+        debugMenu.assertRemoteSettingsSearchResults()
+        debugMenu.openRemoteSettingsServerAndSelectProduction()
+
+        debugMenu.typeSearch(" no match")
+        debugMenu.assertNoResults()
+        debugMenu.clearSearch()
+        debugMenu.assertExperimentsResultShown()
+
+        navigator.goto(SettingsScreen)
+        debugMenu.assertMenuRowShown()
+
+        navigator.goto(DebugSettingsScreen)
+        debugMenu.typeSearch("experiments")
+        navigator.goto(ExperimentsScreen)
+        debugMenu.assertExperimentsScreenShown()
+    }
+
     private func checkShowImages(showImages: Bool = true) {
         let noImageStatusMode = app.otherElements.tables.cells.switches["NoImageModeStatus"]
         mozWaitForElementToExist(noImageStatusMode)

@@ -314,7 +314,7 @@ final class GleanPlumbMessageManager: GleanPlumbMessageManagerProtocol {
     /// - Returns: All well-formed, non-expired messages in descending priority order.
     func getMessages(_ feature: Messaging) -> [GleanPlumbMessage] {
         // All these are non-expired, well formed, and descending priority messages.
-        let messages = feature.messages.compactMap { key, messageData -> GleanPlumbMessage? in
+        return feature.messages.compactMap { key, messageData -> GleanPlumbMessage? in
             switch createMessage(messageId: key, message: messageData, lookupTables: feature) {
             case .success(let newMessage):
                 return newMessage
@@ -329,8 +329,6 @@ final class GleanPlumbMessageManager: GleanPlumbMessageManagerProtocol {
         }.sorted { message1, message2 in
             message1.style.priority > message2.style.priority
         }
-
-        return messages
     }
 
     /// We assemble one message at a time. If there's any issue with it, return `nil`.

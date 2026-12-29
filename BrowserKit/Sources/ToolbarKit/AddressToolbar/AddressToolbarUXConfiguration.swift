@@ -77,7 +77,9 @@ public struct AddressToolbarUXConfiguration {
             : theme.colors.layerSurfaceMedium
     }
 
-    public func locationViewVerticalPaddings(addressBarPosition: AddressToolbarPosition) -> (top: CGFloat, bottom: CGFloat) {
+    public static func locationViewVerticalPaddings(
+        addressBarPosition: AddressToolbarPosition
+    ) -> (top: CGFloat, bottom: CGFloat) {
         return switch addressBarPosition {
         case .top:
             (top: 8, bottom: 8)

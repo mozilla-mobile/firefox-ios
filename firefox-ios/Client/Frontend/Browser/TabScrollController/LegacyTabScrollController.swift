@@ -193,12 +193,11 @@ final class LegacyTabScrollController: NSObject,
         // Devices with home indicator (newer iPhones) vs physical home button (older iPhones).
         let hasHomeIndicator = safeAreaInsets?.bottom ?? .zero > 0
         let topInset = safeAreaInsets?.top ?? .zero
-        let containerHeightAdjusted: CGFloat = if #available(iOS 26.0, *) {
+        return if #available(iOS 26.0, *) {
             .zero
         } else {
             hasHomeIndicator ? .zero : containerHeight - topInset
         }
-        return containerHeightAdjusted
     }
 
     private var overKeyboardScrollHeight: CGFloat {
@@ -209,8 +208,7 @@ final class LegacyTabScrollController: NSObject,
     }
 
     private var bottomContainerScrollHeight: CGFloat {
-        let bottomContainerHeight = bottomContainer?.frame.height ?? 0
-        return bottomContainerHeight
+        return bottomContainer?.frame.height ?? 0
     }
 
     private lazy var panGesture: UIPanGestureRecognizer = {
@@ -609,9 +607,7 @@ private extension LegacyTabScrollController {
         }
 
         // top container
-        let headerContainerIsCollapsed = headerTopOffset == -headerHeight
-
-        return headerContainerIsCollapsed
+        return headerTopOffset == -headerHeight
     }
 
     func setToolbarState(state: ToolbarState) {

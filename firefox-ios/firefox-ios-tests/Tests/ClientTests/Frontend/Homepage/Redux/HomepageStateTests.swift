@@ -37,6 +37,7 @@ final class HomepageStateTests: XCTestCase, FeatureFlagTestUtility {
 
         XCTAssertFalse(initialState.headerState.isPrivate)
         XCTAssertFalse(initialState.trackerBlockerModuleState.shouldShowSection)
+        XCTAssertFalse(initialState.webWidgetState.shouldShowSection)
     }
 
     @MainActor

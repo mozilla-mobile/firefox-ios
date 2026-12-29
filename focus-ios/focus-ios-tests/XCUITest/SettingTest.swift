@@ -20,9 +20,6 @@ class SettingTest: BaseTestCase {
         dismissURLBarFocused()
 
         // Navigate to Settings
-        if #unavailable(iOS 16) {
-            throw XCTSkip("Not supported in iOS 15")
-        }
         waitForExistence(app.buttons["Settings"])
         app.buttons["Settings"].tap()
 
@@ -49,10 +46,6 @@ class SettingTest: BaseTestCase {
 
         // Go back to Settings
         tapBackButton()
-
-        if #unavailable(iOS 17) {
-            throw XCTSkip("Not supported in iOS 15 and 16")
-        }
 
         // Check the initial state of the switch values. On iPad, Settings comes back from About scrolled
         // to the middle, with the Safari row (just above About) off-screen
@@ -231,13 +224,8 @@ class SettingTest: BaseTestCase {
         // Start Editing
         waitForHittable(app.navigationBars.buttons["editButton"])
         app.navigationBars.buttons["editButton"].tap()
-        if #available(iOS 17, *) {
-            waitForHittable(app.tables.cells["mozilla.org"].buttons["Remove mozilla.org"])
-            app.tables.cells["mozilla.org"].buttons["Remove mozilla.org"].tap()
-        } else {
-            waitForHittable(app.tables.cells["mozilla.org"].buttons["Delete mozilla.org"])
-            app.tables.cells["mozilla.org"].buttons["Delete mozilla.org"].tap()
-        }
+        waitForHittable(app.tables.cells["mozilla.org"].buttons["Remove mozilla.org"])
+        app.tables.cells["mozilla.org"].buttons["Remove mozilla.org"].tap()
         waitForHittable(app.tables.buttons["Delete"])
         app.tables.buttons["Delete"].tap()
 
@@ -274,11 +262,7 @@ class SettingTest: BaseTestCase {
             waitForExistence(iOS_Settings.cells["Safari"])
             iOS_Settings.cells["Safari"].tap()
             iOS_Settings.cells["AutoFill"].swipeUp()
-            if #available(iOS 15.0, *) {
-                iOS_Settings.cells.staticTexts["Extensions"].tap()
-            } else {
-                iOS_Settings.cells.staticTexts["CONTENT_BLOCKERS"].tap()
-            }
+            iOS_Settings.cells.staticTexts["Extensions"].tap()
             iOS_Settings.tables.cells.staticTexts["Firefox Focus"].tap()
             iOS_Settings.tables.cells.switches.element(boundBy: 0).tap()
             iOS_Settings.terminate()
@@ -425,11 +409,7 @@ class SettingTest: BaseTestCase {
         app.tables.cells["SettingsViewController.autocompleteCell"].tap()
         app.tables.cells["customURLS"].tap()
         app.navigationBars.buttons["editButton"].tap()
-        if #available(iOS 17, *) {
-            app.tables.cells["getfirefox.com"].buttons["Remove getfirefox.com"].tap()
-        } else {
-            app.tables.cells["getfirefox.com"].buttons["Delete getfirefox.com"].tap()
-        }
+        app.tables.cells["getfirefox.com"].buttons["Remove getfirefox.com"].tap()
         app.tables.buttons["Delete"].tap()
 
         // Finish Editing

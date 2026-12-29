@@ -15,7 +15,6 @@ public extension Dictionary {
             options: .prettyPrinted
         ) else { return nil }
 
-        let jsonString = String(data: jsonData, encoding: .utf8)
-        return jsonString
+        return String(data: jsonData, encoding: .utf8)
     }
 }

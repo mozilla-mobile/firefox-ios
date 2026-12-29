@@ -141,11 +141,10 @@ final class SettingsCoordinator: BaseCoordinator,
                 profile: profile,
                 windowUUID: windowUUID
             )
-            let viewController = AddressAutofillSettingsViewController(
+            return AddressAutofillSettingsViewController(
                 addressAutofillViewModel: viewModel,
                 windowUUID: windowUUID
             )
-            return viewController
         case .newTab:
             let viewController = NewTabContentSettingsViewController(prefs: profile.prefs,
                                                                      windowUUID: windowUUID)
@@ -160,15 +159,13 @@ final class SettingsCoordinator: BaseCoordinator,
             return viewController
 
         case .mailto:
-            let viewController = OpenWithSettingsViewController(prefs: profile.prefs, windowUUID: windowUUID)
-            return viewController
+            return OpenWithSettingsViewController(prefs: profile.prefs, windowUUID: windowUUID)
 
         case .search:
-            let viewController = SearchSettingsTableViewController(
+            return SearchSettingsTableViewController(
                 profile: profile,
                 windowUUID: windowUUID
             )
-            return viewController
 
         case .clearPrivateData:
             return makeClearPrivateDataViewController()
@@ -245,7 +242,7 @@ final class SettingsCoordinator: BaseCoordinator,
 
         case .translation: return translationSettingsViewController()
         case .vpn:
-            guard #available(iOS 17.0, *), featureFlagsProvider.isEnabled(.vpnFeature) else {
+            guard featureFlagsProvider.isEnabled(.vpnFeature) else {
                 return nil
             }
             return VPNSettingsViewController(windowUUID: windowUUID)
@@ -274,6 +271,15 @@ final class SettingsCoordinator: BaseCoordinator,
         let viewModel = CreditCardSettingsViewModel(profile: profile, windowUUID: windowUUID)
         let creditCardViewController = CreditCardSettingsViewController(creditCardViewModel: viewModel)
         router.push(creditCardViewController)
+    }
+
+    func showDebugSettings() {
+        let debugViewController = DebugSettingsTableViewController(
+            profile: profile,
+            tabManager: tabManager,
+            parentCoordinator: self
+        )
+        router.push(debugViewController)
     }
 
     func showExperiments() {
@@ -387,7 +393,6 @@ final class SettingsCoordinator: BaseCoordinator,
     }
 
     func pressedVPN() {
-        guard #available(iOS 17.0, *) else { return }
         let viewController = VPNSettingsViewController(windowUUID: windowUUID)
         router.push(viewController)
         settingsTelemetry.optionSelected(option: .VPN)

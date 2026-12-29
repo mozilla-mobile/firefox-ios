@@ -136,18 +136,18 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupLayout()
         setupButtons()
         listenForThemeChanges(withNotificationCenter: notificationCenter)
         updateContent()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        guard let previousTraitCollection,
-              shouldUseiPadSetup() != shouldUseiPadSetup(traitCollection: previousTraitCollection)
-        else { return }
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        guard shouldUseiPadSetup() != shouldUseiPadSetup(traitCollection: previousTraitCollection) else { return }
 
         updateVerticalPosition()
     }

@@ -71,8 +71,7 @@ final class AIControlsScreen {
 
     // MARK: - Helpers
 
-    /// The matched element spans the whole row, label included. Tapping its centre lands on the label,
-    /// which iOS 16 ignores, so the nested switch control is tapped instead.
+    /// The matched element spans the whole row, label included. Tapping its centre lands on the label.
     private func setToggle(_ toggle: XCUIElement, on: Bool) {
         BaseTestCase().mozWaitForElementToExist(toggle)
         guard (toggle.value as? String) != (on ? "1" : "0") else { return }

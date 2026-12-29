@@ -37,21 +37,18 @@ class CreditCardInputFieldHelper {
     func formatExpiration(using delimiter: String = " / ",
                           for textInput: String,
                           with formattedTextLimit: Int = 7) -> String {
-        let formattedText = textInput.enumerated().map {
+        return textInput.enumerated().map {
             $0.isMultiple(of: 2) && ($0 != 0) ? "\(delimiter)\($1)" : String($1)
         }.joined()
-
-        return formattedText
     }
 
     func addCreditCardDelimiter(sanitizedCCNum: String) -> String {
         let delimiter = "-"
         let delimiterAfterXChars = 4
-        let formattedText = updateStringWithInserting(
+        return updateStringWithInserting(
             valToUpdate: sanitizedCCNum,
             separator: delimiter,
             every: delimiterAfterXChars)
-        return formattedText
     }
 
     private func updateStringWithInserting(valToUpdate: String,

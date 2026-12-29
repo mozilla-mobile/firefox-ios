@@ -31,10 +31,9 @@ final class DefaultLetterImageGenerator: LetterImageGenerator, @unchecked Sendab
 
         let colorSet = themeManagerProvider().windowNonspecificTheme().colors.faviconLetterColorSet
         let index = colorIndex(forSite: siteString, colorSet: colorSet)
-        let image = generateImage(fromLetter: capitalizedLetter,
-                                  color: colorSet.backgroundColors[index],
-                                  letterColor: colorSet.letterColors[index])
-        return image
+        return generateImage(fromLetter: capitalizedLetter,
+                             color: colorSet.backgroundColors[index],
+                             letterColor: colorSet.letterColors[index])
     }
 
     internal func generateLetter(fromSiteString siteString: String) throws -> String {

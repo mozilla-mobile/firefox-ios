@@ -75,6 +75,21 @@ class TabManagerTestsBase: XCTestCase {
         return subject
     }
 
+    /// Opens another window with its own `groups`. Keep the returned manager alive while it is needed.
+    @MainActor
+    func openOtherWindow(groups: [TabGroup] = [],
+                         tabs: [Tab],
+                         file: StaticString = #filePath,
+                         line: UInt = #line) -> TabManagerImplementation {
+        let windowUUID = UUID()
+        let groupManager = TabGroupManager()
+        groupManager.load(groups.map(\.data))
+        let manager = createSubject(tabs: tabs, windowUUID: windowUUID, groupManager: groupManager, file: file, line: line)
+        let windowManager: WindowManager = AppContainer.shared.resolve()
+        windowManager.newBrowserWindowConfigured(AppWindowInfo(tabManager: manager), uuid: windowUUID)
+        return manager
+    }
+
     func setIsDeeplinkOptimizationRefactorEnabled(_ enabled: Bool) {
         FxNimbus.shared.features.deeplinkOptimizationRefactorFeature.with { _ in
             return DeeplinkOptimizationRefactorFeature(enabled: enabled)
@@ -121,7 +136,7 @@ class TabManagerTestsBase: XCTestCase {
         return tabs
     }
 
-    func getMockTabData(count: Int) -> [TabData] {
+    func getMockTabData(count: Int, groupID: TabGroupID? = nil) -> [TabData] {
         var tabData = [TabData]()
         for i in 0..<count {
             let tab = TabData(id: UUID(),
@@ -131,7 +146,8 @@ class TabManagerTestsBase: XCTestCase {
                               isPrivate: false,
                               lastUsedTime: Date(),
                               createdAtTime: Date(),
-                              temporaryDocumentSession: [:])
+                              temporaryDocumentSession: [:],
+                              groupID: groupID)
             tabData.append(tab)
         }
         return tabData

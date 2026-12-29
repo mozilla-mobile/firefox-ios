@@ -188,10 +188,9 @@ final class CreditCardBottomSheetViewModel {
             guard let creditCard = creditCard else {
                 return nil
             }
-            let updatedDecryptedCreditCard = updateDecryptedCreditCard(from: creditCard,
-                                                                       with: creditCard.ccNumber,
-                                                                       fieldValues: decryptedCreditCard)
-            return updatedDecryptedCreditCard
+            return updateDecryptedCreditCard(from: creditCard,
+                                             with: creditCard.ccNumber,
+                                             fieldValues: decryptedCreditCard)
         case .selectSavedCard:
             guard let row = row,
                   let selectedCreditCard = getSavedCreditCard(for: row)
@@ -208,13 +207,12 @@ final class CreditCardBottomSheetViewModel {
             let period = Int64(Date.getCurrentPeriod())
             let selectedExpYear = selectedCreditCard.ccExpYear
             let yearVal = selectedExpYear < 1000 ? selectedExpYear + period : selectedExpYear
-            let plainTextCard = UnencryptedCreditCardFields(ccName: selectedCreditCard.ccName,
-                                                            ccNumber: decryptedCreditCardNum,
-                                                            ccNumberLast4: selectedCreditCard.ccNumberLast4,
-                                                            ccExpMonth: selectedCreditCard.ccExpMonth,
-                                                            ccExpYear: yearVal,
-                                                            ccType: selectedCreditCard.ccType)
-            return plainTextCard
+            return UnencryptedCreditCardFields(ccName: selectedCreditCard.ccName,
+                                               ccNumber: decryptedCreditCardNum,
+                                               ccNumberLast4: selectedCreditCard.ccNumberLast4,
+                                               ccExpMonth: selectedCreditCard.ccExpMonth,
+                                               ccExpYear: yearVal,
+                                               ccType: selectedCreditCard.ccType)
         }
     }
 

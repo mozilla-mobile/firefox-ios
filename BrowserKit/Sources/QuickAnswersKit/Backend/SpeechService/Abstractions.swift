@@ -14,7 +14,7 @@ extension AVAudioEngine: AudioEngineProvider {
 }
 extension AVAudioSession: AudioSessionProvider {
     var isRecordPermissionUndetermined: Bool {
-        return recordPermission == .undetermined
+        return AVAudioApplication.shared.recordPermission == .undetermined
     }
 }
 extension SFSpeechRecognizer: SpeechRecognizerProvider { }

@@ -38,6 +38,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         case header(CenterSearchBarLayoutConfiguration)
         case messageCard(CenterSearchBarLayoutConfiguration)
         case topSites(TextColor?, NumberOfTilesPerRow, ShouldShowSectionHeader)
+        case webWidget
         case notificationCard
         case centerSearchBar(CenterSearchBarLayoutConfiguration)
         case jumpBackIn(TextColor?, JumpBackInSectionLayoutConfiguration)
@@ -64,6 +65,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
         case topSite(TopSiteConfiguration, TextColor?)
         case addShortcutTile(TextColor?)
         case topSiteEmpty(Int)
+        case webWidget
         case searchBar
         case jumpBackIn(JumpBackInTabConfiguration)
         case jumpBackInSyncedTab(JumpBackInSyncedTabConfiguration)
@@ -85,6 +87,7 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
                 HomepageMessageCardCell.self,
                 TopSiteCell.self,
                 EmptyTopSiteCell.self,
+                WebWidgetCell.self,
                 SearchBarCell.self,
                 JumpBackInCell.self,
                 SyncedTabCell.self,
@@ -179,6 +182,11 @@ final class HomepageDiffableDataSource: UICollectionViewDiffableDataSource<Homep
             )
             snapshot.appendSections([topSitesSection])
             snapshot.appendItems(topSitesSnapshotData.items, toSection: topSitesSection)
+        }
+
+        if state.webWidgetState.shouldShowSection {
+            snapshot.appendSections([.webWidget])
+            snapshot.appendItems([.webWidget], toSection: .webWidget)
         }
 
         // While the onboarding notification card is shown we hide the tracker blocker

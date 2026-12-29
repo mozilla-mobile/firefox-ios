@@ -58,8 +58,7 @@ public enum AppConstants {
     /// Build Channel.
     public static let buildChannel: AppBuildChannel = {
         let channelRaw = Bundle.main.infoDictionary?["CHANNEL"] as? String ?? "other"
-        let channel = AppBuildChannel(rawValue: channelRaw) ?? .other
-        return channel
+        return AppBuildChannel(rawValue: channelRaw) ?? .other
     }()
 
     /// Enables support for International Domain Names (IDN)

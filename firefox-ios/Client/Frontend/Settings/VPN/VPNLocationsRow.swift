@@ -6,7 +6,6 @@ import SwiftUI
 import Common
 import Shared
 
-@available(iOS 17.0, *)
 struct VPNLocationsRow: View {
     private enum UX {
         static let chevronSize: CGFloat = 20

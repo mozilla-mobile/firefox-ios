@@ -84,13 +84,11 @@ private struct WebCompatTechnicalDataHost: UIViewControllerRepresentable {
     ]
 }
 
-@available(iOS 17.0, *)
 #Preview("Technical Data") {
     WebCompatTechnicalDataHost()
         .ignoresSafeArea()
 }
 
-@available(iOS 17.0, *)
 #Preview("Technical Data (dark)") {
     WebCompatTechnicalDataHost(themeType: .dark)
         .ignoresSafeArea()

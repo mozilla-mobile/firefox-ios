@@ -1,4 +1,4 @@
-name: "Firefox UI Tests for iOS 15, 16 & 17"
+name: "Firefox UI Tests for iOS 17"
     
 on:
     workflow_dispatch: {}
@@ -63,10 +63,6 @@ jobs:
           include:
             - ios_version: 17.5
               ios_simulator: iPhone 15
-            - ios_version: 16.4
-              ios_simulator: iPhone 14
-            - ios_version: 15.5
-              ios_simulator: iPhone 13
       steps:
       - name: Check out source code
         uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
@@ -205,10 +201,8 @@ jobs:
         fail-fast: false
         matrix:
           include:
-            - ios_version: 16.4
-              ios_simulator: iPhone 14
-            - ios_version: 15.5
-              ios_simulator: iPhone 13
+            - ios_version: 17.5
+              ios_simulator: iPhone 15
       steps:
         - name: Check out source code
           uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7

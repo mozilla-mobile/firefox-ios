@@ -148,10 +148,8 @@ final class AutofillAccessoryViewButtonItem: UIBarButtonItem {
     }
 
     private func configureOverflowBehavior(image: UIImage?, labelText: String) {
-        if #available(iOS 16.0, *) {
-            menuRepresentation = UIAction(title: labelText, image: image) { [weak self] _ in
-                self?.tappedAccessoryButton()
-            }
+        menuRepresentation = UIAction(title: labelText, image: image) { [weak self] _ in
+            self?.tappedAccessoryButton()
         }
     }
 

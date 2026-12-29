@@ -6,11 +6,6 @@ import XCTest
 
 @MainActor
 final class NewsScreen {
-    /// Absence checks run once the homepage settled, so a short first probe is enough.
-    static let absenceTimeout: TimeInterval = 3
-    /// Grace period for the probes between swipes.
-    static let absenceProbeTimeout: TimeInterval = 2
-
     private let app: XCUIApplication
     private let sel: NewsSelectorsSet
 
@@ -52,51 +47,20 @@ final class NewsScreen {
         BaseTestCase().mozWaitForElementToExist(sel.FIRST_STORY_CELL.element(in: app).firstMatch, timeout: timeout)
     }
 
-    /// Swipes while looking for the section, so one below the fold is not read as issue #35618.
-    /// Returns whether the section is really absent.
-    /// https://github.com/mozilla-mobile/firefox-ios/issues/35618
-    @discardableResult
-    func assertNewsSectionIsAbsent(maxSwipes: Int = 2, timeout: TimeInterval = NewsScreen.absenceTimeout) -> Bool {
-        let newsSection = sel.NEWS_SECTION.element(in: app)
-        var found = newsSection.mozWaitForElementToExist(timeout: timeout, failOnTimeout: false)
-        var swipes = maxSwipes
-        while !found && swipes > 0 {
-            app.partialSwipeUp(distance: 0.2)
-            swipes -= 1
-            found = newsSection.mozWaitForElementToExist(timeout: NewsScreen.absenceProbeTimeout, failOnTimeout: false)
-        }
-        XCTAssertFalse(
-            found,
-            "News section rendered below iOS 17. Issue #35618 looks fixed, remove the version guard."
-        )
-        return !found
+    func longPressFirstStoryCell(duration: TimeInterval = 1.5) {
+        let firstStory = sel.FIRST_STORY_CELL.element(in: app).staticTexts.firstMatch
+        BaseTestCase().mozWaitForElementToExist(firstStory)
+        firstStory.press(forDuration: duration)
     }
 
-    @discardableResult
-    func assertNoStoryCellsExist(timeout: TimeInterval = NewsScreen.absenceProbeTimeout) -> Bool {
-        let firstStoryCell = sel.FIRST_STORY_CELL.element(in: app).firstMatch
-        let found = firstStoryCell.mozWaitForElementToExist(timeout: timeout, failOnTimeout: false)
-        XCTAssertFalse(
-            found,
-            "Story cells rendered below iOS 17. Issue #35618 looks fixed, remove the version guard."
+    func assertStoryContextMenuExists() {
+        BaseTestCase().waitForElementsToExist(
+            [
+                sel.STORY_OPEN_IN_NEW_TAB.element(in: app),
+                sel.STORY_OPEN_IN_PRIVATE_TAB.element(in: app),
+                sel.STORY_BOOKMARK.element(in: app),
+                sel.STORY_SHARE.element(in: app)
+            ]
         )
-        return !found
-    }
-
-    @discardableResult
-    func assertNoCategoryButtonsExist(timeout: TimeInterval = NewsScreen.absenceProbeTimeout) -> Bool {
-        let allCategoryButton = sel.ALL_CATEGORY_BUTTON.element(in: app)
-        let found = allCategoryButton.mozWaitForElementToExist(timeout: timeout, failOnTimeout: false)
-        XCTAssertFalse(
-            found,
-            "Story categories rendered below iOS 17. Issue #35618 looks fixed, remove the version guard."
-        )
-        let categoryCount = sel.CATEGORY_BUTTONS.query(in: app).count
-        XCTAssertEqual(
-            categoryCount,
-            0,
-            "Story categories rendered below iOS 17. Issue #35618 looks fixed, remove the version guard."
-        )
-        return !found && categoryCount == 0
     }
 }

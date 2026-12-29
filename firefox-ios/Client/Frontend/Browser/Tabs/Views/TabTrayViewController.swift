@@ -367,6 +367,12 @@ final class TabTrayViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+            + UITraitCollection.systemTraitsAffectingColorAppearance
+            + UITraitCollection.verticalSystemBarTraits
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupView()
         subscribeToRedux()
         updateToolbarItems()
@@ -392,21 +398,19 @@ final class TabTrayViewController: UIViewController,
         updateLayout()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         // Changing the interface style triggers a trait change, so we end up back here on the transition's first
         // frame. Re-theming now would flash the destination colors before the animation gets a chance to start.
         if !themeAnimator.isAnimating && swipeFromIndex == nil {
             applyTheme()
         }
 
-        if previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
-            || previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass {
+        if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass
+            || previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass {
             updateLayout()
         }
 
-        if previousTraitCollection?.hasVerticalSystemBar != traitCollection.hasVerticalSystemBar {
+        if previousTraitCollection.hasVerticalSystemBar != traitCollection.hasVerticalSystemBar {
             updateExperimentSegmentControlBottomConstraint()
             updateToolbarItems()
         }

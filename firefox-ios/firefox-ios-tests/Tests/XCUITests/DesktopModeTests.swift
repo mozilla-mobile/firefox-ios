@@ -141,10 +141,7 @@ class DesktopModeTestsIphone: BaseTestCase {
     // Regression
     func testChangeModeInSameTab() {
         if skipPlatform { return }
-        navigator.openURL(path(forTestPage: "test-user-agent.html"))
-        waitUntilPageLoad()
-
-        browserScreen.assertMobileUserAgentIsDisplayed()
+        browserScreen.navigateToURLAndAssertMobileUserAgent(path(forTestPage: "test-user-agent.html"))
 
         toolbarScreen.assertSettingsButtonExists()
         navigateToBrowserTabMenu()
@@ -246,20 +243,15 @@ class DesktopModeTestsIphone: BaseTestCase {
         navigator.goto(URLBarOpen)
         navigator.openURL(path(forTestPage: "test-user-agent.html"))
         waitUntilPageLoad()
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.webViews.staticTexts["MOBILE_UA"])
-            XCTAssert(app.webViews.staticTexts.matching(identifier: "MOBILE_UA").count > 0)
-        }
+        mozWaitForElementToExist(app.webViews.staticTexts["MOBILE_UA"])
+        XCTAssert(app.webViews.staticTexts.matching(identifier: "MOBILE_UA").count > 0)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306852
     // Smoketest
     func testLongPressReload() {
         if skipPlatform { return }
-        navigator.openURL(path(forTestPage: "test-user-agent.html"))
-        waitUntilPageLoad()
-        mozWaitForElementToExist(app.webViews.staticTexts.firstMatch)
-        browserScreen.assertMobileUserAgentIsDisplayed()
+        browserScreen.navigateToURLAndAssertMobileUserAgent(path(forTestPage: "test-user-agent.html"))
 
         navigator.nowAt(BrowserTab)
         switchToDesktopSite()

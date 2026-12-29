@@ -42,6 +42,7 @@ let BrowserTabMenuMore = "BrowserTabMenuMore"
 let ToolsMenu = "ToolsMenu"
 let FindInPage = "FindInPage"
 let SettingsScreen = "SettingsScreen"
+let DebugSettingsScreen = "DebugSettingsScreen"
 let SettingsDeeplinkEntry = "SettingsDeeplinkEntry"
 let SyncSettings = "SyncSettings"
 let FxASigninScreen = "FxASigninScreen"
@@ -187,7 +188,6 @@ func type(text: String, in app: XCUIApplication) {
 enum Action {
     static let LoadURL = "LoadURL"
     static let LoadURLByTyping = "LoadURLByTyping"
-    static let LoadURLByPasting = "LoadURLByPasting"
 
     static let SetURL = "SetURL"
     static let SetURLByTyping = "SetURLByTyping"
@@ -281,9 +281,6 @@ enum Action {
     static let SelectLightTheme = "SelectLightTheme"
     static let SelectDarkTheme = "SelectDarkTheme"
     static let SelectBrowserDarkTheme = "SelectBrowserDarkTheme"
-
-    static let AddCustomSearchEngine = "AddCustomSearchEngine"
-    static let RemoveCustomSearchEngine = "RemoveCustomSearchEngine"
 
     static let ExitMobileBookmarksFolder = "ExitMobileBookmarksFolder"
     static let CloseBookmarkPanel = "CloseBookmarkPanel"

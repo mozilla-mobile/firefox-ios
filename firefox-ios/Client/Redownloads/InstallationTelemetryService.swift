@@ -102,16 +102,15 @@ final class InstallationTelemetryService {
     private func historyForNewInstallation(_ currentHistory: InstallationHistoryState) -> InstallationHistory {
         switch currentHistory {
         case .missing, .corrupt:
-            let newHistory = InstallationHistory(
+            return InstallationHistory(
                 installCounter: 1,
                 lastSeenDate: dateProvider.now()
             )
-            return newHistory
 
         case .valid(let currentInstallHistory):
             let currentCounter = currentInstallHistory.installCounter
             var nextCounter = currentCounter
-            if currentCounter < Int64.max {
+            if currentCounter < UInt64.max {
                 nextCounter += 1
             }
 
@@ -141,7 +140,7 @@ final class InstallationTelemetryService {
 
     /// Updates the last seen date on later foregrounds, keeping the same install count.
     private func refreshLastSeenDate(_ historyState: InstallationHistoryState) -> InstallationHistory {
-        let counter: Int64
+        let counter: UInt64
         switch historyState {
         case .missing, .corrupt:
             counter = 1

@@ -323,7 +323,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate, ModalDelegate {
     /// Runs once the browser exists, because the usage-reporting service started here is the same
     /// instance the settings screen later toggles on and off.
     private func recordStartupTelemetry() {
-        GleanMetrics.Shortcuts.shortcutsOnHomeNumber.set(Int64(shortcutManager.shortcutsViewModels.count))
+        GleanMetrics.Shortcuts.shortcutsOnHomeNumber.set(UInt64(shortcutManager.shortcutsViewModels.count))
 
         if TelemetryManager.shared.isNewTosEnabled {
             gleanUsageReportingMetricsService.start()

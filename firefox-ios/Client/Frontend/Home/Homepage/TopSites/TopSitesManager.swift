@@ -207,12 +207,10 @@ final class TopSitesManager: TopSitesManagerInterface, UserFeaturePreferenceProv
 
         guard !unifiedTiles.isEmpty else { return [] }
 
-        let filteredTiles = unifiedTiles
+        return unifiedTiles
             .prefix(maxNumberOfSponsoredTile)
             .filter { shouldShowSponsoredSite(with: $0, and: otherSites) }
             .compactMap { TopSiteConfiguration(site: $0) }
-
-        return filteredTiles
     }
 
     /// Show the sponsored site only if site is not already present in the pinned sites

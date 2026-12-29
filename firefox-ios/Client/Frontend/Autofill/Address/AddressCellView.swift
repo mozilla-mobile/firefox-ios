@@ -77,7 +77,7 @@ struct AddressCellView: View {
         }
         .contentShape(Rectangle())
         // This animation mimics List row selection behavior to animate the entire cell (notably in landscape mode).
-        .onChange(of: isPressing) { pressing in
+        .onChange(of: isPressing) { _, pressing in
             if pressing {
                 isHighlighted = true
             } else {

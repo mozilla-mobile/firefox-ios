@@ -29,7 +29,7 @@ enum TopSitesSectionLayoutProvider {
         )
         let group = NSCollectionLayoutGroup.horizontal(
             layoutSize: groupSize,
-            subitem: item,
+            repeatingSubitem: item,
             count: numberOfTilesPerRow
         )
         group.interItemSpacing = NSCollectionLayoutSpacing.fixed(HomepageSectionLayoutProvider.UX.standardSpacing)

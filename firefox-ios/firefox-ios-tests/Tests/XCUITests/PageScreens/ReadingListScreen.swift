@@ -49,8 +49,7 @@ final class ReadingListScreen {
         let table = sel.READING_TABLE.element(in: app)
         BaseTestCase().mozWaitForElementToExist(table)
 
-        let savedBook = table.cells.staticTexts[selZoom.BOOK_OF_MOZILLA_TEXT.value]
-        return savedBook
+        return table.cells.staticTexts[selZoom.BOOK_OF_MOZILLA_TEXT.value]
     }
 
     func openReaderModeSettings() {

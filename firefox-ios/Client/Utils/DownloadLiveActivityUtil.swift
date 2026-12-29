@@ -9,17 +9,15 @@ typealias DownloadState = DownloadLiveActivityAttributes.ContentState.Download
 // TODO: FXIOS-11619 investigate ways to move DownloadLiveActivityUtil code into DownloadLiveActivityAttributes
 enum DownloadLiveActivityUtil {
     static func generateDownloadStateFromDownload(download: Download) -> DownloadState {
-        let downloadState = DownloadState(
+        return DownloadState(
             fileName: download.filename,
             hasContentEncoding: download.hasContentEncoding,
             totalBytesExpected: download.totalBytesExpected,
             bytesDownloaded: download.bytesDownloaded,
             isComplete: download.isComplete)
-        return downloadState
     }
 
     static func buildContentState(downloads: [Download]) -> [DownloadState] {
-        let downloadsStates = downloads.map({ download in generateDownloadStateFromDownload(download: download) })
-        return downloadsStates
+        return downloads.map({ download in generateDownloadStateFromDownload(download: download) })
     }
 }

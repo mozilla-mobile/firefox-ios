@@ -24,9 +24,8 @@ struct DefaultFaviconURLFetcher: FaviconURLFetcher {
         do {
             let data = try await network.fetchDataForURL(siteURL)
             do {
-                let url = try await self.processHTMLDocument(siteURL: siteURL,
-                                                             data: data)
-                return url
+                return try await self.processHTMLDocument(siteURL: siteURL,
+                                                          data: data)
             } catch {
                 throw SiteImageError.invalidHTML
             }

@@ -59,27 +59,22 @@ class CopyPasteTest: BaseTestCase {
 
         // Tap URL field, check for paste & go menu
         if iPad() {
-            if #unavailable(iOS 17) {
-                throw XCTSkip("Intermittent failures on iOS 15 and 16")
-            } else {
-                searchOrEnterAddressTextField.tap()
-                sleep(1)
-            }
+            searchOrEnterAddressTextField.tap()
+            sleep(1)
         }
         searchOrEnterAddressTextField.tap()
         waitForExistence(app.keyboards.keys.element(at: 0))
-        searchOrEnterAddressTextField.tap()
 
         // Copy URL into clipboard
         // On iOS 27 the edit menu's ">" button is "Next Page"; "Forward" would match the
         // browser toolbar button hidden behind the keyboard.
-        if #unavailable(iOS 16) {
-            waitForHittable(app.menuItems["show.next.items.menu.button"].firstMatch)
-        } else if #available(iOS 27, *) {
-            waitForHittable(iPad() ? app.buttons["Next Page"] : app.menuItems["Copy"])
+        let editMenuElement: XCUIElement
+        if #available(iOS 27, *) {
+            editMenuElement = iPad() ? app.buttons["Next Page"] : app.menuItems["Copy"]
         } else {
-            waitForHittable(app.buttons["Forward"].firstMatch)
+            editMenuElement = app.buttons["Forward"].firstMatch
         }
+        tapUntilEditMenuShows(searchOrEnterAddressTextField, menuElement: editMenuElement)
         if iPad(), #available(iOS 27, *) {
             app.buttons["Next Page"].tap()
             XCTAssertTrue(app.buttons["Copy"].isEnabled)
@@ -101,6 +96,23 @@ class CopyPasteTest: BaseTestCase {
         // searchOrEnterAddressTextField.typeText("mozilla")
         // waitForExistence(app.buttons["Search for mozilla"])
         // XCTAssertTrue(app.buttons[UIPasteboard.general.string!].isEnabled)
+    }
+
+    /// Taps the focused `field` until its edit menu shows `menuElement`. A tap can collapse the
+    /// selection instead, leaving a menu without Copy, so "Select All" restores it.
+    private func tapUntilEditMenuShows(_ field: XCUIElement, menuElement: XCUIElement, attempts: Int = 3) {
+        let hittable = NSPredicate(format: "isHittable == true")
+        let selectAll = app.menuItems["Select All"]
+        for _ in 0..<attempts {
+            field.tap()
+            let expectation = XCTNSPredicateExpectation(predicate: hittable, object: menuElement)
+            if XCTWaiter().wait(for: [expectation], timeout: 5) == .completed { return }
+            if selectAll.isHittable {
+                selectAll.tap()
+                break
+            }
+        }
+        waitForHittable(menuElement)
     }
 
     // Smoketest

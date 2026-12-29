@@ -1,13 +1,13 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
-let checksum = "1ee8b565ea4788f26b7cf8fae5d7cc8cfe31ccb1c38dbd1632cb1d277326a284"
-let version = "164.0.20261216050402"
-let url = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261216050402/artifacts/public/build/MozillaRustComponents.xcframework.zip"
+let checksum = "f14874c3ddca22a230bf3f4890fad8f0db252831acbe98a5516d780ab02ce1ea"
+let version = "164.0.20261220050152"
+let url = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261220050152/artifacts/public/build/MozillaRustComponents.xcframework.zip"
 
 // Focus xcframework
-let focusChecksum = "af35f7d095a9c998dd2646572effd6b8003adde5e0b9ba89cf90cab16f7f36b1"
-let focusUrl = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261216050402/artifacts/public/build/FocusRustComponents.xcframework.zip"
+let focusChecksum = "cc371d18e286c8cd55300523b8c8cb392115df9b2fd5460dba014cc882fc6a42"
+let focusUrl = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261220050152/artifacts/public/build/FocusRustComponents.xcframework.zip"
 
 let package = Package(
     name: "MozillaRustComponentsSwift",
@@ -17,7 +17,7 @@ let package = Package(
         .library(name: "FocusRustComponents", targets: ["FocusAppServices"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/mozilla/glean-swift", from: "71.0.0")
+        .package(url: "https://github.com/mozilla/glean-swift", from: "72.1.1")
     ],
     targets: [
         // A wrapper around our binary target that combines + any swift files we want to expose to the user

@@ -70,7 +70,7 @@ final class TabsSectionManager {
             heightDimension: .estimated(cellHeight)
         )
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize,
-                                                       subitem: item,
+                                                       repeatingSubitem: item,
                                                        count: numberOfCellsPerRow)
         group.interItemSpacing = .fixed(UX.cardSpacing)
         let section = NSCollectionLayoutSection(group: group)
@@ -117,7 +117,7 @@ final class TabsSectionManager {
             heightDimension: .absolute(cellHeight)
         )
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize,
-                                                       subitem: item,
+                                                       repeatingSubitem: item,
                                                        count: numberOfCellsPerRow)
         group.interItemSpacing = .fixed(UX.cardSpacing)
 
@@ -180,7 +180,7 @@ final class TabsSectionManager {
             heightDimension: .absolute(cellHeight)
         )
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize,
-                                                       subitem: item,
+                                                       repeatingSubitem: item,
                                                        count: numberOfCellsPerRow)
         group.interItemSpacing = .fixed(UX.cardSpacing)
 

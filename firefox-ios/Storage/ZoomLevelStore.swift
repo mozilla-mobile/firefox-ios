@@ -109,8 +109,7 @@ public class ZoomLevelStore: @unchecked Sendable, ZoomLevelStorage {
         do {
             // Try to decode new Zoom format including default zoom (new) and existing `DomainZoomLevel` array
             let data = try Data(contentsOf: url)
-            let settings = try decoder.decode(ZoomSettings.self, from: data)
-            return settings
+            return try decoder.decode(ZoomSettings.self, from: data)
         } catch {
             // Fallback to legacy format (just an array of `DomainZoomLevel`)
             do {

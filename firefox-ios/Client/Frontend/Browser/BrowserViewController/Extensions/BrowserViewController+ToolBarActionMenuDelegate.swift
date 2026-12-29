@@ -95,8 +95,7 @@ extension BrowserViewController {
 
     @MainActor
     func configureGoogleLensTip(for button: UIButton) {
-        guard #available(iOS 17.0, *),
-              googleLensTipViewController == nil else { return }
+        guard googleLensTipViewController == nil else { return }
 
         googleLensTipObservationTask?.cancel()
         googleLensTipObservationTask = Task { @MainActor [weak self, weak button] in

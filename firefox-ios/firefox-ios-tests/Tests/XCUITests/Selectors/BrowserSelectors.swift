@@ -355,12 +355,10 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "textSelectionMenu"]
     )
 
-    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button.
-    // The toolbar's Forward button shares that label, so it is excluded by identifier.
-    let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabelOrMenuItemId(
+    // The toolbar's Forward button shares the "Forward" label, so it is excluded by identifier.
+    let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabel(
         "Forward",
         excludingButtonId: AccessibilityIdentifiers.Toolbar.forwardButton,
-        menuItemId: "show.next.items.menu.button",
         description: "Arrow showing the next page of the web page text selection menu",
         groups: ["browser", "textSelectionMenu"]
     )

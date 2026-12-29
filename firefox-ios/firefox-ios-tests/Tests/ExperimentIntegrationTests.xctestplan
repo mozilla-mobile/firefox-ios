@@ -182,6 +182,7 @@
         "SearchTests\/testTrendingSearches_afterClearingURL_trendingSearchesExperimentOn()",
         "SearchTests\/testTrendingSearches_trendingSearchesExperimentOn()",
         "SecurityTests",
+        "SettingsTests\/testDebugMenuNavigationAndSearch()",
         "SettingsTests\/testSummarizeContentSettingsDoesNotAppear_hostedSummarizeExperimentOff()",
         "SettingsTests\/testSummarizeContentSettingsShouldShow_hostedSummarizeExperimentOn()",
         "SettingsTests\/testSummarizeContentSettingsWithToggleOnOff_hostedSummarizeExperimentOn()",

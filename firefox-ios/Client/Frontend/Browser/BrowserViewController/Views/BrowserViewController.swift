@@ -113,7 +113,6 @@ class BrowserViewController: UIViewController,
     /// Set when a widget search opens the address bar (cleared when editing session ends)
     private var pendingSearchAccessPoint: SearchAccessPoint?
     var searchLoader: SearchLoader?
-    var iOS15FindInPageBar: FindInPageBar? /* TODO: Remove once we drop iOS 15 support */
     var zoomPageBar: ZoomPageBar?
     var tabSwipeGestureHandler: TabSwipeGestureHandler?
     var microsurvey: MicrosurveyPromptView?
@@ -129,16 +128,7 @@ class BrowserViewController: UIViewController,
     let recordVisitManager: RecordVisitObserving
     let relayController: RelayControllerProtocol
 
-    private var _downloadLiveActivityWrapper: Any?
-
-    @available(iOS 17, *)
-    var downloadLiveActivityWrapper: DownloadLiveActivityWrapper? {
-        get {
-            return _downloadLiveActivityWrapper as? DownloadLiveActivityWrapper
-        } set(newValue) {
-            _downloadLiveActivityWrapper = newValue
-        }
-    }
+    var downloadLiveActivityWrapper: DownloadLiveActivityWrapper?
 
     // popover rotation handling
     var displayedPopoverController: UIViewController?
@@ -481,6 +471,7 @@ class BrowserViewController: UIViewController,
     weak var pendingDownloadWebView: WKWebView?
     let downloadQueue: DownloadQueue
     let userInitiatedQueue: DispatchQueueInterface
+    private let mainQueue: DispatchQueueInterface
 
     private let bookmarksSaver: BookmarksSaver
     let bookmarksHandler: BookmarksHandler
@@ -493,7 +484,6 @@ class BrowserViewController: UIViewController,
 
     var toolbarHelper: ToolbarHelperInterface = ToolbarHelper()
 
-    @available(iOS 13.4, *)
     func keyboardPressesHandler() -> KeyboardPressesHandler {
         if let existingHandler = keyboardPressesHandlerValue as? KeyboardPressesHandler {
             return existingHandler
@@ -529,6 +519,7 @@ class BrowserViewController: UIViewController,
         appAuthenticator: AppAuthenticationProtocol = AppAuthenticator(),
         searchEnginesManager: SearchEnginesManager = AppContainer.shared.resolve(),
         userInitiatedQueue: DispatchQueueInterface = DispatchQueue.global(qos: .userInitiated),
+        mainQueue: DispatchQueueInterface = DispatchQueue.main,
         recordVisitManager: RecordVisitObserving? = nil,
         urlFormatter: URLFormatter = DefaultURLFormatter()
     ) {
@@ -555,6 +546,7 @@ class BrowserViewController: UIViewController,
         self.toolbarTelemetry = ToolbarTelemetry(gleanWrapper: gleanWrapper)
         self.vpnTelemetry = DefaultVPNTelemetry(gleanWrapper: gleanWrapper)
         self.userInitiatedQueue = userInitiatedQueue
+        self.mainQueue = mainQueue
         self.urlFormatter = urlFormatter
         self.recordVisitManager = recordVisitManager ?? RecordVisitObservationManager(historyHandler: profile.places)
         self.relayController = (UIApplication.shared.delegate as? AppDelegate)?.relayController ?? RelayController()
@@ -675,8 +667,7 @@ class BrowserViewController: UIViewController,
                                                                                   traitCollection: traitCollection)
 
         isBottomSearchBar = effectiveSearchBarPosition == .bottom
-        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
-                                              doesFindInPageBarExist: iOS15FindInPageBar != nil)
+        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar)
         let newParent = isBottomSearchBar ? overKeyboardContainer : header
 
         addressToolbarContainer.progressBarAnchorView = nil
@@ -1231,6 +1222,12 @@ class BrowserViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+            + UITraitCollection.systemTraitsAffectingColorAppearance
+            + UITraitCollection.verticalSystemBarTraits
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
 
         #if compiler(>=6.4)
         if #available(iOS 27.1, *) {
@@ -1311,17 +1308,10 @@ class BrowserViewController: UIViewController,
         applyTheme()
         setupAccessibleActions()
 
-        if #available(iOS 16.0, *) {
-            let clipboardHandler = DefaultClipboardBarDisplayHandler(prefs: profile.prefs,
-                                                                     windowUUID: windowUUID)
-            clipboardHandler.delegate = self
-            self.clipboardBarDisplayHandler = clipboardHandler
-        } else {
-            let clipboardHandler = LegacyClipboardBarDisplayHandler(prefs: profile.prefs,
-                                                                    tabManager: tabManager)
-            clipboardHandler.delegate = self
-            self.clipboardBarDisplayHandler = clipboardHandler
-        }
+        let clipboardHandler = DefaultClipboardBarDisplayHandler(prefs: profile.prefs,
+                                                                 windowUUID: windowUUID)
+        clipboardHandler.delegate = self
+        self.clipboardBarDisplayHandler = clipboardHandler
 
         navigationToolbarContainer.toolbarDelegate = self
         if let scrollController = scrollController as? LegacyTabScrollProvider {
@@ -1478,8 +1468,6 @@ class BrowserViewController: UIViewController,
             openRecentlyClosedTabs()
         case .StopDownloads:
             onStopDownloads(notificationWindowUUID: windowUUID)
-        case .SettingsDismissed:
-            onSettingsDismissed()
         case .ReadingListUpdated:
             updateReaderModeBar()
         default: break
@@ -1508,21 +1496,9 @@ class BrowserViewController: UIViewController,
                 .PageZoomSettingsChanged,
                 .RemoteTabNotificationTapped,
                 .StopDownloads,
-                .SettingsDismissed,
                 .ReadingListUpdated
             ]
         )
-    }
-
-    private func onSettingsDismissed() {
-        // FXIOS-13959: Changing address toolbar position from settings prevents content interaction homepage/webpage
-        // This bug is only happening in iOS 15 + 16
-        // Trigger a layout refresh to correctly position mask for translucent toolbars
-        // Remove when support for iOS 15 + 16 is dropped: FXIOS-14024
-        if #unavailable(iOS 17) {
-            view.setNeedsLayout()
-            view.layoutIfNeeded()
-        }
     }
 
     private func onStopDownloads(notificationWindowUUID: WindowUUID?) {
@@ -1795,14 +1771,12 @@ class BrowserViewController: UIViewController,
         webPagePreview.invalidateScreenshotData()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
+    func handleTraitChange(previousTraitCollection: UITraitCollection) {
         DispatchQueue.main.async { [self] in
             // Only update position if device size class changed (rotation, split view, etc.)
             // Skip other trait changes like Dark Mode, App Moving to Background State that don't affect layout.
-            if traitCollection.verticalSizeClass != previousTraitCollection?.verticalSizeClass ||
-                traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass {
+            if traitCollection.verticalSizeClass != previousTraitCollection.verticalSizeClass ||
+                traitCollection.horizontalSizeClass != previousTraitCollection.horizontalSizeClass {
                 #if compiler(>=6.4)
                 if #available(iOS 27.1, *) {
                     setNeedsUpdateOfVerticalBarConfiguration()
@@ -1821,7 +1795,7 @@ class BrowserViewController: UIViewController,
 
         // Everything works fine on iPad orientation switch (because CFR remains anchored to the same button),
         // so only necessary to dismiss when vertical size class changes
-        if previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass {
+        if previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass {
             if navigationContextHintVC.isPresenting {
                 navigationContextHintVC.dismiss(animated: true)
             }
@@ -2032,8 +2006,7 @@ class BrowserViewController: UIViewController,
 
     private func getKeyboardSpacerHeight(keyboardHeight: CGFloat) -> CGFloat {
         let toolBarHeight = navigationToolbarContainer.isHidden ? 0 : UIConstants.BottomToolbarHeight
-        let spacerHeight = keyboardHeight - toolBarHeight
-        return spacerHeight
+        return keyboardHeight - toolBarHeight
     }
 
     fileprivate func showQueuedAlertIfAvailable() {
@@ -2868,37 +2841,28 @@ class BrowserViewController: UIViewController,
             StandardImageIdentifiers.Small.notificationDotFill : nil
         }
 
+        let isShowingNavigationToolbar = toolbarHelper.shouldShowNavigationToolbar(for: traitCollection)
         let hasOnlySecureContent = tab.webView?.hasOnlySecureContent
         let isWebsiteMode = hasOnlySecureContent == nil ? nil : tab.url?.isReaderModeURL == false
 
-        // TODO: Move the lock icon inputs to a modern action once `urlDidChange` migrates
-        let action = ToolbarAction(
-            url: tab.url?.displayURL,
-            isPrivate: tab.isPrivate,
-            isShowingNavigationToolbar: toolbarHelper.shouldShowNavigationToolbar(for: traitCollection),
-            canGoBack: tab.canGoBack,
-            canGoForward: tab.canGoForward,
-            hasOnlySecureContent: hasOnlySecureContent,
-            isWebsiteMode: isWebsiteMode,
-            safeListedURLImageName: safeListedURLImageName,
-            translationConfiguration: tab.translationConfiguration ?? TranslationConfiguration(
-                prefs: profile.prefs,
-                isUserSettingEnabled: store.state.componentState(
-                    ToolbarState.self,
-                    for: .toolbar,
-                    window: windowUUID
-                )?.isTranslationsEnabled ?? true
-            ),
-            windowUUID: windowUUID,
-            actionType: ToolbarActionType.urlDidChange)
-        store.dispatch(action)
+        // TODO: Move resolving the default translation configuration to the middleware with other Translation fixes
+        let translationConfiguration = tab.translationConfiguration ?? TranslationConfiguration(
+            prefs: profile.prefs,
+            isUserSettingEnabled: store.state.componentState(ToolbarState.self,
+                                                             for: .toolbar,
+                                                             window: windowUUID)?.isTranslationsEnabled ?? true)
 
-        // update toolbar borders
-        let middlewareAction = ToolbarMiddlewareAction(
-            scrollOffset: scrollController.contentOffset,
-            windowUUID: windowUUID,
-            actionType: ToolbarMiddlewareActionType.urlDidChange)
-        store.dispatch(middlewareAction)
+        let configuration = URLDidChangeConfiguration(url: tab.url?.displayURL,
+                                                      isPrivate: tab.isPrivate,
+                                                      isShowingNavigationToolbar: isShowingNavigationToolbar,
+                                                      canGoBack: tab.canGoBack,
+                                                      canGoForward: tab.canGoForward,
+                                                      hasOnlySecureContent: hasOnlySecureContent,
+                                                      scrollOffset: scrollController.contentOffset,
+                                                      safeListedURLImageName: safeListedURLImageName,
+                                                      isWebsiteMode: isWebsiteMode,
+                                                      translationConfiguration: translationConfiguration)
+        store.dispatch(ToolbarModernAction.urlDidChange(configuration: configuration), forWindowUUID: windowUUID)
 
         // update the background view to ensure translucency is displayed correctly
         applyTheme()
@@ -3703,14 +3667,18 @@ class BrowserViewController: UIViewController,
     }
 
     func focusLocationTextField(forTab tab: Tab?, setSearchText searchText: String? = nil) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
-            // Without a delay, the text field fails to become first responder
-            // Check that the newly created tab is still selected.
-            // This let's the user spam the Cmd+T button without lots of responder changes.
-            guard let self, tab == self.tabManager.selectedTab else { return }
+        mainQueue.asyncAfter(deadline: .now() + .milliseconds(400)) { [weak self] in
+            ensureMainThread {
+                // Without a delay, the text field fails to become first responder
+                // Check that the newly created tab is still selected.
+                // This let's the user spam the Cmd+T button without lots of responder changes.
+                guard let self, tab == self.tabManager.selectedTab else { return }
+                // A sheet that survives the deep link pop stays on top, and the keyboard would cover it.
+                guard !(self.presentedViewController is PreventsDismissal) else { return }
 
-            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
-                           forWindowUUID: self.windowUUID)
+                store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: searchText),
+                               forWindowUUID: self.windowUUID)
+            }
         }
     }
 
@@ -4181,7 +4149,7 @@ class BrowserViewController: UIViewController,
         if UIDevice.current.userInterfaceIdiom == .pad {
             let windowManager: WindowManager = AppContainer.shared.resolve()
             let windowCountExtras = [
-                TelemetryWrapper.EventExtraKey.windowCount.rawValue: Int64(windowManager.windows.count)
+                TelemetryWrapper.EventExtraKey.windowCount.rawValue: UInt64(windowManager.windows.count)
             ]
             TelemetryWrapper.recordEvent(category: .information,
                                          method: .background,
@@ -4445,32 +4413,7 @@ class BrowserViewController: UIViewController,
      }
 }
 
-extension BrowserViewController: LegacyClipboardBarDisplayHandlerDelegate {
-    func shouldDisplay(clipBoardURL url: URL) {
-        let viewModel = ButtonToastViewModel(
-            labelText: .GoToCopiedLink,
-            descriptionText: url.absoluteDisplayString,
-            buttonText: .GoButtonTittle
-        )
-
-        let toast = ButtonToast(
-            viewModel: viewModel,
-            theme: currentTheme(),
-            completion: { [weak self] buttonPressed in
-                if buttonPressed {
-                    let isPrivate = self?.tabManager.selectedTab?.isPrivate ?? false
-                    self?.openURLInNewTab(url, isPrivate: isPrivate)
-                }
-            }
-        )
-
-        clipboardBarDisplayHandler?.clipboardToast = toast
-        show(toast: toast, duration: LegacyClipboardBarDisplayHandler.UX.toastDelay)
-    }
-}
-
 extension BrowserViewController: ClipboardBarDisplayHandlerDelegate {
-    @available(iOS 16.0, *)
     func shouldDisplay() {
         let viewModel = ButtonToastViewModel(
             labelText: .GoToCopiedLink,
@@ -4598,10 +4541,6 @@ extension BrowserViewController: LegacyTabDelegate {
         let errorHelper = ErrorPageHelper(certStore: profile.certStore)
         tab.addContentScript(errorHelper, name: ErrorPageHelper.name())
 
-        let findInPageHelper = FindInPageHelper(tab: tab)
-        findInPageHelper.delegate = self
-        tab.addContentScript(findInPageHelper, name: FindInPageHelper.name())
-
         let adsHelper = AdsTelemetryHelper(tab: tab)
         tab.addContentScript(adsHelper, name: AdsTelemetryHelper.name())
 
@@ -4690,7 +4629,6 @@ extension BrowserViewController: LegacyTabDelegate {
 
     func tab(_ tab: Tab, didSelectFindInPageForSelection selection: String) {
         updateFindInPageVisibility(isVisible: true, withSearchText: selection)
-        iOS15FindInPageBar?.text = selection
     }
 
     func tab(_ tab: Tab, didSelectSearchWithFirefoxForSelection selection: String) {
@@ -4870,7 +4808,6 @@ extension BrowserViewController: SearchViewControllerDelegate {
         didHighlightText text: String,
         search: Bool
     ) {
-        searchViewController.searchTelemetry?.interactionType = .refined
         setLocationView(text: text, search: search)
     }
 
@@ -5028,7 +4965,7 @@ extension BrowserViewController: TabManagerDelegate {
             bottomContentStackView.addArrangedViewToBottom(alert, completion: { self.view.layoutIfNeeded() })
         }
 
-        updateFindInPageVisibility(isVisible: false, tab: previousTab)
+        updateFindInPageVisibility(isVisible: false)
         dispatchBackForwardToolbarAction(canGoBack: selectedTab.canGoBack,
                                          canGoForward: selectedTab.canGoForward,
                                          windowUUID: windowUUID)
@@ -5171,10 +5108,10 @@ extension BrowserViewController: TabManagerDelegate {
     }
 
     func updateTabCountUsingTabManager(_ tabManager: TabManager, animated: Bool = true) {
-        if let selectedTab = tabManager.selectedTab {
-            let count = selectedTab.isPrivate ? tabManager.privateTabs.count : tabManager.normalTabs.count
-            updateToolbarTabCount(count)
+        if tabManager.selectedTab != nil {
+            updateToolbarTabCount(tabManager.tabsInCurrentGroup.count)
         }
+        updateTabGroupsToolbarButton(TabGroupsToolbarButtonConfiguration(tabManager: tabManager))
     }
 
     func tabManagerUpdateCount() {
@@ -5189,6 +5126,15 @@ extension BrowserViewController: TabManagerDelegate {
         else { return }
 
         store.dispatch(ToolbarModernAction.numberOfTabsChanged(count: count), forWindowUUID: windowUUID)
+    }
+
+    private func updateTabGroupsToolbarButton(_ configuration: TabGroupsToolbarButtonConfiguration?) {
+        guard let toolbarState = store.state.componentState(ToolbarState.self, for: .toolbar, window: windowUUID),
+              toolbarState.tabGroupsButton != configuration
+        else { return }
+
+        store.dispatch(ToolbarModernAction.tabGroupsButtonChanged(configuration: configuration),
+                       forWindowUUID: windowUUID)
     }
 }
 
@@ -5321,8 +5267,7 @@ extension BrowserViewController: KeyboardHelperDelegate {
         if !isEditing {
             store.dispatch(ToolbarModernAction.didKeyboardRequestChange(shouldShow: false), forWindowUUID: windowUUID)
         }
-        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar,
-                                              doesFindInPageBarExist: iOS15FindInPageBar != nil)
+        tabManager.selectedTab?.setFindInPage(isBottomSearchBar: isBottomSearchBar)
         guard isSwipingTabsEnabled else { return }
         tabSwipeGestureHandler?.enablePanGestureOnHomepageIfNeeded()
     }

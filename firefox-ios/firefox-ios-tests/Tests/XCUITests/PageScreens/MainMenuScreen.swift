@@ -41,13 +41,6 @@ final class MainMenuScreen {
 		BaseTestCase().waitForElementsToExist(elements)
 	}
 
-    // issue 28625: iOS 15 may not open the menu fully.
-    func expandMenuOnIOS15IfNeeded() {
-        if #unavailable(iOS 16) {
-            app.swipeUp()
-        }
-    }
-
     /// Taps outside the menu. Needed on the homepage, whose menu has no header and so no close button.
     func dismissMenu() {
         sel.DISMISS_REGION.element(in: app).waitAndTap()
@@ -115,7 +108,7 @@ final class MainMenuScreen {
         bookmarks.waitAndTap()
     }
 
-    /// Taps "More" to show the expanded options; iOS 16 reopens the menu already expanded.
+    /// Taps "More" to show the expanded options, unless they are already shown.
     func expandMenuIfNeeded() {
         expandTabMenuIfNeeded(in: app)
     }

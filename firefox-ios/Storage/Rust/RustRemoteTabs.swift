@@ -375,19 +375,17 @@ public extension ClientRemoteTabs {
         let client = self.toRemoteClient()
         let tabs = self.remoteTabs.map { $0.toRemoteTab(client: client) }.compactMap { $0 }
 
-        let clientAndTabs = ClientAndTabs(client: client, tabs: tabs)
-        return clientAndTabs
+        return ClientAndTabs(client: client, tabs: tabs)
     }
 
     func toRemoteClient() -> RemoteClient {
-        let remoteClient = RemoteClient(guid: self.clientId,
-                                        name: self.clientName,
-                                        modified: UInt64(self.lastModified),
-                                        type: "\(self.deviceType)",
-                                        formfactor: nil,
-                                        os: nil,
-                                        version: nil,
-                                        fxaDeviceId: self.clientId)
-        return remoteClient
+        return RemoteClient(guid: self.clientId,
+                            name: self.clientName,
+                            modified: UInt64(self.lastModified),
+                            type: "\(self.deviceType)",
+                            formfactor: nil,
+                            os: nil,
+                            version: nil,
+                            fxaDeviceId: self.clientId)
     }
 }

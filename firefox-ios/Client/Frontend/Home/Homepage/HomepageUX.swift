@@ -18,4 +18,7 @@ enum HomepageUX {
     static let topSiteIconSize = CGSize(width: 36, height: 36)
     static let imageBackgroundSize = CGSize(width: 60, height: 60)
     static let fallbackFaviconSize = CGSize(width: 36, height: 36)
+
+    // Center Search
+    static let centerSearchBarHeight: CGFloat = 54
 }

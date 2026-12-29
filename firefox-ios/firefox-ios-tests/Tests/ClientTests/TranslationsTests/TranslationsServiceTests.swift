@@ -45,7 +45,7 @@ final class TranslationsServiceTests: XCTestCase {
     }
 
     func test_shouldOfferTranslation_returnsTrue_whenLanguagesDiffer_andModelExists() async throws {
-        let deviceLanguage = Locale.current.languageCode ?? "en"
+        let deviceLanguage = Locale.current.language.languageCode?.identifier ?? "en"
         let pageLanguage = (deviceLanguage == "en") ? "es" : "en"
 
         let subject = createSubject(
@@ -64,7 +64,7 @@ final class TranslationsServiceTests: XCTestCase {
     }
 
     func test_shouldOfferTranslation_returnsFalse_whenNoModelsAvailable() async throws {
-        let deviceLanguage = Locale.current.languageCode ?? "en"
+        let deviceLanguage = Locale.current.language.languageCode?.identifier ?? "en"
         let pageLanguage = (deviceLanguage == "en") ? "es" : "en"
 
         let subject = createSubject(

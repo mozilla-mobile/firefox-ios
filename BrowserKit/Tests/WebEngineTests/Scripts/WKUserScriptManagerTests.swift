@@ -6,7 +6,6 @@ import XCTest
 @testable import WebEngine
 
 @MainActor
-@available(iOS 16.0, *)
 final class WKUserScriptManagerTests: XCTestCase, @unchecked Sendable {
     func testInitThenAddsUserScripts() async {
         let subject = await createSubject()

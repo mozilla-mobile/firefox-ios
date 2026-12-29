@@ -14,7 +14,7 @@ extension ThemeChangeListener {
     /// this responds to Xcode's light/dark mode toggle instead.
     func debugThemeHandler(for base: some View) -> some View {
         base
-            .onChange(of: colorScheme) { newScheme in
+            .onChange(of: colorScheme) { _, newScheme in
                 guard isRunningForPreviews else { return }
 
                 if let privacyOverride {

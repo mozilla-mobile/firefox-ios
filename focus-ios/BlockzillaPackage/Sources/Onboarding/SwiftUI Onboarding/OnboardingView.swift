@@ -4,7 +4,6 @@
 
 import SwiftUI
 
-@available(iOS 14.0, *)
 public struct OnboardingView: View {
     @ObservedObject var viewModel: OnboardingViewModel
 
@@ -42,7 +41,6 @@ public struct OnboardingView: View {
     }
 }
 
-@available(iOS 14.0, *)
 struct OnboardingView_Previews: PreviewProvider {
     static var previews: some View {
         OnboardingView(viewModel: .dummy)

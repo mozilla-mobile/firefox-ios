@@ -6,7 +6,6 @@ import Network
 import Foundation
 
 /// Mirrors the proxy stack applied to WebKit so app-side `URLSession`s route through it too.
-@available(iOS 17.0, *)
 public final class VPNProxySessionProvider: @unchecked Sendable {
     public static let shared = VPNProxySessionProvider()
 
@@ -50,9 +49,7 @@ public final class VPNProxySessionProvider: @unchecked Sendable {
 public extension URLSessionConfiguration {
     /// Applies the current VPN proxy stack, if any, so requests match the webview's routing.
     func withVPNProxy() -> URLSessionConfiguration {
-        if #available(iOS 17.0, *) {
-            proxyConfigurations = VPNProxySessionProvider.shared.proxyConfigurations
-        }
+        proxyConfigurations = VPNProxySessionProvider.shared.proxyConfigurations
         return self
     }
 }

@@ -316,8 +316,6 @@ class PrivateBrowsingTest: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/3168534
     // Regression
     func testDeeplinkOpensInPrivateBrowsing() {
-        guard #available(iOS 16.4, *) else { return }
-
         // Precondition: private browsing with a website already open
         enterPrivateBrowsingMode()
         navigator.openURL(path(forTestPage: TestPages.mozillaBook))

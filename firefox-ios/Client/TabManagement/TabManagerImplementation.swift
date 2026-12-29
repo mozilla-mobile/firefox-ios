@@ -23,6 +23,7 @@ final class TabManagerImplementation: NSObject,
     private var tabGroupDataForSaving: [TabGroupData] {
         tabGroupManager?.groups.map(\.data) ?? tabGroupDataKeptWhileDisabled
     }
+    var tabGroupSelection = TabGroupSelection()
     let windowUUID: WindowUUID
 
     var tabEventWindowResponseType: TabEventHandlerWindowResponseType { return .singleWindow(windowUUID) }
@@ -148,14 +149,16 @@ final class TabManagerImplementation: NSObject,
         super.init()
 
         GlobalTabEventHandlers.configure(with: profile)
-        self.tabGroupManager?.onChange = { [weak self] in self?.preserveTabs() }
+        self.tabGroupManager?.onChange = { [weak self] in
+            self?.refreshFollowedTabGroup()
+            self?.preserveTabs()
+        }
 
         startObservingNotifications(
             withNotificationCenter: notificationCenter,
             forObserver: self,
             observing: [
                 UIApplication.willResignActiveNotification,
-                .TabMimeTypeDidSet,
                 .BlockPopup,
                 .AutoPlayChanged
             ])
@@ -222,12 +225,13 @@ final class TabManagerImplementation: NSObject,
     // MARK: - Tab Groups
 
     /// Loads the groups saved with this window's tabs. Without Tab Groups they are kept as saved.
-    private func loadTabGroups(_ savedGroups: [TabGroupData]) {
+    func loadTabGroups(_ savedGroups: [TabGroupData]) {
         guard let tabGroupManager else {
             tabGroupDataKeptWhileDisabled = savedGroups
             return
         }
         tabGroupManager.load(savedGroups)
+        followSelectedTab(selectedTab?.isPrivate == true ? mostRecentTab(inTabs: normalTabs) : selectedTab)
     }
 
     func deleteTabGroup(_ groupID: TabGroupID) throws {
@@ -246,7 +250,7 @@ final class TabManagerImplementation: NSObject,
         let members = normalTabs.filter { $0.groupID == groupID }
         guard !members.isEmpty else { return }
         let previous = selectedTab
-        removeTabs(members)
+        removeTabsWithoutSelecting(members)
         // Keep the selected tab if it survived; otherwise select the most recent ungrouped tab, or a new one.
         if let previous, tabs.contains(where: { $0 === previous }) {
             if selectedTab !== previous { selectTab(previous, previous: previous) }
@@ -270,11 +274,17 @@ final class TabManagerImplementation: NSObject,
         guard let index = tabs.firstIndex(where: { $0.tabUUID == tabUUID }) else { return }
 
         let tab = tabs[index]
+        guard !usesTabGroups(toRemove: [tab]) else { return removeTabsKeepingGroupSelection([tab]) }
         removeTab(tab, flushToDisk: true)
         updateSelectedTabAfterRemovalOf(tab, deletedIndex: index)
     }
 
     func removeTabs(_ tabs: [Tab]) {
+        guard !usesTabGroups(toRemove: tabs) else { return removeTabsKeepingGroupSelection(tabs) }
+        removeTabsWithoutSelecting(tabs)
+    }
+
+    func removeTabsWithoutSelecting(_ tabs: [Tab]) {
         for tab in tabs {
             removeTab(tab, flushToDisk: false)
         }
@@ -441,8 +451,9 @@ final class TabManagerImplementation: NSObject,
         }
 
         var tab: Tab?
+        let groupID = isPrivate ? nil : groupIDForNewTab(after: nil)
         for url in urls {
-            tab = addTab(URLRequest(url: url), flushToDisk: false, zombie: zombie, isPrivate: isPrivate)
+            tab = addTab(URLRequest(url: url), flushToDisk: false, zombie: zombie, isPrivate: isPrivate, groupID: groupID)
         }
 
         if shouldSelectTab {
@@ -891,17 +902,16 @@ final class TabManagerImplementation: NSObject,
         tabConfigurationProvider.updateMediaTypesRequiringUserActionForPlayback(mediaType)
     }
 
-    /// After a tab becomes selected, eagerly load its screenshot and those of its
-    /// immediate neighbours so the toolbar swipe preview and the tab tray have what they need (ADR 0008).
+    /// After a tab becomes selected, eagerly load its screenshot and those of the tabs the toolbar
+    /// stacks beside it so the toolbar swipe preview and the tab tray have what they need (ADR 0008).
     /// Dispatches `didSetTabScreenshot` once, after all three screenshots are loaded (screenshot loading is asynchronous).
     @MainActor
     private func preloadScreenshotsAroundSelectedTab() {
-        guard let selectedTab else { return }
-        let currentTabs = selectedTab.isPrivate ? privateTabs : normalTabs
-        guard let selectedIndex = currentTabs.firstIndex(of: selectedTab) else { return }
+        guard let selectedTab,
+              let previews = ToolbarPreviewTabs(tabManager: self, requiresScreenshot: false)
+        else { return }
 
-        let radius = 1
-        let tabsToLoad = (-radius...radius).compactMap { currentTabs[safe: selectedIndex + $0] }
+        let tabsToLoad = [previews.previous, selectedTab, previews.next].compactMap { $0 }
         let group = DispatchGroup()
         for tab in tabsToLoad {
             group.enter()
@@ -918,14 +928,13 @@ final class TabManagerImplementation: NSObject,
     // MARK: - Redux
     @MainActor
     private func dispatchDidSetScreenshotAction(for tab: Tab) {
-        guard selectedTab === tab else { return }
-        let currentTabs = tab.isPrivate ? privateTabs : normalTabs
-        guard let index = currentTabs.firstIndex(of: tab) else { return }
+        guard selectedTab === tab,
+              let previews = ToolbarPreviewTabs(tabManager: self) else { return }
 
         store.dispatch(
             ToolbarModernAction.didSetTabScreenshot(
-                previousTabScreenshot: currentTabs[safe: index-1]?.screenshot,
-                nextTabScreenshot: currentTabs[safe: index+1]?.screenshot
+                previousTabScreenshot: previews.previous?.screenshot,
+                nextTabScreenshot: previews.next?.screenshot
             ),
             forWindowUUID: windowUUID
         )
@@ -1063,6 +1072,7 @@ final class TabManagerImplementation: NSObject,
             return
         }
         tabGroupManager.load(groups)
+        refreshFollowedTabGroup()
     }
 
     func addTabs(fromWindowMergeData tabDataList: [TabData]) {
@@ -1124,12 +1134,15 @@ final class TabManagerImplementation: NSObject,
     /// This function updates the selectedIndex.
     /// Note: it is safe to call this with `tab` and `previous` as the same tab, for use in the case
     /// where the index of the tab has changed (such as after deletion).
-    func selectTab(_ tab: Tab?, previous: Tab? = nil, immediatePreservation: Bool = false) {
+    func selectTab(_ tab: Tab?,
+                   previous: Tab? = nil,
+                   immediatePreservation: Bool = false,
+                   updateLastExecutedTime: Bool = true) {
         selectTabInternal(
             tab,
             previous: previous,
             immediatePreservation: immediatePreservation,
-            updateLastExecutedTime: true
+            updateLastExecutedTime: updateLastExecutedTime
         )
     }
 
@@ -1186,11 +1199,13 @@ final class TabManagerImplementation: NSObject,
 
         tab.resumeDocumentDownload()
         didSelectTab(url)
-        updateMenuItemsForSelectedTab()
         if isDeeplinkOptimizationRefactorEnabled {
             preloadScreenshotsAroundSelectedTab()
         } else {
             dispatchDidSetScreenshotAction(for: tab)
+        }
+        if previous !== tab || selectedTabGroupID == tabGroupID(of: tab) {
+            followSelectedTab(tab)
         }
         // Broadcast updates for any listeners
         delegates.forEach {
@@ -1446,6 +1461,11 @@ final class TabManagerImplementation: NSObject,
         )
     }
 
+    func reloadSelectedTabIfShowingError(code: Int) {
+        guard let selectedTab, selectedTab.errorPageCode == code else { return }
+        selectedTab.reload()
+    }
+
     func addPopupForParentTab(profile: any Profile, parentTab: Tab, configuration: WKWebViewConfiguration) -> Tab {
         assert(Thread.isMainThread)
         let popup = Tab(profile: profile,
@@ -1563,51 +1583,16 @@ final class TabManagerImplementation: NSObject,
         // Note: Use safe index into arrays to protect against out of bounds errors (e.g. deletedIndex is 0).
         return filteredTabs[safe: mappedDeletedIndex] ?? filteredTabs[safe: mappedDeletedIndex - 1]
     }
-
-    // MARK: - Update Menu Items
-    private func updateMenuItemsForSelectedTab() {
-        guard let selectedTab,
-              var menuItems = UIMenuController.shared.menuItems
-        else { return }
-
-        if selectedTab.mimeType == MIMEType.PDF {
-            // Iterate in reverse order to avoid index out of range errors when removing items
-            for index in stride(from: menuItems.count - 1, through: 0, by: -1) {
-                if menuItems[index].action == MenuHelperWebViewModel.selectorSearchWith ||
-                    menuItems[index].action == MenuHelperWebViewModel.selectorFindInPage {
-                    menuItems.remove(at: index)
-                }
-            }
-        } else if !menuItems.contains(where: {
-            $0.title == .MenuHelperSearchWithFirefox ||
-            $0.title == .MenuHelperFindInPage
-        }) {
-            let searchItem = UIMenuItem(
-                title: .MenuHelperSearchWithFirefox,
-                action: MenuHelperWebViewModel.selectorSearchWith
-            )
-            let findInPageItem = UIMenuItem(
-                title: .MenuHelperFindInPage,
-                action: MenuHelperWebViewModel.selectorFindInPage
-            )
-            menuItems.append(contentsOf: [searchItem, findInPageItem])
-        }
-        UIMenuController.shared.menuItems = menuItems
-    }
 }
 
 // MARK: - Notifiable
 extension TabManagerImplementation: Notifiable {
     func handleNotifications(_ notification: Notification) {
         let name = notification.name
-        let notificationWindowUUID = notification.windowUUID
         ensureMainThread {
             switch name {
             case UIApplication.willResignActiveNotification:
                 self.saveAllTabData()
-            case .TabMimeTypeDidSet:
-                guard self.windowUUID == notificationWindowUUID else { return }
-                self.updateMenuItemsForSelectedTab()
             case .BlockPopup:
                 self.blockPopUpDidChange()
             case .AutoPlayChanged:

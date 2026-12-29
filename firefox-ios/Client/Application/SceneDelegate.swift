@@ -22,6 +22,7 @@ class SceneDelegate: UIResponder,
     var routeBuilder = RouteBuilder()
     lazy var browserDataTransferActivityHandler = BrowserDataTransferActivityHandler()
     var shareTelemetry: ShareTelemetry = AppContainer.shared.resolve()
+    lazy var themeManager: ThemeManager = AppContainer.shared.resolve()
 
     private let logger: Logger = DefaultLogger.shared
     private let tabErrorTelemetryHelper = TabErrorTelemetryHelper.shared

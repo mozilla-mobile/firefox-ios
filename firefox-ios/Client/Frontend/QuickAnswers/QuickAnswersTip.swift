@@ -6,7 +6,6 @@ import SwiftUI
 import Common
 import TipKit
 
-@available(iOS 17.0, *)
 struct QuickAnswersTip: Tip {
     var title: Text {
         Text(verbatim: .QuickAnswers.Tip.Title)

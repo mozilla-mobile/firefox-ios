@@ -101,43 +101,8 @@ public final class DefaultURLFormatter: URLFormatter {
     private func handleURL(with entry: String) -> URL? {
         // Per Apple docs, for apps linked on or after iOS 17 and aligned OS versions, URL parsing has updated
         // from the obsolete RFC 1738/1808 parsing to the same RFC 3986 parsing as URLComponents.
-        // iOS 17+, URL automatically percent- and IDNA-encodes invalid characters to help create a valid URL.
-
-        if #available(iOS 17, *) {
-            return URL(string: entry)
-        } else {
-            let hasHTTPScheme = entry.hasPrefix("http://") || entry.hasPrefix("https://")
-            guard !hasHTTPScheme else { return URL(string: entry) ?? percentEncodedHTTPURL(from: entry) }
-
-            // FXIOS-14375 - Manually add percent encoding since it's not handled by URL(string:) in < iOS 17
-            guard let escapedURL = entry.addingPercentEncoding(withAllowedCharacters: urlAllowed) else {
-                return nil
-            }
-            guard let finalURL = URL(string: escapedURL), schemeIsValid(for: finalURL) else { return nil }
-            return finalURL
-        }
-    }
-
-    /// Percent-encodes the path, query and fragment of an http(s) entry, leaving the scheme and
-    /// authority untouched so entries with an invalid host (e.g. `http:// shouldfail.com`) still fail.
-    /// This is only being used before iOS 17, where URL is not capable of doing so itself.
-    /// Eventually we should be able to get rid of this function.
-    func percentEncodedHTTPURL(from entry: String) -> URL? {
-        guard let schemeEnd = entry.range(of: "://")?.upperBound else { return nil }
-        let authorityEnd = entry[schemeEnd...].firstIndex(where: { "/?#".contains($0) }) ?? entry.endIndex
-        let rest = entry[authorityEnd...]
-        guard let encodedRest = rest.addingPercentEncoding(withAllowedCharacters: urlAllowed) else { return nil }
-        return URL(string: String(entry[..<authorityEnd]) + encodedRest)
-    }
-
-    /**
-     Returns whether the URL's scheme is one of those listed on the official list of URI schemes.
-     This only accepts permanent schemes: historical and provisional schemes are not accepted.
-     */
-    func schemeIsValid(for url: URL) -> Bool {
-        guard let scheme = url.scheme else { return false }
-        return SchemesDefinition.permanentURISchemes.contains(scheme.lowercased())
-               && url.absoluteString.lowercased() != scheme + ":"
+        // URL automatically percent- and IDNA-encodes invalid characters to help create a valid URL.
+        return URL(string: entry)
     }
 
     // Handle the entry if it has no scheme

@@ -58,25 +58,31 @@ enum UX {
         static let titleFontRegular = FXFontStyles.Regular.title1.scaledSwiftUIFont()
         static let bodyFont = FXFontStyles.Regular.subheadline.scaledSwiftUIFont()
         // TODO: FXIOS-14022 Check Japanese alignment depeding on the experiment branch
-        static func isJapanLocale(languageCode: String? = Locale.current.languageCode) -> Bool {
+        static func isJapanLocale(languageCode: String? = Locale.current.language.languageCode?.identifier) -> Bool {
             languageCode == "ja"
         }
 
-        static func titleFont(forLanguageCode languageCode: String? = Locale.current.languageCode) -> DynamicFont {
+        static func titleFont(
+            forLanguageCode languageCode: String? = Locale.current.language.languageCode?.identifier
+        ) -> DynamicFont {
             isJapanLocale(languageCode: languageCode) ? titleFontRegular : titleFont
         }
 
-        static func textAlignment(forLanguageCode languageCode: String? = Locale.current.languageCode) -> TextAlignment {
+        static func textAlignment(
+            forLanguageCode languageCode: String? = Locale.current.language.languageCode?.identifier
+        ) -> TextAlignment {
             isJapanLocale(languageCode: languageCode) ? .leading : .center
         }
 
         static func horizontalAlignment(
-            forLanguageCode languageCode: String? = Locale.current.languageCode
+            forLanguageCode languageCode: String? = Locale.current.language.languageCode?.identifier
         ) -> HorizontalAlignment {
             isJapanLocale(languageCode: languageCode) ? .leading : .center
         }
 
-        static func frameAlignment(forLanguageCode languageCode: String? = Locale.current.languageCode) -> Alignment {
+        static func frameAlignment(
+            forLanguageCode languageCode: String? = Locale.current.language.languageCode?.identifier
+        ) -> Alignment {
             isJapanLocale(languageCode: languageCode) ? .leading : .center
         }
 

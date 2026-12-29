@@ -56,8 +56,7 @@ final class AppLaunchUtilTests: XCTestCase {
     // MARK: Helper methods
 
     func createSubject() -> AppLaunchUtil {
-        let subject = AppLaunchUtil(profile: profile)
-        return subject
+        return AppLaunchUtil(profile: profile)
     }
 
     private func setupNimbusToSForTesting(isEnabled: Bool) {

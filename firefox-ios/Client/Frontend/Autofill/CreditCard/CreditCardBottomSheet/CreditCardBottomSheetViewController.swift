@@ -135,6 +135,14 @@ class CreditCardBottomSheetViewController: UIViewController,
     // MARK: View Lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [
+            UITraitHorizontalSizeClass.self,
+            UITraitVerticalSizeClass.self,
+            UITraitPreferredContentSizeCategory.self
+        ]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
 
         addSubviews()
     }
@@ -266,8 +274,7 @@ class CreditCardBottomSheetViewController: UIViewController,
     }
 
     // MARK: View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         updateConstraints()
     }
 
@@ -357,8 +364,7 @@ class CreditCardBottomSheetViewController: UIViewController,
     func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
         switch viewModel.state {
         case .save:
-            let emptyView = UIView()
-            return emptyView
+            return UIView()
         case .update, .selectSavedCard:
             guard let footerView = tableView.dequeueReusableHeaderFooterView(
                 withIdentifier: CreditCardBottomSheetFooterView.cellIdentifier

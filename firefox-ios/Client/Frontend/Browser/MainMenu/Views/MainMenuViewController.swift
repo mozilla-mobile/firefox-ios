@@ -60,7 +60,6 @@ class MainMenuViewController: UIViewController,
         profile.prefs.boolForKey(PrefsKeys.defaultBrowserBannerShown) ?? false
     }
 
-    private var hasBeenExpanded = false
     private var currentCustomMenuHeight = 0.0
     private var menuContentHeight: CGFloat = 0
     private var navigationCloseItem: UIBarButtonItem?
@@ -123,6 +122,14 @@ class MainMenuViewController: UIViewController,
     // MARK: - View lifecycle & setup
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [
+            UITraitHorizontalSizeClass.self,
+            UITraitVerticalSizeClass.self,
+            UITraitPreferredContentSizeCategory.self
+        ] + UITraitCollection.verticalSystemBarTraits
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         (navigationController?.presentationController ?? presentationController)?.delegate = self
         menuSheetPresentationController?.delegate = self
         setupNavigationCloseButton()
@@ -184,11 +191,6 @@ class MainMenuViewController: UIViewController,
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         applyTheme()
-
-        // An extra reload for menu content is necessary only on iOS 15
-        if #unavailable(iOS 16) {
-            reloadTableView(with: menuState.menuElements)
-        }
     }
 
     override func viewWillLayoutSubviews() {
@@ -207,7 +209,7 @@ class MainMenuViewController: UIViewController,
     }
 
     private func updateMenuDetent() {
-        guard #available(iOS 16.0, *), menuContentHeight > 0,
+        guard menuContentHeight > 0,
               let sheet = menuSheetPresentationController else { return }
         let height = menuContentHeight + view.safeAreaInsets.top
         guard abs(height - currentCustomMenuHeight) > UX.menuHeightTolerance else { return }
@@ -321,8 +323,7 @@ class MainMenuViewController: UIViewController,
     }
 
     // MARK: View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         adjustLayout()
         store.dispatch(
             MainMenuAction(
@@ -484,7 +485,6 @@ class MainMenuViewController: UIViewController,
             return
         }
 
-        changeDetentIfNecessary()
         removeHintViewIfNecessary()
         reloadTableView(with: menuState.menuElements)
 
@@ -604,8 +604,7 @@ class MainMenuViewController: UIViewController,
         }()
 
         let vpn: MenuSiteBadgeData? = {
-            // VPN backend is only possible on iOS 17 and later
-            guard #available(iOS 17.0, *), featureFlagsProvider.isEnabled(.vpnFeature) else { return nil }
+            guard featureFlagsProvider.isEnabled(.vpnFeature) else { return nil }
             let isVPNOn = userPreferences.getPreferenceFor(.vpnFeature)
             return MenuSiteBadgeData(title: String.MainMenu.SiteProtection.VPN,
                                      image: StandardImageIdentifiers.Large.globe,
@@ -702,18 +701,6 @@ class MainMenuViewController: UIViewController,
         }
 
         return viewProvider.shouldPresentContextualHint()
-    }
-
-    private func changeDetentIfNecessary() {
-        // For iOS 16 or above we are using custom detents
-        if #unavailable(iOS 16) {
-            if isExpanded {
-                if let sheet = self.menuSheetPresentationController, !hasBeenExpanded {
-                    sheet.selectedDetentIdentifier = .large
-                    hasBeenExpanded = true
-                }
-            }
-        }
     }
 
     private func removeHintViewIfNecessary() {

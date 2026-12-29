@@ -40,7 +40,6 @@ public protocol EngineSession: NSObject {
     /// Show the web view's built-in find interaction.
     /// The find interactions close themselves.
     /// - Parameter searchText: The optional text to search with in the find in page bar.
-    @available(iOS 16.0, *)
     func showFindInPage(withSearchText searchText: String?)
 
     /// Navigates to the specified history item
@@ -86,7 +85,6 @@ public extension EngineSession {
         reload(bypassCache: bypassCache)
     }
 
-    @available(iOS 16.0, *)
     func showFindInPage(withSearchText searchText: String? = nil) {
         showFindInPage(withSearchText: searchText)
     }

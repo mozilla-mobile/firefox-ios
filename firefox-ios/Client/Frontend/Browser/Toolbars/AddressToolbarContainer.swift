@@ -288,7 +288,7 @@ final class AddressToolbarContainer: UIView,
             setupSkeletonAddressBarsLayout(isBottomSearchBar: true)
         }
 
-        let tabs = selectedTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
         guard let index = tabs.firstIndex(where: { $0 === selectedTab }) else { return }
 
         let previousTab = tabs[safe: index-1]
@@ -491,8 +491,9 @@ final class AddressToolbarContainer: UIView,
             isUnifiedSearchEnabled: isUnifiedSearchEnabled,
             animated: shouldAnimate)
 
-        let addressBarVerticalPaddings = newModel.addressToolbarConfig.uxConfiguration
-            .locationViewVerticalPaddings(addressBarPosition: toolbarState.toolbarPosition)
+        let addressBarVerticalPaddings = AddressToolbarUXConfiguration.locationViewVerticalPaddings(
+            addressBarPosition: toolbarState.toolbarPosition
+        )
         addNewTabTopConstraint?.constant = addressBarVerticalPaddings.top
         addNewTabBottomConstraint?.constant = -addressBarVerticalPaddings.bottom
         addNewTabView.configure(newModel.addressToolbarConfig.uxConfiguration)

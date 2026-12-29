@@ -49,7 +49,7 @@ struct FxSuggestTelemetry {
         gleanWrapper.setBoolean(for: GleanMetrics.FxSuggest.isClicked,
                                 value: true)
         gleanWrapper.recordQuantity(for: GleanMetrics.FxSuggest.position,
-                                    value: Int64(position))
+                                    value: UInt64(position))
         gleanWrapper.recordString(for: GleanMetrics.FxSuggest.country,
                                   value: systemRegion)
 
@@ -106,7 +106,7 @@ struct FxSuggestTelemetry {
         gleanWrapper.setBoolean(for: GleanMetrics.FxSuggest.isClicked,
                                 value: didTap)
         gleanWrapper.recordQuantity(for: GleanMetrics.FxSuggest.position,
-                                    value: Int64(position))
+                                    value: UInt64(position))
         gleanWrapper.recordString(for: GleanMetrics.FxSuggest.country,
                                   value: systemRegion)
 

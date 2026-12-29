@@ -193,7 +193,8 @@ extension Profile {
 
     func populateCredentialStore(identities: [ASPasswordCredentialIdentity]) -> Deferred<Result<Void, Error>> {
         let deferred = Deferred<Result<Void, Error>>()
-        ASCredentialIdentityStore.shared.saveCredentialIdentities(identities) { (success, error) in
+        let credentialIdentities: [any ASCredentialIdentity] = identities
+        ASCredentialIdentityStore.shared.saveCredentialIdentities(credentialIdentities) { (success, error) in
             if success {
                 deferred.fill(.success(()))
             } else if let err = error {
@@ -474,8 +475,7 @@ open class BrowserProfile: Profile,
             return $0.id
         }
 
-        let clientAndTabs = tabs.getRemoteClients(remoteDeviceIds: remoteDeviceIds)
-        return clientAndTabs
+        return tabs.getRemoteClients(remoteDeviceIds: remoteDeviceIds)
     }
 
     public func getClientsAndTabs() -> Deferred<Maybe<[ClientAndTabs]>> {

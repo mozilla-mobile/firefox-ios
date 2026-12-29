@@ -807,6 +807,61 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     }
 
     @MainActor
+    func test_updateSnapshot_withWebWidgetDisabled_doesNotReturnWebWidgetSection() throws {
+        setFeatureFlag(.homepageWebWidget, isEnabled: false)
+        let dataSource = try XCTUnwrap(diffableDataSource)
+
+        let lens = HomepageLens(
+            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID),
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
+
+        XCTAssertFalse(dataSource.snapshot().sectionIdentifiers.contains(.webWidget))
+    }
+
+    @MainActor
+    func test_updateSnapshot_withWebWidgetEnabled_ordersWebWidgetAfterShortcuts() throws {
+        setFeatureFlag(.homepageWebWidget, isEnabled: true)
+        setFeatureFlag(.homepageTrackerBlockerModule, isEnabled: true)
+        let dataSource = try XCTUnwrap(diffableDataSource)
+
+        let state = HomepageState.reducer.legacyReducer(
+            HomepageState(windowUUID: .XCTestDefaultUUID),
+            TrackerBlockerModuleAction(
+                isEnabled: true,
+                windowUUID: .XCTestDefaultUUID,
+                actionType: TrackerBlockerModuleActionType.toggleShowSectionSetting
+            )
+        )
+        let lens = HomepageLens(
+            homepageState: state,
+            shouldEmbedCenterSearch: false
+        )
+        dataSource.updateSnapshot(
+            lens: lens,
+            isOrientationCompatibleWithCenterSearch: true,
+            jumpBackInDisplayConfig: mockSectionConfig
+        )
+
+        let snapshot = dataSource.snapshot()
+        XCTAssertEqual(snapshot.itemIdentifiers(inSection: .webWidget), [.webWidget])
+        let config = centerSearchBarLayoutConfiguration()
+        let expectedSections: [HomepageSection] = [
+            .header(config),
+            placeholderTopSitesSection,
+            .webWidget,
+            .trackerBlockerModule,
+            .spacer(config)
+        ]
+        XCTAssertEqual(snapshot.sectionIdentifiers, expectedSections)
+    }
+
+    @MainActor
     func test_updateSnapshot_withValidState_returnsPrivacyNoticeSection() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
 
@@ -997,10 +1052,9 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             feedStories.append(story)
         }
 
-        let stories = feedStories.compactMap {
+        return feedStories.compactMap {
             MerinoStoryConfiguration(story: MerinoStory(from: $0))
         }
-        return stories
     }
 
     private func createCategories() -> [MerinoCategoryConfiguration] {

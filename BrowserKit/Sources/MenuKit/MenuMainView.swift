@@ -37,16 +37,27 @@ public final class MenuMainView: UIView, ThemeApplicable {
     private var menuData: [MenuSection] = []
 
     // MARK: - UI Setup
+    override public init(frame: CGRect) {
+        super.init(frame: frame)
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
     override public func layoutSubviews() {
         super.layoutSubviews()
         updateMenuHeight(for: menuData)
     }
 
-    override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    func handleTraitChange(previousTraitCollection: UITraitCollection) {
         // The horizontal tabs are laid out differently at accessibility text sizes,
         // so the menu is reloaded and resized when the text size changes.
-        guard previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+        guard previousTraitCollection.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
         else { return }
         tableView.reloadTableView(with: menuData, isBannerVisible: isBannerVisible)
         setNeedsLayout()

@@ -8,7 +8,6 @@ import XCTest
 
 @testable import Client
 
-@available(iOS 17.0, *)
 @MainActor
 final class VPNSettingsViewControllerTests: XCTestCase {
     private var vpnManager: MockVPNManager!

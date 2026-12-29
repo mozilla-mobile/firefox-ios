@@ -3,7 +3,6 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import XCTest
-import Common
 
 @MainActor
 final class JumpBackInScreen {
@@ -18,7 +17,6 @@ final class JumpBackInScreen {
     private var sectionTitle: XCUIElement { sel.SECTION_TITLE.element(in: app) }
     private var itemCells: XCUIElementQuery { sel.ITEM_CELL.query(in: app) }
     private var firstItemCell: XCUIElement { itemCells.firstMatch }
-    private var contextMenuTable: XCUIElement { sel.CONTEXT_MENU_TABLE.element(in: app) }
 
     func assertSectionExists(timeout: TimeInterval = TIMEOUT) {
         BaseTestCase().mozWaitForElementToExist(sectionTitle, timeout: timeout)
@@ -33,8 +31,9 @@ final class JumpBackInScreen {
         firstItemCell.press(forDuration: duration)
         // Long-press intermittently fails to open the menu on iPad; re-press (not tap) until it
         // appears. No extra press happens when the first one succeeds.
+        let menuOption = sel.OPEN_IN_NEW_TAB.element(in: app)
         var attempts = 3
-        while !contextMenuTable.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && attempts > 0 {
+        while !menuOption.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) && attempts > 0 {
             firstItemCell.press(forDuration: duration)
             attempts -= 1
         }
@@ -43,11 +42,10 @@ final class JumpBackInScreen {
     func assertContextMenuExists() {
         BaseTestCase().waitForElementsToExist(
             [
-                contextMenuTable,
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.plus],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.privateMode],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.bookmark],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.shareApple]
+                sel.OPEN_IN_NEW_TAB.element(in: app),
+                sel.OPEN_IN_PRIVATE_TAB.element(in: app),
+                sel.BOOKMARK.element(in: app),
+                sel.SHARE.element(in: app)
             ]
         )
     }

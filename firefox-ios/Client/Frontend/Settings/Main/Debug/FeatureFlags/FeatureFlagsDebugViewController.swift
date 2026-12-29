@@ -7,7 +7,7 @@ import Foundation
 import Shared
 
 /// A view controller that manages the hidden Firefox Suggest debug settings.
-final class FeatureFlagsDebugViewController: SettingsTableViewController, FeatureFlaggable {
+final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewController, FeatureFlaggable {
     init(profile: Profile, windowUUID: WindowUUID) {
         super.init(style: .grouped, windowUUID: windowUUID)
         self.profile = profile
@@ -19,11 +19,11 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
     }
 
     override func generateSettings() -> [SettingSection] {
-        return [
+        return filterAndSort([
             generateFeatureFlagToggleSettings(),
             generateDefaultBrowserStatusDisplay(),
             generateFeatureFlagList()
-        ]
+        ])
     }
 
     // swiftlint:disable:next function_body_length
@@ -223,6 +223,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 with: .homepageTrackerBlockerModule,
                 titleText: format(string: "Homepage Tracker Blocker Module"),
                 statusText: format(string: "Toggle homepage Tracker Blocker module")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
+                with: .homepageWebWidget,
+                titleText: format(string: "Homepage Web Widget"),
+                statusText: format(string: "Toggle to show the homepage web widget")
             ) { [weak self] _ in
                 self?.reloadView()
             },
@@ -488,6 +495,13 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .vpnReloadAfterExpiredPass,
+                titleText: format(string: "VPN Reload After Expired Pass"),
+                statusText: format(string: "Toggle to reload a VPN error page once an expired pass is rotated on resume")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .vpnStatusPill,
                 titleText: format(string: "VPN Status Pill"),
                 statusText: format(string: "Toggle to show the VPN status when returning to the app")
@@ -534,11 +548,6 @@ final class FeatureFlagsDebugViewController: SettingsTableViewController, Featur
             title: NSAttributedString(string: "Build only status"),
             children: settingsList
         )
-    }
-
-    private func reloadView() {
-        self.settings = self.generateSettings()
-        self.tableView.reloadData()
     }
 
     private func format(string: String) -> NSAttributedString {

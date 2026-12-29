@@ -141,11 +141,7 @@ extension URL {
         }
 
         if isFileURL {
-            if #available(iOS 16.0, *) {
-                return URL(filePath: lastPathComponent)
-            } else {
-                return URL(fileURLWithPath: lastPathComponent)
-            }
+            return URL(filePath: lastPathComponent)
         }
 
         if isReaderModeURL {

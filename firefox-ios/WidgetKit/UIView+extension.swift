@@ -37,21 +37,8 @@ extension View {
     }
 
     func widgetBackground(_ backgroundView: some View) -> some View {
-        if #available(iOSApplicationExtension 17.0, *) {
-            return containerBackground(for: .widget) {
-                backgroundView
-            }
-        } else {
-            return background(backgroundView)
-        }
-    }
-
-    @ViewBuilder
-    func widgetAccentableCompat() -> some View {
-        if #available(iOSApplicationExtension 16.0, *) {
-            self.widgetAccentable()
-        } else {
-            self
+        containerBackground(for: .widget) {
+            backgroundView
         }
     }
 }

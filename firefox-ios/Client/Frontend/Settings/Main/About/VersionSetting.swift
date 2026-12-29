@@ -8,7 +8,7 @@ import Shared
 
 /// Show the current version of Firefox
 class VersionSetting: Setting {
-    private weak var settingsDelegate: DebugSettingsDelegate?
+    private weak var settingsDelegate: AppSettingsDebugDelegate?
 
     private var versionString = "\(AppName.shortName) \(AppInfo.appVersion) (\(AppInfo.buildNumber))"
 
@@ -16,7 +16,7 @@ class VersionSetting: Setting {
         return AccessibilityIdentifiers.Settings.Version.title
     }
 
-    init(settingsDelegate: DebugSettingsDelegate) {
+    init(settingsDelegate: AppSettingsDebugDelegate) {
         self.settingsDelegate = settingsDelegate
         super.init(title: nil)
     }

@@ -1,0 +1,60 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# This file defines the metrics that are recorded by the Glean SDK. They are
+# automatically converted to Swift code at build time using the `glean_parser`
+# PyPI package.
+
+# This file is organized (roughly) alphabetically by metric names
+# for easy navigation
+
+---
+$schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
+
+$tags:
+  - Sync
+  - SyncSettings
+
+###############################################################################
+# Documentation
+###############################################################################
+
+# Add your new metrics and/or events here.
+
+sync_settings:
+  cwts_upgrade_notice_dismissed:
+    type: event
+    description: |
+      Recorded when the user closes the per-device Sync update notice in Account settings.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  cwts_upgrade_notice_link_tapped:
+    type: event
+    description: |
+      Recorded when the user taps Learn more in the per-device Sync update notice in Account settings.
+      The corresponding Desktop probe is cwts_upgrade_notice_link_clicked.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never
+  cwts_upgrade_notice_shown:
+    type: event
+    description: |
+      Recorded when the per-device Sync update notice becomes visible in Account settings,
+      once per visit.
+    bugs:
+      - https://mozilla-hub.atlassian.net/browse/FXIOS-17428
+    data_reviews:
+      - https://github.com/mozilla-mobile/firefox-ios/pull/37235
+    notification_emails:
+      - fx-ios-data-stewards@mozilla.com
+    expires: never

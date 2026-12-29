@@ -75,10 +75,11 @@ final class BrowserCoordinator: BaseCoordinator,
     private let quickAnswersSessionStorage: QuickAnswersSessionStorage
     private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
     private let wallpaperManager: WallpaperManagerInterface
+    private let eventQueue: EventQueue<AppEvent>
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
-            if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
+            if child is VPNOnboardingCoordinator { return true }
             return child is TermsOfUseCoordinator
                 || child is WallpaperEngagementCoordinator
                 || child is TabTrayCoordinator
@@ -102,6 +103,7 @@ final class BrowserCoordinator: BaseCoordinator,
          quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
          quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
          wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
+         eventQueue: EventQueue<AppEvent> = AppEventQueue,
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -123,6 +125,7 @@ final class BrowserCoordinator: BaseCoordinator,
         self.quickAnswersSessionStorage = quickAnswersSessionStorage
         self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
         self.wallpaperManager = wallpaperManager
+        self.eventQueue = eventQueue
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -187,7 +190,8 @@ final class BrowserCoordinator: BaseCoordinator,
             homepageTabStateStore: homepageTabStateStore,
             overlayManager: overlayManager,
             statusBarScrollDelegate: statusBarScrollDelegate,
-            toastContainer: toastContainer
+            toastContainer: toastContainer,
+            bookmarksHandlerDelegate: browserViewController
         )
         browserViewController.dispatchAvailableContentHeightChangedAction()
         homepageController.termsOfUseDelegate = self
@@ -229,7 +233,6 @@ final class BrowserCoordinator: BaseCoordinator,
         guard !isShowingBlockingSheet,
               !router.isPresenting else { return }
 
-        guard #available(iOS 17.0, *) else { return }
         let coordinator = VPNOnboardingCoordinator(
             router: router,
             windowUUID: windowUUID,
@@ -366,8 +369,11 @@ final class BrowserCoordinator: BaseCoordinator,
             findAndHandle(route: savedRoute)
         }
 
-        Task { @MainActor [weak self] in
-            await self?.presentHardcodedOnboardingDripIfNeeded()
+        // The sync card check needs the account manager, which reports no account until it's initialized
+        eventQueue.wait(for: .accountManagerInitialized) { [weak self] in
+            Task { @MainActor [weak self] in
+                await self?.presentHardcodedOnboardingDripIfNeeded()
+            }
         }
     }
 
@@ -612,7 +618,6 @@ final class BrowserCoordinator: BaseCoordinator,
     private func isSettingsSectionAvailable(_ section: Route.SettingsSection) -> Bool {
         switch section {
         case .vpn:
-            guard #available(iOS 17.0, *) else { return false }
             return featureFlagsProvider.isEnabled(.vpnFeature)
         default:
             return true
@@ -840,7 +845,6 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func presentVPNSettings() {
-        guard #available(iOS 17.0, *) else { return }
         let vpnSettings = VPNSettingsViewController(windowUUID: windowUUID)
         let navigationController = DismissableNavigationViewController(rootViewController: vpnSettings)
         setupSettingsSheetDetents(for: navigationController)
@@ -849,16 +853,12 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     private func setupSettingsSheetDetents(for controller: UIViewController) {
-        if #available(iOS 16.0, *) {
-            let customDetent = UISheetPresentationController.Detent.custom(
-                identifier: .init("threeQuarter")
-            ) { context in
-                context.maximumDetentValue * 0.75
-            }
-            controller.sheetPresentationController?.detents = [customDetent, .large()]
-        } else {
-            controller.sheetPresentationController?.detents = [.medium(), .large()]
+        let customDetent = UISheetPresentationController.Detent.custom(
+            identifier: .init("threeQuarter")
+        ) { context in
+            context.maximumDetentValue * 0.75
         }
+        controller.sheetPresentationController?.detents = [customDetent, .large()]
     }
 
     func pressedMailApp() {
@@ -1040,6 +1040,7 @@ final class BrowserCoordinator: BaseCoordinator,
     /// This bridges to use the presentWithModalDismissIfNeeded method we have in older flows
     private func presentWithModalDismissIfNeeded(completion: @escaping () -> Void) {
         if let presentedViewController = router.navigationController.presentedViewController {
+            (presentedViewController as? PreventsDismissal)?.resetAppearance()
             presentedViewController.dismiss(animated: false, completion: {
                 completion()
             })
@@ -1614,7 +1615,6 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     private func dismissVPNOnboarding() {
-        guard #available(iOS 17.0, *) else { return }
         childCoordinators.lazy.compactMap { $0 as? VPNOnboardingCoordinator }.first?.dismiss()
     }
 

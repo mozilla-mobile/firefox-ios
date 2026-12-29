@@ -1540,6 +1540,12 @@ public protocol NimbusClientProtocol: AnyObject, Sendable {
      */
     func setFetchEnabled(flag: Bool) throws 
     
+    /**
+     * Update the locale and rebuild cached localized feature values.
+     * Consumers should re-request feature values after this call.
+     */
+    func setLocale(locale: String) throws 
+    
     func setRolloutParticipation(optIn: Bool) throws  -> [EnrollmentChangeEvent]
     
     func unenrollForGeckoPref(prefState: GeckoPrefState, prefUnenrollReason: PrefUnenrollReason) throws  -> [EnrollmentChangeEvent]
@@ -2031,6 +2037,19 @@ open func setFetchEnabled(flag: Bool)throws   {try rustCallWithError(FfiConverte
     uniffi_nimbus_fn_method_nimbusclient_set_fetch_enabled(
             self.uniffiCloneHandle(),
         FfiConverterBool.lower(flag),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Update the locale and rebuild cached localized feature values.
+     * Consumers should re-request feature values after this call.
+     */
+open func setLocale(locale: String)throws   {try rustCallWithError(FfiConverterTypeNimbusError_lift) {
+        uniffiCallStatus in
+    uniffi_nimbus_fn_method_nimbusclient_set_locale(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(locale),uniffiCallStatus
     )
 }
 }
@@ -5665,6 +5684,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbus_checksum_method_nimbusclient_set_fetch_enabled() != 24070) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_nimbus_checksum_method_nimbusclient_set_locale() != 19840) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_nimbus_checksum_method_nimbusclient_set_rollout_participation() != 53193) {

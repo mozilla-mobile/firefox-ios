@@ -122,7 +122,9 @@ final class MenuMainViewTests: XCTestCase {
 
         let currentCategory = menuView.traitCollection.preferredContentSizeCategory
         let previousCategory: UIContentSizeCategory = currentCategory == .extraSmall ? .large : .extraSmall
-        menuView.traitCollectionDidChange(UITraitCollection(preferredContentSizeCategory: previousCategory))
+        menuView.handleTraitChange(
+            previousTraitCollection: UITraitCollection(preferredContentSizeCategory: previousCategory)
+        )
 
         wait(for: [expectation], timeout: 1.0)
     }
@@ -136,7 +138,9 @@ final class MenuMainViewTests: XCTestCase {
         }
 
         let currentCategory = menuView.traitCollection.preferredContentSizeCategory
-        menuView.traitCollectionDidChange(UITraitCollection(preferredContentSizeCategory: currentCategory))
+        menuView.handleTraitChange(
+            previousTraitCollection: UITraitCollection(preferredContentSizeCategory: currentCategory)
+        )
 
         wait(for: [expectation], timeout: 0.5)
     }

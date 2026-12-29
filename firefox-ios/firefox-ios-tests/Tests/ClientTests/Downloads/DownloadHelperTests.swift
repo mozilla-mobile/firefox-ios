@@ -160,38 +160,38 @@ class DownloadHelperTests: XCTestCase {
     }
 
     @MainActor
-    func test_downloadViewModel_whenRequestURLIsWrong_deliversEmptyResult() {
+    func test_downloadAlert_whenRequestURLIsWrong_deliversNil() {
         let request = anyRequest(urlString: "wrong-url.com")
         let subject = createSubject(request: request,
                                     response: anyResponse(mimeType: nil),
                                     cookieStore: cookieStore())
 
-        let downloadViewModel = subject?.downloadViewModel(windowUUID: .XCTestDefaultUUID, okAction: { _ in })
+        let alert = subject?.downloadAlert(windowUUID: .XCTestDefaultUUID, okAction: { _ in })
 
-        XCTAssertNil(downloadViewModel)
+        XCTAssertNil(alert)
     }
 
     @MainActor
-    func test_downloadViewModel_deliversCorrectTitle() {
+    func test_downloadAlert_deliversCorrectTitle() {
         let response = anyResponse(urlString: "http://some-domain.com/some-image.jpg")
         let subject = createSubject(request: anyRequest(),
                                     response: response,
                                     cookieStore: cookieStore())
 
-        let downloadViewModel = subject?.downloadViewModel(windowUUID: .XCTestDefaultUUID, okAction: { _ in })
+        let alert = subject?.downloadAlert(windowUUID: .XCTestDefaultUUID, okAction: { _ in })
 
-        XCTAssertEqual(downloadViewModel!.title!, "some-image.jpg")
+        XCTAssertEqual(alert?.title, "some-image.jpg")
     }
 
     @MainActor
-    func test_downloadViewModel_deliversCorrectCancelButtonTitle() {
+    func test_downloadAlert_deliversCorrectCancelButtonTitle() {
         let subject = createSubject(request: anyRequest(),
                                     response: anyResponse(mimeType: nil),
                                     cookieStore: cookieStore())
 
-        let downloadViewModel = subject?.downloadViewModel(windowUUID: .XCTestDefaultUUID, okAction: { _ in })
+        let alert = subject?.downloadAlert(windowUUID: .XCTestDefaultUUID, okAction: { _ in })
 
-        XCTAssertEqual(downloadViewModel!.closeButtonTitle, .CancelString)
+        XCTAssertEqual(alert?.actions.last?.title, .CancelString)
     }
 
     // MARK: - Helpers

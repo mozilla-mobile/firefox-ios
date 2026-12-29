@@ -794,7 +794,7 @@ extension TelemetryWrapper {
         case(.information, .view, .mobileBookmarks, .doesNotHaveMobileBookmarks, _):
             GleanMetrics.Bookmarks.hasMobileBookmarks.set(false)
         case(.information, .view, .mobileBookmarks, .mobileBookmarksCount, let extras):
-            if let quantity = extras?[EventExtraKey.mobileBookmarksQuantity.rawValue] as? Int64 {
+            if let quantity = extras?[EventExtraKey.mobileBookmarksQuantity.rawValue] as? UInt64 {
                 GleanMetrics.Bookmarks.mobileBookmarksCount.set(quantity)
             }
         // MARK: Reading List
@@ -833,14 +833,14 @@ extension TelemetryWrapper {
         case(.action, .swipe, .navigateTabHistoryBackSwipe, _, _):
             GleanMetrics.Tabs.navigateTabBackSwipe.add()
         case(.information, .background, .iPadWindowCount, _, let extras):
-            if let quantity = extras?[EventExtraKey.windowCount.rawValue] as? Int64 {
+            if let quantity = extras?[EventExtraKey.windowCount.rawValue] as? UInt64 {
                 GleanMetrics.Windows.ipadWindowCount.set(quantity)
             } else {
                 recordUninstrumentedMetrics(category: category, method: method, object: object, value: value, extras: extras)
             }
         // MARK: Address
         case(.information, .foreground, .addressAutofillSettings, _, let extras):
-            if let quantity = extras?[TelemetryWrapper.EventExtraKey.AddressTelemetry.count.rawValue] as? Int64 {
+            if let quantity = extras?[TelemetryWrapper.EventExtraKey.AddressTelemetry.count.rawValue] as? UInt64 {
                 GleanMetrics.Addresses.savedAll.set(quantity)
             } else {
                 recordUninstrumentedMetrics(category: category, method: method, object: object, value: value, extras: extras)
@@ -938,7 +938,7 @@ extension TelemetryWrapper {
         case(.action, .add, .creditCardSaved, _, _):
             GleanMetrics.CreditCard.saved.add()
         case(.information, .foreground, .creditCardSavedAll, _, let extras):
-            if let quantity = extras?[EventExtraKey.creditCardsQuantity.rawValue] as? Int64 {
+            if let quantity = extras?[EventExtraKey.creditCardsQuantity.rawValue] as? UInt64 {
                 GleanMetrics.CreditCard.savedAll.set(quantity)
             } else {
                 recordUninstrumentedMetrics(category: category, method: method, object: object, value: value, extras: extras)
@@ -973,7 +973,7 @@ extension TelemetryWrapper {
         case(.action, .add, .loginsSaved, _, _):
             GleanMetrics.Logins.saved.add()
         case(.information, .foreground, .loginsSavedAll, _, let extras):
-            if let quantity = extras?[EventExtraKey.loginsQuantity.rawValue] as? Int64 {
+            if let quantity = extras?[EventExtraKey.loginsQuantity.rawValue] as? UInt64 {
                 GleanMetrics.Logins.savedAll.set(quantity)
             } else {
                 recordUninstrumentedMetrics(category: category, method: method, object: object, value: value, extras: extras)

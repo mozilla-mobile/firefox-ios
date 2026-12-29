@@ -68,7 +68,7 @@ struct CreditCardsSelectors: CreditCardsSelectorsSet {
 
     let CARD_NUMBER_STATIC_TEXT = Selector.staticTextByLabel(
         IDs.cardNumber,
-        description: "Fallback static text for Card Number field on iOS < 17",
+        description: "Static text for Card Number field",
         groups: ["creditcards"]
     )
 

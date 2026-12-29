@@ -8,7 +8,6 @@ import Shared
 @testable import Client
 
 @MainActor
-@available(iOS 16.0, *)
 final class ClipboardBarDisplayHandlerTests: XCTestCase {
     private var prefs: MockProfilePrefs!
     private var pasteboard: MockClipboardPasteboard!
@@ -82,7 +81,6 @@ private final class MockClipboardPasteboard: ClipboardPasteboard {
     }
 }
 
-@available(iOS 16.0, *)
 private final class MockClipboardBarDisplayHandlerDelegate: ClipboardBarDisplayHandlerDelegate {
     var shouldDisplayCallCount = 0
     var onShouldDisplay: (() -> Void)?

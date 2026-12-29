@@ -242,18 +242,10 @@ final class WebCompatReportSheetViewControllerTests: XCTestCase {
         defer { hosted.window.isHidden = true }
 
         let footer = try XCTUnwrap(footerView(in: hosted.controller))
-        let textView = try XCTUnwrap(firstSubview(ofType: UITextView.self, in: footer))
         let linkURL = try XCTUnwrap(URL(string: "https://support.mozilla.org/kb/report-site-issues-firefox-ios"))
 
-        let allowsDefault = footer.textView(
-            textView,
-            shouldInteractWith: linkURL,
-            in: NSRange(location: 0, length: 0),
-            interaction: .invokeDefaultAction
-        )
+        footer.handleLinkTap(url: linkURL)
 
-        // The coordinator owns navigation, so the text view must not open the URL itself.
-        XCTAssertFalse(allowsDefault)
         XCTAssertEqual(delegate.learnMoreURLs, [linkURL])
     }
 

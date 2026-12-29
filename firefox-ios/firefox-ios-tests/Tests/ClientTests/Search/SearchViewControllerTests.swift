@@ -217,9 +217,6 @@ class SearchViewControllerTest: XCTestCase {
     // MARK: - Search engine bar in landscape
 
     func testSearchSettingsButton_withSideSafeAreaInsets_staysInsideTheSafeArea() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
         let settingsButton = try layOutSearchEngineBarInLandscape()
         let buttonFrame = settingsButton.convert(settingsButton.bounds, to: searchViewController.view)
 
@@ -230,7 +227,6 @@ class SearchViewControllerTest: XCTestCase {
 
     /// Lays out the view like an iPhone in landscape, with side safe area insets where the
     /// Dynamic Island and the rounded corners are, and returns the search settings button.
-    @available(iOS 17.0, *)
     private func layOutSearchEngineBarInLandscape() throws -> UIButton {
         let sideInset: CGFloat = 62
         setNonZeroSearchState()

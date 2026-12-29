@@ -176,10 +176,9 @@ final class NotificationManager: NotificationManagerProtocol, @unchecked Sendabl
     // Fetches all delivered notifications that are still present in Notification Center by id
     func findDeliveredNotificationForId(id: String) async -> UNNotification? {
         let notificationList: [UNNotification] = await center.deliveredNotifications()
-        let notification = notificationList.first(where: { notification -> Bool in
+        return notificationList.first(where: { notification -> Bool in
             notification.request.identifier == id
         })
-        return notification
     }
 
     // MARK: - Private

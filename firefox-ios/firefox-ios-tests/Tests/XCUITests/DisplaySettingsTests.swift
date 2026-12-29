@@ -9,11 +9,8 @@ class DisplaySettingTests: BaseTestCase {
 
     override func setUp() async throws {
         // Fresh install the app
-        // removeApp() does not work on iOS 15 and 16 intermittently
         if name.contains("testCheckDisplaySettingsDefault") {
-            if #available(iOS 17, *) {
-                removeApp()
-            }
+            removeApp()
         }
         // The app is correctly installed
         try await super.setUp()

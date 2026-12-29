@@ -63,10 +63,6 @@ final class TelemetryVerifier {
     ) {
         // For deeplink submissions, force that ping to send now. This will briefly background the app.
         if submission == .deeplink {
-            guard #available(iOS 16.4, *) else {
-                XCTFail("Submitting Glean pings through a deeplink needs iOS 16.4 or newer", file: file, line: line)
-                return
-            }
             springboardScreen.openDeeplinkFromOutsideApp(Deeplink.gleanSendPing(pingName).url(scheme: urlScheme))
         }
 

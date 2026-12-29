@@ -299,11 +299,10 @@ final class QuickAnswersMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     private func createSubject() -> QuickAnswersMiddleware {
-        let subject = QuickAnswersMiddleware(
+        return QuickAnswersMiddleware(
             profile: mockProfile,
             featureFlagsProvider: mockFeatureFlags,
             userPreferences: mockUserPreferences
         )
-        return subject
     }
 }

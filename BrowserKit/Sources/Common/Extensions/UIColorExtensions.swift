@@ -76,3 +76,27 @@ extension UIColor {
         }
     }
 }
+
+extension UIColor {
+    /// Inverts the color's R, G, and B channels and leaves alpha untouched.
+    public var inverted: UIColor {
+        var r: CGFloat = 0.0
+        var g: CGFloat = 0.0
+        var b: CGFloat = 0.0
+        var a: CGFloat = 0.0
+
+        self.getRed(&r, green: &g, blue: &b, alpha: &a)
+
+        return UIColor(red: (1 - r), green: (1 - g), blue: (1 - b), alpha: a)
+    }
+
+    /// Converts a color to greyscale, leaving alpha channel untouched.
+    public var greyscale: UIColor {
+        var white: CGFloat = 0
+        var alpha: CGFloat = 0
+
+        guard self.getWhite(&white, alpha: &alpha) else { return .black }
+
+        return UIColor(white: white, alpha: alpha)
+    }
+}

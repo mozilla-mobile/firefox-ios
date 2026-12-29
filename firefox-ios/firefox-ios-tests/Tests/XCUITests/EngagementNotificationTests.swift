@@ -11,10 +11,7 @@ class EngagementNotificationTests: BaseTestCase {
 
     override func setUp() async throws {
         // Fresh install the app
-        // removeApp() does not work on iOS 15 and 16 intermittently
-        if #available(iOS 17, *) {
-            removeApp()
-        }
+        removeApp()
         // The app is correctly installed
         try await super.setUp()
 
@@ -31,9 +28,6 @@ class EngagementNotificationTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2307101
     // Regression
     func testDontAllowNotifications() throws {
-        if #unavailable(iOS 17) {
-            throw XCTSkip("setUp() fails to remove app intermittently")
-        }
         launchIntoSettings()
         // Navigate to "Tips and Features"
         // Toggle on switch position
@@ -57,9 +51,6 @@ class EngagementNotificationTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2307102
     // Regression
     func testAllowNotifications() throws {
-        if #unavailable(iOS 17) {
-            throw XCTSkip("setUp() fails to remove app intermittently")
-        }
         launchIntoSettings()
         // Navigate to "Tips and Features"
         // Toggle on switch position

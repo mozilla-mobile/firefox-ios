@@ -148,6 +148,21 @@ class NSURLExtensionsTests: XCTestCase {
         }
     }
 
+    func testErrorPageCode_withCodeParam_returnsCode() throws {
+        let url = try XCTUnwrap(URL(string: "\(InternalURL.baseUrl)/\(InternalURL.Path.errorpage)?url=http%3A//mozilla.com&code=-1004"))
+        XCTAssertEqual(InternalURL(url)?.errorPageCode, -1004)
+    }
+
+    func testErrorPageCode_withoutCodeParam_returnsNil() throws {
+        let url = try XCTUnwrap(URL(string: "\(InternalURL.baseUrl)/\(InternalURL.Path.errorpage)?url=http%3A//mozilla.com"))
+        XCTAssertNil(InternalURL(url)?.errorPageCode)
+    }
+
+    func testErrorPageCode_forNonErrorPage_returnsNil() throws {
+        let url = try XCTUnwrap(URL(string: "\(InternalURL.baseUrl)/about/home?code=-1004"))
+        XCTAssertNil(InternalURL(url)?.errorPageCode)
+    }
+
     func testisReaderModeURL() {
         let goodurls = [
             "http://localhost:\(AppInfo.webserverPort)/reader-mode/page",

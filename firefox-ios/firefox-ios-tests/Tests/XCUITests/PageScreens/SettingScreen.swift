@@ -133,6 +133,17 @@ final class SettingScreen {
         XCTAssertEqual(value, "1", "Expected 'Block Pop-Ups' switch to be ON (value = 1), but got \(String(describing: value))")
     }
 
+    /// Checks the Send Technical Data and Send Crash Reports switches, near the bottom of Settings, are on.
+    func assertDataCollectionSwitchesAreOn() {
+        for (selector, name) in [(sel.SEND_TECHNICAL_DATA_SWITCH, "Send Technical Data"),
+                                 (sel.SEND_CRASH_REPORTS_SWITCH, "Send Crash Reports")] {
+            let toggle = selector.element(in: app)
+            BaseTestCase().scrollToElement(toggle)
+            BaseTestCase().mozWaitForElementToExist(toggle)
+            XCTAssertEqual(toggle.value as? String, "1", "Expected the '\(name)' switch to be ON")
+        }
+    }
+
     func tapOnBlockPopupsSwitch() {
         toggle.waitAndTap()
     }

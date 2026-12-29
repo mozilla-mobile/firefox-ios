@@ -84,6 +84,37 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         XCTAssertEqual(actionType, TabPanelMiddlewareActionType.refreshTabs)
     }
 
+    @MainActor
+    func testTabsDisplayModel_includesTheWindowsTabGroupsOnlyWhenEnabled() throws {
+        let mockTabManager = try XCTUnwrap(mockWindowManager.tabManager(for: .XCTestDefaultUUID) as? MockTabManager)
+        let groups = TabGroupManager()
+        groups.load([])
+        let groupID = try groups.createGroup(title: "Work")
+        let grouped = Tab(profile: mockProfile, groupID: groupID, windowUUID: .XCTestDefaultUUID)
+        let ungrouped = Tab(profile: mockProfile, windowUUID: .XCTestDefaultUUID)
+        mockTabManager.tabGroupManager = groups
+        mockTabManager.tabs = [grouped, ungrouped]
+        mockTabManager.normalTabs = [grouped, ungrouped]
+        mockTabManager.selectedTabGroupID = groupID
+        mockWindowManager.overrideWindows = true
+
+        for enabled in [true, false] {
+            setFeatureFlag(.tabGroups, isEnabled: enabled)
+            mockStore.dispatchedActions.removeAll()
+            let action = ScreenshotAction(windowUUID: .XCTestDefaultUUID,
+                                          tab: grouped,
+                                          actionType: ScreenshotActionType.screenshotTaken)
+
+            createSubject().tabsPanelProvider.legacyMiddleware(appState, action)
+
+            let dispatched = try XCTUnwrap(mockStore.dispatchedActions.first as? TabPanelMiddlewareAction)
+            let model = try XCTUnwrap(dispatched.tabDisplayModel)
+            XCTAssertEqual(model.tabGroups.map(\.id), enabled ? [groupID] : [])
+            XCTAssertEqual(model.selectedTabGroupID, enabled ? groupID : nil)
+            XCTAssertEqual(model.tabs.map(\.groupID), enabled ? [groupID, nil] : [nil, nil])
+        }
+    }
+
     func test_screenshotAction_returnsEarlyIfTabManagerDoesNotExistForWindow() {
         let subject = createSubject()
         let action = ScreenshotAction(
@@ -966,16 +997,27 @@ final class TabManagerMiddlewareTests: XCTestCase, StoreTestUtility, FeatureFlag
         )
     }
 
+    @MainActor
+    func testAddNewTab_joinsTheSelectedTabGroupOnlyForNormalTabs() throws {
+        let mockTabManager = try XCTUnwrap(mockWindowManager.tabManager(for: .XCTestDefaultUUID) as? MockTabManager)
+        let groupID = UUID()
+        mockTabManager.selectedTabGroupID = groupID
+        let subject = createSubject()
+
+        subject.modernProvider(appState, TabPanelViewModernAction.addNewTab(ofType: .normal), .XCTestDefaultUUID)
+        subject.modernProvider(appState, TabPanelViewModernAction.addNewTab(ofType: .private), .XCTestDefaultUUID)
+
+        XCTAssertEqual(mockTabManager.addedTabs.map(\.groupID), [groupID, nil])
+    }
+
     // MARK: - Helpers
     private func createSubject() -> TabManagerMiddleware {
-        let subject = TabManagerMiddleware(
+        return TabManagerMiddleware(
             profile: mockProfile,
             windowManager: mockWindowManager,
             summarizerConfigFactory: mockSummarizerConfigFactory,
             tabsPanelTelemetry: mockTabsPanelTelemetry
         )
-
-        return subject
     }
 
     private func createTab(

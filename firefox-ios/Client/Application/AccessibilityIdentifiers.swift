@@ -343,14 +343,38 @@ enum AccessibilityIdentifiers {
             static let category = "Category"
             static let itemCell = "PocketCell"
             static let footerLearnMoreLabel = "Pocket.footerLearnMoreLabel"
+
+            enum ContextMenu {
+                static let openInNewTab = "Pocket.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "Pocket.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "Pocket.ContextMenu.Bookmark"
+                static let removeBookmark = "Pocket.ContextMenu.RemoveBookmark"
+                static let share = "Pocket.ContextMenu.Share"
+            }
         }
 
         enum JumpBackIn {
             static let itemCell = "JumpBackInCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "JumpBackIn.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "JumpBackIn.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "JumpBackIn.ContextMenu.Bookmark"
+                static let removeBookmark = "JumpBackIn.ContextMenu.RemoveBookmark"
+                static let share = "JumpBackIn.ContextMenu.Share"
+            }
         }
 
         enum Bookmarks {
             static let itemCell = "BookmarksCell"
+
+            enum ContextMenu {
+                static let openInNewTab = "Bookmarks.ContextMenu.OpenInNewTab"
+                static let openInPrivateTab = "Bookmarks.ContextMenu.OpenInPrivateTab"
+                static let bookmark = "Bookmarks.ContextMenu.Bookmark"
+                static let removeBookmark = "Bookmarks.ContextMenu.RemoveBookmark"
+                static let share = "Bookmarks.ContextMenu.Share"
+            }
         }
 
         enum SyncedTab {
@@ -439,6 +463,67 @@ enum AccessibilityIdentifiers {
 
     enum ZeroSearch {
         static let dimmingView = "ZeroSearch.dimmingView"
+    }
+
+    enum TabGroups {
+        enum Editor {
+            static let saveButton = "tabGroupEditor.save"
+            static let nameField = "tabGroupEditor.name"
+
+            static func color(_ id: String) -> String {
+                "tabGroupEditor.color.\(id)"
+            }
+
+            static func icon(_ id: String) -> String {
+                "tabGroupEditor.icon.\(id)"
+            }
+        }
+
+        enum ContextMenu {
+            static let more = "tabGroupsTray.more"
+            static let selectTabs = "tabGroupsContextMenu.selectTabs"
+            static let shareGroup = "tabGroupsContextMenu.shareGroup"
+            static let closeOlderTabs = "tabGroupsContextMenu.closeOlderTabs"
+            static let closeTabs = "tabGroupsContextMenu.closeTabs"
+            static let customizeGroup = "tabGroupsContextMenu.customizeGroup"
+            static let ungroup = "tabGroupsContextMenu.ungroup"
+            static let deleteGroup = "tabGroupsContextMenu.deleteGroup"
+
+            static func closeTabsOlderThan(_ age: String) -> String {
+                "tabGroupsContextMenu.\(age)"
+            }
+        }
+
+        enum DestinationMenu {
+            static let groupsMenu = "tabGroupsTray.groupsMenu"
+            static let createGroup = "tabGroupsDestinationMenu.createGroup"
+
+            static func destination(_ id: String) -> String {
+                "tabGroupsDestinationMenu.destination.\(id)"
+            }
+        }
+
+        enum Tray {
+            static let panelSelector = "tabGroupsTray.panelSelector"
+            static let addTab = "tabGroupsTray.addTab"
+            static let done = "tabGroupsTray.done"
+            static let showSelections = "tabGroupsTray.showSelections"
+            static let toggleSelectAll = "tabGroupsTray.toggleSelectAll"
+            static let finishSelection = "tabGroupsTray.finishSelection"
+
+            static func panel(_ name: String) -> String {
+                "tabGroupsTray.panel.\(name)"
+            }
+        }
+
+        enum Selection {
+            static let indicator = "tabGroupsSelection.indicator"
+            static let checkmark = "tabGroupsSelection.checkmark"
+        }
+
+        enum SelectedTabs {
+            static let done = "tabGroupsSelectedTabs.done"
+        }
     }
 
     enum TabTray {
@@ -683,6 +768,8 @@ enum AccessibilityIdentifiers {
             static let qrButton = "QRCodeSignIn.button"
             static let qrScanFailedAlertOkButton = "qrCodeAlert.okButton"
             static let signInButton = "Sign in"
+            static let syncUpdateBannerLearnMore = "Account.SyncUpdateBanner.LearnMore"
+            static let syncUpdateBannerClose = "Account.SyncUpdateBanner.Close"
         }
 
         enum Search {
@@ -986,6 +1073,8 @@ enum AccessibilityIdentifiers {
         }
 
         enum Debug {
+            static let menu = "Settings.Debug.menu"
+            static let search = "Settings.Debug.search"
             static let offloadBackgroundWebViews = "Settings.Debug.OffloadBackgroundWebViews"
         }
     }
@@ -1031,6 +1120,8 @@ enum AccessibilityIdentifiers {
     enum Alert {
         static let cancelDownloadResume = "cancelDownloadAlert.resume"
         static let cancelDownloadCancel = "cancelDownloadAlert.cancel"
+        static let downloadNow = "downloadAlert.downloadNow"
+        static let downloadCancel = "downloadAlert.cancel"
     }
 
     enum ZoomPageBar {

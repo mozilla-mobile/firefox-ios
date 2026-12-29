@@ -269,11 +269,7 @@ private extension View {
 
     @ViewBuilder
     func bounceBasedOnSize() -> some View {
-        if #available(iOS 16.4, *) {
-            self.scrollBounceBehavior(.basedOnSize)
-        } else {
-            self
-        }
+        self.scrollBounceBehavior(.basedOnSize)
     }
 
     @ViewBuilder

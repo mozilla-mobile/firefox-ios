@@ -176,6 +176,9 @@ class BookmarksTests: FeatureFlaggedTestBase {
 
         // Enter new url
         toolbarScreen.openNewTabFromTabTray()
+        // Workaround: the microsurvey prompt on the second homepage view clears the address bar mid-typing.
+        // Remove once https://github.com/mozilla-mobile/firefox-ios/issues/36300 is fixed.
+        browserScreen.dismissMicrosurveyIfExists()
         browserScreen.tapOnAddressBar()
         browserScreen.typeOnSearchBar(text: "https://mozilla.org")
 
@@ -587,11 +590,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         navigator.nowAt(BrowserTab)
         bookmark()
         navigator.nowAt(NewTabScreen)
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            navigator.goto(BrowserTabMenu)
-            app.swipeUp()
-        }
         navigator.goto(HomeSettings)
         homepageSettingsScreen.assertBookmarkToggleExists()
         homepageSettingsScreen.disableBookmarkToggle()
@@ -604,10 +602,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         navigator.performAction(Action.OpenNewTabFromTabTray)
         browserScreen.tapCancelButtonIfExist()
         firefoxHomeScreen.assertBookmarksItemCellToNotExist()
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            app.swipeUp()
-        }
         navigator.goto(HomeSettings)
         homepageSettingsScreen.assertBookmarkToggleExists()
         homepageSettingsScreen.enableBookmarkToggle()
@@ -867,33 +861,21 @@ class BookmarksTests: FeatureFlaggedTestBase {
         bookmark()
         navigator.performAction(Action.GoToHomePage)
         app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
-        longPressBookmarkCell()
+        firefoxHomeScreen.longPressBookmarkCell()
         // The context menu opens, having the correct options
-        let contextMenuTable = app.tables["Context Menu"]
-        waitForElementsToExist(
-            [
-                contextMenuTable,
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.plus],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.privateMode],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.bookmarkSlash],
-                contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.shareApple]
-            ]
-        )
+        firefoxHomeScreen.assertBookmarkContextMenuExists()
         // Tap to "Open in New Tab"
-        contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.plus].waitAndTap()
+        firefoxHomeScreen.tapBookmarkOpenInNewTab()
         // The webpage opens in a new tab
         switchToTabAndValidate(nrOfTabs: "4")
 
         // Tap to "Open in Private Tab"
         navigator.performAction(Action.GoToHomePage)
         app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
-        longPressBookmarkCell()
-        contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.privateMode].waitAndTap()
+        firefoxHomeScreen.longPressBookmarkCell()
+        firefoxHomeScreen.tapBookmarkOpenInPrivateTab()
         // The webpage opens in a new private tab
         switchToTabAndValidate(nrOfTabs: "1", isPrivate: true)
-        if #unavailable(iOS 16) {
-            navigator.performAction(Action.CloseURLBarOpen)
-        }
         waitForTabsButton()
         navigator.goto(TabTray)
         // Tap to "Remove bookmark"
@@ -906,10 +888,10 @@ class BookmarksTests: FeatureFlaggedTestBase {
         if iPad() {
             app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
         }
-        longPressBookmarkCell()
-        contextMenuTable.cells.buttons[StandardImageIdentifiers.Large.bookmarkSlash].waitAndTap()
+        firefoxHomeScreen.longPressBookmarkCell()
+        firefoxHomeScreen.tapBookmarkRemoveBookmark()
         // The bookmark is removed
-        mozWaitForElementToNotExist(app.cells["BookmarksCell"])
+        firefoxHomeScreen.assertBookmarksItemCellToNotExist()
         app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].tapIfExists()
         navigator.goto(LibraryPanel_Bookmarks)
         checkEmptyBookmarkList()
@@ -919,15 +901,6 @@ class BookmarksTests: FeatureFlaggedTestBase {
         bookmark() // Bookmark the page
         bookmark() // Open the "Edit Bookmark" page
         mozWaitForElementToExist(app.navigationBars["Edit Bookmark"])
-    }
-
-    private func longPressBookmarkCell() {
-        let bookMarkCell = app.cells["BookmarksCell"]
-        // Scroll until the cell is actually hittable, not merely visible: in landscape the cell can
-        // be on-screen but not hittable, and press() then throws "Not hittable" on the first press.
-        scrollToElement(bookMarkCell, isHittable: true)
-        let contextMenuTable = app.tables["Context Menu"]
-        bookMarkCell.pressWithRetry(duration: 1.5, element: contextMenuTable)
     }
 
     private func switchToTabAndValidate(nrOfTabs: String, isPrivate: Bool = false) {

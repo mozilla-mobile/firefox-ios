@@ -24,7 +24,6 @@ struct AppColorsView: View {
     }
 }
 
-@available(iOS 14, *)
 struct AppColorsView_Previews: PreviewProvider {
     static var previews: some View {
         NavigationView {
