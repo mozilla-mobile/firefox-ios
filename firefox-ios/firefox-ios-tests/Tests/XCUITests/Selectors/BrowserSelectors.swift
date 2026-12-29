@@ -47,6 +47,7 @@ protocol BrowserSelectorsSet {
     var CONTEXT_MENU_PASTE_AND_GO: Selector { get }
     var CONTEXT_MENU_PASTE: Selector { get }
     var CONTEXT_MENU_COPY_ADDRESS: Selector { get }
+    var EDIT_MENU_SELECT_ALL: Selector { get }
     var TEXT_SELECTION_MENU_COPY: Selector { get }
     var TEXT_SELECTION_MENU_SHARE: Selector { get }
     var TEXT_SELECTION_MENU_MORE: Selector { get }
@@ -343,9 +344,15 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "addressBarContextMenu"]
     )
 
+    let EDIT_MENU_SELECT_ALL = Selector.menuItemOrButtonByLabel(
+        "Select All",
+        description: "'Select All' option in the address bar edit menu",
+        groups: ["browser", "editMenu"]
+    )
+
     let TEXT_SELECTION_MENU_COPY = Selector.menuItemOrButtonByLabel(
         "Copy",
-        description: "'Copy' option in the web page text selection menu",
+        description: "'Copy' option in the text selection menu of a web page or the address bar",
         groups: ["browser", "textSelectionMenu"]
     )
 
@@ -479,8 +486,8 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            PASTE_BUTTON, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
                            KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
-                           CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
-                           TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
+                           CONTEXT_MENU_COPY_ADDRESS, EDIT_MENU_SELECT_ALL, TEXT_SELECTION_MENU_COPY,
+                           TEXT_SELECTION_MENU_SHARE, TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
                            ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW, WEB_VIEW_IMAGE, PROGRESS_INDICATOR,
                            COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }

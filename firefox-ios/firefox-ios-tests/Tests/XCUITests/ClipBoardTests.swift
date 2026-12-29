@@ -5,59 +5,36 @@
 import XCTest
 
 class ClipBoardTests: BaseTestCase {
+    private var browserScreen: BrowserScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var tabTrayScreen: TabTrayScreen!
+
     let url = "https://www.example.com"
 
-    // Check for test url in the browser
-    func checkUrl() {
-        let urlTextField = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
-        mozWaitForValueContains(urlTextField, value: "example.com")
-    }
-
-    // Copy url from the browser
-    func copyUrl() {
-        urlBarAddress.waitAndTap()
-        if iPad() {
-            var attemptsiPad = 2
-            while !app.menuItems["Select All"].exists && attemptsiPad > 0 {
-                urlBarAddress.waitAndTap()
-                attemptsiPad -= 1
-            }
-            app.menuItems["Select All"].waitAndTap()
-        }
-        // Retry tapping urlBarAddress if "Copy" is not visible
-        var attemptsiPhone = 2
-        if !iPad() {
-            while !app.menuItems["Copy"].exists && attemptsiPhone > 0 {
-                urlBarAddress.waitAndTap()
-                attemptsiPhone -= 1
-            }
-        }
-        app.menuItems["Copy"].waitAndTap()
-        app.typeText("\r")
-        navigator.nowAt(BrowserTab)
+    override func setUp() async throws {
+        try await super.setUp()
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        tabTrayScreen = TabTrayScreen(app: app)
     }
 
     // This test is disabled in release, but can still run on master
     // https://mozilla.testrail.io/index.php?/cases/view/2325688
     // Regression
     func testClipboard() {
-        navigator.openURL(url)
+        // The decoy makes the paste below fail if the URL is never copied
+        UIPasteboard.general.string = "decoy-clipboard-contents"
+
+        browserScreen.tapOnAddressBar()
+        toolbarScreen.dismissGoogleLensTipIfPresented()
+        browserScreen.navigateToURLAndAssertAddressBarContains(url, host: "example.com")
         waitUntilPageLoad()
-        checkUrl()
-        copyUrl()
+        browserScreen.copyAddressFromEditMenu()
+        browserScreen.dismissURLBarOverlay()
 
-        navigator.createNewTab()
-        mozWaitForElementToNotExist(app.staticTexts["XCUITests-Runner pasted from Fennec"])
-        navigator.nowAt(NewTabScreen)
-
-        if iPad() {
-            urlBarAddress.waitAndTap()
-            app.collectionViews.menuItems["Paste"].waitAndTap()
-        } else {
-            urlBarAddress.press(forDuration: 1)
-            app.collectionViews.buttons["Paste"].waitAndTap()
-        }
-        mozWaitForValueContains(urlBarAddress, value: "https://www.example.com/")
+        toolbarScreen.openTabTray()
+        tabTrayScreen.tapOnNewTabButton()
+        browserScreen.pasteAndAssertAddressBarContains("https://www.example.com/")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2325691

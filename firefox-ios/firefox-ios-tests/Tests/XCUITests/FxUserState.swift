@@ -23,7 +23,6 @@ class FxUserState: MMUserState {
     var noImageMode = false
     var nightMode = false
 
-    var pocketInNewTab = false
     var bookmarksInNewTab = true
     var historyInNewTab = true
 

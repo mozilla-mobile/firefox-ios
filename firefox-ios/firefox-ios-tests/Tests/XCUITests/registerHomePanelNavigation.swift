@@ -50,11 +50,6 @@ func registerHomePanelNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAp
             app.cells["HomeAsCustomURL"].waitAndTap()
         }
 
-        screenState.gesture(forAction: Action.ToggleStoriesInNewTab) { userState in
-            userState.pocketInNewTab = !userState.pocketInNewTab
-            app.tables.cells.switches["Stories"].waitAndTap()
-        }
-
         screenState.gesture(forAction: Action.SelectTopSitesRows) { userState in
             app.tables.cells["TopSitesRows"].waitAndTap()
             select(rows: userState.numTopSitesRows, in: app)

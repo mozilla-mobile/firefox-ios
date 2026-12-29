@@ -698,6 +698,23 @@ final class BrowserScreen {
         BaseTestCase().mozWaitForElementToNotExist(sel.ADDRESS_BAR_CONTEXT_MENU.element(in: app))
     }
 
+    /// Copies the URL through the system edit menu. The menu offers Copy only while the URL is selected,
+    /// and a tap can drop that selection, so Select All restores it.
+    func copyAddressFromEditMenu(maxTaps: Int = 3) {
+        let copyOption = sel.TEXT_SELECTION_MENU_COPY.element(in: app)
+        let selectAllOption = sel.EDIT_MENU_SELECT_ALL.element(in: app)
+        XCTAssertTrue(addressBar.tapUntilKeyboardFocused(), "The address bar never got keyboard focus")
+        for _ in 0..<maxTaps {
+            if copyOption.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) { break }
+            if selectAllOption.exists {
+                selectAllOption.tap()
+            } else {
+                addressBar.tap()
+            }
+        }
+        copyOption.waitAndTap()
+    }
+
     func dismissAddressBarContextMenu() {
         app.webViews["contentView"].waitAndTap()
         BaseTestCase().mozWaitForElementToNotExist(sel.ADDRESS_BAR_CONTEXT_MENU.element(in: app))
