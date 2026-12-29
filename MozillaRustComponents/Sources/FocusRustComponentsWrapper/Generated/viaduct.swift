@@ -800,8 +800,6 @@ public protocol ViaductClientProtocol: AnyObject, Sendable {
     
     func send(request: Request) async throws  -> Response
     
-    func sendSync(request: Request) throws  -> Response
-    
 }
 /**
  * HTTP Client
@@ -895,16 +893,6 @@ open func send(request: Request)async throws  -> Response  {
             liftFunc: FfiConverterTypeResponse_lift,
             errorHandler: FfiConverterTypeViaductError_lift
         )
-}
-    
-open func sendSync(request: Request)throws  -> Response  {
-    return try  FfiConverterTypeResponse_lift(try rustCallWithError(FfiConverterTypeViaductError_lift) {
-        uniffiCallStatus in
-    uniffi_viaduct_fn_method_client_send_sync(
-            self.uniffiCloneHandle(),
-        FfiConverterTypeRequest_lower(request),uniffiCallStatus
-    )
-})
 }
     
 
@@ -2066,9 +2054,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_viaduct_checksum_method_client_send() != 59889) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_viaduct_checksum_method_client_send_sync() != 23145) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_viaduct_checksum_constructor_client_new() != 7898) {

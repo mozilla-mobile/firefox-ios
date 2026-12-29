@@ -23,7 +23,7 @@ extension GleanMetrics {
             // Intentionally left private, no external user can instantiate a new global object.
         }
 
-        public static let info = BuildInfo(buildDate: DateComponents(calendar: Calendar.current, timeZone: TimeZone(abbreviation: "UTC"), year: 2026, month: 12, day: 24, hour: 5, minute: 25, second: 17))
+        public static let info = BuildInfo(buildDate: DateComponents(calendar: Calendar.current, timeZone: TimeZone(abbreviation: "UTC"), year: 2026, month: 12, day: 29, hour: 5, minute: 31, second: 49))
     }
 
 
@@ -939,6 +939,21 @@ extension GleanMetrics {
             , .millisecond
         )
 
+        /// ID for this account's FxA device registration. As on Desktop, this is the
+        /// lowercase SHA-256 hex digest of the FxA device ID followed by the hashed
+        /// account ID. It changes with a new registration and is omitted if either ID is
+        /// unavailable.
+        static let hashedDeviceId = StringMetricType( // generated from addresses_sync_v2.hashed_device_id
+            CommonMetricData(
+                category: "addresses_sync_v2",
+                name: "hashed_device_id",
+                sendInPings: ["addresses-sync"],
+                lifetime: .ping,
+                disabled: false,
+                inSession: false
+            )
+        )
+
         private static let incomingLabel = CounterMetricType( // generated from addresses_sync_v2.incoming
             CommonMetricData(
                 category: "addresses_sync_v2",
@@ -1076,6 +1091,21 @@ extension GleanMetrics {
                 inSession: false
             )
             , .millisecond
+        )
+
+        /// ID for this account's FxA device registration. As on Desktop, this is the
+        /// lowercase SHA-256 hex digest of the FxA device ID followed by the hashed
+        /// account ID. It changes with a new registration and is omitted if either ID is
+        /// unavailable.
+        static let hashedDeviceId = StringMetricType( // generated from bookmarks_sync_v2.hashed_device_id
+            CommonMetricData(
+                category: "bookmarks_sync_v2",
+                name: "hashed_device_id",
+                sendInPings: ["bookmarks-sync"],
+                lifetime: .ping,
+                disabled: false,
+                inSession: false
+            )
         )
 
         private static let incomingLabel = CounterMetricType( // generated from bookmarks_sync_v2.incoming
@@ -1238,6 +1268,21 @@ extension GleanMetrics {
                 inSession: false
             )
             , .millisecond
+        )
+
+        /// ID for this account's FxA device registration. As on Desktop, this is the
+        /// lowercase SHA-256 hex digest of the FxA device ID followed by the hashed
+        /// account ID. It changes with a new registration and is omitted if either ID is
+        /// unavailable.
+        static let hashedDeviceId = StringMetricType( // generated from creditcards_sync_v2.hashed_device_id
+            CommonMetricData(
+                category: "creditcards_sync_v2",
+                name: "hashed_device_id",
+                sendInPings: ["creditcards-sync"],
+                lifetime: .ping,
+                disabled: false,
+                inSession: false
+            )
         )
 
         private static let incomingLabel = CounterMetricType( // generated from creditcards_sync_v2.incoming
@@ -1455,6 +1500,21 @@ extension GleanMetrics {
             , .millisecond
         )
 
+        /// ID for this account's FxA device registration. As on Desktop, this is the
+        /// lowercase SHA-256 hex digest of the FxA device ID followed by the hashed
+        /// account ID. It changes with a new registration and is omitted if either ID is
+        /// unavailable.
+        static let hashedDeviceId = StringMetricType( // generated from history_sync_v2.hashed_device_id
+            CommonMetricData(
+                category: "history_sync_v2",
+                name: "hashed_device_id",
+                sendInPings: ["history-sync"],
+                lifetime: .ping,
+                disabled: false,
+                inSession: false
+            )
+        )
+
         private static let incomingLabel = CounterMetricType( // generated from history_sync_v2.incoming
             CommonMetricData(
                 category: "history_sync_v2",
@@ -1596,6 +1656,21 @@ extension GleanMetrics {
                 inSession: false
             )
             , .millisecond
+        )
+
+        /// ID for this account's FxA device registration. As on Desktop, this is the
+        /// lowercase SHA-256 hex digest of the FxA device ID followed by the hashed
+        /// account ID. It changes with a new registration and is omitted if either ID is
+        /// unavailable.
+        static let hashedDeviceId = StringMetricType( // generated from logins_sync_v2.hashed_device_id
+            CommonMetricData(
+                category: "logins_sync_v2",
+                name: "hashed_device_id",
+                sendInPings: ["logins-sync"],
+                lifetime: .ping,
+                disabled: false,
+                inSession: false
+            )
         )
 
         private static let incomingLabel = CounterMetricType( // generated from logins_sync_v2.incoming
@@ -1868,6 +1943,21 @@ extension GleanMetrics {
                 inSession: false
             )
             , .millisecond
+        )
+
+        /// ID for this account's FxA device registration. As on Desktop, this is the
+        /// lowercase SHA-256 hex digest of the FxA device ID followed by the hashed
+        /// account ID. It changes with a new registration and is omitted if either ID is
+        /// unavailable.
+        static let hashedDeviceId = StringMetricType( // generated from tabs_sync_v2.hashed_device_id
+            CommonMetricData(
+                category: "tabs_sync_v2",
+                name: "hashed_device_id",
+                sendInPings: ["tabs-sync"],
+                lifetime: .ping,
+                disabled: false,
+                inSession: false
+            )
         )
 
         private static let incomingLabel = CounterMetricType( // generated from tabs_sync_v2.incoming
