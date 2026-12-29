@@ -156,6 +156,73 @@ class SyncManagerTelemetryTests: XCTestCase {
                                   submitHistoryPing: submitHistoryPing)
     }
 
+    func testSendsHashedDeviceIdInEnginePings() throws {
+        let json = """
+        {"version": 1, "uid": "abc123", "deviceID": "hashed-device", "syncs": [{
+            "when": \(now), "took": 1000, "engines": [
+                {"name": "history", "when": \(now), "took": 100},
+                {"name": "bookmarks", "when": \(now), "took": 100},
+                {"name": "passwords", "when": \(now), "took": 100},
+                {"name": "creditcards", "when": \(now), "took": 100},
+                {"name": "addresses", "when": \(now), "took": 100},
+                {"name": "tabs", "when": \(now), "took": 100}
+            ]
+        }]}
+        """
+        let ping = try RustSyncTelemetryPing.fromJSONString(jsonObjectText: json)
+        var submitted = 0
+        func checkIds(_ uid: String?, _ deviceId: String?) {
+            XCTAssertEqual("abc123", uid)
+            XCTAssertEqual("hashed-device", deviceId)
+            submitted += 1
+        }
+
+        try processSyncTelemetry(
+            syncTelemetry: ping,
+            submitHistoryPing: { _ in
+                checkIds(HistoryMetrics.uid.testGetValue(), HistoryMetrics.hashedDeviceId.testGetValue())
+            },
+            submitBookmarksPing: { _ in
+                checkIds(BookmarksMetrics.uid.testGetValue(), BookmarksMetrics.hashedDeviceId.testGetValue())
+            },
+            submitLoginsPing: { _ in
+                checkIds(LoginsMetrics.uid.testGetValue(), LoginsMetrics.hashedDeviceId.testGetValue())
+            },
+            submitCreditCardsPing: { _ in
+                checkIds(CreditcardsMetrics.uid.testGetValue(), CreditcardsMetrics.hashedDeviceId.testGetValue())
+            },
+            submitAddressesPing: { _ in
+                checkIds(AddressesMetrics.uid.testGetValue(), AddressesMetrics.hashedDeviceId.testGetValue())
+            },
+            submitTabsPing: { _ in
+                checkIds(TabsMetrics.uid.testGetValue(), TabsMetrics.hashedDeviceId.testGetValue())
+            }
+        )
+        XCTAssertEqual(6, submitted)
+    }
+
+    func testPartialSyncDoesNotLeaveDeviceIdForAnotherAccount() throws {
+        let history = try RustSyncTelemetryPing.fromJSONString(jsonObjectText: """
+        {"version": 1, "uid": "userA", "deviceID": "deviceA", "syncs": [{
+            "when": \(now), "took": 100, "engines": [{"name": "history", "when": \(now), "took": 100}]
+        }]}
+        """)
+        let logins = try RustSyncTelemetryPing.fromJSONString(jsonObjectText: """
+        {"version": 1, "uid": "userB", "syncs": [{
+            "when": \(now), "took": 100, "engines": [{"name": "passwords", "when": \(now), "took": 100}]
+        }]}
+        """)
+
+        try processSyncTelemetry(syncTelemetry: history)
+        var submitted = false
+        try processSyncTelemetry(syncTelemetry: logins, submitLoginsPing: { _ in
+            XCTAssertEqual("userB", LoginsMetrics.uid.testGetValue())
+            XCTAssertNil(LoginsMetrics.hashedDeviceId.testGetValue())
+            submitted = true
+        })
+        XCTAssertTrue(submitted)
+    }
+
     func testSendsBookmarksAndGlobalPings() {
         var globalSyncUuid = UUID()
         let syncTelemetry = RustSyncTelemetryPing(version: 1,
