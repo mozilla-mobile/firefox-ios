@@ -697,8 +697,11 @@ class TabTests: XCTestCase {
         let subject = createSubject()
         subject.createWebview(configuration: WKWebViewConfiguration())
         subject.pageZoom = 1.25
+        XCTAssertEqual(subject.webView?.value(forKey: "viewScale") as? CGFloat, 1.25)
 
         await subject.offloadWebView()
+        XCTAssertNil(subject.webView)
+
         subject.createWebview(configuration: WKWebViewConfiguration())
 
         XCTAssertEqual(subject.webView?.value(forKey: "viewScale") as? CGFloat, 1.25)
