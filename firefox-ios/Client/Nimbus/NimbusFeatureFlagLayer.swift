@@ -275,7 +275,6 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .vpnOnboardingSheet:
             return checkVPNOnboardingSheetFeature()
 
-
         case .vpnPromo:
             return checkVpnPromoFeature()
 
