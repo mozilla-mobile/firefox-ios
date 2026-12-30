@@ -197,10 +197,6 @@ func registerSettingsNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIApp
             app.tables.cells["ClearAllWebsiteData"].staticTexts["Clear All Website Data"].waitAndTap()
             app.alerts.buttons["OK"].waitAndTap()
         }
-        // The swipeDown() is a workaround for an intermittent issue that the search filed is not always in view.
-        screenState.gesture(forAction: Action.TapOnFilterWebsites) { userState in
-            app.searchFields["Filter Sites"].waitAndTap()
-        }
         screenState.gesture(forAction: Action.ShowMoreWebsiteDataEntries) { userState in
             app.tables.cells["ShowMoreWebsiteData"].waitAndTap()
         }

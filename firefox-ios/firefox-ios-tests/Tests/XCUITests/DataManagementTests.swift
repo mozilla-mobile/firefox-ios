@@ -5,99 +5,81 @@
 import XCTest
 
 class DataManagementTests: BaseTestCase {
-    private var webSitesDataScreen: WebsiteDataScreen!
+    private var browserScreen: BrowserScreen!
+    private var settingScreen: SettingScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var websiteDataScreen: WebsiteDataScreen!
 
-    func cleanAllData() {
-        navigator.goto(WebsiteDataSettings)
-        mozWaitForElementToExist(app.tables.otherElements["Website Data"])
-        mozWaitForElementToNotExist(app.activityIndicators.firstMatch)
-        // navigator.performAction(Action.AcceptClearAllWebsiteData)
-        // We need to fix the method in FxScreenGraph file
-        // but there are many linter issues on that file, so this is a quick fix
-        app.tables.cells["ClearAllWebsiteData"].staticTexts["Clear All Website Data"].waitAndTap(timeout: TIMEOUT)
-        app.alerts.buttons["OK"].waitAndTap(timeout: TIMEOUT)
-        mozWaitForElementToNotExist(app.alerts.buttons["OK"])
-        XCTAssertEqual(app.tables.cells.buttons.images.count, 0, "The Website data has not cleared correctly")
-        // Navigate back to the browser
-        mozWaitElementEnabled(element: app.buttons["Data Management"], timeout: TIMEOUT)
-        app.buttons["Data Management"].waitAndTap()
-        app.buttons["Settings"].waitAndTap()
-        app.buttons["Done"].waitAndTap()
+    // localtest.me resolves to 127.0.0.1 through public DNS, so both sites are served by the local test server
+    private let firstSiteHost = "localhost"
+    private let secondSiteHost = "localtest.me"
+
+    override func setUp() async throws {
+        try await super.setUp()
+        browserScreen = BrowserScreen(app: app)
+        settingScreen = SettingScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        websiteDataScreen = WebsiteDataScreen(app: app)
     }
 
     // Testing the search bar, and clear website data option
     // https://mozilla.testrail.io/index.php?/cases/view/2307015
     // Regression
     func testWebSiteDataOptions() {
-        cleanAllData()
-        navigator.nowAt(BrowserTab)
-        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))
-        navigator.nowAt(BrowserTab)
-        navigator.openURL(path(forTestPage: TestPages.exampleHTML))
-        navigator.nowAt(NewTabScreen)
-        waitForTabsButton()
-        navigator.goto(WebsiteDataSettings)
-        mozWaitForElementToExist(app.tables.otherElements["Website Data"])
+        createWebsiteDataForBothSites()
+        openWebsiteData()
+        websiteDataScreen.assertWebsiteDataRowExists(host: firstSiteHost)
+        websiteDataScreen.assertWebsiteDataRowExists(host: secondSiteHost)
 
-        let beforeDelete = app.cells.images.count
-        app.cells.images["circle"].firstMatch.waitAndTap()
+        websiteDataScreen.clearWebsiteData(host: firstSiteHost)
+        websiteDataScreen.assertWebsiteDataRowDoesNotExist(host: firstSiteHost)
+        websiteDataScreen.assertWebsiteDataRowExists(host: secondSiteHost)
 
-        app.otherElements.staticTexts["Clear Items: 1"].waitAndTap()
-        app.alerts.buttons["OK"].waitAndTap()
-        mozWaitForElementToNotExist(app.alerts.buttons["OK"])
-        XCTAssertEqual(beforeDelete-1, app.cells.images.count, "The first entry has not been deleted correctly")
-        navigator.performAction(Action.AcceptClearAllWebsiteData)
-        mozWaitForElementToExist(app.tables.cells["ClearAllWebsiteData"].staticTexts["Clear All Website Data"])
-        XCTAssertEqual(0, app.tables.cells.buttons.images.count)
+        websiteDataScreen.tapClearAllAndConfirm()
+        websiteDataScreen.assertAllWebsiteDataCleared()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307017
     // Smoketest
     func testWebSiteDataEnterFirstTime() {
-        webSitesDataScreen = WebsiteDataScreen(app: app)
-        navigator.goto(WebsiteDataSettings)
-        webSitesDataScreen.clearAllWebsiteData()
-        navigator.nowAt(NewTabScreen)
-        navigator.openURL("example.com")
+        openWebsiteData()
+        websiteDataScreen.clearAllWebsiteData()
+        browserScreen.navigateToURL("example.com")
         waitUntilPageLoad()
-        navigator.goto(WebsiteDataSettings)
-        webSitesDataScreen.waitUntilListIsReady()
-        webSitesDataScreen.expandShowMoreIfNeeded()
-        webSitesDataScreen.waitForExampleDomain()
-        webSitesDataScreen.assertWebsiteDataVisible()
+        openWebsiteData()
+        websiteDataScreen.assertWebsiteDataRowExists(host: "example.com")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2802088
     // Regression
     func testFilterWebsiteData() {
-        cleanAllData()
-        navigator.nowAt(BrowserTab)
-        navigator.openURL(path(forTestPage: TestPages.mozillaOrg))
-        navigator.nowAt(BrowserTab)
-        navigator.openURL(path(forTestPage: TestPages.exampleHTML))
-        navigator.nowAt(NewTabScreen)
-        waitForTabsButton()
-        navigator.goto(WebsiteDataSettings)
-        mozWaitForElementToExist(app.tables.otherElements["Website Data"])
-        app.tables.otherElements["Website Data"].swipeDown()
-        mozWaitForElementToExist(app.searchFields["Filter Sites"])
-        navigator.performAction(Action.TapOnFilterWebsites)
-        app.typeText("mozilla")
-        mozWaitForElementToExist(app.tables["Search results"])
-        // "localhost" still exist in the debugDescription, but is not visible.
-        // I cannot test for visibility at the moment.
-        // let expectedSearchResults = app.tables["Search results"].cells.count
-        // XCTAssertEqual(expectedSearchResults, 1)
-        if #available(iOS 26, *) {
-            if iPad() {
-                app.buttons["Clear text"].waitAndTap()
-            } else {
-                app.buttons["close"].waitAndTap()
-            }
-        } else {
-            app.buttons["Cancel"].waitAndTap()
-        }
-        mozWaitForElementToExist(app.tables.otherElements["Website Data"])
-        XCTAssertGreaterThan(app.cells.images.count, 1)
+        createWebsiteDataForBothSites()
+        openWebsiteData()
+        websiteDataScreen.assertWebsiteDataRowExists(host: firstSiteHost)
+        websiteDataScreen.assertWebsiteDataRowExists(host: secondSiteHost)
+
+        websiteDataScreen.filterSites(by: "localtest")
+        websiteDataScreen.assertOnlyFilterResult(host: secondSiteHost)
+
+        websiteDataScreen.cancelFilter()
+        websiteDataScreen.assertWebsiteDataRowExists(host: firstSiteHost)
+        websiteDataScreen.assertWebsiteDataRowExists(host: secondSiteHost)
     }
- }
+
+    private func openWebsiteData() {
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.openWebsiteData()
+    }
+
+    private func createWebsiteDataForBothSites() {
+        openWebsiteData()
+        websiteDataScreen.clearAllWebsiteData()
+        for host in [firstSiteHost, secondSiteHost] {
+            browserScreen.navigateToURL("http://\(host):\(serverPort)/test-fixture/\(TestPages.cookieStore)")
+            waitUntilPageLoad()
+            // The previous site is logged in, so this can only pass once the new page has loaded
+            browserScreen.assertCookiePageLoggedOut()
+            browserScreen.logInOnCookiePage()
+        }
+    }
+}
