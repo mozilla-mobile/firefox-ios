@@ -2831,7 +2831,9 @@ public enum SearchDeviceTypeV3: Equatable, Hashable {
     
     case smartphone
     case tablet
+    case automotive
     case none
+    case specifiedButUnknown
 
 
 
@@ -2857,7 +2859,11 @@ public struct FfiConverterTypeSearchDeviceTypeV3: FfiConverterRustBuffer {
         
         case 2: return .tablet
         
-        case 3: return .none
+        case 3: return .automotive
+        
+        case 4: return .none
+        
+        case 5: return .specifiedButUnknown
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -2875,8 +2881,16 @@ public struct FfiConverterTypeSearchDeviceTypeV3: FfiConverterRustBuffer {
             writeInt(&buf, Int32(2))
         
         
-        case .none:
+        case .automotive:
             writeInt(&buf, Int32(3))
+        
+        
+        case .none:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .specifiedButUnknown:
+            writeInt(&buf, Int32(5))
         
         }
     }
