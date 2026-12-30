@@ -166,18 +166,21 @@ final class NativeErrorPageAdvancedView: UIView, ThemeApplicable {
     // MARK: - Theme
 
     func applyTheme(theme: Theme) {
-        backgroundColor = theme.colors.layerSurfaceLow
+        let isPrivate = theme.type == .privateMode
+        let secondaryColor = isPrivate ? theme.colors.layerSurfaceMediumAlt : theme.colors.actionSecondary
+
+        backgroundColor = isPrivate ? theme.colors.layerSurfaceMedium : theme.colors.layerSurfaceLow
         iconView.tintColor = theme.colors.faviconLetterColorSet.iconAccentOrange4
         titleLabel.textColor = theme.colors.textPrimary
         summaryLabel.textColor = theme.colors.textSecondary
-        chevronBackgroundView.backgroundColor = theme.colors.actionSecondary
+        chevronBackgroundView.backgroundColor = secondaryColor
         chevronView.tintColor = theme.colors.iconSecondary
         [topDivider, bottomDivider].forEach { $0.backgroundColor = theme.colors.borderPrimary }
 
         detailLabels.forEach { $0.textColor = theme.colors.textSecondary }
         learnMoreButton.applyTheme(theme: theme)
 
-        viewCertificateButton.configuration?.baseBackgroundColor = theme.colors.actionSecondary
+        viewCertificateButton.configuration?.baseBackgroundColor = secondaryColor
         viewCertificateButton.configuration?.baseForegroundColor = theme.colors.textPrimary
         proceedButton.configuration?.baseBackgroundColor = theme.colors.layerCritical
         proceedButton.configuration?.baseForegroundColor = theme.colors.textCritical
