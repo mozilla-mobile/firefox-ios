@@ -55,6 +55,9 @@ final class MenuCell: UITableViewCell, ReusableCell, ThemeApplicable {
     // MARK: - Initializers
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _: UITraitCollection) in
+            self.updateDescriptionVisibility()
+        }
         setupView()
     }
 
@@ -72,13 +75,6 @@ final class MenuCell: UITableViewCell, ReusableCell, ThemeApplicable {
         iconImageView.image = nil
         isFirstCell = false
         isLastCell = false
-    }
-
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            updateDescriptionVisibility()
-        }
     }
 
     func configureCellWith(
