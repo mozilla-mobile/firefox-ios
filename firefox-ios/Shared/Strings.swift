@@ -1869,7 +1869,7 @@ extension String {
                 public static let ProceedButton = MZLocalizedString(
                     key: "NativeErrorPage.Security.Advanced.ProceedButton.v162",
                     tableName: "NativeErrorPage",
-                    value: "Proceed to Site (Risky)",
+                    value: "Proceed (Risky)",
                     comment: "On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action.")
                 public static let ExpandedValue = MZLocalizedString(
                     key: "NativeErrorPage.Security.Advanced.ExpandedValue.v163",
