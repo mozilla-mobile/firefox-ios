@@ -87,6 +87,7 @@ final class BlockedTrackersTableViewController: UIViewController,
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateViewDetails()
+        adjustLayout()
         applyTheme()
     }
 
