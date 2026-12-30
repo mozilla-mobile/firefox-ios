@@ -106,6 +106,7 @@ class TrackingProtectionDetailsViewController: UIViewController, Themeable {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateViewDetails()
+        adjustLayout()
     }
 
     private func setupView() {

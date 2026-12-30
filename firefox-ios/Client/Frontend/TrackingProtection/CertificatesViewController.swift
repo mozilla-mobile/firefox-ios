@@ -105,6 +105,7 @@ class CertificatesViewController: UIViewController,
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateViewDetails()
+        adjustLayout()
 
         // Presented on its own from the error page, so there's nothing to go back to
         headerView.setBackButtonHidden(navigationController == nil)
