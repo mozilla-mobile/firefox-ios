@@ -1867,7 +1867,7 @@ extension String {
                     value: "View Site Certificate",
                     comment: "On error page, in the 'Advanced' section, a button to display the site's certificate details.")
                 public static let ProceedButton = MZLocalizedString(
-                    key: "NativeErrorPage.Security.Advanced.ProceedButton.v162",
+                    key: "NativeErrorPage.Security.Advanced.ProceedButton.v163",
                     tableName: "NativeErrorPage",
                     value: "Proceed (Risky)",
                     comment: "On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action.")
