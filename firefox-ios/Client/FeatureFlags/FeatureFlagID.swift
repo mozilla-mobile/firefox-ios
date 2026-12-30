@@ -90,6 +90,7 @@ enum FeatureFlagID: String, CaseIterable {
     case vpnFeature
     case vpnLeakGuardToast
     case vpnOnboardingSheet
+    case vpnPromo
     case vpnReconnectAtLaunch
     case vpnReloadAfterExpiredPass
     case vpnStatusPill

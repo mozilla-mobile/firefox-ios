@@ -1,0 +1,18 @@
+# The configuration for the vpnPromoFeature feature
+features:
+  vpn-promo-feature:
+    description: >
+      The VPN Promotion treats users as if they have unlimited VPN usage until 2028-01-01
+    variables:
+      enabled:
+        description: >
+          Whether or not this feature is enabled
+        type: Boolean
+        default: false
+    defaults:
+      - channel: beta
+        value:
+          enabled: false
+      - channel: developer
+        value:
+          enabled: false

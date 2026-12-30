@@ -14,6 +14,7 @@ channels:
   - release
 include:
 
+
   - nimbus-features/adBlockerFeature.yaml
   - nimbus-features/addressAutofillFeature.yaml
   - nimbus-features/addressBarGestureToOpenTabTrayFeature.yaml
@@ -71,6 +72,7 @@ include:
   - nimbus-features/trendingSearchesFeature.yaml
   - nimbus-features/vpnFeature.yaml
   - nimbus-features/vpnOnboardingFeature.yaml
+  - nimbus-features/vpnPromoFeature.yaml
   - nimbus-features/wallpaperEngagementSheetFeature.yaml
   - nimbus-features/wallpapersImprovementsFeature.yaml
   - nimbus-features/waybackMachineFeature.yaml

@@ -275,6 +275,10 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .vpnOnboardingSheet:
             return checkVPNOnboardingSheetFeature()
 
+
+        case .vpnPromo:
+            return checkVpnPromoFeature()
+
         case .vpnReconnectAtLaunch:
             return checkVPNReconnectAtLaunchFeature()
 
@@ -667,5 +671,9 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
 
     private func checkSearchConfigV3Feature() -> Bool {
         return nimbus.features.searchConfigV3Feature.value().enabled
+    }
+
+    private func checkVpnPromoFeature() -> Bool {
+        return nimbus.features.vpnPromoFeature.value().enabled
     }
 }

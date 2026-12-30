@@ -488,6 +488,13 @@ final class FeatureFlagsDebugViewController: SearchableDebugSettingsViewControll
                 self?.reloadView()
             },
             FeatureFlagsBoolSetting(
+                with: .vpnPromo,
+                titleText: format(string: "VPN Promotion"),
+                statusText: format(string: "Toggle to enable the VPN unlimited usage promotion")
+            ) { [weak self] _ in
+                self?.reloadView()
+            },
+            FeatureFlagsBoolSetting(
                 with: .vpnReconnectAtLaunch,
                 titleText: format(string: "VPN Reconnect At Launch"),
                 statusText: format(string: "Toggle to reconnect the VPN at launch if it was on when the app closed")
