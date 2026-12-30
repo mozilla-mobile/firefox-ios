@@ -1,13 +1,13 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
-let checksum = "221e66f9a69f4119d2a73dd16c392ec0a11c11a9f1ea4484c3bbd8a29a5432db"
-let version = "164.0.20261229050216"
-let url = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261229050216/artifacts/public/build/MozillaRustComponents.xcframework.zip"
+let checksum = "e1e2f920b081d4c328489504bfd57685acf313248f6a47227677b11167808f35"
+let version = "164.0.20261230050353"
+let url = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261230050353/artifacts/public/build/MozillaRustComponents.xcframework.zip"
 
 // Focus xcframework
-let focusChecksum = "53d3ae15c2e237c53d93745bf727c61a651b20a3de09784d90f954e7d1189129"
-let focusUrl = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261229050216/artifacts/public/build/FocusRustComponents.xcframework.zip"
+let focusChecksum = "1a614e5d98557d0ab2a67f5a953aae36c582fdb94426122d9db03238ab4d622d"
+let focusUrl = "https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/project.application-services.v2.swift.164.20261230050353/artifacts/public/build/FocusRustComponents.xcframework.zip"
 
 let package = Package(
     name: "MozillaRustComponentsSwift",

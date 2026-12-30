@@ -624,6 +624,8 @@ fileprivate struct FfiConverterString: FfiConverter {
 /**
  * Requests ads from MARS and records their clicks, impressions and reports.
  * Build it with [`MozAdsClientBuilder`], ideally once per app.
+ * Internally, no logic should be handled here: this is purely an FFI interface layer and business logic should be
+ * kept in the inner `AdsClient` structure.
  */
 public protocol MozAdsClientProtocol: AnyObject, Sendable {
     
@@ -691,6 +693,8 @@ public protocol MozAdsClientProtocol: AnyObject, Sendable {
 /**
  * Requests ads from MARS and records their clicks, impressions and reports.
  * Build it with [`MozAdsClientBuilder`], ideally once per app.
+ * Internally, no logic should be handled here: this is purely an FFI interface layer and business logic should be
+ * kept in the inner `AdsClient` structure.
  */
 open class MozAdsClient: MozAdsClientProtocol, @unchecked Sendable {
     fileprivate let handle: UInt64
