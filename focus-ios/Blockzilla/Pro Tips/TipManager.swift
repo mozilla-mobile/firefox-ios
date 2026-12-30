@@ -176,16 +176,14 @@ final class TipManager {
 
     func getTip(after: Tip) -> Tip? {
         if let index = availableTips.firstIndex(where: { $0.identifier == after.identifier }) {
-                let after = index == availableTips.count - 1 ? availableTips[0] : availableTips[index + 1]
-                return after
+                return index == availableTips.count - 1 ? availableTips[0] : availableTips[index + 1]
             }
         return nil
     }
 
     func getTip(before: Tip) -> Tip? {
         if let index = availableTips.firstIndex(where: { $0.identifier == before.identifier }) {
-            let before = index == 0 ? availableTips.last : availableTips[index - 1]
-            return before
+            return index == 0 ? availableTips.last : availableTips[index - 1]
         }
         return nil
     }

@@ -50,7 +50,6 @@ public struct OnboardingSearchWidgetView: View {
     }
 }
 
-@available(iOS 14, *)
 struct SearchWidgetView_Previews: PreviewProvider {
     static var previews: some View {
         OnboardingSearchWidgetView(title: "Search in Focus", padding: true, background: true)

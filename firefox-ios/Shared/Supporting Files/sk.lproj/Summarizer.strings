@@ -41,7 +41,7 @@
 "Summarizer.RetryButton.Label.v142" = "Skúsiť znova";
 
 /* The a11y label for the web page view that shows on top of the summary view. Tapping or dragging on the view will close the summary page. */
-"Summarizer.TabSnapshot.Accessibility.Label.v145" = "Ak chcete zatvoriť súhrnu potiahnite alebo ťuknite na webovú stránku";
+"Summarizer.TabSnapshot.Accessibility.Label.v145" = "Ak chcete zatvoriť súhrn, potiahnite alebo ťuknite na webovú stránku";
 
 /* The label for the toast that shows when shaking and the summary is not available for that page. */
 "Summarizer.ToastLabel.v149" = "Súhrn nie je k dispozícii";

@@ -102,6 +102,11 @@ final class PrivateHomepageViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+            + UITraitCollection.systemTraitsAffectingColorAppearance
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
 
         setupLayout()
         setupDismissKeyboard()
@@ -110,11 +115,10 @@ final class PrivateHomepageViewController: UIViewController,
         applyTheme()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         updateConstraintsForMultitasking()
-        if previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
-            || previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass {
+        if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass
+            || previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass {
             homepageHeaderCell.configure(headerState: HeaderState(windowUUID: windowUUID, isPrivate: true))
         }
         applyTheme()

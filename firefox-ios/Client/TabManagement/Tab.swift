@@ -496,7 +496,7 @@ class Tab: NSObject,
          logger: Logger = DefaultLogger.shared,
          documentLogger: DocumentLogger = AppContainer.shared.resolve(),
          dispatchQueue: DispatchQueueInterface = DispatchQueue.global(qos: .background)) {
-        self.groupID = groupID
+        self.groupID = isPrivate ? nil : groupID
         self.nightMode = false
         self.windowUUID = windowUUID
         self.noImageMode = false
@@ -559,9 +559,7 @@ class Tab: NSObject,
         webView.allowsLinkPreview = true
 
         // Allow Safari Web Inspector (requires toggle in Settings > Safari > Advanced).
-        if #available(iOS 16.4, *) {
-            webView.isInspectable = true
-        }
+        webView.isInspectable = true
 
         // Turning off masking allows the web content to flow outside of the scrollView's frame
         // which allows the content appear beneath the toolbars in the BrowserViewController
@@ -736,6 +734,7 @@ class Tab: NSObject,
                 lastRequest = readerModeRequest
                 return webView.load(readerModeRequest)
             }
+            let request = requestInCurrentAppContainer(request)
             lastRequest = request
             if let url = request.url, url.isFileURL, request.isPrivileged {
                 return webView.loadFileURL(url, allowingReadAccessTo: url)
@@ -745,19 +744,40 @@ class Tab: NSObject,
         return nil
     }
 
+    /// A file URL saved before an app update, like a bookmark to a file in Downloads, still has the old
+    /// app container in its path. When that file is gone but the same file exists in the current container,
+    /// load it from there.
+    private func requestInCurrentAppContainer(_ request: URLRequest) -> URLRequest {
+        let homeDirectory = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
+        guard let url = request.url,
+              url.isFileURL,
+              !fileManager.fileExists(atPath: url.path),
+              let relocatedURL = AppContainerFileHelper.relocatedURL(for: url, inAppContainer: homeDirectory),
+              fileManager.fileExists(atPath: relocatedURL.path)
+        else { return request }
+
+        var relocatedRequest = request
+        relocatedRequest.url = relocatedURL
+        return relocatedRequest
+    }
+
     func stop() {
         webView?.stopLoading()
         cancelTemporaryDocumentDownload()
+    }
+
+    /// The error code of the error page currently shown, or nil if the tab isn't showing one.
+    var errorPageCode: Int? {
+        return InternalURL(webView?.url)?.errorPageCode
     }
 
     func reload(bypassCache: Bool = false) {
         if cancelTemporaryDocumentDownload() {
             return
         }
-        // If the current page is an error page, and the reload button is tapped, load the original URL
+        // If the current page is an error page, replace it with the original URL so retrying doesn't add entries
         if let url = webView?.url, let internalUrl = InternalURL(url), let page = internalUrl.originalURLFromErrorPage {
-            let request = URLRequest(url: page, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
-            webView?.load(request)
+            webView?.replaceLocation(with: page)
             return
         }
 
@@ -828,14 +848,10 @@ class Tab: NSObject,
         }
     }
 
-    func setFindInPage(isBottomSearchBar: Bool, doesFindInPageBarExist: Bool) {
-        if #available(iOS 16, *) {
-            guard let webView = self.webView,
-                  let findInteraction = webView.findInteraction else { return }
-            isFindInPageMode = findInteraction.isFindNavigatorVisible && isBottomSearchBar
-        } else {
-            isFindInPageMode = doesFindInPageBarExist && isBottomSearchBar
-        }
+    func setFindInPage(isBottomSearchBar: Bool) {
+        guard let webView = self.webView,
+              let findInteraction = webView.findInteraction else { return }
+        isFindInPageMode = findInteraction.isFindNavigatorVisible && isBottomSearchBar
     }
 
     func setScreenshot(_ screenshot: UIImage?) {
@@ -1084,6 +1100,10 @@ class Tab: NSObject,
 
     func tabWebViewShouldShowAccessoryView(_ tabWebView: TabWebView) -> Bool {
         // Hide the default WKWebView accessory view panel for PDF documents.
+        return mimeType != MIMEType.PDF
+    }
+
+    func tabWebViewShouldShowSelectionMenuItems(_ tabWebView: TabWebView) -> Bool {
         return mimeType != MIMEType.PDF
     }
 

@@ -21,8 +21,8 @@ final class IOSSettingsAppScreen {
 
     /// The Firefox option in the default-browser picker. Options are buttons whose label is the app's
     /// display name; match either scheme (Fennec "Fennec (user)" or the Firefox release "Firefox").
-    /// iOS 16/17 expose the picker options as table cells labelled with the app name, iOS 18+ as buttons.
-    /// Cells are tried first: they also rule out the back button, labelled with the app name on iOS 16/17.
+    /// iOS 17 exposes the picker options as table cells labelled with the app name, iOS 18+ as buttons.
+    /// Cells are tried first: they also rule out the back button, labelled with the app name on iOS 17.
     private var firefoxBrowserOption: XCUIElement {
         let predicate = NSPredicate(
             format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@",

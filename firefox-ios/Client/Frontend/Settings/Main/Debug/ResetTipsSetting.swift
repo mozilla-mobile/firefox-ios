@@ -38,7 +38,6 @@ class ResetTipsSetting: HiddenSetting {
 
     /// Performs the Tips reset scheduled by this setting, if any.
     /// This method must be called before `Tips.configure()` otherwise it won't have effect.
-    @available(iOS 17.0, *)
     static func resetDatastoreIfNeeded(prefs: Prefs) {
         #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
         guard prefs.boolForKey(PrefsKeys.Tips.shouldResetDatastore) ?? false else { return }

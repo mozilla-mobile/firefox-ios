@@ -297,8 +297,7 @@ class FxAWebViewModel {
 
             pdf.write(to: outputURL)
             if FileManager.default.fileExists(atPath: outputURL.path) {
-                let url = URL(fileURLWithPath: outputURL.path)
-                return url
+                return URL(fileURLWithPath: outputURL.path)
             }
 
             return nil

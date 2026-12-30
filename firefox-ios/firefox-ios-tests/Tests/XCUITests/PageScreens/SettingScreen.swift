@@ -133,6 +133,17 @@ final class SettingScreen {
         XCTAssertEqual(value, "1", "Expected 'Block Pop-Ups' switch to be ON (value = 1), but got \(String(describing: value))")
     }
 
+    /// Checks the Send Technical Data and Send Crash Reports switches, near the bottom of Settings, are on.
+    func assertDataCollectionSwitchesAreOn() {
+        for (selector, name) in [(sel.SEND_TECHNICAL_DATA_SWITCH, "Send Technical Data"),
+                                 (sel.SEND_CRASH_REPORTS_SWITCH, "Send Crash Reports")] {
+            let toggle = selector.element(in: app)
+            BaseTestCase().scrollToElement(toggle)
+            BaseTestCase().mozWaitForElementToExist(toggle)
+            XCTAssertEqual(toggle.value as? String, "1", "Expected the '\(name)' switch to be ON")
+        }
+    }
+
     func tapOnBlockPopupsSwitch() {
         toggle.waitAndTap()
     }
@@ -238,6 +249,10 @@ final class SettingScreen {
         sel.HOMEPAGE_CELL.element(in: app).waitAndTap()
     }
 
+    func openNotificationsSettings() {
+        sel.NOTIFICATIONS_CELL.element(in: app).waitAndTap()
+    }
+
     func navigateToToolbarSettings() {
         BaseTestCase().mozWaitForElementToExist(toolbarCell)
         toolbarCell.waitAndTap()
@@ -288,12 +303,17 @@ final class SettingScreen {
         BaseTestCase().mozWaitForElementToExist(navBar)
     }
 
+    func assertDarkModeToggleExists(timeout: TimeInterval = TIMEOUT) {
+        BaseTestCase().mozWaitForElementToExist(sel.DARK_MODE_TOGGLE.element(in: app), timeout: timeout)
+    }
+
     func assertAutomaticThemeSelected(_ selected: Bool = true) {
         let button = sel.AUTOMATIC_THEME_BUTTON.element(in: app)
         BaseTestCase().mozWaitForElementToExist(button)
         let value = button.value as? String
         let expected = selected ? "1" : "0"
         XCTAssertEqual(value, expected, "Expected 'Automatic Theme' button selected=\(selected), but got \(String(describing: value))")
+        XCTAssertEqual(button.isSelected, selected, "Expected 'Automatic Theme' button isSelected=\(selected)")
     }
 
     func assertLightThemeSelected(_ selected: Bool = true) {
@@ -302,6 +322,7 @@ final class SettingScreen {
         let value = button.value as? String
         let expected = selected ? "1" : "0"
         XCTAssertEqual(value, expected, "Expected 'Light Theme' button selected=\(selected), but got \(String(describing: value))")
+        XCTAssertEqual(button.isSelected, selected, "Expected 'Light Theme' button isSelected=\(selected)")
     }
 
     func assertDarkThemeSelected(_ selected: Bool = true) {
@@ -310,6 +331,7 @@ final class SettingScreen {
         let value = button.value as? String
         let expected = selected ? "1" : "0"
         XCTAssertEqual(value, expected, "Expected 'Dark Theme' button selected=\(selected), but got \(String(describing: value))")
+        XCTAssertEqual(button.isSelected, selected, "Expected 'Dark Theme' button isSelected=\(selected)")
     }
 
     func selectDarkTheme() {

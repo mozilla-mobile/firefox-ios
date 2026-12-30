@@ -5,12 +5,18 @@
 import UIKit
 
 class WallpaperBaseViewController: UIViewController {
-    // Updates the layout when the horizontal or vertical size class changes
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self, UITraitVerticalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
+    }
 
-        if previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
-            || previousTraitCollection?.verticalSizeClass != traitCollection.verticalSizeClass {
+    // Updates the layout when the horizontal or vertical size class changes
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass
+            || previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass {
             updateOnRotation()
         }
     }

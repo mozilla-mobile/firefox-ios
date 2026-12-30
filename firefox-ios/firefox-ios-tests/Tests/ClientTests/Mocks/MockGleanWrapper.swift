@@ -30,7 +30,7 @@ class MockGleanWrapper: GleanWrapper, @unchecked Sendable {
     var savedExtras: [Any] = []
     var savedValues: [Any] = []
     var savedBooleans: [Bool] = []
-    var savedQuantities: [Int64] = []
+    var savedQuantities: [UInt64] = []
     var savedLabel: Any?
     var savedPing: Any?
 
@@ -102,7 +102,7 @@ class MockGleanWrapper: GleanWrapper, @unchecked Sendable {
         setBooleanCalled += 1
     }
 
-    func recordQuantity(for metric: QuantityMetricType, value: Int64) {
+    func recordQuantity(for metric: QuantityMetricType, value: UInt64) {
         savedEvents.append(metric)
         savedQuantities.append(value)
         recordQuantityCalled += 1

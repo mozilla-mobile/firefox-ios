@@ -63,6 +63,20 @@ final class CodableColorTests: XCTestCase {
         assertComponents(dark, red: 0.8, green: 0.6, blue: 0.4, alpha: 0.5)
     }
 
+    func testTabGroupData_withAdaptiveColor_preservesBothAppearances() throws {
+        let original = UIColor { traits in
+            traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.8, green: 0.6, blue: 0.4, alpha: 0.5)
+            : UIColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 0.7)
+        }
+        let stored = try XCTUnwrap(CodableColor(uiColor: original))
+
+        let restored = CodableColor(light: stored.lightData, dark: stored.darkData)
+
+        XCTAssertEqual(restored, stored)
+        XCTAssertNotNil(restored.darkData)
+    }
+
     func testDecode_withVersionOneFixture_preservesBothAppearances() throws {
         let data = Data("""
         {

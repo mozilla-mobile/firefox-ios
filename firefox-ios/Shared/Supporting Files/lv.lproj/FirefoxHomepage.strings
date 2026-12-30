@@ -10,6 +10,9 @@
 /* The title for the Firefox homepage, only used to denote the name of the destination screen in the system back navigation button long-press menu */
 "FirefoxHome.ScreenTitle.v144" = "Sākumlapa";
 
+/* The title of the context menu action shown when long pressing an empty area of the Firefox homepage. Tapping it opens the wallpaper settings screen. */
+"FirefoxHomepage.ContextualMenu.ChangeWallpaper.v162" = "Nomainīt ekrāntapeti…";
+
 /* This is the placeholder text that is at the center of the search bar on the Firefox Homepage. */
 "FirefoxHomepage.SearchBar.PlaceholderTitle.v142" = "Meklē vai ievadi adresi";
 

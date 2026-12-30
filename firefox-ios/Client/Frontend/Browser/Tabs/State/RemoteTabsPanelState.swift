@@ -28,7 +28,7 @@ enum RemoteTabsPanelEmptyStateReason: FeatureFlaggable {
     case syncDisabledByUser
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     func localizedString() -> String {

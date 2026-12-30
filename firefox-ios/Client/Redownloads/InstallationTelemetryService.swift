@@ -10,6 +10,8 @@ import Shared
 /// Keychain history survives reinstalls
 @MainActor
 final class InstallationTelemetryService {
+    static let installationTelemetryServiceUserDefaultsPrefix = "installationTelemetry"
+
     private let history: InstallationHistoryStoring
     private let telemetry: InstallationTelemetry
     private let profilePrefs: Prefs
@@ -28,7 +30,10 @@ final class InstallationTelemetryService {
 
     init(
         profilePrefs: Prefs,
-        installationPrefs: Prefs = NSUserDefaultsPrefs(prefix: "installationTelemetry", userDefaults: .standard),
+        installationPrefs: Prefs = NSUserDefaultsPrefs(
+            prefix: installationTelemetryServiceUserDefaultsPrefix,
+            userDefaults: .standard
+        ),
         history: InstallationHistoryStoring = InstallationHistoryStore(),
         telemetry: InstallationTelemetry = InstallationTelemetry(),
         featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
@@ -56,7 +61,7 @@ final class InstallationTelemetryService {
     }
 
     func update() {
-        guard !AppConstants.isRunningUnitTest, !AppConstants.isRunningUITests else { return }
+        guard !AppConstants.isRunningUnitTest else { return }
         do {
             try updateInstallationHistory()
         } catch {
@@ -97,16 +102,15 @@ final class InstallationTelemetryService {
     private func historyForNewInstallation(_ currentHistory: InstallationHistoryState) -> InstallationHistory {
         switch currentHistory {
         case .missing, .corrupt:
-            let newHistory = InstallationHistory(
+            return InstallationHistory(
                 installCounter: 1,
                 lastSeenDate: dateProvider.now()
             )
-            return newHistory
 
         case .valid(let currentInstallHistory):
             let currentCounter = currentInstallHistory.installCounter
             var nextCounter = currentCounter
-            if currentCounter < Int64.max {
+            if currentCounter < UInt64.max {
                 nextCounter += 1
             }
 
@@ -136,7 +140,7 @@ final class InstallationTelemetryService {
 
     /// Updates the last seen date on later foregrounds, keeping the same install count.
     private func refreshLastSeenDate(_ historyState: InstallationHistoryState) -> InstallationHistory {
-        let counter: Int64
+        let counter: UInt64
         switch historyState {
         case .missing, .corrupt:
             counter = 1

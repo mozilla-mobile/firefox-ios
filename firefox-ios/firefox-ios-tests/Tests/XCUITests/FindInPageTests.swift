@@ -41,11 +41,7 @@ class FindInPageTests: BaseTestCase {
                 app.buttons[AccessibilityIdentifiers.FindInPage.findPreviousButton]
             ]
         )
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.searchFields["find.searchField"])
-        } else {
-            mozWaitForElementToExist(app.textFields["FindInPage.searchField"])
-        }
+        mozWaitForElementToExist(app.searchFields["find.searchField"])
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2323463
@@ -58,15 +54,9 @@ class FindInPageTests: BaseTestCase {
         navigator.goto(FindInPage)
 
         // Enter some text to start finding
-        if #available(iOS 16, *) {
-            app.searchFields["find.searchField"].typeText("Book")
-            mozWaitForElementToExist(app.searchFields["Book"])
-            XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
-        } else {
-            app.textFields["FindInPage.searchField"].typeText("Book")
-            mozWaitForElementToExist(app.textFields["Book"])
-            XCTAssertEqual(app.staticTexts["FindInPage.matchCount"].label, "1/500+", "The book word count does match")
-        }
+        app.searchFields["find.searchField"].typeText("Book")
+        mozWaitForElementToExist(app.searchFields["Book"])
+        XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306851
@@ -129,15 +119,11 @@ class FindInPageTests: BaseTestCase {
         userState.url = path(forTestPage: TestPages.mozillaBook)
         openFindInPageFromMenu(openSite: userState.url!)
         // Enter some text to start finding
-        if #available(iOS 16, *) {
-            app.searchFields["find.searchField"].typeText("The Book of")
+        app.searchFields["find.searchField"].typeText("The Book of")
 
-            // Once there are matches, test previous/next buttons
-            mozWaitForElementToExist(app.staticTexts["1 of 6"])
-            XCTAssertTrue(app.staticTexts["1 of 6"].exists)
-        } else {
-            app.textFields["FindInPage.searchField"].typeText("The Book of")
-        }
+        // Once there are matches, test previous/next buttons
+        mozWaitForElementToExist(app.staticTexts["1 of 6"])
+        XCTAssertTrue(app.staticTexts["1 of 6"].exists)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2323714
@@ -147,15 +133,9 @@ class FindInPageTests: BaseTestCase {
         navigator.nowAt(BrowserTab)
         navigator.goto(FindInPage)
 
-        if #available(iOS 16, *) {
-            app.searchFields["find.searchField"].typeText("The Book of")
-            mozWaitForElementToExist(app.searchFields["The Book of"])
-            XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
-        } else {
-            app.textFields["FindInPage.searchField"].typeText("The Book of")
-            mozWaitForElementToExist(app.textFields["The Book of"])
-            XCTAssertEqual(app.staticTexts["FindInPage.matchCount"].label, "1/500+", "The book word count does match")
-        }
+        app.searchFields["find.searchField"].typeText("The Book of")
+        mozWaitForElementToExist(app.searchFields["The Book of"])
+        XCTAssertEqual(app.staticTexts["find.resultLabel"].label, "1 of 1,000", "The book word count does match")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2323718
@@ -163,15 +143,11 @@ class FindInPageTests: BaseTestCase {
         userState.url = path(forTestPage: TestPages.mozillaBook)
         openFindInPageFromMenu(openSite: userState.url!)
         // Enter some text to start finding
-        if #available(iOS 16, *) {
-            app.searchFields["find.searchField"].typeText("Mozilla")
+        app.searchFields["find.searchField"].typeText("Mozilla")
 
-            // There should be matches
-            mozWaitForElementToExist(app.staticTexts["1 of 6"])
-            XCTAssertTrue(app.staticTexts["1 of 6"].exists)
-        } else {
-            app.textFields["FindInPage.searchField"].typeText("Mozilla")
-        }
+        // There should be matches
+        mozWaitForElementToExist(app.staticTexts["1 of 6"])
+        XCTAssertTrue(app.staticTexts["1 of 6"].exists)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2323801
@@ -181,13 +157,9 @@ class FindInPageTests: BaseTestCase {
         openFindInPageFromMenu(openSite: userState.url!)
 
         // Try to find text which does not match and check that there are not results
-        if #available(iOS 16, *) {
-            app.searchFields["find.searchField"].typeText("foo")
-            mozWaitForElementToExist(app.staticTexts["0"])
-            XCTAssertTrue(app.staticTexts["0"].exists, "There should not be any matches")
-        } else {
-            app.textFields["FindInPage.searchField"].typeText("foo")
-        }
+        app.searchFields["find.searchField"].typeText("foo")
+        mozWaitForElementToExist(app.staticTexts["0"])
+        XCTAssertTrue(app.staticTexts["0"].exists, "There should not be any matches")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2323802
@@ -203,13 +175,8 @@ class FindInPageTests: BaseTestCase {
         browserScreen.submitAddressBar()
 
         // Once the page is reloaded the search bar should not appear
-        if #available(iOS 16, *) {
-            mozWaitForElementToNotExist(app.searchFields["find.searchField"])
-            XCTAssertFalse(app.searchFields["find.searchField"].exists)
-        } else {
-            mozWaitForElementToNotExist(app.searchFields["FindInPage.searchField"])
-            XCTAssertFalse(app.searchFields["FindInPage.searchField"].exists)
-        }
+        mozWaitForElementToNotExist(app.searchFields["find.searchField"])
+        XCTAssertFalse(app.searchFields["find.searchField"].exists)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2323803
@@ -262,32 +229,16 @@ class FindInPageTests: BaseTestCase {
             app.buttons["Find in Page"].waitAndTap()
         } else {
             while !app.menuItems["Find in Page"].exists {
-                if #available(iOS 16, *) {
-                    app.buttons["Forward"].firstMatch.waitAndTap()
-                } else {
-                    app.menuItems["show.next.items.menu.button"].waitAndTap()
-                }
+                app.buttons["Forward"].firstMatch.waitAndTap()
                 mozWaitForElementToExist(app.menuItems.firstMatch)
-                if #available(iOS 16, *) {
-                    mozWaitForElementToExist(app.buttons["Forward"])
-                } else {
-                    mozWaitForElementToExist(app.menuItems["show.next.items.menu.button"])
-                }
+                mozWaitForElementToExist(app.buttons["Forward"])
             }
             app.menuItems["Find in Page"].waitAndTap()
         }
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.searchFields[textToFind])
-        } else {
-            mozWaitForElementToExist(app.textFields[textToFind])
-        }
+        mozWaitForElementToExist(app.searchFields[textToFind])
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.FindInPage.findPreviousButton])
-        if #available(iOS 16, *) {
-            XCTAssertTrue(app.searchFields[textToFind].exists,
-                          "The bar does not appear with the text selected to be found")
-        } else {
-            XCTAssertTrue(app.textFields[textToFind].exists, "The bar does not appear with the text selected to be found")
-        }
+        XCTAssertTrue(app.searchFields[textToFind].exists,
+                      "The bar does not appear with the text selected to be found")
         mozWaitForElementToExist(app.buttons[AccessibilityIdentifiers.FindInPage.findNextButton])
     }
 }

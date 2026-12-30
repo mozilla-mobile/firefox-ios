@@ -6,18 +6,17 @@ import XCTest
 
 class EngagementNotificationTests: BaseTestCase {
     var notificationsSettingsScreen: NotificationsSettingsScreen!
+    var settingScreen: SettingScreen!
     var springboardScreen: SpringboardScreen!
 
     override func setUp() async throws {
         // Fresh install the app
-        // removeApp() does not work on iOS 15 and 16 intermittently
-        if #available(iOS 17, *) {
-            removeApp()
-        }
+        removeApp()
         // The app is correctly installed
         try await super.setUp()
 
         notificationsSettingsScreen = NotificationsSettingsScreen(app: app)
+        settingScreen = SettingScreen(app: app)
         springboardScreen = SpringboardScreen()
     }
 
@@ -29,13 +28,10 @@ class EngagementNotificationTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2307101
     // Regression
     func testDontAllowNotifications() throws {
-        if #unavailable(iOS 17) {
-            throw XCTSkip("setUp() fails to remove app intermittently")
-        }
         launchIntoSettings()
         // Navigate to "Tips and Features"
         // Toggle on switch position
-        navigator.goto(NotificationsSettings)
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertTipsAndFeaturesSwitchExists()
         notificationsSettingsScreen.tapTipsAndFeaturesSwitch()
         // Validate pop-up
@@ -47,21 +43,18 @@ class EngagementNotificationTests: BaseTestCase {
         // Validate You turned off all Firefox notifications message
         // Workaround to validate message due to https://github.com/mozilla-mobile/firefox-ios/issues/13790
         notificationsSettingsScreen.assertSystemNotificationsDisabledMessageNotExists()
-        navigator.goto(SettingsScreen)
-        navigator.goto(NotificationsSettings)
+        settingScreen.tapBackToSettings()
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertSystemNotificationsDisabledMessageExists()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307102
     // Regression
     func testAllowNotifications() throws {
-        if #unavailable(iOS 17) {
-            throw XCTSkip("setUp() fails to remove app intermittently")
-        }
         launchIntoSettings()
         // Navigate to "Tips and Features"
         // Toggle on switch position
-        navigator.goto(NotificationsSettings)
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertTipsAndFeaturesSwitchExists()
         notificationsSettingsScreen.tapTipsAndFeaturesSwitch()
         // Validate pop-up
@@ -73,8 +66,8 @@ class EngagementNotificationTests: BaseTestCase {
         // Notifications are granted, so the system notifications disabled message is not displayed
         notificationsSettingsScreen.assertSystemNotificationsDisabledMessageNotExists()
         // The preference is persisted, so the toggle is still on when the screen is reopened
-        navigator.goto(SettingsScreen)
-        navigator.goto(NotificationsSettings)
+        settingScreen.tapBackToSettings()
+        settingScreen.openNotificationsSettings()
         notificationsSettingsScreen.assertTipsAndFeaturesSwitchIsOn()
     }
 }

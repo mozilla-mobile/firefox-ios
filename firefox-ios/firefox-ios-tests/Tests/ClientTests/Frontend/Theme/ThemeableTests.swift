@@ -137,9 +137,8 @@ class TestsTableView: NSObject, UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: TestsTableView.testCellId,
-                                                 for: indexPath as IndexPath)
-        return cell
+        return tableView.dequeueReusableCell(withIdentifier: TestsTableView.testCellId,
+                                             for: indexPath as IndexPath)
     }
 }
 

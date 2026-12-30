@@ -5,18 +5,13 @@
 import Shared
 
 extension BrowserViewController {
-    func updateFindInPageVisibility(isVisible: Bool, tab: Tab? = nil, withSearchText searchText: String? = nil) {
-        // TODO: The find interactions for iOS 16 close themselves, so once the min deployment target is iOS 16,
-        // we may be able to remove the `isVisible` flag and let the system manage dismissal.
+    func updateFindInPageVisibility(isVisible: Bool, withSearchText searchText: String? = nil) {
+        // TODO: The system find interactions close themselves,
+        // so we may be able to remove the `isVisible` flag and let the system manage dismissal.
         tabManager.selectedTab?.isFindInPageMode = isVisible && isBottomSearchBar
-        if #available(iOS 16, *) {
-            useSystemFindInteraction(isVisible: isVisible, withSearchText: searchText)
-        } else {
-            useCustomFindInteraction(isVisible: isVisible, tab: tab)
-        }
+        useSystemFindInteraction(isVisible: isVisible, withSearchText: searchText)
     }
 
-    @available(iOS 16, *)
     private func useSystemFindInteraction(isVisible: Bool, withSearchText searchText: String?) {
         guard let webView = tabManager.selectedTab?.webView else { return }
 
@@ -29,82 +24,5 @@ extension BrowserViewController {
             webView.findInteraction?.dismissFindNavigator()
             webView.isFindInteractionEnabled = false
         }
-    }
-
-    // Used only on iOS 15
-    private func useCustomFindInteraction(isVisible: Bool, tab: Tab? = nil) {
-        if isVisible {
-            if iOS15FindInPageBar == nil {
-                setupFindInPage()
-            }
-
-            self.iOS15FindInPageBar?.becomeFirstResponder()
-        } else if let findInPageBar = self.iOS15FindInPageBar {
-            removeFindInPage(findInPageBar, tab: tab)
-        }
-    }
-
-    private func setupFindInPage() {
-        let findInPageBar = FindInPageBar()
-        self.iOS15FindInPageBar = findInPageBar
-        findInPageBar.delegate = self
-
-        bottomContentStackView.addArrangedViewToBottom(findInPageBar, animated: false, completion: {
-            self.view.layoutIfNeeded()
-        })
-
-        findInPageBar.heightAnchor.constraint(
-            greaterThanOrEqualToConstant: UIConstants.ToolbarHeight
-        ).isActive = true
-
-        findInPageBar.applyTheme(theme: currentTheme())
-
-        // We make the find-in-page bar the first responder below, causing the keyboard delegates
-        // to fire. This, in turn, will animate the Find in Page container since we use the same
-        // delegate to slide the bar up and down with the keyboard. We don't want to animate the
-        // constraints added above, however, so force a layout now to prevent these constraints
-        // from being lumped in with the keyboard animation.
-        findInPageBar.layoutIfNeeded()
-    }
-
-    private func removeFindInPage(_ findInPageBar: FindInPageBar, tab: Tab? = nil) {
-        self.iOS15FindInPageBar = nil
-        findInPageBar.endEditing(true)
-        let tab = tab ?? tabManager.selectedTab
-        guard let webView = tab?.webView else { return }
-        webView.evaluateJavascriptInDefaultContentWorld("__firefox__.findDone()")
-        bottomContentStackView.removeArrangedView(findInPageBar)
-    }
-}
-
-extension BrowserViewController: FindInPageBarDelegate, FindInPageHelperDelegate {
-    func findInPage(didTextChange text: String) {
-        find(text, function: "find")
-    }
-
-    func findInPage(didFindNextWithText text: String) {
-        find(text, function: "findNext")
-    }
-
-    func findInPage(didFindPreviousWithText text: String) {
-        find(text, function: "findPrevious")
-    }
-
-    func findInPageDidPressClose() {
-        updateFindInPageVisibility(isVisible: false)
-    }
-
-    fileprivate func find(_ text: String, function: String) {
-        guard let webView = tabManager.selectedTab?.webView else { return }
-        let escaped = text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
-        webView.evaluateJavascriptInDefaultContentWorld("__firefox__.\(function)(\"\(escaped)\")")
-    }
-
-    func findInPageHelper(didUpdateCurrentResult currentResult: Int) {
-        iOS15FindInPageBar?.currentResult = currentResult
-    }
-
-    func findInPageHelper(didUpdateTotalResults totalResults: Int) {
-        iOS15FindInPageBar?.totalResults = totalResults
     }
 }

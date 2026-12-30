@@ -75,8 +75,7 @@ enum RemoteDataType: String, Codable {
         let url = URL(fileURLWithPath: path)
 
         do {
-            let data = try Data(contentsOf: url)
-            return data
+            return try Data(contentsOf: url)
         } catch {
             throw RemoteDataTypeError.decodingError(fileName: fileName, error: error)
         }

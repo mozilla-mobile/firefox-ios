@@ -44,10 +44,6 @@ class L10nSuite2SnapshotTests: L10nBaseSnapshotTests {
         mozWaitForElementToExist(app.webViews.element(boundBy: 0).staticTexts.element(boundBy: 0))
         app.webViews.element(boundBy: 0).staticTexts.element(boundBy: 0).press(forDuration: 1)
         snapshot("LongPressTextOptions-01")
-        if app.menuItems["show.next.items.menu.button"].exists {
-            app.menuItems["show.next.items.menu.button"].waitAndTap()
-            snapshot("LongPressTextOptions-02")
-        }
     }
 
     @MainActor
@@ -58,22 +54,6 @@ class L10nSuite2SnapshotTests: L10nBaseSnapshotTests {
         userState.url = "moz"
         navigator.performAction(Action.SetURLByTyping)
         snapshot("URLBar-02")
-    }
-
-    @MainActor
-    func testURLBarContextMenu() {
-        if #unavailable(iOS 16.0) {
-        // Long press with nothing on the clipboard
-        navigator.goto(URLBarLongPressMenu)
-        snapshot("LocationBarContextMenu-01-no-url")
-            // Skip from here on iOS 16 due to the AllowPaste API message
-            navigator.back()
-
-            // Long press with a URL on the clipboard
-            UIPasteboard.general.string = "https://www.mozilla.com"
-            navigator.goto(URLBarLongPressMenu)
-            snapshot("LocationBarContextMenu-02-with-url")
-        }
     }
 
     @MainActor

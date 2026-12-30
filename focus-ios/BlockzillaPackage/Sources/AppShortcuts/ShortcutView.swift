@@ -7,7 +7,6 @@ import DesignSystem
 import UIComponents
 import Combine
 
-@available(iOS 14, *)
 public final class ShortcutView: UIView {
     public var contextMenuIsDisplayed = false
     public private(set) var viewModel: ShortcutViewModel
@@ -140,7 +139,6 @@ public final class ShortcutView: UIView {
     }
 }
 
-@available(iOS 14, *)
 extension ShortcutView: UIPointerInteractionDelegate {
     public func pointerInteraction(_ interaction: UIPointerInteraction, styleFor region: UIPointerRegion) -> UIPointerStyle? {
         interaction

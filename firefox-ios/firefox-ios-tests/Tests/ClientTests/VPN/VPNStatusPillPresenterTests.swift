@@ -72,6 +72,22 @@ final class VPNStatusPillPresenterTests: XCTestCase {
         XCTAssertFalse(createSubject().isVPNRunning)
     }
 
+    // MARK: - hasReachedInactivityThreshold
+
+    func test_hasReachedInactivityThreshold_beforeFourHours_returnsFalse() {
+        let now = Date()
+        let backgroundDate = now.addingTimeInterval(-(4 * 60 * 60 - 10))
+
+        XCTAssertFalse(VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate, now: now))
+    }
+
+    func test_hasReachedInactivityThreshold_afterFourHours_returnsTrue() {
+        let now = Date()
+        let backgroundDate = now.addingTimeInterval(-4 * 60 * 60)
+
+        XCTAssertTrue(VPNStatusPillPresenter.hasReachedInactivityThreshold(since: backgroundDate, now: now))
+    }
+
     // MARK: - hide
 
     func test_hide_removesPill() {

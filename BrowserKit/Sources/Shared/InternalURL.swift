@@ -128,4 +128,10 @@ public struct InternalURL {
         let query = url.getQuery()
         return query["badcert"] != nil || query["certerror"] != nil
     }
+
+    /// The error code of an error page URL, from its `code` param. Nil if this isn't an error page.
+    public var errorPageCode: Int? {
+        guard isErrorPage, let code = url.getQuery()["code"] else { return nil }
+        return Int(code)
+    }
 }

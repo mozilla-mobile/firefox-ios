@@ -1,3 +1,9 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "您的 Mozilla 帳號所使用的網址 %1$@ 無法正常運作。\n\n您可以嘗試登入，之後再返回 %1$@。";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "登入可能遇到問題";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "進階資訊";
 
@@ -46,6 +52,15 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "%@ 的行動數據連線已關閉。";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "錯誤碼：%@";
+
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "%1$@ 無法連線至 %2$@。可能是網站暫時無法使用、已移動至其他網址，或您的防火牆或 Proxy 伺服器封鎖了連線。\n\n請檢查連線設定，然後再試一次。";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "此網站可能有點問題";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "%@ 的擁有者未正確設定網站，無法建立安全連線。";
 
@@ -67,11 +82,101 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "返回上一頁（建議）";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "返回上一頁（建議）";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "您可以試著連線到其他裝置、檢查您的數據機或路由器，或將 Wi-Fi 斷線重連。";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "您的網路連線可能有點問題";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "您可以試著連線到其他裝置、檢查您的數據機或路由器，或將 Wi-Fi 斷線重連。";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "您的網路連線可能有點問題。";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "%@ 送出了空白頁面。\n\n請檢查您輸入的網址是否正確，並稍後再試。";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "此網站可能有點問題";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "更多資訊…";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "繼續前往網站（有風險）";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "此網站不允許用不安全的方式連線。";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "進階";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "檢視網站憑證";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "可能是其他假扮為該網站的有心人，正嘗試偷走您的個人資料；也有可能是您的連線設定不正確。";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "由於 %2$@ 提供的憑證不符合公開憑證透明度要求，%1$@ 無法信任該網域。";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "其他假扮為該網站的有心人，可透過此方式嘗試偷走您的信用卡資訊、密碼、信箱等資料。";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "您裝置的時間目前設為 %2$@ %1$@。如果此時間正確，問題可能出在網站；如果不正確，請到裝置設定調整。";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "因為憑證的簽發者似乎已於 %3$@ %2$@ 過期，%1$@ 無法信任此網站。";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "可能是網站設定不正確，或您裝置的日期與時間錯誤。";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "%@ 的擁有者未正確設定網站，無法建立安全連線。";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "您可能需要登入 Wi-Fi 網路或檢查 VPN 設定。若您身處公司網路，您的技術支援團隊可能會有更多資訊。";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "因為找到的憑證對 %2$@ 無效，%1$@ 不信任此網站。";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "因為找到的憑證要在 %3$@ %2$@ 之後才生效，%1$@ 不信任此網站。";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "這個網站的設定不正確。別人可能可以看到您正在造訪 %@。";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "因為此頁面的安全性設定似乎與上一個頁面不同，%@ 未載入此頁面。\n\n網站有時會設定保護措施，避免自身及使用者受到來自其他網站的不必要互動的影響。";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "了解 Cross Origin Opener Policies（COOP）的更多資訊…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "此網站要求必須使用安全連線，您無法加入例外造訪此網站。";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "可能是其他假扮為該網站的有心人，正嘗試偷走您的帳號、密碼、信箱等資料。";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "由於連線不安全，%1$@ 不信任 %2$@。請嘗試將網址改為使用 HTTPS。";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ 無法與 %2$@ 的伺服器建立安全連線。";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "此網站要求必須使用安全連線，您無法加入例外造訪此網站。";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "請小心，有些東西不對勁。";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "重試";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "正在檢查是否有歸檔版本…";

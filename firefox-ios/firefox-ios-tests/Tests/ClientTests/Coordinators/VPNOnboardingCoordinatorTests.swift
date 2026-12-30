@@ -10,7 +10,6 @@ import TestKit
 @testable import Client
 @testable import ComponentLibrary
 
-@available(iOS 17.0, *)
 @MainActor
 final class VPNOnboardingCoordinatorTests: XCTestCase {
     private var router: MockRouter!
@@ -19,6 +18,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
     private var telemetry: MockVPNClientTelemetry!
     private var parentCoordinator: MockParentCoordinator!
     private var tabManager: MockTabManager!
+    private var vpnManager: MockVPNManager!
     private var horizontalSizeClass: UIUserInterfaceSizeClass = .compact
 
     override func setUp() async throws {
@@ -32,6 +32,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         parentCoordinator = MockParentCoordinator()
         tabManager = MockTabManager()
         tabManager.selectedTab = makeTab()
+        vpnManager = MockVPNManager()
     }
 
     override func tearDown() async throws {
@@ -41,6 +42,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         telemetry = nil
         parentCoordinator = nil
         tabManager = nil
+        vpnManager = nil
         horizontalSizeClass = .compact
         DependencyHelperMock().reset()
         try await super.tearDown()
@@ -96,6 +98,20 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertFalse(subject.shouldShow())
     }
 
+    func test_shouldShow_whenVPNIsRunning_returnsFalse() {
+        vpnManager.isRunning = true
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.shouldShow())
+    }
+
+    func test_shouldShow_whenVPNIsConnecting_returnsFalse() {
+        vpnManager.isConnecting = true
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.shouldShow())
+    }
+
     // MARK: - start
 
     func test_start_whenHorizontalSizeClassIsCompact_presentsFormSheetWithOnlyCustomDetent() throws {
@@ -122,6 +138,17 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(detents, [.large])
     }
 
+    func test_start_whenShouldShowIsFalse_doesNotPresentAndNotifiesParent() {
+        prefs.setBool(true, forKey: PrefsKeys.VPNSettings.onboardingSheetShown)
+        let subject = createSubject()
+
+        subject.start()
+
+        XCTAssertEqual(router.presentCalled, 0)
+        XCTAssertEqual(telemetry.onboardingShownCount, 0)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+    }
+
     func test_start_setsShownPref() {
         let subject = createSubject()
 
@@ -139,14 +166,44 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
         XCTAssertEqual(telemetry.onboardingShownCount, 1)
     }
 
-    func test_start_whenSheetIsSwipedDown_recordsCancelledAndNotifiesParent() {
+    func test_start_whenSheetIsSwipedDown_recordsCancelled() {
         let subject = createSubject()
         subject.start()
 
         router.savedCompletion?()
 
         XCTAssertEqual(telemetry.onboardingCancelledCount, 1)
+    }
+
+    func test_start_whenSheetIsDismissed_notifiesParent() throws {
+        let subject = createSubject()
+        subject.start()
+
+        try presentedSheet().onDidDismiss?()
+
         XCTAssertEqual(parentCoordinator.didFinishCalled, 1)
+        XCTAssertEqual(telemetry.onboardingCancelledCount, 0)
+    }
+
+    func test_start_whenSheetAppearanceIsReset_canShowAgain() throws {
+        let subject = createSubject()
+        subject.start()
+
+        try presentedSheet().resetAppearance()
+
+        XCTAssertTrue(subject.shouldShow())
+    }
+
+    // MARK: - dismiss
+
+    func test_dismiss_dismissesSheetWithoutNotifyingParent() {
+        let subject = createSubject()
+        subject.start()
+
+        subject.dismiss()
+
+        XCTAssertEqual(router.dismissCalled, 1)
+        XCTAssertEqual(parentCoordinator.didFinishCalled, 0)
     }
 
     // MARK: - Helpers
@@ -157,6 +214,7 @@ final class VPNOnboardingCoordinatorTests: XCTestCase {
             windowUUID: .XCTestDefaultUUID,
             tabManager: tabManager,
             prefs: prefs,
+            vpnManager: vpnManager,
             telemetry: telemetry,
             featureFlagsProvider: featureFlagsProvider,
             traitCollectionProvider: { [horizontalSizeClass] in

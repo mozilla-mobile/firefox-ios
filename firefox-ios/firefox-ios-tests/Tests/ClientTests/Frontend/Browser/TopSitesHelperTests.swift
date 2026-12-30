@@ -45,10 +45,9 @@ class TopSitesHelperTests: XCTestCase {
         let places = profile.places
         addFrecencySitesToPlaces(frecencySitesToAdd, places: places)
 
-        let subject = TopSitesProviderImplementation(placesFetcher: places,
-                                                     pinnedSiteFetcher: pinnedSiteFetcher,
-                                                     prefs: profile.prefs)
-        return subject
+        return TopSitesProviderImplementation(placesFetcher: places,
+                                              pinnedSiteFetcher: pinnedSiteFetcher,
+                                              prefs: profile.prefs)
     }
 
     @MainActor

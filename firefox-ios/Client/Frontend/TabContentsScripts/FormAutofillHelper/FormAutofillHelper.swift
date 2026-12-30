@@ -256,7 +256,7 @@ class FormAutofillHelper: TabContentScript {
         let sanitizedPostalCode = address.postalCode.htmlEntityEncodedString
         let sanitizedTel = address.tel.htmlEntityEncodedString
 
-        let injectionJSON: [String: Any] = [
+        return [
             "organization": sanitizedOrganization,
             "street-address": sanitizedStreetAddress,
             "name": sanitizedName,
@@ -268,20 +268,18 @@ class FormAutofillHelper: TabContentScript {
             "postal-code": sanitizedPostalCode,
             "tel": sanitizedTel
         ]
-        return injectionJSON
     }
 
     static func injectionJSONBuilder(card: UnencryptedCreditCardFields) -> [String: Any] {
         let sanitizedName = card.ccName.htmlEntityEncodedString
         let sanitizedNumber = card.ccNumber.htmlEntityEncodedString
-        let injectionJSON: [String: Any] = [
+        return [
             "cc-name": sanitizedName,
             "cc-number": sanitizedNumber,
             "cc-exp-month": card.ccExpMonth,
             "cc-exp-year": card.ccExpYear,
             "cc-exp": "\(card.ccExpMonth)/\(card.ccExpYear)",
         ]
-        return injectionJSON
     }
 
     // MARK: - Focus Management

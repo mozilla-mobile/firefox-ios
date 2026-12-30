@@ -6,7 +6,7 @@
 
 SIM_NAME="iPhone-14-tabsArchive" 
 SIM_DEVICE_TYPE="com.apple.CoreSimulator.SimDeviceType.iPhone-14"
-SIM_RUNTIME="com.apple.CoreSimulator.SimRuntime.iOS-16-4"
+SIM_RUNTIME="com.apple.CoreSimulator.SimRuntime.iOS-17-0"
 URLS="../Client/Assets/topdomains.txt"
 DELAY="3"
 PATH_TEST_FIXTURES="."

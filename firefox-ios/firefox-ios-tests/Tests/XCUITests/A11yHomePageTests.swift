@@ -6,7 +6,7 @@ import XCTest
 
 class A11yHomePageTests: BaseTestCase {
     func testA11yHomePageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
 
         try app.performAccessibilityAudit()
     }
@@ -14,7 +14,7 @@ class A11yHomePageTests: BaseTestCase {
     func testA11yHomePageAccessibilityLabels() throws {
         let sanitizedTestName = self.name.replacingOccurrences(of: "()", with: "").replacingOccurrences(of: ".", with: "_")
         var missingLabels: [A11yUtils.MissingAccessibilityElement] = []
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
 
         A11yUtils.checkMissingLabels(
             in: app.buttons.allElementsBoundByIndex,

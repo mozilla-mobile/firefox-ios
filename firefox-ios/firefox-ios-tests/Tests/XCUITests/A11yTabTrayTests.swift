@@ -6,7 +6,7 @@ import XCTest
 
 class A11yTabTrayTests: BaseTestCase {
     func testAccessibility() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
 
         waitForTabsButton()
         waitUntilPageLoad()

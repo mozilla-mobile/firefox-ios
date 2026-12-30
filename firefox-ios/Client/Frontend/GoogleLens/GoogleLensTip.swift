@@ -6,7 +6,6 @@ import Shared
 import SwiftUI
 import TipKit
 
-@available(iOS 17.0, *)
 struct GoogleLensTip: Tip {
     var title: Text {
         Text(verbatim: String.ContextualHints.Toolbar.GoogleLens.Title)

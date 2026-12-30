@@ -61,10 +61,9 @@ final class DefaultContentBlockerParser: ContentBlockerParser {
         }
 
         // No entity found for resource, create line without unless-domain
-        let line = buildOutputLine(urlFilter: filter,
-                                   unlessDomain: "",
-                                   actionType: actionType)
-        return line
+        return buildOutputLine(urlFilter: filter,
+                               unlessDomain: "",
+                               actionType: actionType)
     }
 
     private func findEntity(for resource: String) -> Entity? {
@@ -102,10 +101,9 @@ final class DefaultContentBlockerParser: ContentBlockerParser {
                                  actionType: ActionType) -> String {
         let unlessDomainSection = unlessDomain.isEmpty ? "" : ",\"unless-domain\":\(unlessDomain)"
         // swiftlint:disable line_length
-        let line = """
+        return """
                     {"action":{"type":\(actionType.webKitFormat)},"trigger":{"url-filter":"\(urlFilter)","load-type":["third-party"]\(unlessDomainSection)}}
                     """
         // swiftlint:enable line_length
-        return line
     }
 }

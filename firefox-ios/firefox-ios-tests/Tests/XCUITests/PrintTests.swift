@@ -5,68 +5,39 @@
 import Foundation
 
 class PrintTests: BaseTestCase {
+    private var browserScreen: BrowserScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var mainMenuScreen: MainMenuScreen!
+    private var tabTrayScreen: TabTrayScreen!
+    private var printScreen: PrintScreen!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        mainMenuScreen = MainMenuScreen(app: app)
+        tabTrayScreen = TabTrayScreen(app: app)
+        printScreen = PrintScreen(app: app)
+    }
+
     // https://mozilla.testrail.io/index.php?/cases/view/3167647
     // Regression
     func testValidatePrintOption() {
         openUrlAndValidatePrintOptions()
-        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+        toolbarScreen.openTabTray()
+        tabTrayScreen.switchToPrivateMode()
+        tabTrayScreen.tapOnNewTabButton()
         openUrlAndValidatePrintOptions()
     }
 
     private func openUrlAndValidatePrintOptions() {
-        navigator.openURL(path(forTestPage: TestPages.mozillaBook))
+        browserScreen.openURL(path(forTestPage: TestPages.mozillaBook))
         waitUntilPageLoad()
-        navigator.nowAt(BrowserTab)
-        navigator.goto(BrowserTabMenuMore)
-        navigator.goto(PrintPage)
-        var navigatorBar = ""
-        if #available(iOS 17, *) {
-            navigatorBar = "Options"
-        } else {
-            navigatorBar = "Print Options"
-        }
-        if #available(iOS 26, *) {
-            waitForElementsToExist(
-                [
-                    app.navigationBars[navigatorBar],
-                    app.tables.cells.staticTexts["Printer"],
-                    app.tables.cells.staticTexts["Copies"],
-                    app.tables.cells.staticTexts["Paper Size"],
-                    app.tables.cells.staticTexts["US Letter"],
-                    app.tables.cells.staticTexts["Orientation"],
-                    app.tables.cells.staticTexts["Portrait"],
-                    app.tables.cells.staticTexts["Scaling"],
-                    app.tables.cells.staticTexts["Layout"],
-                    app.collectionViews.cells["Page 1 of 1"]
-                ]
-            )
-        } else if #available(iOS 16, *) {
-            waitForElementsToExist(
-                [
-                    app.navigationBars[navigatorBar],
-                    app.tables.cells.staticTexts["Printer"],
-                    app.tables.cells.staticTexts["Copies"],
-                    app.tables.cells.staticTexts["Paper Size"],
-                    app.tables.cells.staticTexts["Letter"],
-                    app.tables.cells.staticTexts["Orientation"],
-                    app.tables.cells.staticTexts["Portrait"],
-                    app.tables.cells.staticTexts["Scaling"],
-                    app.tables.cells.staticTexts["Layout"],
-                    app.collectionViews.cells["Page 1 of 1"]
-                ]
-            )
-        } else {
-            waitForElementsToExist([
-                app.navigationBars[navigatorBar],
-                app.tables.cells.staticTexts["Printer"],
-                app.tables.cells.staticTexts["1 Copy"],
-                app.tables.cells.staticTexts["Paper Size"],
-                app.tables.cells.staticTexts["Orientation"],
-                app.collectionViews.cells["Page 1 of 1"]
-            ])
-        }
-        navigator.goto(BrowserTab)
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.expandMenuIfNeeded()
+        mainMenuScreen.tapPrint()
+        printScreen.assertPrintOptionsDisplayed()
+        printScreen.closePrintOptions()
         waitForTabsButton()
-        navigator.nowAt(NewTabScreen)
     }
 }

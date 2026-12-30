@@ -29,6 +29,7 @@ open class ClientSyncManagerSpy: ClientSyncManager, @unchecked Sendable {
                                                         failures: [:],
                                                         persistedState: "",
                                                         declined: nil,
+                                                        accountEngineChoices: nil,
                                                         nextSyncAllowedAt: nil,
                                                         telemetryJson: nil))
 
@@ -42,8 +43,21 @@ open class ClientSyncManagerSpy: ClientSyncManager, @unchecked Sendable {
         return emptySyncResult
     }
     var syncPostSyncSettingsChangeCalled = 0
-    open func syncPostSyncSettingsChange(why: SyncReason, names: [String]) {
+    var lastPerDeviceSyncEnabled: Bool?
+    open func syncPostSyncSettingsChange(why: SyncReason, names: [String], perDeviceSyncEnabled: Bool) {
         syncPostSyncSettingsChangeCalled += 1
+        lastPerDeviceSyncEnabled = perDeviceSyncEnabled
+    }
+    struct EngineToggledEvent: Equatable {
+        let engine: String
+        let enabled: Bool
+        let enabledCount: Int32?
+    }
+    var reportEngineToggledTelemetryCalled = 0
+    var lastEngineToggled: EngineToggledEvent?
+    open func reportEngineToggledTelemetry(engine: String, enabled: Bool, enabledCount: Int32?) {
+        reportEngineToggledTelemetryCalled += 1
+        lastEngineToggled = EngineToggledEvent(engine: engine, enabled: enabled, enabledCount: enabledCount)
     }
     open func reportOpenSyncSettingsMenuTelemetry() {}
     open func beginTimedSyncs() {}

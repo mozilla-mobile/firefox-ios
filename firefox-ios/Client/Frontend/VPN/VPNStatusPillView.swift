@@ -25,6 +25,7 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         static let gradientEndPoint = CGPoint(x: 1, y: 0.5)
         static let gradientLocations: [NSNumber] = [0.2068, 0.7934]
         static let blurBorderWidth: CGFloat = 0.5
+        static let glassTintAlpha: CGFloat = 0.5
         static let removeDistance: CGFloat = 30.0
         static let maxShimmy: CGFloat = 12.0
         static let rubberBandCoefficient: CGFloat = 0.55
@@ -277,5 +278,9 @@ final class VPNStatusPillView: UIView, ThemeApplicable {
         statusLabel.textColor = colors.textSecondary
         settingsButton.tintColor = colors.iconSecondary
         glassView.layer.borderColor = colors.borderPrimary.cgColor
+        if #available(iOS 26, *), let glassEffect = glassView.effect as? UIGlassEffect {
+            glassEffect.tintColor = colors.layerToolbarGlass.withAlphaComponent(UX.glassTintAlpha)
+            glassView.effect = glassEffect
+        }
     }
 }

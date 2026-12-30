@@ -109,8 +109,7 @@ public final class DefaultSiteImageHandler: SiteImageHandler {
             }
 
             // Try to load the favicon image from the cache, or make a request to the favicon URL if it's not in the cache
-            let icon = await imageHandler.fetchFavicon(imageModel: faviconImageModel)
-            return icon
+            return await imageHandler.fetchFavicon(imageModel: faviconImageModel)
         }
 
         DefaultSiteImageHandler.requestQueue[requestKey] = requestHandle

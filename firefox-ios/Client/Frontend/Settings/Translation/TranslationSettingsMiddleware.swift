@@ -172,7 +172,7 @@ final class TranslationSettingsMiddleware {
     }
 
     private func buildLanguageDetails(from codes: [String]) -> [PreferredLanguageDetails] {
-        let deviceCode = localeProvider.current.languageCode ?? ""
+        let deviceCode = localeProvider.current.language.languageCode?.identifier ?? ""
         return codes.map { code in
             let native = localeProvider.nativeLanguageName(for: code)
             let localized = localeProvider.localizedLanguageName(for: code)

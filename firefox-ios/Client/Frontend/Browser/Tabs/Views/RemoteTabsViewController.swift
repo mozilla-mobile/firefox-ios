@@ -400,10 +400,8 @@ class RemoteTabsViewController: UIViewController,
         }
 
         // Checking whether the device has the capability to send a close remote tab command
-        let isCloseRemoteTabCompatible = self.state.devices.first(where: { $0.id == deviceId })?
-                                                            .capabilities.contains(.closeTabs) ?? false
-
-        return isCloseRemoteTabCompatible
+        return self.state.devices.first(where: { $0.id == deviceId })?
+                                  .capabilities.contains(.closeTabs) ?? false
     }
 
     func tableView(_ tableView: UITableView,

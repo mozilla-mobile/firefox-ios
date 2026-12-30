@@ -26,25 +26,17 @@ class SyncUITests: BaseTestCase {
 
     private func verifyFxASigninScreen() {
         mozWaitForElementToExist(app.navigationBars[AccessibilityIdentifiers.Settings.FirefoxAccount.fxaNavigationBar])
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(
-                app.webViews.textFields[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField])
-        } else {
-            mozWaitForElementToExist(app.staticTexts[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField])
-        }
+        mozWaitForElementToExist(
+            app.webViews.textFields[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField])
 
         // Verify the placeholdervalues here for the textFields
         let mailPlaceholder = "Enter your email"
-        var defaultMailPlaceholder: String
-        if #available(iOS 17, *) {
-            defaultMailPlaceholder = app.webViews.textFields["Enter your email"].label
-            XCTAssertEqual(
-                mailPlaceholder,
-                defaultMailPlaceholder,
-                "The mail placeholder does not show the correct value"
-            ) } else {
-                mozWaitForElementToExist(app.staticTexts[mailPlaceholder])
-            }
+        let defaultMailPlaceholder = app.webViews.textFields["Enter your email"].label
+        XCTAssertEqual(
+            mailPlaceholder,
+            defaultMailPlaceholder,
+            "The mail placeholder does not show the correct value"
+        )
         mozWaitForElementToExist(app.webViews.buttons[AccessibilityIdentifiers.Settings.FirefoxAccount.continueButton])
     }
 
@@ -98,17 +90,10 @@ class SyncUITests: BaseTestCase {
         navigator.nowAt(NewTabScreen)
         navigator.goto(FxASigninScreen)
         mozWaitForElementToExist(app.webViews.firstMatch, timeout: TIMEOUT_LONG)
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(
-                app.webViews.textFields[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField],
-                timeout: TIMEOUT_LONG
-            )
-        } else {
-            mozWaitForElementToExist(
-                app.staticTexts[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField],
-                timeout: TIMEOUT_LONG
-            )
-        }
+        mozWaitForElementToExist(
+            app.webViews.textFields[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField],
+            timeout: TIMEOUT_LONG
+        )
         userState.fxaUsername = "foo1bar2@gmail.com"
         navigator.performAction(Action.FxATypeEmail)
         app.buttons["Done"].tapIfExists()
@@ -123,12 +108,8 @@ class SyncUITests: BaseTestCase {
         waitForTabsButton()
         navigator.nowAt(NewTabScreen)
         navigator.goto(FxASigninScreen)
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(
-                app.webViews.textFields[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField])
-        } else {
-            mozWaitForElementToExist(app.staticTexts[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField])
-        }
+        mozWaitForElementToExist(
+            app.webViews.textFields[AccessibilityIdentifiers.Settings.FirefoxAccount.emailTextField])
         // Typing on Email should not show Show (password) option
         userState.fxaUsername = "iosmztest@gmail.com"
         navigator.performAction(Action.FxATypeEmail)

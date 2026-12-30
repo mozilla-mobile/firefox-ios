@@ -415,7 +415,8 @@ workflows:
             # First check destination branch for PRs and then check $BITRISE_GIT_BRANCH for
             # merges to origin/main since the destination branch changes back to origin/main
             if [[ $BITRISEIO_GIT_BRANCH_DEST = release* ]] || [[ $BITRISEIO_GIT_BRANCH_DEST = epic* ]]; then
-                FILES_CHANGED=$(git diff --name-only $BITRISEIO_GIT_BRANCH_DEST..."$BITRISE_GIT_COMMIT")
+                git fetch --no-tags origin "+refs/heads/$BITRISEIO_GIT_BRANCH_DEST:refs/remotes/origin/$BITRISEIO_GIT_BRANCH_DEST" 2>/dev/null || true
+                FILES_CHANGED=$(git diff --name-only "origin/$BITRISEIO_GIT_BRANCH_DEST"..."$BITRISE_GIT_COMMIT" 2>/dev/null || true)
             elif [[ $BITRISE_GIT_BRANCH = release* ]] || [[ $BITRISE_GIT_BRANCH = epic* ]]; then
                 echo "Skipping Blacklist check for Merging into $BITRISE_GIT_BRANCH..."
                 exit 0

@@ -123,7 +123,7 @@ final class ContentBlockerSettingViewController: SettingsTableViewController {
             sections.append(firstSection)
         }
 
-        let optionalFooterTitle = NSAttributedString(string: .TrackingProtectionLevelFooter)
+        let optionalFooterTitle = NSAttributedString(string: .TrackingProtectionLevelFooterStrict)
 
         // The bottom of the block lists section has a More Info button, implemented as a custom footer view,
         // SettingSection needs footerTitle set to create a footer, which we then override the view for.

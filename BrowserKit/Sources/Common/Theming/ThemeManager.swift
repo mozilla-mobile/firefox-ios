@@ -42,6 +42,9 @@ public protocol ThemeManager {
     // Window management and window-specific theming
     @MainActor
     func applyThemeUpdatesToWindows()
+    /// Reapplies the theme to the window after a system appearance change, if the system theme is on.
+    @MainActor
+    func systemAppearanceDidChange(for window: WindowUUID)
     @MainActor
     func setPrivateTheme(isOn: Bool, for window: WindowUUID)
     func getPrivateThemeIsOn(for window: WindowUUID) -> Bool

@@ -140,10 +140,9 @@ final class CertificatesCell: UITableViewCell, ReusableCell, ThemeApplicable {
     }
 
     private func getSectionItemStackView() -> UIStackView {
-        let sectionItemsStackView: UIStackView = .build { stack in
+        return .build { stack in
             stack.axis = .horizontal
             stack.spacing = UX.sectionItemsSpacing
         }
-        return sectionItemsStackView
     }
 }

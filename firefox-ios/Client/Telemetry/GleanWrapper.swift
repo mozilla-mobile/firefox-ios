@@ -21,7 +21,7 @@ protocol GleanWrapper: Sendable {
     func recordStringList(for metric: StringListMetricType, value: [String])
     func incrementLabeledCounter(for metric: LabeledMetricType<CounterMetricType>, label: String)
     func setBoolean(for metric: BooleanMetricType, value: Bool)
-    func recordQuantity(for metric: QuantityMetricType, value: Int64)
+    func recordQuantity(for metric: QuantityMetricType, value: UInt64)
     func recordUrl(for metric: UrlMetricType, value: URL)
     func recordDatetime(for metric: DatetimeMetricType, value: Date)
     func recordUUID(for metric: UuidMetricType, value: UUID)
@@ -102,7 +102,7 @@ struct DefaultGleanWrapper: GleanWrapper {
         metric.set(value)
     }
 
-    func recordQuantity(for metric: QuantityMetricType, value: Int64) {
+    func recordQuantity(for metric: QuantityMetricType, value: UInt64) {
         metric.set(value)
     }
 

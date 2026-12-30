@@ -23,7 +23,6 @@ struct TrackingProtectionDetailsModel {
     func getCertificatesModel() -> CertificatesModel {
         return CertificatesModel(
             topLevelDomain: topLevelDomain,
-            title: title,
             URL: URL,
             certificates: certificates
         )
@@ -94,6 +93,10 @@ class TrackingProtectionDetailsViewController: UIViewController, Themeable {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupView()
 
         listenForThemeChanges(withNotificationCenter: notificationCenter)
@@ -211,8 +214,7 @@ class TrackingProtectionDetailsViewController: UIViewController, Themeable {
     }
 
     // MARK: View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         adjustLayout()
     }
 

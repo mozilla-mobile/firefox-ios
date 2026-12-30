@@ -19,6 +19,7 @@ struct NativeErrorPageURL {
 
     var url: URL { internalURL.url }
 
+    // Reads an error page URL that's already loaded
     init?(internalURL: InternalURL) {
         guard internalURL.isErrorPage,
               let queryItems = URLComponents(url: internalURL.url, resolvingAgainstBaseURL: false)?.queryItems,
@@ -46,12 +47,13 @@ struct NativeErrorPageURL {
         }
     }
 
-    static func make(
+    // Builds an error page URL from its parts
+    init?(
         type: NativeErrorPageType,
         originalURL: URL,
         errorCode: Int,
         certificateData: Data? = nil
-    ) -> NativeErrorPageURL? {
+    ) {
         var components = URLComponents(string: "\(InternalURL.baseUrl)/\(ErrorPageHandler.path)")
         components?.queryItems = [
             URLQueryItem(name: InternalURL.Param.url.rawValue, value: originalURL.absoluteString),
@@ -64,7 +66,18 @@ struct NativeErrorPageURL {
         }
 
         guard let url = components?.url, let internalURL = InternalURL(url) else { return nil }
-        return NativeErrorPageURL(internalURL: internalURL)
+        self.init(internalURL: internalURL)
+    }
+
+    // Builds an error page URL straight from a failed load's error
+    init?(error: NSError, type: NativeErrorPageType, originalURL: URL) {
+        var certificateData: Data?
+        if let certificateChain = error.userInfo["NSErrorPeerCertificateChainKey"] as? [SecCertificate],
+           let certificate = certificateChain.first {
+            certificateData = SecCertificateCopyData(certificate) as Data
+        }
+
+        self.init(type: type, originalURL: originalURL, errorCode: error.code, certificateData: certificateData)
     }
 
     private static func value(for name: String, in queryItems: [URLQueryItem]) -> String? {

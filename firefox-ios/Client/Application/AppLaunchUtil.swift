@@ -70,8 +70,6 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
 
         KeyboardHelper.defaultHelper.startObserving()
 
-        setMenuItems()
-
         // Active days and conversion events are recorded when the app becomes active
         ConversionActivityLogger().recordFirstDayAfterInstallTimestampIfNeeded()
 
@@ -88,6 +86,10 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
         // Start initializing the Nimbus SDK. This should be done after Glean
         // has been started.
         initializeExperiments()
+
+        // Read once per launch, after Nimbus is ready and before any sync, so the sync model can't change mid-session
+        let perDeviceSyncEnabled = featureFlagsProvider.isEnabled(.perDeviceSync)
+        profile.prefs.setBool(perDeviceSyncEnabled, forKey: PrefsKeys.PerDeviceSyncEnabled)
 
         // Should be done post nimbus initialization in case of experiment
         migrateTopSitesRowNumbers()
@@ -250,20 +252,5 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
                             level: .debug,
                             category: .sync)
         }
-    }
-
-    @MainActor
-    private func setMenuItems() {
-        let webViewModel = MenuHelperWebViewModel(searchTitle: .MenuHelperSearchWithFirefox,
-                                                  findInPageTitle: .MenuHelperFindInPage)
-        let loginModel = MenuHelperLoginModel(revealPasswordTitle: .MenuHelperReveal,
-                                              hidePasswordTitle: .MenuHelperHide,
-                                              copyItemTitle: .MenuHelperCopy,
-                                              openAndFillTitle: .MenuHelperOpenAndFill)
-        let urlBarModel = MenuHelperURLBarModel(pasteAndGoTitle: .MenuHelperPasteAndGo)
-
-        DefaultMenuHelper().setItems(webViewModel: webViewModel,
-                                     loginModel: loginModel,
-                                     urlBarModel: urlBarModel)
     }
 }

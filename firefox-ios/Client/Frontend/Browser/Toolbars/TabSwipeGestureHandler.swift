@@ -165,7 +165,6 @@ final class TabSwipeGestureHandler: NSObject, UIGestureRecognizerDelegate, Store
     func enablePanGestureOnHomepageIfNeeded() {
         let addressToolbarState = toolbarState?.addressToolbar
         guard addressToolbarState?.isEditing == false,
-              addressToolbarState?.didStartTyping == false,
               addressToolbarState?.url == nil,
               toolbarState?.isShowingNavigationToolbar == true else { return }
         enablePanGestureRecognizer()
@@ -177,7 +176,7 @@ final class TabSwipeGestureHandler: NSObject, UIGestureRecognizerDelegate, Store
         let translation = gesture.translation(in: contentContainer)
 
         guard let selectedTab = tabManager.selectedTab else { return }
-        let tabs = selectedTab.isPrivate ? tabManager.privateTabs : tabManager.normalTabs
+        let tabs = tabManager.tabsInCurrentGroup
         guard let index = tabs.firstIndex(where: { $0 === selectedTab }) else { return }
 
         let isSwipingLeft = translation.x < 0

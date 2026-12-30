@@ -1871,6 +1871,16 @@ extension String {
                     tableName: "NativeErrorPage",
                     value: "Proceed to Site (Risky)",
                     comment: "On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action.")
+                public static let ExpandedValue = MZLocalizedString(
+                    key: "NativeErrorPage.Security.Advanced.ExpandedValue.v163",
+                    tableName: "NativeErrorPage",
+                    value: "Expanded",
+                    comment: "On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded.")
+                public static let CollapsedValue = MZLocalizedString(
+                    key: "NativeErrorPage.Security.Advanced.CollapsedValue.v163",
+                    tableName: "NativeErrorPage",
+                    value: "Collapsed",
+                    comment: "On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed.")
             }
             public enum BadCert {
                 public static let Description = MZLocalizedString(
@@ -5311,9 +5321,9 @@ extension String {
 extension String {
     public enum TabGroups {
         public static let UngroupedTabsTitle = MZLocalizedString(
-            key: "TabGroups.UngroupedTabsTitle.v163",
+            key: "TabGroups.UngroupedTabsCountTitle.v163",
             tableName: "TabGroups",
-            value: "All Tabs (%@)",
+            value: "Tabs (%@)",
             comment: "Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count.")
         public static let NewTabGroupTitle = MZLocalizedString(
             key: "TabGroups.NewTabGroupTitle.v163",
@@ -5471,9 +5481,9 @@ extension String {
             value: "Move",
             comment: "Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu.")
         public static let ShowSelections = MZLocalizedString(
-            key: "TabGroups.ShowSelections.v163",
+            key: "TabGroups.ShowSelectedTabs.v163",
             tableName: "TabGroups",
-            value: "Show Selections (%@)",
+            value: "Show Selected (%@)",
             comment: "Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1.")
         public static let SelectedTabsTitle = MZLocalizedString(
             key: "TabGroups.SelectedTabsTitle.v163",
@@ -5497,6 +5507,11 @@ extension String {
                 tableName: "TabGroups",
                 value: "Tab group options",
                 comment: "VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs.")
+            public static let TabsButtonInGroup = MZLocalizedString(
+                key: "TabGroups.Accessibility.TabsButtonInGroup.v163",
+                tableName: "TabGroups",
+                value: "Tabs in %@",
+                comment: "VoiceOver label for the tabs button in the browser toolbar while a tab group is shown. %@ is the name of the tab group. The number of tabs in the group is read out separately.")
             public static let NewTabButton = MZLocalizedString(
                 key: "TabGroups.Accessibility.NewTabButton.v163",
                 tableName: "TabGroups",
@@ -8364,6 +8379,13 @@ extension String {
             value: "Removed from Reading List",
             comment: "Toast displayed to confirm to the user that his reading list item was correctly removed.")
 
+        // Tracking Protection
+        public static let TrackingProtectionLevelFooter = MZLocalizedString(
+            key: "Settings.TrackingProtection.ProtectionLevel.Footer.Lock",
+            tableName: nil,
+            value: "If a site doesn’t work as expected, tap the lock in the address bar and turn off Enhanced Tracking Protection for that page.",
+            comment: "Footer information for tracker protection level.")
+
         // ZoomPageBar
         public static let ZoomPageCloseAccessibilityLabel = MZLocalizedString(
             key: "Menu.ZoomPage.Close.AccessibilityLabel.v113",
@@ -8770,11 +8792,6 @@ extension String {
         tableName: nil,
         value: "Blocks more trackers, ads, and popups. Pages load faster, but some functionality may not work.",
         comment: "Description for strict level tracker protection")
-    public static let TrackingProtectionLevelFooter = MZLocalizedString(
-        key: "Settings.TrackingProtection.ProtectionLevel.Footer.Lock",
-        tableName: nil,
-        value: "If a site doesn’t work as expected, tap the lock in the address bar and turn off Enhanced Tracking Protection for that page.",
-        comment: "Footer information for tracker protection level.")
     public static let TrackingProtectionLevelFooterStrict = MZLocalizedString(
         key: "Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161",
         tableName: nil,

@@ -15,11 +15,7 @@ final class FindInPageScreen {
     }
 
     private var searchField: XCUIElement {
-        if #available(iOS 16, *) {
-            return sel.FIND_SEARCH_FIELD_IOS.element(in: app)
-        } else {
-            return sel.FIND_SEARCH_FIELD_LEGACY.element(in: app)
-        }
+        return sel.FIND_SEARCH_FIELD_IOS.element(in: app)
     }
 
     func waitForFindInPageBarToAppear(timeout: TimeInterval = TIMEOUT) {

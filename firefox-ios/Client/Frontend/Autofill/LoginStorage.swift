@@ -37,7 +37,7 @@ class MockLoginStorage: LoginStorage {
             try await Task.sleep(nanoseconds: 1 * NSEC_PER_SEC) // 0.5 seconds
 
             // Return mock login data
-            let mockLogins: [Login] = [
+            return [
                 Login(
                     credentials: URLCredential(
                         user: "test",
@@ -55,8 +55,6 @@ class MockLoginStorage: LoginStorage {
                     protectionSpace: URLProtectionSpace.fromOrigin("https://test.com")
                 )
             ]
-
-            return mockLogins
         }
     }
 }

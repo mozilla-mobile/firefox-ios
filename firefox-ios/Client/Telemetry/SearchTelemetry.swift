@@ -28,8 +28,10 @@ enum SearchViewVisibleSuggestionTelemetryInfo {
 // https://docs.google.com/spreadsheets/d/1HMm9UXjfJv-uHhGU1pJlbP4ILkdpSD9w_Fd-3yOd8oY/
 enum SearchPartner {
     // Google partner code for US and ROW (rest of the world)
-    private static let google = ["US": "firefox-b-1-m",
-                                 "ROW": "firefox-b-m"]
+    static let googleUSCode = "firefox-b-1-m"
+    static let googleROWCode = "firefox-b-m"
+    private static let google = ["US": googleUSCode,
+                                 "ROW": googleROWCode]
 
     static func getCode(searchEngine: SearchEngine, region: String) -> String {
         switch searchEngine {
@@ -186,31 +188,44 @@ class SearchTelemetry: @unchecked Sendable {
 
     // sap: directly from search access point
     func trackSAP() {
-        GleanMetrics.Search.inContent["\(provider).in-content.sap.\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(provider).in-content.sap.\(code)")
     }
 
     // sap-follow-on: user continues to search from an existing sap search
     func trackSAPFollowOn() {
-        GleanMetrics.Search.inContent["\(provider).in-content.sap-follow-on.\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(provider).in-content.sap-follow-on.\(code)")
     }
 
     // organic: search that didn't come from a SAP
     func trackOrganic() {
-        GleanMetrics.Search.inContent["\(provider).organic.none"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(provider).organic.none")
+    }
+
+    // MARK: Search Counts
+
+    /// Records a search started from a SAP in `search.counts`, labeled `<engine telemetry ID>.<location>`.
+    func recordSearchCount(engineTelemetryID: String, location: SearchLocation) {
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.counts,
+                                             label: "\(engineTelemetryID).\(location.rawValue)")
     }
 
     // MARK: Google Top Site SAP
 
     // Note: This tracks google top site tile tap which opens a google search page
     func trackGoogleTopSiteTap() {
-        GleanMetrics.Search.googleTopsitePressed["\(SearchEngine.google).\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.googleTopsitePressed,
+                                             label: "\(SearchEngine.google).\(code)")
     }
 
     // Note: This tracks SAP follow-on search. Also, the first search that the user performs is considered
     // a follow-on where OQ query item in google url is present but has no data in it
     // Flow: User taps google top site tile -> google page opens -> user types item to search in the page
     func trackGoogleTopSiteFollowOn() {
-        GleanMetrics.Search.inContent["\(SearchEngine.google).in-content.google-topsite-follow-on.\(code)"].add()
+        gleanWrapper.incrementLabeledCounter(for: GleanMetrics.Search.inContent,
+                                             label: "\(SearchEngine.google).in-content.google-topsite-follow-on.\(code)")
     }
 
     // MARK: Track Regular and Follow-on SAP from Tab and TopSite
@@ -350,12 +365,16 @@ class SearchTelemetry: @unchecked Sendable {
         return .urlbar
     }
 
+    /// Called each time address bar text changes. `savedQuery` is updated here so each change is
+    /// compared with the previous one, rather than with the last query that received search suggestions.
     func determineInteractionType() {
-        if searchQuery.count - savedQuery.count == 1 {
+        let charactersAdded = searchQuery.count - savedQuery.count
+        if charactersAdded == 1 {
             interactionType = .typed
-        } else if searchQuery.count - savedQuery.count > 1 {
+        } else if charactersAdded > 1 {
             interactionType = .pasted
         }
+        savedQuery = searchQuery
     }
 
     func numberOfSearchResults() -> Int {

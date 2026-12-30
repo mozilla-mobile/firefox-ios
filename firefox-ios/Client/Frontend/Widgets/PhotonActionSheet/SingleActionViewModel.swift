@@ -38,6 +38,7 @@ struct SingleActionViewModel: Sendable {
     let allowIconScaling: Bool
     let iconAlignment: IconAlignment
     let needsIconActionableTint: Bool
+    let isIconFlippedForRTL: Bool
 
     let bold: Bool
     let tabCount: String?
@@ -67,6 +68,7 @@ struct SingleActionViewModel: Sendable {
          allowIconScaling: Bool = false,
          iconAlignment: IconAlignment = .left,
          needsIconActionableTint: Bool = false,
+         isIconFlippedForRTL: Bool = false,
          isEnabled: Bool = false,
          bold: Bool? = false,
          tabCount: String? = nil,
@@ -83,6 +85,7 @@ struct SingleActionViewModel: Sendable {
         self.iconAlignment = iconAlignment
         self.allowIconScaling = allowIconScaling
         self.needsIconActionableTint = needsIconActionableTint
+        self.isIconFlippedForRTL = isIconFlippedForRTL
         self.isEnabled = isEnabled
         self.tapHandler = tapHandler
         self.text = text
@@ -108,6 +111,7 @@ struct SingleActionViewModel: Sendable {
             allowIconScaling: vmodel.allowIconScaling,
             iconAlignment: vmodel.iconAlignment,
             needsIconActionableTint: vmodel.needsIconActionableTint,
+            isIconFlippedForRTL: vmodel.isIconFlippedForRTL,
             isEnabled: isEnabled ?? vmodel.isEnabled,
             bold: vmodel.bold,
             tabCount: vmodel.tabCount,

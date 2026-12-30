@@ -6,7 +6,7 @@ import XCTest
 
 class A11ySettingsTests: BaseTestCase {
     func testSettingsMenuPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Settings Screen") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -147,7 +147,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsSyncAndSaveDataPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Sync and Save Data Settings Screen") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -209,7 +209,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsBrowsingPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Browsing Settings") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -354,7 +354,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsSearchPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
 
         XCTContext
             .runActivity(named: "When I open the Search Settings") { _ in
@@ -506,7 +506,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsNewTabPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the New Tab Settings") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -560,7 +560,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsHomePagePageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Homepage Settings") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -701,7 +701,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsThemePageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Theme Settings") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -849,7 +849,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsToolbarPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Toolbar Settings") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -908,7 +908,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsAppIconPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "Given I open the setting screen") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -975,7 +975,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsSiriShortcutPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "When I open the Siri Shortcuts Settings") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -1032,7 +1032,7 @@ class A11ySettingsTests: BaseTestCase {
 
     // Privacy Section
     func testSettingsAutofillsAndPasswordPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "Given I open the setting screen") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -1090,7 +1090,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsDataManagementPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "Given I open the setting screen") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -1125,7 +1125,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsTrackingProtectionPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "Given I open the setting screen") { _ in
                 navigator.nowAt(NewTabScreen)
@@ -1189,7 +1189,7 @@ class A11ySettingsTests: BaseTestCase {
     }
 
     func testSettingsNotificationsPageAudit() throws {
-        guard #available(iOS 17.0, *), !skipPlatform else { return }
+        guard !skipPlatform else { return }
         XCTContext
             .runActivity(named: "Given I open the setting screen") { _ in
                 navigator.nowAt(NewTabScreen)

@@ -19,7 +19,9 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         static let backgroundGradientLocations: [NSNumber] = [0, 0.55, 1]
         static let backgroundGradientCenter = CGPoint(x: 0.2, y: 0)
         static let backgroundGradientEdge = CGPoint(x: 1.4, y: 0.7)
-        static let backgroundGradientOrangeOpacity: CGFloat = 0.15
+        static let backgroundGradientVioletOpacity: CGFloat = 0.6
+        static let backgroundGradientMiddleOpacity: CGFloat = 0.15
+        static let backgroundGradientOrangeOpacity: CGFloat = 0.2
     }
 
     var themeManager: ThemeManager
@@ -95,6 +97,19 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         view.accessibilityIdentifier = AccessibilityIdentifiers.NativeErrorPage.advancedSection
     }
 
+    // MARK: - Constraints
+
+    private lazy var iPadVerticalPosition: NSLayoutConstraint = {
+        let constraint = contentStackView.centerYAnchor.constraint(equalTo: scrollView.contentLayoutGuide.centerYAnchor)
+        constraint.priority = .defaultLow - 1
+        return constraint
+    }()
+
+    private lazy var iPhoneVerticalPosition = contentStackView.bottomAnchor.constraint(
+        equalTo: scrollView.contentLayoutGuide.bottomAnchor,
+        constant: -UX.contentBottomPadding
+    )
+
     // MARK: - Init
 
     init(
@@ -121,10 +136,20 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupLayout()
         setupButtons()
         listenForThemeChanges(withNotificationCenter: notificationCenter)
         updateContent()
+    }
+
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        guard shouldUseiPadSetup() != shouldUseiPadSetup(traitCollection: previousTraitCollection) else { return }
+
+        updateVerticalPosition()
     }
 
     // MARK: - Layout
@@ -200,15 +225,6 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         stackFillsWidth.priority = .required - 1
         let stackMaxWidth = contentStackView.widthAnchor.constraint(lessThanOrEqualToConstant: UX.contentMaxWidth)
         let stackCenteredHorizontally = contentStackView.centerXAnchor.constraint(equalTo: content.centerXAnchor)
-
-        let stackVerticalPosition: NSLayoutConstraint
-        if shouldUseiPadSetup() {
-            stackVerticalPosition = contentStackView.centerYAnchor.constraint(equalTo: content.centerYAnchor)
-            stackVerticalPosition.priority = .defaultLow - 1
-        } else {
-            stackVerticalPosition = contentStackView.bottomAnchor.constraint(equalTo: content.bottomAnchor,
-                                                                             constant: -UX.contentBottomPadding)
-        }
         let stackStaysAboveBottom = contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor,
                                                                              constant: -UX.contentBottomPadding)
 
@@ -235,13 +251,20 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
             stackFillsWidth,
             stackMaxWidth,
             stackCenteredHorizontally,
-            stackVerticalPosition,
             stackStaysAboveBottom,
 
             illustrationAtLeadingEdge,
             illustrationOnStack,
             illustrationBelowTop,
         ])
+
+        updateVerticalPosition()
+    }
+
+    private func updateVerticalPosition() {
+        let usesiPadSetup = shouldUseiPadSetup()
+        iPhoneVerticalPosition.isActive = !usesiPadSetup
+        iPadVerticalPosition.isActive = usesiPadSetup
     }
 
     private func setupButtons() {
@@ -256,7 +279,7 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         titleLabel.text = model.title
         descriptionLabel.text = model.description
 
-        errorCodeLabel.text = String(format: .NativeErrorPage.ErrorCodeLabel, String(model.errorCode))
+        errorCodeLabel.text = model.errorCode
         errorCodeLabel.isHidden = model.advanced != nil
     }
 
@@ -294,7 +317,7 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
         tab.profile.certStore.addCertificate(certificate, forOrigin: "\(host):\(errorPage.originalURL.port ?? 443)")
 
-        tab.webView?.replaceLocation(with: errorPage.originalURL)
+        store.dispatch(GeneralBrowserAction(windowUUID: windowUUID, actionType: GeneralBrowserActionType.reloadWebsite))
     }
 
     private func showCertificate() {
@@ -303,7 +326,6 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
                 .certificatesFromErrorPage,
                 url: errorPage.originalURL,
                 errorPageURL: errorPage.url,
-                certificateTitle: model.title
             ),
             windowUUID: windowUUID,
             actionType: NavigationBrowserActionType.tapOnShowCertificatesFromErrorPage
@@ -336,8 +358,8 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
 
         backgroundView.configure(
             gradient: Gradient(colors: [
-                violet,
-                theme.colors.layer1,
+                violet.withAlphaComponent(UX.backgroundGradientVioletOpacity),
+                violet.withAlphaComponent(UX.backgroundGradientMiddleOpacity),
                 orange.withAlphaComponent(UX.backgroundGradientOrangeOpacity)
             ]),
             startPoint: UX.backgroundGradientCenter,

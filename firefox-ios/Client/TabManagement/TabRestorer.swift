@@ -60,7 +60,10 @@ final class DefaultTabRestorer: TabRestorer {
 
         guard !filteredTabData.isEmpty else {
             logger.log("Not restoring tabs: no tab data after filtering", level: .warning, category: .tabs)
-            return empty
+            return TabRestorationResult(restoredTabs: [],
+                                        selectedTabUUID: nil,
+                                        windowUUID: windowUUID,
+                                        tabGroupData: windowData.tabGroupData)
         }
 
         var restoredTabs: [Tab] = []
@@ -81,7 +84,8 @@ final class DefaultTabRestorer: TabRestorer {
         return TabRestorationResult(
             restoredTabs: restoredTabs,
             selectedTabUUID: selectedTabUUID,
-            windowUUID: windowUUID
+            windowUUID: windowUUID,
+            tabGroupData: windowData.tabGroupData
         )
     }
 

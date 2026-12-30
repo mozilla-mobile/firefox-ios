@@ -102,11 +102,7 @@ struct AddressAutofillToggle: View {
     }
 
     var traits: AccessibilityTraits {
-        if #available(iOS 17.0, *) {
-            return [.isButton, .isToggle]
-        } else {
-            return [.isButton]
-        }
+        return [.isButton, .isToggle]
     }
 
     // MARK: - Theme Application

@@ -10,6 +10,7 @@ class ToolbarMenuTests: BaseTestCase {
 	private var toolbarScreen: ToolbarScreen!
 	private var mainMenuScreen: MainMenuScreen!
 	private var webCompatReporterScreen: WebCompatReporterScreen!
+	private var loginSettingsScreen: LoginSettingsScreen!
 
 	override func setUp() async throws {
 		try await super.setUp()
@@ -17,6 +18,7 @@ class ToolbarMenuTests: BaseTestCase {
 		toolbarScreen = ToolbarScreen(app: app)
 		mainMenuScreen = MainMenuScreen(app: app)
 		webCompatReporterScreen = WebCompatReporterScreen(app: app)
+		loginSettingsScreen = LoginSettingsScreen(app: app)
 	}
 
     override func tearDown() async throws {
@@ -27,52 +29,21 @@ class ToolbarMenuTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2306840
     // Smoketest
     func testToolbarMenu() {
-        let hamburgerMenu = toolbarScreen.getToolbarSettingsMenuButtonElement()
-        let tabsButton = toolbarScreen.getTabsButtonElement()
-        let forwardButton = toolbarScreen.getForwardButtonElement()
-		assertToolbarMenusAndAddressBarExist()
-		XCTAssertTrue(
-            hamburgerMenu.isLeftOf(rightElement: tabsButton),
-            "Menu button is not on the left side of tabs button"
-        )
-        XCTAssertTrue(
-            hamburgerMenu.isRightOf(rightElement: forwardButton),
-            "Menu button is not below the pocket cells area"
-        )
+        assertToolbarMenusAndAddressBarExist()
+        toolbarScreen.assertMenuButtonIsBetweenForwardAndTabsButtons()
+        openMainMenu()
 
-		toolbarScreen.tapSettingsMenuButton()
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            app.swipeUp()
-        }
-		mainMenuScreen.assertMenuOptionsExist()
-
-        // issue 28629: menu not available in landscape mode (iOS 15 only)
-        if #available(iOS 16, *) {
-			mainMenuScreen.dismissMenu()
-            XCUIDevice.shared.orientation = .landscapeLeft
-			assertToolbarMenusAndAddressBarExist()
-            XCTAssertTrue(
-                hamburgerMenu.isLeftOf(rightElement: tabsButton),
-                "Menu button is not on the left side of tabs button"
-            )
-            XCTAssertTrue(
-                hamburgerMenu.isRightOf(rightElement: forwardButton),
-                "Menu button is not below the pocket cells area"
-            )
-
-			toolbarScreen.tapSettingsMenuButton()
-			mainMenuScreen.assertMenuOptionsExist()
-
-			mainMenuScreen.dismissMenu()
-			mainMenuScreen.assertMenuIsDismissed()
-        }
+        mainMenuScreen.dismissMenu()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        assertToolbarMenusAndAddressBarExist()
+        toolbarScreen.assertMenuButtonIsBetweenForwardAndTabsButtons()
+        openMainMenu()
+        mainMenuScreen.dismissMenu()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/3167601
     // Regression
     func testMainMenuPasswordsOption() {
-        let loginSettingsScreen = LoginSettingsScreen(app: app)
         openMainMenu()
         mainMenuScreen.tapPasswords()
         loginSettingsScreen.tapOnboardingContinueIfShown()
@@ -165,7 +136,7 @@ class ToolbarMenuTests: BaseTestCase {
     }
 
     private func openReportBrokenSite() {
-        navigator.openURL(path(forTestPage: TestPages.mozillaBook))
+        browserScreen.openURL(path(forTestPage: TestPages.mozillaBook))
         waitUntilPageLoad()
         openReportBrokenSiteFromMenu()
     }
@@ -178,10 +149,6 @@ class ToolbarMenuTests: BaseTestCase {
 
     private func openMainMenu() {
         toolbarScreen.tapSettingsMenuButton()
-        // issue 28625: iOS 15 may not open the menu fully.
-        if #unavailable(iOS 16) {
-            app.swipeUp()
-        }
         mainMenuScreen.assertMenuOptionsExist()
     }
 

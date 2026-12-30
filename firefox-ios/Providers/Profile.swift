@@ -40,7 +40,8 @@ public protocol SyncManager: Sendable {
     func syncTabs() -> Deferred<Maybe<SyncResult>>
     func syncHistory() -> Deferred<Maybe<SyncResult>>
     func syncNamedCollections(why: SyncReason, names: [String]) -> Deferred<Maybe<SyncResult>>
-    func syncPostSyncSettingsChange(why: SyncReason, names: [String])
+    func reportEngineToggledTelemetry(engine: String, enabled: Bool, enabledCount: Int32?)
+    func syncPostSyncSettingsChange(why: SyncReason, names: [String], perDeviceSyncEnabled: Bool)
     func reportOpenSyncSettingsMenuTelemetry()
     @discardableResult
     func syncEverything(why: SyncReason) -> Success
@@ -192,7 +193,8 @@ extension Profile {
 
     func populateCredentialStore(identities: [ASPasswordCredentialIdentity]) -> Deferred<Result<Void, Error>> {
         let deferred = Deferred<Result<Void, Error>>()
-        ASCredentialIdentityStore.shared.saveCredentialIdentities(identities) { (success, error) in
+        let credentialIdentities: [any ASCredentialIdentity] = identities
+        ASCredentialIdentityStore.shared.saveCredentialIdentities(credentialIdentities) { (success, error) in
             if success {
                 deferred.fill(.success(()))
             } else if let err = error {
@@ -473,8 +475,7 @@ open class BrowserProfile: Profile,
             return $0.id
         }
 
-        let clientAndTabs = tabs.getRemoteClients(remoteDeviceIds: remoteDeviceIds)
-        return clientAndTabs
+        return tabs.getRemoteClients(remoteDeviceIds: remoteDeviceIds)
     }
 
     public func getClientsAndTabs() -> Deferred<Maybe<[ClientAndTabs]>> {

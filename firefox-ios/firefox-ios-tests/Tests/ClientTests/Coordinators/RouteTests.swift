@@ -271,6 +271,20 @@ class RouteTests: XCTestCase {
         }
     }
 
+    func testSettingsRouteWithVPN() {
+        let subject = createSubject()
+        let url = URL(string: "firefox://deep-link?url=/settings/vpn")!
+
+        let route = subject.makeRoute(url: url)
+
+        switch route {
+        case .settings(let section):
+            XCTAssertEqual(section, .vpn)
+        default:
+            XCTFail("The route should be a settings route")
+        }
+    }
+
     func testHomepanelRouteWithBookmarks() {
         let subject = createSubject()
         let url = URL(string: "firefox://deep-link?url=/homepanel/bookmarks")!
@@ -717,21 +731,7 @@ class RouteTests: XCTestCase {
         let testTitle = "TEST TITLE"
         let shareURL: URL?
 
-        // URL(string:) changed between iOS 17 and if the string includes a space
-        // it returns nil. We updated to using URLComponents, since under the hood
-        // URL(string:) was updated in iOS17+ to use same RFC 3986 parsing as URLComponents.
-        if #available(iOS 17, *) {
-            shareURL = URL(string: "firefox://share-sheet?url=\(testURL.absoluteString)&title=\(testTitle)")
-        } else {
-            var components = URLComponents()
-            components.scheme = "firefox"
-            components.host = "share-sheet"
-            components.queryItems = [
-                URLQueryItem(name: "url", value: testURL.absoluteString),
-                URLQueryItem(name: "title", value: testTitle)
-            ]
-            shareURL = components.url
-        }
+        shareURL = URL(string: "firefox://share-sheet?url=\(testURL.absoluteString)&title=\(testTitle)")
 
         let subject = createSubject()
 
@@ -759,22 +759,7 @@ class RouteTests: XCTestCase {
         let testSubtitle = "TEST SUBTITLE"
         let shareURL: URL?
 
-        // URL(string:) changed between iOS 17 and if the string includes a space
-        // it returns nil. We updated to using URLComponents, since under the hood
-        // URL(string:) was updated in iOS17+ to use same RFC 3986 parsing as URLComponents.
-        if #available(iOS 17, *) {
-            shareURL = URL(string: "firefox://share-sheet?url=\(testURL.absoluteString)&title=\(testTitle)&subtitle=\(testSubtitle)")
-        } else {
-            var components = URLComponents()
-            components.scheme = "firefox"
-            components.host = "share-sheet"
-            components.queryItems = [
-                URLQueryItem(name: "url", value: testURL.absoluteString),
-                URLQueryItem(name: "title", value: testTitle),
-                URLQueryItem(name: "subtitle", value: testSubtitle)
-            ]
-            shareURL = components.url
-        }
+        shareURL = URL(string: "firefox://share-sheet?url=\(testURL.absoluteString)&title=\(testTitle)&subtitle=\(testSubtitle)")
 
         let subject = createSubject()
 

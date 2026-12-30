@@ -1,0 +1,30 @@
+/* Name of the bookmarks folder that holds bookmarks imported from another browser. %@ is the date when the import happens, formatted for the user’s locale without the time. */
+"BrowserDataTransfer.ImportedBookmarksFolder.Title.v160" = "%@ ආයාත කෙරිණි";
+
+/* Button that dismisses the alert shown when Firefox could not finish importing data from another browser. */
+"BrowserDataTransfer.ImportFailure.DismissButton.v160" = "ඉවතලන්න";
+
+/* Message of the alert shown when Firefox could not finish importing data from another browser. */
+"BrowserDataTransfer.ImportFailure.Message.v160" = "පසුව උත්සාහ කරන්න.";
+
+/* Title of the alert shown when Firefox could not finish importing data from another browser. %@ is the name of the other browser, for example Safari. Data imported before the error is kept. */
+"BrowserDataTransfer.ImportFailure.Title.v160" = "%@ වෙතින් ආයාතයට නොහැකි විය";
+
+/* Button that dismisses the alert shown after Firefox finishes importing data from another browser. */
+"BrowserDataTransfer.ImportSuccess.GotItButton.v160" = "තේරුණා";
+
+/* Message of the alert shown after Firefox finishes importing data from another browser. %@ is the app name (e.g. Firefox). */
+"BrowserDataTransfer.ImportSuccess.Message.v160" = "ඔබගේ ආයාත දත්ත %@ හි භාවිතයට සූදානම්.";
+
+/* Title of the alert shown after Firefox finishes importing data from another browser. %@ is the name of the other browser, for example Safari. */
+"BrowserDataTransfer.ImportSuccess.Title.v160" = "%@ ආයාතය සම්පූර්ණයි";
+
+/* On the Data Management screen in Settings, the button that starts sending Firefox bookmarks, history, and reading lists to another browser installed on the device. */
+"BrowserDataTransfer.Settings.ExportButton.v160" = "වෙනත් අතිරික්සුවකට නිර්යාත කරන්න";
+
+/* On the Data Management screen in Settings, the button that starts importing bookmarks, history, and reading lists from another browser installed on the device into Firefox. */
+"BrowserDataTransfer.Settings.ImportButton.v160" = "වෙනත් අතිරික්සුවකින් ආයාත කරන්න";
+
+/* On the Data Management screen in Settings, the header of the section that contains the actions to import data from, or export data to, another browser installed on the device. */
+"BrowserDataTransfer.Settings.SectionTitle.v160" = "දත්ත ආයාතය හා නිර්යාතය";
+

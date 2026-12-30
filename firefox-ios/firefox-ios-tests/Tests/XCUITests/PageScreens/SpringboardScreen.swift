@@ -84,7 +84,6 @@ final class SpringboardScreen {
 
     /// Delivers `url` through the system, the way a deeplink tapped in another app reaches Firefox.
     /// iOS may ask to confirm opening the app, so accept that prompt when it appears.
-    @available(iOS 16.4, *)
     func openDeeplinkFromOutsideApp(_ url: URL) {
         XCUIDevice.shared.system.open(url)
         if openAppConfirmationButton.mozWaitForElementToExist(timeout: TIMEOUT_PICKER_PROBE, failOnTimeout: false) {
@@ -218,6 +217,13 @@ final class SpringboardScreen {
 
     func tapDontAllowNotifications() {
         dontAllowNotificationsButton.waitAndTap()
+    }
+
+    /// iOS offers to save credentials typed into a password field; whether it does varies by OS version.
+    func dismissSavePasswordPromptIfPresent(timeout: TimeInterval = 5) {
+        let notNowButton = sel.SAVE_PASSWORD_NOT_NOW_BUTTON.element(in: springboard)
+        guard notNowButton.mozWaitForElementToExist(timeout: timeout, failOnTimeout: false) else { return }
+        notNowButton.waitAndTap()
     }
 
     // MARK: - Assertions

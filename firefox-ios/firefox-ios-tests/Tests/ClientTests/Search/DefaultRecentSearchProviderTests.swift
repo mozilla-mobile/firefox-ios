@@ -114,7 +114,6 @@ final class DefaultRecentSearchProviderTests: XCTestCase {
     }
 
     func createSubject(with injectedHistoryStorage: MockHistoryHandler? = nil) -> RecentSearchProvider {
-        let subject = DefaultRecentSearchProvider(historyStorage: injectedHistoryStorage ?? mockHistoryStorage)
-        return subject
+        return DefaultRecentSearchProvider(historyStorage: injectedHistoryStorage ?? mockHistoryStorage)
     }
 }

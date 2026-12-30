@@ -283,3 +283,131 @@ extension SearchTelemetryTests {
         return subject
     }
 }
+
+// MARK: - SERP (search.in_content, search.google_topsite_pressed)
+
+extension SearchTelemetryTests {
+    func test_trackSAP_incrementsInContentWithSAPLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackSAP()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent, label: "google.in-content.sap.ios-firefox-o-re")
+    }
+
+    func test_trackSAPFollowOn_incrementsInContentWithFollowOnLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackSAPFollowOn()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent,
+                                 label: "google.in-content.sap-follow-on.ios-firefox-o-re")
+    }
+
+    func test_trackOrganic_incrementsInContentWithOrganicLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackOrganic()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent, label: "google.organic.none")
+    }
+
+    func test_trackGoogleTopSiteTap_incrementsGoogleTopsitePressed() throws {
+        let subject = createSERPSubject()
+
+        subject.trackGoogleTopSiteTap()
+
+        try assertLabeledCounter(GleanMetrics.Search.googleTopsitePressed, label: "google.ios-firefox-o-re")
+    }
+
+    func test_trackGoogleTopSiteFollowOn_incrementsInContentWithTopSiteFollowOnLabel() throws {
+        let subject = createSERPSubject()
+
+        subject.trackGoogleTopSiteFollowOn()
+
+        try assertLabeledCounter(GleanMetrics.Search.inContent,
+                                 label: "google.in-content.google-topsite-follow-on.ios-firefox-o-re")
+    }
+
+    private func createSERPSubject() -> SearchTelemetry {
+        let subject = createSubject()
+        subject.provider = .google
+        subject.code = "ios-firefox-o-re"
+        return subject
+    }
+
+    private func assertLabeledCounter(_ metric: LabeledMetricType<CounterMetricType>,
+                                      label: String,
+                                      file: StaticString = #filePath,
+                                      line: UInt = #line) throws {
+        let savedMetric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? LabeledMetricType<CounterMetricType>,
+                                        file: file,
+                                        line: line)
+        XCTAssertEqual(mockGleanWrapper.incrementLabeledCounterCalled, 1, file: file, line: line)
+        XCTAssert(savedMetric === metric, "Received \(savedMetric) instead of \(metric)", file: file, line: line)
+        XCTAssertEqual(mockGleanWrapper.savedLabel as? String, label, file: file, line: line)
+    }
+}
+
+// MARK: - search.counts
+
+extension SearchTelemetryTests {
+    func test_recordSearchCount_actionBar_incrementsCountsWithEngineAndLocation() throws {
+        let subject = createSubject()
+
+        subject.recordSearchCount(engineTelemetryID: "google-ios-main", location: .actionBar)
+
+        try assertLabeledCounter(GleanMetrics.Search.counts, label: "google-ios-main.actionbar")
+    }
+
+    func test_recordSearchCount_quickSearch_incrementsCountsWithEngineAndLocation() throws {
+        let subject = createSubject()
+
+        subject.recordSearchCount(engineTelemetryID: "ddg", location: .quickSearch)
+
+        try assertLabeledCounter(GleanMetrics.Search.counts, label: "ddg.quicksearch")
+    }
+
+    func test_recordSearchCount_suggestion_incrementsCountsWithEngineAndLocation() throws {
+        let subject = createSubject()
+
+        subject.recordSearchCount(engineTelemetryID: "google-ios-widget", location: .suggestion)
+
+        try assertLabeledCounter(GleanMetrics.Search.counts, label: "google-ios-widget.suggestion")
+    }
+}
+
+// MARK: - Interaction type
+
+extension SearchTelemetryTests {
+    func test_determineInteractionType_typingOneCharacterAtATime_staysTyped() {
+        let subject = createSubject()
+
+        for query in ["f", "fo", "foo", "food"] {
+            subject.searchQuery = query
+            subject.determineInteractionType()
+            XCTAssertEqual(subject.interactionType, .typed, "Unexpected interaction after \"\(query)\"")
+        }
+    }
+
+    func test_determineInteractionType_addingSeveralCharactersAtOnce_isPasted() {
+        let subject = createSubject()
+
+        subject.searchQuery = "food near me"
+        subject.determineInteractionType()
+
+        XCTAssertEqual(subject.interactionType, .pasted)
+    }
+
+    func test_determineInteractionType_deletingCharacters_keepsPreviousInteraction() {
+        let subject = createSubject()
+        subject.searchQuery = "f"
+        subject.determineInteractionType()
+
+        subject.searchQuery = ""
+        subject.determineInteractionType()
+
+        XCTAssertEqual(subject.interactionType, .typed)
+        XCTAssertEqual(subject.savedQuery, "")
+    }
+}

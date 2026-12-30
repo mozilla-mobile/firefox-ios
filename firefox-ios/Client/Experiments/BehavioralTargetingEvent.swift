@@ -11,4 +11,9 @@ enum BehavioralTargetingEvent {
     static let homepageViewed = "homepage_viewed"
     static let performedSearch = "performed_search"
     static let syncLoginCompletion = "sync.login_completed_view"
+    static let vpnOnboardingShown = "vpn.onboarding_shown"
+    static let vpnOnboardingDismissed = "vpn.onboarding_dismissed"
+    static let vpnOnboardingPrimaryButtonTapped = "vpn.onboarding_primary_button_tapped"
+    static let vpnOnboardingLearnMoreTapped = "vpn.onboarding_learn_more_tapped"
+    static let vpnEnabledByUser = "vpn.enabled_by_user"
 }

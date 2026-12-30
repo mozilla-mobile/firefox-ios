@@ -118,6 +118,10 @@ final class TabDisplayPanelViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitHorizontalSizeClass.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         view.accessibilityLabel = .TabsTray.TabTrayViewAccessibilityLabel
         setupView()
         subscribeToRedux()
@@ -155,9 +159,8 @@ final class TabDisplayPanelViewController: UIViewController,
         view.setNeedsLayout()
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        if isViewLoaded, previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass {
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if isViewLoaded, previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass {
             shouldShowFadeView()
         }
     }

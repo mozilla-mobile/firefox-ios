@@ -10,9 +10,14 @@ import UIKit
 /// the presenter owns the presentation style and the dismissal.
 public final class OnboardingSheetViewController: UIViewController {
     private let hostingController: UIHostingController<OnboardingSheetView>
+    private let state = OnboardingSheetState()
     private let onCTA: () -> Void
     private let onLearnMore: () -> Void
     private let onDismiss: () -> Void
+    /// Called once the sheet is dismissed, by any means.
+    public var onDidDismiss: (() -> Void)?
+    /// Lets the presenter show the sheet again later, when it's dismissed before the user could act on it.
+    public var onAppearanceReset: (() -> Void)?
 
     public init(
         windowUUID: WindowUUID,
@@ -29,11 +34,18 @@ public final class OnboardingSheetViewController: UIViewController {
             windowUUID: windowUUID,
             themeManager: themeManager,
             configuration: configuration,
+            state: state,
             onCTA: onCTA,
             onLearnMore: onLearnMore,
             onDismiss: onDismiss
         ))
         super.init(nibName: nil, bundle: nil)
+    }
+
+    /// Shows a spinner in the CTA and disables it.
+    public var isLoading: Bool {
+        get { state.isLoading }
+        set { state.isLoading = newValue }
     }
 
     required init?(coder: NSCoder) {
@@ -47,4 +59,14 @@ public final class OnboardingSheetViewController: UIViewController {
         hostingController.view.pinToSuperview()
         hostingController.didMove(toParent: self)
     }
+
+    override public func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isBeingDismissed else { return }
+        onDidDismiss?()
+    }
+}
+
+final class OnboardingSheetState: ObservableObject {
+    @Published var isLoading = false
 }

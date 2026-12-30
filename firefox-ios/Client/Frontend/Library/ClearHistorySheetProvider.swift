@@ -13,7 +13,7 @@ class ClearHistorySheetProvider: FeatureFlaggable {
     private let windowManager: WindowManager
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     init(profile: Profile, windowManager: WindowManager = AppContainer.shared.resolve()) {

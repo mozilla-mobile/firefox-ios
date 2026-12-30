@@ -100,6 +100,22 @@ final class DefaultWKEngineConfigurationProviderTests: XCTestCase {
         XCTAssertEqual(try webTransportEnabled(on: preferences), try webTransportEnabled(on: WKPreferences()))
     }
 
+    func testMakePreferences_disablesWebTransportBeforeiOS27_2() throws {
+        guard #unavailable(iOS 27.2) else { throw XCTSkip("WebTransport stays on from iOS 27.2") }
+        let subject = createSubject()
+
+        let preferences = subject.makePreferences(blockPopups: true)
+
+        XCTAssertEqual(try webTransportEnabled(on: preferences), false)
+    }
+
+    func testMakePreferences_appliesPopupSetting() {
+        let subject = createSubject()
+
+        XCTAssertFalse(subject.makePreferences(blockPopups: true).javaScriptCanOpenWindowsAutomatically)
+        XCTAssertTrue(subject.makePreferences(blockPopups: false).javaScriptCanOpenWindowsAutomatically)
+    }
+
     func testDisableWebTransport_logsWhenTheFeatureKeyIsMissing() {
         let logger = MockLogger()
         let subject = createSubject(logger: logger)

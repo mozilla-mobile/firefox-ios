@@ -596,8 +596,7 @@ public class RustPlaces: @unchecked Sendable, BookmarksHandler, HistoryHandler {
     // to delete metadata for a while.
     public func deleteHistoryMetadataOlderThan(olderThan: Int64) -> Deferred<Maybe<Void>> {
         return withWriter { connection in
-            let response: Void = try connection.deleteHistoryMetadataOlderThan(olderThan: olderThan)
-            return response
+            return try connection.deleteHistoryMetadataOlderThan(olderThan: olderThan)
         }
     }
 

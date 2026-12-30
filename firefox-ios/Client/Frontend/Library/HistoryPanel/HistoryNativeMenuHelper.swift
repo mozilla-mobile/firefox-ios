@@ -59,7 +59,8 @@ final class HistoryNativeMenuHelper {
     private func getAddToShortcutsAction(onPin: @escaping () -> Void) -> UIAction {
         let action = UIAction(
             title: .AddToShortcutsActionTitle,
-            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.pin)
+            image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.pin)?
+                .imageFlippedForRightToLeftLayoutDirection()
         ) { _ in
             onPin()
         }

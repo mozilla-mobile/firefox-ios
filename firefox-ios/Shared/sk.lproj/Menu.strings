@@ -14,7 +14,7 @@
 "Menu.FindInPageAction.Title" = "Hľadať na stránke";
 
 /* Label for the button, displayed in the menu, used to open a new private tab. */
-"Menu.NewPrivateTabAction.Title" = "Otvoriť na súkromnej karte";
+"Menu.NewPrivateTabAction.Title" = "Otvoriť novú súkromnú kartu";
 
 /* Label for the button, displayed in the menu, used to open a new tab */
 "Menu.NewTabAction.Title" = "Otvoriť novú kartu";

@@ -27,6 +27,7 @@ protocol LibrarySelectorsSet {
     var REMOVE_BOOKMARK_OPTION: Selector { get }
     var SHARE_OPTION: Selector { get }
     var DELETE_FOLDER_OPTION: Selector { get }
+    var SEGMENTED_CONTROL: Selector { get }
     var all: [Selector] { get }
 }
 
@@ -48,6 +49,7 @@ struct LibrarySelectors: LibrarySelectorsSet {
         static let backButtoniOS18 = "Bookmarks"
         static let generalBackButton = AccessibilityIdentifiers.GeneralizedIdentifiers.back
         static let bookmarkBackButton = AccessibilityIdentifiers.LibraryPanels.topLeftButton
+        static let segmentedControl = AccessibilityIdentifiers.LibraryPanels.segmentedControl
         static let contextMenu = AccessibilityIdentifiers.LibraryPanels.BookmarksPanel.ContextMenu.self
         static let openInNewTabOption = contextMenu.openInNewTab
         static let openInPrivateTabOption = contextMenu.openInPrivateTab
@@ -190,9 +192,16 @@ struct LibrarySelectors: LibrarySelectorsSet {
         groups: ["library", "bookmarks"]
     )
 
+    let SEGMENTED_CONTROL = Selector.anyElementById(
+        IDs.segmentedControl,
+        description: "Segmented control to switch between the Library panels",
+        groups: ["library"]
+    )
+
     var all: [Selector] { [BOOKMARKS_LIST, DELETE_BUTTON, SIGN_IN_BUTTON, BOOKMARK_EMPTY_STATE,
                            EDIT_BUTTON, BOTTOM_LEFT_BUTTON, BOTTOM_SEARCH_BUTTON, TITLE_TEXT_FIELD,
                            BOOKMARKS_FOLDER, DONE_BUTTON, BACK_BUTTON, BACK_BUTTON_iOS18, BOOKMARK_BACK_BUTTON,
                            OPEN_IN_NEW_TAB_OPTION, OPEN_IN_PRIVATE_TAB_OPTION, EDIT_BOOKMARK_OPTION,
-                           ADD_TO_SHORTCUTS_OPTION, REMOVE_BOOKMARK_OPTION, SHARE_OPTION, DELETE_FOLDER_OPTION] }
+                           ADD_TO_SHORTCUTS_OPTION, REMOVE_BOOKMARK_OPTION, SHARE_OPTION, DELETE_FOLDER_OPTION,
+                           SEGMENTED_CONTROL] }
 }

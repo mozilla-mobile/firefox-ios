@@ -40,6 +40,7 @@ protocol BrowserSelectorsSet {
     var SEARCH_SETTINGS_BUTTON: Selector { get }
     var SPONSORED_LABEL: Selector { get }
     var FIREFOX_SUGGEST_HEADER: Selector { get }
+    var KEYBOARD_GO_BUTTON: Selector { get }
     var PASTE_BUTTON: Selector { get }
     var OPEN_DESIGNATED_URL_BUTTON: Selector { get }
     var ADDRESS_BAR_CONTEXT_MENU: Selector { get }
@@ -52,6 +53,8 @@ protocol BrowserSelectorsSet {
     var ADDRESS_BAR_LEADING_SKELETON: Selector { get }
     var ADDRESS_BAR_TRAILING_SKELETON: Selector { get }
     var WEB_VIEW: Selector { get }
+    var WEB_VIEW_IMAGE: Selector { get }
+    var PROGRESS_INDICATOR: Selector { get }
     func linkElement(named name: String) -> Selector
     func linkPreview(named preview: String) -> Selector
     func webPageElement(with text: String) -> Selector
@@ -59,6 +62,7 @@ protocol BrowserSelectorsSet {
     func suggestResultTitle(beginningWith prefix: String) -> Selector
     func suggestResultRow(titleBeginningWith prefix: String) -> Selector
     func webViewText(_ text: String) -> Selector
+    func webViewElement(_ type: XCUIElement.ElementType, labeled label: String) -> Selector
     var all: [Selector] { get }
 }
 
@@ -95,6 +99,7 @@ struct BrowserSelectors: BrowserSelectorsSet {
         static let searchSettingsButton = "Search Settings"
         static let sponsoredLabel = "Sponsored"
         static let firefoxSuggestHeader = "Firefox Suggest"
+        static let keyboardGoButton = "Go"
         // In-page button of the test-window-open-on-tap fixture
         static let openDesignatedURLButton = "Open designated URL"
         static let contextMenuPasteAndGo = AccessibilityIdentifiers.Photon.pasteAndGoAction
@@ -288,6 +293,12 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "search"]
     )
 
+    let KEYBOARD_GO_BUTTON = Selector.buttonByLabel(
+        IDs.keyboardGoButton,
+        description: "'Go' return key on the keyboard while editing the address bar",
+        groups: ["browser", "keyboard"]
+    )
+
     let OPEN_DESIGNATED_URL_BUTTON = Selector.buttonByLabel(
         IDs.openDesignatedURLButton,
         description: "In-page button that opens the designated URL in a new tab",
@@ -344,12 +355,10 @@ struct BrowserSelectors: BrowserSelectorsSet {
         groups: ["browser", "textSelectionMenu"]
     )
 
-    // iOS 15 pages the menu with a menu item; later versions use a "Forward" arrow button.
-    // The toolbar's Forward button shares that label, so it is excluded by identifier.
-    let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabelOrMenuItemId(
+    // The toolbar's Forward button shares the "Forward" label, so it is excluded by identifier.
+    let TEXT_SELECTION_MENU_MORE = Selector.buttonByLabel(
         "Forward",
         excludingButtonId: AccessibilityIdentifiers.Toolbar.forwardButton,
-        menuItemId: "show.next.items.menu.button",
         description: "Arrow showing the next page of the web page text selection menu",
         groups: ["browser", "textSelectionMenu"]
     )
@@ -368,6 +377,22 @@ struct BrowserSelectors: BrowserSelectorsSet {
 
     let WEB_VIEW = Selector.webView(
         description: "Web view showing the current page",
+        groups: ["browser"]
+    )
+
+    var WEB_VIEW_IMAGE: Selector {
+        Selector.element(
+            .image,
+            in: WEB_VIEW,
+            value: "image",
+            description: "Image in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    let PROGRESS_INDICATOR = Selector.elementType(
+        .progressIndicator,
+        description: "Page load progress indicator",
         groups: ["browser"]
     )
 
@@ -401,6 +426,19 @@ struct BrowserSelectors: BrowserSelectorsSet {
             text,
             in: WEB_VIEW,
             description: "Text '\(text)' in the web view",
+            groups: ["browser", "webview"]
+        )
+    }
+
+    /// Matches an element of `type` inside the web view by its label, identifier or placeholder,
+    /// as web form fields often have no label and are only named by their placeholder.
+    func webViewElement(_ type: XCUIElement.ElementType, labeled label: String) -> Selector {
+        Selector.element(
+            type,
+            in: WEB_VIEW,
+            matching: NSPredicate(format: "label == %@ OR identifier == %@ OR placeholderValue == %@", label, label, label),
+            value: label,
+            description: "\(type) '\(label)' in the web view",
             groups: ["browser", "webview"]
         )
     }
@@ -439,11 +477,11 @@ struct BrowserSelectors: BrowserSelectorsSet {
                            SAVE_BUTTON, CLIPBOARD_TOAST, PRIVATE_MODE_HOMEPAGE_TITLE,
                            PRIVATE_MODE_HOMEPAGE_BODY, PRIVATE_MODE_HOMEPAGE_LINK,
                            PASTE_BUTTON, SEARCH_SETTINGS_BUTTON, SPONSORED_LABEL, FIREFOX_SUGGEST_HEADER,
-                           OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
+                           KEYBOARD_GO_BUTTON, OPEN_DESIGNATED_URL_BUTTON, ADDRESS_BAR_CONTEXT_MENU,
                            CONTEXT_MENU_PASTE_AND_GO, CONTEXT_MENU_PASTE,
                            CONTEXT_MENU_COPY_ADDRESS, TEXT_SELECTION_MENU_COPY, TEXT_SELECTION_MENU_SHARE,
                            TEXT_SELECTION_MENU_MORE, ADDRESS_BAR_LEADING_SKELETON,
-                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW,
+                           ADDRESS_BAR_TRAILING_SKELETON, WEB_VIEW, WEB_VIEW_IMAGE, PROGRESS_INDICATOR,
                            COOKIE_STATUS_LOGGED_IN, COOKIE_STATUS_LOGGED_OUT]
     }
 }

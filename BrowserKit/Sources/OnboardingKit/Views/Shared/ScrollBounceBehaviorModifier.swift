@@ -8,11 +8,7 @@ struct ScrollBounceBehaviorModifier: ViewModifier {
     let basedOnSize: Bool
 
     func body(content: Content) -> some View {
-        if #available(iOS 16.4, *) {
-            content.scrollBounceBehavior(basedOnSize ? .basedOnSize : .always)
-        } else {
-            content
-        }
+        content.scrollBounceBehavior(basedOnSize ? .basedOnSize : .always)
     }
 }
 

@@ -5,8 +5,7 @@
 import XCTest
 import MappaMundi
 
-/// Taps the main menu's More row to reveal the expanded options. The menu keeps its expanded state
-/// between presentations on iOS 16, where the row is absent because the options are already shown.
+/// Taps the main menu's More row to reveal the expanded options, unless they are already shown.
 @MainActor
 func expandTabMenuIfNeeded(in app: XCUIApplication) {
     let moreLess = app.tables.cells[AccessibilityIdentifiers.MainMenu.moreLess]

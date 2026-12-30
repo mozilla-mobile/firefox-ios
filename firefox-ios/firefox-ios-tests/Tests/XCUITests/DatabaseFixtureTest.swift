@@ -8,6 +8,8 @@ import XCTest
 class DatabaseFixtureTest: BaseTestCase {
     private var toolbarScreen: ToolbarScreen!
     private var mainMenuScreen: MainMenuScreen!
+    private var libraryScreen: LibraryScreen!
+    private var historyScreen: HistoryScreen!
 
     let fixtures = [
         "testBookmarksDatabaseFixture": "testBookmarksDatabase1000-places.db",
@@ -27,6 +29,8 @@ class DatabaseFixtureTest: BaseTestCase {
         try await super.setUp()
         toolbarScreen = ToolbarScreen(app: app)
         mainMenuScreen = MainMenuScreen(app: app)
+        libraryScreen = LibraryScreen(app: app)
+        historyScreen = HistoryScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2458579
@@ -34,48 +38,23 @@ class DatabaseFixtureTest: BaseTestCase {
         toolbarScreen.assertTabsButtonExists()
         toolbarScreen.tapSettingsMenuButton()
         mainMenuScreen.tapBookmarks()
-
-        // Ensure 'Bookmarks List' exists before taking a snapshot to avoid expensive retries.
-        // Return firstMatch to avoid traversing the entire { Window, Window } element tree.
-        let bookmarksList = app.tables["Bookmarks List"].firstMatch
-        mozWaitForElementToExist(bookmarksList)
-
-        do {
-            // Take a custom snapshot to avoid unnecessary snapshots by xctrunner (~9s each).
-            let bookmarksListSnapshot = try bookmarksList.snapshot()
-            let bookmarksListCells = bookmarksListSnapshot.children.filter { $0.elementType == .cell }
-
-            XCTAssertEqual(bookmarksListCells.count, 1000, "There should be 1000 entries in the bookmarks list")
-        } catch {
-            XCTFail("Failed to take snapshot: \(error)")
-        }
+        libraryScreen.assertBookmarkListSnapshotCellCount(1000)
         // Handle termination ourselves as it sometimes hangs when given to xctrunner
         app.terminate()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2459133
-   // Regression
-   func testHistoryDatabaseFixture() throws {
-       toolbarScreen.assertTabsButtonExists()
-       toolbarScreen.tapSettingsMenuButton()
-       mainMenuScreen.tapHistory()
-
-       let historyList = app.tables["History List"].firstMatch
-       mozWaitForElementToExist(historyList)
-
-       do {
-           let snapshot = try app.tables["History List"].snapshot()
-           let historyList = snapshot.children.count
-           if #available(iOS 18, *) {
-               XCTAssertEqual(historyList, 105, "There should be 105 entries in the history list")
-           } else {
-               // For iOS 18, the scrollbars (vertical and horizontal) are included in the table
-               XCTAssertEqual(historyList, 103, "There should be 103 entries in the history list")
-           }
-       } catch {
-           XCTFail("Failed to take snapshot: \(error)")
-       }
-
-       app.terminate()
-   }
+    // Regression
+    func testHistoryDatabaseFixture() throws {
+        toolbarScreen.assertTabsButtonExists()
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.tapHistory()
+        if #available(iOS 18, *) {
+            historyScreen.assertHistoryListSnapshotChildCount(105)
+        } else {
+            // For iOS 18, the scrollbars (vertical and horizontal) are included in the table
+            historyScreen.assertHistoryListSnapshotChildCount(103)
+        }
+        app.terminate()
+    }
 }

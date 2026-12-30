@@ -71,12 +71,7 @@ final class SystemLocaleProviderTests: XCTestCase {
     }
 
     func test_regionCode_withMultipleLanguages_returnsUnd_andLogsFatal() {
-        let subject: SystemLocaleProvider
-        if #available (iOS 16, *) {
-            subject = createSubject(with: Locale(languageCode: .multiple))
-        } else {
-            subject = createSubject(with: Locale(identifier: "mul"))
-        }
+        let subject = createSubject(with: Locale(languageCode: .multiple))
 
         let result = subject.regionCode()
         XCTAssertEqual(result, "und", "Expected 'und' for cases when there are more than one languages")
@@ -88,12 +83,7 @@ final class SystemLocaleProviderTests: XCTestCase {
     }
 
     func test_regionCode_withUnavailable_returnsUnd_andLogsFatal() {
-        let subject: SystemLocaleProvider
-        if #available (iOS 16, *) {
-            subject = createSubject(with: Locale(languageCode: .unavailable))
-        } else {
-            subject = createSubject(with: Locale(identifier: "zxx"))
-        }
+        let subject = createSubject(with: Locale(languageCode: .unavailable))
 
         let result = subject.regionCode()
         XCTAssertEqual(

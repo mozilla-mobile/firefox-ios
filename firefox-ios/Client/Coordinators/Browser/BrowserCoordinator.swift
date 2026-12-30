@@ -40,7 +40,6 @@ final class BrowserCoordinator: BaseCoordinator,
                           WebCompatReportCoordinatorNavigationDelegate,
                           BrowsingSettingsDelegate,
                           WallpaperEngagementCoordinatorDelegate,
-                          VPNOnboardingCoordinatorDelegate,
                           FeatureFlaggable {
     private enum UX {
         static let searchEnginePopoverSize = CGSize(width: 250, height: 536)
@@ -75,11 +74,15 @@ final class BrowserCoordinator: BaseCoordinator,
     private var pendingOnboardingCardAction: OnboardingCardButtonAction = .none
     private let quickAnswersSessionStorage: QuickAnswersSessionStorage
     private let quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry
+    private let wallpaperManager: WallpaperManagerInterface
+    private let eventQueue: EventQueue<AppEvent>
     /// Whether a child owns a sheet that is on screen or about to be, so no other sheet is shown over it.
     private var isShowingBlockingSheet: Bool {
         return childCoordinators.contains { child in
-            if #available(iOS 17.0, *), child is VPNOnboardingCoordinator { return true }
-            return child is TermsOfUseCoordinator || child is WallpaperEngagementCoordinator
+            if child is VPNOnboardingCoordinator { return true }
+            return child is TermsOfUseCoordinator
+                || child is WallpaperEngagementCoordinator
+                || child is TabTrayCoordinator
         }
     }
 
@@ -99,6 +102,8 @@ final class BrowserCoordinator: BaseCoordinator,
          googleLensService: GoogleLensServicing = GoogleLensService(),
          quickAnswersSessionStorage: QuickAnswersSessionStorage = QuickAnswersSessionStorage(),
          quickAnswersPillTelemetry: QuickAnswersReturnPillTelemetry = DefaultQuickAnswersTelemetry(),
+         wallpaperManager: WallpaperManagerInterface = WallpaperManager(),
+         eventQueue: EventQueue<AppEvent> = AppEventQueue,
          isCameraAvailable: @escaping @MainActor () -> Bool = {
              UIImagePickerController.isSourceTypeAvailable(.camera)
          }) {
@@ -119,6 +124,8 @@ final class BrowserCoordinator: BaseCoordinator,
         self.googleLensService = googleLensService
         self.quickAnswersSessionStorage = quickAnswersSessionStorage
         self.quickAnswersPillTelemetry = quickAnswersPillTelemetry
+        self.wallpaperManager = wallpaperManager
+        self.eventQueue = eventQueue
         self.isCameraAvailable = isCameraAvailable
         super.init(router: router)
 
@@ -183,7 +190,8 @@ final class BrowserCoordinator: BaseCoordinator,
             homepageTabStateStore: homepageTabStateStore,
             overlayManager: overlayManager,
             statusBarScrollDelegate: statusBarScrollDelegate,
-            toastContainer: toastContainer
+            toastContainer: toastContainer,
+            bookmarksHandlerDelegate: browserViewController
         )
         browserViewController.dispatchAvailableContentHeightChangedAction()
         homepageController.termsOfUseDelegate = self
@@ -212,23 +220,19 @@ final class BrowserCoordinator: BaseCoordinator,
             router: router,
             windowUUID: windowUUID,
             tabManager: tabManager,
-            prefs: profile.prefs
+            prefs: profile.prefs,
+            wallpaperManager: wallpaperManager
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
         coordinator.delegate = self
-        add(child: coordinator)
-        browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
-            coordinator.start()
-        }
+        startBlockingSheet(coordinator) { coordinator.start() }
     }
 
     private func showVPNOnboardingIfNeeded() {
         guard !isShowingBlockingSheet,
               !router.isPresenting else { return }
 
-        guard #available(iOS 17.0, *) else { return }
         let coordinator = VPNOnboardingCoordinator(
             router: router,
             windowUUID: windowUUID,
@@ -241,11 +245,18 @@ final class BrowserCoordinator: BaseCoordinator,
         )
         guard coordinator.shouldShow() else { return }
         coordinator.parentCoordinator = self
-        coordinator.delegate = self
+        startBlockingSheet(coordinator) { coordinator.start() }
+    }
+
+    private func startBlockingSheet(_ coordinator: Coordinator, start: @escaping () -> Void) {
         add(child: coordinator)
         browserViewController.view.endEditing(true)
-        DispatchQueue.main.async {
-            coordinator.start()
+        // Waits a run loop so the keyboard dismissal and content embedding settle before presenting,
+        // then checks again since something else may have been presented meanwhile.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            guard !router.isPresenting else { return remove(child: coordinator) }
+            start()
         }
     }
 
@@ -358,8 +369,11 @@ final class BrowserCoordinator: BaseCoordinator,
             findAndHandle(route: savedRoute)
         }
 
-        Task { @MainActor [weak self] in
-            await self?.presentHardcodedOnboardingDripIfNeeded()
+        // The sync card check needs the account manager, which reports no account until it's initialized
+        eventQueue.wait(for: .accountManagerInitialized) { [weak self] in
+            Task { @MainActor [weak self] in
+                await self?.presentHardcodedOnboardingDripIfNeeded()
+            }
         }
     }
 
@@ -476,7 +490,14 @@ final class BrowserCoordinator: BaseCoordinator,
             handle(homepanelSection: section)
 
         case let .settings(section):
-            show(settings: section)
+            guard isSettingsSectionAvailable(section) else { return }
+            // TODO(FXIOS-17636): Settings deep links open the full settings flow, while some menu entry points use a
+            // dedicated sheet. VPN uses the menu sheet to match its UX. We should refactor this ticket above.
+            if section == .vpn {
+                presentVPNSettings()
+            } else {
+                show(settings: section)
+            }
 
         case let .action(routeAction):
             switch routeAction {
@@ -591,6 +612,16 @@ final class BrowserCoordinator: BaseCoordinator,
             toastContainer: browserViewController.contentContainer,
             popoverArrowDirection: .any
         )
+    }
+
+    /// Deep links to a settings section the user can't access are dropped instead of opening settings.
+    private func isSettingsSectionAvailable(_ section: Route.SettingsSection) -> Bool {
+        switch section {
+        case .vpn:
+            return featureFlagsProvider.isEnabled(.vpnFeature)
+        default:
+            return true
+        }
     }
 
     private func canHandleSettings(with section: Route.SettingsSection) -> Bool {
@@ -814,7 +845,6 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     func presentVPNSettings() {
-        guard #available(iOS 17.0, *) else { return }
         let vpnSettings = VPNSettingsViewController(windowUUID: windowUUID)
         let navigationController = DismissableNavigationViewController(rootViewController: vpnSettings)
         setupSettingsSheetDetents(for: navigationController)
@@ -823,16 +853,12 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     private func setupSettingsSheetDetents(for controller: UIViewController) {
-        if #available(iOS 16.0, *) {
-            let customDetent = UISheetPresentationController.Detent.custom(
-                identifier: .init("threeQuarter")
-            ) { context in
-                context.maximumDetentValue * 0.75
-            }
-            controller.sheetPresentationController?.detents = [customDetent, .large()]
-        } else {
-            controller.sheetPresentationController?.detents = [.medium(), .large()]
+        let customDetent = UISheetPresentationController.Detent.custom(
+            identifier: .init("threeQuarter")
+        ) { context in
+            context.maximumDetentValue * 0.75
         }
+        controller.sheetPresentationController?.detents = [customDetent, .large()]
     }
 
     func pressedMailApp() {
@@ -1014,6 +1040,7 @@ final class BrowserCoordinator: BaseCoordinator,
     /// This bridges to use the presentWithModalDismissIfNeeded method we have in older flows
     private func presentWithModalDismissIfNeeded(completion: @escaping () -> Void) {
         if let presentedViewController = router.navigationController.presentedViewController {
+            (presentedViewController as? PreventsDismissal)?.resetAppearance()
             presentedViewController.dismiss(animated: false, completion: {
                 completion()
             })
@@ -1543,7 +1570,9 @@ final class BrowserCoordinator: BaseCoordinator,
             message: .VPN.ErrorConnectingPopup.Body,
             preferredStyle: .alert
         )
-        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default)
+        let closeAction = UIAlertAction(title: .VPN.ErrorConnectingPopup.CloseButtonText, style: .default) { [weak self] _ in
+            self?.dismissVPNOnboarding()
+        }
         alert.addAction(closeAction)
         alert.preferredAction = closeAction
         addVPNAlertAction(to: alert, title: .VPN.ErrorConnectingPopup.RetryButtonText, action: .start)
@@ -1583,6 +1612,10 @@ final class BrowserCoordinator: BaseCoordinator,
             guard let self else { return }
             store.dispatch(action, forWindowUUID: self.windowUUID)
         })
+    }
+
+    private func dismissVPNOnboarding() {
+        childCoordinators.lazy.compactMap { $0 as? VPNOnboardingCoordinator }.first?.dismiss()
     }
 
     private func presentVPNAlert(_ alert: UIAlertController) {
@@ -1672,7 +1705,7 @@ final class BrowserCoordinator: BaseCoordinator,
         router.present(navController, animated: true)
     }
 
-    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String) {
+    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL) {
         guard let internalURL = InternalURL(errorPageURL),
               let certificateData = NativeErrorPageURL(internalURL: internalURL)?.certificateData else { return }
         let certificates = certificates(from: certificateData)
@@ -1681,7 +1714,6 @@ final class BrowserCoordinator: BaseCoordinator,
         let topLevelDomain = originalURL.host ?? originalURL.absoluteString
         let model = CertificatesModel(
             topLevelDomain: topLevelDomain,
-            title: title,
             URL: originalURL.absoluteString,
             certificates: certificates
         )
@@ -1689,9 +1721,8 @@ final class BrowserCoordinator: BaseCoordinator,
             with: model,
             windowUUID: windowUUID
         )
-        let navController = UINavigationController(rootViewController: certificatesController)
-        navController.modalPresentationStyle = .pageSheet
-        router.present(navController, animated: true)
+        certificatesController.modalPresentationStyle = .pageSheet
+        router.present(certificatesController, animated: true)
     }
 
     func openLearnMoreFromNativeErrorPage(url: URL) {
@@ -1830,13 +1861,6 @@ final class BrowserCoordinator: BaseCoordinator,
     func wallpaperEngagementDidTapCTA(from coordinator: WallpaperEngagementCoordinator) {
         remove(child: coordinator)
         show(settings: .wallpaper)
-    }
-
-    // MARK: - VPNOnboardingCoordinatorDelegate
-
-    func vpnOnboardingDidTapCTA(from coordinator: Coordinator) {
-        remove(child: coordinator)
-        presentVPNSettings()
     }
 
     // MARK: - ParentCoordinatorDelegate

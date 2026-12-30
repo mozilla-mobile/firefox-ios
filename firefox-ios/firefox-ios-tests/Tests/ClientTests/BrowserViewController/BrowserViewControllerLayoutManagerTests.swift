@@ -147,9 +147,6 @@ final class BrowserViewControllerLayoutManagerTests: XCTestCase {
     }
 
     func test_setupHeaderConstraints_topToolbarWithoutNavToolbar_compactHeight_usesViewTop() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
         let subject = createSubject()
         toolbarHelper.shouldShowNavigationToolbar = false
         toolbarHelper.shouldShowTabStrip = false
@@ -166,9 +163,6 @@ final class BrowserViewControllerLayoutManagerTests: XCTestCase {
     }
 
     func test_setupHeaderConstraints_topToolbarWithoutNavToolbar_regularHeight_usesSafeArea() throws {
-        guard #available(iOS 17.0, *) else {
-            throw XCTSkip("traitOverrides requires iOS 17+")
-        }
         let subject = createSubject()
         toolbarHelper.shouldShowNavigationToolbar = false
         parentView.traitOverrides.verticalSizeClass = .regular

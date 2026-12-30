@@ -1,0 +1,213 @@
+name: 'Auto-assign Code Owner Reviewer'
+
+# CODEOWNERS requests whole teams (e.g. @mozilla-mobile/fxios-general-owners). This workflow picks one
+# member of each owning team and requests them individually so a specific person owns the review.
+# See .github/workflows/auto-reviewer.md for setup and maintenance.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  assign-reviewer:
+    # Skip drafts (handled on `ready_for_review`) and bot-authored PRs.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: auto-reviewer-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      # Team slug -> GitHub logins eligible for review. Only teams listed here get an individual reviewer;
+      # any other CODEOWNERS team is left to GitHub's native team request.
+      # Hard-coded because GITHUB_TOKEN can't read org team membership. Keep in sync with
+      # https://github.com/orgs/mozilla-mobile/teams/<team-slug>/members
+      TEAM_MEMBERS: |
+        {
+          "fxios-general-owners": [
+            "Cramsden", "OrlaM", "dataports", "iccub", "adudenamedruby", "lmarceau",
+            "yoanarios", "issammani", "PARAIPAN9", "FilippoZazzeroni", "Alex-Bangu", "Kiyo99",
+            "mattreaganmozilla", "ih-codes", "drmarhone", "Foxbolts", "yxm4n5y", "jsnowfox"
+          ],
+          "fxios-automation-1": [
+            "clarmso", "isabelrios", "dragosb01", "mdotb-moz"
+          ]
+        }
+    steps:
+      - name: Request one reviewer per owning team
+        # actions/github-script v9.0.0
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const lc = (s) => s.toLowerCase();
+            const author = lc(pr.user.login);
+
+            let teamMembers;
+            try {
+              teamMembers = JSON.parse(process.env.TEAM_MEMBERS);
+            } catch (e) {
+              core.setFailed(`TEAM_MEMBERS is not valid JSON: ${e.message}`);
+              return;
+            }
+
+            // Read CODEOWNERS from the base commit, never from the PR head, so a PR can't change its own reviewers.
+            let codeowners;
+            try {
+              const { data } = await github.rest.repos.getContent({
+                owner, repo, path: '.github/CODEOWNERS', ref: pr.base.sha,
+              });
+              codeowners = Buffer.from(data.content, 'base64').toString('utf8');
+            } catch (e) {
+              if (e.status === 404) {
+                core.notice('No .github/CODEOWNERS on the base branch; nothing to do.');
+                return;
+              }
+              throw e;
+            }
+
+            // Converts a CODEOWNERS pattern (gitignore syntax) to a RegExp.
+            // A pattern with a leading or middle `/` is anchored to the repo root, otherwise it matches at any depth.
+            // A pattern matching a directory also matches everything inside it; a trailing `/` matches only directories.
+            // A wildcard last segment doesn't descend (GitHub: `docs/*` matches `docs/a.md`, not `docs/b/c.md`).
+            const toRegex = (pattern) => {
+              const dirOnly = pattern.endsWith('/');
+              const anchored = pattern.startsWith('/') || pattern.slice(0, -1).includes('/');
+              const p = pattern.replace(/^\//, '').replace(/\/$/, '');
+              const wildcardLast = /[*?]/.test(p.split('/').pop());
+              let re = '';
+              for (let i = 0; i < p.length; i++) {
+                const c = p[i];
+                if (c === '*' && p[i + 1] === '*') {
+                  if (p[i + 2] === '/') { re += '(?:.*/)?'; i += 2; } else { re += '.*'; i += 1; }
+                } else if (c === '*') {
+                  re += '[^/]*';
+                } else if (c === '?') {
+                  re += '[^/]';
+                } else {
+                  re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+                }
+              }
+              const suffix = dirOnly ? '/.*' : wildcardLast ? '' : '(?:/.*)?';
+              return new RegExp(`^${anchored ? '' : '(?:.*/)?'}${re}${suffix}$`);
+            };
+
+            const rules = [];
+            for (const raw of codeowners.split('\n')) {
+              const line = raw.replace(/(^|\s)#.*$/, '').trim();
+              if (!line) continue;
+              const [pattern, ...owners] = line.split(/\s+/);
+              try {
+                rules.push({ pattern, regex: toRegex(pattern), owners });
+              } catch (e) {
+                core.warning(`Skipping unparsable CODEOWNERS pattern '${pattern}': ${e.message}`);
+              }
+            }
+
+            // Changed files, including the old path of renames (the old location's owners are affected too).
+            // The API returns at most 3000 files.
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            if (files.length >= 3000) {
+              core.warning('PR has 3000+ changed files; only the first 3000 are considered.');
+            }
+            const paths = new Set();
+            for (const f of files) {
+              paths.add(f.filename);
+              if (f.previous_filename) paths.add(f.previous_filename);
+            }
+
+            // The last matching rule wins, same as GitHub.
+            const owningTeams = new Set();
+            for (const path of paths) {
+              let match;
+              for (const rule of rules) {
+                if (rule.regex.test(path)) match = rule;
+              }
+              for (const o of match?.owners ?? []) {
+                const team = o.match(/^@[^/]+\/(.+)$/);
+                if (team) owningTeams.add(lc(team[1]));
+              }
+            }
+            core.info(`Owning teams: ${[...owningTeams].join(', ') || '(none)'}`);
+
+            const teamsByLc = Object.fromEntries(Object.keys(teamMembers).map((t) => [lc(t), teamMembers[t]]));
+            const teams = [...owningTeams].filter((t) => {
+              if (teamsByLc[t]) return true;
+              core.info(`Team '${t}' has no member list in TEAM_MEMBERS; leaving it to the native team request.`);
+              return false;
+            });
+            if (teams.length === 0) {
+              core.info('No configured team owns the changed files; nothing to do.');
+              return;
+            }
+
+            // People already involved: pending requests and anyone who has reviewed (GitHub drops reviewers from
+            // the pending list once they review, so without this every push would add someone new).
+            // The author is excluded: replying to review threads on their own PR creates reviews by the author.
+            const { data: requested } = await github.rest.pulls.listRequestedReviewers({
+              owner, repo, pull_number: pr.number,
+            });
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const involved = new Set([
+              ...requested.users.map((u) => lc(u.login)),
+              ...reviews.filter((r) => r.user).map((r) => lc(r.user.login)),
+            ]);
+            involved.delete(author);
+
+            const picked = [];
+            for (const team of teams) {
+              const members = teamsByLc[team].map(lc);
+              const covered = members.find((m) => involved.has(m) || picked.includes(m));
+              if (covered) {
+                core.info(`${team}: ${covered} is already a reviewer; skipping.`);
+                continue;
+              }
+              const eligible = members.filter((m) => m !== author);
+              if (eligible.length === 0) {
+                core.info(`${team}: no eligible members besides the author; skipping.`);
+                continue;
+              }
+              const choice = eligible[Math.floor(Math.random() * eligible.length)];
+              core.info(`${team}: picked ${choice}.`);
+              picked.push(choice);
+            }
+
+            if (picked.length === 0) {
+              core.info('No new reviewers to request.');
+              return;
+            }
+
+            // Map back to canonical casing for the API request.
+            const canonical = new Map(Object.values(teamMembers).flat().map((l) => [lc(l), l]));
+            const reviewers = picked.map((l) => canonical.get(l));
+            try {
+              await github.rest.pulls.requestReviewers({ owner, repo, pull_number: pr.number, reviewers });
+              core.info(`Requested review from: ${reviewers.join(', ')}`);
+            } catch (e) {
+              // A 422 means someone in the list can't be requested (e.g. no longer a collaborator).
+              // Retry one by one so a stale entry in TEAM_MEMBERS doesn't block the others.
+              if (e.status !== 422) throw e;
+              core.warning(`Batch request failed (${e.message}); retrying individually.`);
+              for (const reviewer of reviewers) {
+                try {
+                  await github.rest.pulls.requestReviewers({
+                    owner, repo, pull_number: pr.number, reviewers: [reviewer],
+                  });
+                  core.info(`Requested review from: ${reviewer}`);
+                } catch (err) {
+                  core.warning(`Could not request ${reviewer}: ${err.message}. Check TEAM_MEMBERS.`);
+                }
+              }
+            }

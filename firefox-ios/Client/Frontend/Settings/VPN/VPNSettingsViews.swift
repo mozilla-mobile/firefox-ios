@@ -6,7 +6,6 @@ import SwiftUI
 import Common
 import Shared
 
-@available(iOS 17.0, *)
 struct VPNSettingsViewContainer: ThemeableView {
     private enum UX {
         static let topPadding: CGFloat = 24

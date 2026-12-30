@@ -57,10 +57,7 @@ struct SystemLocaleProvider: LocaleProvider {
 
     /// Returns the current system region code with a safe fallback.
     ///
-    /// This property attempts to retrieve the region code from `Locale` using
-    /// the most appropriate API available for the current iOS version:
-    /// - On iOS 16 and later, it uses `Locale.region?.identifier`.
-    /// - On earlier versions, it falls back to `Locale.regionCode`.
+    /// This property retrieves the region code from `Locale.region?.identifier`.
     ///
     /// If all attempts fail, this method logs a fatal error and returns a specified fallback or by default `"und"`,
     /// the BCP-47 primary language subtag for *Undetermined* linguistic content.
@@ -68,12 +65,7 @@ struct SystemLocaleProvider: LocaleProvider {
     /// - Returns: A region code string (e.g. `"US"`, `"CA"`), or fallback string or `"und"` if the
     ///   region cannot be determined.
     func regionCode(fallback: String?) -> String {
-        let systemRegion: String?
-        if #available(iOS 16, *) {
-            systemRegion = current.region?.identifier
-        } else {
-            systemRegion = current.regionCode
-        }
+        let systemRegion = current.region?.identifier
 
         guard let systemRegion else {
             self.logger.log(
@@ -93,10 +85,6 @@ struct SystemLocaleProvider: LocaleProvider {
     }
 
     func languageCode() -> String? {
-        if #available(iOS 16, *) {
-            return current.language.languageCode?.identifier
-        } else {
-            return current.languageCode
-        }
+        return current.language.languageCode?.identifier
     }
 }

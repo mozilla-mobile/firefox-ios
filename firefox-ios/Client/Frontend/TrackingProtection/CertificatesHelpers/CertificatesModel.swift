@@ -7,17 +7,14 @@ import X509
 
 final class CertificatesModel {
     let topLevelDomain: String
-    let title: String
     let URL: String
     var certificates = [Certificate]()
     var selectedCertificateIndex = 0
 
     init(topLevelDomain: String,
-         title: String,
          URL: String,
          certificates: [Certificate]) {
         self.topLevelDomain = topLevelDomain
-        self.title = title
         self.URL = URL
         self.certificates = certificates
     }

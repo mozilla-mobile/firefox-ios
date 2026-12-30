@@ -312,10 +312,7 @@ class HistoryTests: BaseTestCase {
                 app.tables.cells.staticTexts[bookOfMozilla["label"]!]
             ]
         )
-        // userState.numTabs does not work on iOS 15
-        if #available(iOS 16, *) {
-            XCTAssertEqual(userState.numTabs, 1)
-        }
+        XCTAssertEqual(userState.numTabs, 1)
         app.tables.cells.staticTexts[bookOfMozilla["label"]!].press(forDuration: 1)
         historyScreen.tapRecentlyClosedOpenInNewTabOption()
 
@@ -329,10 +326,7 @@ class HistoryTests: BaseTestCase {
             mozWaitForElementToExist(app.otherElements["navBarTabTray"])
         }
         mozWaitForElementToExist(app.staticTexts[bookOfMozilla["title"]!])
-        // userState.numTabs does not work on iOS 15
-        if #available(iOS 16, *) {
-            XCTAssertEqual(userState.numTabs, 2)
-        }
+        XCTAssertEqual(userState.numTabs, 2)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2307485

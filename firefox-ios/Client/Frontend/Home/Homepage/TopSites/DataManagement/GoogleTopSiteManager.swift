@@ -16,8 +16,8 @@ public protocol GoogleTopSiteManagerProvider: Sendable {
 final class GoogleTopSiteManager: GoogleTopSiteManagerProvider {
     enum Constants {
         // US and rest of the world google urls
-        static let usUrl = "https://www.google.com/webhp?client=firefox-b-1-m&channel=ts"
-        static let rowUrl = "https://www.google.com/webhp?client=firefox-b-m&channel=ts"
+        static let usUrl = "https://www.google.com/webhp?client=\(SearchPartner.googleUSCode)&channel=ts"
+        static let rowUrl = "https://www.google.com/webhp?client=\(SearchPartner.googleROWCode)&channel=ts"
 
         // URL components shared by the Google top site URLs
         static let host = "www.google.com"

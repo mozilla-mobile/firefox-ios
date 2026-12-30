@@ -302,10 +302,25 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
               !declined.isEmpty,
               declined.contains(engine)
         else {
-            let engineEnabled = prefsForSync.boolForKey("engine.\(engine).enabled") ?? false
-            return engineEnabled
+            return prefsForSync.boolForKey("engine.\(engine).enabled") ?? false
         }
         return false
+    }
+
+    func hasEngineEnablementsSet() -> Bool {
+        // checks whether the engine enablements for per-device syncs
+        // have been set i.e. are either true or false and not nil
+        return syncManagerAPI.rustTogglableEngines.allSatisfy {
+            prefsForSync.boolForKey("engine.\($0.rawValue).enabled") != nil
+        }
+    }
+
+    public func getEnabledEnginesForDevice() -> [String]? {
+        guard hasEngineEnablementsSet() else { return nil }
+
+        return syncManagerAPI.rustTogglableEngines
+            .map(\.rawValue)
+            .filter { prefsForSync.boolForKey("engine.\($0).enabled") ?? false }
     }
 
     public func getEngineEnablementChangesForAccount(withStateChange: Bool = true) -> [String: Bool] {
@@ -528,7 +543,9 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
        return enginesToSync
     }
 
-    private func doSync(params: SyncParams, completion: @escaping @Sendable (SyncResult) -> Void) {
+    private func doSync(params: SyncParams,
+                        perDeviceSyncEnabled: Bool = false,
+                        completion: @escaping @Sendable (SyncResult) -> Void) {
         beginSyncing()
         syncManagerAPI.sync(params: params) { syncResult in
             // Save the persisted state
@@ -548,7 +565,12 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
                             category: .sync,
                             extra: ["telemetry": telemetryMessage])
 
-            if let declined = syncResult.declined {
+            if perDeviceSyncEnabled {
+                if syncResult.status == .ok, let accountEngineChoices = syncResult.accountEngineChoices {
+                    self.updateEnginePrefs(declined: accountEngineChoices.declined,
+                                           perDeviceSyncEnabled: true)
+                }
+            } else if let declined = syncResult.declined {
                 self.updateEnginePrefs(declined: declined)
             }
 
@@ -557,39 +579,74 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
         }
     }
 
-    func updateEnginePrefs(declined: [String]) {
-        // Save declined/enabled engines - we assume the engines
-        // not included in the returned `declined` property of the
-        // result of the sync manager `sync` are enabled.
+    func updateEnginePrefs(declined: [String],
+                           perDeviceSyncEnabled: Bool = false) {
+        if perDeviceSyncEnabled {
+            if !hasEngineEnablementsSet() {
+                // Only set the missing engine enablements so the device's existing choices are kept
+                syncManagerAPI.rustTogglableEngines.forEach({
+                    let engine = $0.rawValue
+                    let enabledPref = "engine.\(engine).enabled"
+                    let stateChangedPref = "engine.\(engine).enabledStateChanged"
 
-        let updateEnginePref: (String, Bool) -> Void = { engine, enabled in
-            let enabledPref = "engine.\(engine).enabled"
-            self.prefsForSync.setBool(enabled, forKey: enabledPref)
+                    if self.prefsForSync.boolForKey(enabledPref) == nil {
+                        self.prefsForSync.setBool(!declined.contains(engine), forKey: enabledPref)
+                    }
 
-            let stateChangedPref = "engine.\(engine).enabledStateChanged"
-            self.prefsForSync.setObject(nil, forKey: stateChangedPref)
+                    // These state change prefs aren't needed for per-device sync so we clear them.
+                    // When the legacy sync code is removed these can probably go with them.
+                    self.prefsForSync.setObject(nil, forKey: stateChangedPref)
+                })
 
-            let enablementDetails = [enabledPref: String(enabled)]
-            self.logger.log("Finished setting \(engine) enablement prefs",
-                            level: .info,
-                            category: .sync,
-                            extra: enablementDetails)
-        }
-
-        syncManagerAPI.rustTogglableEngines.forEach({
-            if declined.contains($0.rawValue) {
-                updateEnginePref($0.rawValue, false)
-            } else {
-                updateEnginePref($0.rawValue, true)
+                // Clear the sign-up declined engines so checkCreditCardEngineEnablement reads the prefs set above
+                UserDefaults.standard.removeObject(forKey: fxaDeclinedEngines)
             }
-        })
+        } else {
+            // Save declined/enabled engines - we assume the engines
+            // not included in the returned `declined` property of the
+            // result of the sync manager `sync` are enabled.
+
+            let updateEnginePref: (String, Bool) -> Void = { engine, enabled in
+                let enabledPref = "engine.\(engine).enabled"
+                self.prefsForSync.setBool(enabled, forKey: enabledPref)
+
+                let stateChangedPref = "engine.\(engine).enabledStateChanged"
+                self.prefsForSync.setObject(nil, forKey: stateChangedPref)
+
+                let enablementDetails = [enabledPref: String(enabled)]
+                self.logger.log("Finished setting \(engine) enablement prefs",
+                                level: .info,
+                                category: .sync,
+                                extra: enablementDetails)
+            }
+
+            syncManagerAPI.rustTogglableEngines.forEach({
+                if declined.contains($0.rawValue) {
+                    updateEnginePref($0.rawValue, false)
+                } else {
+                    updateEnginePref($0.rawValue, true)
+                }
+            })
+        }
+    }
+
+    func filterEnginesByEnabledEngines(enginesToSync: [String],
+                                       enabledEngines: [String]?) -> [String] {
+        // Until the device has engine choices, only the clients engine syncs, so they can be seeded from the account
+        guard let enabledEngines else { return [] }
+        return enginesToSync.filter { enabledEngines.contains($0) }
     }
 
     private func syncRustEngines(why: SyncReason,
                                  engines: [String]) -> Deferred<Maybe<SyncResult>> {
+        let perDeviceSyncEnabled = self.prefs.boolForKey(PrefsKeys.PerDeviceSyncEnabled) ?? false
         let deferred = Deferred<Maybe<SyncResult>>()
+        let enabledEngines = getEnabledEnginesForDevice()
+        let enginesToSync = perDeviceSyncEnabled ?
+            filterEnginesByEnabledEngines(enginesToSync: engines, enabledEngines: enabledEngines) :
+            engines
 
-        logger.log("Syncing \(engines)", level: .info, category: .sync)
+        logger.log("Syncing \(enginesToSync)", level: .info, category: .sync)
         guard let accountManager = RustFirefoxAccounts.shared.accountManager else {
             return deferred
         }
@@ -620,13 +677,16 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
                         return
                     }
 
-                    self.getEnginesAndKeys(engines: engines.compactMap {
+                    self.getEnginesAndKeys(engines: enginesToSync.compactMap {
                         RustSyncManagerAPI.TogglableEngine(rawValue: $0)
                     }) { (rustEngines, localEncryptionKeys) in
                         let params = SyncParams(
                             reason: why,
                             engines: SyncEngineSelection.some(engines: rustEngines),
-                            engineChoicesModel: .account(enabledChanges: self.getEngineEnablementChangesForAccount()),
+                            engineChoicesModel: perDeviceSyncEnabled ?
+                                .device :
+                                .account(enabledChanges: self.getEngineEnablementChangesForAccount()),
+                            enabledEngines: enabledEngines,
                             localEncryptionKeys: localEncryptionKeys,
                             authInfo: self.createSyncAuthInfo(key: key,
                                                               accessTokenInfo: accessTokenInfo,
@@ -638,7 +698,8 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
                                 deviceId: deviceId,
                                 accountManager: accountManager))
 
-                        self.doSync(params: params) { syncResult in
+                        self.doSync(params: params,
+                                    perDeviceSyncEnabled: perDeviceSyncEnabled) { syncResult in
                             deferred.fill(Maybe(success: syncResult))
                         }
                     }
@@ -694,18 +755,38 @@ public class RustSyncManager: NSObject, SyncManager, @unchecked Sendable {
         return syncRustEngines(why: why, engines: engines)
     }
 
+    public func reportEngineToggledTelemetry(engine: String,
+                                             enabled: Bool,
+                                             enabledCount: Int32?) {
+        self.syncManagerAPI.reportEngineToggledSyncSettingsTelemetry(engine: engine,
+                                                                     enabled: enabled,
+                                                                     enabledCount: enabledCount)
+    }
+
     /**
      * A specialized version of `syncNamedCollections` for execution after a sync settings change. Allows selective
      * sync of different collections and retries the sync if the initial call is backed off.
      */
-    public func syncPostSyncSettingsChange(why: SyncReason, names: [String]) {
-        let enablements = getEngineEnablementChangesForAccount(withStateChange: false)
-        let enabledEngines = Array(enablements.filter({ $0.value }).keys)
-        let disabledEngines = Array(enablements.filter({ !$0.value }).keys)
-
+    public func syncPostSyncSettingsChange(why: SyncReason,
+                                           names: [String],
+                                           perDeviceSyncEnabled: Bool) {
         // report sync settings telemetry changes
-        self.syncManagerAPI.reportSaveSyncSettingsTelemetry(enabledEngines: enabledEngines,
-                                                            disabledEngines: disabledEngines)
+        if perDeviceSyncEnabled {
+            // Skip reporting until the device's engine choices are seeded, otherwise every engine reads as disabled
+            if let enabledEngines = getEnabledEnginesForDevice() {
+                let disabledEngines = syncManagerAPI.rustTogglableEngines
+                    .map(\.rawValue)
+                    .filter { !enabledEngines.contains($0) }
+                self.syncManagerAPI.reportSaveSyncSettingsTelemetry(enabledEngines: enabledEngines,
+                                                                    disabledEngines: disabledEngines)
+            }
+        } else {
+            let enablements = getEngineEnablementChangesForAccount(withStateChange: false)
+            self.syncManagerAPI.reportSaveSyncSettingsTelemetry(
+                enabledEngines: Array(enablements.filter({ $0.value }).keys),
+                disabledEngines: Array(enablements.filter({ !$0.value }).keys)
+            )
+        }
 
         syncNamedCollections(why: why, names: names).upon { result in
             guard result.isSuccess, let syncResult = result.successValue else {

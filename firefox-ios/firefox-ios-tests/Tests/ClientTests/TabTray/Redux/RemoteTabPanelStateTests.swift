@@ -181,8 +181,7 @@ final class RemoteTabPanelStateTests: XCTestCase {
                                   os: "macOS",
                                   version: "v1.0",
                                   fxaDeviceId: "12345")
-        let fakeData = [ClientAndTabs(client: client, tabs: fakeTabs)]
-        return fakeData
+        return [ClientAndTabs(client: client, tabs: fakeTabs)]
     }
 
     private func generateOneClientNoTabs() -> [ClientAndTabs] {
@@ -198,7 +197,6 @@ final class RemoteTabPanelStateTests: XCTestCase {
     }
 
     private func createSubject() -> RemoteTabsPanelState {
-        let subject = RemoteTabsPanelState(windowUUID: .XCTestDefaultUUID)
-        return subject
+        return RemoteTabsPanelState(windowUUID: .XCTestDefaultUUID)
     }
 }

@@ -21,9 +21,7 @@ final class SiteImageHandlerTests: XCTestCase {
     override func tearDown() async throws {
         self.urlHandler = nil
         self.imageHandler = nil
-        if #available(iOS 17.0, *) {
-            VPNProxySessionProvider.shared.update([])
-        }
+        VPNProxySessionProvider.shared.update([])
         try await super.tearDown()
     }
 
@@ -129,7 +127,6 @@ final class SiteImageHandlerTests: XCTestCase {
     }
 
     func testGetImage_heroImage_vpnProxyActive_fetchesHeroImage() async throws {
-        guard #available(iOS 17.0, *) else { throw XCTSkip("Requires iOS 17.0") }
         VPNProxySessionProvider.shared.update([makeProxyConfiguration()])
         imageHandler.heroImage = UIImage()
         let subject = createSubject(urlHandler: urlHandler, imageHandler: imageHandler)
@@ -229,7 +226,6 @@ final class SiteImageHandlerTests: XCTestCase {
         return subject
     }
 
-    @available(iOS 17.0, *)
     private func makeProxyConfiguration() -> ProxyConfiguration {
         let hop = ProxyConfiguration.RelayHop(
             http2RelayEndpoint: .url(URL(string: "https://proxy.example.invalid/")!)

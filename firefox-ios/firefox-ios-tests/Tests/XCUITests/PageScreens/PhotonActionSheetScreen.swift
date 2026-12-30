@@ -20,34 +20,18 @@ final class PhotonActionSheetScreen {
     }
 
     func assertPhotonActionSheetExists(timeout: TimeInterval = TIMEOUT) {
-        if #unavailable(iOS 16) {
-            BaseTestCase().waitForElementsToExist(
-                [
-                    sel.PHOTON_ACTION_SHEET_NAVIGATION_BAR.element(in: app),
-                    sel.PHOTON_ACTION_SHEET_COPY_BUTTON.element(in: app)
-                ]
-            )
-        } else {
-            let activityListView = sel.ACTIVITY_LIST_VIEW.element(in: app)
-            BaseTestCase().waitForElementsToExist(
-                [
-                    activityListView.otherElements[sel.PHOTON_ACTION_SHEET_WEBSITE_TITLE.value],
-                    activityListView.otherElements[sel.PHOTON_ACTION_SHEET_WEBSITE_URL.value],
-                    sel.PHOTON_ACTION_SHEET_COPY_BUTTON.element(in: app)
-                ]
-            )
-        }
+        let activityListView = sel.ACTIVITY_LIST_VIEW.element(in: app)
+        BaseTestCase().waitForElementsToExist(
+            [
+                activityListView.otherElements[sel.PHOTON_ACTION_SHEET_WEBSITE_TITLE.value],
+                activityListView.otherElements[sel.PHOTON_ACTION_SHEET_WEBSITE_URL.value],
+                sel.PHOTON_ACTION_SHEET_COPY_BUTTON.element(in: app)
+            ]
+        )
     }
 
     func tapFennecIcon() {
-        var fennecElement = sel.PHOTON_ACTION_SHEET_FENNEC_ICON.element(in: app)
-        // This is not ideal but only way to get the element on iPhone 8
-        // for iPhone 11, that would be boundBy: 2
-        if #unavailable(iOS 17) {
-            fennecElement = app.collectionViews.scrollViews.cells
-                .matching(identifier: "XCElementSnapshotPrivilegedValuePlaceholder").element(boundBy: 1)
-        }
-        fennecElement.waitAndTap()
+        sel.PHOTON_ACTION_SHEET_FENNEC_ICON.element(in: app).waitAndTap()
         // Wait for ShareView to load after tapping Fennec
         assertShareViewLoaded()
     }

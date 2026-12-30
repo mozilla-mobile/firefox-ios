@@ -78,6 +78,11 @@ final class ToolbarScreen {
         tabsButton.waitAndTap()
     }
 
+    func openTabTray() {
+        tabsButton.waitAndTap()
+        TabTrayScreen(app: app).assertNewTabButtonExist()
+    }
+
     func openNewTabFromTabTray() {
         tabsButton.waitAndTap()
         let newTabInTray = app.buttons[AccessibilityIdentifiers.TabTray.newTabButton]
@@ -87,6 +92,12 @@ final class ToolbarScreen {
 
     func assertNewTabButtonExists() {
         BaseTestCase().mozWaitForElementToExist(newTabButton)
+    }
+
+    func assertSearchButtonLabel(_ label: String, timeout: TimeInterval = TIMEOUT) {
+        let searchButton = sel.SEARCH_BUTTON.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(searchButton, timeout: timeout)
+        XCTAssertEqual(searchButton.label, label)
     }
 
     /// Polls before failing, as the counter settles asynchronously after a tab is added or restored.
@@ -193,20 +204,23 @@ final class ToolbarScreen {
         BaseTestCase().mozWaitForElementToExist(menuItem)
     }
 
+    func assertMenuButtonIsBetweenForwardAndTabsButtons() {
+        let menuButton = sel.SETTINGS_MENU_BUTTON.element(in: app)
+        BaseTestCase().waitForElementsToExist([forwardButton, menuButton, tabsButton])
+        XCTAssertTrue(
+            menuButton.isRightOf(rightElement: forwardButton),
+            "The menu button is not right of the forward button"
+        )
+        XCTAssertTrue(
+            menuButton.isLeftOf(rightElement: tabsButton),
+            "The menu button is not left of the tabs button"
+        )
+    }
+
     func getToolbarSettingsMenuButtonElement() -> XCUIElement {
         let settingMenuButton = sel.SETTINGS_MENU_BUTTON.element(in: app)
         BaseTestCase().mozWaitForElementToExist(settingMenuButton, timeout: TIMEOUT)
         return settingMenuButton
-    }
-
-    func getTabsButtonElement() -> XCUIElement {
-        BaseTestCase().mozWaitForElementToExist(tabsButton)
-        return tabsButton
-    }
-
-    func getForwardButtonElement() -> XCUIElement {
-        BaseTestCase().mozWaitForElementToExist(forwardButton)
-        return forwardButton
     }
 
     func tapShareButton() {

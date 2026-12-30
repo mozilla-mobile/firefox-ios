@@ -46,8 +46,6 @@ class A11ySearchTest: BaseTestCase {
     }
 
     func testA11ySearchSuggestions() throws {
-            guard #available(iOS 17.0, *) else { return }
-
             // Tap on URL Bar and type "g"
             navigator.nowAt(NewTabScreen)
             typeTextAndValidateSearchSuggestions(text: "g", isSwitchOn: true)

@@ -187,12 +187,14 @@ final class PrivacyNoticeCell: UICollectionViewCell,
 
     // MARK: TextView Delegate
 
-    func textView(_ textView: UITextView,
-                  shouldInteractWith url: URL,
-                  in characterRange: NSRange,
-                  interaction: UITextItemInteraction) -> Bool {
-        guard interaction == .invokeDefaultAction else { return true }
-        linkAction?(url)
-        return false
+    func textView(
+        _ textView: UITextView,
+        primaryActionFor textItem: UITextItem,
+        defaultAction: UIAction
+    ) -> UIAction? {
+        guard case let .link(url) = textItem.content else { return defaultAction }
+        return UIAction { [weak self] _ in
+            self?.linkAction?(url)
+        }
     }
 }

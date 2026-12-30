@@ -6,13 +6,20 @@ import XCTest
 
 final class ZoomingTests: BaseTestCase {
     private var zoomBar: ZoomBarScreen!
+    private var browserScreen: BrowserScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var mainMenuScreen: MainMenuScreen!
+    private var tabTrayScreen: TabTrayScreen!
 
     override func setUp() async throws {
         try await super.setUp()
         continueAfterFailure = false
         setUpApp() // prepares launch arguments
-        setUpScreenGraph() // builds the MappaMundi navigator
         zoomBar = ZoomBarScreen(app: app)
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        mainMenuScreen = MainMenuScreen(app: app)
+        tabTrayScreen = TabTrayScreen(app: app)
     }
 
     override func tearDown() async throws {
@@ -54,16 +61,11 @@ final class ZoomingTests: BaseTestCase {
 
         // Change to portrait and enter in the Tab Tray
         XCUIDevice.shared.orientation = .portrait
-        goToTabTray()
-
-        // If "New Tab" button doesn't exist, open the tab tray
-        if !app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].exists {
-            app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].waitAndTap()
-        }
+        toolbarScreen.openTabTray()
 
         // Switch to the private mode and check again the zoom
-        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
-        openURLAndNavigateToZoom(index: 0)
+        tabTrayScreen.switchToPrivateMode()
+        openURLAndNavigateToZoom(index: 0, startingInTabTray: true)
         validateZoomActions()
 
         // Repeat the sequence again
@@ -102,36 +104,44 @@ final class ZoomingTests: BaseTestCase {
     // https://mozilla.testrail.io/index.php?/cases/view/2306948
     // Regression
     func testSwitchingZoomedTabs() {
-        validateZoomLevelOnSwitchingTabs()
+        validateZoomLevelOnSwitchingTabs(inPrivateMode: false)
         // Repeat all steps in private browsing
-        goToTabTray()
-        if !app.buttons[AccessibilityIdentifiers.TabTray.newTabButton].exists {
-            app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].waitAndTap()
-        }
-        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
-        validateZoomLevelOnSwitchingTabs()
+        toolbarScreen.openTabTray()
+        tabTrayScreen.switchToPrivateMode()
+        validateZoomLevelOnSwitchingTabs(inPrivateMode: true)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306948
+    // Regression
     func testSwitchingZoomedTabsLandscape() {
         XCUIDevice.shared.orientation = UIDeviceOrientation.landscapeLeft
         waitForRotation(to: .landscapeLeft)
         waitForTabsButtonHittable()
-        validateZoomLevelOnSwitchingTabs()
+        validateZoomLevelOnSwitchingTabs(inPrivateMode: false)
     }
 
     // Helpers
-    private func openURLAndNavigateToZoom(index: Int) {
+    /// Opens `websites[index]` in a new tab, then the Page Zoom bar.
+    /// - Parameter startingInTabTray: the tab tray is already open, so only its New Tab button is tapped.
+    private func openURLAndNavigateToZoom(index: Int, startingInTabTray: Bool = false) {
         let websites: [String] = ["http://localhost:\(serverPort)/test-fixture/\(TestPages.findInPage)",
                                   "www.mozilla.org",
                                   "www.google.com"
         ]
-        navigator.performAction(Action.OpenNewTabFromTabTray)
-        navigator.openURL(websites[index])
+        if startingInTabTray {
+            tabTrayScreen.tapOnNewTabButton()
+        } else {
+            toolbarScreen.openNewTabFromTabTray()
+        }
+        browserScreen.openURL(websites[index])
         waitUntilPageLoad()
-        navigator.nowAt(BrowserTab)
-        navigator.goto(BrowserTabMenu)
-        navigator.goto(PageZoom)
+        openPageZoom()
+    }
+
+    private func openPageZoom() {
+        toolbarScreen.tapSettingsMenuButton()
+        mainMenuScreen.expandMenuIfNeeded()
+        mainMenuScreen.tapPageZoom()
     }
 
     private func validateZoomActions() {
@@ -164,10 +174,8 @@ final class ZoomingTests: BaseTestCase {
         zoomBar.assertBookTextHeightChanged { zoomBar.tapZoomOut() }
         zoomBar.assertZoomPercent("50%")
 
-        app.swipeUp()
-        app.swipeUp()
-        app.webViews.firstMatch.swipeDown()
-        app.webViews.firstMatch.swipeDown()
+        browserScreen.scrollPageDown()
+        browserScreen.scrollPageUp()
         zoomBar.tapZoomIn()
         zoomBar.assertZoomPercent("75%")
 
@@ -178,8 +186,11 @@ final class ZoomingTests: BaseTestCase {
         zoomBar.assertZoomPercent("100%")
     }
 
-    private func validateZoomLevelOnSwitchingTabs() {
-        openURLAndNavigateToZoom(index: 0)
+    /// - Parameter inPrivateMode: the private tray starts empty and open, while the regular one
+    /// already holds the launch tab at index 0.
+    private func validateZoomLevelOnSwitchingTabs(inPrivateMode: Bool) {
+        let firstTabIndex = inPrivateMode ? 0 : 1
+        openURLAndNavigateToZoom(index: 0, startingInTabTray: inPrivateMode)
         zoomBar.tapZoomIn(times: 4)
         zoomBar.assertZoomPercent("175%")
 
@@ -192,46 +203,26 @@ final class ZoomingTests: BaseTestCase {
         zoomBar.assertZoomPercent("100%")
 
         // Reopen the tab 0 (should be in 175%), then zoom out to 100%
-        if userState.isPrivate == true {
-            selectTabTrayWebsites(tab: 0)
-        } else {
-            selectTabTrayWebsites(tab: 1)
-        }
+        selectTabTrayWebsites(tab: firstTabIndex)
         zoomBar.assertZoomPercent("175%")
         zoomBar.tapZoomOut(times: 4)
 
         // Open the tab 1 (should be in 110%), zoom out to 100%
-        if userState.isPrivate == true {
-            selectTabTrayWebsites(tab: 1)
-        } else {
-            selectTabTrayWebsites(tab: 2)
-        }
+        selectTabTrayWebsites(tab: firstTabIndex + 1)
         zoomBar.assertZoomPercent("110%")
         zoomBar.tapZoomOut(times: 1)
 
         // Open the tab 2 (should be in 100%)
-        if userState.isPrivate == true {
-            selectTabTrayWebsites(tab: 2)
-        } else {
-            selectTabTrayWebsites(tab: 3)
-        }
+        selectTabTrayWebsites(tab: firstTabIndex + 2)
         zoomBar.assertZoomPercent("100%")
     }
 
     private func selectTabTrayWebsites(tab: Int) {
-        goToTabTray()
-        let tabCollectionView = AccessibilityIdentifiers.TabTray.collectionView
-        app.collectionViews[tabCollectionView].cells.element(boundBy: tab).waitAndTap()
+        toolbarScreen.openTabTray()
+        tabTrayScreen.tapTabAtIndex(index: tab)
         waitUntilPageLoad()
         // Tap on the hamburger menu -> Tap on Zoom
-        navigator.nowAt(BrowserTab)
-        navigator.goto(BrowserTabMenu)
-        navigator.goto(PageZoom)
-    }
-
-    private func openNewTab() {
-        goToTabTray()
-        navigator.performAction(Action.OpenNewTabFromTabTray)
+        openPageZoom()
     }
 
     private func zoomInAndAssert(levels: [String]) {
@@ -246,11 +237,5 @@ final class ZoomingTests: BaseTestCase {
             zoomBar.tapZoomOut()
             zoomBar.assertZoomPercent(level)
         }
-    }
-
-    func goToTabTray() {
-        navigator.nowAt(BrowserTab)
-        waitForTabsButton()
-        navigator.goto(TabTray)
     }
 }

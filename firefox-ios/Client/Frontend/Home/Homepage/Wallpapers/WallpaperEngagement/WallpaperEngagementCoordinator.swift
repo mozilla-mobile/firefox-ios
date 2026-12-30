@@ -17,6 +17,8 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
     weak var parentCoordinator: ParentCoordinatorDelegate?
     weak var delegate: WallpaperEngagementCoordinatorDelegate?
 
+    override var isDismissible: Bool { false }
+
     private let windowUUID: WindowUUID
     private let tabManager: TabManager
     private let featureFlagsProvider: FeatureFlagProviding
@@ -65,12 +67,17 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
     }
 
     func start() {
+        guard shouldShow() else {
+            finish()
+            return
+        }
         let contentView = WallpaperEngagementView(
             windowUUID: windowUUID,
             hasBottomSafeArea: hasBottomSafeArea
         ) { [weak self] in
-            self?.router.dismiss(animated: true) {
-                guard let self else { return }
+            guard let self else { return }
+            // Holds self until the completion runs, since the sheet's dismissal finishes the coordinator before it.
+            router.dismiss(animated: true) {
                 self.delegate?.wallpaperEngagementDidTapCTA(from: self)
             }
         }
@@ -78,8 +85,11 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
         hostingController.view.backgroundColor = .clear
 
         let bottomSheetVC = NativeBottomSheetViewController(windowUUID: windowUUID)
-        bottomSheetVC.onDismiss = { [weak self] in
+        bottomSheetVC.onDidDismiss = { [weak self] in
             self?.finish()
+        }
+        bottomSheetVC.onAppearanceReset = { [weak self] in
+            self?.prefs.removeObjectForKey(PrefsKeys.Wallpapers.EngagementSheetShownMarketingSlug)
         }
         bottomSheetVC.configure(
             closeButtonModel: CloseButtonViewModel(
@@ -89,14 +99,18 @@ final class WallpaperEngagementCoordinator: BaseCoordinator {
             child: hostingController
         )
 
-        router.present(bottomSheetVC, animated: true) { [weak self] in
-            self?.finish()
-        }
+        router.present(bottomSheetVC, animated: true)
         prefs.setString(marketingSlug, forKey: PrefsKeys.Wallpapers.EngagementSheetShownMarketingSlug)
     }
 
     private func finish() {
         parentCoordinator?.didFinish(from: self)
+    }
+}
+
+extension NativeBottomSheetViewController: PreventsDismissal {
+    func resetAppearance() {
+        onAppearanceReset?()
     }
 }
 

@@ -6,7 +6,6 @@ import XCTest
 
 protocol PhotonActionSheetSelectorsSet {
     var SETTINGS_MENU_BUTTON: Selector { get }
-    var PHOTON_ACTION_SHEET_NAVIGATION_BAR: Selector { get }
     var PHOTON_ACTION_SHEET_WEBSITE_TITLE: Selector { get }
     var PHOTON_ACTION_SHEET_WEBSITE_URL: Selector { get }
     var PHOTON_ACTION_SHEET_COPY_BUTTON: Selector { get }
@@ -30,7 +29,6 @@ protocol PhotonActionSheetSelectorsSet {
 struct PhotonActionSheetSelectors: PhotonActionSheetSelectorsSet {
     private enum IDs {
         static let settingsMenuButton = AccessibilityIdentifiers.Toolbar.settingsMenuButton
-        static let photonActionSheetNavigationBar = "UIActivityContentView"
         static let photonActionSheetWebsiteTitle = TestLabels.exampleDomain
         static let photonActionSheetWebsiteURL = "example.com"
         static let photonActionSheetCopyButton = "Copy"
@@ -56,12 +54,6 @@ struct PhotonActionSheetSelectors: PhotonActionSheetSelectorsSet {
         IDs.settingsMenuButton,
         description: "Settings menu button on the toolbar",
         groups: ["toolbar"]
-    )
-
-    let PHOTON_ACTION_SHEET_NAVIGATION_BAR = Selector.navigationBarId(
-        IDs.photonActionSheetNavigationBar,
-        description: "Photon action sheet's navigation bar",
-        groups: ["photonActionSheet"]
     )
 
     let PHOTON_ACTION_SHEET_WEBSITE_TITLE = Selector.anyId(
@@ -173,7 +165,7 @@ struct PhotonActionSheetSelectors: PhotonActionSheetSelectorsSet {
         groups: ["photonActionSheet", "system"]
     )
 
-    var all: [Selector] { [SETTINGS_MENU_BUTTON, PHOTON_ACTION_SHEET_NAVIGATION_BAR,
+    var all: [Selector] { [SETTINGS_MENU_BUTTON,
                            PHOTON_ACTION_SHEET_WEBSITE_TITLE, PHOTON_ACTION_SHEET_WEBSITE_URL,
                            PHOTON_ACTION_SHEET_COPY_BUTTON, PHOTON_ACTION_SHEET_SHARE_VIEW,
                            PHOTON_ACTION_SHEET_FENNEC_ICON, SHARE_VIEW_OPEN_IN_FIREFOX,

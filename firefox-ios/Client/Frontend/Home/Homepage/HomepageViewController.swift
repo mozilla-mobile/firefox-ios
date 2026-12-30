@@ -81,7 +81,14 @@ final class HomepageViewController: UIViewController,
         return view.frame.size.width
     }
 
-    private lazy var nativeMenuHelper = HomeNativeMenuHelper(windowUUID: windowUUID, toastContainer: toastContainer)
+    private lazy var nativeMenuHelper = HomeNativeMenuHelper(
+        windowUUID: windowUUID,
+        toastContainer: toastContainer,
+        profile: profile,
+        bookmarksHandlerDelegate: bookmarksHandlerDelegate
+    )
+
+    private weak var bookmarksHandlerDelegate: BookmarksHandlerDelegate?
 
     // MARK: - Private constants
     private let profile: Profile
@@ -107,7 +114,8 @@ final class HomepageViewController: UIViewController,
          toastContainer: UIView,
          notificationCenter: NotificationProtocol = NotificationCenter.default,
          logger: Logger = DefaultLogger.shared,
-         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5)
+         throttler: MainThreadThrottlerProtocol = MainThreadThrottler(seconds: 0.5),
+         bookmarksHandlerDelegate: BookmarksHandlerDelegate? = nil,
     ) {
         self.windowUUID = windowUUID
         self.themeManager = themeManager
@@ -120,6 +128,7 @@ final class HomepageViewController: UIViewController,
         self.toastContainer = toastContainer
         self.logger = logger
         self.trackingImpressionsThrottler = throttler
+        self.bookmarksHandlerDelegate = bookmarksHandlerDelegate
 
         // FXIOS-11490: This should be refactored when we refactor CFR to adhere to Redux
         let jumpBackInContextualViewProvider = ContextualHintViewProvider(
@@ -170,6 +179,14 @@ final class HomepageViewController: UIViewController,
     // MARK: - View lifecycle
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [
+            UITraitHorizontalSizeClass.self,
+            UITraitVerticalSizeClass.self,
+            UITraitPreferredContentSizeCategory.self
+        ]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         configureWallpaperView()
         configureCollectionView()
         setupLayout()
@@ -222,6 +239,9 @@ final class HomepageViewController: UIViewController,
         )
         stopCFRsTimer()
         saveVerticalScrollOffset()
+        // Close an open context menu while its cell is still in the window, so the dismissal animation
+        // doesn't target a view that is no longer in the hierarchy.
+        collectionView?.contextMenuInteraction?.dismissMenu()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -273,6 +293,11 @@ final class HomepageViewController: UIViewController,
                 actionType: HomepageActionType.viewWillTransition
             )
         )
+
+        // Center Search: Update visibility on imperative (non-Redux) device rotations
+        coordinator.animate(alongsideTransition: { [self] context in
+            self.updateEmbeddedSearchBarVisibility(givenViewSize: size)
+        }, completion: nil)
     }
 
     // Called when the homepage is displayed to make sure it's vertical scroll position is persisted.
@@ -406,13 +431,12 @@ final class HomepageViewController: UIViewController,
     /// - Parameter availableWidth: The total width available for displaying the tiles, determined by the view's size.
     /// - Returns: The number of tiles that can fit in a single row within the available width.
     private func numberOfTilesPerRow(for availableWidth: CGFloat) -> Int {
-        let tiles = HomepageDimensionCalculator.numberOfTopSitesPerRow(
+        return HomepageDimensionCalculator.numberOfTopSitesPerRow(
             availableWidth: availableWidth,
             leadingInset: HomepageSectionLayoutProvider.UX.leadingInset(
                 traitCollection: traitCollection
             )
         )
-        return tiles
     }
 
     private func getJumpBackInDisplayConfig() -> JumpBackInSectionLayoutConfiguration {
@@ -442,16 +466,50 @@ final class HomepageViewController: UIViewController,
     }
 
     func newState(state: HomepageLens) {
+        let previousLens = self.homepageLens
+        self.homepageLens = state
+
         wallpaperView.wallpaperState = state.homepageState.wallpaperState
 
-        // TODO: - FXIOS-13346 / FXIOS-13343 - fix collection view being reloaded all the time also when data don't change
-        // this is a quick workaround to avoid blocking the main thread by calling apply snapshot many times.
-        if homepageLens.homepageState != state.homepageState {
-            let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
-                                     == homepageLens.homepageState.wallpaperState.availableContentHeight
-            self.homepageLens = state
+        // A wallpaper config, if present, overrides default theme configurations
+        embeddedAddressBarView.configure(
+            withWallpaperTextColor: state.homepageState.wallpaperState.wallpaperConfiguration.textColor
+        )
 
-            embeddedAddressBarView.isHidden = !state.homepageState.searchBarState.isShowingCenterSearchBar
+        // Center Search: Update the embedded search bar's visibility, if needed
+        updateEmbeddedSearchBarVisibility(givenViewSize: self.view.bounds.size)
+
+        // Center Search: Start part one of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen.
+        if state.homepageState.searchBarState.startAnimatingEmbeddedSearchBarToTop {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to move the proxy bar to the top (with translation).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
+                // TODO: FXIOS-16914 After animation completes, fire this action.
+                store.dispatch(
+                    HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop,
+                    forWindowUUID: self.windowUUID
+                )
+            })
+        }
+
+        // Center Search: Start part two of the animation to move the Center Search proxy bar up to swap with the real
+        // address bar at the top of the screen. This animation corresponds with a symmetric animation in the BVC.
+        if state.homepageState.searchBarState.startAnimatingEmbeddedToRealAddressBarSwap {
+            // TODO: FXIOS-16914 One-shot. Trigger animation to show the real address bar (with cross fade?).
+            // BVC already handles firing the "completed" event for the end of this animation; both BVC and Homepage part
+            // two animations should be the same duration, but if not, whichever animation is longest should fire the
+            // completed event.
+        }
+
+        /// Only refresh the snapshot if the `HomepageState` changed. Avoid reloads for unrelated Redux state updates outside
+        /// the `HomepageLens` (these can be triggered by changes in other Redux states, e.g. `ToolbarState`).
+        ///
+        /// Note: The homepage sections also change depending the `shouldEmbedCenterSearch` lens property outside the
+        /// `HomepageState`, so we check for changes there as well.
+        if previousLens.homepageState != state.homepageState
+           || previousLens.shouldEmbedCenterSearch != state.shouldEmbedCenterSearch {
+            let animatingDifferences = state.homepageState.wallpaperState.availableContentHeight
+                                       == homepageLens.homepageState.wallpaperState.availableContentHeight
 
             refreshHomepageDataSourceSnapshot(
                 animatingDifferences: animatingDifferences
@@ -508,6 +566,20 @@ final class HomepageViewController: UIViewController,
         view.sendSubviewToBack(wallpaperView)
     }
 
+    func updateEmbeddedSearchBarVisibility(givenViewSize viewSize: CGSize) {
+        let shouldEmbedCenterSearch = homepageLens.shouldEmbedCenterSearch
+
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(givenSize: viewSize)
+
+        let isShowingCenterSearch = shouldEmbedCenterSearch
+                                    && isOrientationCompatible
+
+        embeddedAddressBarView.isHidden = !isShowingCenterSearch
+        embeddedAddressBarView.accessibilityElementsHidden = !isShowingCenterSearch
+    }
+
     private func updateWallpaperConstraints(availableWallpaperHeight: CGFloat) {
         guard let window = view.window else {
             wallpaperHeightConstraint?.constant = availableWallpaperHeight
@@ -549,10 +621,10 @@ final class HomepageViewController: UIViewController,
         NSLayoutConstraint.activate(
             [
                 embeddedAddressBarView.leadingAnchor.constraint(
-                    equalTo: view.leadingAnchor,
+                    equalTo: view.safeAreaLayoutGuide.leadingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
-                view.trailingAnchor.constraint(
+                view.safeAreaLayoutGuide.trailingAnchor.constraint(
                     equalTo: embeddedAddressBarView.trailingAnchor,
                     constant: HomepageSectionLayoutProvider.UX.standardInset
                 ),
@@ -591,7 +663,6 @@ final class HomepageViewController: UIViewController,
 
         collectionView.keyboardDismissMode = .onDrag
         collectionView.contentInsetAdjustmentBehavior = .never
-        collectionView.addGestureRecognizer(longPressRecognizer)
         collectionView.showsVerticalScrollIndicator = false
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.backgroundColor = .clear
@@ -616,7 +687,7 @@ final class HomepageViewController: UIViewController,
     }
 
     private func createLayout() -> UICollectionViewCompositionalLayout {
-        let layout = UICollectionViewCompositionalLayout { [weak self, sectionProvider] (sectionIndex, environment)
+        return UICollectionViewCompositionalLayout { [weak self, sectionProvider] (sectionIndex, environment)
             -> NSCollectionLayoutSection? in
             guard let section = self?.dataSource?.snapshot().sectionIdentifiers[safe: sectionIndex] else {
                 self?.logger.log(
@@ -633,13 +704,11 @@ final class HomepageViewController: UIViewController,
                 return sectionProvider.makeEmptyLayoutSection()
             }
 
-            let layoutSection = sectionProvider.createLayoutSection(
+            return sectionProvider.createLayoutSection(
                 for: section,
                 with: environment
             )
-            return layoutSection
         }
-        return layout
     }
 
     private func configureDataSource() {
@@ -706,6 +775,10 @@ final class HomepageViewController: UIViewController,
             }
         case .topSiteEmpty:
             return configuredCell(cellType: EmptyTopSiteCell.self, at: indexPath) { cell in
+                cell.applyTheme(theme: currentTheme)
+            }
+        case .webWidget:
+            return configuredCell(cellType: WebWidgetCell.self, at: indexPath) { cell in
                 cell.applyTheme(theme: currentTheme)
             }
         case .searchBar:
@@ -955,11 +1028,14 @@ final class HomepageViewController: UIViewController,
         guard let headerView = getNewsTransitionHeader()  else { return }
         headerView.setTransitionEnabled(transitionEnabled)
         headerView.setTransitionProgress(transitionProgress)
-        headerView.setEmbeddedAddressBarOffset(embeddedAddressBarOverlap(with: headerView))
+        headerView.setEmbeddedAddressBarOffset(
+            embeddedAddressBarOverlap(with: headerView)
+        )
     }
 
     private func embeddedAddressBarOverlap(with headerView: UIView) -> CGFloat {
-        guard homepageLens.homepageState.searchBarState.isShowingCenterSearchBar,
+        // Center Search can affect the visibility of `embeddedAddressBarView`, so check its computed visibility here first
+        guard !embeddedAddressBarView.isHidden,
               embeddedAddressBarView.superview != nil
         else { return 0 }
 
@@ -1048,10 +1124,8 @@ final class HomepageViewController: UIViewController,
         return screenshot(bounds: view.bounds)
     }
 
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        if traitCollection.preferredContentSizeCategory != previousTraitCollection?.preferredContentSizeCategory {
+    func handleTraitChange(previousTraitCollection: UITraitCollection) {
+        if traitCollection.preferredContentSizeCategory != previousTraitCollection.preferredContentSizeCategory {
             // Wait for a layout pass so the header has its correct height before determining
             // whether the transition should be enabled.
             DispatchQueue.main.async { [weak self] in
@@ -1084,37 +1158,6 @@ final class HomepageViewController: UIViewController,
         overlayManager.cancelEditing(shouldCancelLoading: false)
     }
 
-    // MARK: Long Press (Photon Action Sheet)
-    private lazy var longPressRecognizer: UILongPressGestureRecognizer = {
-        return UILongPressGestureRecognizer(target: self, action: #selector(handleLongPress))
-    }()
-
-    @objc
-    private func handleLongPress(_ longPressGestureRecognizer: UILongPressGestureRecognizer) {
-        guard longPressGestureRecognizer.state == .began else { return }
-        let point = longPressGestureRecognizer.location(in: collectionView)
-        guard let indexPath = collectionView?.indexPathForItem(at: point),
-              let item = dataSource?.itemIdentifier(for: indexPath),
-              let section = dataSource?.sectionIdentifier(for: indexPath.section),
-              let sourceView = collectionView?.cellForItem(at: indexPath)
-        else {
-            self.logger.log(
-                "Context menu handling skipped: No valid indexPath, item, section or sourceView found at \(point)",
-                level: .debug,
-                category: .homepage
-            )
-            return
-        }
-
-        // Skip top sites since it uses native UIMenu
-        if case .topSites = section {
-            return
-        }
-        if section.canHandleLongPress && item.canHandleLongPress {
-            navigateToContextMenu(for: item, sourceView: sourceView)
-        }
-    }
-
     private func navigateToPocketLearnMore() {
         store.dispatch(
             NavigationBrowserAction(
@@ -1125,22 +1168,6 @@ final class HomepageViewController: UIViewController,
                 ),
                 windowUUID: self.windowUUID,
                 actionType: NavigationBrowserActionType.tapOnLink
-            )
-        )
-    }
-
-    private func navigateToContextMenu(for item: HomepageItem, sourceView: UIView? = nil) {
-        let configuration = ContextMenuConfiguration(
-            site: getSiteForContextMenu(for: item),
-            menuType: MenuType(homepageItem: item),
-            sourceView: sourceView,
-            toastContainer: toastContainer
-        )
-        store.dispatch(
-            NavigationBrowserAction(
-                navigationDestination: NavigationDestination(.contextMenu, contextMenuConfiguration: configuration),
-                windowUUID: windowUUID,
-                actionType: NavigationBrowserActionType.longPressOnCell
             )
         )
     }
@@ -1288,8 +1315,15 @@ final class HomepageViewController: UIViewController,
 
     private func refreshHomepageDataSourceSnapshot(animatingDifferences: Bool = true,
                                                    completion: (() -> Void)? = nil) {
+        // Ideally this would live in the Lens via `CenterSearchEmbedBuilder`, but since we have imperative device rotations
+        // (i.e. no Redux events signalling orientation changes), this is a compromise for an app that's not fully on Redux.
+        let isOrientationCompatible = CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch(
+            givenSize: self.view.bounds.size
+        )
+
         dataSource?.updateSnapshot(
             lens: homepageLens,
+            isOrientationCompatibleWithCenterSearch: isOrientationCompatible,
             selectedNewsfeedCategoryID: currentHomepageTabState.selectedNewsfeedCategoryID,
             jumpBackInDisplayConfig: getJumpBackInDisplayConfig(),
             showiPadSetup: shouldUseiPadSetup(),
@@ -1369,23 +1403,6 @@ final class HomepageViewController: UIViewController,
         ) as? NewsTransitionHeaderCell
     }
 
-    private func getSiteForContextMenu(for item: HomepageItem) -> Site? {
-        switch item {
-        case .topSite(let state, _):
-            return state.site
-        case .jumpBackIn(let config):
-            return Site.createBasicSite(url: config.siteURL, title: config.titleText)
-        case .jumpBackInSyncedTab(let config):
-            return Site.createBasicSite(url: config.url.absoluteString, title: config.titleText)
-        case .bookmark(let state):
-            return Site.createBasicSite(url: state.site.url, title: state.site.title)
-        case .merino(let state, _):
-            return Site.createBasicSite(url: state.url?.absoluteString ?? "", title: state.title)
-        default:
-            return nil
-        }
-    }
-
     // MARK: - UICollectionViewDelegate
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let item = dataSource?.itemIdentifier(for: indexPath) else {
@@ -1415,10 +1432,8 @@ final class HomepageViewController: UIViewController,
             )
         case .searchBar:
             dispatchDidSelectCardItemAction(with: item)
-            dispatchNavigationBrowserAction(
-                with: NavigationDestination(.homepageZeroSearch),
-                actionType: NavigationBrowserActionType.tapOnHomepageSearchBar
-            )
+            // Center Search: Start animating the proxy center search bar up to replace the real address bar.
+             store.dispatch(HomepageModernAction.didTapEmbeddedCenterSearchBar, forWindowUUID: windowUUID)
         case .jumpBackIn(let config):
             guard let tab = tabManager.getTabForUUID(uuid: config.tabUUID) else {
                 logger.log(
@@ -1459,36 +1474,57 @@ final class HomepageViewController: UIViewController,
         }
     }
 
-    func collectionView(
-        _ collectionView: UICollectionView,
-        previewForHighlightingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
-    ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        highlightPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
         return targetedPreview(for: indexPath)
     }
 
-    func collectionView(
-        _ collectionView: UICollectionView,
-        previewForDismissingContextMenuWithConfiguration configuration: UIContextMenuConfiguration
-    ) -> UITargetedPreview? {
-        guard let indexPath = configuration.identifier as? IndexPath else { return nil }
+    func collectionView(_ collectionView: UICollectionView,
+                        contextMenuConfiguration configuration: UIContextMenuConfiguration,
+                        dismissalPreviewForItemAt indexPath: IndexPath) -> UITargetedPreview? {
         return targetedPreview(for: indexPath)
     }
 
     private func targetedPreview(for indexPath: IndexPath) -> UITargetedPreview? {
-        guard let topSiteCell = collectionView?.cellForItem(at: indexPath) as? TopSiteCell else {
+        let cell = collectionView?.cellForItem(at: indexPath)
+        let view: UIView
+        let path: UIBezierPath
+
+        switch cell {
+        case let topSiteCell as TopSiteCell:
+            view = topSiteCell.rootContainer
+            path = topSiteCell.contextMenuPreviewPath
+        case let jumpBackInCell as JumpBackInCell:
+            view = jumpBackInCell.contentView
+            path = jumpBackInCell.contextMenuPreviewPath
+        case let bookmarksCell as BookmarksCell:
+            view = bookmarksCell.contentView
+            path = bookmarksCell.contextMenuPreviewPath
+        case let storyCell as StoryCell:
+            view = storyCell.contentView
+            path = storyCell.contextMenuPreviewPath
+        default:
             return nil
         }
 
-        let view = topSiteCell.rootContainer
+        // `UITargetedPreview(view:)` throws if the view isn't in a window.
+        guard view.window != nil else { return nil }
         let parameters = UIPreviewParameters()
-        parameters.visiblePath = topSiteCell.contextMenuPreviewPath
+        parameters.visiblePath = path
+        parameters.shadowPath = UIBezierPath()
         return UITargetedPreview(view: view, parameters: parameters)
     }
 
     func collectionView(_ collectionView: UICollectionView,
-                        contextMenuConfigurationForItemAt indexPath: IndexPath,
+                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
                         point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first else {
+            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
+            let menu = nativeMenuHelper.emptySpaceMenu()
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
+        }
+
         guard let dataSource,
               let section = dataSource.sectionIdentifier(for: indexPath.section),
               section.canHandleLongPress,
@@ -1498,19 +1534,6 @@ final class HomepageViewController: UIViewController,
         else { return nil }
 
         return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) { _ in menu }
-    }
-
-    /// Called instead of the single-item method on iOS 16+. Empty `indexPaths` means empty space was long pressed.
-    @available(iOS 16.0, *)
-    func collectionView(_ collectionView: UICollectionView,
-                        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
-                        point: CGPoint) -> UIContextMenuConfiguration? {
-        guard let indexPath = indexPaths.first else {
-            guard featureFlagsProvider.isEnabled(.customWallpapers) else { return nil }
-            let menu = nativeMenuHelper.emptySpaceMenu()
-            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in menu }
-        }
-        return self.collectionView(collectionView, contextMenuConfigurationForItemAt: indexPath, point: point)
     }
 
     private func presentAddShortcutAlert() {

@@ -1162,7 +1162,6 @@ final class BrowserViewController: UIViewController {
         }
     }
 
-    @available(iOS 14, *)
     func buildActions(for sender: UIView) -> [UIMenuElement] {
         var actions: [UIMenuElement] = []
 
@@ -1234,13 +1233,8 @@ final class BrowserViewController: UIViewController {
     }
 
     func presentContextMenu(from sender: UIButton) {
-        if #available(iOS 14, *) {
-            sender.showsMenuAsPrimaryAction = true
-            sender.menu = UIMenu(children: buildActions(for: sender))
-        } else {
-            let pageActionsMenu = PhotonActionSheet(actions: buildActions(for: sender))
-            presentPhotonActionSheet(pageActionsMenu, from: sender)
-        }
+        sender.showsMenuAsPrimaryAction = true
+        sender.menu = UIMenu(children: buildActions(for: sender))
     }
 }
 

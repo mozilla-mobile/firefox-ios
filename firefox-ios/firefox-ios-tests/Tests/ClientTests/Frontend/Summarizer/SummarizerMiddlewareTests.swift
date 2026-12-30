@@ -438,7 +438,7 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
 
     // MARK: - Helpers
     private func createSubject() -> SummarizerMiddleware {
-        let subject = SummarizerMiddleware(
+        return SummarizerMiddleware(
             logger: MockLogger(),
             windowManager: mockWindowManager,
             profile: mockProfile,
@@ -447,8 +447,6 @@ final class SummarizerMiddlewareTests: XCTestCase, StoreTestUtility {
             summarizerLanguageProvider: mockSummarizerLanguageProvider,
             summarizerConfigProvider: mockSummarizerConfigProvider
         )
-
-        return subject
     }
 
     private func setupWebViewForTabManager(isHomePage: Bool = false) {

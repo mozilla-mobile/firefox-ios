@@ -20,6 +20,20 @@ struct TabsPanelState: ScreenState, Equatable {
     var scrollState: ScrollState?
     var didTapAddTab: Bool
     var urlRequest: URLRequest?
+    var tabGroups: [TabGroup]
+    var selectedTabGroupID: TabGroupID?
+    var isSelectingTabs: Bool
+    var selectedTabIDs: Set<TabUUID>
+
+    /// The shown tab group, or nil for All Tabs.
+    var selectedTabGroup: TabGroup? {
+        tabGroups.first { $0.id == selectedTabGroupID }
+    }
+
+    /// The tabs of the shown group, or the ungrouped tabs for All Tabs.
+    var tabsInSelectedTabGroup: [TabModel] {
+        tabs.filter { $0.groupID == selectedTabGroupID }
+    }
 
     var isPrivateTabsEmpty: Bool {
         guard isPrivateMode else { return true }
@@ -41,7 +55,11 @@ struct TabsPanelState: ScreenState, Equatable {
                   tabs: panelState.tabs,
                   scrollState: panelState.scrollState,
                   didTapAddTab: panelState.didTapAddTab,
-                  urlRequest: panelState.urlRequest)
+                  urlRequest: panelState.urlRequest,
+                  tabGroups: panelState.tabGroups,
+                  selectedTabGroupID: panelState.selectedTabGroupID,
+                  isSelectingTabs: panelState.isSelectingTabs,
+                  selectedTabIDs: panelState.selectedTabIDs)
     }
 
     init(windowUUID: WindowUUID, isPrivateMode: Bool = false) {
@@ -61,20 +79,31 @@ struct TabsPanelState: ScreenState, Equatable {
          toastType: ToastType? = nil,
          scrollState: ScrollState?,
          didTapAddTab: Bool,
-         urlRequest: URLRequest?) {
+         urlRequest: URLRequest?,
+         tabGroups: [TabGroup] = [],
+         selectedTabGroupID: TabGroupID? = nil,
+         isSelectingTabs: Bool = false,
+         selectedTabIDs: Set<TabUUID> = []) {
         self.isPrivateMode = isPrivateMode
         self.tabs = tabs
         self.windowUUID = windowUUID
         self.scrollState = scrollState
         self.didTapAddTab = didTapAddTab
         self.urlRequest = urlRequest
+        self.tabGroups = tabGroups
+        self.selectedTabGroupID = selectedTabGroupID
+        self.isSelectingTabs = isSelectingTabs
+        self.selectedTabIDs = selectedTabIDs
     }
 
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        // Does not handle any modern actions
-        return defaultState(from: state)
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID,
+              let action = action as? TabSelectionAction else {
+            return defaultState(from: state)
+        }
+        return reduceTabSelectionAction(action: action, state: state)
     }
 
     static let legacyReducer: LegacyReducerMethod<Self> = { state, action in
@@ -100,6 +129,10 @@ struct TabsPanelState: ScreenState, Equatable {
                 .resetTransientState()
                 .copy(isPrivateMode: tabsModel.isPrivateMode)
                 .copy(tabs: tabsModel.tabs)
+                .copy(tabGroups: tabsModel.tabGroups)
+                .copy(selectedTabGroupID: tabsModel.selectedTabGroupID)
+                .copy(isSelectingTabs: false)
+                .copy(selectedTabIDs: [])
 
         case TabPanelMiddlewareActionType.willAppearTabPanel:
             let scrollModel = createTabScrollBehavior(
@@ -112,9 +145,13 @@ struct TabsPanelState: ScreenState, Equatable {
 
         case TabPanelMiddlewareActionType.refreshTabs:
             guard let tabModel = action.tabDisplayModel else { return defaultState(from: state) }
-            return state
+            let refreshedState = state
                 .resetTransientState()
                 .copy(tabs: tabModel.tabs)
+                .copy(tabGroups: tabModel.tabGroups)
+                .copy(selectedTabGroupID: tabModel.selectedTabGroupID)
+            let shownTabIDs = Set(refreshedState.tabsInSelectedTabGroup.map(\.tabUUID))
+            return refreshedState.copy(selectedTabIDs: state.selectedTabIDs.intersection(shownTabIDs))
 
         case TabPanelMiddlewareActionType.scrollToTab:
             guard let scrollBehavior = action.scrollBehavior else { return defaultState(from: state) }
@@ -128,6 +165,44 @@ struct TabsPanelState: ScreenState, Equatable {
         }
     }
 
+    static func reduceTabSelectionAction(action: TabSelectionAction,
+                                         state: TabsPanelState) -> TabsPanelState {
+        switch action {
+        case .startSelection:
+            return state
+                .resetTransientState()
+                .copy(isSelectingTabs: true)
+                .copy(selectedTabIDs: [])
+
+        case .toggleTab(let tabID):
+            let isShown = state.tabsInSelectedTabGroup.contains { $0.tabUUID == tabID }
+            guard state.isSelectingTabs, isShown else { return defaultState(from: state) }
+            var selectedTabIDs = state.selectedTabIDs
+            if selectedTabIDs.contains(tabID) {
+                selectedTabIDs.remove(tabID)
+            } else {
+                selectedTabIDs.insert(tabID)
+            }
+            return state
+                .resetTransientState()
+                .copy(selectedTabIDs: selectedTabIDs)
+
+        case .toggleAllTabs:
+            guard state.isSelectingTabs else { return defaultState(from: state) }
+            let shownTabIDs = Set(state.tabsInSelectedTabGroup.map(\.tabUUID))
+            let selectedTabIDs = state.selectedTabIDs.isEmpty ? shownTabIDs : []
+            return state
+                .resetTransientState()
+                .copy(selectedTabIDs: selectedTabIDs)
+
+        case .endSelection:
+            return state
+                .resetTransientState()
+                .copy(isSelectingTabs: false)
+                .copy(selectedTabIDs: [])
+        }
+    }
+
     static func defaultState(from state: TabsPanelState) -> TabsPanelState {
         return TabsPanelState(windowUUID: state.windowUUID,
                               isPrivateMode: state.isPrivateMode,
@@ -135,7 +210,11 @@ struct TabsPanelState: ScreenState, Equatable {
                               toastType: nil,
                               scrollState: nil,
                               didTapAddTab: false,
-                              urlRequest: nil)
+                              urlRequest: nil,
+                              tabGroups: state.tabGroups,
+                              selectedTabGroupID: state.selectedTabGroupID,
+                              isSelectingTabs: state.isSelectingTabs,
+                              selectedTabIDs: state.selectedTabIDs)
     }
 
     static func createTabScrollBehavior(

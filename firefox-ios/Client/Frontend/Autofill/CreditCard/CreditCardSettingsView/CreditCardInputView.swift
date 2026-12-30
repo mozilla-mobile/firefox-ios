@@ -42,17 +42,10 @@ struct CreditCardInputView: ThemeableView {
     }
 
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack {
-                bodyContent
-            }
-            .listenToThemeChanges(in: self, theme: $theme)
-        } else {
-            NavigationView {
-                bodyContent
-            }
-            .listenToThemeChanges(in: self, theme: $theme)
+        NavigationStack {
+            bodyContent
         }
+        .listenToThemeChanges(in: self, theme: $theme)
     }
 
     private var bodyContent: some View {

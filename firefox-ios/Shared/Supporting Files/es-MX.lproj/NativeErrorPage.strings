@@ -1,3 +1,6 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "La URL que utiliza %1$@ para contectarte a tu cuenta de Mozilla no funciona.\n\nPuedes intentar iniciar sesión y luego volver a %1$@.";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Avanzado";
 

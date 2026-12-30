@@ -284,10 +284,9 @@ private extension WallpaperSettingsViewModel {
         let a11yId = "\(a11yIds.card)_\(indexPath.section)_\(indexPath.row)"
         let a11yLabel = "\(collectionPresentation(for: collection).title) \(indexPath.row + 1)"
 
-        let cellViewModel = WallpaperCellViewModel(image: wallpaper.thumbnail,
-                                                   a11yId: a11yId,
-                                                   a11yLabel: a11yLabel)
-        return cellViewModel
+        return WallpaperCellViewModel(image: wallpaper.thumbnail,
+                                      a11yId: a11yId,
+                                      a11yLabel: a11yLabel)
     }
 
     func updateCurrentWallpaper(for wallpaper: Wallpaper,

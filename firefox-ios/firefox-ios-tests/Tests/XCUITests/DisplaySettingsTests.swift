@@ -9,11 +9,8 @@ class DisplaySettingTests: BaseTestCase {
 
     override func setUp() async throws {
         // Fresh install the app
-        // removeApp() does not work on iOS 15 and 16 intermittently
         if name.contains("testCheckDisplaySettingsDefault") {
-            if #available(iOS 17, *) {
-                removeApp()
-            }
+            removeApp()
         }
         // The app is correctly installed
         try await super.setUp()
@@ -29,17 +26,8 @@ class DisplaySettingTests: BaseTestCase {
     func testCheckDisplaySettingsDefault() {
         launchIntoSettings()
         settingScreen.navigateToDisplaySettings()
-        waitForElementsToExist(
-            [
-                app.navigationBars["Appearance"],
-                app.buttons[AccessibilityIdentifiers.Settings.Appearance.automaticThemeView]
-            ]
-        )
-        if #available(iOS 17, *) {
-            waitForElementsToExist([app.switches[AccessibilityIdentifiers.Settings.Appearance.darkModeToggle]])
-        } else {
-            waitForElementsToExist([app.buttons[AccessibilityIdentifiers.Settings.Appearance.darkModeToggle]])
-        }
+        settingScreen.assertAppearanceScreenIsShown()
+        settingScreen.assertDarkModeToggleExists()
 
         settingScreen.assertAutomaticThemeSelected()
         settingScreen.assertLightThemeSelected(false)

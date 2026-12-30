@@ -13,13 +13,14 @@ enum LensTestUtility {
         case noState
     }
 
-    // MARK: Randomly populated states for tests (so you can ensure non-default states are not returned)
+    // MARK: Randomly populated states for tests (so you can ensure non-default states are returned)
 
     static func searchBarStateFactory(isCenterSearchEnabled: Bool) -> SearchBarState {
         return SearchBarState(
             windowUUID: .XCTestDefaultUUID,
-            isShowingCenterSearchBar: isCenterSearchEnabled,
-            isHomepageVisible: false
+            isCenterSearchEnabled: isCenterSearchEnabled,
+            startAnimatingEmbeddedSearchBarToTop: false,
+            startAnimatingEmbeddedToRealAddressBarSwap: false
         )
     }
 
@@ -36,6 +37,7 @@ enum LensTestUtility {
             notificationCardState: NotificationCardState(windowUUID: .XCTestDefaultUUID),
             messageState: MessageCardState(windowUUID: .XCTestDefaultUUID),
             topSitesState: TopSitesSectionState(windowUUID: .XCTestDefaultUUID),
+            webWidgetState: WebWidgetState(windowUUID: .XCTestDefaultUUID),
             searchBarState: searchBarState,
             jumpBackInState: JumpBackInSectionState(windowUUID: .XCTestDefaultUUID),
             trackerBlockerModuleState: TrackerBlockerModuleState(windowUUID: .XCTestDefaultUUID),

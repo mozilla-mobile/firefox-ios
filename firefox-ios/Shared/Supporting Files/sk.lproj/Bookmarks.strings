@@ -8,7 +8,7 @@
 "Bookmarks.EmptyState.Root.Body.v135" = "Ukladajte si stránky počas prehliadania. Vezmeme aj záložky z iných synchronizovaných zariadení.";
 
 /* The body text for the placeholder screen shown when the user is signed out and there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. */
-"Bookmarks.EmptyState.Root.BodySignedOut.v135" = "Ukladajte si stránky počas prehliadania. Alebo sa prihláste sa a získajte záložky z iných synchronizovaných zariadení.";
+"Bookmarks.EmptyState.Root.BodySignedOut.v135" = "Ukladajte si stránky počas prehliadania. Alebo sa prihláste a získajte záložky z iných synchronizovaných zariadení.";
 
 /* The button title for the sign in button on the placeholder screen shown when there are no saved bookmarks, located at the root level of the bookmarks panel within the library modal. This button triggers the sign in flow, allowing users to sign in to their Mozilla Account to sync data. In this string, "Sync" is used as a verb, and is capitalized as per convention to title case text for buttons in iOS */
 "Bookmarks.EmptyState.Root.ButtonTitle.v136" = "Prihlásiť sa a synchronizovať";
@@ -38,7 +38,7 @@
 "Bookmarks.Menu.EditBookmarkAllFoldersLabel.v154" = "Všetky priečinky";
 
 /* Link that expands the collapsed Location summary into the full folder picker in the New/Edit Folder screen. */
-"Bookmarks.Menu.EditBookmarkChangeLocationLabel.v154" = "Zmeniť lokalitu";
+"Bookmarks.Menu.EditBookmarkChangeLocationLabel.v154" = "Zmeniť umiestnenie";
 
 /* Header denoting that the proceeding folders in the parent folder selector table of the Edit Bookmarks Screen are folders shared with desktop. */
 "Bookmarks.Menu.EditBookmarkDesktopBookmarksLabel.v136" = "ZÁLOŽKY NA STOLNOM POČÍTAČI";

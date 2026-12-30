@@ -1,0 +1,9 @@
+/* On the Privacy Dashboard popup, the title text for the bar & label showing how many fingerprinter's we've blocked. */
+"PrivacyDashboard.Fingerprinters.v155" = "ඇඟිලි සටහන්";
+
+/* On the Privacy Dashboard popup, the title text for the bar & label showing how many social media trackers we've blocked. */
+"PrivacyDashboard.SocialTrackers.v155" = "සමාජ මාධ්‍ය ලුහුබැඳීම්";
+
+/* On the Privacy Dashboard popup, the title text for the bar & label showing how much tracking content we've blocked. */
+"PrivacyDashboard.TrackingContent.v155" = "ලුහුබැඳීමේ අන්තර්ගතය";
+

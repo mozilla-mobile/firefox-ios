@@ -26,6 +26,7 @@ public enum PrefsKeys {
     public static let RustSyncManagerPersistedState = "rustSyncManagerPersistedStateKey"
     public static let LoginsHaveBeenVerified = "loginsHaveBeenVerified"
     public static let CreditCardsHaveBeenVerified = "creditCardsHaveBeenVerified"
+    public static let PerDeviceSyncEnabled = "perDeviceSyncEnabled"
 
     public static let KeyLastSyncFinishTime = "lastSyncFinishTime"
     public static let KeyDefaultHomePageURL = "KeyDefaultHomePageURL"
@@ -284,6 +285,7 @@ public enum PrefsKeys {
 
     // Used to only show the Default Browser Banner, in Main Menu, until is dismissed by the user
     public static let defaultBrowserBannerShown = "defaultBrowserBannerShownKey"
+    public static let perDeviceSyncBannerDismissed = "perDeviceSyncBannerDismissed"
 
     // Count of distinct active days
     public static let onboardingActiveDayCount = "onboardingActiveDayCount"

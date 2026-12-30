@@ -41,12 +41,14 @@ final class MainMenuScreen {
 		BaseTestCase().waitForElementsToExist(elements)
 	}
 
-	func dismissMenu() {
-		app.otherElements["PopoverDismissRegion"].firstMatch.tap()
-	}
+    /// Taps outside the menu. Needed on the homepage, whose menu has no header and so no close button.
+    func dismissMenu() {
+        sel.DISMISS_REGION.element(in: app).waitAndTap()
+        assertMenuIsDismissed()
+    }
 
-    /// Unlike dismissMenu(), never lands on a menu row: below iOS 26 the dismiss region's center
-    /// sits over the sheet.
+    /// Prefer this over dismissMenu() on websites: below iOS 26 the dismiss region's center sits over
+    /// the taller website menu.
     func closeMenu() {
         sel.CLOSE_BUTTON.element(in: app).waitAndTap()
         assertMenuIsDismissed()
@@ -106,9 +108,20 @@ final class MainMenuScreen {
         bookmarks.waitAndTap()
     }
 
-    /// Taps "More" to show the expanded options; iOS 16 reopens the menu already expanded.
+    /// Taps "More" to show the expanded options, unless they are already shown.
     func expandMenuIfNeeded() {
         expandTabMenuIfNeeded(in: app)
+    }
+
+    func tapPageZoom() {
+        sel.PAGE_ZOOM.element(in: app).waitAndTap()
+    }
+
+    func tapPrint() {
+        let print = sel.PRINT.element(in: app)
+        print.mozWaitForElementToExist()
+        print.waitForFrameToSettle()
+        print.waitAndTap()
     }
 
     func tapFindInPage() {

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import XCTest
+
 @MainActor
 final class HistoryScreen {
     private let app: XCUIApplication
@@ -56,6 +58,18 @@ final class HistoryScreen {
 
     func assertExampleEntryRemoved() {
         BaseTestCase().mozWaitForElementToNotExist(historyEntryExample)
+    }
+
+    /// Counts the table's children from a single snapshot, avoiding slow per-element queries.
+    func assertHistoryListSnapshotChildCount(_ expected: Int) {
+        let historyTable = sel.HISTORY_TABLE.element(in: app).firstMatch
+        BaseTestCase().mozWaitForElementToExist(historyTable)
+        do {
+            let count = try historyTable.snapshot().children.count
+            XCTAssertEqual(count, expected, "There should be \(expected) entries in the history list")
+        } catch {
+            XCTFail("Failed to take snapshot: \(error)")
+        }
     }
 
     func assertEmptyMessageVisible() {

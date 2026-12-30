@@ -35,6 +35,11 @@ final class BrowserScreen {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    func assertAddressBarDoesNotContain(_ value: String) {
+        let current = getAddressBarElement().value as? String ?? ""
+        XCTAssertFalse(current.contains(value), "The address bar should not contain '\(value)', found '\(current)'")
+    }
+
     /// Exact-match variant of `assertAddressBarContains`. Needed when the point of the assertion is
     /// that the toolbar shows *only* the domain: a substring check on the domain also passes when
     /// the full URL is displayed, so it could never catch the difference.
@@ -44,6 +49,19 @@ final class BrowserScreen {
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: addressBar)
         guard XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed else {
             XCTFail("Expected the address bar to show '\(expected)', found '\(addressBar.value as? String ?? "nil")'")
+            return
+        }
+    }
+
+    /// Negative variant of `assertAddressBarValueEquals`: waits for `expected`, then checks it holds for
+    /// `stableDuration`, so a late inline autocompletion still fails the check.
+    func assertAddressBarValueStaysEqual(_ expected: String, for stableDuration: TimeInterval = 2) {
+        assertAddressBarValueEquals(expected)
+        let changes = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value != %@", expected),
+                                                object: addressBar)
+        changes.isInverted = true
+        guard XCTWaiter().wait(for: [changes], timeout: stableDuration) == .completed else {
+            XCTFail("Expected the address bar to stay '\(expected)', found '\(addressBar.value as? String ?? "nil")'")
             return
         }
     }
@@ -476,26 +494,20 @@ final class BrowserScreen {
         } else {
             addressBar.press(forDuration: 1)
         }
-        if #unavailable(iOS 16) {
-            // The edit callout is a system menu item on iOS 15 rather than an otherElements
-            // button, and a longer press starts a drag lift instead of showing the callout.
-            let pasteMenuItem = app.menuItems["Paste"]
-            if !pasteMenuItem.exists {
-                addressBar.press(forDuration: 0.8)
-            }
-            pasteMenuItem.waitAndTap()
-        } else {
-            let pasteButton = sel.PASTE_BUTTON.element(in: app)
-            if !pasteButton.exists {
-                addressBar.press(forDuration: 1)
-            }
-            pasteButton.waitAndTap()
+        let pasteButton = sel.PASTE_BUTTON.element(in: app)
+        if !pasteButton.exists {
+            addressBar.press(forDuration: 1)
         }
+        pasteButton.waitAndTap()
         BaseTestCase().mozWaitForValueContains(addressBar, value: value)
     }
 
     func typeOnSearchBar(text: String) {
         addressBar.typeText(text)
+    }
+
+    func tapKeyboardGoButton() {
+        sel.KEYBOARD_GO_BUTTON.element(in: app).waitAndTap()
     }
 
     /// Re-submits the address bar's current URL, which reloads the page.
@@ -562,6 +574,13 @@ final class BrowserScreen {
         webView.swipeUp()
     }
 
+    func scrollPageUp() {
+        let webView = sel.WEB_VIEW.element(in: app)
+        BaseTestCase().mozWaitForElementToExist(webView)
+        webView.swipeDown()
+        webView.swipeDown()
+    }
+
     func assertPrivateBrowsingLabelExist() {
         let privateBrowsing = sel.PRIVATE_BROWSING.element(in: app)
         BaseTestCase().mozWaitForElementToExist(privateBrowsing)
@@ -575,7 +594,7 @@ final class BrowserScreen {
         sel.CANCEL_BUTTON_URL_BAR.element(in: app).tapIfExists()
     }
 
-    /// On iOS 16 the first Cancel tap right after a new tab opens is swallowed, leaving the keyboard up,
+    /// Retries Cancel in case a tap right after a new tab opens is swallowed, leaving the keyboard up,
     /// which clips the lower homepage sections out of the accessibility tree.
     func dismissURLBarOverlay(maxAttempts: Int = 3) {
         for _ in 0..<maxAttempts {
@@ -789,7 +808,11 @@ final class BrowserScreen {
         app.webViews.buttons[buttonText].waitAndTap()
     }
 
-    func assertWebElements(shouldExist: Bool = true, _ elements: XCUIElement..., timeout: TimeInterval = TIMEOUT_LONG) {
+    private func assertWebElements(
+        shouldExist: Bool = true,
+        _ elements: XCUIElement...,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
         let base = BaseTestCase()
         for element in elements {
             if shouldExist {
@@ -798,6 +821,29 @@ final class BrowserScreen {
                 base.mozWaitForElementToNotExist(element, timeout: timeout)
             }
         }
+    }
+
+    /// An element in the web view, matched by its type and its label, identifier or placeholder.
+    typealias WebViewElement = (type: XCUIElement.ElementType, label: String)
+
+    func assertWebViewElements(
+        _ elements: [WebViewElement],
+        shouldExist: Bool = true,
+        timeout: TimeInterval = TIMEOUT_LONG
+    ) {
+        for (type, label) in elements {
+            let element = sel.webViewElement(type, labeled: label).element(in: app)
+            assertWebElements(shouldExist: shouldExist, element, timeout: timeout)
+        }
+    }
+
+    func assertWebViewImageExists(timeout: TimeInterval = TIMEOUT_LONG) {
+        assertWebElements(sel.WEB_VIEW_IMAGE.element(in: app), timeout: timeout)
+    }
+
+    /// Non-failing wait for the progress indicator to disappear; returns whether it did within `timeout`.
+    func pageFinishesLoading(within timeout: TimeInterval) -> Bool {
+        sel.PROGRESS_INDICATOR.element(in: app).mozWaitForElementToNotExist(timeout: timeout, failOnTimeout: false)
     }
 
     enum SuggestKind {

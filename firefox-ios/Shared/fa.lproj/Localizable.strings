@@ -989,7 +989,7 @@
 "ScanQRCode.Error.OK.Button" = "باشد";
 
 /* Text for the instructions label, displayed in the QR scanner view */
-"ScanQRCode.Instructions.Label" = "برای اسکن کدQR را با قاب تنظیم کنید";
+"ScanQRCode.Instructions.Label" = "برای اسکن کد QR را با قاب تنظیم کنید";
 
 /* Text of the prompt that is shown to the user when the data is invalid */
 "ScanQRCode.InvalidDataError.Message" = "اطلاعات معتبر نیست";
@@ -1064,7 +1064,7 @@
 "SendTo.DeviceList.Text" = "دستگاه‌های در دسترس:";
 
 /* Message in error prompt explaining why the URL is invalid. */
-"SendTo.Error.Message" = "تنها پیوند‌های HTTPوHTTPS قادر به اشتراک گذاشتن هستند.";
+"SendTo.Error.Message" = "تنها پیوند‌های HTTP و HTTPS قادر به هم‌رسانی هستند.";
 
 /* OK button to dismiss the error prompt. */
 "SendTo.Error.OK.Button" = "تایید";
@@ -1796,7 +1796,7 @@
 "Web content" = "محتوا وب";
 
 /* See http://mzl.la/1LXbDOL */
-"Welcome to your Reading List" = "به نمای خواندن خوش‌ آمدید";
+"Welcome to your Reading List" = "به فهرست خواندنی خوش آمدید";
 
 /* Restore Tabs Prompt Title */
 "Well, this is embarrassing." = "راستش، بسیار متاسفیم.";

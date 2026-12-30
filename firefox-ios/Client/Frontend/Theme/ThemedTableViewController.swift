@@ -25,7 +25,7 @@ class ThemedTableViewController: UITableViewController, Themeable, InjectedTheme
     enum UX {
         static let horizontalMargin: CGFloat = 15
         static func tableViewStyleForCurrentOS(with style: UITableView.Style) -> UITableView.Style {
-            guard #available(iOS 26.0, *) else { return style }
+            guard #available(iOS 26.0, *), style == .grouped else { return style }
             return .insetGrouped
         }
         static var cellSeparatorInsetForCurrentOS: UIEdgeInsets {

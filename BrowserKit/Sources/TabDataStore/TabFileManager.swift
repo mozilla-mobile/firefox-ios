@@ -150,8 +150,7 @@ public struct DefaultTabFileManager: TabFileManager {
     public func getWindowDataFromPath(path: URL) throws -> WindowData? {
         do {
             let data = try Data(contentsOf: path)
-            let windowData = try JSONDecoder().decode(WindowData.self, from: data)
-            return windowData
+            return try JSONDecoder().decode(WindowData.self, from: data)
         } catch {
             logger.log("Error decoding window data: \(error)",
                        level: .warning,

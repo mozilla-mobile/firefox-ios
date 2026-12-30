@@ -40,6 +40,7 @@ enum FeatureFlagID: String, CaseIterable {
     case homepageAnimatedCenterSearchBar
     case homepageStoryCategories
     case homepageTrackerBlockerModule
+    case homepageWebWidget
     case hostedSummarizer
     case hostedSummarizerShakeGesture
     case hostedSummarizerToolbarEntrypoint
@@ -53,6 +54,7 @@ enum FeatureFlagID: String, CaseIterable {
     case newBookmarkFolderTree
     case novaDesign
     case novaPrivateThemeOverride
+    case perDeviceSync
     case privacyDashboard
     case quickAnswers
     case quickAnswersOptInRedesign
@@ -71,7 +73,6 @@ enum FeatureFlagID: String, CaseIterable {
     case summarizerAppAttestAuth
     case summarizerLanguageExpansion
     case summarizerPermissiveGuardrails
-    case syncStringUpdates
     case tabGroups
     case tabScrollRefactorFeature
     case tabTrayiPadUIExperiments
@@ -90,6 +91,7 @@ enum FeatureFlagID: String, CaseIterable {
     case vpnLeakGuardToast
     case vpnOnboardingSheet
     case vpnReconnectAtLaunch
+    case vpnReloadAfterExpiredPass
     case vpnStatusPill
     case wallpaperEngagementSheet
     case waybackMachine
@@ -147,6 +149,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .homepageAnimatedCenterSearchBar,
                 .homepageStoryCategories,
                 .homepageTrackerBlockerModule,
+                .homepageWebWidget,
                 .hostedSummarizer,
                 .httpsUpgrade,
                 .improvedAppStoreReviewTriggerFeature,
@@ -156,6 +159,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .nativeErrorPage,
                 .newBookmarkFolderTree,
                 .novaPrivateThemeOverride,
+                .perDeviceSync,
                 .privacyDashboard,
                 .quickAnswers,
                 .quickAnswersOptInRedesign,
@@ -170,7 +174,6 @@ enum FeatureFlagID: String, CaseIterable {
                 .summarizerAppAttestAuth,
                 .summarizerLanguageExpansion,
                 .summarizerPermissiveGuardrails,
-                .syncStringUpdates,
                 .tabGroups,
                 .tabScrollRefactorFeature,
                 .tabTrayScreenshotButtonStyle,
@@ -184,6 +187,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .vpnLeakGuardToast,
                 .vpnOnboardingSheet,
                 .vpnReconnectAtLaunch,
+                .vpnReloadAfterExpiredPass,
                 .vpnStatusPill,
                 .waybackMachine,
                 .webViewDocumentFetchRefactor:

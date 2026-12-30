@@ -7,7 +7,7 @@ import Security
 import Storage
 
 struct InstallationHistory: Codable, Equatable {
-    let installCounter: Int64
+    let installCounter: UInt64
     let lastSeenDate: Date
 }
 

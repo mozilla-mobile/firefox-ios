@@ -8,6 +8,10 @@ protocol FirefoxHomePageSelectorsSet {
     var TOPSITES_ITEMCELL: Selector { get }
     var BOOKMARKS_ITEMCELL: Selector { get }
     var BOOKMARKS_SHOW_ALL_BUTTON: Selector { get }
+    var BOOKMARKS_OPEN_IN_NEW_TAB: Selector { get }
+    var BOOKMARKS_OPEN_IN_PRIVATE_TAB: Selector { get }
+    var BOOKMARKS_REMOVE_BOOKMARK: Selector { get }
+    var BOOKMARKS_SHARE: Selector { get }
     var all: [Selector] { get }
 }
 
@@ -16,6 +20,11 @@ struct FirefoxHomePageSelectors: FirefoxHomePageSelectorsSet {
         static let topSites_ItemCell = AccessibilityIdentifiers.FirefoxHomepage.TopSites.itemCell
         static let bookmarks_ItemCell = AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.itemCell
         static let bookmarks_ShowAllButton = AccessibilityIdentifiers.FirefoxHomepage.MoreButtons.bookmarks
+        static let bookmarks_OpenInNewTab = AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.ContextMenu.openInNewTab
+        static let bookmarks_OpenInPrivateTab =
+            AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.ContextMenu.openInPrivateTab
+        static let bookmarks_RemoveBookmark = AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.ContextMenu.removeBookmark
+        static let bookmarks_Share = AccessibilityIdentifiers.FirefoxHomepage.Bookmarks.ContextMenu.share
     }
 
     let TOPSITES_ITEMCELL = Selector.linkById(
@@ -37,5 +46,39 @@ struct FirefoxHomePageSelectors: FirefoxHomePageSelectorsSet {
         groups: ["FxHomepage"]
     )
 
-    var all: [Selector] { [TOPSITES_ITEMCELL, BOOKMARKS_ITEMCELL, BOOKMARKS_SHOW_ALL_BUTTON] }
+    let BOOKMARKS_OPEN_IN_NEW_TAB = Selector.buttonId(
+        IDs.bookmarks_OpenInNewTab,
+        description: "Open in New Tab option in the homepage Bookmarks context menu",
+        groups: ["FxHomepage"]
+    )
+
+    let BOOKMARKS_OPEN_IN_PRIVATE_TAB = Selector.buttonId(
+        IDs.bookmarks_OpenInPrivateTab,
+        description: "Open in Private Tab option in the homepage Bookmarks context menu",
+        groups: ["FxHomepage"]
+    )
+
+    let BOOKMARKS_REMOVE_BOOKMARK = Selector.buttonId(
+        IDs.bookmarks_RemoveBookmark,
+        description: "Remove Bookmark option in the homepage Bookmarks context menu",
+        groups: ["FxHomepage"]
+    )
+
+    let BOOKMARKS_SHARE = Selector.buttonId(
+        IDs.bookmarks_Share,
+        description: "Share option in the homepage Bookmarks context menu",
+        groups: ["FxHomepage"]
+    )
+
+    var all: [Selector] {
+        [
+            TOPSITES_ITEMCELL,
+            BOOKMARKS_ITEMCELL,
+            BOOKMARKS_SHOW_ALL_BUTTON,
+            BOOKMARKS_OPEN_IN_NEW_TAB,
+            BOOKMARKS_OPEN_IN_PRIVATE_TAB,
+            BOOKMARKS_REMOVE_BOOKMARK,
+            BOOKMARKS_SHARE
+        ]
+    }
 }

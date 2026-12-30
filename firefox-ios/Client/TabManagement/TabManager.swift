@@ -18,6 +18,7 @@ enum TabsDeletionPeriod: String {
 // MARK: - TabManager protocol
 @MainActor
 protocol TabManager: AnyObject {
+    var tabGroupManager: (any TabGroupManaging)? { get }
     nonisolated var windowUUID: WindowUUID { get }
     var isRestoringTabs: Bool { get }
     var tabRestoreHasFinished: Bool { get }
@@ -31,6 +32,38 @@ protocol TabManager: AnyObject {
 
     subscript(webView: WKWebView) -> Tab? { get }
 
+    // MARK: - Tab Groups
+    /// The group this window shows, or nil for All Tabs. It follows the selected normal tab.
+    var selectedTabGroupID: TabGroupID? { get }
+    /// The groups this window lists: the groups of its normal tabs, and the selected group.
+    var tabGroups: [TabGroup] { get }
+    /// The normal tabs of the selected group, or the ungrouped normal tabs for All Tabs.
+    var tabsInSelectedTabGroup: [Tab] { get }
+    /// The tabs browsed alongside the selected tab: the private tabs, or the normal tabs of its group.
+    var tabsInCurrentGroup: [Tab] { get }
+    /// The number of normal tabs shown in All Tabs.
+    var ungroupedTabCount: Int { get }
+    /// The group of a normal tab, or nil when the tab is private or its group is not in the loaded catalog.
+    func tabGroupID(of tab: Tab) -> TabGroupID?
+    /// The group of one of this window's normal tabs.
+    func tabGroupID(for tabID: TabUUID) -> TabGroupID?
+    /// Whether tabs can move to the group, which is always true for All Tabs.
+    func canMoveTabs(toGroup groupID: TabGroupID?) -> Bool
+    /// The group a new normal tab joins: the group of `parent`, else of the selected normal tab, else the selected group.
+    func groupIDForNewTab(after parent: Tab?) -> TabGroupID?
+    /// Closes this window's tabs in the group, then removes the group.
+    func deleteTabGroup(_ groupID: TabGroupID) throws
+    /// Moves this window's tabs in the group to All Tabs, then removes the group.
+    func ungroupTabGroup(_ groupID: TabGroupID) throws
+    /// Shows the group, or All Tabs when nil. With `selectingTab`, also selects the tab last used there, or a new one.
+    func selectTabGroup(_ groupID: TabGroupID?, selectingTab: Bool)
+    /// Creates a group with the given normal tabs and shows it. Returns nil when the name is blank.
+    @discardableResult
+    func createTabGroup(name: String, icon: TabGroupIcon, color: CodableColor, tabIDs: [TabUUID]) -> TabGroupID?
+    func updateTabGroup(_ groupID: TabGroupID, name: String, icon: TabGroupIcon, color: CodableColor)
+    /// Moves normal tabs to the group, or to All Tabs when nil. The selected tab takes its new group along.
+    func moveTabs(_ tabIDs: [TabUUID], toGroup groupID: TabGroupID?)
+
     // MARK: - Add/Remove Delegate
     func addDelegate(_ delegate: TabManagerDelegate)
     func setNavigationDelegate(_ delegate: WKNavigationDelegate)
@@ -43,7 +76,8 @@ protocol TabManager: AnyObject {
     ///   - tab: The tab to select.
     ///   - previous: The tab to treat as the previously selected tab..
     ///   - immediatePreservation: When `true`, tab state is persisted synchronously instead of being deferred.
-    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool)
+    ///   - updateLastExecutedTime: Whether this selection counts as using the tab.
+    func selectTab(_ tab: Tab?, previous: Tab?, immediatePreservation: Bool, updateLastExecutedTime: Bool)
 
     // MARK: - Add Tab
 
@@ -74,7 +108,7 @@ protocol TabManager: AnyObject {
 
     // MARK: - Remove tab
 
-    /// Remove tab option using tabUUID.
+    /// Remove tab option using tabUUID. With Tab Groups, a closed selected tab is replaced from its group.
     /// - Parameter tabUUID: UUID from the tab
     func removeTab(_ tabUUID: TabUUID)
 
@@ -107,6 +141,12 @@ protocol TabManager: AnyObject {
     /// restored from the tab session store on selection. Tabs whose UUID already exists are skipped.
     /// - Parameter tabDataList: the tab data collected from the other windows being merged.
     func addTabs(fromWindowMergeData tabDataList: [TabData])
+
+    /// The groups of this window's tabs, to move with them into another window.
+    func tabGroupDataForWindowMerge() -> [TabGroupData]
+
+    /// Adds the groups of tabs moved here from another window. Call it before adding the tabs.
+    func addTabGroups(fromWindowMergeData tabGroupData: [TabGroupData])
 
     /// Empties this window's tab list after its tabs were copied into another window by
     /// `tabDataForWindowMerge()`. The tabs' session data and screenshots are deliberately left on
@@ -158,6 +198,9 @@ protocol TabManager: AnyObject {
     /// back/forward list across the change.
     func restoreSelectedTabForProxyChange()
 
+    /// Reloads the selected tab if it's showing an error page with the given error code.
+    func reloadSelectedTabIfShowingError(code: Int)
+
     /// ADR 0008: load `tab`'s screenshot from disk if it isn't already in memory. Intended for
     /// just-in-time loading driven by the tab tray's prefetch data source. No-op if the tab
     /// already has a screenshot.
@@ -165,12 +208,32 @@ protocol TabManager: AnyObject {
 }
 
 extension TabManager {
-    func selectTab(_ tab: Tab?, previous: Tab? = nil, immediatePreservation: Bool = false) {
-        selectTab(tab, previous: previous, immediatePreservation: immediatePreservation)
+    func selectTab(_ tab: Tab?,
+                   previous: Tab? = nil,
+                   immediatePreservation: Bool = false,
+                   updateLastExecutedTime: Bool = true) {
+        selectTab(tab,
+                  previous: previous,
+                  immediatePreservation: immediatePreservation,
+                  updateLastExecutedTime: updateLastExecutedTime)
     }
 
     func preserveTabs(immediate: Bool = false) {
         preserveTabs(immediate: immediate)
+    }
+
+    /// Adds a tab to the group a new tab joins, see `groupIDForNewTab(after:)`.
+    @discardableResult
+    func addTab(_ request: URLRequest? = nil,
+                afterTab: Tab? = nil,
+                zombie: Bool = false,
+                isPrivate: Bool = false
+    ) -> Tab {
+        addTab(request,
+               afterTab: afterTab,
+               zombie: zombie,
+               isPrivate: isPrivate,
+               groupID: isPrivate ? nil : groupIDForNewTab(after: afterTab))
     }
 
     @discardableResult
@@ -178,7 +241,7 @@ extension TabManager {
                 afterTab: Tab? = nil,
                 zombie: Bool = false,
                 isPrivate: Bool = false,
-                groupID: TabGroupID? = nil
+                groupID: TabGroupID?
     ) -> Tab {
         addTab(request,
                afterTab: afterTab,
@@ -189,5 +252,13 @@ extension TabManager {
 
     func addTabsForURLs(_ urls: [URL], zombie: Bool, shouldSelectTab: Bool = true, isPrivate: Bool = false) {
         addTabsForURLs(urls, zombie: zombie, shouldSelectTab: shouldSelectTab, isPrivate: isPrivate)
+    }
+
+    @discardableResult
+    func createTabGroup(name: String,
+                        icon: TabGroupIcon = TabGroup.defaultIcon,
+                        color: CodableColor = TabGroup.defaultColor,
+                        tabIDs: [TabUUID] = []) -> TabGroupID? {
+        createTabGroup(name: name, icon: icon, color: color, tabIDs: tabIDs)
     }
 }

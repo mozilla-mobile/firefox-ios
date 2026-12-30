@@ -1,0 +1,213 @@
+/* VoiceOver label for a checkmark button. It returns to browsing from the open tabs screen, finishes tab selection, closes the selected tabs panel, or saves changes in the tab group editor. */
+"TabGroups.Accessibility.DoneButton.v163" = "අහවරයි";
+
+/* VoiceOver label for the plus button in the toolbar below the grid of open tabs. Opens a new tab. */
+"TabGroups.Accessibility.NewTabButton.v163" = "නව පටිත්ත";
+
+/* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
+"TabGroups.Accessibility.OptionsButton.v163" = "පටිති සමූහ විකල්ප";
+
+/* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
+"TabGroups.Cancel.v163" = "අවලංගු";
+
+/* Menu action in the open tabs screen and the browser toolbar. Closes all tabs in the current group, or all ungrouped tabs when viewing that list. %@ is the number of tabs. It can be 1. */
+"TabGroups.CloseAllTabs.v163" = "සියලු පටිති වසන්න (%@)";
+
+/* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
+"TabGroups.CloseSelectionButton.v163" = "වසන්න";
+
+/* VoiceOver label for the blue color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Blue.v163" = "නිල්";
+
+/* VoiceOver label for the default, no-color option in the tab group color picker. */
+"TabGroups.ColorNames.Default.v163" = "පෙරනිමි, වර්ණයක් නැත";
+
+/* VoiceOver label for the gray color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Gray.v163" = "අළු";
+
+/* VoiceOver label for the green color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Green.v163" = "කොළ";
+
+/* VoiceOver label for the orange color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Orange.v163" = "තැඹිලි";
+
+/* VoiceOver label for the pink color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Pink.v163" = "රෝස";
+
+/* VoiceOver label for the purple color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Purple.v163" = "දම්";
+
+/* VoiceOver label for the red color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Red.v163" = "රතු";
+
+/* VoiceOver label for the yellow color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Yellow.v163" = "කහ";
+
+/* Button in the confirmation dialogue that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteConfirmation.ConfirmButton.v163" = "මකන්න";
+
+/* Item in tab group management menu. Destructive action that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteGroup.v163" = "මකන්න";
+
+/* Title of the dialogue window to confirm deleting a tab group. %@ is the name of the tab group as defined by the user. */
+"TabGroups.DeleteGroupTitle.v163" = "“%@” මකන්නද?";
+
+/* Tab selection mode - Button that clears the current tab selection. */
+"TabGroups.DeselectAll.v163" = "සියල්ල නොතෝරන්න";
+
+/* Quick action in tab group management menu. Opens the tab group editing panel. */
+"TabGroups.EditGroup.v163" = "සංස්කරණය";
+
+/* Title of the panel for editing an existing tab group. */
+"TabGroups.EditTabGroupTitle.v163" = "පටිති සමූහය සංස්කරණය";
+
+/* Placeholder for the required name field in the new or edit tab group panel. */
+"TabGroups.GroupName.v163" = "සමූහයේ නම";
+
+/* VoiceOver label for the artist’s paint palette icon in the tab group icon picker. */
+"TabGroups.IconNames.ArtPalette.v163" = "වර්ණ එලකය";
+
+/* VoiceOver label for the bed icon option in the tab group icon picker. */
+"TabGroups.IconNames.Bed.v163" = "ඇඳ";
+
+/* VoiceOver label for the lightning bolt icon in the tab group icon picker. */
+"TabGroups.IconNames.Bolt.v163" = "අකුණු සැරය";
+
+/* VoiceOver label for the book icon option in the tab group icon picker. */
+"TabGroups.IconNames.Book.v163" = "පොත";
+
+/* VoiceOver label for the briefcase icon option in the tab group icon picker. */
+"TabGroups.IconNames.Briefcase.v163" = "ලිපිපැස";
+
+/* VoiceOver label for the car icon option in the tab group icon picker. */
+"TabGroups.IconNames.Car.v163" = "රථය";
+
+/* VoiceOver label for the shopping cart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cart.v163" = "බඩුපැස";
+
+/* VoiceOver label for the bar chart icon in the tab group icon picker. */
+"TabGroups.IconNames.Chart.v163" = "තීරු ප්‍රස්තාරය";
+
+/* VoiceOver label for the cloud icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cloud.v163" = "වලාකුළ";
+
+/* VoiceOver label for the game controller icon in the tab group icon picker. */
+"TabGroups.IconNames.Controller.v163" = "පාලකය";
+
+/* VoiceOver label for the default tab stack icon option in the tab group icon picker. */
+"TabGroups.IconNames.Default.v163" = "පෙරනිමි, පටිති අට්ටිය";
+
+/* VoiceOver label for the graduation cap icon in the tab group icon picker. */
+"TabGroups.IconNames.Education.v163" = "අධ්‍යාපනය";
+
+/* VoiceOver label for the fire icon option in the tab group icon picker. */
+"TabGroups.IconNames.Fire.v163" = "ගින්න";
+
+/* VoiceOver label for the flower icon option in the tab group icon picker. */
+"TabGroups.IconNames.Flower.v163" = "මල";
+
+/* VoiceOver label for the gift icon option in the tab group icon picker. */
+"TabGroups.IconNames.Gift.v163" = "ත්‍යාගය";
+
+/* VoiceOver label for the hammer icon option in the tab group icon picker. */
+"TabGroups.IconNames.Hammer.v163" = "මිටිය";
+
+/* VoiceOver label for the headphones icon option in the tab group icon picker. */
+"TabGroups.IconNames.Headphones.v163" = "ඉස් බණුව";
+
+/* VoiceOver label for the heart icon option in the tab group icon picker. */
+"TabGroups.IconNames.Heart.v163" = "හදවත";
+
+/* VoiceOver label for the house icon option in the tab group icon picker. */
+"TabGroups.IconNames.House.v163" = "නිවස";
+
+/* VoiceOver label for the photograph icon in the tab group icon picker. */
+"TabGroups.IconNames.Image.v163" = "රූපය";
+
+/* VoiceOver label for the lightbulb icon option in the tab group icon picker. */
+"TabGroups.IconNames.Lightbulb.v163" = "විදුලි බුබුල";
+
+/* VoiceOver label for the map icon option in the tab group icon picker. */
+"TabGroups.IconNames.Map.v163" = "සිතියම";
+
+/* VoiceOver label for the people icon option in the tab group icon picker. */
+"TabGroups.IconNames.People.v163" = "මිනිසුන්";
+
+/* VoiceOver label for the airplane icon option in the tab group icon picker. */
+"TabGroups.IconNames.Plane.v163" = "ගුවන් යානය";
+
+/* VoiceOver label for the heartbeat line icon in the tab group icon picker. */
+"TabGroups.IconNames.PulseLine.v163" = "ස්පන්දන රේඛාව";
+
+/* VoiceOver label for the smiling face icon in the tab group icon picker. */
+"TabGroups.IconNames.Smiley.v163" = "සිනහව";
+
+/* VoiceOver label for the sparkles icon option in the tab group icon picker. */
+"TabGroups.IconNames.Sparkles.v163" = "දිලිසීම";
+
+/* VoiceOver label for the star icon option in the tab group icon picker. */
+"TabGroups.IconNames.Star.v163" = "තරුව";
+
+/* Heading of the management menu. %@ is the group name entered by the user, or the localized label for the default tab list, such as “All Tabs (20)”. */
+"TabGroups.ManageTitle.v163" = "“%@” කළමනාකරණය";
+
+/* Tab selection mode - Button to batch move the selected tabs to another group. When tapped, opens the group selection menu. */
+"TabGroups.MoveSelectionButton.v163" = "ගෙනයන්න";
+
+/* Tab context menu item. Opens a secondary menu that allows the user to choose the tab group to which the selected tab will be moved. */
+"TabGroups.MoveTab.v163" = "පටිත්ත ගෙනයන්න";
+
+/* Tab selection mode. Heading of the menu for choosing where to move the selected tabs. The menu lists available tab groups and the ungrouped tab list. %@ is the number of selected tabs. It can be 1. Keep the heading short, for example “Destination for tabs (3)…”. */
+"TabGroups.MoveTabsToTitle.v163" = "මෙයට පටිති (%@) ගෙනයන්න…";
+
+/* Tab context menu item. Displayed when no tab groups exist. Opens the panel to create a new group, and moves the tab into it. */
+"TabGroups.MoveTabToNewGroup.v163" = "පටිත්ත නව සමූහයකට ගෙනයන්න…";
+
+/* Toolbar menu item. Displayed when there are no existing tab groups. Opens the panel to create a new group and moves the current tab into it. */
+"TabGroups.MoveToNewTabGroup.v163" = "නව පටිති සමූහයට ගෙනයන්න…";
+
+/* Toolbar menu item. Opens a secondary menu that allows the user to move the current tab into another tab group. */
+"TabGroups.MoveToTabGroup.v163" = "පටිති සමූහයට ගෙනයන්න";
+
+/* Menu item for creating a group as part of another action, such as moving tabs or opening a link. The ellipsis indicates that the user creates the group before the original action is completed. */
+"TabGroups.NewTabGroupMenu.v163" = "නව පටිති සමූහය…";
+
+/* Menu item in the tab group switcher that starts creating an empty tab group. */
+"TabGroups.NewTabGroupSwitcherMenu.v163" = "නව පටිති සමූහය";
+
+/* Title of the panel for creating a new tab group. */
+"TabGroups.NewTabGroupTitle.v163" = "නව පටිති සමූහය";
+
+/* Context menu item for a web link. Opens the panel to create a new tab group, then opens the link in a new tab in the newly created group. */
+"TabGroups.OpenInNewTabGroup.v163" = "නව පටිති සමූහයක අරින්න…";
+
+/* Context menu item for a web link. Opens a secondary menu that allows the user to choose the tab group in which to open the link. */
+"TabGroups.OpenInTabGroup.v163" = "පටිති සමූහයක අරින්න";
+
+/* Tab selection mode - Button that selects all the tabs in the current group (or in the list of ungrouped tabs). */
+"TabGroups.SelectAll.v163" = "සියල්ල තෝරන්න";
+
+/* Tab selection mode - Title of the panel containing selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.SelectedTabsTitle.v163" = "තේරූ පටිති (%@)";
+
+/* Item in tab group management menu. Switches the interface to tab selection mode (tapping a tab marks it as selected instead of opening it). Batch actions (like Close or Move) can then be applied to selected tabs. */
+"TabGroups.SelectTabs.v163" = "පටිති තෝරන්න";
+
+/* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
+"TabGroups.SelectTabsPrompt.v163" = "පටිති තෝරන්න";
+
+/* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
+"TabGroups.ShareGroup.v163" = "සමූහය බෙදාගන්න";
+
+/* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
+"TabGroups.ShowSelections.v163" = "තේරීම් පෙන්වන්න (%@)";
+
+/* Item in the tab group management menu. Deletes a tab group but keeps its tabs open. */
+"TabGroups.Ungroup.v163" = "අසමූහනය";
+
+/* Button in the confirmation dialogue that removes the tab group and keeps its tabs open. */
+"TabGroups.UngroupConfirmation.ConfirmButton.v163" = "අසමූහනය";
+
+/* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
+"TabGroups.UngroupedTabsTitle.v163" = "සියලු පටිති (%@)";
+

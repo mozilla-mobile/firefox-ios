@@ -105,7 +105,7 @@ struct StoreTests {
         isReturnToAnswerEnabled: Bool = false,
         isReturningToAnswer: Bool = false
     ) -> Store {
-        let subject = Store(
+        return Store(
             prefs: prefs,
             sessionStorage: sessionStorage,
             feature: QuickAnswersFeature(
@@ -116,6 +116,5 @@ struct StoreTests {
             ),
             isReturningToAnswer: isReturningToAnswer
         )
-        return subject
     }
 }

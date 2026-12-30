@@ -213,10 +213,9 @@ class MockDownloadFileFetcher: DownloadFileFetcher {
 
     private func createDownloadedFile(for date: Date, index: Int) -> DownloadedFile {
         let url = URL(string: "https://test\(index).file.com")!
-        let downloadedFile = DownloadedFile(path: url,
-                                            size: 20,
-                                            lastModified: date)
-        return downloadedFile
+        return DownloadedFile(path: url,
+                              size: 20,
+                              lastModified: date)
     }
 }
 

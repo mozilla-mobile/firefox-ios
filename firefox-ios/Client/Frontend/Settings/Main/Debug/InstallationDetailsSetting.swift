@@ -10,9 +10,14 @@ final class InstallationDetailsSetting: HiddenSetting {
     private let historyStore: InstallationHistoryStoring
     private let installationPrefs: Prefs
 
-    init(settings: SettingsTableViewController,
-         historyStore: InstallationHistoryStoring = InstallationHistoryStore(),
-         installationPrefs: Prefs = NSUserDefaultsPrefs(prefix: "installationTelemetry", userDefaults: .standard)) {
+    init(
+        settings: SettingsTableViewController,
+        historyStore: InstallationHistoryStoring = InstallationHistoryStore(),
+        installationPrefs: Prefs = NSUserDefaultsPrefs(
+            prefix: InstallationTelemetryService.installationTelemetryServiceUserDefaultsPrefix,
+            userDefaults: .standard
+        )
+    ) {
         self.historyStore = historyStore
         self.installationPrefs = installationPrefs
         super.init(settings: settings)

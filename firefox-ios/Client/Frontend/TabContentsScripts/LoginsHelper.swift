@@ -226,8 +226,7 @@ class LoginsHelper: @unchecked Sendable, TabContentScript {
     private func parseFieldFocusMessage(from dictionary: [String: Any]) -> FieldFocusMessage? {
         do {
             let data = try JSONSerialization.data(withJSONObject: dictionary, options: [])
-            let message = try JSONDecoder().decode(FieldFocusMessage.self, from: data)
-            return message
+            return try JSONDecoder().decode(FieldFocusMessage.self, from: data)
         } catch {
             logger.log("Unable to decode message body in logins helper",
                        level: .warning,

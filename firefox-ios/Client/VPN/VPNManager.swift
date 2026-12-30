@@ -66,13 +66,11 @@ enum VPNError: Error {
     case tokenProviderUnavailable
 }
 
-@available(iOS 17.0, *)
 @MainActor
 protocol ProxyConfigurator {
     func applyProxyConfigurations(_ configs: [ProxyConfiguration], forcingSessionReset: Bool)
 }
 
-@available(iOS 17.0, *)
 struct DefaultProxyConfigurator: ProxyConfigurator {
     func applyProxyConfigurations(_ configs: [ProxyConfiguration], forcingSessionReset: Bool) {
         DefaultWKEngineConfigurationProvider.applyProxyConfigurations(configs, forcingSessionReset: forcingSessionReset)
@@ -80,7 +78,6 @@ struct DefaultProxyConfigurator: ProxyConfigurator {
     }
 }
 
-@available(iOS 17.0, *)
 @Observable
 final class VPNManager: VPNRunnable {
     private let logger: Logger
@@ -91,6 +88,7 @@ final class VPNManager: VPNRunnable {
     private let proxyApplier: ProxyConfigurator
     private let prefs: Prefs
     private let leakNoticeTracker: ProxyLeakGuardNoticeTracker
+    private let featureFlagsProvider: FeatureFlagProviding
     private let eventsContinuation: AsyncStream<VPNEvent>.Continuation
     let events: AsyncStream<VPNEvent>
 
@@ -141,6 +139,8 @@ final class VPNManager: VPNRunnable {
     /// Most recently applied pass, used to resume rotation when returning to the foreground.
     private var latestPass: VPNProxyPass?
     private var isRotationPaused = false
+    /// Set when the app resumed with an expired pass, so loads made before the next rotation failed.
+    private var shouldReloadAfterFreshPass = false
 
     init(
         logger: Logger = DefaultLogger.shared,
@@ -150,7 +150,8 @@ final class VPNManager: VPNRunnable {
         authCreator: VPNAuthCreating = VPNAuthCreator(telemetry: DefaultVPNTelemetry()),
         serverManager: VPNServerManaging? = nil,
         proxyApplier: ProxyConfigurator = DefaultProxyConfigurator(),
-        leakNoticeTracker: ProxyLeakGuardNoticeTracker = .shared
+        leakNoticeTracker: ProxyLeakGuardNoticeTracker = .shared,
+        featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve()
     ) {
         self.logger = logger
         self.environment = VPNEnvironment(prefs: profile.prefs)
@@ -163,6 +164,7 @@ final class VPNManager: VPNRunnable {
         self.proxyApplier = proxyApplier
         self.prefs = profile.prefs
         self.leakNoticeTracker = leakNoticeTracker
+        self.featureFlagsProvider = featureFlagsProvider
         let (events, eventsContinuation) = AsyncStream<VPNEvent>.makeStream()
         self.events = events
         self.eventsContinuation = eventsContinuation
@@ -291,6 +293,7 @@ final class VPNManager: VPNRunnable {
     /// `VPNGuardian.rotationTimeout` and fails the rotation on resume, so rotation only runs in the foreground.
     func pauseRotation() {
         isRotationPaused = true
+        shouldReloadAfterFreshPass = false
         rotationTask?.cancel()
         rotationTask = nil
     }
@@ -299,6 +302,8 @@ final class VPNManager: VPNRunnable {
     func resumeRotation() {
         isRotationPaused = false
         guard rotationTask == nil, isRunning, let latestPass else { return }
+        shouldReloadAfterFreshPass = featureFlagsProvider.isEnabled(.vpnReloadAfterExpiredPass)
+            && latestPass.expiresAt <= Date()
         startPassRotation(after: latestPass)
     }
 
@@ -356,6 +361,10 @@ final class VPNManager: VPNRunnable {
                         level: .info,
                         category: .vpn
                     )
+                    if self.shouldReloadAfterFreshPass {
+                        self.shouldReloadAfterFreshPass = false
+                        self.reloadTabsShowingVPNConnectionError()
+                    }
                 }
             } catch VPNAuthError.quotaExceeded(let usage) {
                 self?.logger.log("Pass rotation stopped: quota exceeded", level: .warning, category: .vpn)
@@ -395,6 +404,13 @@ final class VPNManager: VPNRunnable {
     private func restoreSelectedTabs() {
         for tabManager in windowManager.allWindowTabManagers() {
             tabManager.restoreSelectedTabForProxyChange()
+        }
+    }
+
+    /// Retries selected tabs whose load failed with the expired pass.
+    private func reloadTabsShowingVPNConnectionError() {
+        for tabManager in windowManager.allWindowTabManagers() {
+            tabManager.reloadSelectedTabIfShowingError(code: NSURLErrorCannotConnectToHost)
         }
     }
 

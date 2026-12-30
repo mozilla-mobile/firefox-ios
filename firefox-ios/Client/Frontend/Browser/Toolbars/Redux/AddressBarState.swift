@@ -124,7 +124,21 @@ struct AddressBarState: StateType, Sendable, Equatable {
     static let reducer: Reducer<Self> = (legacyReducer, modernReducer)
 
     static let modernReducer: ReducerMethod<Self> = { state, action, actionWindowUUID in
-        guard let action = action as? ToolbarModernAction else { return defaultState(from: state) }
+        guard actionWindowUUID == .unavailable || actionWindowUUID == state.windowUUID else {
+            return defaultState(from: state)
+        }
+
+        if let action = action as? ToolbarMiddlewareModernAction {
+            return handleToolbarMiddlewareModern(state: state, action: action)
+        } else if let action = action as? ToolbarModernAction {
+            return handleToolbarModernAction(state: state, action: action)
+        } else {
+            return defaultState(from: state)
+        }
+    }
+
+    @MainActor
+    private static func handleToolbarModernAction(state: Self, action: ToolbarModernAction) -> Self {
         switch action {
         case .didKeyboardRequestChange(let shouldShow):
             return state.copy(shouldShowKeyboard: shouldShow)
@@ -140,14 +154,26 @@ struct AddressBarState: StateType, Sendable, Equatable {
             return handleSearchTermDidChangeAction(state: state, isEmpty: isEmpty)
         case .searchTermDidClear:
             return handleSearchTermDidClearAction(state: state)
+        case .didStartEditingUrl(let searchTerm):
+            return handleDidStartEditingUrlAction(state: state, searchTerm: searchTerm)
         case .websiteLoadingStateDidChange(let isLoading):
             return state.copy(isLoading: isLoading)
         case .canSummarizeDidChange(let canSummarize):
             return state.copy(canSummarize: canSummarize)
         case .readerModeStateDidChange(let readerModeState):
             return state.copy(readerModeState: readerModeState)
+        case .urlDidChange(let configuration):
+            return handleUrlDidChangeAction(state: state, configuration: configuration)
         default:
             return defaultState(from: state)
+        }
+    }
+
+    @MainActor
+    private static func handleToolbarMiddlewareModern(state: Self, action: ToolbarMiddlewareModernAction) -> Self {
+        switch action {
+        case .didLoadToolbars(let configuration):
+            return handleDidLoadToolbarsAction(state: state, configuration: configuration)
         }
     }
 
@@ -159,9 +185,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
         }
 
         switch action.actionType {
-        case ToolbarActionType.didLoadToolbars:
-            return handleDidLoadToolbarsAction(state: state, action: action)
-
         // Translation related actions
         case TranslationsActionType.didStartTranslatingPage,
             TranslationsActionType.translationCompleted,
@@ -169,15 +192,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
             TranslationsActionType.didReceiveErrorTranslating,
             TranslationsActionType.didTranslationSettingsChange:
             return handleLeadingPageTranslationAction(state: state, action: action)
-
-        case ToolbarActionType.urlDidChange:
-            return handleUrlDidChangeAction(state: state, action: action)
-
-        case ToolbarActionType.didStartEditingUrl:
-            return handleDidStartEditingUrlAction(state: state, action: action)
-
-        case ToolbarActionType.didStartTyping:
-            return handleDidStartTypingAction(state: state, action: action)
 
         case SearchEngineSelectionActionType.didTapSearchEngine:
             return handleDidTapSearchEngine(state: state, action: action)
@@ -193,27 +207,11 @@ struct AddressBarState: StateType, Sendable, Equatable {
         }
     }
 
-    @MainActor
-    private static func handleDidLoadToolbarsAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction else { return defaultState(from: state) }
-
-        return state
-            .copy(editingAccessoryAction: nil)
-            .copy(url: nil)
-            .copy(searchTerm: nil)
-            .copy(hasOnlySecureContent: nil)
-            .copy(isWebsiteMode: false)
-            .copy(safeListedURLImageName: nil)
-            .copy(isEditing: false)
-            .copy(shouldShowKeyboard: false)
-            .copy(shouldSelectSearchTerm: false)
-            .copy(isLoading: false)
-            .copy(readerModeState: nil)
-            .copy(canSummarize: false)
-            .copy(translationConfiguration: nil)
-            .copy(didStartTyping: false)
-            .copy(isEmptySearch: true)
-            .copy(isNovaDesignEnabled: toolbarAction.isNovaDesignEnabled ?? state.isNovaDesignEnabled)
+    // The address bar state is created fresh with the toolbar component right before `browserDidLoad`
+    // is dispatched, so every other property is already at its initial value. Only the values that
+    // come from outside of the state need to be applied.
+    private static func handleDidLoadToolbarsAction(state: Self, configuration: ToolbarLoadConfiguration) -> Self {
+        return state.copy(isNovaDesignEnabled: configuration.isNovaDesignEnabled)
     }
 
     @MainActor
@@ -228,31 +226,18 @@ struct AddressBarState: StateType, Sendable, Equatable {
     }
 
     @MainActor
-    private static func handleUrlDidChangeAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction else { return defaultState(from: state) }
-
-        let isEmptySearch = toolbarAction.url == nil
-        let translationConfiguration = resolveTranslationConfig(from: toolbarAction,
-                                                                existingConfig: state.translationConfiguration)
-
-        return state
-            .copy(url: toolbarAction.url)
-            .copy(searchTerm: nil)
-            .copy(hasOnlySecureContent: toolbarAction.hasOnlySecureContent ?? state.hasOnlySecureContent)
-            .copy(isWebsiteMode: toolbarAction.isWebsiteMode ?? state.isWebsiteMode)
-            .copy(safeListedURLImageName: toolbarAction.safeListedURLImageName)
-            .copy(translationConfiguration: translationConfiguration)
-            .copy(isEmptySearch: isEmptySearch)
-    }
-
-    private static func resolveTranslationConfig(
-        from action: ToolbarAction,
-        existingConfig: TranslationConfiguration?
-    ) -> TranslationConfiguration? {
-        // The action's config is authoritative — it carries the originating tab's persisted state
-        // (see `Tab.translationConfiguration`). Inheriting the existing Redux state here would leak
+    private static func handleUrlDidChangeAction(state: Self, configuration: URLDidChangeConfiguration) -> Self {
+        // The configuration's translation config is authoritative — it carries the originating tab's persisted
+        // state (see `Tab.translationConfiguration`). Inheriting the existing Redux state here would leak
         // the previous tab's icon onto a new tab whose own state is nil (FXIOS-15606).
-        return action.translationConfiguration ?? existingConfig
+        return state
+            .copy(url: configuration.url)
+            .copy(searchTerm: nil)
+            .copy(hasOnlySecureContent: configuration.hasOnlySecureContent ?? state.hasOnlySecureContent)
+            .copy(isWebsiteMode: configuration.isWebsiteMode ?? state.isWebsiteMode)
+            .copy(safeListedURLImageName: configuration.safeListedURLImageName)
+            .copy(translationConfiguration: configuration.translationConfiguration ?? state.translationConfiguration)
+            .copy(isEmptySearch: configuration.url == nil)
     }
 
     @MainActor
@@ -270,19 +255,17 @@ struct AddressBarState: StateType, Sendable, Equatable {
     }
 
     @MainActor
-    private static func handleDidStartEditingUrlAction(state: Self, action: Action) -> Self {
-        guard let toolbarAction = action as? ToolbarAction else { return defaultState(from: state) }
-
-        let searchTerm = toolbarAction.searchTerm ?? state.searchTerm
+    private static func handleDidStartEditingUrlAction(state: Self, searchTerm actionSearchTerm: String?) -> Self {
+        // A nil `searchTerm` means the dispatcher has no search term, so keep the one in state and fall back
+        // to the URL otherwise. For example, after Paste `searchTermDidSet` seeds the term and the text field then
+        // begins editing, which dispatches this action with nil.
+        let searchTerm = actionSearchTerm ?? state.searchTerm
         let locationText = searchTerm ?? state.url?.absoluteString
         let isEmptySearch = locationText == nil || locationText?.isEmpty == true
-        // This action always puts the address bar into editing mode.
-        // Declared once and reused so the actions computed here can never drift out of sync
-        let isEditing = true
 
         return state
             .copy(searchTerm: searchTerm)
-            .copy(isEditing: isEditing)
+            .copy(isEditing: true)
             .copy(shouldShowKeyboard: true)
             .copy(shouldSelectSearchTerm: true)
             .copy(didStartTyping: false)
@@ -320,14 +303,6 @@ struct AddressBarState: StateType, Sendable, Equatable {
             .copy(shouldSelectSearchTerm: false)
             .copy(didStartTyping: true)
             .copy(isEmptySearch: isEmpty)
-    }
-
-    private static func handleDidStartTypingAction(state: Self, action: Action) -> Self {
-        guard action is ToolbarAction else { return defaultState(from: state) }
-
-        return state
-            .copy(shouldSelectSearchTerm: false)
-            .copy(didStartTyping: true)
     }
 
     private static func handleDidTapSearchEngine(state: Self, action: Action) -> Self {

@@ -1,6 +1,21 @@
+/* Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick an image from their library to use as a custom wallpaper. */
+"Wallpapers.AddPhoto.A11yLabel.v162" = "Pridať obrázok";
+
+/* Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none. */
+"Wallpapers.DeleteCustomWallpaper.v162" = "Odstrániť";
+
+/* Custom wallpaper editor: Accessibility label of the checkmark button that confirms the positioned photo as the wallpaper. */
+"Wallpapers.Editor.Confirm.A11yLabel.v162" = "Nastaviť ako tapetu";
+
 /* New wallpapers bottom banner: Primary button - tapping it opens the wallpaper settings screen. */
 "Wallpapers.EngagementSheet.Button.v161" = "Preskúmať tapety";
 
 /* New wallpapers bottom banner: Title of the banner announcing new designs so users can personalize their experience. %@ is the app name (e.g. Firefox). */
 "Wallpapers.EngagementSheet.Title.v161" = "Vyskúšajte nové tapety a prispôsobte si %@ podľa seba";
+
+/* Custom wallpaper: Message of the alert shown when the image picked from the library can't be loaded. */
+"Wallpapers.PhotoLoadError.Message.v162" = "Vyberte si iný obrázok.";
+
+/* Custom wallpaper: Title of the alert shown when the image picked from the library can't be loaded. */
+"Wallpapers.PhotoLoadError.Title.v162" = "Obrázok sa nepodarilo načítať";
 

@@ -11,12 +11,14 @@ import VPNKit
 class VPNDebugSetting: HiddenSetting {
     fileprivate let prefs: Prefs = { return (AppContainer.shared.resolve() as Profile).prefs }()
     fileprivate let creator: VPNAuthCreating
+    private weak var presenter: SettingsTableViewController?
 
     init(
         settings: SettingsTableViewController,
         creator: VPNAuthCreating = VPNAuthCreator(telemetry: DefaultVPNTelemetry())
     ) {
         self.creator = creator
+        self.presenter = settings
         super.init(settings: settings)
     }
 
@@ -111,9 +113,10 @@ class VPNDebugSetting: HiddenSetting {
 
     @MainActor
     fileprivate func present(title: String, message: String) {
+        guard let presenter, presenter.viewIfLoaded?.window != nil else { return }
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default))
-        settings.present(alert, animated: true)
+        presenter.present(alert, animated: true)
     }
 }
 
@@ -316,6 +319,21 @@ final class SimulateVPNConnectionFailureSetting: HiddenSetting {
         )
         alert.addAction(UIAlertAction(title: "OK", style: .default))
         settings.present(alert, animated: true)
+    }
+}
+
+/// Shows the VPN status pill on the next foreground, without waiting for the inactivity threshold.
+final class SkipVPNStatusPillInactivityThresholdSetting: HiddenSetting {
+    override var title: NSAttributedString? {
+        guard let theme else { return nil }
+        return NSAttributedString(
+            string: "VPN: Show Status Pill on Next Foreground",
+            attributes: [NSAttributedString.Key.foregroundColor: theme.colors.textPrimary]
+        )
+    }
+
+    override func onClick(_ navigationController: UINavigationController?) {
+        VPNStatusPillPresenter.skipNextInactivityThreshold = true
     }
 }
 

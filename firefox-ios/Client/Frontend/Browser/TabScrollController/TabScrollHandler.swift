@@ -38,6 +38,8 @@ final class TabScrollHandler: NSObject,
         func showToolbar()
         @MainActor
         func hideToolbar()
+        @MainActor
+        var isKeyboardShowingWithBottomAddressBar: Bool { get }
     }
 
     private enum UX {
@@ -112,10 +114,11 @@ final class TabScrollHandler: NSObject,
     }
 
     /// Returns true when the scrollview contentSize height is bigger than viewport height plus delta
-    /// and voice over is turned off
+    /// and voice over is turned off and, with a bottom address bar, the keyboard is hidden
     var shouldUpdateUIWhenScrolling: Bool {
         let voiceOverOff = !UIAccessibility.isVoiceOverRunning
-        return hasScrollableContent && voiceOverOff
+        let isKeyboardShowingWithBottomAddressBar = delegate?.isKeyboardShowingWithBottomAddressBar ?? false
+        return hasScrollableContent && voiceOverOff && !isKeyboardShowingWithBottomAddressBar
     }
 
     // If scrollview contentSize is bigger than scrollview height scroll is enabled
@@ -325,8 +328,7 @@ final class TabScrollHandler: NSObject,
                                          delta: CGFloat) -> Bool {
         guard shouldUpdateUIWhenScrolling else { return false }
 
-        let isSignificantScroll = abs(delta) > UX.minimumScrollThreshold
-        return isSignificantScroll
+        return abs(delta) > UX.minimumScrollThreshold
     }
 
     private func reload() {
@@ -348,9 +350,7 @@ final class TabScrollHandler: NSObject,
     /// 1. If the content is scrollable (taller than the view).
     /// 2. The user has scrolled to (or beyond) the bottom.
     private func scrollReachBottom() -> Bool {
-        let isMaxContentOffset = contentOffset.y > (contentSize.height - scrollViewHeight)
-
-        return isMaxContentOffset
+        return contentOffset.y > (contentSize.height - scrollViewHeight)
     }
 
     /// Updates the display state of the toolbar based on the scroll positions of various UI components.

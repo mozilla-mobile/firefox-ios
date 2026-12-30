@@ -57,7 +57,7 @@ class MockThemeManager: ThemeManager {
 
     func applyThemeUpdatesToWindows() { }
 
-    func systemThemeChanged() {}
+    func systemAppearanceDidChange(for window: UUID) { }
 
     func setSystemTheme(isOn: Bool) {
         systemThemeIsOn = isOn

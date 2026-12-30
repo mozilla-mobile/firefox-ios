@@ -4,6 +4,19 @@
 
 import Foundation
 
+/// Firefox history storage used by imports.
+public protocol BrowserDataHistoryImportStorage: Sendable {
+    /// Records one visit at its original time.
+    func addVisit(_ visit: BrowserTransferHistoryVisit) async throws
+}
+
+/// Firefox reading list storage used by imports.
+public protocol BrowserDataReadingListImportStorage: Sendable {
+    /// Adds the item unless its URL is already saved, keeping the saved item's reading state.
+    /// Returns `false` when the URL was already present.
+    func addItem(_ item: BrowserTransferReadingListItem) async throws -> Bool
+}
+
 /// One incoming import record, already translated from BrowserKit.
 struct BrowserDataImportItem: Sendable {
     enum Payload: Sendable {
@@ -12,6 +25,8 @@ struct BrowserDataImportItem: Sendable {
         /// A supported record that could not be mapped, such as a bookmark link without a URL.
         case invalid
         case bookmark(BrowserTransferBookmark)
+        case historyVisit(BrowserTransferHistoryVisit)
+        case readingListItem(BrowserTransferReadingListItem)
     }
 
     let sourceBrowserName: String?
@@ -24,14 +39,20 @@ struct BrowserDataImportItem: Sendable {
 /// The import still succeeds when at least one record was saved, and fails with `savingFailed` only when none was.
 struct BrowserDataImportSession {
     private let bookmarkStorage: BrowserDataBookmarkImportStorage
+    private let historyStorage: BrowserDataHistoryImportStorage
+    private let readingListStorage: BrowserDataReadingListImportStorage
     /// Bookmarks are kept in memory until the stream ends so their hierarchy can be resolved.
     private let maximumBookmarkCount: Int
 
     init(
         bookmarkStorage: BrowserDataBookmarkImportStorage,
+        historyStorage: BrowserDataHistoryImportStorage,
+        readingListStorage: BrowserDataReadingListImportStorage,
         maximumBookmarkCount: Int = 100_000
     ) {
         self.bookmarkStorage = bookmarkStorage
+        self.historyStorage = historyStorage
+        self.readingListStorage = readingListStorage
         self.maximumBookmarkCount = maximumBookmarkCount
     }
 
@@ -46,6 +67,8 @@ struct BrowserDataImportSession {
         var apiCompleted = false
         var cancelled = false
         var bookmarks: [BrowserTransferBookmark] = []
+        var savedVisitCount = 0
+        var savedReadingListCount = 0
 
         do {
             for try await item in records {
@@ -68,6 +91,21 @@ struct BrowserDataImportSession {
                         continue
                     }
                     bookmarks.append(bookmark)
+                case .historyVisit(let visit):
+                    do {
+                        try await historyStorage.addVisit(visit)
+                        savedVisitCount += 1
+                    } catch {
+                        hasSkippedRecords = true
+                    }
+                case .readingListItem(let readingListItem):
+                    do {
+                        if try await readingListStorage.addItem(readingListItem) {
+                            savedReadingListCount += 1
+                        }
+                    } catch {
+                        hasSkippedRecords = true
+                    }
                 }
             }
             if Task.isCancelled {
@@ -85,7 +123,8 @@ struct BrowserDataImportSession {
 
         let bookmarkOutcome = await BrowserDataBookmarkImporter(storage: bookmarkStorage)
             .save(bookmarks)
-        if (hasSkippedRecords || bookmarkOutcome.failed) && bookmarkOutcome.savedCount == 0 {
+        let savedCount = bookmarkOutcome.savedCount + savedVisitCount + savedReadingListCount
+        if (hasSkippedRecords || bookmarkOutcome.failed) && savedCount == 0 {
             failure = failure ?? .savingFailed
         }
         guard !cancelled else { return nil }
@@ -93,7 +132,7 @@ struct BrowserDataImportSession {
         return BrowserTransferResult(
             apiCompleted: apiCompleted,
             outcome: failure.map { .failure($0) } ?? .success,
-            recordCount: bookmarkOutcome.savedCount,
+            recordCount: savedCount,
             sourceBrowserName: hasConflictingSourceNames ? nil : sourceName
         )
     }

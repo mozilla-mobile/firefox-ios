@@ -61,13 +61,8 @@ final class WebsiteDataScreen {
     func waitUntilListIsReady(timeout: TimeInterval = TIMEOUT) {
         BaseTestCase().mozWaitForElementToExist(sel.TABLE_WEBSITE_DATA.element(in: app), timeout: timeout)
 
-        if #available(iOS 17, *) {
-            let circleInCells = sel.circleImageInsideCells(app)
-            BaseTestCase().mozWaitForElementToExist(circleInCells, timeout: timeout)
-        } else {
-            let anyBtn = sel.anyTableButton(app)
-            BaseTestCase().mozWaitForElementToExist(anyBtn, timeout: timeout)
-        }
+        let circleInCells = sel.circleImageInsideCells(app)
+        BaseTestCase().mozWaitForElementToExist(circleInCells, timeout: timeout)
     }
 
     func expandShowMoreIfNeeded() {
@@ -88,14 +83,8 @@ final class WebsiteDataScreen {
     }
 
     func assertWebsiteDataVisible(timeout: TimeInterval = TIMEOUT) {
-        if #available(iOS 17, *) {
-            let circle = sel.circleImageInsideCells(app)
-            BaseTestCase().mozWaitForElementToExist(circle, timeout: timeout)
-            XCTAssertTrue(circle.exists, "Expected circle image inside cells")
-        } else {
-            let exampleText = sel.STATIC_TEXT_EXAMPLE_IN_CELL.element(in: app)
-            BaseTestCase().mozWaitForElementToExist(exampleText, timeout: timeout)
-            XCTAssertTrue(exampleText.exists, "Expected a staticText 'example.com' inside a cell")
-        }
+        let circle = sel.circleImageInsideCells(app)
+        BaseTestCase().mozWaitForElementToExist(circle, timeout: timeout)
+        XCTAssertTrue(circle.exists, "Expected circle image inside cells")
     }
 }

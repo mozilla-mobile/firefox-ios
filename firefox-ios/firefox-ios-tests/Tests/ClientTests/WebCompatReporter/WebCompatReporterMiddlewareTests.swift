@@ -387,7 +387,7 @@ final class WebCompatReporterMiddlewareTests: XCTestCase, StoreTestUtility {
     private func createSubject(selectedTab: Tab? = nil) -> WebCompatReporterMiddleware {
         let tabManager = MockTabManager()
         tabManager.selectedTab = selectedTab
-        let subject = WebCompatReporterMiddleware(
+        return WebCompatReporterMiddleware(
             windowManager: MockWindowManager(
                 wrappedManager: WindowManagerImplementation(),
                 tabManager: tabManager
@@ -396,8 +396,6 @@ final class WebCompatReporterMiddlewareTests: XCTestCase, StoreTestUtility {
             telemetry: WebCompatReporterTelemetry(gleanWrapper: gleanWrapper),
             pageContextReader: pageContextReader
         )
-
-        return subject
     }
 }
 

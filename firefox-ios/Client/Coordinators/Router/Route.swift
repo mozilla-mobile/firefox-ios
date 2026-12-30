@@ -119,6 +119,7 @@ enum Route {
         case wallpaper
         case rateApp
         case translation
+        case vpn
     }
 
     /// An enumeration representing different actions that can be performed within the application.

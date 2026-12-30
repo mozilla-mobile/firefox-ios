@@ -19,6 +19,7 @@ class RustSyncManagerAPITests: XCTestCase {
                                            failures: [:],
                                            persistedState: "",
                                            declined: nil,
+                                           accountEngineChoices: nil,
                                            nextSyncAllowedAt: nil,
                                            telemetryJson: "{\"version\": \"invalidVersion\"}")
         self.rustSyncManagerApi

@@ -13,6 +13,7 @@ class JumpBackInTests: FeatureFlaggedTestBase {
     private var contextMenuScreen: ContextMenuScreen!
     private var firefoxHomePageScreen: FirefoxHomePageScreen!
     private var homepageSettingsScreen: HomepageSettingsScreen!
+    private var settingScreen: SettingScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -23,6 +24,7 @@ class JumpBackInTests: FeatureFlaggedTestBase {
         contextMenuScreen = ContextMenuScreen(app: app)
         firefoxHomePageScreen = FirefoxHomePageScreen(app: app)
         homepageSettingsScreen = HomepageSettingsScreen(app: app)
+        settingScreen = SettingScreen(app: app)
     }
 
     func prepareTest() {
@@ -58,8 +60,8 @@ class JumpBackInTests: FeatureFlaggedTestBase {
         jumpBackInScreen.assertSectionNotExists()
 
         // The toggle is still offered in Settings, switched off
-        navigator.nowAt(NewTabScreen)
-        navigator.goto(HomeSettings)
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.openHomepageSettings()
         homepageSettingsScreen.assertJumpBackInToggleExists()
         homepageSettingsScreen.assertJumpBackInToggleIsDisabled()
     }
@@ -70,7 +72,6 @@ class JumpBackInTests: FeatureFlaggedTestBase {
         // On homepage, go to the "Jump back in" section and long tap on one of the links
         browserScreen.navigateToURL(path(forTestPage: TestPages.exampleHTML))
         browserScreen.longPressLink(named: website_2["link"]!, duration: 2)
-        mozWaitForElementToExist(app.otherElements.collectionViews.element(boundBy: 0))
         contextMenuScreen.tapOpenInNewTab()
         waitUntilPageLoad()
         openNewTabFromTabTray()

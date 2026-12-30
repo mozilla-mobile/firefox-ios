@@ -92,7 +92,7 @@ struct DefaultSummarizerNimbusUtils: FeatureFlaggable, SummarizerNimbusUtils {
         if isLanguageExpansionEnabled {
             return appleIntelligenceUtil.isAppleIntelligenceAvailable
         }
-        let isEngLang = localeProvider.current.languageCode == "en"
+        let isEngLang = localeProvider.current.language.languageCode?.identifier == "en"
         return isEngLang && appleIntelligenceUtil.isAppleIntelligenceAvailable
     }
 

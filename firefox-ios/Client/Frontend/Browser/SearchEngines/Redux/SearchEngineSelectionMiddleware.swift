@@ -41,8 +41,7 @@ final class SearchEngineSelectionMiddleware {
 
         case SearchEngineSelectionActionType.didTapSearchEngine:
             // Trigger editing in the toolbar
-            let action = ToolbarAction(windowUUID: action.windowUUID, actionType: ToolbarActionType.didStartEditingUrl)
-            store.dispatch(action)
+            store.dispatch(ToolbarModernAction.didStartEditingUrl(searchTerm: nil), forWindowUUID: action.windowUUID)
 
         default:
             break

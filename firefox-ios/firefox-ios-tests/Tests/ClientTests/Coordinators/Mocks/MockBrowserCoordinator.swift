@@ -187,7 +187,7 @@ class MockBrowserCoordinator: BrowserNavigationHandler,
         showTermsOfUseCalled += 1
     }
 
-    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL, title: String) {
+    func showCertificatesFromErrorPage(errorPageURL: URL, originalURL: URL) {
         showCertificatesFromErrorPageCalled += 1
     }
 

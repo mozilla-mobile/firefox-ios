@@ -55,7 +55,6 @@ struct NavigationDestination: Equatable {
     let visitType: VisitType?
     let contextMenuConfiguration: ContextMenuConfiguration?
     let errorPageURL: URL?
-    let certificateTitle: String?
 
     init(
         _ destination: BrowserNavigationDestination,
@@ -66,7 +65,6 @@ struct NavigationDestination: Equatable {
         visitType: VisitType? = nil,
         contextMenuConfiguration: ContextMenuConfiguration? = nil,
         errorPageURL: URL? = nil,
-        certificateTitle: String? = nil
     ) {
         self.destination = destination
         self.url = url
@@ -76,6 +74,5 @@ struct NavigationDestination: Equatable {
         self.visitType = visitType
         self.contextMenuConfiguration = contextMenuConfiguration
         self.errorPageURL = errorPageURL
-        self.certificateTitle = certificateTitle
     }
 }

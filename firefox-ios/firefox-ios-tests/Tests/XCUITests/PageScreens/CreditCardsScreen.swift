@@ -22,7 +22,6 @@ final class CreditCardsScreen {
     private var autofillTitle: XCUIElement { sel.AUTOFILL_TITLE.element(in: app) }
     private var saveAutofillSwitch: XCUIElement { sel.SAVE_AUTOFILL_SWITCH.element(in: app) }
     private var useSavedCardButton: XCUIElement { sel.USE_SAVED_CARD_BUTTON.element(in: app) }
-    private var cardNumber: XCUIElement { sel.CARD_NUMBER_STATIC_TEXT.element(in: app) }
     private var cardNumberTextField: XCUIElement { sel.CARD_NUMBER_TEXT_FIELD.element(in: app)}
 
     func getSaveAndFillSwitch() -> XCUIElement {
@@ -104,11 +103,7 @@ final class CreditCardsScreen {
     }
 
     func assertNoAutofillPromptWhenEnteringCard() {
-        var cardNumberField = sel.CARD_NUMBER_TEXT_FIELD.element(in: app)
-        if #unavailable(iOS 17) {
-            cardNumberField = sel.CARD_NUMBER_STATIC_TEXT.element(in: app)
-        }
-
+        let cardNumberField = sel.CARD_NUMBER_TEXT_FIELD.element(in: app)
         BaseTestCase().mozWaitForElementToExist(cardNumberField)
         cardNumberField.waitAndTap()
 
@@ -119,11 +114,7 @@ final class CreditCardsScreen {
     }
 
     func getCardNumberField() -> XCUIElement {
-        if #unavailable(iOS 17) {
-            return cardNumber
-        } else {
-            return cardNumberTextField
-        }
+        return cardNumberTextField
     }
 
     func assertAutofillCreditCardExists() {

@@ -176,31 +176,6 @@ class TabsTests: BaseTestCase {
         }
     }
 
-    // https://mozilla.testrail.io/index.php?/cases/view/2306865
-    func testCloseAllTabsUndo() throws {
-        throw XCTSkip("Undo toast no longer available")
-        /*
-         toolBarScreen = ToolbarScreen(app: app)
-         firefoxHomePageScreen = FirefoxHomePageScreen(app: app)
-         tabTrayScreen = TabTrayScreen(app: app)
-         // A different tab than home is open to do the proper checks
-         navigator.openURL(path(forTestPage: TestPages.mozillaOrg))
-         waitUntilPageLoad()
-         toolBarScreen.assertTabsButtonExists()
-         navigator.nowAt(BrowserTab)
-         toolBarScreen.tapOnTabsButton()
-         tabTrayScreen.tapOnNewTabButton()
-         checkNumberOfTabsExpectedToBeOpen(expectedNumberOfTabsOpen: 2)
-         // Close all tabs, undo it and check that the number of tabs is correct
-         navigator.performAction(Action.AcceptRemovingAllTabs)
-         tabTrayScreen.undoRemovingAllTabs()
-         firefoxHomePageScreen.assertTopSitesItemCellExist()
-         navigator.nowAt(BrowserTab)
-         checkNumberOfTabsExpectedToBeOpen(expectedNumberOfTabsOpen: 2)
-         tabTrayScreen.waitForTabWithLabel(urlLabel)
-         */
-    }
-
     // https://mozilla.testrail.io/index.php?/cases/view/2354473
     // Smoketest
     func testCloseAllTabsPrivateModeUndo() {
@@ -529,15 +504,11 @@ fileprivate extension BaseTestCase {
     func checkNumberOfTabsExpectedToBeOpen(expectedNumberOfTabsOpen: Int) {
         waitForTabsButton()
         navigator.goto(TabTray)
-        if #available(iOS 16, *) {
-            var numTabsOpen = userState.numTabs
-            if iPad() {
-                numTabsOpen = app.collectionViews.firstMatch.cells.count
-            }
-            XCTAssertEqual(numTabsOpen, expectedNumberOfTabsOpen, "The number of tabs open is not correct")
-        } else {
-            // iOS 15 does not update userState.numTabs properly
+        var numTabsOpen = userState.numTabs
+        if iPad() {
+            numTabsOpen = app.collectionViews.firstMatch.cells.count
         }
+        XCTAssertEqual(numTabsOpen, expectedNumberOfTabsOpen, "The number of tabs open is not correct")
     }
 
     func closeTabTrayView(goBackToBrowserTab: String) {

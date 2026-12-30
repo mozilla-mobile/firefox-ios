@@ -24,6 +24,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     private var history: HistoryScreen!
     private var downloads: DownloadsScreen!
     private var tabTray: TabTrayScreen!
+    private var markup: MarkupScreen!
 
     override func setUp() async throws {
         try await super.setUp()
@@ -35,21 +36,20 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         history = HistoryScreen(app: app)
         downloads = DownloadsScreen(app: app)
         tabTray = TabTrayScreen(app: app)
+        markup = MarkupScreen(app: app)
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864270
     func testShareNormalWebsiteTabReminders() {
         app.launch()
-        if #available(iOS 17, *) {
-            tapToolbarShareButtonAndSelectOption(option: "Reminders")
-            // The URL of the website is added in a new reminder
-            waitForElementsToExist(
-                [
-                    app.navigationBars["Reminders"],
-                    app.links["http://" + url_3]
-                ]
-            )
-        }
+        tapToolbarShareButtonAndSelectOption(option: "Reminders")
+        // The URL of the website is added in a new reminder
+        waitForElementsToExist(
+            [
+                app.navigationBars["Reminders"],
+                app.links["http://" + url_3]
+            ]
+        )
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864279
@@ -78,7 +78,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     func testShareNormalWebsiteMarkup() {
         app.launch()
         tapToolbarShareButtonAndSelectOption(option: "Markup")
-        validateMarkupTool()
+        markup.assertMarkupToolIsOpen()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864276
@@ -95,16 +95,14 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         addLaunchArgument(jsonFileName: "defaultEnabledOff", featureName: "hosted-summarizer-feature")
         app.launchArguments.append(LaunchArguments.SkipAppleIntelligence)
         app.launch()
-        if #available(iOS 17, *) {
-            reachReaderModeShareMenuLayoutAndSelectOption(option: "Reminders")
-            // The URL of the website is added in a new reminder
-            waitForElementsToExist(
-                [
-                    app.navigationBars["Reminders"],
-                    app.links.elementContainingText(TestPages.mozillaBook)
-                ]
-            )
-        }
+        reachReaderModeShareMenuLayoutAndSelectOption(option: "Reminders")
+        // The URL of the website is added in a new reminder
+        waitForElementsToExist(
+            [
+                app.navigationBars["Reminders"],
+                app.links.elementContainingText(TestPages.mozillaBook)
+            ]
+        )
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864310
@@ -153,7 +151,7 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
         app.launchArguments.append(LaunchArguments.SkipAppleIntelligence)
         app.launch()
         reachReaderModeShareMenuLayoutAndSelectOption(option: "Markup")
-        validateMarkupTool()
+        markup.assertMarkupToolIsOpen()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864293
@@ -168,15 +166,12 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     func testSharePdfFileMarkup() {
         app.launch()
         tapToolbarShareButtonAndSelectOption(option: "Markup", url: pdfUrl)
-        validateMarkupTool()
+        markup.assertMarkupToolIsOpen()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2864294
     // Regression
     func testSharePdfFileSaveToFile() throws {
-        guard #available(iOS 17, *) else {
-            throw XCTSkip("Sharing a PDF document from the toolbar requires iOS 17 or later")
-        }
         app.launch()
         openShareSheetFromToolbar(url: pdfUrl)
         openSaveToFilesPicker()
@@ -187,9 +182,6 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     // https://mozilla.testrail.io/index.php?/cases/view/4381151
     // Smoketest
     func testSavePdfToFilesOffersTheDocumentAndKeepsBothCopies() throws {
-        guard #available(iOS 17, *) else {
-            throw XCTSkip("Sharing a PDF document from the toolbar requires iOS 17 or later")
-        }
         app.launch()
 
         openShareSheetFromToolbar(url: pdfUrl)
@@ -205,9 +197,6 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     // https://mozilla.testrail.io/index.php?/cases/view/4381155
     // Regression
     func testSharingPdfRepeatedlyAndAcrossDocumentsNeverOffersAStaleFile() throws {
-        guard #available(iOS 17, *) else {
-            throw XCTSkip("Sharing a PDF document from the toolbar requires iOS 17 or later")
-        }
         app.launch()
 
         openShareSheetFromToolbar(url: PDF_website["url"]!)
@@ -235,9 +224,6 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
     // https://mozilla.testrail.io/index.php?/cases/view/4381157
     // Regression
     func testSharePdfInPrivateBrowsingLeavesNoResidue() throws {
-        guard #available(iOS 17, *) else {
-            throw XCTSkip("Sharing a PDF document from the toolbar requires iOS 17 or later")
-        }
         app.launch()
 
         navigator.nowAt(NewTabScreen)
@@ -303,36 +289,8 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
                 app.staticTexts["Paper Size"]
             ]
         )
-        if #available(iOS 16, *) {
-            mozWaitForElementToExist(app.staticTexts["Layout"])
-        }
-        if #available(iOS 17, *) {
-            mozWaitForElementToExist(app.staticTexts["Options"])
-        } else {
-            mozWaitForElementToExist(app.staticTexts["Print Options"])
-        }
-    }
-
-    private func validateMarkupTool() {
-        // The Markup tool opens
-        if #available(iOS 26, *) {
-            if !iPad() {
-                // Share "Markup" sometimes opens QuickLook in preview mode (a "Markup" pen button, no
-                // palette); tap it to enter markup, then verify the PencilKit Drawing-Palette + Pen.
-                let palette = app.otherElements["Drawing-Palette"]
-                if !palette.mozWaitForElementToExist(timeout: TIMEOUT_LONG, failOnTimeout: false) {
-                    app.buttons["Markup"].waitAndTap()
-                }
-                mozWaitForElementToExist(palette, timeout: TIMEOUT_LONG)
-                mozWaitForElementToExist(app.buttons["Pen"], timeout: TIMEOUT_LONG)
-            } else {
-                mozWaitForElementToExist(app.switches["Markup"])
-                mozWaitForElementToExist(app.buttons["close"])
-            }
-        } else {
-            mozWaitForElementToExist(app.switches["Markup"])
-            mozWaitForElementToExist(app.buttons["Done"])
-        }
+        mozWaitForElementToExist(app.staticTexts["Layout"])
+        mozWaitForElementToExist(app.staticTexts["Options"])
     }
 
     private func reachReaderModeShareMenuLayoutAndSelectOption(option: String) {
@@ -402,13 +360,9 @@ class ShareToolbarTests: FeatureFlaggedTestBase {
                 expandShareSheetActions()
             }
         }
-        if #available(iOS 16, *) {
-            let optionCell = app.collectionViews.cells[option]
-            mozWaitForElementToExist(optionCell)
-            optionCell.waitForFrameToSettle()
-            optionCell.tapOnApp()
-        } else {
-            app.buttons[option].waitAndTap()
-        }
+        let optionCell = app.collectionViews.cells[option]
+        mozWaitForElementToExist(optionCell)
+        optionCell.waitForFrameToSettle()
+        optionCell.tapOnApp()
     }
 }

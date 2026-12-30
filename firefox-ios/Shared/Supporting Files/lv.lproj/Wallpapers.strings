@@ -1,6 +1,21 @@
+/* Wallpaper settings: Accessibility label of the navigation bar button that lets the user pick an image from their library to use as a custom wallpaper. */
+"Wallpapers.AddPhoto.A11yLabel.v162" = "Pievienot attēlu";
+
+/* Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none. */
+"Wallpapers.DeleteCustomWallpaper.v162" = "Izdzēst";
+
+/* Custom wallpaper editor: Accessibility label of the checkmark button that confirms the positioned photo as the wallpaper. */
+"Wallpapers.Editor.Confirm.A11yLabel.v162" = "Iestatīt ekrāntapeti";
+
 /* New wallpapers bottom banner: Primary button - tapping it opens the wallpaper settings screen. */
 "Wallpapers.EngagementSheet.Button.v161" = "Izpētīt ekrāntapetes";
 
 /* New wallpapers bottom banner: Title of the banner announcing new designs so users can personalize their experience. %@ is the app name (e.g. Firefox). */
 "Wallpapers.EngagementSheet.Title.v161" = "Izmēģini jaunās ekrāntapetes, lai padarītu %@ par savu";
+
+/* Custom wallpaper: Message of the alert shown when the image picked from the library can't be loaded. */
+"Wallpapers.PhotoLoadError.Message.v162" = "Jāmēģina izmantot citu attēlu.";
+
+/* Custom wallpaper: Title of the alert shown when the image picked from the library can't be loaded. */
+"Wallpapers.PhotoLoadError.Title.v162" = "Attēlu nevarēja ielādēt";
 

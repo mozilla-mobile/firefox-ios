@@ -35,7 +35,7 @@ final class NativeErrorPageAdvancedViewTests: XCTestCase {
     }
 
     func testConfigure_showsErrorCode() throws {
-        let subject = createSubject(errorCode: -1202)
+        let subject = createSubject(errorCode: "Error code: -1202")
 
         let errorCode = try XCTUnwrap(view(AccessibilityIdentifiers.NativeErrorPage.advancedErrorCodeLabel,
                                            in: subject) as? UILabel)
@@ -55,11 +55,12 @@ final class NativeErrorPageAdvancedViewTests: XCTestCase {
         summary: String = "Summary",
         details: [String] = ["Detail"],
         proceedTitle: String? = nil,
-        errorCode: Int = -1
+        errorCode: String = "Error code: -1",
+        date: String = "Date"
     ) -> NativeErrorPageAdvancedView {
         let subject = NativeErrorPageAdvancedView()
         subject.configure(
-            with: NativeErrorPageModel.Advanced(summary: summary, details: details, proceedTitle: proceedTitle),
+            with: NativeErrorPageModel.Advanced(summary: summary, details: details, proceedTitle: proceedTitle, date: date),
             errorCode: errorCode
         )
         trackForMemoryLeaks(subject)

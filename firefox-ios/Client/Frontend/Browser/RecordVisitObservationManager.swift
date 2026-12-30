@@ -9,14 +9,15 @@ import Storage
 import WebKit
 
 // Handles recording visits to websites, which will be displayed in the History Panel.
+@MainActor
 protocol RecordVisitObserving: AnyObject {
     func recordVisit(visitObservation: VisitObservation, isPrivateTab: Bool)
     func resetRecording()
 }
 
-// TODO: FXIOS-14364: RecordVisitObservationManager should not be @unchecked Sendable
-class RecordVisitObservationManager: RecordVisitObserving, @unchecked Sendable {
-    private var historyHandler: HistoryHandler
+@MainActor
+final class RecordVisitObservationManager: RecordVisitObserving {
+    private let historyHandler: HistoryHandler
     let logger: Logger
     var lastObservationRecorded: VisitObservation?
 

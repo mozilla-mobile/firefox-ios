@@ -37,30 +37,6 @@ class ClipBoardTests: BaseTestCase {
         navigator.nowAt(BrowserTab)
     }
 
-    // Check copied url is same as in browser
-    func checkCopiedUrl() {
-        if #unavailable(iOS 16.0) {
-            if let myString = UIPasteboard.general.string {
-                let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-                let allowBtn = springboard.buttons["Allow Paste"]
-                if allowBtn.mozWaitForElementToExist(timeout: TIMEOUT, failOnTimeout: false) {
-                    allowBtn.waitAndTap()
-                }
-
-                guard var value = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField].value
-                        as? String else {
-                    XCTFail("Failed to retrieve the value from the URL bar text field")
-                    return
-                }
-                if value.hasPrefix("http") == false {
-                    value = "http://www.\(value)/"
-                }
-                XCTAssertNotNil(myString)
-                XCTAssertEqual(myString, value, "Url matches with the UIPasteboard")
-            }
-        }
-    }
-
     // This test is disabled in release, but can still run on master
     // https://mozilla.testrail.io/index.php?/cases/view/2325688
     // Regression
@@ -69,22 +45,19 @@ class ClipBoardTests: BaseTestCase {
         waitUntilPageLoad()
         checkUrl()
         copyUrl()
-        checkCopiedUrl()
 
         navigator.createNewTab()
         mozWaitForElementToNotExist(app.staticTexts["XCUITests-Runner pasted from Fennec"])
         navigator.nowAt(NewTabScreen)
 
-        if #available(iOS 17, *) {
-            if iPad() {
-                urlBarAddress.waitAndTap()
-                app.collectionViews.menuItems["Paste"].waitAndTap()
-            } else {
-                urlBarAddress.press(forDuration: 1)
-                app.collectionViews.buttons["Paste"].waitAndTap()
-            }
-            mozWaitForValueContains(urlBarAddress, value: "https://www.example.com/")
+        if iPad() {
+            urlBarAddress.waitAndTap()
+            app.collectionViews.menuItems["Paste"].waitAndTap()
+        } else {
+            urlBarAddress.press(forDuration: 1)
+            app.collectionViews.buttons["Paste"].waitAndTap()
         }
+        mozWaitForValueContains(urlBarAddress, value: "https://www.example.com/")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2325691

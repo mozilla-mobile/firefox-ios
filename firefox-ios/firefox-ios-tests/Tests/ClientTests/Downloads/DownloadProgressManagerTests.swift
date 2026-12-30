@@ -54,7 +54,6 @@ final class DownloadProgressManagerTests: XCTestCase {
         XCTAssertEqual(mockDelegate.totalBytesExpectedParameter, 40)
     }
 
-    @available(iOS 17, *)
     func testMemoryLeaks() {
         let download = MockDownload()
         let downloadProgressManager = createSubject(downloads: [download])

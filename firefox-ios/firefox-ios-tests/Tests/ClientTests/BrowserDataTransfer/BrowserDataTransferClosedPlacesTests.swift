@@ -11,11 +11,16 @@ import XCTest
 
 /// Transfers span the handoff between browsers, so the app can close Places in the background while one is running.
 final class BrowserDataTransferClosedPlacesTests: XCTestCase {
-    func testBookmarkImportStorage_reopensPlacesClosedInTheBackground() async throws {
+    func testImportStorages_reopenPlacesClosedInTheBackground() async throws {
         let places = makeProfile().places
         _ = places.forceClose()
+        let url = try XCTUnwrap(URL(string: "https://example.com/"))
 
         let folder = try await PlacesBookmarkImportStorage(places: places).createImportFolder()
+        _ = places.forceClose()
+        try await PlacesHistoryImportStorage(places: places).addVisit(
+            BrowserTransferHistoryVisit(url: url, title: "Example", millisecondsSince1970: 1_600_000_000_000)
+        )
 
         XCTAssertFalse(folder.isEmpty)
         XCTAssertTrue(places.isOpen)

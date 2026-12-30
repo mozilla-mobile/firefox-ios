@@ -1,0 +1,19 @@
+# The configuration for the vpnOnboardingFeature feature
+features:
+  vpn-onboarding-feature:
+    no-lint: [MISSING_CONTACTS]
+    description: >
+      Shows the VPN onboarding sheet the first time a website is opened.
+    variables:
+      enabled:
+        description: >
+          Whether or not this feature is enabled
+        type: Boolean
+        default: false
+    defaults:
+      - channel: beta
+        value:
+          enabled: true
+      - channel: developer
+        value:
+          enabled: true

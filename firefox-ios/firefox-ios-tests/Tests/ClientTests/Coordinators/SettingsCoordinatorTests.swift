@@ -190,6 +190,26 @@ final class SettingsCoordinatorTests: XCTestCase {
         XCTAssertEqual(subject.childCoordinators.count, 1)
     }
 
+    func testVPNSettingsRoute_featureEnabled_showsVPNSettingsPage() throws {
+        featureFlags.enabledFlags = [.vpnFeature]
+        let subject = createSubject()
+
+        subject.start(with: .vpn)
+
+        XCTAssertEqual(mockRouter.pushCalled, 1)
+        XCTAssertTrue(mockRouter.pushedViewController is VPNSettingsViewController)
+    }
+
+    func testVPNSettingsRoute_featureDisabled_staysOnGeneralSettings() throws {
+        featureFlags.enabledFlags = []
+        let subject = createSubject()
+
+        subject.start(with: .vpn)
+
+        XCTAssertEqual(mockRouter.pushCalled, 0)
+        XCTAssertNil(mockRouter.pushedViewController)
+    }
+
     func testContentBlockerSettingsRoute_showsContentBlockerSettingsPage() throws {
         let subject = createSubject()
 
@@ -389,6 +409,15 @@ final class SettingsCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(mockRouter.pushCalled, 1)
         XCTAssertTrue(mockRouter.pushedViewController is CreditCardSettingsViewController)
+    }
+
+    func testShowDebugSettings_showsDebugSettingsVC() {
+        let subject = createSubject()
+
+        subject.showDebugSettings()
+
+        XCTAssertEqual(mockRouter.pushCalled, 1)
+        XCTAssertTrue(mockRouter.pushedViewController is DebugSettingsTableViewController)
     }
 
     func testShowExperimentSettings_showsExperimentVC() {
@@ -608,7 +637,6 @@ final class SettingsCoordinatorTests: XCTestCase {
     }
 
     func testPrivacySettingsDelegate_pushedVPN() {
-        guard #available(iOS 17.0, *) else { return }
         let subject = createSubject()
 
         subject.pressedVPN()

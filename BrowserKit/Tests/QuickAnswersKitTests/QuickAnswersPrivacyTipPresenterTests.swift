@@ -18,7 +18,6 @@ struct QuickAnswersPrivacyTipPresenterTests {
 
     // MARK: - present
     @Test
-    @available(iOS 17.0, *)
     func test_present_presentsTipPopover() {
         let subject = createSubject()
 
@@ -29,7 +28,6 @@ struct QuickAnswersPrivacyTipPresenterTests {
     }
 
     @Test
-    @available(iOS 17.0, *)
     func test_present_calledTwice_presentsEachTime() {
         let subject = createSubject()
 

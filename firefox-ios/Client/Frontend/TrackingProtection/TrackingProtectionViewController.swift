@@ -167,6 +167,10 @@ class TrackingProtectionViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         if !asPopover {
             addGestureRecognizer()
         }
@@ -236,8 +240,7 @@ class TrackingProtectionViewController: UIViewController,
     }
 
     private func updateMenuDetent() {
-        guard #available(iOS 16.0, *),
-              navigationController?.topViewController === self,
+        guard navigationController?.topViewController === self,
               let sheet = navigationController?.sheetPresentationController ?? sheetPresentationController else { return }
         let contentHeight = headerContainer.frame.maxY + scrollView.contentSize.height
         guard abs(contentHeight - currentCustomMenuHeight) > 1 else { return }
@@ -570,8 +573,7 @@ class TrackingProtectionViewController: UIViewController,
     }
 
     // MARK: - View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         adjustLayout()
     }
 

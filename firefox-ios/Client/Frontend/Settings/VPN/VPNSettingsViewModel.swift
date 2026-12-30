@@ -8,7 +8,6 @@ import Observation
 import Redux
 import Shared
 
-@available(iOS 17.0, *)
 @MainActor
 @Observable
 final class VPNSettingsViewModel {

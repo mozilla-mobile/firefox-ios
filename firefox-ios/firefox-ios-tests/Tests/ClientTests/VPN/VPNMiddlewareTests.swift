@@ -533,7 +533,7 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
     }
 
     private func createSubject() -> VPNMiddleware {
-        let subject = VPNMiddleware(
+        return VPNMiddleware(
             windowManager: windowManager,
             profile: mockProfile,
             logger: MockLogger(),
@@ -541,8 +541,6 @@ final class VPNMiddlewareTests: XCTestCase, StoreTestUtility {
             telemetry: mockTelemetry,
             vpnManager: mockVPNManager
         )
-
-        return subject
     }
 
     /// Waits for start telemetry, recorded on both success and failure.

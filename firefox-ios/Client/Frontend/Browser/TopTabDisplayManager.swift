@@ -747,8 +747,7 @@ extension TabDisplayOrder {
         if let tabDisplayOrder = TabDisplayOrder.defaults.object(forKey: PrefsKeys.KeyTabDisplayOrder) as? Data {
             do {
                 let jsonDecoder = JSONDecoder()
-                let order = try jsonDecoder.decode(TabDisplayOrder.self, from: tabDisplayOrder)
-                return order
+                return try jsonDecoder.decode(TabDisplayOrder.self, from: tabDisplayOrder)
             } catch let error as NSError {
                 DefaultLogger.shared.log("Error: Unable to decode tab display order",
                                          level: .warning,

@@ -7,6 +7,9 @@
 /* Primary button in the Data Management confirmation dialog. Tapping it deletes the selected browsing data. */
 "Settings.DataManagement.SyncedHistoryDeletion.Button.Title.v162" = "حذف";
 
+/* Message of confirmation dialogue in Data Management. Displayed when browsing history is selected for deletion and the user has a sync account. Explains that selected data is deleted only from the current device and does not impact any other devices connected to the same account. */
+"Settings.DataManagement.SyncedHistoryDeletion.Message.v162" = "این کار داده‌های انتخاب‌شده، از جمله تاریخچهٔ مرور همگام‌شده از دستگاه‌های دیگر، را از این دستگاه حذف می‌کند. داده‌های آن دستگاه‌ها حذف نمی‌شوند.";
+
 /* Description of the confirmation dialog shown when a user tries to clear history that's synced to another device. */
 "This action will clear all of your private data, including history from your synced devices." = "این اقدام تمام داده‌های خصوصی شما، از جمله تاریخچه دستگاه‌های همگام‌سازی‌شده را پاک خواهد کرد.";
 

@@ -4,15 +4,10 @@
 
 import Common
 import ComponentLibrary
+import Observation
 import Shared
 import UIKit
 
-@MainActor
-protocol VPNOnboardingCoordinatorDelegate: AnyObject {
-    func vpnOnboardingDidTapCTA(from coordinator: Coordinator)
-}
-
-@available(iOS 17.0, *)
 @MainActor
 final class VPNOnboardingCoordinator: BaseCoordinator {
     private enum UX {
@@ -23,11 +18,14 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     static let sheetDetentIdentifier = UISheetPresentationController.Detent.Identifier("vpnOnboardingSheet")
 
     weak var parentCoordinator: ParentCoordinatorDelegate?
-    weak var delegate: VPNOnboardingCoordinatorDelegate?
+    private weak var sheet: OnboardingSheetViewController?
+
+    override var isDismissible: Bool { false }
 
     private let windowUUID: WindowUUID
     private let tabManager: TabManager
     private let prefs: Prefs
+    private let vpnManager: VPNRunnable
     private let telemetry: VPNClientTelemetry
     private let themeManager: ThemeManager
     private let featureFlagsProvider: FeatureFlagProviding
@@ -39,6 +37,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         windowUUID: WindowUUID,
         tabManager: TabManager,
         prefs: Prefs,
+        vpnManager: VPNRunnable = AppContainer.shared.resolve(),
         telemetry: VPNClientTelemetry = DefaultVPNTelemetry(),
         themeManager: ThemeManager = AppContainer.shared.resolve(),
         featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
@@ -48,6 +47,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         self.windowUUID = windowUUID
         self.tabManager = tabManager
         self.prefs = prefs
+        self.vpnManager = vpnManager
         self.telemetry = telemetry
         self.themeManager = themeManager
         self.featureFlagsProvider = featureFlagsProvider
@@ -63,7 +63,8 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     }
 
     private func isEligible() -> Bool {
-        guard let selectedTab = tabManager.selectedTab, !selectedTab.isFxHomeTab else { return false }
+        guard let selectedTab = tabManager.selectedTab, !selectedTab.isFxHomeTab,
+              !vpnManager.isRunning, !vpnManager.isConnecting else { return false }
         return prefs.boolForKey(PrefsKeys.VPNSettings.onboardingSheetShown) != true
     }
 
@@ -72,6 +73,10 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
     }
 
     func start() {
+        guard shouldShow() else {
+            finish()
+            return
+        }
         let controller = OnboardingSheetViewController(
             windowUUID: windowUUID,
             themeManager: themeManager,
@@ -86,6 +91,13 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
                 self?.didTapClose()
             }
         )
+        sheet = controller
+        controller.onDidDismiss = { [weak self] in
+            self?.finish()
+        }
+        controller.onAppearanceReset = { [weak self] in
+            self?.prefs.removeObjectForKey(PrefsKeys.VPNSettings.onboardingSheetShown)
+        }
         controller.modalPresentationStyle = .formSheet
         if traitCollectionProvider().horizontalSizeClass != .regular {
             controller.sheetPresentationController?.detents = [
@@ -98,7 +110,6 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         // Only runs on swipe down, dismissing through the router drops the completion.
         router.present(controller, animated: true) { [weak self] in
             self?.telemetry.recordOnboardingCancelled()
-            self?.finish()
         }
         prefs.setBool(true, forKey: PrefsKeys.VPNSettings.onboardingSheetShown)
         telemetry.recordOnboardingShown()
@@ -106,10 +117,29 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
 
     private func didTapCTA() {
         telemetry.recordOnboardingPrimaryButtonTapped()
-        router.dismiss(animated: true) { [weak self] in
-            guard let self else { return }
-            self.delegate?.vpnOnboardingDidTapCTA(from: self)
+        sheet?.isLoading = true
+        observeConnection()
+        store.dispatch(VPNModernAction.start, forWindowUUID: windowUUID)
+    }
+
+    private func observeConnection() {
+        withObservationTracking {
+            _ = vpnManager.isConnecting
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.connectionDidChange() }
         }
+    }
+
+    /// Keeps observing while the sheet is open, so a retry from the VPN alert shows the loading state again.
+    private func connectionDidChange() {
+        guard let sheet else { return }
+        guard vpnManager.isConnecting || !vpnManager.isRunning else { return dismiss() }
+        sheet.isLoading = vpnManager.isConnecting
+        observeConnection()
+    }
+
+    func dismiss() {
+        router.dismiss(animated: true)
     }
 
     private func didTapLearnMore() {
@@ -117,14 +147,12 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
         if let url = VPNSettingsViewController.learnMoreURL {
             onOpenURL(url)
         }
-        router.dismiss(animated: true)
-        finish()
+        dismiss()
     }
 
     private func didTapClose() {
         telemetry.recordOnboardingCancelled()
-        router.dismiss(animated: true)
-        finish()
+        dismiss()
     }
 
     private func makeConfiguration() -> OnboardingSheetConfiguration {
@@ -147,7 +175,7 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
                 )
             ],
             learnMoreTitle: .VPN.Settings.LearnMore,
-            ctaTitle: .Onboarding.DefaultBrowserPopup.ButtonTitle,
+            ctaTitle: .VPN.Onboarding.TurnOnVPNButton,
             closeAccessibilityLabel: .CloseButtonTitle,
             ctaAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.ctaButton,
             learnMoreAccessibilityIdentifier: AccessibilityIdentifiers.VPNOnboardingSheet.learnMoreButton,
@@ -157,5 +185,11 @@ final class VPNOnboardingCoordinator: BaseCoordinator {
 
     private func finish() {
         parentCoordinator?.didFinish(from: self)
+    }
+}
+
+extension OnboardingSheetViewController: PreventsDismissal {
+    func resetAppearance() {
+        onAppearanceReset?()
     }
 }

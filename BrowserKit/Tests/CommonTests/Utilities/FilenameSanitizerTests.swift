@@ -33,9 +33,10 @@ final class FilenameSanitizerTests: XCTestCase {
     }
 
     func testSanitize_percentDecodedURLComponent_keepsOnlyLastComponent() {
-        // `URL.lastPathComponent` decodes %2F, so this is what a crafted URL hands callers.
+        // In a URL, `%2F` is an encoded "/", so this path is a single segment.
+        // Depending on the OS, `lastPathComponent` either decodes it to "../../escaped.plist"or already
+        // returns just "escaped.plist". Either way, `sanitize` must return "escaped.plist".
         let fromURL = URL(string: "https://example.com/docs/..%2F..%2Fescaped.plist")!.lastPathComponent
-        XCTAssertEqual(fromURL, "../../escaped.plist")
         XCTAssertEqual(FilenameSanitizer.sanitize(fromURL), "escaped.plist")
     }
 

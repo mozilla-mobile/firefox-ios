@@ -33,8 +33,7 @@
         "L10nSuite2SnapshotTests\/testMenuOnWebPage()",
         "L10nSuite2SnapshotTests\/testPageMenuOnWebPage()",
         "L10nSuite2SnapshotTests\/testPanelsEmptyState()",
-        "L10nSuite2SnapshotTests\/testURLBar()",
-        "L10nSuite2SnapshotTests\/testURLBarContextMenu()"
+        "L10nSuite2SnapshotTests\/testURLBar()"
       ],
       "target" : {
         "containerPath" : "container:Client.xcodeproj",

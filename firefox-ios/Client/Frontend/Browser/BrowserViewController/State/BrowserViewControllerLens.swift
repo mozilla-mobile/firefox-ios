@@ -13,6 +13,11 @@ struct BrowserViewControllerLens: StateLens {
     /// Whether the address bar is minimized
     let isAddressBarMinimized: Bool
 
+    /// Whether or not the proxy search bar is embedded in the normal homepage. If `true` and the normal homepage is showing,
+    /// then the "real" address bar must be hidden. Use in concert with
+    /// `CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch`.
+    let isCenterSearchEmbeddedInHomepage: Bool
+
     // MARK: - Lens initialization
     init(appState: AppState, uuid: WindowUUID) {
         // On launch, theres a chance one or both of BrowserViewControllerState and HomepageState may not yet have been
@@ -29,22 +34,32 @@ struct BrowserViewControllerLens: StateLens {
             window: uuid
         )?.searchBarState ?? SearchBarState(windowUUID: uuid)
 
-        let isAddressBarMinimized = appState.componentState(
-            ToolbarState.self,
-            for: .toolbar,
-            window: uuid
-        )?.isAddressBarMinimized ?? false
+        let toolbarState = appState.componentState(
+                    ToolbarState.self,
+                    for: .toolbar,
+                    window: uuid
+                )
+
+        let isAddressBarMinimized = toolbarState?.isAddressBarMinimized ?? false
+        let isCenterSearchEmbeddedInHomepage = CenterSearchEmbedBuilder.getShouldEmbedCenterSearch(
+            isCenterSearchEnabled: homepageStateSearchBarState.isCenterSearchEnabled,
+            addressBarIsEditing: toolbarState?.addressToolbar.isEditing ?? false,
+            toolbarPosition: toolbarState?.toolbarPosition ?? .bottom
+        )
 
         self.init(browserViewControllerState: browserViewControllerState,
                   homepageSearchBarState: homepageStateSearchBarState,
-                  isAddressBarMinimized: isAddressBarMinimized)
+                  isAddressBarMinimized: isAddressBarMinimized,
+                  isCenterSearchEmbeddedInHomepage: isCenterSearchEmbeddedInHomepage)
     }
 
     init(browserViewControllerState: BrowserViewControllerState,
          homepageSearchBarState: SearchBarState,
-         isAddressBarMinimized: Bool = false) {
+         isAddressBarMinimized: Bool,
+         isCenterSearchEmbeddedInHomepage: Bool) {
         self.browserViewControllerState = browserViewControllerState
         self.homepageSearchBarState = homepageSearchBarState
         self.isAddressBarMinimized = isAddressBarMinimized
+        self.isCenterSearchEmbeddedInHomepage = isCenterSearchEmbeddedInHomepage
     }
 }

@@ -37,6 +37,7 @@ protocol OnboardingSelectorsSet {
     var NAVBAR_SYNC_AND_SAVE: Selector { get }
     var CLOSE_TOUR_BUTTON: Selector { get }
     var PAGE_CONTROL: Selector { get }
+    var MODERN_PAGE_CONTROL: Selector { get }
     var DEFAULT_BROWSER_SHEET_TITLE: Selector { get }
     var DEFAULT_BROWSER_SHEET_GO_TO_SETTINGS_BUTTON: Selector { get }
     var DEFAULT_BROWSER_SHEET_CLOSE_BUTTON: Selector { get }
@@ -279,6 +280,12 @@ struct OnboardingSelectors: OnboardingSelectorsSet {
         groups: ["onboarding"]
     )
 
+    let MODERN_PAGE_CONTROL = Selector.otherElementId(
+        IDs.pageControl,
+        description: "Modern onboarding page control, rendered as an other element",
+        groups: ["onboarding", "modern"]
+    )
+
     let DEFAULT_BROWSER_SHEET_TITLE = Selector(
         strategy: .predicate(
             NSPredicate(
@@ -314,7 +321,8 @@ struct OnboardingSelectors: OnboardingSelectorsSet {
     var all: [Selector] {
         [AGREE_AND_CONTINUE_BUTTON, CONTINUE_BUTTON, QR_SIGN_IN_BUTTON, EMAIL_SIGN_IN_BUTTON,
          DONE_BUTTON, CLOSE_BUTTON, NAVBAR_SYNC_AND_SAVE, CLOSE_TOUR_BUTTON, PAGE_CONTROL,
-         TERMS_OF_USE_LINK, PRIVACY_NOTICE_LINK, MANAGE_LINK, TOS_PAGE_DONE_BUTTON, MANAGE_SHEET_DONE_BUTTON,
+         MODERN_PAGE_CONTROL, TERMS_OF_USE_LINK, PRIVACY_NOTICE_LINK, MANAGE_LINK, TOS_PAGE_DONE_BUTTON,
+         MANAGE_SHEET_DONE_BUTTON,
          MANAGE_SHEET_TITLE, MANAGE_SHEET_TECHNICAL_DATA_TITLE, MANAGE_SHEET_TECHNICAL_DATA_SWITCH,
          MANAGE_SHEET_TECHNICAL_DATA_DESCRIPTION, MANAGE_SHEET_CRASH_REPORTS_TITLE,
          MANAGE_SHEET_CRASH_REPORTS_SWITCH, MANAGE_SHEET_CRASH_REPORTS_DESCRIPTION,

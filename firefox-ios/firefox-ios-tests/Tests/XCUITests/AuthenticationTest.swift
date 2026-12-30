@@ -7,58 +7,48 @@ import XCTest
 let testBasicHTTPAuthURL = "https://httpbin.org/basic-auth/guest/guest"
 
 class AuthenticationTest: BaseTestCase {
-    let username = "Username"
-    let password = "Password"
+    private var browserScreen: BrowserScreen!
+    private var toolbarScreen: ToolbarScreen!
+    private var httpAuthenticationScreen: HTTPAuthenticationScreen!
+    private var springboardScreen: SpringboardScreen!
+
+    let guestCredential = "guest"
+
+    override func setUp() async throws {
+        try await super.setUp()
+        browserScreen = BrowserScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
+        httpAuthenticationScreen = HTTPAuthenticationScreen(app: app)
+        springboardScreen = SpringboardScreen()
+    }
+
     // https://mozilla.testrail.io/index.php?/cases/view/2360560
     // Regression
     func testBasicHTTPAuthenticationPromptVisibleAndLogin() {
-        navigator.openURL(testBasicHTTPAuthURL)
+        browserScreen.openURL(testBasicHTTPAuthURL)
         waitUntilPageLoad()
 
         // Wait for the element to appear within the timeout
-        if !app.staticTexts["Authentication required"].mozWaitForElementToExist(timeout: 5, failOnTimeout: false) {
+        if !httpAuthenticationScreen.isPromptDisplayed(timeout: 5) {
             // User already logged, tap on reload button
-            app.buttons["TabLocationView.reloadButton"].waitAndTap()
+            toolbarScreen.tapReloadButton()
             waitUntilPageLoad()
         }
-        mozWaitForElementToExist(app.staticTexts[
-            "A username and password are being requested by httpbin.org. The site says: Fake Realm"
-        ])
-        let placeholderValueUsername = app.alerts.textFields.element(boundBy: 0)
-        let placeholderValuePassword = app.alerts.secureTextFields.element(boundBy: 0)
-        mozWaitForValueContains(placeholderValueUsername, value: username)
-        mozWaitForValueContains(placeholderValuePassword, value: password)
-        waitForElementsToExist(
-            [
-                app.alerts.buttons["Cancel"],
-                app.alerts.buttons["Log in"]
-            ]
-        )
-        logIn()
+        httpAuthenticationScreen.assertPromptDisplayed(host: "httpbin.org", realm: "Fake Realm")
+        httpAuthenticationScreen.logIn(username: guestCredential, password: guestCredential)
         waitUntilPageLoad()
+        springboardScreen.dismissSavePasswordPromptIfPresent()
         /* There is no other way to verify basic auth is successful as the webview is
          inaccessible after sign in to verify the success text. */
-        mozWaitForElementToNotExist(app.alerts.buttons["Cancel"], timeout: 5)
-        mozWaitForElementToNotExist(app.alerts.buttons["Log in"], timeout: 5)
+        httpAuthenticationScreen.assertPromptDismissed()
         // Added this check to ensure the BasicAuth login is persisting after app restart as well.
         forceRestartApp()
-        navigator.openURL(testBasicHTTPAuthURL)
+        browserScreen.openURL(testBasicHTTPAuthURL)
         waitUntilPageLoad()
-        navigator.nowAt(NewTabScreen)
-        if app.alerts.buttons["Log in"].exists {
-            logIn()
+        if httpAuthenticationScreen.isLogInButtonDisplayed() {
+            httpAuthenticationScreen.logIn(username: guestCredential, password: guestCredential)
             waitUntilPageLoad()
         }
-        mozWaitForElementToExist(
-            app.webViews["Web content"].staticTexts.containingText("\"authenticated\": true").element
-        )
-    }
-
-    private func logIn() {
-        let guestLabel = "guest"
-        let LoginLabel = "Log in"
-        app.alerts.textFields[username].typeText(guestLabel)
-        app.alerts.secureTextFields[password].tapAndTypeText(guestLabel)
-        app.alerts.buttons[LoginLabel].firstMatch.waitAndTap()
+        httpAuthenticationScreen.assertAuthenticatedResponse()
     }
 }

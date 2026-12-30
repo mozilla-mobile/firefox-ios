@@ -9,6 +9,7 @@ final class CookiePersistenceTests: BaseTestCase {
     private var browserScreen: BrowserScreen!
     private var toolbarScreen: ToolbarScreen!
     private var tabTrayScreen: TabTrayScreen!
+    private var topSitesScreen: TopSitesScreen!
 
     let cookieSiteURL = "http://localhost:\(serverPort)/test-fixture/\(TestPages.cookieStore)"
     let topSitesTitle = ["Facebook", "YouTube", "Wikipedia"]
@@ -21,18 +22,16 @@ final class CookiePersistenceTests: BaseTestCase {
         browserScreen = BrowserScreen(app: app)
         toolbarScreen = ToolbarScreen(app: app)
         tabTrayScreen = TabTrayScreen(app: app)
+        topSitesScreen = TopSitesScreen(app: app)
     }
 
     func testCookiePersistenceBasic() {
         // Open URL for Cookie login
         openCookieSite()
-        let webview = app.webViews.firstMatch
         browserScreen.assertCookiePageLoggedOut()
 
         // Tap on Log in
-        webview.buttons["Login"].waitAndTap()
-
-        browserScreen.assertCookiePageLoggedIn()
+        browserScreen.logInOnCookiePage()
 
         // Relaunch app
         relaunchApp()
@@ -44,18 +43,15 @@ final class CookiePersistenceTests: BaseTestCase {
     func testCookiePersistenceOpenNewTab() {
         // Open URL for Cookie login
         openCookieSite()
-        let webview = app.webViews.firstMatch
         browserScreen.assertCookiePageLoggedOut()
 
         // Tap on Log in
-        webview.buttons["Login"].waitAndTap()
-
-        browserScreen.assertCookiePageLoggedIn()
+        browserScreen.logInOnCookiePage()
 
         // Open a few tabs
         topSitesTitle.forEach { title in
             toolbarScreen.openNewTabFromTabTray()
-            app.collectionViews.links.staticTexts[title].waitAndTap()
+            topSitesScreen.tapOnSite(named: title)
             waitUntilPageLoad()
         }
 
@@ -75,23 +71,15 @@ final class CookiePersistenceTests: BaseTestCase {
 
         // Open URL for Cookie login
         openCookieSite()
-        let webview = app.webViews.firstMatch
         browserScreen.assertCookiePageLoggedOut()
 
         // Tap on Log in
-        webview.buttons["Login"].waitAndTap()
-
-        browserScreen.assertCookiePageLoggedIn()
+        browserScreen.logInOnCookiePage()
 
         // Open regular tabs
         // navigate to website and expect not to be login
         toolbarScreen.tapOnTabsButton()
-        mozWaitForElementToExist(app.buttons["Private"])
-        if iPad() {
-            app.segmentedControls.buttons.firstMatch.waitAndTap()
-        } else {
-            app.buttons["Tabs"].tap()
-        }
+        tabTrayScreen.switchToRegularBrowsing()
         tabTrayScreen.tapOnNewTabButton()
 
         openCookieSite()

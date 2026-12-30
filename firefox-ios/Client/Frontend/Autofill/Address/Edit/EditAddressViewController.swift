@@ -23,7 +23,7 @@ class EditAddressViewController: UIViewController,
     }
 
     private var usesUpdatedSyncStrings: Bool {
-        featureFlagsProvider.isEnabled(.syncStringUpdates)
+        featureFlagsProvider.isEnabled(.perDeviceSync)
     }
 
     private lazy var removeButton: RemoveAddressButton = {

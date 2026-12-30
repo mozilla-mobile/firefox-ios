@@ -146,7 +146,8 @@ extension Nimbus: FeaturesInterface {
             case .disqualification:
                 GleanMetrics.NimbusEvents.disqualification.record(GleanMetrics.NimbusEvents.DisqualificationExtra(
                     branch: event.branchSlug,
-                    experiment: event.experimentSlug
+                    experiment: event.experimentSlug,
+                    language: event.language
                 ))
             case .unenrollment:
                 GleanMetrics.NimbusEvents.unenrollment.record(GleanMetrics.NimbusEvents.UnenrollmentExtra(

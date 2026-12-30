@@ -10,13 +10,6 @@ private let defaultURL = "https://www.mozilla.org/en-US/book/"
 @MainActor
 func registerUrlBarNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIApplication) {
     map.addScreenState(URLBarLongPressMenu) { screenState in
-        if #unavailable(iOS 16) {
-            screenState.gesture(forAction: Action.LoadURLByPasting, Action.LoadURL) { userState in
-                UIPasteboard.general.string = userState.url ?? defaultURL
-                app.cells.buttons[AccessibilityIdentifiers.Photon.pasteAndGoAction].firstMatch.waitAndTap()
-            }
-        }
-
         screenState.gesture(forAction: Action.SetURLByPasting) { userState in
             UIPasteboard.general.string = userState.url ?? defaultURL
             app.cells.buttons[AccessibilityIdentifiers.Photon.pasteAction].firstMatch.waitAndTap()

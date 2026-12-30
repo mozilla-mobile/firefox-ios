@@ -92,6 +92,10 @@ class CertificatesViewController: UIViewController,
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        let traits: [UITrait] = [UITraitPreferredContentSizeCategory.self]
+        registerForTraitChanges(traits) { (self: Self, previousTraitCollection: UITraitCollection) in
+            self.handleTraitChange(previousTraitCollection: previousTraitCollection)
+        }
         setupView()
 
         listenForThemeChanges(withNotificationCenter: notificationCenter)
@@ -101,6 +105,9 @@ class CertificatesViewController: UIViewController,
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateViewDetails()
+
+        // Presented on its own from the error page, so there's nothing to go back to
+        headerView.setBackButtonHidden(navigationController == nil)
     }
 
     // MARK: View Setup
@@ -128,17 +135,10 @@ class CertificatesViewController: UIViewController,
     // MARK: Header Actions
     private func setupHeaderViewActions() {
         headerView.backToMainMenuCallback = { [weak self] in
-            guard let self else { return }
-            let nav = self.navigationController
-            // When presented from error page we are the root of a modal nav stack; Back should dismiss.
-            if nav?.viewControllers.count == 1 {
-                nav?.dismissVC()
-            } else {
-                nav?.popViewController(animated: true)
-            }
+            self?.navigationController?.popViewController(animated: true)
         }
         headerView.dismissMenuCallback = { [weak self] in
-            self?.navigationController?.dismissVC()
+            self?.dismissVC()
         }
     }
 
@@ -285,8 +285,7 @@ class CertificatesViewController: UIViewController,
     }
 
     // MARK: View Transitions
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
+    private func handleTraitChange(previousTraitCollection: UITraitCollection) {
         adjustLayout()
     }
 

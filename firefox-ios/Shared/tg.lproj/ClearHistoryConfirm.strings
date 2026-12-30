@@ -4,6 +4,9 @@
 /* The confirmation button that clears history even when Sync is connected. */
 "OK" = "ХУБ";
 
+/* Primary button in the Data Management confirmation dialog. Tapping it deletes the selected browsing data. */
+"Settings.DataManagement.SyncedHistoryDeletion.Button.Title.v162" = "Нест кардан";
+
 /* Description of the confirmation dialog shown when a user tries to clear history that's synced to another device. */
 "This action will clear all of your private data, including history from your synced devices." = "Ин амал тамоми маълумоти шахсии шуморо, аз ҷумла таърих аз дастгоҳҳои ҳамоҳангшудаи шумо, пок месозад.";
 

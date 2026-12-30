@@ -111,7 +111,6 @@ struct AppIconView: ThemeableView {
                         : appIconBackgroundColor
                     )
                     // Pre iOS 18, force Light mode for the icons since users will only ever see Light home screen icons
-                    // Note: This fix does not work on iOS15 but it's a small user base
                     .colorScheme(
                         forceLightTheme
                         ? ColorScheme.light
