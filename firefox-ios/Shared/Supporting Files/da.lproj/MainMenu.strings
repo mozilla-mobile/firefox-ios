@@ -383,7 +383,7 @@
 "MainMenu.ToolsSection.AccessibilityLabels.Tools.v132" = "Funktioner";
 
 /* On the main menu, the accessibility label for the action that will take the user to the Tools submenu in the menu. */
-"MainMenu.ToolsSection.AccessibilityLabels.Tools.v133" = "Undermenu for værktøj";
+"MainMenu.ToolsSection.AccessibilityLabels.Tools.v133" = "Undermenu for funktioner";
 
 /* On the main menu, the accessibility label for the action that will switch dark mode to on or off. */
 "MainMenu.ToolsSection.AccessibilityLabels.WebsiteDarkMode.Title.v142" = "Mørk tilstand for websteder";

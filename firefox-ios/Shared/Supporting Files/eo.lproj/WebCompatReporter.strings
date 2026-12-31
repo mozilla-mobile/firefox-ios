@@ -95,7 +95,7 @@
 "WebCompatReporter.Preview.TechnicalData.v155" = "Teknikaj datumoj";
 
 /* Title of the Report Preview screen, which shows the data that will be sent with a website issue report. */
-"WebCompatReporter.Preview.Title.v154" = "Antaŭvido de la raporto";
+"WebCompatReporter.Preview.Title.v154" = "Antaŭmontro de raporto";
 
 /* Title of the button that submits the website issue report, in the Report a Website Issue form. */
 "WebCompatReporter.SendButton.Title.v154" = "Sendi raporton";
@@ -104,7 +104,7 @@
 "WebCompatReporter.Sheet.CloseButtonAccessibilityLabel.v154" = "Fermi";
 
 /* Title of the navigation bar button that opens a preview of the report before sending, in the Report a Website Issue form. */
-"WebCompatReporter.Sheet.PreviewButton.v154" = "Antaŭvidi";
+"WebCompatReporter.Sheet.PreviewButton.v154" = "Antaŭmontri";
 
 /* A specific sub-option under the 'Site is not usable' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.BrowserBlocked.v154" = "La retumilo ne estas subtenata aŭ ĝi esta blokita";

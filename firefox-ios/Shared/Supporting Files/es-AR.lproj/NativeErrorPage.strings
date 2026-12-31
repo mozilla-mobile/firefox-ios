@@ -65,7 +65,7 @@
 "NativeErrorPage.GenericError.Description.v134" = "El propietario de %@ no lo configuró correctamente y no se pudo crear una conexión segura.";
 
 /* Additional explanation displayed on the native error page for the generic error. Lists possible causes and advises the user to check their connection settings and try again. */
-"NativeErrorPage.GenericError.Description.v158" = "Es posible que el sitio no esté disponible temporalmente, que se haya movido a una dirección diferente o que el firewall o el proxy estén bloqueando la conexión.\n\nVerifique la configuración de su conexión e intente nuevamente.";
+"NativeErrorPage.GenericError.Description.v158" = "Es posible que el sitio no esté disponible temporalmente, que se haya movido a una dirección diferente o que el firewall o el proxy estén bloqueando la conexión.\n\nVerificá la configuración de tu conexión e intentá nuevamente.";
 
 /* First sentence of the generic error description when the requested URL is not available. %1$@ is the app name. */
 "NativeErrorPage.GenericError.Description.v158.withoutURL" = "%1$@ no pudo acceder a la URL solicitada.";
@@ -103,6 +103,12 @@
 /* On error page, title shown when a site sends back an empty page. */
 "NativeErrorPage.NoResponse.TitleLabel.v162" = "Parece que hay un problema con este sitio";
 
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Colapsado";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Expandido";
+
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Conocer más…";
 
@@ -128,7 +134,7 @@
 "NativeErrorPage.Security.BadCert.Description.v162" = "Alguien que se haga pasar por el sitio podría intentar robar cosas como información de tarjetas de crédito, contraseñas o correos electrónicos.";
 
 /* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
-"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "El reloj de su dispositivo está puesto en %1$@ %2$@. Si esto es correcto, es probable que el problema esté en el sitio. Si está mal, cámbialo en la configuración de tu dispositivo.";
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "El reloj de tu dispositivo está puesto a las %1$@ del %2$@. Si esto es correcto, es probable que el problema esté en el sitio. Si está mal, cambialo en la configuración de tu dispositivo.";
 
 /* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
 "NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@ no confía en este sitio porque parece que el emisor del certificado expiró a las %2$@ del %3$@.";

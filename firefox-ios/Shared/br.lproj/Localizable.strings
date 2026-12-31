@@ -346,6 +346,9 @@
 /* When a user taps and holds on an item from the Recently Visited section, this label will appear indicating the option to remove that item. */
 "FirefoxHome.RecentHistory.Remove" = "Dilemel";
 
+/* On each Story on the Firefox Homepage, this label appears and indicates the number of minutes to read an article. Minutes should be abbreviated due to space constraints. %d represents the number of minutes */
+"FirefoxHome.Stories.Minutes.v140" = "%d mun";
+
 /* Label showing how many pages there is in a search group. %d represents a number */
 "FirefoxHomepage.Common.PagesCount.v112" = "Pajennoù: %d";
 
@@ -629,7 +632,7 @@
 "Licenses" = "Lañvazoù";
 
 /* Light theme setting in Reading View settings */
-"Light" = "Gouloù";
+"Light" = "Sklaer";
 
 /* Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Firefox reader mode from another app. */
 "Load original page" = "Kargañ ar bajenn orin";
@@ -1138,6 +1141,9 @@
 /* In the settings menu, in the Address Bar customization section, this label indicates that selecting this will make the address bar appear at the bottom of the screen. */
 "Settings.AddressBar.Bottom.v138" = "Traoñ";
 
+/* In the settings menu, in the Address Bar customization menu, this is the title of the section where the user can toggle the address bar position. */
+"Settings.AddressBar.SectionTitle.v138" = "Lec’hiadur ar varrenn chomlec’hioù";
+
 /* In the settings menu, this label indicates that there is an option of customizing the Address Bar position. */
 "Settings.AddressBar.SettingsTitle.v138" = "Barrenn chomlec’hioù";
 
@@ -1491,6 +1497,9 @@
 
 /* Button label that appears in the settings to prompt the user to sign in to Firefox for iOS sync service to sync and save data. */
 "Settings.Sync.ButtonTitle.v103" = "Goubredañ hag enrollañ ar roadennoù";
+
+/* In the settings account row, shown transiently while the user is being signed out of their account. */
+"Settings.Sync.SigningOut.Title.v154" = "O tigennaskañ…";
 
 /* Title for the page where the user sign in to their Firefox Sync account. */
 "Settings.Sync.SignInView.Title.v103" = "Goubredañ hag enrollañ ar roadennoù";

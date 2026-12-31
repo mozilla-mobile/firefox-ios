@@ -1,3 +1,9 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "URL mà %1$@ sử dụng cho tài khoản Mozilla của bạn đang không hoạt động.\n\nBạn có thể thử đăng nhập rồi quay lại %1$@ sau.";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "Có vẻ như đã xảy ra sự cố khi đăng nhập";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Nâng cao";
 
@@ -46,6 +52,15 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "Dữ liệu di động đã bị tắt cho %@.";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "Mã lỗi: %@";
+
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "%1$@ không thể kết nối tới %2$@. Trang web có thể tạm thời không truy cập được, đã chuyển sang địa chỉ khác, hoặc tường lửa hay proxy của bạn đang chặn kết nối.\n\nHãy kiểm tra cài đặt kết nối và thử lại.";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "Có vẻ như có vấn đề với trang web này";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "Chủ sở hữu của %@ chưa thiết lập đúng cách và không thể tạo kết nối an toàn.";
 
@@ -67,11 +82,107 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "Quay lại (Khuyến nghị)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "Quay lại (Khuyến nghị)";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "Hãy thử kết nối trên một thiết bị khác. Kiểm tra modem hoặc bộ định tuyến của bạn. Ngắt kết nối và kết nối lại với Wi-Fi.";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "Có vẻ như đã xảy ra sự cố với kết nối Internet của bạn";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "Hãy thử kết nối trên một thiết bị khác. Kiểm tra modem hoặc bộ định tuyến của bạn. Ngắt kết nối và kết nối lại với Wi-Fi.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "Có vẻ như đã xảy ra sự cố với kết nối Internet của bạn.";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "%@ đã gửi về một trang trống.\n\nHãy kiểm tra xem bạn đã nhập đúng địa chỉ trang web chưa và thử lại sau giây lát.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "Có vẻ như có vấn đề với trang web này";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Đã thu gọn";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Đã mở rộng";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Tìm hiểu thêm…";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "Tiếp tục đến trang web (rủi ro)";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "Trang web này không cho phép các kết nối không an toàn.";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "Nâng cao";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "Xem chứng chỉ của trang web";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "Ai đó giả vờ là trang web có thể cố gắng đánh cắp thông tin cá nhân của bạn. Cài đặt kết nối của bạn cũng có thể được thiết lập không chính xác.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "%1$@ không tin tưởng %2$@ vì trang này không chứng minh được rằng nó đáp ứng các yêu cầu công khai về tính minh bạch của chứng chỉ.";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "Kẻ mạo danh trang web này có thể tìm cách đánh cắp những thứ như thông tin thẻ tín dụng, mật khẩu hoặc email.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "Đồng hồ trên thiết bị của bạn đang đặt là %1$@ %2$@. Nếu thời gian này đúng, sự cố có thể nằm ở trang web. Nếu sai, hãy thay đổi trong cài đặt thiết bị.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@ không tin tưởng trang web này vì có vẻ như chứng chỉ của đơn vị cấp đã hết hạn vào lúc %2$@ %3$@.";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "Trang web chưa được thiết lập đúng, hoặc đồng hồ trên thiết bị của bạn đang đặt sai ngày/giờ.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "Chủ sở hữu của %@ chưa thiết lập đúng cách và không thể tạo kết nối an toàn.";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "Bạn có thể cần đăng nhập vào mạng Wi-Fi hoặc kiểm tra cài đặt VPN của mình. Nếu bạn đang dùng mạng công ty, nhóm hỗ trợ của bạn có thể cung cấp thông tin.";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "%1$@ Không tin tưởng trang web này vì chứng chỉ tìm thấy không hợp lệ cho %2$@.";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "%1$@ không tin tưởng trang web này vì có vẻ như chứng chỉ được cung cấp chỉ có hiệu lực từ %2$@ ngày %3$@.";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "Trang web này chưa được thiết lập đúng. Người khác có thể thấy rằng bạn đang truy cập %@.";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "%@ đã không tải trang này vì có vẻ như cấu hình bảo mật không khớp với trang trước đó.\n\nĐôi khi các trang web thiết lập biện pháp bảo vệ cho chính họ và những người như bạn trước các tương tác không mong muốn với trang web khác.";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "Tìm hiểu thêm về Cross Origin Opener Policy (COOP)…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "Trang web này yêu cầu kết nối bảo mật và bạn không thể thêm ngoại lệ để truy cập.";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Ai đó giả vờ là trang web có thể cố gắng đánh cắp những thứ như tên người dùng, mật khẩu hoặc email của bạn.";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@ không tin tưởng %2$@ vì kết nối không an toàn. Hãy thử đổi URL sang HTTPS.";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ không thể tạo kết nối an toàn tới máy chủ tại %2$@.";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Trang web này yêu cầu kết nối an toàn và không cho phép ngoại lệ.";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "Hãy cẩn thận.\nCó điều gì đó không ổn.";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "Thử lại";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "Đang kiểm tra trên Archive…";

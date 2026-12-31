@@ -14,7 +14,7 @@
 "TabLocation.ETP.On.Secure.A11y.Label.v119" = "Conexión segura";
 
 /* Accessibility label for the lock / tracking protection button on the URL bar */
-"TabLocation.LockButton.AccessibilityLabel.v122" = "Protección de rastreo";
+"TabLocation.LockButton.AccessibilityLabel.v122" = "Protección contra rastreo";
 
 /* Large content title for the lock button. This title is displayed when accessible font sizes are enabled */
 "TabLocation.LockButton.LargeContentTitle.v122" = "Protección de rastreo";

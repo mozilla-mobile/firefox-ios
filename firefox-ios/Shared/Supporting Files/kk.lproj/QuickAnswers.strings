@@ -5,40 +5,40 @@
 "QuickAnswers.AccessibilityLabels.OpenQuickAnswers.v158" = "Жылдам жауаптарды ашу";
 
 /* Link shown in the footer of the Quick Answers view - when tapped, it opens a privacy banner explaining how the feature handles user data. */
-"QuickAnswers.ContentView.AboutYourPrivacy.v158" = "Сіздің жекелігіңіз туралы";
+"QuickAnswers.ContentView.AboutYourPrivacy.v158" = "Жекелігіңіз туралы";
 
 /* Loading label shown in the Quick Answers view while an answer is being fetched. */
 "QuickAnswers.ContentView.Answering.v158" = "Жауап берілуде…";
 
 /* Button shown below a Quick Answers result that the user taps to ask a follow-up question about the answer. */
-"QuickAnswers.ContentView.FollowUpButton.v160" = "Нақтылаушы сұрақ қою";
+"QuickAnswers.ContentView.FollowUpButton.v160" = "Нақтылау сұрағын қою";
 
 /* Footer text displayed below the Quick Answers result. %@ is the name of the AI model providing the answer, for example Liner or Exa. */
-"QuickAnswers.ContentView.Footer.v158" = "%@ қолдауымен · Жауаптарда қателер болуы мүмкін.";
+"QuickAnswers.ContentView.Footer.v158" = "Жауапты %@ береді · Жауаптарда қате болуы мүмкін.";
 
 /* Placeholder text shown in the Quick Answers view while the microphone is active and waiting for the user to speak. */
-"QuickAnswers.ContentView.Listening.v158" = "Тыңдап тұрмын, кез келген сұрақты сұраңыз…";
+"QuickAnswers.ContentView.Listening.v158" = "Тыңдап тұрмын. Кез келген сұрақ қойыңыз…";
 
 /* Placeholder text shown in the Quick Answers view while the microphone is active and waiting for the user to ask a follow-up question about the previous answer. */
-"QuickAnswers.ContentView.ListeningFollowUp.v160" = "Тыңдап отырмын, нақтылаушы сұрақ қойыңыз…";
+"QuickAnswers.ContentView.ListeningFollowUp.v160" = "Тыңдап тұрмын. Нақтылау сұрағын қойыңыз…";
 
 /* Button shown below a Quick Answers result that the user taps to ask a new, unrelated question. */
 "QuickAnswers.ContentView.NewQuestionButton.v161" = "Жаңа сұрақ қою";
 
 /* Placeholder text shown in the Quick Answers view before the user starts speaking. */
-"QuickAnswers.ContentView.Placeholder.v158" = "Кез келген нәрсені сұрау…";
+"QuickAnswers.ContentView.Placeholder.v158" = "Кез келген сұрақ қойыңыз…";
 
 /* Header label shown above the body of a Quick Answers result, labeling the text below it as a short answer to the user's question. */
-"QuickAnswers.ContentView.ResultHeader.v160" = "ЖЫЛДАМ ЖАУАП";
+"QuickAnswers.ContentView.ResultHeader.v160" = "Жылдам жауап";
 
 /* Loading label shown in the Quick Answers view while the feature searches for sources to construct an answer. */
-"QuickAnswers.ContentView.SearchingSources.v158" = "Дереккөздерді іздеу…";
+"QuickAnswers.ContentView.SearchingSources.v158" = "Дереккөздер ізделуде…";
 
 /* Header label for the sources section shown below a Quick Answers result. */
 "QuickAnswers.ContentView.Sources.v158" = "Дереккөздер";
 
 /* Loading label shown in the Quick Answers view while the question is being processed. */
-"QuickAnswers.ContentView.Thinking.v158" = "Ойлану…";
+"QuickAnswers.ContentView.Thinking.v158" = "Сұрақ өңделуде…";
 
 /* Button label on the Quick Answers permission alert to dismiss the alert without taking action. */
 "QuickAnswers.Errors.Cancel.v158" = "Бас тарту";
@@ -47,7 +47,7 @@
 "QuickAnswers.Errors.DailyLimitMessage.v158" = "Жылдам жауаптарды ертең қайта қолданып көріңіз.";
 
 /* Title of the alert shown when the user has exceeded the daily usage limit for Quick Answers. */
-"QuickAnswers.Errors.DailyLimitTitle.v158" = "Күнделікті лимитке жетті";
+"QuickAnswers.Errors.DailyLimitTitle.v158" = "Бүгінгі лимит аяқталды";
 
 /* Message shown in the alert when Quick Answers encounters an unexpected error. */
 "QuickAnswers.Errors.GenericErrorMessage.v158" = "Кейінірек қайта сұрап көріңіз.";
@@ -56,19 +56,19 @@
 "QuickAnswers.Errors.GenericErrorTitle.v158" = "Жауап алу сәтсіз аяқталды";
 
 /* Message shown in the permission alert when microphone access has been denied for the Quick Answers feature. %@ is the name of the app (e.g. Firefox). */
-"QuickAnswers.Errors.MicrophonePermissionMessage.v158" = "%@ үшін микрофонға қол жеткізуді рұқсат ету.";
+"QuickAnswers.Errors.MicrophonePermissionMessage.v158" = "%@ қолданбасына микрофонға қол жеткізуге рұқсат беріңіз.";
 
 /* Button label to dismiss the Quick Answers error alert. */
 "QuickAnswers.Errors.OK.v158" = "ОК";
 
 /* Button label on the permission alert that opens the iOS Settings app so the user can grant permissions. */
-"QuickAnswers.Errors.OpenSettings.v158" = "Баптаулары ашу";
+"QuickAnswers.Errors.OpenSettings.v158" = "Баптауларды ашу";
 
 /* Title of the alert shown when the user has denied microphone or speech recognition permissions needed for Quick Answers. */
 "QuickAnswers.Errors.PermissionAlertTitle.v158" = "Жылдам жауаптарды пайдалану үшін баптауларды өзгерту";
 
 /* Message shown in the permission alert when speech recognition access has been denied for the Quick Answers feature. %@ is the name of the app (e.g. Firefox). */
-"QuickAnswers.Errors.SpeechRecognitionPermissionMessage.v158" = "%@ үшін сөйлеуді тануға қол жеткізуді рұқсат ету.";
+"QuickAnswers.Errors.SpeechRecognitionPermissionMessage.v158" = "%@ қолданбасына сөйлеуді тану мүмкіндігін пайдалануға рұқсат беріңіз.";
 
 /* Link text that opens more information about how Quick Answers works and how it uses your data. */
 "QuickAnswers.LearnMore.v158" = "Көбірек білу…";
@@ -77,43 +77,43 @@
 "QuickAnswers.OptIn.ContinueButton.v158" = "Жалғастыру";
 
 /* Description displayed on the Quick Answers opt-in screen explaining how the feature works and its privacy policy. */
-"QuickAnswers.OptIn.Description.v158" = "Сұрақты дауыстап қойыңыз және қысқа жауап алыңыз. Біз сіздің дауысыңызды немесе сұрақтарыңызды сақтамаймыз.";
+"QuickAnswers.OptIn.Description.v158" = "Сұрақты дауыстап қойып, қысқа жауап алыңыз. Дауысыңыз бен сұрақтарыңызды сақтамаймыз.";
 
 /* Link text on the Quick Answers opt-in screen that opens more information about the feature. */
 "QuickAnswers.OptIn.LearnMore.v158" = "Көбірек білу";
 
 /* Title displayed on the Quick Answers opt-in screen that introduces the voice feature. */
-"QuickAnswers.OptIn.Title.v158" = "Дауыспен сұрау";
+"QuickAnswers.OptIn.Title.v158" = "Дауыстап сұрақ қою";
 
 /* Description displayed on the Quick Answers opt-in screen explaining how the feature works. */
-"QuickAnswers.OptInRedesign.Description.v158" = "Сұрақты дауысыңызбен қойыңыз. Бірнеше секунд ішінде дереккөздері бар қысқа жауапты алыңыз.";
+"QuickAnswers.OptInRedesign.Description.v158" = "Сұрақты дауыстап қойыңыз. Бірнеше секундта дереккөздері көрсетілген қысқа жауап аласыз.";
 
 /* Description of the first privacy row on the Quick Answers opt-in screen, explaining that nothing the user says is stored. */
-"QuickAnswers.OptInRedesign.NothingGetsSavedDescription.v158" = "Біз сіздің дауысыңызды, сұрақтарыңызды немесе жауаптарыңызды сақтамаймыз.";
+"QuickAnswers.OptInRedesign.NothingGetsSavedDescription.v158" = "Дауысыңызды, сұрақтарыңызды және жауаптарды сақтамаймыз.";
 
 /* Title of the first privacy row on the Quick Answers opt-in screen, explaining that nothing the user says is stored. */
-"QuickAnswers.OptInRedesign.NothingGetsSavedTitle.v158" = "Ешнәрсе сақталмайды";
+"QuickAnswers.OptInRedesign.NothingGetsSavedTitle.v158" = "Ештеңе сақталмайды";
 
 /* Description of the third privacy row on the Quick Answers opt-in screen, explaining that the user's data is not used to train AI systems. */
-"QuickAnswers.OptInRedesign.NoTrainingDescription.v158" = "Біз сіздің деректеріңізді жүйелерімізді оқыту үшін пайдаланбаймыз.";
+"QuickAnswers.OptInRedesign.NoTrainingDescription.v158" = "Деректеріңізді жүйелерімізді оқыту үшін пайдаланбаймыз.";
 
 /* Title of the third privacy row on the Quick Answers opt-in screen, explaining that the user's data is not used to train AI systems. */
-"QuickAnswers.OptInRedesign.NoTrainingTitle.v158" = "Сіздің деректеріңізбен оқыту жүргізілмейді";
+"QuickAnswers.OptInRedesign.NoTrainingTitle.v158" = "Деректеріңіз оқытуға қолданылмайды";
 
 /* Description of the second privacy row on the Quick Answers opt-in screen, explaining that the user's voice is not used to identify them. */
-"QuickAnswers.OptInRedesign.PrivateByDesignDescription.v158" = "Біз сіздің дауысыңызды сізді анықтау үшін пайдаланбаймыз.";
+"QuickAnswers.OptInRedesign.PrivateByDesignDescription.v158" = "Жеке басыңызды анықтау үшін дауысыңызды пайдаланбаймыз.";
 
 /* Title of the second privacy row on the Quick Answers opt-in screen, explaining that the user's voice is not used to identify them. */
-"QuickAnswers.OptInRedesign.PrivateByDesignTitle.v158" = "Дизайны бойынша жеке";
+"QuickAnswers.OptInRedesign.PrivateByDesignTitle.v158" = "Жекелік әуелден ескерілген";
 
 /* Title displayed on the Quick Answers opt-in screen that introduces the voice feature. */
 "QuickAnswers.OptInRedesign.Title.v158" = "Жылдам жауаптарды қолданып көріңіз";
 
 /* Body text of the privacy banner shown on the Quick Answers screen, explaining how the feature handles user data. %@ is the name of the app (e.g. Firefox). */
-"QuickAnswers.PrivacyBanner.Description.v158" = "%@ сіздің аудиоңызды немесе сұрақтарыңызды сақтамайды, деректеріңізді жасанды интеллект модельдерін оқыту үшін пайдаланбайды немесе сізді анықтау үшін дауысыңызды пайдаланбайды.";
+"QuickAnswers.PrivacyBanner.Description.v158" = "%@ аудиожазбаңыз бен сұрақтарыңызды сақтамайды. Деректеріңіз жасанды интеллект модельдерін оқытуға, ал дауысыңыз жеке басыңызды анықтауға қолданылмайды.";
 
 /* Title of the privacy banner shown on the Quick Answers screen. */
-"QuickAnswers.PrivacyBanner.Title.v158" = "Дизайны бойынша жеке";
+"QuickAnswers.PrivacyBanner.Title.v158" = "Жекелік әуелден ескерілген";
 
 /* Feature name as displayed in the iOS Quick Action menu (contextual menu displayed when long-pressing the browser app icon) */
 "QuickAnswers.QuickActions.Title.v158" = "Жылдам жауаптар";
@@ -122,11 +122,11 @@
 "QuickAnswers.ReturnPill.ReturnToQuickAnswerAccessibilityLabel.v158" = "Жылдам жауапқа оралу";
 
 /* Helper text for the pill shown over web pages opened from within a Quick Answer result — tapping on the pill takes the user back to the answer. */
-"QuickAnswers.ReturnPill.Subtitle.v158" = "Оралу үшін шертіңіз";
+"QuickAnswers.ReturnPill.Subtitle.v158" = "Оралу үшін түртіңіз";
 
 /* Message of the tooltip that introduces the Quick Answers feature on the homepage. */
-"QuickAnswers.Tip.Message.v158" = "Бастау үшін осы жерді шертіңіз.";
+"QuickAnswers.Tip.Message.v158" = "Бастау үшін осы жерді түртіңіз.";
 
 /* Title of the tooltip that introduces the Quick Answers feature on the homepage. */
-"QuickAnswers.Tip.Title.v158" = "Жылдам жауап алу үшін дауыстап сұрау";
+"QuickAnswers.Tip.Title.v158" = "Жылдам жауап алу үшін сұрақты дауыстап қойыңыз";
 

@@ -143,7 +143,7 @@
 "Settings.Appearance.NavigationToolbar.Description.v145" = "Změní tlačítko uprostřed panelu nástrojů.";
 
 /* Section header title in Appearance settings that configures the middle button of the bottom toolbar. */
-"Settings.Appearance.NavigationToolbar.SectionHeader.v145" = "Tlačítko na nástrojové liště";
+"Settings.Appearance.NavigationToolbar.SectionHeader.v145" = "Tlačítko na panelu nástrojů";
 
 /* Default section header title under page zoom settings. Indicates the default value for all websites */
 "Settings.Appearance.Zoom.Default.Title.v140" = "Výchozí";

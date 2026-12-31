@@ -103,6 +103,12 @@
 /* On error page, title shown when a site sends back an empty page. */
 "NativeErrorPage.NoResponse.TitleLabel.v162" = "Badirudi gune honek arazo bat duela";
 
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Tolestuta";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Zabalduta";
+
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Argibide gehiago…";
 
@@ -131,7 +137,7 @@
 "NativeErrorPage.Security.BadCert.DeviceClock.v162" = "Zure gailuaren erlojua %1$@ %2$@ data eta ordura ezarrita dago. Zuzena bada, arazoa guneak du ziurrenik. Okerra bada, alda ezazu zure gailuaren ezarpenetan.";
 
 /* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
-"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@(e) ez da gune honetaz fio ziurtagiriaren jaulkitzailea %2$@ %3$@ data eta orduan iraungi dela dirudielako.";
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@(e) ez da gune honetaz fio ziurtagiri-jaulkitzailearen ziurtagiria %2$@ %3$@ data eta orduan iraungi dela dirudielako.";
 
 /* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
 "NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "Gunea ez dago ondo konfiguratuta edo zure gailuaren erlojua data eta ordu okerrean ezarrita dago.";

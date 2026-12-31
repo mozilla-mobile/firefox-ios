@@ -1121,7 +1121,7 @@
 "Settings.AddCustomEngine" = "Dodaj wyszukiwarkę";
 
 /* The text on the Save button when saving a custom search engine */
-"Settings.AddCustomEngine.SaveButtonText" = "Gotowe";
+"Settings.AddCustomEngine.SaveButtonText" = "Zachowaj";
 
 /* The title of the  Custom Search Engine view. */
 "Settings.AddCustomEngine.Title" = "Dodawanie wyszukiwarki";

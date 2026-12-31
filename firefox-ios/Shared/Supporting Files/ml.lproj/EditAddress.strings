@@ -1,6 +1,12 @@
 /* Title for the cancel button in the remove address alert. */
 "Addresses.EditAddress.Alert.CancelButton.v129" = "റദ്ദാക്കുക";
 
+/* Primary button in the address deletion confirmation dialog. Tapping it deletes the saved address. */
+"Addresses.EditAddress.Alert.DeleteButton.v162" = "മായ്ക്കുക";
+
+/* Title of the confirmation dialog shown when the user deletes a saved address. */
+"Addresses.EditAddress.Alert.DeleteTitle.v162" = "വിലാസം മായ്ക്കണോ?";
+
 /* Message explaining the consequences of removing an address from all synced devices. */
 "Addresses.EditAddress.Alert.Message.v129" = "ഈ വിലാസം താങ്ങളുടെ എല്ലാ സമന്വയിപ്പിച്ച ഉപകരണങ്ങളിൽ നിന്നു മാറ്റും.";
 

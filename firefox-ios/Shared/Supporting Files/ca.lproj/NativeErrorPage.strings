@@ -1,3 +1,9 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "L'URL %1$@ utilitzat per al vostre compte de Mozilla no funciona.\n\nPodeu intentar iniciar la sessió i llavors tornar a %1$@.";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "Sembla que hi ha un problema per a iniciar la sessió";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Avançat";
 
@@ -46,6 +52,15 @@
 /* On error page, title shown when the app can't connect because cellular data is turned off for this specific app in iOS settings. %@ is the app name (e.g. Firefox). */
 "NativeErrorPage.CellularDataRestricted.TitleLabel.v156" = "Les dades mòbils estan desactivades per al %@.";
 
+/* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
+"NativeErrorPage.ErrorCodeLabel.v162" = "Codi d’error: %@";
+
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "El %1$@ no s'ha pogut connectar a %2$@. Pot ser que el lloc no estigui disponible temporalment, que s’hagi traslladat a una adreça diferent o que el tallafoc o el servidor intermediari estiguin blocant la connexió.\n\nComproveu els paràmetres de connexió i torneu-ho a provar.";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "Sembla que hi ha un problema amb aquest lloc";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "El propietari del lloc %@ no l’ha configurat correctament i no s’ha pogut crear una connexió segura.";
 
@@ -67,11 +82,107 @@
 /* On error page, this is the text on a button that will go back to the previous page. Recommended action. */
 "NativeErrorPage.GoBackButton.v149" = "Vés enrere (recomanat)";
 
+/* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
+"NativeErrorPage.GoBackButton.v162" = "Vés enrere (recomanat)";
+
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "Proveu de connectar-vos en un altre dispositiu. Reviseu el mòdem o l’encaminador. Desconnecteu-vos de la Wi-Fi i torneu-vos-hi a connectar.";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "Sembla que hi ha un problema amb la connexió a Internet";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "Proveu de connectar-vos en un altre dispositiu. Reviseu el mòdem o l’encaminador. Desconnecteu-vos de la Wi-Fi i torneu-vos-hi a connectar.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "Sembla que hi ha un problema amb la connexió a Internet.";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "%@ ha retornat una pàgina buida.\n\nComproveu que heu escrit correctament l'adreça del lloc web i torneu-ho a provar d'aquí a uns moments.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "Sembla que hi ha un problema amb aquest lloc";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Reduït";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Ampliat";
+
+/* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
+"NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Més informació…";
+
+/* On error page, in the 'Advanced' section, a button to proceed with loading the suspicious site despite concerns. This is a risky/dangerous action. */
+"NativeErrorPage.Security.Advanced.ProceedButton.v162" = "Ves al lloc (arriscat)";
+
+/* On error page, summary of the issue displayed under the 'Advanced' title. */
+"NativeErrorPage.Security.Advanced.Summary.v162" = "Aquest lloc no permet connexions que no siguin segures.";
+
+/* On error page, title of the section that shows more details about the error and additional advanced options for the user. Tapping it expands the section. */
+"NativeErrorPage.Security.Advanced.TitleLabel.v162" = "Avançat";
+
+/* On error page, in the 'Advanced' section, a button to display the site's certificate details. */
+"NativeErrorPage.Security.Advanced.ViewCertificateButton.v162" = "Mostra el certificat del lloc";
+
+/* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
+"NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "Algú que es faci passar per aquest lloc web pot intentar robar la vostra informació personal. També pot ser que tingueu mal configurats els paràmetres de connexió.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "El %1$@ no confia en %2$@ perquè no ha pogut demostrar que compleix els requisits públics de transparència de certificats.";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "Algú que es faci passar pel lloc podria intentar robar dades com ara la informació de la targeta de crèdit, les contrasenyes o els correus electrònics.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "El rellotge del vostre dispositiu indica %1$@ %2$@. Si és correcte, és probable que el problema sigui del lloc. Si incorrecte, canvieu-lo als paràmetres del dispositiu.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@ no confia en aquest lloc perquè sembla que l'emissor del certificat va caducar el %3$@ a les %2$@.";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "O bé el lloc no està configurat correctament o bé la data i hora del vostre dispositiu són incorrectes.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "El propietari del lloc %@ no l’ha configurat correctament i no s’ha pogut crear una connexió segura.";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "Pot ser que hàgiu d'iniciar la sessió a la xarxa Wi-Fi o comprovar la configuració de la VPN. Si esteu en una xarxa corporativa, és possible que l'equip d'assistència tècnica en tingui més informació.";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "El %1$@ no confia en aquest lloc perquè el certificat detectat no és vàlid per a %2$@.";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "El %1$@ no confia en aquest lloc perquè sembla que el certificat proporcionat no és vàlid fins a les %2$@ del %3$@.";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "Aquest lloc no està configurat correctament. Algú podria veure que esteu visitant %@.";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "El %@ no ha carregat aquesta pàgina perquè sembla que la configuració de seguretat no coincideix amb la de la pàgina anterior.\n\nDe vegades, els llocs web configuren proteccions per a protegir-se a si mateixos, i a persones com vós, d'interaccions no desitjades amb altres llocs.";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "Més informació sobre les polítiques d'obertura d'origen creuat (COOP)…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "Aquest lloc requereix una connexió segura i no hi podeu afegir una excepció per visitar-lo.";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Algú que es fes passar per aquest lloc web podria intentar robar informació com els vostres nom d'usuari, contrasenya o correu electrònic.";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "El %1$@ no confia en %2$@ perquè la connexió no és segura. Proveu de canviar l'URL a HTTPS.";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "El %1$@ no pot establir una connexió segura amb el servidor de %2$@.";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Aquest lloc requereix una connexió segura i no permet excepcions.";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "Aneu amb compte.\nSembla que hi ha algun problema.";
+
+/* On error page, button to try loading the page again. */
+"NativeErrorPage.TryAgainButton.v162" = "Torna-ho a provar";
 
 /* Label of the button on the connection error page - displayed if the user clicks on the button to requested an earlier version of the page and the search is in progress. */
 "NativeErrorPage.Wayback.Error.Checking.v155" = "S’està comprovant l’arxiu…";

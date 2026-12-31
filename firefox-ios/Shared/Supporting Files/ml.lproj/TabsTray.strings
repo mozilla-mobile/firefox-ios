@@ -10,6 +10,12 @@
 /* This is the swipe action title for closing an inactive tab by swiping, located in the Inactive Tabs section of the Tabs Tray */
 "InactiveTabs.TabTray.CloseSwipeActionTitle.v115" = "അടയ്ക്കുക";
 
+/* Button in the synced tabs panel of the tab tray. Tapping it refreshes the list of tabs from the user's other devices. */
+"TabsTray.Sync.RefreshButton.Title.v162" = "പുതുക്കുക";
+
+/* Description shown in the synced tabs panel when the user is signed out. Signing in lets the user view tabs open on their other devices. */
+"TabsTray.Sync.SignIn.Description.v162" = "മറ്റു ഉപകരണങ്ങളിൽ താങ്ങളുടെ തുറന്ന ടാബുകൾ കാണാൻ പ്രവേശിക്കുക.";
+
 /* Users can disable syncing tabs from other devices. In the Sync Tabs panel of the Tab Tray, we inform the user tab syncing can be switched back on to view those tabs. */
 "TabsTray.Sync.SyncTabsDisabled.v116" = "മറ്റുള്ള ഉപകരണങ്ങളില്‍ നിന്നുള്ള ടാബുകള്‍ കാണുവാന്‍ ടാബ് സമന്വയം തുടങ്ങിവയ്ക്കുക.";
 

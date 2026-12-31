@@ -5,5 +5,5 @@
 "OK" = "ОК";
 
 /* Description of the confirmation dialog shown when a user tries to clear their private data. */
-"This action will clear all of your private data. It cannot be undone." = "Бұл әрекет сіздің барлық жеке деректеріңізді өшіреді. Оны болдырмау мүмкін емес.";
+"This action will clear all of your private data. It cannot be undone." = "Барлық жеке деректер өшіріледі. Бұл әрекетті болдырмау мүмкін емес.";
 

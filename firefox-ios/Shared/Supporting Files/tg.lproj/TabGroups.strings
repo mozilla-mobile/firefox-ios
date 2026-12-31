@@ -1,0 +1,78 @@
+/* VoiceOver label for the plus button in the toolbar below the grid of open tabs. Opens a new tab. */
+"TabGroups.Accessibility.NewTabButton.v163" = "Варақаи нав";
+
+/* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
+"TabGroups.Cancel.v163" = "Бекор кардан";
+
+/* Menu action in the open tabs screen and the browser toolbar. Closes all tabs in the current group, or all ungrouped tabs when viewing that list. %@ is the number of tabs. It can be 1. */
+"TabGroups.CloseAllTabs.v163" = "Пӯшидани ҳамаи варақаҳо (%@)";
+
+/* Tab selection mode. Button that opens a menu with an action to close all selected tabs. */
+"TabGroups.CloseSelectionButton.v163" = "Пӯшидан";
+
+/* Item in the tab group management menu. Opens a secondary menu to close tabs older than a given time. Time options such as “1 Day Ago” are separate menu items. */
+"TabGroups.CloseTabsOlderThan.v163" = "Пӯшидани варақаҳои куҳна бо муҳлати…";
+
+/* VoiceOver label for the blue color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Blue.v163" = "Кабуд";
+
+/* VoiceOver label for the cyan color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Cyan.v163" = "Осмонӣ";
+
+/* VoiceOver label for the default, no-color option in the tab group color picker. */
+"TabGroups.ColorNames.Default.v163" = "Пешфарз, бе ранг";
+
+/* VoiceOver label for the gray color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Gray.v163" = "Хокистарӣ";
+
+/* VoiceOver label for the green color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Green.v163" = "Сабз";
+
+/* VoiceOver label for the orange color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Orange.v163" = "Норинҷӣ";
+
+/* VoiceOver label for the pink color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Pink.v163" = "Гулобӣ";
+
+/* VoiceOver label for the purple color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Purple.v163" = "Лоҷувард";
+
+/* VoiceOver label for the red color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Red.v163" = "Сурх";
+
+/* VoiceOver label for the yellow color swatch in the tab group color picker. */
+"TabGroups.ColorNames.Yellow.v163" = "Зард";
+
+/* Button in the confirmation dialogue that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteConfirmation.ConfirmButton.v163" = "Нест кардан";
+
+/* Item in tab group management menu. Destructive action that deletes the tab group and closes its tabs. */
+"TabGroups.DeleteGroup.v163" = "Нест кардан";
+
+/* VoiceOver label for the book icon option in the tab group icon picker. */
+"TabGroups.IconNames.Book.v163" = "Китоб";
+
+/* VoiceOver label for the briefcase icon option in the tab group icon picker. */
+"TabGroups.IconNames.Briefcase.v163" = "Ҷузвгир";
+
+/* VoiceOver label for the car icon option in the tab group icon picker. */
+"TabGroups.IconNames.Car.v163" = "Мошин";
+
+/* VoiceOver label for the cloud icon option in the tab group icon picker. */
+"TabGroups.IconNames.Cloud.v163" = "Абр";
+
+/* VoiceOver label for the photograph icon in the tab group icon picker. */
+"TabGroups.IconNames.Image.v163" = "Тасвир";
+
+/* VoiceOver label for the map icon option in the tab group icon picker. */
+"TabGroups.IconNames.Map.v163" = "Харита";
+
+/* Tab selection mode - Label of the selection button when it is disabled because no tabs have been selected yet, so no batch actions can be performed. */
+"TabGroups.SelectTabsPrompt.v163" = "Варақаҳоро интихоб намоед";
+
+/* Item in the tab group management menu. Deletes a tab group but keeps its tabs open. */
+"TabGroups.Ungroup.v163" = "Ҷудо кардан аз гурӯҳ";
+
+/* Button in the confirmation dialogue that removes the tab group and keeps its tabs open. */
+"TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Ҷудо кардан аз гурӯҳ";
+

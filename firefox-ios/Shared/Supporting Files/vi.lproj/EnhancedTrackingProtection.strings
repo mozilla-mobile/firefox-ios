@@ -17,13 +17,13 @@
 "Menu.EnhancedTrackingProtection.Certificates.IssuerOrganization.v131" = "Tổ chức";
 
 /* The title for the certificate subject alt names section inside the certificate screen. */
-"Menu.EnhancedTrackingProtection.Certificates.SubjectAltNames.v131" = "Tên chủ đề thay thế";
+"Menu.EnhancedTrackingProtection.Certificates.SubjectAltNames.v131" = "Tên chủ thể thay thế";
 
 /* The title for the certificate subject alt names DNS name inside the certificate screen. */
 "Menu.EnhancedTrackingProtection.Certificates.SubjectAltNamesDNSName.v131" = "Tên DNS";
 
 /* The title for the certificate subject name section inside the certificate screen. */
-"Menu.EnhancedTrackingProtection.Certificates.SubjectName.v131" = "Tên chủ đề";
+"Menu.EnhancedTrackingProtection.Certificates.SubjectName.v131" = "Tên chủ thể";
 
 /* The title for the certificates screen inside the certificates screen. */
 "Menu.EnhancedTrackingProtection.Certificates.Title.v131" = "Chứng chỉ";

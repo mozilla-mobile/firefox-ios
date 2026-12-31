@@ -1472,7 +1472,7 @@
 "Settings.ShowLinkPreviews.StatusV2" = "Kiam oni longe premas ligilojn";
 
 /* Title of setting to enable link previews when long-pressing links. */
-"Settings.ShowLinkPreviews.Title" = "Montri antaŭvidon de ligilo";
+"Settings.ShowLinkPreviews.Title" = "Antaŭmontri ligilojn";
 
 /* Setting to show Logins & Passwords quick access in the application menu */
 "Settings.ShowLoginsInAppMenu.Title" = "Montri en la menuo de la programo";

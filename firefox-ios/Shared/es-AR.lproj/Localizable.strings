@@ -122,7 +122,7 @@
 "BreachAlerts.BreachDate" = "Esta filtración ocurrió el";
 
 /* Description of what a breach is */
-"BreachAlerts.Description" = "Las contraseñas se filtraron o se robaron desde la última vez que cambió su contraseña. Para proteger esta cuenta, inicie sesión en el sitio y cambie su contraseña.";
+"BreachAlerts.Description" = "Las contraseñas se filtraron o se robaron desde la última vez que cambiaste tu contraseña. Para proteger esta cuenta, iniciá sesión en el sitio y cambiá tu contraseña.";
 
 /* Link to monitor.firefox.com to learn more about breached passwords */
 "BreachAlerts.LearnMoreButton" = "Conocer más";
@@ -296,7 +296,7 @@
 "DownloadsPanel.Share.Title" = "Compartir";
 
 /* Text message in the settings table view */
-"Enter your password to connect" = "Ingrese su contraseña para conectar";
+"Enter your password to connect" = "Ingresá tu contraseña para conectar";
 
 /* Label for button to perform advanced actions on the error page */
 "ErrorPages.Advanced.Button" = "Avanzadas";
@@ -893,7 +893,7 @@
 "Open Settings" = "Abrir configuraciones";
 
 /* Toggle tabs syncing setting */
-"Open Tabs" = "Abrir pestañas";
+"Open Tabs" = "Pestañas abiertas";
 
 /* The message displayed to a user when they try to open a URL that cannot be handled by Firefox, or any external app. */
 "OpenURL.Error.Message" = "Firefox no puede abrir la página porque tiene una dirección inválida.";
@@ -1076,13 +1076,13 @@
 "SendTo.NavBar.Title" = "Enviar pestaña";
 
 /* Error message shown in the remote tabs panel */
-"SendTo.NoDevicesFound.Message" = "No tiene otros dispositivos conectados a esta cuenta de Firefox disponible para sincronizar.";
+"SendTo.NoDevicesFound.Message" = "No tenés otros dispositivos conectados a esta cuenta de Firefox disponibles para sincronizar.";
 
 /* See http://mzl.la/1ISlXnU */
-"SendTo.NotSignedIn.Message" = "Por favor abra Firefox, vaya a Configuración e inicie la sesión para continuar.";
+"SendTo.NotSignedIn.Message" = "Por favor abrí Firefox, andá a Configuración e iniciá la sesión para continuar.";
 
 /* See http://mzl.la/1ISlXnU */
-"SendTo.NotSignedIn.Title" = "No inició la sesión en su cuenta de Firefox.";
+"SendTo.NotSignedIn.Title" = "No iniciaste la sesión en tu cuenta de Firefox.";
 
 /* Navigation bar button to Send the current page to a device */
 "SendTo.SendAction.Text" = "Enviar";
@@ -1283,7 +1283,7 @@
 "Settings.Home.Option.RecentlyVisited" = "Visitados recientemente";
 
 /* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to toggle Shortcuts section on the Firefox homepage on or off */
-"Settings.Home.Option.Shortcuts" = "Accesos directos";
+"Settings.Home.Option.Shortcuts" = "Atajos";
 
 /* In the settings menu, on the Start at Home homepage customization option, this allows users to set this setting to return to the Homepage after four hours of inactivity. */
 "Settings.Home.Option.StartAtHome.AfterFourHours" = "Inicio después de cuatro horas de inactividad";
@@ -1547,7 +1547,7 @@
 "Settings.TrackingProtection.LearnMore" = "Conocer más";
 
 /* Additional information about your Enhanced Tracking Protection */
-"Settings.TrackingProtection.ProtectionCellFooter" = "Reduce la publicidad dirigida y ayuda a evitar que los anunciantes sigan su navegación.";
+"Settings.TrackingProtection.ProtectionCellFooter" = "Reduce la publicidad dirigida y ayuda a evitar que los anunciantes sigan tu navegación.";
 
 /* Footer information for tracker protection level. */
 "Settings.TrackingProtection.ProtectionLevel.Footer" = "Si un sitio no funciona como se esperaba, tocá el candado en la barra de direcciones y desactivá la protección de rastreo aumentada para esa página.";
@@ -1589,7 +1589,7 @@
 "Settings.WebsiteData.ButtonShowMore" = "Mostrar más";
 
 /* Description of the confirmation dialog shown when a user tries to clear their private data. */
-"Settings.WebsiteData.ConfirmPrompt" = "Esta acción eliminará los datos de todos sus sitios. No se puede deshacer.";
+"Settings.WebsiteData.ConfirmPrompt" = "Esta acción eliminará los datos de todos tus sitios. No se puede deshacer.";
 
 /* Description of the confirmation dialog shown when a user tries to clear some of their private data. */
 "Settings.WebsiteData.SelectedConfirmPrompt" = "Esta acción borrará los elementos seleccionados. No se puede deshacer.";

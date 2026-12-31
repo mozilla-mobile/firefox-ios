@@ -217,6 +217,15 @@
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
 "Settings.DailyUsagePing.Title.v135" = "Ping for dagligt brug";
 
+/* Body of the disconnect confirmation dialog. Explains that syncing stops but local browsing data is preserved on the device. %@ is the app name (e.g. Firefox). */
+"Settings.Disconnect.Alert.Body.v162" = "%@ stopper synkroniseringen af denne enhed med din konto. Dine browserdata forbliver på denne enhed.";
+
+/* Title of the confirmation dialog to disconnect the device from the user's account. */
+"Settings.Disconnect.Alert.Title.v162" = "Afbryd?";
+
+/* Button in account settings that opens a confirmation dialog to disconnect the device and no longer sync it with the user's account. */
+"Settings.Disconnect.Button.Title.v162" = "Afbryd?";
+
 /* Title displayed in header of the FxA settings panel. */
 "Settings.FxA.Title.v119" = "Konto";
 
@@ -276,6 +285,9 @@
 
 /* Title for the `Suggestions from Search Engines` settings section in the Search page in the Settings menu. */
 "Settings.Search.EnginesSuggestions.Title.v124" = "Forslag fra søgetjenester";
+
+/* In the Search settings, this is the description that describes the Google Lens feature */
+"Settings.Search.GoogleLens.Description.v153" = "Send billeder til Google for at søge.";
 
 /* In the Search settings, this is the disclaimer underneath the Google Lens settings toggle that explains the conditions required for Google Lens to be available. */
 "Settings.Search.GoogleLens.Footnote.v153" = "Kun tilgængelig, når Google er aktiveret ovenfor og er din aktive søgetjeneste, mens du browser.";
@@ -366,6 +378,15 @@
 
 /* In the settings menu, in the General section, this is the title for the Summarize settings section. */
 "Settings.Summarize.Title.v142" = "Sammenfatning af sider";
+
+/* Body of the sync update banner in account settings. Explains that the user's sync preferences affect only the current device. */
+"Settings.Sync.UpdateBanner.Body.v162" = "Dine synkroniseringsvalg gælder nu kun for denne enhed.";
+
+/* Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device. */
+"Settings.Sync.UpdateBanner.LearnMore.v162" = "Læs mere…";
+
+/* Title of the dismissible banner above Manage Account & Devices in account settings, announcing that sync choices now apply only to this device. */
+"Settings.Sync.UpdateBanner.Title.v162" = "Synkroniseringsopdatering";
 
 /* Title for a link that explains how Mozilla send technical and interaction data. */
 "Settings.TechnicalData.Link.v136" = "Læs mere";

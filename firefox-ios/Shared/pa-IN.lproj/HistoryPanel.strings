@@ -4,6 +4,9 @@
 /* Destructive action button on the “Clear browsing history“ action sheet used to clear all browsing history */
 "LibraryPanel.History.AllTimeOption.v138" = "ਸਾਰਾ ਸਮਾਂ";
 
+/* Message of the confirmation dialogue to clear browsing data. Explains what data will be deleted, including history synced with other devices. %@ is the app name (e.g. Firefox). */
+"LibraryPanel.History.ClearHistorySheet.Title.v162" = "%@ ਤੋਂ ਅਤੀਤ, ਕੂਕੀਜ਼ ਅਤੇ ਹੋਰ ਬਰਾਊਜ਼ ਕਰਨ ਦੇ ਡਾਟੇ ਨੂੰ ਹਟਾਓ, ਜਿਸ ਵਿੱਚ ਹੋਰ ਡਿਵਾਈਸਾਂ ਤੋਂ ਸਿੰਕ ਕੀਤਾ ਅਤੀਤ ਵੀ ਸ਼ਾਮਲ ਹੈ।";
+
 /* Destructive action button on the “Clear browsing history“ action sheet used to clear browsing history for the last 4 weeks */
 "LibraryPanel.History.LastFourWeeksOption.v138" = "ਪਿਛਲੇ 4 ਹਫ਼ਤੇ";
 

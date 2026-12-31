@@ -599,7 +599,7 @@
 "LibraryPanel.History.ClearGroupedTabsTitle.v100" = "Izdzēst visas %@ vietnes?";
 
 /* Within the History Panel, users can open an action menu to clear recent history. */
-"LibraryPanel.History.ClearHistoryMenuTitle.v100" = "Noņem vēsturi (tostarp vēsturi, kas sinhronizēta no citām ierīcēm), sīkfailus un citus pārlūkošanas datus.";
+"LibraryPanel.History.ClearHistoryMenuTitle.v100" = "Noņem vēsturi (tostarp vēsturi, kas vienādota no citām ierīcēm), sīkdatnes un citus pārlūkošanas datus.";
 
 /* Within the history panel, a user can navigate into a screen with only grouped history items. Within that screen, a user can now swipe to delete a single item in the list. This label informs the user of a deletion action on the item. */
 "LibraryPanel.History.DeleteGroupedItem.v104" = "Dzēst";
@@ -775,6 +775,9 @@
 /* Label for the remove bookmark button in the menu. Pressing this button remove the current page from the bookmarks. Please keep the text as short as possible for this label. */
 "Menu.RemoveBookmark.Label.v99" = "Noņemt";
 
+/* Label for the remove from shortcuts button in the menu. Pressing this button removes the current website from the shortcut pins on the home page. */
+"Menu.RemovedFromShortcuts.v99" = "Noņemt no saīsnēm";
+
 /* Toast displayed to the user after removing the item to the Shortcuts. */
 "Menu.RemovePin.Confirm2.v99" = "Noņemts no saīsnēm";
 
@@ -783,6 +786,63 @@
 
 /* Label for the remove from reading list button in the menu. Pressing this button removes the current page from the reading list. Please keep the text as short as possible for this label. */
 "Menu.RemoveReadingList.Label.v99" = "Noņemt";
+
+/* Label for the share button in the menu page. Pressing this button open the share menu to share the current website. */
+"Menu.Share.v99" = "Kopīgot";
+
+/* Label for the Firefox Sync button in the menu page. Pressing this button open the sign in to Firefox page service to sync and save data. */
+"Menu.SyncAndSaveData.v103" = "Vienādot un saglabāt datus";
+
+/* Toast displayed to the user after a tab has been sent successfully. */
+"Menu.TabSent.Confirm" = "Cilne nosūtīta";
+
+/* Accessibility label for the Bookmark button on the toolbar. Pressing this button opens the bookmarks menu */
+"Menu.Toolbar.Bookmarks.AccessibilityLabel.v99" = "Grāmatzīmes";
+
+/* Accessibility label for the Home button on the toolbar. Pressing this button brings the user to the home page. */
+"Menu.Toolbar.Home.AccessibilityLabel.v99" = "Sākums";
+
+/* String to let users know the site verifier, where %@ represents the SSL certificate signer. */
+"Menu.TrackingProtection.Details.Verifier" = "Pārbaudījis %@";
+
+/* The title for tracking protection settings */
+"Menu.TrackingProtection.ProtectionSettings.Title" = "Aizsardzības iestatījumi";
+
+/* The title that shows the number of content cookies blocked */
+"Menu.TrackingProtectionBlockedContent.Title" = "Satura izsekošana";
+
+/* The title that shows the number of social URLs blocked */
+"Menu.TrackingProtectionBlockedSocial.Title" = "Sociālo tīklu izsekotāji";
+
+/* The title that shows the number of cross-site URLs blocked */
+"Menu.TrackingProtectionCrossSiteTrackers.Title" = "Starpvietņu izsekotāji";
+
+/* The title that shows the number of cryptomining scripts blocked */
+"Menu.TrackingProtectionCryptominersBlocked.Title" = "Kriptovalūtu ieguvēji";
+
+/* Description of content trackers. */
+"Menu.TrackingProtectionDescription.ContentTrackers" = "Tīmekļa vietnes var ielādēt ārējās reklāmas, videoklipus un citu saturu, kas satur slēptus izsekotājus. To bloķēšana var paātrināt tīmekļa vietņu ielādi, taču dažas pogas, veidlapas un pieteikšanās lauki var nedarboties.";
+
+/* Description of cross-site trackers. */
+"Menu.TrackingProtectionDescription.CrossSiteNew" = "Šīs sīkdantes seko Tev no vietnes uz vietni, lai ievāktu datus par to, ko dari tiešsaistē. Tās ievieto trešās puses, piemēram, reklāmdevēji un izpētes uzņēmumi.";
+
+/* Description of cryptominers. */
+"Menu.TrackingProtectionDescription.CryptominersNew" = "Kriptovalūtu ieguves programmas slepeni izmanto jūsu sistēmas skaitļošanas jaudu, lai iegūtu digitālo naudu. Kriptovalūtu ieguves skripti izlādē akumulatoru, palēnina datora darbību un var palielināt jūsu elektrības rēķinu.";
+
+/* Description of fingerprinters. */
+"Menu.TrackingProtectionDescription.Fingerprinters" = "Jūsu pārlūks un datora iestatījumi ir unikāli. Pirkstu nospiedumu lasītāji apkopo dažādus šos unikālos iestatījumus, lai izveidotu jūsu profilu, ko var izmantot, lai izsekotu jūs pārlūkošanas laikā.";
+
+/* Description of social network trackers. */
+"Menu.TrackingProtectionDescription.SocialNetworksNew" = "Sociālie tīkli izvieto izsekotājus citās tīmekļa vietnēs, lai izveidotu pilnīgāku un mērķtiecīgāku jūsu profilu. Šo izsekotāju bloķēšana samazina to, cik daudz sociālo mediju uzņēmumi var redzēt jūsu darbības tiešsaistē.";
+
+/* The title that shows the number of fingerprinting scripts blocked */
+"Menu.TrackingProtectionFingerprintersBlocked.Title" = "Pirkstu nospiedumu noņēmēji";
+
+/* The title for the option to view the What's new page. */
+"Menu.WhatsNew.Title" = "Kas jauns";
+
+/* Label for the zoom page button in the menu, used to show the Zoom Page bar. %@ shows the current zoom level in percent. */
+"Menu.ZoomPage.Title.v113" = "Tālummaiņa (%@)";
 
 /* Accessibility label for Mobile Device image in remote tabs list */
 "mobile device" = "mobilā ierīce";
@@ -811,6 +871,9 @@
 /* Restore Tabs Affirmative Action */
 "Okay" = "Labi";
 
+/* On the onboarding card letting users know what's new in this version of Firefox, this is the title for the button, on the bottom of the card, used to get back to browsing on Firefox by dismissing the onboarding card */
+"Onboarding.WhatsNew.Button.Title" = "Sākt pārlūkošanu";
+
 /* Title for prompt displayed to user after the app crashes */
 "Oops! Firefox crashed" = "Ak vai! Firefox avarēja";
 
@@ -832,6 +895,12 @@
 /* Password textbox in Authentication prompt */
 "Password" = "Parole";
 
+/* See http://mzl.la/1G7uHo7 */
+"PhotoLibrary.FirefoxWouldLikeAccessMessage" = "Tas ļauj saglabāt attēlu Kameras Rullī.";
+
+/* See http://mzl.la/1G7uHo7 */
+"PhotoLibrary.FirefoxWouldLikeAccessTitle" = "Firefox vēlas piekļūt jūsu fotoattēliem";
+
 /* Button for closing the menu action sheet */
 "PhotonMenu.close" = "Aizvērt";
 
@@ -850,6 +919,9 @@
 /* Title for quick-search engines settings section. */
 "Quick-Search Engines" = "Ātrie meklētāji";
 
+/* A label indicating the action that a user can rate the Firefox app in the App store. */
+"Ratings.Settings.RateOnAppStore" = "Vērtēt lietotnē App Store";
+
 /* Accessibility label for read article in reading list. It's a past participle - functions as an adjective. */
 "read" = "lasīts";
 
@@ -859,20 +931,41 @@
 /* Accessibility message e.g. spoken by VoiceOver when Reader Mode becomes available. */
 "ReaderMode.Available.VoiceOverAnnouncement" = "Pieejams lasītāja režīms";
 
+/* Name for Mark as read button in reader mode */
+"ReaderModeBar.MarkAsRead.v106" = "Atzīmēt kā lasītu";
+
+/* Name for Mark as unread button in reader mode */
+"ReaderModeBar.MarkAsUnread.v106" = "Atzīmēt kā nelasītu";
+
 /* Panel accessibility label */
 "Reading list" = "Lasīšanas saraksts";
 
 /* Title for the Recently Closed Tabs Panel */
 "RecentlyClosedTabsPanel.Title" = "Nesen aizvērtās";
 
+/* More button text for Recently Saved items at the home page. */
+"RecentlySaved.Actions.More" = "Rādīt visu";
+
 /* Accessibility Label for the tab toolbar Reload button */
 "Reload" = "Pārlādēt";
+
+/* Accessibility label for the reload button */
+"Reload page" = "Pārlādēt lapu";
 
 /* Title for the button that removes a reading list item */
 "Remove" = "Noņemt";
 
 /* Name for button removing current article from reading list in reader mode */
 "Remove from Reading List" = "Noņemt no lasīšanas saraksta";
+
+/* Cancel button text shown in reopen-alert at home page. */
+"ReopenAlert.Actions.Cancel" = "Atcelt";
+
+/* Reopen button text shown in reopen-alert at home page. */
+"ReopenAlert.Actions.Reopen" = "Atvērt atkārtoti";
+
+/* Reopen alert title shown at home page. */
+"ReopenAlert.Title" = "Atkārtoti atvērt pēdējo aizvērto cilni";
 
 /* Accessibility label for button resetting font size in display settings of reader mode */
 "Reset text size" = "Atiestatīt teksta lielumu";
@@ -892,6 +985,9 @@
 /* Text of the prompt that is shown to the user when the data is invalid */
 "ScanQRCode.InvalidDataError.Message" = "Dati nav derīgi";
 
+/* Text of the prompt to setup the camera authorization for the Scan QR Code feature. */
+"ScanQRCode.PermissionError.Message.v100" = "Dodieties uz ierīces sadaļu 'Iestatījumi' > 'Firefox'. Atļaujiet Firefox piekļūt kamerai.";
+
 /* Title for the QR code scanner view. */
 "ScanQRCode.View.Title" = "Skanēt QR kodu";
 
@@ -900,6 +996,12 @@
 
 /* The text shown in the URL bar on about:home */
 "Search or enter address" = "Meklē vai ievadi adresi";
+
+/* Search suggestion cell label that allows user to switch to tab which they searched for in url bar */
+"Search.Awesomebar.SwitchToTab" = "Pāriet uz cilni";
+
+/* When making a new search from the awesome bar, suggestions appear to the user as they write new letters in their search. Different types of suggestions can appear. This string will be used as a header to separate Firefox suggestions from normal suggestions. */
+"Search.SuggestSectionTitle.v102" = "Firefox ieteikumi";
 
 /* The message that asks the user to Add the search provider explaining where the search engine will appear */
 "Search.ThirdPartyEngines.AddMessage" = "Jaunais meklētājs parādīsies ātrās meklēšanas joslā.";
@@ -946,6 +1048,9 @@
 /* Button title for cancelling share screen */
 "SendTo.Cancel.Button" = "Atcelt";
 
+/* Close button in top navigation bar */
+"SendTo.Close.Button" = "Aizvērt";
+
 /* Header for the list of devices table */
 "SendTo.DeviceList.Text" = "Pieejamās ierīces:";
 
@@ -961,8 +1066,14 @@
 /* Title of the dialog that allows you to send a tab to a different device */
 "SendTo.NavBar.Title" = "Sūtīt cilni";
 
+/* Error message shown in the remote tabs panel */
+"SendTo.NoDevicesFound.Message" = "Jūsu Firefox kontam nav pievienota neviena cita ierīce.";
+
 /* See http://mzl.la/1ISlXnU */
 "SendTo.NotSignedIn.Message" = "Lūgums atvērt Firefox, doties uz iestatījumiem un pieteikties, lai turpinātu.";
+
+/* See http://mzl.la/1ISlXnU */
+"SendTo.NotSignedIn.Title" = "Jūs neesat iegājis savā Firefox Kontā.";
 
 /* Navigation bar button to Send the current page to a device */
 "SendTo.SendAction.Text" = "Sūtīt";
@@ -1018,11 +1129,20 @@
 /* The placeholder for URL Field when saving a custom search engine */
 "Settings.AddCustomEngine.URLPlaceholder" = "URL (aizstāt vaicājums ar %s)";
 
+/* In the settings menu, in the Address Bar customization section, this label indicates that selecting this will make the address bar appear at the bottom of the screen. */
+"Settings.AddressBar.Bottom.v138" = "Apakšā";
+
 /* In the settings menu, in the Address Bar customization menu, this is the title of the section where the user can toggle the address bar position. */
 "Settings.AddressBar.SectionTitle.v138" = "Adrešu joslas novietojums";
 
 /* In the settings menu, this label indicates that there is an option of customizing the Address Bar position. */
 "Settings.AddressBar.SettingsTitle.v138" = "Adrešu josla";
+
+/* In the settings menu, in the Address Bar customization section, this label indicates that selecting this will make the address bar appear at the top of the screen. */
+"Settings.AddressBar.Top.v138" = "Augšā";
+
+/* Browser theme settings section title in Appearance settings */
+"Settings.Appearance.BrowserTheme.SectionHeader.v137" = "Pārlūka motīvs";
 
 /* Title in main app settings for Appearance settings */
 "Settings.Appearance.Title.v137" = "Izskats";
@@ -1033,8 +1153,14 @@
 /* Under Website Appearance section in Appearance menu, this is the text under the toggle describing the dark mode feature. */
 "Settings.Appearance.WebsiteDarkMode.Description.v137" = "Piešķir tīmekļvietnēm tumšu izskatu. Dažas vietnes var neizskatīties pareizi.";
 
+/* Under Website Appearance section in Appearance menu, this is the title of the toggle to switch dark theme on/off. */
+"Settings.Appearance.WebsiteDarkModeToggle.Title.v137" = "Tīmekļa vietnes tumšais režīms";
+
 /* Title of setting to block opening external apps when pressing links. */
 "Settings.BlockOpeningExternalApps.Title" = "Liegt ārēju lietotņu atvēršanu";
+
+/* Button in Data Management that clears all items. */
+"Settings.ClearAllWebsiteData.Clear.Button" = "Notīrīt visus vietnes datus";
 
 /* Button in settings that clears private data for the selected items. */
 "Settings.ClearPrivateData.Clear.Button" = "Notīrīt privātos datus";
@@ -1042,8 +1168,20 @@
 /* Label used as an item in Settings. When touched it will open a dialog prompting the user to make sure they want to clear all of their private data. */
 "Settings.ClearPrivateData.SectionName" = "Notīrīt privātos datus";
 
+/* Button in Data Management that clears private data for the selected items. %1$@ is the number of items to be cleared. */
+"Settings.ClearSelectedWebsiteData.ClearSelected.Button" = "Notīrīt vienumus: %1$@";
+
+/* Copy app version alert shown in settings. */
+"Settings.CopyAppVersion.Title" = "Kopēts starpliktuvē";
+
 /* Default text in search bar for Data Management */
 "Settings.DataManagement.SearchLabel" = "Atsijāt vietnes";
+
+/* Label used as an item in Settings. When touched it will open a dialog prompting the user to make sure they want to clear all of their private data. */
+"Settings.DataManagement.SectionName" = "Datu pārvaldība";
+
+/* Title displayed in header of the setting panel. */
+"Settings.DataManagement.Title" = "Datu pārvaldība";
 
 /* Body of the alert when prompting the user asking to disconnect. */
 "Settings.Disconnect.Body" = "Firefox pārstās vienādot ar Tavu kontu, bet neizdzēsīs pārlūkošanas datus šajā ierīcē.";
@@ -1060,6 +1198,18 @@
 /* Title of the alert when prompting the user asking to disconnect. */
 "Settings.Disconnect.Title" = "Atvienoties?";
 
+/* Section header for brightness slider. */
+"Settings.DisplayTheme.BrightnessThreshold.SectionHeader" = "Slieksnis";
+
+/* Display (theme) settings label to show if manually switch theme is enabled. */
+"Settings.DisplayTheme.Manual.StatusLabel" = "Manuāla pārslēgšana";
+
+/* Display (theme) settings switch subtitle, explaining the title 'Manually'. */
+"Settings.DisplayTheme.Manual.SwitchSubtitle" = "Izvēlieties vēlamo tēmu";
+
+/* Display (theme) setting to choose the theme manually. */
+"Settings.DisplayTheme.Manual.SwitchTitle" = "Ar roku";
+
 /* Option choice in display theme settings for dark theme */
 "Settings.DisplayTheme.OptionDark" = "Tumšā";
 
@@ -1069,11 +1219,29 @@
 /* Display (theme) settings footer describing how the brightness slider works. */
 "Settings.DisplayTheme.SectionFooter" = "Tēma automātiski mainīsies atkarībā no ekrāna spilgtuma. Jūs varat norādīt slieksni pie kura tēmas mainīsies. Aplis norāda ekrāna pašreizējo spilgtumu.";
 
+/* Display (theme) settings label to show if automatically switch theme is enabled. */
+"Settings.DisplayTheme.StatusTitle" = "Automātisks";
+
+/* Switch mode settings section title */
+"Settings.DisplayTheme.SwitchMode.SectionHeader" = "Pārslēgšanas režīms";
+
 /* Display (theme) settings switch subtitle, explaining the title 'Automatically'. */
 "Settings.DisplayTheme.SwitchSubtitle" = "Pārslēgt automātiski atkarībā no ekrāna spilgtuma";
 
 /* Display (theme) settings switch to choose whether to set the dark mode manually, or automatically based on the brightness slider. */
 "Settings.DisplayTheme.SwitchTitle" = "Automātiski";
+
+/* System theme settings section title */
+"Settings.DisplayTheme.SystemTheme.SectionHeader" = "Sistēmas motīvs";
+
+/* System theme settings switch to choose whether to use the same theme as the system */
+"Settings.DisplayTheme.SystemTheme.SwitchTitle" = "Izmantot sistēmas gaišo vai tumšo režīmu";
+
+/* Theme picker settings section title */
+"Settings.DisplayTheme.ThemePicker.SectionHeader" = "Motīva izvēle";
+
+/* Title in main app settings for Theme settings */
+"Settings.DisplayTheme.Title.v2" = "Motīvs";
 
 /* Label used for the device name settings section. */
 "Settings.FxA.DeviceName" = "Ierīces nosaukums";
@@ -1087,17 +1255,122 @@
 /* General settings section title */
 "Settings.General.SectionName" = "Vispārīgi";
 
+/* This is the description below the settings section located in the menu under customize current homepage. It describes what the options in the section are for. */
+"Settings.Home.Current.Description.v101" = "Izvēlieties, kas tiek rādīts kā sākumlapa.";
+
+/* In the settings menu, on the Firefox homepage customization section, this is the description below the section, describing what the options in the section are for. */
+"Settings.Home.Option.Description.v101" = "Izvēlieties, kas ir iekļauts Firefox sākumlapā.";
+
+/* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to toggle the Jump Back In section on homepage on or off */
+"Settings.Home.Option.JumpBackIn" = "Turpināt iesākto";
+
+/* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to turn the Pocket Recommendations section on the Firefox homepage on or off */
+"Settings.Home.Option.Pocket" = "Pocket ieteikumi";
+
+/* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to toggle Recently Saved section on the Firefox homepage on or off */
+"Settings.Home.Option.RecentlySaved" = "Nesen saglabātie vienumi";
+
+/* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to toggle Recently Visited section on the Firfox homepage on or off */
+"Settings.Home.Option.RecentlyVisited" = "Nesen apmeklētas";
+
+/* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to toggle Shortcuts section on the Firefox homepage on or off */
+"Settings.Home.Option.Shortcuts" = "Īsceļi";
+
+/* In the settings menu, on the Start at Home homepage customization option, this allows users to set this setting to return to the Homepage after four hours of inactivity. */
+"Settings.Home.Option.StartAtHome.AfterFourHours" = "Mājaslapa pēc četrām neaktivitātes stundām";
+
 /* In the settings menu, on the Start at Home homepage customization option, this allows users to set this setting to return to the Homepage every time they open up Firefox */
 "Settings.Home.Option.StartAtHome.Always" = "Sākumlapa";
+
+/* In the settings menu, in the Start at Home customization options, this is text that appears below the section, describing what the section settings do. */
+"Settings.Home.Option.StartAtHome.Description" = "Izvēlieties, kas tiks parādīts, kad atgriezīsieties pārlūkā Firefox.";
+
+/* In the settings menu, on the Start at Home homepage customization option, this allows users to set this setting to return to the last tab they were on, every time they open up Firefox */
+"Settings.Home.Option.StartAtHome.Never" = "Pēdējā cilne";
+
+/* Title for the section in the settings menu where users can configure the behaviour of the Start at Home feature on the Firefox Homepage. */
+"Settings.Home.Option.StartAtHome.Title" = "Atvēršanas ekrāns";
 
 /* In the settings menu, this is the title of the Firefox Homepage customization settings section */
 "Settings.Home.Option.Title.v101" = "Iekļaut sākumlapā";
 
+/* In the settings menu, on the Firefox homepage customization section, this is the title for the option that allows users to access the wallpaper settings for the application. */
+"Settings.Home.Option.Wallpaper" = "Ekrāntapetes";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the accessibility string for the amethyst firefox wallpaper. */
+"Settings.Home.Option.Wallpaper.Accessibility.AmethystWallpaper.v99" = "Firefox ekrāntapete, ametista raksts.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the beach hills firefox wallpaper. */
+"Settings.Home.Option.Wallpaper.Accessibility.BeachHillsWallpaper.v100" = "Firefox ekrāntapete, pludmales pakalnu raksts.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the cerulean firefox wallpaper. */
+"Settings.Home.Option.Wallpaper.Accessibility.CeruleanWallpaper.v99" = "Firefox ekrāntapete ar debeszilu rakstu.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the accessibility string for the default wallpaper. */
+"Settings.Home.Option.Wallpaper.Accessibility.DefaultWallpaper.v99" = "Noklusējuma vienkrāsaina ekrāntapete.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the sunrise firefox wallpaper. */
+"Settings.Home.Option.Wallpaper.Accessibility.SunriseWallpaper.v99" = "Firefox ekrāntapete ar saullēkta rakstu.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the accessibility string of the toggle for turning wallpaper cycling shortcut on or off on the homepage. */
+"Settings.Home.Option.Wallpaper.Accessibility.ToggleButton" = "Sākumlapas ekrāntapešu maiņas slēdzis";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the twilight hills firefox wallpaper. */
+"Settings.Home.Option.Wallpaper.Accessibility.TwilightHillsWallpaper.v100" = "Firefox ekrāntapete, krēslas pakalnu raksts.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the group of wallpapers that are always available to the user. The %@ will be replaced by the app name and thus doesn't need translation. */
+"Settings.Home.Option.Wallpaper.Classic.Title.v106" = "Klasisks %@";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the section that allows users to change the wallpaper settings for the application. */
+"Settings.Home.Option.Wallpaper.CollectionTitle" = "SĀKUMA EKRĀNS";
+
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the button title of the group of wallpapers that are seasonally available to the user. */
 "Settings.Home.Option.Wallpaper.LearnMore.v106" = "Uzzināt vairāk";
 
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the default description of the group of wallpapers that are seasonally available to the user. */
+"Settings.Home.Option.Wallpaper.LimitedEdition.Default.Description.v106" = "Izmēģini jauno kolekciju.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the description of the group of wallpapers that are seasonally available to the user. */
+"Settings.Home.Option.Wallpaper.LimitedEdition.IndependentVoices.Description.v106" = "Jaunā neatkarīgo balsu kolekcija.";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the group of wallpapers that are seasonally available to the user. */
+"Settings.Home.Option.Wallpaper.LimitedEdition.Title.v106" = "Ierobežots izdevums";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the string titling the switch button's function, which allows a user to toggle wallpaper switching from the homepage logo on or off. */
+"Settings.Home.Option.Wallpaper.SwitchTitle.v99" = "Mainīt ekrāntapeti, pieskaroties Firefox sākumlapas logotipam";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title of that screen, which allows users to change the wallpaper settings for the application. */
+"Settings.Home.Option.Wallpaper.Title" = "Ekrāntapete";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title of toast that comes up when the user changes wallpaper, which lets them know that the wallpaper has been updated. */
+"Settings.Home.Option.Wallpaper.UpdatedToast" = "Ekrāntapete atjaunināta!";
+
+/* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the button found on the toast that comes up once the user changes wallpaper, and allows users to dismiss the settings page. In this case, consider View as a verb - the action of dismissing settings and seeing the wallpaper. */
+"Settings.Home.Option.Wallpaper.UpdatedToastButton" = "Skats";
+
 /* Label used as an item in Settings. When touched it will open a dialog to configure the home page and its uses. */
 "Settings.HomePage.SectionName" = "Sākumlapa";
+
+/* This string is the title of the setting button which can be clicked to open a page to customize the number of rows in the shortcuts section */
+"Settings.Homepage.Shortcuts.Rows.v100" = "Rindas";
+
+/* This string is the title of the page to customize the number of rows in the shortcuts section */
+"Settings.Homepage.Shortcuts.RowsPageTitle.v100" = "Rindas";
+
+/* Users can disable or enable shortcuts related settings. This string is the title of the page to change your shortcuts settings. */
+"Settings.Homepage.Shortcuts.ShortcutsPageTitle.v100" = "Īsceļi";
+
+/* This string is the title of the toggle to disable the shortcuts section in the settings page. */
+"Settings.Homepage.Shortcuts.ShortcutsToggle.v100" = "Īsceļi";
+
+/* This string is the title of the toggle to disable the sponsored shortcuts functionnality which can be enabled in the shortcut sections. This toggle is in the settings page. */
+"Settings.Homepage.Shortcuts.SponsoredShortcutsToggle.v100" = "Sponsorētās saīsnes";
+
+/* Toggled OFF to hide the shortcuts section */
+"Settings.Homepage.Shortcuts.ToggleOff.v100" = "Izslēgts";
+
+/* Toggled ON to show the shortcuts section */
+"Settings.Homepage.Shortcuts.ToggleOn.v100" = "Ieslēgts";
 
 /* Title of the setting section containing the URL of the current home page. */
 "Settings.HomePage.URL.Title" = "Pašreizējā sākumlapa";
@@ -1108,8 +1381,14 @@
 /* Title for the logins and passwords screen. Translation could just use 'Logins' if the title is too long */
 "Settings.LoginsAndPasswordsTitle" = "Pieteikšanās vienumi un paroles";
 
+/* Label used to set a custom url as the new tab option (homepage). */
+"Settings.NewTab.CustomURL" = "Pielāgots URL";
+
 /* Option in settings to show a blank page when you open a new tab */
 "Settings.NewTab.Option.BlankPage" = "Tukša lapa";
+
+/* Option in settings to show your homepage when you open a new tab */
+"Settings.NewTab.Option.Custom" = "Pielāgots";
 
 /* Option in settings to show Firefox Home when you open a new tab */
 "Settings.NewTab.Option.FirefoxHome" = "Firefox sākumlapa";
@@ -1147,11 +1426,20 @@
 /* Label used as an item in Settings. When touched it will open a dialog to configure the open with (mail links) behavior. */
 "Settings.OpenWith.SectionName" = "Pasta aplikācija";
 
+/* Touch ID prompt subtitle when accessing logins and passwords */
+"Settings.Passwords.FingerPrintReason.v103" = "Izmantojiet pirkstu nospiedumu, lai piekļūtu parolēm tūlīt.";
+
+/* Message shown when you enter Passwords screen for the first time. It explains how password are protected in the Firefox for iOS application. */
+"Settings.Passwords.OnboardingMessage.v103" = "Jūsu paroles tagad aizsargā Face ID, Touch ID vai ierīces piekļuves kods.";
+
 /* Setting that appears in the Passwords screen to enable the built-in password manager so users can save their passwords. */
 "Settings.Passwords.SavePasswords.v103" = "Saglabāt paroles";
 
 /* Title for the passwords screen. */
 "Settings.Passwords.Title.v103" = "Paroles";
+
+/* Setting to enable the built-in password manager */
+"Settings.SaveLogins.Title" = "Saglabāt pieteikšanās datus";
 
 /* Button displayed at the top of the search settings. */
 "Settings.Search.Done.Button" = "Gatavs";
@@ -1168,6 +1456,18 @@
 /* The title for the setting to send usage data. */
 "Settings.SendUsage.Title" = "Sūtīt izmantošanas datus";
 
+/* Description displayed under the ”Show Link Previews” option */
+"Settings.ShowLinkPreviews.Status" = "Ilgi nospiežot saites";
+
+/* Description displayed under the ”Show Link Previews” option */
+"Settings.ShowLinkPreviews.StatusV2" = "Ilgi nospiežot saites";
+
+/* Title of setting to enable link previews when long-pressing links. */
+"Settings.ShowLinkPreviews.Title" = "Rādīt saišu priekšskatījumus";
+
+/* Setting to show Logins & Passwords quick access in the application menu */
+"Settings.ShowLoginsInAppMenu.Title" = "Rādīt lietojumprogrammas izvēlnē";
+
 /* The description of the open new tab siri shortcut */
 "Settings.Siri.OpenTabShortcut" = "Atvērt jaunu cilni";
 
@@ -1180,26 +1480,95 @@
 /* Title for a link that explains what Mozilla means by Studies */
 "Settings.Studies.Toggle.Link" = "Uzzināt vairāk.";
 
+/* A short description that explains that Mozilla is running studies */
+"Settings.Studies.Toggle.Message" = "Firefox laiku pa laikam var instalēt un palaist pētījumus.";
+
+/* Label used as a toggle item in Settings. When this is off, the user is opting out of all studies. */
+"Settings.Studies.Toggle.Title" = "Studijas";
+
 /* Ddescription that appears in the settings screen to explain what Firefox Sync is useful for. */
 "Settings.Sync.ButtonDescription.v103" = "Jāpiesakās, lai vienādotu cilnes, grāmatzīmes un citus datus.";
+
+/* Button label that appears in the settings to prompt the user to sign in to Firefox for iOS sync service to sync and save data. */
+"Settings.Sync.ButtonTitle.v103" = "Vienādot un saglabāt datus";
 
 /* In the settings account row, shown transiently while the user is being signed out of their account. */
 "Settings.Sync.SigningOut.Title.v154" = "Izrakstās…";
 
+/* Title for the page where the user sign in to their Firefox Sync account. */
+"Settings.Sync.SignInView.Title.v103" = "Vienādot un saglabāt datus";
+
+/* This is the description for the setting that toggles the Inactive Tabs feature in the settings menu under the Tabs customization section. Inactive tabs are a separate section of tabs that appears in the Tab Tray, which can be enabled or not */
+"Settings.Tabs.CustomizeTabsSection.InactiveTabs" = "Neaktīvās cilnes";
+
+/* This is the description for the setting that toggles the Inactive Tabs feature in the settings menu under the Tabs customization section. Inactive tabs are a separate section of tabs that appears in the Tab Tray, which can be enabled or not */
+"Settings.Tabs.CustomizeTabsSection.InactiveTabsDescription.v101" = "Cilnes, kuras divu nedēļu laikā nav apskatītas, tiek pārvietotas šeit.";
+
+/* In the settings menu, in the Tabs customization section, this is the title for the setting that toggles the Tab Groups feature - where tabs from related searches are grouped - on or off */
+"Settings.Tabs.CustomizeTabsSection.TabGroups" = "Ciļņu kopa";
+
+/* In the settings menu, in the Tabs customization section, this is the title for the Tabs Tray customization section. The tabs tray is accessed from firefox hompage */
+"Settings.Tabs.CustomizeTabsSection.Title" = "Pielāgot cilņu paplāti";
+
+/* In the settings menu, this is the title for the Tabs customization section option */
+"Settings.Tabs.Title" = "Cilnes";
+
+/* In the settings menu, in the Toolbar customization section, this label indicates that selecting this will make the toolbar appear at the bottom of the screen. */
+"Settings.Toolbar.Bottom" = "Apakšā";
+
+/* In the settings menu, this label indicates that there is an option of customizing the Toolbar appearance. */
+"Settings.Toolbar.SettingsTitle" = "Rīkjosla";
+
+/* In the settings menu, in the Toolbar customization section, this label indicates that selecting this will make the toolbar appear at the top of the screen. */
+"Settings.Toolbar.Top" = "Augšā";
+
 /* Dismiss button for the tracker protection alert. */
 "Settings.TrackingProtection.Alert.Button" = "Labi, sapratu";
+
+/* Decription for the tracker protection alert. */
+"Settings.TrackingProtection.Alert.Description" = "Ja vietne nedarbojas, kā paredzēts, pieskarieties slēdzenes ikonai adreses joslā un izslēdziet uzlaboto izsekošanas aizsardzību šai lapai.";
+
+/* Title for the tracker protection alert. */
+"Settings.TrackingProtection.Alert.Title" = "Uzmanību!";
 
 /* 'Learn more' info link on the Tracking Protection settings screen. */
 "Settings.TrackingProtection.LearnMore" = "Uzzināt vairāk";
 
+/* Additional information about your Enhanced Tracking Protection */
+"Settings.TrackingProtection.ProtectionCellFooter" = "Samazina mērķtiecīgu reklāmu skaitu un palīdz neļaut reklāmdevējiem izsekot jūsu pārlūkošanai.";
+
+/* Footer information for tracker protection level. */
+"Settings.TrackingProtection.ProtectionLevel.Footer" = "Ja vietne nedarbojas, kā paredzēts, pieskarieties slēdzenes ikonai adreses joslā un izslēdziet uzlaboto izsekošanas aizsardzību šai lapai.";
+
+/* Footer information for tracker protection level. */
+"Settings.TrackingProtection.ProtectionLevel.Footer.Lock" = "Ja vietne nedarbojas, kā paredzēts, pieskarieties slēdzenes ikonai adreses joslā un izslēdziet uzlaboto izsekošanas aizsardzību šai lapai.";
+
 /* Footer information for tracker protection level. */
 "Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161" = "Ja vietne nedarbojas, jāatver izvēlne un jāmēģina izslēgt uzlaboto aizsardzību pret izsekošanu.";
+
+/* Description for standard level tracker protection */
+"Settings.TrackingProtection.ProtectionLevelStandard.Description" = "Ļauj izsekot dažām reklāmām, lai tīmekļa vietnes darbotos pareizi.";
+
+/* Description for strict level tracker protection */
+"Settings.TrackingProtection.ProtectionLevelStrict.Description" = "Bloķē vairāk izsekotāju, reklāmu un uznirstošo logu. Lapas tiek ielādētas ātrāk, taču atsevišķas funkcijas var nedarboties.";
+
+/* Title for tracking protection options section where level can be selected. */
+"Settings.TrackingProtection.ProtectionLevelTitle" = "Aizsardzības līmenis";
 
 /* Row in top-level of settings that gets tapped to show the tracking protection settings detail view. */
 "Settings.TrackingProtection.SectionName" = "Izsekošanas aizsardzība";
 
+/* Tracking protection settings option for using the basic blocklist. */
+"Settings.TrackingProtectionOption.BasicBlockList" = "Standarta (pēc noklusējuma)";
+
+/* Tracking protection settings status showing the current option selected. */
+"Settings.TrackingProtectionOption.BasicBlockList.Status" = "Standarta";
+
 /* Tracking protection settings option for using the strict blocklist. */
 "Settings.TrackingProtectionOption.BlockListStrict" = "Stingrs";
+
+/* Settings option to specify that Tracking Protection is on */
+"Settings.TrackingProtectionOption.NormalBrowsingLabelOn" = "Uzlabota izsekošanas aizsardzība";
 
 /* Title of link to help page to find out how to solve Sync issues */
 "Settings.TroubleShootSync.Title" = "Problēmu novēršana";
@@ -1207,8 +1576,14 @@
 /* Button shows all websites on website data tableview */
 "Settings.WebsiteData.ButtonShowMore" = "Rādīt vairāk";
 
+/* Description of the confirmation dialog shown when a user tries to clear their private data. */
+"Settings.WebsiteData.ConfirmPrompt" = "Šī darbība notīrīs visus jūsu vietnes datus. To nevar atsaukt.";
+
 /* Description of the confirmation dialog shown when a user tries to clear some of their private data. */
 "Settings.WebsiteData.SelectedConfirmPrompt" = "Šī darbība notīrīs atlasītos vienumus. Tas ir neatgriezeniski.";
+
+/* Title displayed in header of the Data Management panel. */
+"Settings.WebsiteData.Title" = "Tīmekļa vietnes dati";
 
 /* Action label on share extension to add page to the Firefox reading list. */
 "ShareExtension.AddToReadingListAction.Title" = "Pievienot lasīšanas sarakstam";
@@ -1233,6 +1608,9 @@
 
 /* Action label on share extension to search for the selected text in Firefox. */
 "ShareExtension.SeachInFirefoxAction.Title" = "Meklēt ar Firefox";
+
+/* Button in share sheet to copy the url of the current tab. */
+"ShareSheet.Copy.Title.v108" = "Kopēt";
 
 /* Label for show search suggestions setting. */
 "Show Search Suggestions" = "Rādīt meklēšanas ieteikumus";

@@ -47,7 +47,7 @@
 "WebCompatReporter.Preview.Data.PrivateBrowsingStatus.v155" = "Privātās pārlūkošanas stāvoklis: ieslēgts vai izslēgts";
 
 /* Bullet on the Report Preview screen, for the tracking protection strength the user has chosen. */
-"WebCompatReporter.Preview.Data.TrackingProtectionSetting.v155" = "Uzlabotās izsekošanas aizsardzības iestatījums šai vietnei";
+"WebCompatReporter.Preview.Data.TrackingProtectionSetting.v155" = "Uzlabotās aizsardzības pret izsekošanu iestatījums šai vietnei";
 
 /* Bullet on the Report Preview screen. Those three versions are only ever sent as tokens inside the user agent, never as fields of their own. %@ is the app name (e.g. Firefox). */
 "WebCompatReporter.Preview.Data.UserAgent.v155" = "Pārlūka lietotāja aģents, kas iekļauj iOS, %@ un pārlūka dzinēja versiju";

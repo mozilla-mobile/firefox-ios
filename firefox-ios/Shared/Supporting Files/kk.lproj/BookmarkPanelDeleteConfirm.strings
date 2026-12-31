@@ -5,7 +5,7 @@
 "Bookmarks.DeleteFolderWarning.DeleteButton.Label" = "Өшіру";
 
 /* Main body of the confirmation alert when the user tries to delete a folder that still contains bookmarks and/or folders. */
-"Bookmarks.DeleteFolderWarning.Description" = "Оны және барлық құраманы өшіруді шынымен қалайсыз ба?";
+"Bookmarks.DeleteFolderWarning.Description" = "Буманы ішіндегісімен бірге өшіру керек пе?";
 
 /* Title of the confirmation alert when the user tries to delete a folder that still contains bookmarks and/or folders. */
 "Bookmarks.DeleteFolderWarning.Title" = "Бұл бума бос емес.";

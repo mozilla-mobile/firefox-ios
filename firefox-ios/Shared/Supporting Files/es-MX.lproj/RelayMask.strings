@@ -2,7 +2,7 @@
 "RelayMask.RelayEmailMaskAvailableCFR.v146" = "¡Novedad! Las máscaras de correo de %@ Relay ya están disponibles para dispositivos móviles.";
 
 /* Message displayed to users when they attempt to generate a new Relay email mask but they have reached their free tier 5 mask limit, and so an existing mask is chosen for them randomly. */
-"RelayMask.RelayEmailMaskFreeTierLimitReached.v147" = "Ya has usado tus 5 plantillas gratuitas para correos electrónicos, así que hemos seleccionado una para que la reutilices.";
+"RelayMask.RelayEmailMaskFreeTierLimitReached.v147" = "Ya has usado tus 5 máscaras de correo electrónico gratuitas, así que seleccionamos una que puedes reutilizar.";
 
 /* Generic error message displayed to users when an unexpected error occurs while attempting to generate a Relay email mask. */
 "RelayMask.RelayEmailMaskGenericErrorMessage.v146" = "Las máscaras de correo no están disponibles en este momento. Reinténtalo en unos minutos.";

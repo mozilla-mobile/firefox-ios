@@ -17,7 +17,7 @@
 "fi3W24-2GqvPe" = "Există ${count} (de) opțiuni care se potrivesc cu „Mergi la linkul copiat”.";
 
 /* (No Comment) */
-"fi3W24-eHmH1H" = "Există ${count} (de) opțiuni care se potrivesc cu „Șterge filele private”.";
+"fi3W24-eHmH1H" = "Există ${count} (de) opțiuni care se potrivesc cu „Elimină filele private”.";
 
 /* (No Comment) */
 "fi3W24-scEmjs" = "Există ${count} (de) opțiuni care se potrivesc cu „Căutare privată nouă”.";
@@ -29,7 +29,7 @@
 "PzSrmZ-2GqvPe" = "Doar pentru confirmare, vrei „Mergi la linkul copiat”?";
 
 /* (No Comment) */
-"PzSrmZ-eHmH1H" = "Doar pentru confirmare, vrei „Șterge filele private”?";
+"PzSrmZ-eHmH1H" = "Doar pentru confirmare, vrei „Elimină filele private”?";
 
 /* (No Comment) */
 "PzSrmZ-scEmjs" = "Doar pentru confirmare, vrei „Căutare privată nouă”?";

@@ -5,7 +5,7 @@
 "Close Tab" = "Бетті жабу";
 
 /* Label for preview action on Tab Tray Tab to copy the URL of the current tab to clipboard */
-"Copy URL" = "Сілтемені көшіріп алу";
+"Copy URL" = "URL адресін көшіру";
 
 /* Label for preview action on Tab Tray Tab to send the current link to another device */
 "Menu.SendLinkToDevice" = "Сілтемені құрылғыға жіберу";

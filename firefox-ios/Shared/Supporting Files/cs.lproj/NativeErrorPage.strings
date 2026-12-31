@@ -1,3 +1,9 @@
+/* On error page, the description shown when a site that uses a Mozilla account for sign in sends a bad request. %1$@ is the address of that site (e.g. example.com). */
+"NativeErrorPage.AccountSignIn.Description.v162" = "URL stránky %1$@ používaná pro váš účet Mozilla nefunguje.\n\nMůžete se zkusit přihlásit a poté se vrátit na %1$@.";
+
+/* On error page, the title shown when a site that uses a Mozilla account for sign in sends a bad request. */
+"NativeErrorPage.AccountSignIn.TitleLabel.v162" = "Zdá se, že při přihlašování došlo k problému";
+
 /* On certificate error page, this is the text on a button that will show advanced information about the certificate error. */
 "NativeErrorPage.BadCertDomain.AdvancedButton.v149" = "Rozšířené";
 
@@ -49,6 +55,12 @@
 /* On error page, the label for the error code. %@ is the error code (e.g. SSL_ERROR_BAD_CERT_DOMAIN). */
 "NativeErrorPage.ErrorCodeLabel.v162" = "Kód chyby: %@";
 
+/* On error page, the description for a generic error when loading a website. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Generic.Description.v162" = "Aplikaci %1$@ se nepodařilo připojit k %2$@. Server může být dočasně nedostupný, mohl být přesunut na jinou adresu nebo připojení blokuje firewall či proxy server.\n\nZkontrolujte nastavení připojení a zkuste to znovu.";
+
+/* On error page, the title for a generic error when loading a webpage. */
+"NativeErrorPage.Generic.TitleLabel.v162" = "Zdá se, že s touto stránkou nastal problém";
+
 /* On error page, this is the description for a generic error. %@ is the site url. */
 "NativeErrorPage.GenericError.Description.v134" = "Vlastník serveru %@ jej nenastavil správně a zabezpečené připojení nelze vytvořit.";
 
@@ -73,11 +85,29 @@
 /* On error page, button that takes the user back to the previous page. Displayed when Firefox stops a page from loading because of suspicious elements and displays an error page instead. This is the recommended action. */
 "NativeErrorPage.GoBackButton.v162" = "Zpátky (doporučeno)";
 
+/* On error page, troubleshooting suggestions shown when websites can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.Description.v162" = "Zkuste se připojit na jiném zařízení. Zkontrolujte modem nebo router. Odpojte se a znovu se připojte k Wi-Fi.";
+
+/* On error page, title shown when the requested website can't load because the device isn't connected to the internet. */
+"NativeErrorPage.NoInternet.TitleLabel.v162" = "Zdá se, že došlo k problému s připojením k internetu";
+
 /* On error page, this is the description for no internet connection. */
 "NativeErrorPage.NoInternetConnection.Description.v131" = "Zkuste se připojit na jiném zařízení. Zkontrolujte modem nebo router. Odpojte se a znovu se připojte k Wi-Fi.";
 
 /* On error page, this is the title for no internet connection */
 "NativeErrorPage.NoInternetConnection.TitleLabel.v131" = "Zdá se, že došlo k problému s připojením k internetu.";
+
+/* On error page, message shown when a site sends back an empty page. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.NoResponse.Description.v162" = "%@ vrací prázdnou stránku.\n\nZkontrolujte, zda jste adresu webové stránky zadali správně, a za chvíli to zkuste znovu.";
+
+/* On error page, title shown when a site sends back an empty page. */
+"NativeErrorPage.NoResponse.TitleLabel.v162" = "Zdá se, že s touto stránkou nastal problém";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Sbalená";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Rozvinutá";
 
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "Zjistit více…";
@@ -96,6 +126,60 @@
 
 /* On certificate error page, displayed when the site's certificate doesn't match the site's address. */
 "NativeErrorPage.Security.BadCert.BadDomain.Description.v162" = "Někdo, kdo se vydává za web, by se mohl pokusit ukrást vaše osobní údaje. Vaše nastavení připojení může být také nesprávně nastaveno.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate doesn't meet Firefox's transparency requirements. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.CertificateTransparency.Summary.v162" = "%1$@ nedůvěřuje webové stránce %2$@, protože se nepodařilo prokázat, že splňuje veřejné požadavky na transparentnost certifikátů.";
+
+/* On certificate error page, the description explaining the security risk of visiting the site when the certificate can't be trusted. */
+"NativeErrorPage.Security.BadCert.Description.v162" = "Někdo, kdo se za tento web vydává, by se mohl pokusit odcizit například údaje o platební kartě, hesla nebo e-maily.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when there are certificate date errors (date on device conflicts with validity date on certificate). %1$@ is the device's current time and %2$@ is the device's current date, displayed in the locale's format. */
+"NativeErrorPage.Security.BadCert.DeviceClock.v162" = "Hodiny vašeho zařízení ukazují %1$@ %2$@. Pokud je tento údaj správný, problém je nejspíš na straně webové stránky. Pokud ne, upravte čas a datum v nastavení zařízení.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the certificate or its issuer has expired. %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate expired. */
+"NativeErrorPage.Security.BadCert.Expired.Summary.v162" = "%1$@ této webové stránce nedůvěřuje, protože platnost certifikátu jeho vydavatele zřejmě vypršela %3$@ v %2$@.";
+
+/* On certificate error page, displayed when it seems like the certificate's issuer has expired, but it could be due to the device not being set to the correct time or date. */
+"NativeErrorPage.Security.BadCert.ExpiredIssuer.Description.v162" = "Buď webová stránka není správně nastavena, nebo jsou na vašem zařízení nesprávně nastavené datum či čas.";
+
+/* On certificate error page, in the 'Advanced' section, displayed when the site's certificate is invalid. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.InvalidCertificate.Summary.v162" = "Vlastník serveru %@ jej nenastavil správně a zabezpečené připojení nelze vytvořit.";
+
+/* On certificate error page, in the 'Advanced' section, suggests troubleshooting options. */
+"NativeErrorPage.Security.BadCert.NetworkTip.v162" = "Možná se budete muset přihlásit k síti Wi-Fi nebo zkontrolovat nastavení VPN. Pokud používáte firemní síť, další informace vám může poskytnout tým podpory.";
+
+/* On certificate error page, in the 'Advanced' section, explains why Firefox stopped the page from loading. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadCert.NotValidForSite.v162" = "%1$@ nedůvěřuje této stránce, protože nalezený certifikát není platný pro %2$@.";
+
+/* On certificate error page, in the 'Advanced' section, explains that Firefox doesn't trust the site because of the date mismatch between the device and the certificate (certificate validity start date appears to be in the future). %1$@ is the app name (e.g. Firefox). %2$@ is the time and %3$@ is the date the certificate becomes valid. */
+"NativeErrorPage.Security.BadCert.NotYetValid.Summary.v162" = "%1$@ této webové stránce nedůvěřuje, protože její certifikát bude zřejmě platný až od %2$@ dne %3$@.";
+
+/* On error page, the description shown when the site's Encrypted Client Hello (ECH) setup is broken, which could expose the user's activity to third parties. %@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.BadECHConfig.Description.v162" = "Tato webová stránka není správně nastavena. Někdo může vidět, že navštěvujete %@.";
+
+/* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "%@ tuto stránku nenačetl, protože její nastavení zabezpečení zřejmě neodpovídá předchozí stránce.\n\nWebové stránky někdy používají ochranná opatření, která je i jejich návštěvníky chrání před nežádoucími interakcemi s jinými weby.";
+
+/* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "Další informace o zásadách Cross-Origin-Opener-Policy (COOP)…";
+
+/* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
+"NativeErrorPage.Security.HSTSNotice.v162" = "Tato stránka vyžaduje zabezpečené připojení a pro její návštěvu nelze udělit výjimku.";
+
+/* On error page, the description shown when a site asks for a username and password over a connection that isn't secure. */
+"NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Někdo, kdo se vydává za web, by se mohl pokusit ukrást například vaše uživatelské jméno, heslo nebo e-mail.";
+
+/* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@ stránce %2$@ nedůvěřuje, protože připojení není zabezpečené. Zkuste v URL změnit protokol na HTTPS.";
+
+/* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ nemůže navázat zabezpečené připojení k serveru na adrese %2$@.";
+
+/* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Tato webová stránka vyžaduje zabezpečené připojení a nepovoluje žádnou výjimku.";
+
+/* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
+"NativeErrorPage.Security.TitleLabel.v162" = "Buďte opatrní.\nNěco není v pořádku.";
 
 /* On error page, button to try loading the page again. */
 "NativeErrorPage.TryAgainButton.v162" = "Zkusit znovu";

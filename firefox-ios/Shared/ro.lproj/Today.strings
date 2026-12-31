@@ -50,7 +50,7 @@
 "TodayWidget.SearchInPrivateTabLabelV2" = "Caută în filă privată";
 
 /* Description for top sites widget to add Firefox top sites shotcuts to home screen */
-"TodayWidget.TopSitesGalleryDescription" = "Adaugă scurtături către site-uri vizitate frecvent și recent.";
+"TodayWidget.TopSitesGalleryDescription" = "Adaugă comenzi rapide către site-uri vizitate frecvent și recent.";
 
 /* Title for top sites widget to add Firefox top sites shotcuts to home screen */
 "TodayWidget.TopSitesGalleryTitle" = "Site-uri de top";

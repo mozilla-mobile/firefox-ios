@@ -199,15 +199,9 @@
 /* Item in tab group management menu. Allows user to share links to all tabs in the current tab group. */
 "TabGroups.ShareGroup.v163" = "සමූහය බෙදාගන්න";
 
-/* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "තේරීම් පෙන්වන්න (%@)";
-
 /* Item in the tab group management menu. Deletes a tab group but keeps its tabs open. */
 "TabGroups.Ungroup.v163" = "අසමූහනය";
 
 /* Button in the confirmation dialogue that removes the tab group and keeps its tabs open. */
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "අසමූහනය";
-
-/* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "සියලු පටිති (%@)";
 

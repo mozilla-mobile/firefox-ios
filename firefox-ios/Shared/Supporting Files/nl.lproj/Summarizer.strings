@@ -8,7 +8,7 @@
 "Summarizer.CloseButton.Label.v142" = "Sluiten";
 
 /* The error message displayed when the summarizer encounters missing page content while summarizing a page (e.g the page is still loading). */
-"Summarizer.Error.MissingPageContent.Message.v142" = "Pagina wordt nog steeds geladen. Wacht tot deze is voltooid en klik daarna op samenvatten.";
+"Summarizer.Error.MissingPageContent.Message.v142" = "Pagina wordt nog steeds geladen. Wacht tot deze is voltooid en tik daarna op samenvatten.";
 
 /* The error message displayed when the summarizer encounters a rate limit while summarizing a page. */
 "Summarizer.Error.RateLimited.Message.v142" = "Kan deze momenteel niet verwerken. Probeer het later opnieuw!";

@@ -238,6 +238,9 @@
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
 "Settings.DailyUsagePing.Title.v135" = "ਰੋਜ਼ਾਨਾ ਵਰਤੋਂ ਪਿੰਗ";
 
+/* Body of the disconnect confirmation dialog. Explains that syncing stops but local browsing data is preserved on the device. %@ is the app name (e.g. Firefox). */
+"Settings.Disconnect.Alert.Body.v162" = "%@ ਇਸ ਡਿਵਾਈਸ ਨੂੰ ਤੁਹਾਡੇ ਖਾਤੇ ਨਾਲ ਸਿੰਕ ਕਰਨ ਰੋਕੇਗੀ। ਤੁਹਾਡਾ ਬਰਾਊਜ਼ ਕਰਨ ਵਾਲਾ ਡਾਟਾ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਰਹਿੰਦਾ ਹੈ।";
+
 /* Title of the confirmation dialog to disconnect the device from the user's account. */
 "Settings.Disconnect.Alert.Title.v162" = "ਡਿਸ-ਕਨੈਕਟ ਕਰਨਾ ਹੈ?";
 

@@ -495,7 +495,7 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "Onboarding.Welcome.Description.v120" = "Trình duyệt được hỗ trợ phi lợi nhuận của chúng tôi giúp ngăn các công ty bí mật theo dõi bạn trên web.";
 
 /* String used to describe the title of link button is on the welcome onboarding page for current version in our Onboarding screens. */
-"Onboarding.Welcome.Link.Action.v114" = "Tìm hiểu thêm trong thông báo bảo mật của chúng tôi";
+"Onboarding.Welcome.Link.Action.v114" = "Tìm hiểu thêm trong thông báo về quyền riêng tư của chúng tôi";
 
 /* Describes the action on the first onboarding page in our Onboarding screen. This string will be on a button so user can skip this onboarding card. */
 "Onboarding.Welcome.Skip.v114" = "Bỏ qua";

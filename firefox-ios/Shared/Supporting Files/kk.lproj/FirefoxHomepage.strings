@@ -1,11 +1,11 @@
 /* Body text for the Privacy Notice update card. This string uses markdown links: [Link text here](URL_PLACEHOLDER_HERE). Translate only the text *inside* square brackets: [Privacy Notice]. For example, “[隐私政策](PRIVACY_NOTICE_URL)”. The PRIVACY_NOTICE_URL placeholder links to the updated policy. The %@ placeholder is the app name (e.g. Firefox). More info: https://www.markdownguide.org/basic-syntax/#links */
-"FirefoxHome.PrivacyNotice.Body.Markdown.v160" = "%@ ішіндегі ең соңғы мүмкіндіктерді көрсету үшін біз [Жекелік ескертуін](PRIVACY_NOTICE_URL) жаңарттық.";
+"FirefoxHome.PrivacyNotice.Body.Markdown.v160" = "%@ қолданбасындағы соңғы мүмкіндіктерге сай [Жекелік ескертуін](PRIVACY_NOTICE_URL) жаңарттық.";
 
 /* Body label for the Privacy Notice card showed at the top of the homepage notifying users that the Privacy Notice has been updated. The %1$@ placeholder is for the string “Privacy Notice” which will contain a link to the updated privacy notice. The %2$@ placeholder is for the app name (e.g. Firefox). The %3$@ placeholder is for the string “Learn More” which will contain a link to specifically what has changed in the updated Privacy Notice */
-"FirefoxHome.PrivacyNotice.Body.v148" = "%2$@-тың ең соңғы мүмкіндіктерін көрсету үшін біз %1$@ жаңарттық. %3$@";
+"FirefoxHome.PrivacyNotice.Body.v148" = "%2$@ қолданбасындағы соңғы мүмкіндіктерге сай «%1$@» құжатын жаңарттық. %3$@";
 
 /* Heading for the Privacy Notice update card, displayed to notify users of recent changes to the terms. */
-"FirefoxHome.PrivacyNotice.Headline.v160" = "Жекелік екертуі жаңартылды";
+"FirefoxHome.PrivacyNotice.Headline.v160" = "Жекелік ескертуі жаңартылды";
 
 /* Label for the “Learn More” link inserted into the second placeholder of the Privacy Notice body label. This text will appear as a tappable link directing users to detailed information about what has changed in the updated Privacy Notice. */
 "FirefoxHome.PrivacyNotice.LearnMoreLink.v148" = "Көбірек білу";
@@ -14,7 +14,7 @@
 "FirefoxHome.PrivacyNotice.PrivacyNoticeLink.v148" = "Жекелік ескертуі";
 
 /* The title for the Firefox homepage, only used to denote the name of the destination screen in the system back navigation button long-press menu */
-"FirefoxHome.ScreenTitle.v144" = "Үй парағы";
+"FirefoxHome.ScreenTitle.v144" = "Басты бет";
 
 /* This is the label, combined with a newspaper icon and a ^ chevron, used to show affordance that scrolling the homepage up reveals the News section containing a collection of trending news articles */
 "FirefoxHome.Stories.NewsAffordanceLabel.v149" = "Жаңалықтар";
@@ -29,16 +29,16 @@
 "FirefoxHomepage.FeltDeletion.Link.v122" = "Жекелік шолу деректері өшірілді";
 
 /* The body of the message for the card that educates users about how private mode works. The card shows up on the homepage when in the new privacy mode. %@ is the app name (e.g. Firefox). */
-"FirefoxHomepage.FeltPrivacyUI.Body.v122" = "Барлық жеке беттерді жапқанда, %@ cookie файлдарын, тарихты және сайт деректерін өшіреді.";
+"FirefoxHomepage.FeltPrivacyUI.Body.v122" = "Барлық жекелік шолу бетін жапқанда, %@ cookie файлдарын, шолу тарихын және сайт деректерін өшіреді.";
 
 /* The link for the card that educates users about how private mode works. The link redirects to an external site for more information. The card shows up on the homepage when in the new privacy mode. */
-"FirefoxHomepage.FeltPrivacyUI.Link.v122" = "Менің белсенділігімді кім көре алады?";
+"FirefoxHomepage.FeltPrivacyUI.Link.v122" = "Шолу әрекеттерімді кім көруі мүмкін?";
 
 /* The title for the card that educates users about how private mode works. The card shows up on the homepage when in the new privacy mode. */
 "FirefoxHomepage.FeltPrivacyUI.Title.v122" = "Бұл құрылғыда із қалдырмау";
 
 /* This is the placeholder text that is at the center of the search bar on the Firefox Homepage. */
-"FirefoxHomepage.SearchBar.PlaceholderTitle.v142" = "Іздеу немесе адрес";
+"FirefoxHomepage.SearchBar.PlaceholderTitle.v142" = "Іздеу немесе адрес енгізу";
 
 /* The description for the alert where users enter a website URL to add a new shortcut to the Firefox homepage shortcuts section. */
 "FirefoxHomepage.Shortcuts.AddShortcut.AlertDescription.v153.v2" = "Веб-сайттың URL адресін енгізіңіз.";
@@ -59,7 +59,7 @@
 "FirefoxHomepage.Shortcuts.AddShortcut.TileTitle.v153" = "Жарлықты қосу";
 
 /* The placeholder text for the URL text field in the add shortcut alert on the Firefox homepage shortcuts section. */
-"FirefoxHomepage.Shortcuts.AddShortcut.URLTextFieldPlaceholder.v153" = "Веб-сайт URL адресі";
+"FirefoxHomepage.Shortcuts.AddShortcut.URLTextFieldPlaceholder.v153" = "Веб-сайттың URL адресі";
 
 /* This is the navigation title for the Shortcuts Library view */
 "FirefoxHomepage.Shortcuts.Library.Title.v143" = "Жарлықтар";
@@ -74,14 +74,14 @@
 "FirefoxHomepage.Stories.AllStoryCategories.v151" = "Барлығы";
 
 /* On the homepage, in the Stories section, this is the accessibility hint for the position of the current story in the stories stack. The first placeholder, %1$@, is the current position; the second placeholder, %2$@, is the total story count. Example: '1 of 5' */
-"FirefoxHomepage.Stories.PositionAccessibilityHint.v143" = "%1$@ бар, %2$@ ішінен";
+"FirefoxHomepage.Stories.PositionAccessibilityHint.v143" = "%2$@ ішінен %1$@";
 
 /* The text shown when we turn on the Tracker Blocker feature on the homepage, and the number of trackers blocked is zero. */
-"FirefoxHomepage.TrackerBlocker.NoTrackersBlocked.v153" = "Сіз қорғалғансыз";
+"FirefoxHomepage.TrackerBlocker.NoTrackersBlocked.v153" = "Қорғаныс қосулы";
 
 /* The numbers of trackers we've blocked since we started tracking. The %@ placeholder is the actual number of trackers blocked. */
-"FirefoxHomepage.TrackerBlocker.TrackersBlocked.v153b" = "Блокталған трекерлер: %@";
+"FirefoxHomepage.TrackerBlocker.TrackersBlocked.v153b" = "Бұғатталған трекерлер: %@";
 
 /* The numbers of trackers we've blocked since we started tracking. The %@ placeholder is the actual number of trackers blocked. */
-"FirefoxHomepage.TrackerBlocker.TrackersBlocked.v155" = "Блокталған трекерлер: %@";
+"FirefoxHomepage.TrackerBlocker.TrackersBlocked.v155" = "Бұғатталған трекерлер: %@";
 

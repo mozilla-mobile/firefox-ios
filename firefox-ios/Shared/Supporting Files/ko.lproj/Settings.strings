@@ -503,7 +503,7 @@
 "VPN.Settings.DataLimitTitle.v160" = "데이터 제한";
 
 /* Read aloud by VoiceOver for the data usage on the VPN settings screen. Same as the visible text, but with “gigabytes” written out instead of “GB”. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit (for example, “1.0 of 5.0 gigabytes used”). */
-"VPN.Settings.DataUsage.AccessibilityLabel.v160" = "%1$@ / %2$@ GB 사용함";
+"VPN.Settings.DataUsage.AccessibilityLabel.v160" = "%1$@ / %2$@ 기가바이트 사용함";
 
 /* Shown next to the Data Limit title on the VPN settings screen. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit, both in gigabytes (for example, “1.0 of 5.0 GB used”). “GB” stands for gigabytes. */
 "VPN.Settings.DataUsage.v160" = "%1$@ / %2$@ GB 사용함";

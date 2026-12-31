@@ -35,7 +35,7 @@
 "QuickAnswers.ContentView.SearchingSources.v158" = "소스 검색중…";
 
 /* Header label for the sources section shown below a Quick Answers result. */
-"QuickAnswers.ContentView.Sources.v158" = "원본";
+"QuickAnswers.ContentView.Sources.v158" = "출처";
 
 /* Loading label shown in the Quick Answers view while the question is being processed. */
 "QuickAnswers.ContentView.Thinking.v158" = "생각 중…";

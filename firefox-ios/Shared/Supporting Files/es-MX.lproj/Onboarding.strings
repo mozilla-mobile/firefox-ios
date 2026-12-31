@@ -59,13 +59,13 @@
 "Onboarding.Customization.Toolbar.Continue.Action.v123" = "Guardar y comenzar a navegar";
 
 /* String used to describe the description label of the toolbar customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Toolbar.Description.v123" = "Mantenga las búsquedas al alcance.";
+"Onboarding.Customization.Toolbar.Description.v123" = "Mantén las búsquedas al alcance.";
 
 /* String used to describe the option to skip the toolbar customization in Firefox Onboarding screens and start browisg in the app. */
 "Onboarding.Customization.Toolbar.Skip.Action.v123" = "Saltar";
 
 /* String used to describe the title of the toolbar customization onboarding page in our Onboarding screens. */
-"Onboarding.Customization.Toolbar.Title.v123" = "Elija una ubicación para la barra de herramientas";
+"Onboarding.Customization.Toolbar.Title.v123" = "Elige una ubicación para la barra de herramientas";
 
 /* On the toolbar customization onboarding card, the string used to describe the option to set the toolbar at the top of the screen. */
 "Onboarding.Customization.Toolbar.Top.Action.v123" = "Arriba";
@@ -230,7 +230,7 @@
 "Onboarding.Modern.Customization.Toolbar.Top.Action.v140" = "Superior";
 
 /* Action to set the toolbar to the top. */
-"Onboarding.Modern.Customization.Toolbar.Top.Action.v145" = "Arriba";
+"Onboarding.Modern.Customization.Toolbar.Top.Action.v145" = "Superior";
 
 /* Button to skip the entire onboarding flow. */
 "Onboarding.Modern.General.Skip.v145" = "Saltar";

@@ -1,48 +1,48 @@
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.BetterInternet.Description.v108" = "Firefox-ты негізгі браузер ету – ашық, қолжетімді интернетке дауыс беру.";
+"DefaultBrowserCard.BetterInternet.Description.v108" = "Firefox-ты әдепкі браузер ретінде орнатып, ашық әрі қолжетімді Интернетті қолдаңыз.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.BetterInternet.Title.v108" = "Жақсырақ интернет үшін негізгі қылу";
+"DefaultBrowserCard.BetterInternet.Title.v108" = "Жақсырақ Интернет үшін әдепкі браузерді таңдаңыз";
 
 /* Button string to learn how to set your default browser. */
-"DefaultBrowserCard.Button.v2" = "Қалай екенін білу";
+"DefaultBrowserCard.Button.v2" = "Қалай орнату керегін білу";
 
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.Description" = "Веб-сайттар, эл. пошта хаттары және хабарламалардан сілтемелерді Firefox-та автоматты түрде ашылатындай етіп баптау.";
+"DefaultBrowserCard.Description" = "Веб-сайттардағы, эл. поштадағы және «Хабарлар» қолданбасындағы сілтемелер Firefox-та автоматты түрде ашылатындай баптаңыз.";
 
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.NextLevel.Description.v108" = "Жылдамдықты, қауіпсіздікті және жекелікті автоматты ету үшін Firefox браузерін неігізгі браузер ретінде таңдаңыз.";
+"DefaultBrowserCard.NextLevel.Description.v108" = "Жылдам әрі қауіпсіз шолу және жекелік қорғанысы әрдайым қолжетімді болуы үшін Firefox-ты әдепкі браузер ретінде орнатыңыз.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.NextLevel.Title.v108" = "Күнделікті шолуды жоғарылатыңыз";
+"DefaultBrowserCard.NextLevel.Title.v108" = "Күнделікті шолуды ыңғайлы етіңіз";
 
 /* Description for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.PeaceOfMind.Description.v108" = "Firefox орта есеппен ай сайын бір пайдаланушыға 3000+ трекерді блоктайды. Жекелік тыныштығы үшін бізді негізгі браузер етіңіз.";
+"DefaultBrowserCard.PeaceOfMind.Description.v108" = "Firefox ай сайын әр пайдаланушы үшін орта есеппен 3 000-нан астам трекерді бұғаттайды. Жекелігіңіз қорғалуы үшін Firefox-ты әдепкі браузер ретінде орнатыңыз.";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
 "DefaultBrowserCard.PeaceOfMind.Title.v108" = "Firefox жекелікті қорғайды";
 
 /* Title for small home tab banner that allows the user to switch their default browser to Firefox. */
-"DefaultBrowserCard.Title" = "Негізгі браузерды ауыстыру";
+"DefaultBrowserCard.Title" = "Әдепкі браузерді ауыстыру";
 
 /* Button string to open settings that allows user to switch their default browser to Firefox. */
 "DefaultBrowserOnboarding.Button" = "Баптауларға өту";
 
 /* Description for default browser onboarding card. */
-"DefaultBrowserOnboarding.Description1" = "1. Баптауларға өту";
+"DefaultBrowserOnboarding.Description1" = "1. «Баптаулар» бөліміне өтіңіз";
 
 /* Description for default browser onboarding card. */
-"DefaultBrowserOnboarding.Description2" = "2. Негізгі браузер қолданбасын шерту";
+"DefaultBrowserOnboarding.Description2" = "2. «Әдепкі браузер қолданбасы» тармағын түртіңіз";
 
 /* Description for default browser onboarding card. */
-"DefaultBrowserOnboarding.Description3" = "3. Firefox таңдау";
+"DefaultBrowserOnboarding.Description3" = "3. Firefox браузерін таңдаңыз";
 
 /* Text for the screenshot of the iOS system settings page for Firefox. */
-"DefaultBrowserOnboarding.Screenshot" = "Негізгі браузер қолданбасы";
+"DefaultBrowserOnboarding.Screenshot" = "Әдепкі браузер қолданбасы";
 
 /* Button title for deferring the default browser onboarding (skip setting Firefox as default for now). */
-"DefaultBrowserOnboarding.SkipButton" = "Мен мұны кейінірек жасаймын";
+"DefaultBrowserOnboarding.SkipButton" = "Кейінірек";
 
 /* Menu option for setting Firefox as default browser. */
-"Settings.DefaultBrowserMenuItem" = "Негізгі браузер қылу";
+"Settings.DefaultBrowserMenuItem" = "Әдепкі браузер ретінде орнату";
 

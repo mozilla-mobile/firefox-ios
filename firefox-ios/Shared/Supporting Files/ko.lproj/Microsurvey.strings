@@ -56,5 +56,5 @@
 "Microsurvey.Survey.RadioButton.Unselected.AccessibilityLabel.v129" = "선택 해제됨";
 
 /* After engaging with the microsurvey prompt, the microsurvey pops up as a bottom sheet for the user to answer, this is the accessibility label used to announce that the sheet has appeared. */
-"Microsurvey.Survey.Sheet.AccessibilityLabel.v130" = "조사";
+"Microsurvey.Survey.Sheet.AccessibilityLabel.v130" = "설문조사";
 

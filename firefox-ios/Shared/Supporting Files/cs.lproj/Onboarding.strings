@@ -227,7 +227,7 @@
 "Onboarding.Modern.Customization.Toolbar.Title.v145" = "Vyberte si adresní řádek";
 
 /* On the toolbar customization onboarding card, the string used to describe the option to set the toolbar at the top of the screen. */
-"Onboarding.Modern.Customization.Toolbar.Top.Action.v140" = "Nahoru";
+"Onboarding.Modern.Customization.Toolbar.Top.Action.v140" = "Nahoře";
 
 /* Action to set the toolbar to the top. */
 "Onboarding.Modern.Customization.Toolbar.Top.Action.v145" = "Nahoře";
@@ -296,7 +296,7 @@
 "Onboarding.Modern.TermsOfService.PrivacyPreferences.LearnMore.v140" = "Zjistit více";
 
 /* Description for the send crash reports switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. %@ is for the Learn more button link, to open a link where user can find more information about this send crash reports option. */
-"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsDescription.v140" = "Hlášení o selhání nám umožňují diagnostikovat a opravit problémy s prohlížečem. %@";
+"Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsDescription.v140" = "Hlášení o pádech nám umožňují diagnostikovat a opravit problémy s prohlížečem. %@";
 
 /* Title for the send crash reports switch option in Manage Privacy Preferences screen, where user can choose from the option to send data to Firefox or not. */
 "Onboarding.Modern.TermsOfService.PrivacyPreferences.SendCrashReportsTitle.v140" = "Automaticky odesílat hlášení o pádech";

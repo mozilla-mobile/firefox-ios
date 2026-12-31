@@ -23,10 +23,10 @@
 "CreditCard.EditCard.EditNavBarButtonLabel.v113" = "Түзету";
 
 /* Label for credit card expiration date. The %@ will be replaced by the actual date and thus doesn't need translation. */
-"CreditCard.EditCard.ExpiredDateTitle.v112" = "Мерзімі аяқталады %@";
+"CreditCard.EditCard.ExpiredDateTitle.v112" = "Жарамдылық мерзімі: %@";
 
 /* Title label for user to input their name printed on their credit card in the text box below. */
-"CreditCard.EditCard.NameOnCardTitle.v112" = "Картадағы аты";
+"CreditCard.EditCard.NameOnCardTitle.v112" = "Картадағы аты-жөні";
 
 /* Button title which, when tapped, will allow the user to save valid credit card details. */
 "CreditCard.EditCard.NavButtonSaveTitle.v112" = "Сақтау";
@@ -38,13 +38,13 @@
 "CreditCard.EditCard.RevealLabel.v114" = "Көрсету";
 
 /* Title label for user to pick a credit card from the list below to be updated. */
-"CreditCard.EditCard.SavedCardListTitle.v112" = "САҚТАЛҒАН КАРТАЛАР";
+"CreditCard.EditCard.SavedCardListTitle.v112" = "Сақталған карталар";
 
 /* Button label for saving the credit card details user entered in the form */
 "CreditCard.EditCard.SaveNavBarButtonLabel.v113" = "Сақтау";
 
 /* Title label for user to use the toggle settings to allow saving and autofilling of credit cards for webpages. */
-"CreditCard.EditCard.ToggleToAllowAutofillTitle.v122" = "Төлем әдістерін сақтау және толтыру";
+"CreditCard.EditCard.ToggleToAllowAutofillTitle.v122" = "Төлем әдістерін сақтау және автотолтыру";
 
 /* Title label for the view where user can view their credit card info */
 "CreditCard.EditCard.ViewCreditCardTitle.v116" = "Картаны қарау";

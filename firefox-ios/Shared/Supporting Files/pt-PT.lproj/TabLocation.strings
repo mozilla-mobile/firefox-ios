@@ -2,10 +2,10 @@
 "Address.Bar.Reload.A11y.Hint.v124" = "Duplo toque e mantenha pressionado para mais opções";
 
 /* Accessibility label for the security icon in url bar */
-"TabLocation.ETP.Off.NotSecure.A11y.Label.v119" = "Ligação insegura. A Proteção Melhorada contra rastreamento está desativada.";
+"TabLocation.ETP.Off.NotSecure.A11y.Label.v119" = "Ligação insegura. A proteção melhorada contra rastreio está desativada.";
 
 /* Accessibility label for the security icon in url bar */
-"TabLocation.ETP.Off.Secure.A11y.Label.v119" = "Ligação segura. A Proteção Melhorada contra rastreamento está desativada.";
+"TabLocation.ETP.Off.Secure.A11y.Label.v119" = "Ligação segura. A proteção melhorada contra rastreio está desativada.";
 
 /* Accessibility label for the security icon in url bar */
 "TabLocation.ETP.On.NotSecure.A11y.Label.v119" = "Ligação insegura";

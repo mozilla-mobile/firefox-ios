@@ -26,7 +26,7 @@
 "DeleteLoginAlert.DeleteButton.Title.v162" = "Apagar";
 
 /* Prompt message warning the user that deleting non-synced logins will permanently remove them, when they attempt to do so */
-"DeleteLoginAlert.Message.Local.v122" = "Você não pode desfazer esta ação.";
+"DeleteLoginAlert.Message.Local.v122" = "Não pode desfazer esta ação.";
 
 /* Prompt message warning the user that deleted logins will remove logins from all connected devices */
 "DeleteLoginAlert.Message.Synced.v122" = "Isto irá remover a palavra-passe de todos os seus dispositivos sincronizados.";

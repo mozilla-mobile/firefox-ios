@@ -2,5 +2,5 @@
 "GoogleLens.Interstitial.CancelButtonTitle.v156" = "Бас тарту";
 
 /* Label shown next to a loading spinner on the full screen state that appears while an image is being searched with Google Lens. */
-"GoogleLens.Interstitial.LoadingLabel.v156" = "Сурет нәтижелерін іздеу…";
+"GoogleLens.Interstitial.LoadingLabel.v156" = "Суретке сәйкес нәтижелер анықталуда…";
 

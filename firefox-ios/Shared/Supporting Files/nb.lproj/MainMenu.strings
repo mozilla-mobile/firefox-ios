@@ -281,10 +281,10 @@
 "MainMenu.Submenus.Tools.Print.Title.v131" = "Skriv ut";
 
 /* On the main menu, the title for the action that will turn the reader view on for the current website. */
-"MainMenu.Submenus.Tools.ReaderView.Off.Title.v131" = "Slå av leservisning";
+"MainMenu.Submenus.Tools.ReaderView.Off.Title.v131" = "Slå av lesevisning";
 
 /* On the main menu, the title for the action that will turn the reader view on for the current website. */
-"MainMenu.Submenus.Tools.ReaderView.On.Title.v131" = "Slå på leservisning";
+"MainMenu.Submenus.Tools.ReaderView.On.Title.v131" = "Slå på lesevisning";
 
 /* On the main menu, a string below the Tool submenu tiitle, indicating what kind of tools are available in that menu. This string is for the Reader View tool. */
 "MainMenu.Submenus.Tools.ReaderView.Subtitle.v131" = "Lesevisning";

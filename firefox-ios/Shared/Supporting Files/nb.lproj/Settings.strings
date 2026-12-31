@@ -335,7 +335,7 @@
 "Settings.Search.Suggest.LearnAboutSuggestions.v124" = "Les mer om Firefox-forslag";
 
 /* Description for `Show in Private Sessions` toggle, located in `Address Bar - Firefox Suggest` section in the Search page in the Settings menu. */
-"Settings.Search.Suggest.PrivateSession.Description.v125" = "Vis forslag fra Firefox Suggest i private økter";
+"Settings.Search.Suggest.PrivateSession.Description.v125" = "Vis forslag fra Firefox-forslag i private økter";
 
 /* In the Search page of the Settings menu, the title for the setting to enable search browsing history. */
 "Settings.Search.Suggest.SearchBrowsingHistory.Title.v124" = "Søk i nettleserhistorikk";

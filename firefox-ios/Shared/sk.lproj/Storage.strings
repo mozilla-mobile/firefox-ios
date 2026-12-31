@@ -5,7 +5,7 @@
 "Bookmarks Menu" = "Ponuka Záložky";
 
 /* The name of the folder that contains desktop bookmarks in the toolbar. */
-"Bookmarks Toolbar" = "Panel nástrojov Záložky";
+"Bookmarks Toolbar" = "Panel záložiek";
 
 /* The legacy title of the folder that contains mobile bookmarks. */
 "Mobile Bookmarks" = "Mobilné záložky";

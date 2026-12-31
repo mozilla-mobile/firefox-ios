@@ -2,7 +2,7 @@
 "Body.Text.v112" = "Pomozte nám, prosím, zlepšit %@ vyplněním krátkého dotazníku.";
 
 /* On the Research Survey popup, the text for the button that, when tapped, will dismiss the popup and take the user to a survey. */
-"PrimaryButton.Label.v112" = "Vyplnit průzkum";
+"PrimaryButton.Label.v112" = "Vyplnit dotazník";
 
 /* On the Research Survey popup, the text for the button that, when tapped, will dismiss this screen, and the user will not be taken to the survey. */
 "SecondaryButton.Label.v112" = "Ne, děkuji";
