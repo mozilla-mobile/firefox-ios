@@ -215,6 +215,9 @@ extension NativeErrorPageModel {
         summary: String,
         details: [String]
     ) -> NativeErrorPageModel {
+        let dateFormatter = DateFormatter()
+        dateFormatter.setLocalizedDateFormatFromTemplate("EEEdMMMyjmmssz")
+
         return NativeErrorPageModel(
             imageName: ImageIdentifiers.NativeErrorPage.kitErrorExclamationMark,
             title: .NativeErrorPage.Security.TitleLabel,
@@ -227,7 +230,7 @@ extension NativeErrorPageModel {
                 proceedTitle: errorPage.certificateData == nil
                     ? nil
                     : .NativeErrorPage.Security.Advanced.ProceedButton,
-                date: DateFormatter.localizedString(from: now, dateStyle: .medium, timeStyle: .long)
+                date: dateFormatter.string(from: now)
             )
         )
     }
