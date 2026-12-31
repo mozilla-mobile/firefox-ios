@@ -1,24 +1,24 @@
 /* Description for the 'History' panel in the First Run tour. */
-"Intro.Slides.History.Description" = "Шолулар тарихын, парольдерді және cookies файлдарын кез келген уақытта бір шертумен өшіріңіз.";
+"Intro.Slides.History.Description" = "Шолу сеансының бүкіл тарихын, парольдер мен cookie файлдарын кез келген уақытта бір түртумен өшіре аласыз.";
 
 /* Title for the third  panel 'History' in the First Run tour. */
-"Intro.Slides.History.Title" = "Тарихыңыз тарих болып қалды";
+"Intro.Slides.History.Title" = "Шолу тарихы өткенде қалады";
 
 /* Button to go to the next card in Focus onboarding. */
 "Intro.Slides.Next.Button" = "Келесі";
 
 /* Description for the 'Favorite Search Engine' panel in the First Run tour. */
-"Intro.Slides.Search.Description" = "Басқа бірнәрсе іздедіңіз бе? Басқа іздеу жүйесін таңдаңыз.";
+"Intro.Slides.Search.Description" = "Басқаша іздегіңіз келе ме? Басқа іздеу жүйесін таңдаңыз.";
 
 /* Title for the second  panel 'Search' in the First Run tour. */
-"Intro.Slides.Search.Title" = "Сіздің іздеулеріңіз, сіздің жолыңызбен";
+"Intro.Slides.Search.Title" = "Іздеу жүйесін өзіңіз таңдаңыз";
 
 /* Button to skip onboarding in Focus */
 "Intro.Slides.Skip.Button" = "Аттап кету";
 
 /* Description for the 'Welcome' panel in the First Run tour. */
-"Intro.Slides.Welcome.Description" = "Жекелік шолудың келесі деңгейіне өтіңіз. Сайттар арасында сізді бақылайтын және парақтардың жүктелу уақытын арттыратын жарнама және басқа құраманы блоктаңыз.";
+"Intro.Slides.Welcome.Description" = "Жекелік шолуды жақсартыңыз. Әртүрлі сайтта әрекеттеріңізді бақылайтын және беттердің жүктелуін баяулататын жарнама мен басқа мазмұнды бұғаттаңыз.";
 
 /* Title for the first panel 'Welcome' in the First Run tour. */
-"Intro.Slides.Welcome.Title" = "Жекелігіңізді күшейтіңіз";
+"Intro.Slides.Welcome.Title" = "Жекелігіңізді жақсырақ қорғаңыз";
 

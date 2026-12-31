@@ -1,17 +1,17 @@
 /* Privacy - Camera Usage Description */
-"NSCameraUsageDescription" = "Бұл арқылы фотоларды түсіріп, жүктеуге болады.";
+"NSCameraUsageDescription" = "Бұл фотоларды түсіруге және жүктеп салуға мүмкіндік береді.";
 
 /* Privacy - Face ID Usage Description */
-"NSFaceIDUsageDescription" = "Бұл көмегімен қолданбаны босата аласыз.";
+"NSFaceIDUsageDescription" = "Бұл қолданбаның құлпын ашуға мүмкіндік береді.";
 
 /* Privacy - Location When In Use Usage Description */
-"NSLocationWhenInUseUsageDescription" = "Сіз ашатын веб-сайттар сізден орналасуыңызды сұрауы мүмкін.";
+"NSLocationWhenInUseUsageDescription" = "Сіз кірген веб-сайттар тұрған жеріңізді сұрауы мүмкін.";
 
 /* Privacy - Microphone Usage Description */
-"NSMicrophoneUsageDescription" = "Бұл арқылы видеоларды түсіріп, жүктеуге болады.";
+"NSMicrophoneUsageDescription" = "Бұл видеоларды түсіруге және жүктеп салуға мүмкіндік береді.";
 
 /* Privacy - Photo Library Additions Usage Description */
-"NSPhotoLibraryAddUsageDescription" = "Бұл арқылы фотоларды сақтап, жүктеуге болады.";
+"NSPhotoLibraryAddUsageDescription" = "Бұл фотоларды сақтауға және жүктеп салуға мүмкіндік береді.";
 
 /* This is the menu item that appears when you long press the Focus icon on the phone home screen. */
 "UIApplicationShortcutItemTitle.EraseAndOpen" = "Өшіру және ашу";
