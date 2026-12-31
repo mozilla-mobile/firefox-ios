@@ -22,11 +22,17 @@
 /* Label for the button used to delete the current login. */
 "DeleteLoginAlert.DeleteButton.Title.v122" = "മാറ്റുക";
 
+/* Primary button in the password deletion confirmation dialog. Tapping it deletes the saved password. */
+"DeleteLoginAlert.DeleteButton.Title.v162" = "മായ്ക്കുക";
+
 /* Prompt message warning the user that deleting non-synced logins will permanently remove them, when they attempt to do so */
 "DeleteLoginAlert.Message.Local.v122" = "താങ്ങൾക്കു് ഈ പ്രവർത്തനം പഴയപടിയാക്കാനാവില്ല.";
 
 /* Prompt message warning the user that deleted logins will remove logins from all connected devices */
 "DeleteLoginAlert.Message.Synced.v122" = "ഇതു് താങ്ങളുടെ എല്ലാ സമന്വയിപ്പിച്ച ഉപകരണങ്ങളിൽ നിന്നു ഈ ഒളിവാക്കു് മാറ്റും";
+
+/* Title of the confirmation dialog shown when the user deletes a saved password. */
+"DeleteLoginAlert.Title.v162" = "ഒളിവാക്കു മായ്ക്കണോ?";
 
 /* Title for the prompt that appears when the user deletes a login. */
 "DeleteLoginsAlert.Title.v122" = "ഒളിവാക്കു് മാറ്റുക?";

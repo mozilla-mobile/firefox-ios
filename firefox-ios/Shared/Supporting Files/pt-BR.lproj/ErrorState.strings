@@ -5,5 +5,5 @@
 "CreditCard.ErrorState.CardNumberSublabel.v112" = "Digite um número de cartão válido";
 
 /* Sub label error string that gets shown when user enters incorrect input for their name printed on their credit card in the text box. */
-"CreditCard.ErrorState.NameOnCardSublabel.v112" = "Adicionar um nome";
+"CreditCard.ErrorState.NameOnCardSublabel.v112" = "Adicione um nome";
 

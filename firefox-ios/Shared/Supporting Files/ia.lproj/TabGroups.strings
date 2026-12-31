@@ -19,6 +19,9 @@
 /* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
 "TabGroups.Accessibility.OptionsButton.v163" = "Optiones pro gruppos de schedas";
 
+/* VoiceOver label for the tabs button in the browser toolbar while a tab group is shown. %@ is the name of the tab group. The number of tabs in the group is read out separately. */
+"TabGroups.Accessibility.TabsButtonInGroup.v163" = "Schedas in %@";
+
 /* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
 "TabGroups.Cancel.v163" = "Cancellar";
 
@@ -242,7 +245,7 @@
 "TabGroups.ShareGroup.v163" = "Condivider gruppo";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Monstrar selectiones (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Monstrar seligite (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Cambiar de gruppo de schedas";
@@ -254,7 +257,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "De-gruppar";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Tote le schedas (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Schedas (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "Isto mantene tote le schedas (%@) aperte, ma permanentemente dele le gruppo.";

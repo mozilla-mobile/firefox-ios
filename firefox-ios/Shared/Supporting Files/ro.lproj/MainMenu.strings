@@ -254,7 +254,7 @@
 "MainMenu.Submenus.Tools.AccessibilityLabels.Share.Title.v132" = "Partajează";
 
 /* On the main menu, the accessibility label for the action (Share with others) that will take the user/open (to) the Share submenu. */
-"MainMenu.Submenus.Tools.AccessibilityLabels.Share.Title.v144" = "Distribuie";
+"MainMenu.Submenus.Tools.AccessibilityLabels.Share.Title.v144" = "Partajează";
 
 /* On the main menu, a string below the Tool submenu accessibility label, indicating what kind of tools are available in that menu. This string is for the Zoom tool and is indicating that under the Tools submenu, a Zoom (apply zoom on a page) action is available. */
 "MainMenu.Submenus.Tools.AccessibilityLabels.Zoom.Subtitle.v132" = "Zoom";

@@ -155,7 +155,7 @@
 "Settings.Appearance.Zoom.SectionHeader.v140" = "Configuración de zoom";
 
 /* Specific site settings section footer title under page zoom settings. Explain how to add elements to the list */
-"Settings.Appearance.Zoom.SpecificSiteZoom.Footer.v140" = "Para agregar a esta lista, visite un sitio y ajuste el zoom de la página desde el menú";
+"Settings.Appearance.Zoom.SpecificSiteZoom.Footer.v140" = "Para agregar a esta lista, visitá un sitio y ajustá el zoom de la página desde el menú";
 
 /* Specific site settings section header title under page zoom settings. List all websites with custom zoom level */
 "Settings.Appearance.Zoom.SpecificSiteZoom.Title.v140" = "Configuración específica del sitio";

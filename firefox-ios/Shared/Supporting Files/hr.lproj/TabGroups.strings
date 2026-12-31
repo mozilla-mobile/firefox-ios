@@ -19,6 +19,9 @@
 /* VoiceOver label for the options button above the grid of open tabs. Opens the management menu for the current group or ungrouped tabs. */
 "TabGroups.Accessibility.OptionsButton.v163" = "Opcije grupe kartica";
 
+/* VoiceOver label for the tabs button in the browser toolbar while a tab group is shown. %@ is the name of the tab group. The number of tabs in the group is read out separately. */
+"TabGroups.Accessibility.TabsButtonInGroup.v163" = "Kartice u grupi %@";
+
 /* Button that cancels deleting or ungrouping a tab group and dismisses the dialogue window. */
 "TabGroups.Cancel.v163" = "Odustani";
 
@@ -242,7 +245,7 @@
 "TabGroups.ShareGroup.v163" = "Dijeli grupu";
 
 /* Button that opens a panel containing the selected tabs. %@ is the number of selected tabs; it can be 1. */
-"TabGroups.ShowSelections.v163" = "Prikaži odabire (%@)";
+"TabGroups.ShowSelectedTabs.v163" = "Prikaži odabrane (%@)";
 
 /* Toolbar menu item. Opens a secondary menu that allows the user to quickly navigate and switch between tab groups. */
 "TabGroups.SwitchTabGroups.v163" = "Prebaci grupe kartica";
@@ -254,7 +257,7 @@
 "TabGroups.UngroupConfirmation.ConfirmButton.v163" = "Razgrupiraj";
 
 /* Name of the ungrouped tab list. %@ is the formatted number of ungrouped tabs and can be 0, 1, or more. The wording must work for every count. */
-"TabGroups.UngroupedTabsTitle.v163" = "Sve kartice (%@)";
+"TabGroups.UngroupedTabsCountTitle.v163" = "Kartice (%@)";
 
 /* Message of the dialogue window to confirm deleting a tab group while keeping its tabs open. %@ is the number of tabs that will remain open after the group is removed; it can be 1. */
 "TabGroups.UngroupMessage.v163" = "Ovo ostavlja sve kartice (%@) otvorenima, ali trajno briše grupu.";

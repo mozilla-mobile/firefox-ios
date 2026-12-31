@@ -125,7 +125,7 @@
 "WebCompatReporter.SubOption.ItemsNotVisible.v154" = "Elementos no totalmente visibles";
 
 /* A specific sub-option under the 'Design is broken' issue category in the Report a Website Issue form. */
-"WebCompatReporter.SubOption.ItemsOverlapped.v154" = "Los ítems están superpuestos";
+"WebCompatReporter.SubOption.ItemsOverlapped.v154" = "Los elementos están superpuestos";
 
 /* A specific sub-option under the 'Video or audio does not play' issue category in the Report a Website Issue form. */
 "WebCompatReporter.SubOption.MediaControlsBroken.v154" = "Los controles de medios están rotos o faltan";

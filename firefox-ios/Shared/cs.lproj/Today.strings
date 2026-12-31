@@ -26,7 +26,7 @@
 "TodayWidget.OpenFirefoxLabel" = "Otevřít Firefox";
 
 /* Open New Private Tab button label */
-"TodayWidget.PrivateTabButtonLabelV1" = "Soukromé vyhledávání";
+"TodayWidget.PrivateTabButtonLabelV1" = "Anonymní vyhledávání";
 
 /* Description for small size widget to add it to home screen */
 "TodayWidget.QuickActionGalleryDescription" = "Přidejte si zkratku Firefoxu na domovskou obrazovku. Pro úpravu nebo výběr jiné zkratky na widgetu podržte prst.";

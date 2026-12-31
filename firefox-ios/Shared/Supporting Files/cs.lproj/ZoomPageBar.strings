@@ -2,7 +2,7 @@
 "Menu.ZoomPage.Close.AccessibilityLabel.v113" = "Zavřít panel zvětšení";
 
 /* Accessibility label for current zoom level in Zoom Page Bar. %@ represents the zoom level */
-"Menu.ZoomPage.CurrentZoomLevel.AccessibilityLabel.v113" = "Aktuální velikost stránky: %@";
+"Menu.ZoomPage.CurrentZoomLevel.AccessibilityLabel.v113" = "Aktuální úroveň přiblížení: %@";
 
 /* Accessibility label for decreasing the zoom level in Zoom Page Bar */
 "Menu.ZoomPage.DecreaseZoom.AccessibilityLabel.v113" = "Snížit úroveň přiblížení";

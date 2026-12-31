@@ -1,6 +1,9 @@
 /* Action button for deleting history entries in the history panel. */
 "Delete" = "Dilemel";
 
+/* Destructive action button on the “Clear browsing history“ action sheet used to clear all browsing history */
+"LibraryPanel.History.AllTimeOption.v138" = "A-viskoazh";
+
 /* Destructive action button on the “Clear browsing history“ action sheet used to clear browsing history for the last 4 weeks */
 "LibraryPanel.History.LastFourWeeksOption.v138" = "Ar 4 sizhun tremenet";
 

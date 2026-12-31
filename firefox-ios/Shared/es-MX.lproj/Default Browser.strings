@@ -32,7 +32,7 @@
 "DefaultBrowserOnboarding.Description1" = "1. Ir a Ajustes";
 
 /* Description for default browser onboarding card. */
-"DefaultBrowserOnboarding.Description2" = "2. Pulsar la Aplicación del navegador por defecto";
+"DefaultBrowserOnboarding.Description2" = "2. Toca la aplicación de navegador predeterminada";
 
 /* Description for default browser onboarding card. */
 "DefaultBrowserOnboarding.Description3" = "3. Seleccionar Firefox";

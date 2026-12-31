@@ -89,7 +89,7 @@
 "Menu.EnhancedTrackingProtection.Details.TrackersStrictModeFooterText.v150" = "O modo rigoroso bloqueia mais rastreadores ao impedi-los antes do carregamento das páginas, então deve aparecer uma contagem menor de rastreadores. %@";
 
 /* Text to let users know the site verifier, where %@ represents the SSL certificate signer which is on the enhanced tracking protection screen after the user taps on the connection details. */
-"Menu.EnhancedTrackingProtection.Details.Verifier.v128" = "Homologado por %@";
+"Menu.EnhancedTrackingProtection.Details.Verifier.v128" = "Verificado por %@";
 
 /* The title for the button that allows users to view certificates inside the enhanced tracking protection details screen. */
 "Menu.EnhancedTrackingProtection.Details.ViewCertificatesTitle.v131" = "Ver certificado";

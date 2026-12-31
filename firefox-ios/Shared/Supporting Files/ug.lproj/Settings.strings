@@ -61,6 +61,18 @@
 /* Settings section title for the old Firefox account */
 "FxA.FirefoxAccount.v119" = "ھېسابات";
 
+/* Link button on the Quick Answers settings screen that opens more information about the feature. */
+"QuickAnswers.Settings.LearnMore.v158" = "تەپسىلاتى";
+
+/* Status text shown next to the Quick Answers row in the general settings when the feature is disabled. */
+"QuickAnswers.Settings.StatusOff.v158" = "تاقاق";
+
+/* Status text shown next to the Quick Answers row in the general settings when the feature is enabled. */
+"QuickAnswers.Settings.StatusOn.v158" = "ئوچۇق";
+
+/* Title shown in the navigation bar and as the toggle label on the Quick Answers settings screen. */
+"QuickAnswers.Settings.Title.v158" = "تېز جاۋاب";
+
 /* Label used as an item in Settings screen. When touched, it will take user to address autofill settings page to that will allow user to add or modify saved addresses to allow for autofill in a webpage. */
 "Settings.AddressAutofill.Title.v126" = "ئادرېس";
 
@@ -168,6 +180,9 @@
 
 /* In the settings menu, this label indicates that there is an option of customizing the Autoplay behaviour. */
 "Settings.Autoplay.SettingsTitle.v137" = "ئۆزلۈكىدىن قويۇش";
+
+/* VoiceOver custom action name for a settings row's Learn More link. */
+"Settings.BoolSetting.LearnMoreAction.v157" = "تەپسىلاتى";
 
 /* Description text for the Ad Blocker toggle in the Browsing settings page, explaining its purpose and a tip for troubleshooting broken sites. */
 "Settings.Browsing.AdBlocker.Description.v155" = "ئېلان ۋە ئېلانغا مۇناسىۋەتلىك ئىز قوغلىغۇچنى ئازايتىدۇ. ئەگەر تور بېكەت بۇزۇلغاندەك كۆرۈنسە، بۇنى تاقاپ سىناڭ.";
@@ -370,6 +385,9 @@
 /* In the settings menu, in the General section, this is the title for the Summarize settings section. */
 "Settings.Summarize.Title.v142" = "بەت خۇلاسىلە";
 
+/* Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device. */
+"Settings.Sync.UpdateBanner.LearnMore.v162" = "تەپسىلاتى…";
+
 /* Title for a link that explains how Mozilla send technical and interaction data. */
 "Settings.TechnicalData.Link.v136" = "تەپسىلاتى";
 
@@ -432,4 +450,7 @@
 
 /* This is the title for the setting that toggles the Translation feature that allows users to translate web pages under the Translation settings section. */
 "Settings.Translation.ToggleTitle.v145" = "تەرجىمىنى قوزغات";
+
+/* Used in two places: as the label for the toggle switch on the VPN settings screen that turns the VPN on or off, and as the label on the small capsule-shaped VPN status indicator, where it appears together with the current status (On, Off or Paused). */
+"VPN.Settings.ToggleTitle.v160" = "VPN";
 

@@ -5,16 +5,16 @@
 "+" = "+";
 
 /* Authentication prompt message with no realm. %@ is the hostname of the site. */
-"A username and password are being requested by %@." = "%@ пайдаланушы атын мен паролін сұраған.";
+"A username and password are being requested by %@." = "%@ сайты пайдаланушы аты мен парольді сұрап тұр.";
 
 /* Authentication prompt message with a realm. %1$@ is the hostname, %2$@ is the realm string. */
-"A username and password are being requested by %@. The site says: %@" = "%1$@ пайдаланушы атын мен паролін сұраған. Сайт айтады: %2$@";
+"A username and password are being requested by %@. The site says: %@" = "%1$@ сайты пайдаланушы аты мен парольді сұрап тұр. Сайт хабарламасы: %2$@";
 
 /* Button for reader mode font size. Keep this extremely short! This is shown in the reader mode toolbar. */
 "Aa" = "Аа";
 
 /* About settings section title */
-"About" = "Осы туралы";
+"About" = "Қолданба туралы";
 
 /* The title for the pinning a shortcut action */
 "ActivityStream.ContextMenu.AddToShortcuts" = "Жарлықтарға қосу";
@@ -23,10 +23,10 @@
 "ActivityStream.ContextMenu.PinTopsite2" = "Бекіту";
 
 /* The title for the unpinning a topsite action */
-"ActivityStream.ContextMenu.UnpinTopsite" = "Босату";
+"ActivityStream.ContextMenu.UnpinTopsite" = "Бекітуден босату";
 
 /* Title for the Jump Back In section. This section allows users to jump back in to a recently viewed tab */
-"ActivityStream.JumpBackIn.SectionTitle" = "Кері оралу";
+"ActivityStream.JumpBackIn.SectionTitle" = "Шолуды жалғастыру";
 
 /* On the Firefox homepage in the Jump Back In section, if a Tab group item - a collection of grouped tabs from a related search - exists underneath the search term for the tab group, there will be a subtitle with a number for how many tabs are in that group. %d is the number of tabs. It will read 'Tabs: 5' or similar. */
 "ActivityStream.JumpBackIn.TabGroup.SiteCount" = "Беттер: %d";
@@ -41,22 +41,22 @@
 "ActivityStream.TopSites.RowSettingFooter" = "Жолдар саны";
 
 /* Accessibility label for the Add Tab button in the Tab Tray. */
-"Add Tab" = "Жаңа бетті қосу";
+"Add Tab" = "Жаңа бет ашу";
 
 /* Name for button adding current article to reading list in reader mode */
 "Add to Reading List" = "Оқу тізіміне қосу";
 
 /* Accessibility message e.g. spoken by VoiceOver after the current page gets added to the Reading List using the Reader View button, e.g. by long-pressing it or by its accessibility custom action. */
-"Added page to Reading List" = "Парақ оқу тізіміне қосылды";
+"Added page to Reading List" = "Бет оқу тізіміне қосылды";
 
 /* Button to dismiss the 'Add Pass Failed' alert.  See https://support.apple.com/HT204003 for context on Wallet. */
 "AddPass.Error.Dismiss" = "ОК";
 
 /* Text of the 'Add Pass Failed' alert.  See https://support.apple.com/HT204003 for context on Wallet. */
-"AddPass.Error.Message" = "Парольді Wallet-ке қосу кезінде қате орын алды. Кейінірек қайталап көріңіз.";
+"AddPass.Error.Message" = "Wallet қолданбасына рұқсатнаманы қосу кезінде қате шықты. Кейінірек қайталап көріңіз.";
 
 /* Title of the 'Add Pass Failed' alert. See https://support.apple.com/HT204003 for context on Wallet. */
-"AddPass.Error.Title" = "Парольді қосу сәтсіз аяқталды";
+"AddPass.Error.Title" = "Рұқсатнама қосылмады";
 
 /* Accessibility label for address and search field, both words (Address, Search) are therefore nouns. */
 "Address and Search" = "Адрес және іздеу";
@@ -74,7 +74,7 @@
 "Amazon" = "Amazon";
 
 /* Authentication prompt title */
-"Authentication required" = "Аутентификация керек";
+"Authentication required" = "Аутентификация қажет";
 
 /* Accessibility label for the Back button in the tab toolbar. */
 "Back" = "Артқа";
@@ -104,7 +104,7 @@
 "Bookmarks.Folder.Label" = "Бума";
 
 /* A label indicating all bookmarks grouped under the category 'Desktop Bookmarks'. */
-"Bookmarks.Menu.DesktopBookmarks" = "Жұмыс үстел бетбелгілері";
+"Bookmarks.Menu.DesktopBookmarks" = "Компьютердегі бетбелгілер";
 
 /* The button to create a new bookmark */
 "Bookmarks.NewBookmark.Label" = "Бетбелгіні қосу";
@@ -119,10 +119,10 @@
 "Bookmarks.Title.Label" = "Атауы";
 
 /* Describes the date on which the breach occurred */
-"BreachAlerts.BreachDate" = "Бұл бұзушылық орын алған уақыты";
+"BreachAlerts.BreachDate" = "Деректердің таралған күні";
 
 /* Description of what a breach is */
-"BreachAlerts.Description" = "Пароліңізді соңғы рет өзгерткеннен кейін парольдер бұзылған немесе ұрланған. Бұл тіркелгіні қорғау үшін, бұл сайтқа кіріңіз және пароліңізді ауыстырыңыз.";
+"BreachAlerts.Description" = "Парольді соңғы рет өзгерткеннен бері парольдер тарап кетті немесе ұрланды. Тіркелгіңізді қорғау үшін сайтқа кіріп, пароліңізді өзгертіңіз.";
 
 /* Link to monitor.firefox.com to learn more about breached passwords */
 "BreachAlerts.LearnMoreButton" = "Көбірек білу";
@@ -131,16 +131,16 @@
 "BreachAlerts.Link" = "Өту";
 
 /* Title for the Breached Login Detail View. */
-"BreachAlerts.Title" = "Веб-сайттың бұзылуы";
+"BreachAlerts.Title" = "Веб-сайт деректерінің сыртқа шығуы";
 
 /* Accessibility label for brightness adjustment slider in Reader Mode display settings */
-"Brightness" = "Жарықтылығы";
+"Brightness" = "Жарықтық";
 
 /* Label for Cancel button */
 "Cancel" = "Бас тарту";
 
 /* Accessibility hint for the color theme setting buttons in reader mode display settings */
-"Changes color theme." = "Түстер схемасын өзгертеді.";
+"Changes color theme." = "Түс темасын өзгертеді.";
 
 /* Accessibility hint for the font type buttons in reader mode display settings */
 "Changes font type." = "Қаріп түрін өзгертеді.";
@@ -149,22 +149,22 @@
 "ClipboardToast.GoToCopiedLink.Button" = "Өту";
 
 /* Message displayed when the user has a copied link on the clipboard */
-"ClipboardToast.GoToCopiedLink.Title" = "Көшірілген сілтемеден өту керек пе?";
+"ClipboardToast.GoToCopiedLink.Title" = "Көшірілген сілтеме бойынша өту керек пе?";
 
 /* Accessibility label for action denoting closing a tab in tab list (tray) */
 "Close" = "Жабу";
 
 /* Accessibility label (used by assistive technology) notifying the user that the tab is being closed. */
-"Closing tab" = "Бетті жабу";
+"Closing tab" = "Бет жабылуда";
 
 /* Context menu item for bookmarking a link URL */
 "ContextMenu.BookmarkLinkButtonTitle" = "Сілтемені бетбелгілерге қосу";
 
 /* The label text in the Button Toast for switching to a fresh New Private Tab. */
-"ContextMenu.ButtonToast.NewPrivateTabOpened.LabelText" = "Жаңа жекелік беті ашылды";
+"ContextMenu.ButtonToast.NewPrivateTabOpened.LabelText" = "Жаңа жекелік шолу беті ашылды";
 
 /* The label text in the Button Toast for switching to a fresh New Private Tab. */
-"ContextMenu.ButtonToast.NewPrivateTabOpened.LabelText.v113" = "Жаңа жекелік беті ашылды";
+"ContextMenu.ButtonToast.NewPrivateTabOpened.LabelText.v113" = "Жаңа жекелік шолу беті ашылды";
 
 /* The button text in the Button Toast for switching to a fresh New Tab. */
 "ContextMenu.ButtonToast.NewTabOpened.ButtonText" = "Ауысу";
@@ -182,7 +182,7 @@
 "ContextMenu.CopyImageLinkButtonTitle" = "Сурет сілтемесін көшіру";
 
 /* Context menu item for copying a link URL to the clipboard */
-"ContextMenu.CopyLinkButtonTitle" = "Сілтемені көшіріп алу";
+"ContextMenu.CopyLinkButtonTitle" = "Сілтемені көшіру";
 
 /* Context menu item for downloading a link URL */
 "ContextMenu.DownloadLinkButtonTitle" = "Сілтемені жүктеп алу";
@@ -200,7 +200,7 @@
 "ContextualHints.SearchBarPlacement.CallToAction" = "Құралдар панелінің баптаулары";
 
 /* Contextual hints are little popups that appear for the users informing them of new features. This one talks about the inactive tabs feature. */
-"ContextualHints.TabTray.InactiveTabs" = "Сіз екі апта бойы қарамаған беттер осында жылжытылады.";
+"ContextualHints.TabTray.InactiveTabs" = "Екі апта бойы қаралмаған беттер осы жерге жылжытылады.";
 
 /* Contextual hints are little popups that appear for the users informing them of new features. This one is the call to action for the inactive tabs contextual popup. */
 "ContextualHints.TabTray.InactiveTabs.CallToAction" = "Баптауларда сөндіру";
@@ -209,16 +209,16 @@
 "ContextualHintsCloseButtonAccessibility.v105" = "Жабу";
 
 /* Accessibility message e.g. spoken by VoiceOver after adding current webpage to the Reading List failed. */
-"Could not add page to Reading list" = "Парақты оқу тізіміне қосу мүмкін емес";
+"Could not add page to Reading list" = "Бет оқу тізіміне қосылмады";
 
 /* Accessibility message e.g. spoken by VoiceOver after the user wanted to add current page to the Reading List and this was not done, likely because it already was in the Reading List, but perhaps also because of real failures. */
-"Could not add page to Reading List. Maybe it’s already there?" = "Парақты оқу тізіміне қосу мүмкін емес. Мүмкін, ол сонда бар болып тұр?";
+"Could not add page to Reading List. Maybe it’s already there?" = "Бет оқу тізіміне қосылмады. Тізімде бұрыннан бар шығар?";
 
 /* Error message that is shown in settings when there was a problem loading */
-"Could not load page." = "Парақты жүктеу мүмкін емес.";
+"Could not load page." = "Бет жүктелмеді.";
 
 /* Description for the new ETP mode i.e. standard vs strict */
-"CoverSheet.v24.ETP.Description" = "Құрамындағы бақылаудан кеңейтілген қорғаныс жарнаманы сіздің соңыңыздан еруден тоқтатуға көмектеседі. Одан да көбірек трекерлер, жарнама және қалқымалы терезелерді бұғаттау үшін Қатаң режимін іске қосыңыз.";
+"CoverSheet.v24.ETP.Description" = "Кіріктірілген Бақылаудан кеңейтілген қорғаныс жарнамалық бақылауды азайтады. Көбірек трекерді, жарнаманы және қалқымалы терезені бұғаттау үшін «Қатаң» режимді қосыңыз. ";
 
 /* Text for the new ETP settings button */
 "CoverSheet.v24.ETP.Settings.Button" = "Баптауларға өту";
@@ -227,7 +227,7 @@
 "CoverSheet.v24.ETP.Title" = "Жарнамалық бақылаудан қорғаныс";
 
 /* See http://mzl.la/1Qtkf0j */
-"Create an account" = "Тіркелгіні жасау";
+"Create an account" = "Тіркелгі жасау";
 
 /* Dark theme setting in Reading View settings */
 "Dark" = "Күңгірт";
@@ -242,7 +242,7 @@
 "DefaultBrowserCloseButtonAccessibility.v102" = "Жабу";
 
 /* Name for display settings button in reader mode. Display in the meaning of presentation, not monitor. */
-"Display Settings" = "Баптауларды көрсету";
+"Display Settings" = "Көрініс баптаулары";
 
 /* Used as a button label for crash dialog prompt */
 "Don’t Send" = "Жібермеу";
@@ -260,16 +260,16 @@
 "Downloads.CancelDialog.Cancel" = "Бас тарту";
 
 /* Alert dialog body when the user taps the cancel download icon. */
-"Downloads.CancelDialog.Message" = "Бұл жүктемеден бас тартуды шынымен қалайсыз ба?";
+"Downloads.CancelDialog.Message" = "Бұл файлды жүктеп алудан бас тарту керек пе?";
 
 /* Button declining the cancellation of the download. */
 "Downloads.CancelDialog.Resume" = "Жалғастыру";
 
 /* Alert dialog title when the user taps the cancel download icon. */
-"Downloads.CancelDialog.Title" = "Жүктемеден бас тарту";
+"Downloads.CancelDialog.Title" = "Жүктеп алудан бас тарту";
 
 /* The label text in the Download Cancelled toast for showing confirmation that the download was cancelled. */
-"Downloads.Toast.Cancelled.LabelText" = "Жүктемеден бас тартылды";
+"Downloads.Toast.Cancelled.LabelText" = "Жүктеп алудан бас тартылды";
 
 /* The label text in the Download Failed toast for showing confirmation that the download has failed. */
 "Downloads.Toast.Failed.LabelText" = "Жүктеп алу сәтсіз аяқталды";
@@ -278,7 +278,7 @@
 "Downloads.Toast.GoToDownloads.Button" = "Жүктемелер";
 
 /* The description text in the Download progress toast for showing the number of files when multiple files are downloading. %d is the total number of files. */
-"Downloads.Toast.MultipleFiles.DescriptionText" = "%d файлдан бірі";
+"Downloads.Toast.MultipleFiles.DescriptionText" = "%d файлдың біреуі";
 
 /* The description text in the Download progress toast for showing the number of files (%1$@) and download progress (%2$@). This string only consists of two placeholders for purposes of displaying two other strings side-by-side where %1$@ is Downloads.Toast.MultipleFiles.DescriptionText and %2$@ is Downloads.Toast.Progress.DescriptionText. This string should only consist of the two placeholders side-by-side separated by a single space and %1$@ should come before %2$@ everywhere except for right-to-left locales. */
 "Downloads.Toast.MultipleFilesAndProgress.DescriptionText" = "%1$@ %2$@";
@@ -296,31 +296,31 @@
 "DownloadsPanel.Share.Title" = "Бөлісу";
 
 /* Text message in the settings table view */
-"Enter your password to connect" = "Байланысу үшін пароліңізді енгізіңіз";
+"Enter your password to connect" = "Қосылу үшін пароліңізді енгізіңіз";
 
 /* Label for button to perform advanced actions on the error page */
-"ErrorPages.Advanced.Button" = "Кеңейтілген";
+"ErrorPages.Advanced.Button" = "Қосымша ақпарат";
 
 /* Warning text when clicking the Advanced button on error pages */
-"ErrorPages.AdvancedWarning1.Text" = "Ескерту: осы сайтқа байланыс қауіпсіз екенін растай алмаймыз.";
+"ErrorPages.AdvancedWarning1.Text" = "Ескерту: осы веб-сайтқа қосылымның қауіпсіз екенін растай алмаймыз.";
 
 /* Additional warning text when clicking the Advanced button on error pages */
-"ErrorPages.AdvancedWarning2.Text" = "Бұл қате баптаулар немесе шабуылшының зиянкес әрекеттері болуы мүмкін. Өз тәуекеліңізге қарай жалғастырыңыз.";
+"ErrorPages.AdvancedWarning2.Text" = "Баптаулар қате болуы немесе шабуылдаушы қосылымға араласқан болуы мүмкін. Ықтимал қауіпке келіссеңіз, жалғастырыңыз.";
 
 /* Warning text on the certificate error page. %@ is the domain of the website. */
-"ErrorPages.CertWarning.Description" = "%@ иесі өз сайтын дұрыс емес баптаған. Ақпаратыңызды ұрланудан қорғау үшін, Firefox веб сайтпен байланыспады.";
+"ErrorPages.CertWarning.Description" = "%@ сайтының иесі веб-сайтты дұрыс баптамаған. Ақпаратыңыз ұрланбауы үшін Firefox бұл сайтқа қосылмады.";
 
 /* Title on the certificate error page */
-"ErrorPages.CertWarning.Title" = "Бұл байланыс сенімсіз";
+"ErrorPages.CertWarning.Title" = "Бұл қосылым сенімсіз";
 
 /* Label for button to go back from the error page */
 "ErrorPages.GoBack.Button" = "Артқа";
 
 /* Button label to temporarily continue to the site from the certificate error page */
-"ErrorPages.VisitOnce.Button" = "Сайтты сонда да шолу";
+"ErrorPages.VisitOnce.Button" = "Сайтқа бәрібір өту";
 
 /* Question shown to user when tapping a link that opens the App Store app */
-"ExternalLink.AppStore.ConfirmationTitle" = "Бұл сілтемені App Store көмегімен ашу керек пе?";
+"ExternalLink.AppStore.ConfirmationTitle" = "Бұл сілтемені App Store қолданбасында ашу керек пе?";
 
 /* Question shown to user when tapping an SMS or MailTo link that opens the external app for those. */
 "ExternalLink.AppStore.GenericConfirmationTitle" = "Бұл сілтемені сыртқы қолданбада ашу керек пе?";
@@ -329,25 +329,25 @@
 "Facebook" = "Facebook";
 
 /* Title for firefox about:home page in tab history list */
-"Firefox.HomePage.Title" = "Firefox үй парағы";
+"Firefox.HomePage.Title" = "Firefox басты беті";
 
 /* A button at bottom of the Firefox homepage that, when clicked, takes users straight to the settings options, where they can customize the Firefox Home page */
-"FirefoxHome.CustomizeHomeButton.Title" = "Үй бетін баптау";
+"FirefoxHome.CustomizeHomeButton.Title" = "Басты бетті баптау";
 
 /* At the end of the Pocket section on the Firefox Homepage, this button appears and indicates tapping it will navigate the user to more Pocket Stories. */
-"FirefoxHome.Pocket.DiscoverMore" = "Көбірек шолу";
+"FirefoxHome.Pocket.DiscoverMore" = "Тағы мақалалар қарау";
 
 /* On each Pocket Stories on the Firefox Homepage, this label appears and indicates the number of minutes to read an article. Minutes should be abbreviated due to space constraints. %d represents the number of minutes */
 "FirefoxHome.Pocket.Minutes.v99" = "%d минут";
 
 /* This is the title of the Pocket section on Firefox Homepage. */
-"FirefoxHome.Pocket.SectionTitle" = "Ойландыратын әңгімелер";
+"FirefoxHome.Pocket.SectionTitle" = "Ойландыратын хикаялар";
 
 /* When a user taps and holds on an item from the Recently Visited section, this label will appear indicating the option to remove that item. */
 "FirefoxHome.RecentHistory.Remove" = "Өшіру";
 
 /* On each Story on the Firefox Homepage, this label appears and indicates the number of minutes to read an article. Minutes should be abbreviated due to space constraints. %d represents the number of minutes */
-"FirefoxHome.Stories.Minutes.v140" = "минут: %d";
+"FirefoxHome.Stories.Minutes.v140" = "%d минут";
 
 /* Label showing how many pages there is in a search group. %d represents a number */
 "FirefoxHomepage.Common.PagesCount.v112" = "Беттер: %d";
@@ -356,7 +356,7 @@
 "FirefoxHomepage.ContextualMenu.Settings.v101" = "Баптаулар";
 
 /* The title for the Sponsored Content context menu action for sponsored tiles in the Firefox home page shortcuts section. Clicking this brings the users to a support page where users can learn more about Sponsored content and how it works. */
-"FirefoxHomepage.ContextualMenu.SponsoredContent.v101" = "Біздің демеушілеріміз және сіздің жекелігіңіз";
+"FirefoxHomepage.ContextualMenu.SponsoredContent.v101" = "Демеушілеріміз және жекелігіңіз";
 
 /* Accessibility action title to open the synced tab for tab pickup on the Firefox homepage in the Jump Back In section. */
 "FirefoxHomepage.JumpBackIn.TabPickup.OpenTab.A11y.v106" = "Синхрондалған бетті ашу";
@@ -383,55 +383,55 @@
 "FxA.FirefoxAccount" = "Firefox тіркелгісі";
 
 /* Button label to go to Firefox Account settings */
-"FxA.ManageAccount" = "Тіркелгі және құрылғыларды басқару";
+"FxA.ManageAccount" = "Тіркелгіні және құрылғыларды басқару";
 
 /* Label when no internet is present */
-"FxA.NoInternetConnection" = "Интернетпен байланыс жоқ";
+"FxA.NoInternetConnection" = "Интернет қосылымы жоқ";
 
 /* FxA sign in view subtitle */
-"fxa.signin.camera-signin" = "Камерамен кіріңіз";
+"fxa.signin.camera-signin" = "Камера арқылы кіру";
 
 /* FxA sign in view qr code instructions */
-"fxa.signin.qr-link-instruction" = "Компьютеріңізде Firefox ашып, https://firefox.com/pair адресіне өтіңіз";
+"fxa.signin.qr-link-instruction" = "Компьютеріңізде Firefox-ты ашып, firefox.com/pair адресіне өтіңіз";
 
 /* FxA sign in view qr code scan button */
 "fxa.signin.ready-to-scan" = "Сканерлеуге дайын";
 
 /* FxA sign in view email login button */
-"fxa.signin.use-email-instead" = "Оның орнына эл. поштаны пайдалану";
+"fxa.signin.use-email-instead" = "Эл. пошта арқылы кіру";
 
 /* Button label to Sync your Firefox Account */
 "FxA.SyncNow" = "Қазір синхрондау";
 
 /* Title of a notification displayed when another device has connected to FxA. %@ refers to the name of the newly connected device. */
-"FxAPush_DeviceConnected_body" = "Firefox синхрондауға %@ байланысты";
+"FxAPush_DeviceConnected_body" = "%@ құрылғысы Firefox Sync қызметіне қосылды";
 
 /* Title of a notification displayed when another device has connected to FxA. */
-"FxAPush_DeviceConnected_title" = "Синхрондау байланысқан";
+"FxAPush_DeviceConnected_title" = "Синхрондау қосылды";
 
 /* Body of a notification displayed when named device has been disconnected from FxA. %@ refers to the name of the disconnected device. */
-"FxAPush_DeviceDisconnected_body" = "%@ сәтті ажыратылды.";
+"FxAPush_DeviceDisconnected_body" = "%@ құрылғысы ажыратылды.";
 
 /* Body of a notification displayed when this device has been disconnected from FxA by another device. */
-"FxAPush_DeviceDisconnected_ThisDevice_body" = "Бұл құрылғы Firefox синхрондауынан ажыратылды.";
+"FxAPush_DeviceDisconnected_ThisDevice_body" = "Бұл құрылғы Firefox Sync қызметінен ажыратылды.";
 
 /* Title of a notification displayed when this device has been disconnected by another device. */
-"FxAPush_DeviceDisconnected_ThisDevice_title" = "Синхрондау байланыспаған";
+"FxAPush_DeviceDisconnected_ThisDevice_title" = "Синхрондау ажыратылды";
 
 /* Title of a notification displayed when named device has been disconnected from FxA. */
-"FxAPush_DeviceDisconnected_title" = "Синхрондау байланыспаған";
+"FxAPush_DeviceDisconnected_title" = "Синхрондау ажыратылды";
 
 /* Body of a notification displayed when unnamed device has been disconnected from FxA. */
-"FxAPush_DeviceDisconnected_UnknownDevice_body" = "Құрылғы Firefox синхрондауынан ажыратылды";
+"FxAPush_DeviceDisconnected_UnknownDevice_body" = "Құрылғы Firefox Sync қызметінен ажыратылды";
 
 /* On the firefox homepage, the string read by the voice over prompt for accessibility, for the button which changes the wallpaper */
-"FxHomepage.Wallpaper.ButtonLabel.v99" = "Firefox логотипі - тұсқағазды өзгерту.";
+"FxHomepage.Wallpaper.ButtonLabel.v99" = "Firefox логотипі, тұсқағазды өзгерту.";
 
 /* Show the SUMO support page from the Support section in the settings. see http://mzl.la/1dmM8tZ */
 "Help" = "Көмек";
 
 /* Toggle history syncing setting */
-"History" = "Тарихы";
+"History" = "Тарих";
 
 /* Title for button in the history panel to clear recent history */
 "HistoryPanel.ClearHistoryButtonTitle" = "Жуырдағы тарихты өшіру…";
@@ -449,25 +449,25 @@
 "HistoryPanel.ClearHistoryMenuOptionTodayAndYesterday" = "Бүгін және кеше";
 
 /* Title for the History Panel empty state. */
-"HistoryPanel.EmptyState.Title" = "Сіздің соңғы ашылған веб сайттарыңыз осында болады.";
+"HistoryPanel.EmptyState.Title" = "Жақында кірген веб-сайттарыңыз осы жерде көрінеді.";
 
 /* Description for the empty synced tabs null state in the History Panel */
-"HistoryPanel.EmptySyncedTabsNullState.Description" = "Басқа құрылғыларыңыздан беттер осында көрсетіледі.";
+"HistoryPanel.EmptySyncedTabsNullState.Description" = "Басқа құрылғыларыңыздағы беттер осы жерде көрінеді.";
 
 /* Description for the empty synced tabs 'not signed in' state in the History Panel */
-"HistoryPanel.EmptySyncedTabsPanelNotSignedInState.Description" = "Басқа құрылғыларыңыздан беттер тізімдерін қарау үшін кіріңіз.";
+"HistoryPanel.EmptySyncedTabsPanelNotSignedInState.Description" = "Басқа құрылғыларыңыздағы беттер тізімін қарау үшін тіркелгіге кіріңіз.";
 
 /* Title for the empty synced tabs state in the History Panel */
 "HistoryPanel.EmptySyncedTabsState.Title" = "Firefox Sync";
 
 /* Title for the Back to History button in the History Panel */
-"HistoryPanel.HistoryBackButton.Title" = "Тарихы";
+"HistoryPanel.HistoryBackButton.Title" = "Тарих";
 
 /* Title for the Recently Closed button in the History Panel */
 "HistoryPanel.RecentlyClosedTabsButton.Title" = "Жақында жабылған";
 
 /* Accessibility label for the tab toolbar indicating the Home button. */
-"Home" = "Үйге";
+"Home" = "Басты бет";
 
 /* The title for the Bookmark context menu action for sites in Home Panels */
 "HomePanel.ContextMenu.Bookmark" = "Бетбелгілерге қосу";
@@ -476,7 +476,7 @@
 "HomePanel.ContextMenu.DeleteFromHistory" = "Тарихтан өшіру";
 
 /* The title for the Open in New Private Tab context menu action for sites in Home Panels */
-"HomePanel.ContextMenu.OpenInNewPrivateTab.v101" = "Жекелік бетте ашу";
+"HomePanel.ContextMenu.OpenInNewPrivateTab.v101" = "Жекелік шолу бетінде ашу";
 
 /* The title for the Open in New Tab context menu action for sites in Home Panels */
 "HomePanel.ContextMenu.OpenInNewTab" = "Жаңа бетте ашу";
@@ -503,7 +503,7 @@
 "Hotkeys.Forward.DiscoveryTitle" = "Алға";
 
 /* A label indicating the keyboard shortcut of creating a new private tab. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"Hotkeys.NewPrivateTab.DiscoveryTitle" = "Жаңа жекелік беті";
+"Hotkeys.NewPrivateTab.DiscoveryTitle" = "Жаңа жекелік шолу беті";
 
 /* A label indicating the keyboard shortcut of creating a new tab. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Hotkeys.NewTab.DiscoveryTitle" = "Жаңа бет";
@@ -515,10 +515,10 @@
 "Hotkeys.PrivateMode.DiscoveryTitle" = "Жекелік шолу режимі";
 
 /* A label indicating the keyboard shortcut of reloading the current page. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"Hotkeys.Reload.DiscoveryTitle" = "Парақты қайта жүктеу";
+"Hotkeys.Reload.DiscoveryTitle" = "Бетті қайта жүктеу";
 
 /* A label indicating the keyboard shortcut of directly accessing the URL, location, bar. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"Hotkeys.SelectLocationBar.DiscoveryTitle" = "Орналасу жолағын таңдау";
+"Hotkeys.SelectLocationBar.DiscoveryTitle" = "Адрес жолағын таңдау";
 
 /* A label indicating the keyboard shortcut of switching to a subsequent tab. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Hotkeys.ShowNextTab.DiscoveryTitle" = "Келесі бетті көрсету";
@@ -536,7 +536,7 @@
 "just now" = "жаңа ғана";
 
 /* A label indicating the keyboard shortcut of resetting a web page's view to the standard viewing size. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"Keyboard.Shortcuts.ActualSize" = "Нақты өлшемі";
+"Keyboard.Shortcuts.ActualSize" = "Нақты өлшем";
 
 /* A label indicating the keyboard shortcut of adding the currently viewing web page as a bookmark. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Keyboard.Shortcuts.AddBookmark" = "Бетбелгіні қосу";
@@ -545,10 +545,10 @@
 "Keyboard.Shortcuts.ClearRecentHistory" = "Жуырдағы тарихты өшіру";
 
 /* A label indicating the keyboard shortcut of finding text a user desires within a page again. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"Keyboard.Shortcuts.FindAgain" = "Іздеуді қайталау";
+"Keyboard.Shortcuts.FindAgain" = "Қайта табу";
 
 /* A label indicating the keyboard shortcut to reload a tab without it's cache. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. */
-"Keyboard.Shortcuts.RefreshWithoutCache.v108" = "Елемеу кэшін қайта жүктеу";
+"Keyboard.Shortcuts.RefreshWithoutCache.v108" = "Кэшті елемей қайта жүктеу";
 
 /* A label indicating a grouping of related keyboard shortcuts describing actions a user can do with Bookmarks. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Keyboard.Shortcuts.Section.Bookmark" = "Бетбелгілер";
@@ -587,10 +587,10 @@
 "Keyboard.Shortcuts.ZoomOut" = "Кішірейту";
 
 /* This label is meant to signify the section containing a group of items from the past thirty days. */
-"Last month" = "Өткен айда";
+"Last month" = "Соңғы ай";
 
 /* This label is meant to signify the section containing a group of items from the past seven days. */
-"Last week" = "Өткен апта";
+"Last week" = "Соңғы апта";
 
 /* Panel accessibility label */
 "LibraryPanel.Accessibility.Bookmarks.v106" = "Бетбелгілер";
@@ -605,10 +605,10 @@
 "LibraryPanel.History.ClearGroupedTabsDelete.v100" = "Өшіру";
 
 /* Within the History Panel, users can delete search group sites history. %@ represents the search group name. */
-"LibraryPanel.History.ClearGroupedTabsTitle.v100" = "%@ ішіндегі барлық сайттарды өшіру керек пе?";
+"LibraryPanel.History.ClearGroupedTabsTitle.v100" = "«%@» тобындағы барлық сайтты тарихтан өшіру керек пе?";
 
 /* Within the History Panel, users can open an action menu to clear recent history. */
-"LibraryPanel.History.ClearHistoryMenuTitle.v100" = "Тарихты (басқа құрылғылардан синхрондалған тарихты қоса), cookie файлдарын және басқа шолу деректерін өшіреді.";
+"LibraryPanel.History.ClearHistoryMenuTitle.v100" = "Шолу тарихын (басқа құрылғылардан синхрондалған тарихты қоса), cookie файлдарын және басқа шолу деректерін өшіреді.";
 
 /* Within the history panel, a user can navigate into a screen with only grouped history items. Within that screen, a user can now swipe to delete a single item in the list. This label informs the user of a deletion action on the item. */
 "LibraryPanel.History.DeleteGroupedItem.v104" = "Өшіру";
@@ -620,25 +620,25 @@
 "LibraryPanel.History.RecentlyClosedTabs.v99" = "Жақында жабылған беттер";
 
 /* In the history panel, users will be able to search terms in their browsing history. This placeholder text inside the search component will indicate that a user can search through their browsing history. */
-"LibraryPanel.History.SearchHistoryPlaceholder.v99" = "Іздеу жолын енгізіңіз";
+"LibraryPanel.History.SearchHistoryPlaceholder.v99" = "Іздеу сұрауын енгізіңіз";
 
 /* Within the History Panel, users can see the option of viewing their history from synced tabs. */
 "LibraryPanel.History.SyncedHistory.v100" = "Синхрондалған тарих";
 
 /* This label is meant to signify the section containing a group of items that are older than thirty days. */
-"LibraryPanel.Section.Older" = "Ескірек";
+"LibraryPanel.Section.Older" = "Ертеректегі";
 
 /* Settings item that opens a tab containing the licenses. See http://mzl.la/1NSAWCG */
 "Licenses" = "Лицензиялар";
 
 /* Light theme setting in Reading View settings */
-"Light" = "Ашық түсті";
+"Light" = "Ашық";
 
 /* Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Firefox reader mode from another app. */
-"Load original page" = "Бастапқы парақты жүктеу";
+"Load original page" = "Түпнұсқа бетті жүктеу";
 
 /* Message displayed when the reader mode page is loading. This message will appear only when sharing to Firefox reader mode from another app. */
-"Loading content…" = "Құрамасын жүктеу…";
+"Loading content…" = "Мазмұн жүктелуде…";
 
 /* Authentication prompt log in button */
 "Log in" = "Кіру";
@@ -656,7 +656,7 @@
 "Logins.Onboarding.LearnMoreButtonTitle" = "Көбірек білу";
 
 /* Warning message shown when you try to enable or use native AutoFill without a device passcode setup */
-"Logins.PasscodeRequirement.Warning" = "Firefox үшін автотолтыру мүмкіндігін пайдалану үшін құрылғының рұқсат коды іске қосылған болуы керек.";
+"Logins.PasscodeRequirement.Warning" = "Firefox браузерінің автотолтыру мүмкіндігін пайдалану үшін құрылғы коды қосулы болуы керек.";
 
 /* Label displaying welcome view tagline under the title */
 "Logins.WelcomeView.Tagline" = "Парольдеріңізді өзіңізбен бірге алып жүріңіз";
@@ -665,7 +665,7 @@
 "Logins.WelcomeView.Title2" = "Firefox парольдерін автотолтыру";
 
 /* Title of the big blue button to enable AutoFill */
-"Logins.WelcomeView.TurnOnAutoFill" = "Автотолтыруды іске қосу";
+"Logins.WelcomeView.TurnOnAutoFill" = "Автотолтыруды қосу";
 
 /* Button to not save the user's password */
 "LoginsHelper.DontSave.Button" = "Сақтамау";
@@ -683,25 +683,25 @@
 "LoginsList.LoginsListSearchPlaceholder" = "Сүзгі";
 
 /* Label that appears after the search if there are no logins matching the search */
-"LoginsList.NoMatchingResult.Subtitle" = "Іздеуіңізге сәйкес нәтижелер жоқ.";
+"LoginsList.NoMatchingResult.Subtitle" = "Іздеу сұрауына сәйкес нәтиже табылмады.";
 
 /* Title for cancel button for user to stop searching for a particular login */
 "LoginsList.Search.Cancel" = "Бас тарту";
 
 /* Label displaying select a password to fill instruction */
-"LoginsList.SelectPassword.Title" = "Толтыру үшін парольді таңдаңыз";
+"LoginsList.SelectPassword.Title" = "Автотолтыруға арналған парольді таңдаңыз";
 
 /* Title for the list of logins */
-"LoginsList.Title" = "САҚТАЛҒАН ЛОГИНДЕР";
+"LoginsList.Title" = "Сақталған логиндер";
 
 /* Restore Tabs Prompt Description */
-"Looks like Firefox crashed previously. Would you like to restore your tabs?" = "Firefox алдында құлаған сияқты. Беттерді қалпына келтіруді қалайсыз ба?";
+"Looks like Firefox crashed previously. Would you like to restore your tabs?" = "Firefox жұмысы кенет тоқтаған сияқты. Беттерді қалпына келтіру керек пе?";
 
 /* Title for the button that marks a reading list item as read */
-"Mark as Read" = "Оқылған ретінде белгілеу";
+"Mark as Read" = "Оқылған деп белгілеу";
 
 /* Title for the button that marks a reading list item as unread */
-"Mark as Unread" = "Оқылмаған ретінде белгілеу";
+"Mark as Unread" = "Оқылмаған деп белгілеу";
 
 /* Toast displayed to the user after a bookmark has been added. */
 "Menu.AddBookmark.Confirm" = "Бетбелгі қосылды";
@@ -725,31 +725,31 @@
 "Menu.Bookmarks.Label" = "Бетбелгілер";
 
 /* The title for the button that lets you copy the url from the location bar. */
-"Menu.Copy.Title" = "Адресін көшіріп алу";
+"Menu.Copy.Title" = "Адресті көшіру";
 
 /* Toast displayed to user after copy url pressed. */
-"Menu.CopyURL.Confirm" = "URL алмасу буферіне көшірілді";
+"Menu.CopyURL.Confirm" = "URL адресі алмасу буферіне көшірілді";
 
 /* Label for the customize homepage button in the menu page. Pressing this button takes users to the settings options, where they can customize the Firefox Home page */
-"Menu.CustomizeHomePage.v99" = "Үй бетін баптау";
+"Menu.CustomizeHomePage.v99" = "Басты бетті баптау";
 
 /* Label for the button, displayed in the menu, takes you to Downloads screen when pressed. */
 "Menu.Downloads.Label" = "Жүктемелер";
 
 /* A switch to disable enhanced tracking protection inside the menu. */
-"Menu.EnhancedTrackingProtectionOff.Title" = "Бұл сайт үшін қорғаныс СӨНДІРІЛГЕН";
+"Menu.EnhancedTrackingProtectionOff.Title" = "Бұл сайтта қорғаныс сөндірулі";
 
 /* A switch to enable enhanced tracking protection inside the menu. */
-"Menu.EnhancedTrackingProtectionOn.Title" = "Бұл сайт үшін қорғаныс ІСКЕ ҚОСЫЛҒАН";
+"Menu.EnhancedTrackingProtectionOn.Title" = "Бұл сайтта қорғаныс қосулы";
 
 /* Label for the help button in the menu page. Pressing this button opens the support page https://support.mozilla.org/en-US/products/ios */
 "Menu.Help.v99" = "Көмек";
 
 /* Label for the button, displayed in the menu, takes you to History screen when pressed. */
-"Menu.History.Label" = "Шолу тарихы";
+"Menu.History.Label" = "Тарих";
 
 /* Label for the new private tab button in the menu page. Pressing this button opens a new private tab. */
-"Menu.NewPrivateTab.Label" = "Жаңа жекелік беті";
+"Menu.NewPrivateTab.Label" = "Жаңа жекелік шолу беті";
 
 /* Label for the new tab button in the menu page. Pressing this button opens a new tab. */
 "Menu.NewTab.v99" = "Жаңа бет";
@@ -773,10 +773,10 @@
 "Menu.ReadingList.Label" = "Оқу тізімі";
 
 /* Label for the button, displayed in the menu, used to reload the current website without Tracking Protection */
-"Menu.ReloadWithoutTrackingProtection.Title" = "Бақылаудан қорғаныссыз қайта жүктеу";
+"Menu.ReloadWithoutTrackingProtection.Title" = "Бақылаудан қорғанысты сөндіріп қайта жүктеу";
 
 /* Label for the button, displayed in the menu, used to reload the current website with Tracking Protection enabled */
-"Menu.ReloadWithTrackingProtection.Title" = "Бақылаудан қорғанысымен қайта жүктеу";
+"Menu.ReloadWithTrackingProtection.Title" = "Бақылаудан қорғанысты қосып қайта жүктеу";
 
 /* Toast displayed to the user after a bookmark has been removed. */
 "Menu.RemoveBookmark.Confirm" = "Бетбелгі өшірілді";
@@ -809,7 +809,7 @@
 "Menu.Toolbar.Bookmarks.AccessibilityLabel.v99" = "Бетбелгілер";
 
 /* Accessibility label for the Home button on the toolbar. Pressing this button brings the user to the home page. */
-"Menu.Toolbar.Home.AccessibilityLabel.v99" = "Үй беті";
+"Menu.Toolbar.Home.AccessibilityLabel.v99" = "Басты бет";
 
 /* String to let users know the site verifier, where %@ represents the SSL certificate signer. */
 "Menu.TrackingProtection.Details.Verifier" = "Расталды: %@";
@@ -818,10 +818,10 @@
 "Menu.TrackingProtection.ProtectionSettings.Title" = "Қорғаныс баптаулары";
 
 /* The title that shows the number of content cookies blocked */
-"Menu.TrackingProtectionBlockedContent.Title" = "Бақылайтын құрама";
+"Menu.TrackingProtectionBlockedContent.Title" = "Бақылау мазмұны";
 
 /* The title that shows the number of social URLs blocked */
-"Menu.TrackingProtectionBlockedSocial.Title" = "Әлеуметтік трекерлер";
+"Menu.TrackingProtectionBlockedSocial.Title" = "Әлеуметтік желі трекерлері";
 
 /* The title that shows the number of cross-site URLs blocked */
 "Menu.TrackingProtectionCrossSiteTrackers.Title" = "Сайтаралық трекерлер";
@@ -830,25 +830,25 @@
 "Menu.TrackingProtectionCryptominersBlocked.Title" = "Криптомайнерлер";
 
 /* Description of content trackers. */
-"Menu.TrackingProtectionDescription.ContentTrackers" = "Веб-сайттар жасырын трекерлері бар сыртқы жарнама, видео және басқа құраманы жүктей алады. Оны бұғаттау сайттардың жылдамдау жүктелуіне көмектеседі, бірақ, кейбір батырмалар, формалар және кіру өрістері жасамауы мүмкін.";
+"Menu.TrackingProtectionDescription.ContentTrackers" = "Веб-сайттар сыртқы көздерден жасырын трекерлері бар жарнама, видео және басқа мазмұнды жүктей алады. Мұндай мазмұнды бұғаттау сайттарды жылдам жүктеуге көмектеседі, бірақ кей батырма, форма мен кіру өрісі жұмыс істемеуі мүмкін.";
 
 /* Description of cross-site trackers. */
-"Menu.TrackingProtectionDescription.CrossSiteNew" = "Бұл cookie файлдары Интернетте не істегеніңіз туралы мәліметтер жинау үшін сайттан сайтқа соңыңыздан еріп жүреді. Оларды жарнама берушілер мен аналитикалық компаниялар сияқты үшінші тараптар орнатады.";
+"Menu.TrackingProtectionDescription.CrossSiteNew" = "Бұл cookie файлдары Интернеттегі әрекеттеріңіз туралы деректер жинау үшін сізді бір сайттан екіншісіне өткенде қадағалайды. Оларды жарнама берушілер мен талдау компаниялары сияқты үшінші тараптар орнатады.";
 
 /* Description of cryptominers. */
-"Menu.TrackingProtectionDescription.CryptominersNew" = "Криптомайнерлер жүйеңіздің есептеу қуатын жасырын түрде цифрлық валютаны алу үшін қолданады. Криптомайнерлік скрипттер батареяны отырғызып, компьютерді тежейді және қуат шығындарын көбейтеді.";
+"Menu.TrackingProtectionDescription.CryptominersNew" = "Криптомайнерлер жүйеңіздің есептеу қуатын жасырын түрде цифрлық валюта өндіруге жұмсайды. Криптомайнинг скрипттері батарея қуатын азайтып, компьютерді баяулатады және электр шығынын көбейтуі мүмкін.";
 
 /* Description of fingerprinters. */
-"Menu.TrackingProtectionDescription.Fingerprinters" = "Сіздің браузер мен компьютеріңіздегі параметрлер бірегей. Цифрлық баспаны жинаушылар сіздің профиліңізді жасау үшін осы ерекше параметрлердің алуан түрлерін жинайды, ол профильді сізді шолу кезінде бақылауға болады.";
+"Menu.TrackingProtectionDescription.Fingerprinters" = "Цифрлық саусақ ізін жинаушылар профиліңізді жасау үшін браузеріңіз бен компьютеріңіздің баптаулары туралы ақпарат жинайды. Сол цифрлық із арқылы олар вебті шолған кезде сізді қадағалай алады.";
 
 /* Description of social network trackers. */
-"Menu.TrackingProtectionDescription.SocialNetworksNew" = "Әлеуметтік желілер сіз туралы толық және мақсатты профиль жасау үшін трекерлерді басқа веб-сайттарға орналастырады. Бұл трекерлерді бұғаттау әлеуметтік медиа компаниялардың Интернетте сіздің не істегеніңізді білгенін азайтады.";
+"Menu.TrackingProtectionDescription.SocialNetworksNew" = "Әлеуметтік желілер сіз туралы толығырақ профиль құру үшін басқа веб-сайттарға трекерлер орналастырады. Бұл трекерлерді бұғаттасаңыз, әлеуметтік желі компаниялары Интернеттегі әрекеттеріңіз туралы азырақ ақпарат алады.";
 
 /* The title that shows the number of fingerprinting scripts blocked */
-"Menu.TrackingProtectionFingerprintersBlocked.Title" = "Цифрлық баспаны жинаушылар";
+"Menu.TrackingProtectionFingerprintersBlocked.Title" = "Цифрлық саусақ ізін жинаушылар";
 
 /* The title for the option to view the What's new page. */
-"Menu.WhatsNew.Title" = "Не жаңалық";
+"Menu.WhatsNew.Title" = "Жаңалықтар";
 
 /* Label for the zoom page button in the menu, used to show the Zoom Page bar. %@ shows the current zoom level in percent. */
 "Menu.ZoomPage.Title.v113" = "Масштаб (%@)";
@@ -857,10 +857,10 @@
 "mobile device" = "мобильді құрылғы";
 
 /* Relative date for dates older than a month and less than two months. */
-"more than a month ago" = "бір айдан көп уақыт бұрын";
+"more than a month ago" = "бір айдан астам уақыт бұрын";
 
 /* Description for a date more than a week ago, but less than a month ago. */
-"more than a week ago" = "бір аптадан көп уақыт бұрын";
+"more than a week ago" = "бір аптадан астам уақыт бұрын";
 
 /* Accessibility label for the navigation toolbar displayed at the bottom of the screen. */
 "Navigation Toolbar" = "Навигация панелі";
@@ -884,31 +884,31 @@
 "Onboarding.WhatsNew.Button.Title" = "Шолуды бастау";
 
 /* Title for prompt displayed to user after the app crashes */
-"Oops! Firefox crashed" = "Қап! Firefox құлаған";
+"Oops! Firefox crashed" = "Firefox жұмысы кенет тоқтады";
 
 /* See http://mzl.la/1LXbDOL */
-"Open articles in Reader View by tapping the book icon when it appears in the title bar." = "Мақалаларды оқу режимінде ашу үшін, атау жолағындағы кітапша таңбашасы пайда болған кезде, оған шертіңіз.";
+"Open articles in Reader View by tapping the book icon when it appears in the title bar." = "Мақаланы оқу көрінісінде ашу үшін атау жолағында кітап таңбашасы пайда болғанда, оны түртіңіз.";
 
 /* See http://mzl.la/1G7uHo7 */
-"Open Settings" = "Баптаулары ашу";
+"Open Settings" = "Баптауларды ашу";
 
 /* Toggle tabs syncing setting */
 "Open Tabs" = "Ашық беттер";
 
 /* The message displayed to a user when they try to open a URL that cannot be handled by Firefox, or any external app. */
-"OpenURL.Error.Message" = "Firefox бұл парақты аша алмайды, өйткені оның адресі қате.";
+"OpenURL.Error.Message" = "Беттің адресі жарамсыз болғандықтан, Firefox оны аша алмайды.";
 
 /* Title of the message shown when the user attempts to navigate to an invalid link. */
-"OpenURL.Error.Title" = "Парақты ашу мүмкін емес";
+"OpenURL.Error.Title" = "Бетті ашу мүмкін емес";
 
 /* Password textbox in Authentication prompt */
 "Password" = "Пароль";
 
 /* See http://mzl.la/1G7uHo7 */
-"PhotoLibrary.FirefoxWouldLikeAccessMessage" = "Бұл арқылы сіз суретті Фототаспаға сақтай аласыз.";
+"PhotoLibrary.FirefoxWouldLikeAccessMessage" = "Бұл суретті фототаспаға сақтауға мүмкіндік береді.";
 
 /* See http://mzl.la/1G7uHo7 */
-"PhotoLibrary.FirefoxWouldLikeAccessTitle" = "Firefox суреттеріңізге қатынағысы келеді";
+"PhotoLibrary.FirefoxWouldLikeAccessTitle" = "Firefox фотоларыңызға қол жеткізуге рұқсат сұрайды";
 
 /* Button for closing the menu action sheet */
 "PhotonMenu.close" = "Жабу";
@@ -932,19 +932,19 @@
 "Ratings.Settings.RateOnAppStore" = "App Store дүкенінде бағалау";
 
 /* Accessibility label for read article in reading list. It's a past participle - functions as an adjective. */
-"read" = "оқу";
+"read" = "оқылған";
 
 /* Accessibility label for the Reader View button */
 "Reader View" = "Оқу көрінісі";
 
 /* Accessibility message e.g. spoken by VoiceOver when Reader Mode becomes available. */
-"ReaderMode.Available.VoiceOverAnnouncement" = "Оқу режимі қолжетерлік";
+"ReaderMode.Available.VoiceOverAnnouncement" = "Оқу көрінісі қолжетімді";
 
 /* Name for Mark as read button in reader mode */
-"ReaderModeBar.MarkAsRead.v106" = "Оқылған ретінде белгілеу";
+"ReaderModeBar.MarkAsRead.v106" = "Оқылған деп белгілеу";
 
 /* Name for Mark as unread button in reader mode */
-"ReaderModeBar.MarkAsUnread.v106" = "Оқылмаған ретінде белгілеу";
+"ReaderModeBar.MarkAsUnread.v106" = "Оқылмаған деп белгілеу";
 
 /* Panel accessibility label */
 "Reading list" = "Оқу тізімі";
@@ -959,7 +959,7 @@
 "Reload" = "Қайта жүктеу";
 
 /* Accessibility label for the reload button */
-"Reload page" = "Парақты қайта жүктеу";
+"Reload page" = "Бетті қайта жүктеу";
 
 /* Title for the button that removes a reading list item */
 "Remove" = "Өшіру";
@@ -977,25 +977,25 @@
 "ReopenAlert.Title" = "Соңғы жабылған бетті қайта ашу";
 
 /* Accessibility label for button resetting font size in display settings of reader mode */
-"Reset text size" = "Мәтін өлшемін тастау";
+"Reset text size" = "Мәтін өлшемін қалпына келтіру";
 
 /* Font type setting in the reading view settings */
 "Sans-serif" = "Sans-serif";
 
 /* See http://mzl.la/1LXbDOL */
-"Save pages to your Reading List by tapping the book plus icon in the Reader View controls." = "Оқу режимінің батырмаларының ішіндегі қосуы бар кітапша таңбашасына басу арқылы парақтарды өзіңіздің оқу тізіміңізге сақтаңыз.";
+"Save pages to your Reading List by tapping the book plus icon in the Reader View controls." = "Бетті оқу тізіміне сақтау үшін оқу көрінісіндегі қосу белгісі бар кітап таңбашасын түртіңіз.";
 
 /* OK button to dismiss the error prompt. */
 "ScanQRCode.Error.OK.Button" = "ОК";
 
 /* Text for the instructions label, displayed in the QR scanner view */
-"ScanQRCode.Instructions.Label" = "Сканерлеу үшін QR кодын рамкаға келтіріңіз";
+"ScanQRCode.Instructions.Label" = "Сканерлеу үшін QR кодын жақтауға дәл келтіріңіз";
 
 /* Text of the prompt that is shown to the user when the data is invalid */
 "ScanQRCode.InvalidDataError.Message" = "Деректер жарамсыз";
 
 /* Text of the prompt to setup the camera authorization for the Scan QR Code feature. */
-"ScanQRCode.PermissionError.Message.v100" = "Құрылғының \"Баптаулар\" > \"Firefox\" бетін ашыңыз. Firefox үшін камераға қатынауға рұқсат етіңіз.";
+"ScanQRCode.PermissionError.Message.v100" = "Құрылғыдағы «Баптаулар > Firefox» тармағын ашыңыз. Firefox-қа камераға қол жеткізуге рұқсат беріңіз.";
 
 /* Title for the QR code scanner view. */
 "ScanQRCode.View.Title" = "QR кодын сканерлеу";
@@ -1004,16 +1004,16 @@
 "Search" = "Іздеу";
 
 /* The text shown in the URL bar on about:home */
-"Search or enter address" = "Іздеу немесе адрес";
+"Search or enter address" = "Іздеу немесе адрес енгізу";
 
 /* Search suggestion cell label that allows user to switch to tab which they searched for in url bar */
 "Search.Awesomebar.SwitchToTab" = "Бетке ауысу";
 
 /* When making a new search from the awesome bar, suggestions appear to the user as they write new letters in their search. Different types of suggestions can appear. This string will be used as a header to separate Firefox suggestions from normal suggestions. */
-"Search.SuggestSectionTitle.v102" = "Firefox ұсынысы";
+"Search.SuggestSectionTitle.v102" = "Firefox Suggest";
 
 /* The message that asks the user to Add the search provider explaining where the search engine will appear */
-"Search.ThirdPartyEngines.AddMessage" = "Жаңа іздеу жүйесі жылдам іздеу жолағында көрсетілетін болады.";
+"Search.ThirdPartyEngines.AddMessage" = "Жаңа іздеу жүйесі жылдам іздеу жолағында көрінеді.";
 
 /* The success message that appears after a user sucessfully adds a new search engine */
 "Search.ThirdPartyEngines.AddSuccess" = "Іздеу жүйесі қосылды!";
@@ -1025,34 +1025,34 @@
 "Search.ThirdPartyEngines.Cancel" = "Бас тарту";
 
 /* A message explaining fault in custom search engine form. */
-"Search.ThirdPartyEngines.DuplicateErrorMessage" = "Бұндай аты немесе сілтемесі бар іздеу жүйесі қосылған болып тұр.";
+"Search.ThirdPartyEngines.DuplicateErrorMessage" = "Мұндай атауы немесе URL адресі бар іздеу жүйесі бұрын қосылған.";
 
 /* A title stating that we failed to add custom search engine. */
-"Search.ThirdPartyEngines.DuplicateErrorTitle" = "Сәтсіз";
+"Search.ThirdPartyEngines.DuplicateErrorTitle" = "Қосу сәтсіз аяқталды";
 
 /* A title explaining that we failed to add a search engine */
-"Search.ThirdPartyEngines.FailedMessage" = "Іздеу жүйесін қосу мүмкін емес.";
+"Search.ThirdPartyEngines.FailedMessage" = "Іздеу жүйесі қосылмады.";
 
 /* A title explaining that we failed to add a search engine */
-"Search.ThirdPartyEngines.FailedTitle" = "Сәтсіз";
+"Search.ThirdPartyEngines.FailedTitle" = "Қосу сәтсіз аяқталды";
 
 /* A message explaining fault in custom search engine form. */
-"Search.ThirdPartyEngines.FormErrorMessage" = "Барлық өрістерді дұрыс толтырыңыз.";
+"Search.ThirdPartyEngines.FormErrorMessage" = "Барлық өрісті дұрыс толтырыңыз.";
 
 /* A title stating that we failed to add custom search engine. */
-"Search.ThirdPartyEngines.FormErrorTitle" = "Сәтсіз";
+"Search.ThirdPartyEngines.FormErrorTitle" = "Қосу сәтсіз аяқталды";
 
 /* The confirmation button */
 "Search.ThirdPartyEngines.OK" = "ОК";
 
 /* Message displayed in the crash dialog above the buttons used to select when sending reports */
-"Send a crash report so Mozilla can fix the problem?" = "Mozilla бұл мәселені шеше алатындай құлау хабарламасын жіберу керек пе?";
+"Send a crash report so Mozilla can fix the problem?" = "Mozilla мәселені түзете алуы үшін браузердің істен шығуы туралы есепті жіберу керек пе?";
 
 /* Menu item in settings used to open input.mozilla.org where people can submit feedback */
-"Send Feedback" = "Кері байланыс хабарламасын жіберу";
+"Send Feedback" = "Пікір жіберу";
 
 /* Used as a button label for crash dialog prompt */
-"Send Report" = "Есептемені жіберу";
+"Send Report" = "Есепті жіберу";
 
 /* Button title for cancelling share screen */
 "SendTo.Cancel.Button" = "Бас тарту";
@@ -1061,7 +1061,7 @@
 "SendTo.Close.Button" = "Жабу";
 
 /* Header for the list of devices table */
-"SendTo.DeviceList.Text" = "Қолжетерлік құрылғылар:";
+"SendTo.DeviceList.Text" = "Қолжетімді құрылғылар:";
 
 /* Message in error prompt explaining why the URL is invalid. */
 "SendTo.Error.Message" = "Тек HTTP және HTTPS сілтемелерімен бөлісуге болады.";
@@ -1070,19 +1070,19 @@
 "SendTo.Error.OK.Button" = "ОК";
 
 /* Title of error prompt displayed when an invalid URL is shared. */
-"SendTo.Error.Title" = "Сіз бөлісем деген сілтемемен бөлісу мүмкін емес.";
+"SendTo.Error.Title" = "Бұл сілтемемен бөлісу мүмкін емес.";
 
 /* Title of the dialog that allows you to send a tab to a different device */
 "SendTo.NavBar.Title" = "Бетті жіберу";
 
 /* Error message shown in the remote tabs panel */
-"SendTo.NoDevicesFound.Message" = "Бұл Firefox тіркелгісіне байланысқан және синхрондау үшін қолжетерлік басқа құрылғыларыңыз жоқ.";
+"SendTo.NoDevicesFound.Message" = "Бұл Firefox тіркелгісіне синхрондауға болатын басқа құрылғы қосылмаған.";
 
 /* See http://mzl.la/1ISlXnU */
-"SendTo.NotSignedIn.Message" = "Жалғастыру үшін Firefox-ты ашып, баптауларға өтіңіз және тіркелгіге кіріңіз.";
+"SendTo.NotSignedIn.Message" = "Жалғастыру үшін Firefox-ты ашып, «Баптаулар» бөліміне өтіңіз де, тіркелгіге кіріңіз.";
 
 /* See http://mzl.la/1ISlXnU */
-"SendTo.NotSignedIn.Title" = "Сіз өз Firefox тіркелгіңізге кірген жоқсыз.";
+"SendTo.NotSignedIn.Title" = "Firefox тіркелгіңізге кірмедіңіз.";
 
 /* Navigation bar button to Send the current page to a device */
 "SendTo.SendAction.Text" = "Жіберу";
@@ -1094,19 +1094,19 @@
 "SentTab_TabArrivingNotification_NoDevice_title" = "Бет алынды";
 
 /* Body of notification shown when the device is sent one or more tabs from the named device. %@ is the placeholder for the app name. */
-"SentTab_TabArrivingNotification_WithDevice_body" = "Жаңа бет %@ алынды";
+"SentTab_TabArrivingNotification_WithDevice_body" = "%@ құрылғысынан жаңа бет алынды";
 
 /* Title of notification shown when the device is sent one or more tabs from the named device. %@ is the placeholder for the device name. This device name will be localized by that device. */
 "SentTab_TabArrivingNotification_WithDevice_title" = "%@ жіберген бет алынды";
 
 /* Body of notification received after a spurious message from FxA has been received. */
-"SentTab.NoTabArrivingNotification.body" = "Бастау үшін шертіңіз";
+"SentTab.NoTabArrivingNotification.body" = "Бастау үшін түртіңіз";
 
 /* Title of notification received after a spurious message from FxA has been received. */
-"SentTab.NoTabArrivingNotification.title" = "Firefox синхрондау";
+"SentTab.NoTabArrivingNotification.title" = "Firefox Sync";
 
 /* Label for an action used to view one or more tabs from a notification. */
-"SentTab.ViewAction.title" = "Қарап шығу";
+"SentTab.ViewAction.title" = "Қарау";
 
 /* Sepia theme setting in Reading View settings */
 "Sepia" = "Сепия";
@@ -1136,13 +1136,13 @@
 "Settings.AddCustomEngine.URLLabel" = "URL";
 
 /* The placeholder for URL Field when saving a custom search engine */
-"Settings.AddCustomEngine.URLPlaceholder" = "URL (Сұранымды %s мәнімен алмастырыңыз)";
+"Settings.AddCustomEngine.URLPlaceholder" = "URL (іздеу сұрауын %s мәнімен алмастырыңыз)";
 
 /* In the settings menu, in the Address Bar customization section, this label indicates that selecting this will make the address bar appear at the bottom of the screen. */
 "Settings.AddressBar.Bottom.v138" = "Төменде";
 
 /* In the settings menu, in the Address Bar customization menu, this is the title of the section where the user can toggle the address bar position. */
-"Settings.AddressBar.SectionTitle.v138" = "Адрестік жолақтың орналасуы";
+"Settings.AddressBar.SectionTitle.v138" = "Адрес жолағының орны";
 
 /* In the settings menu, this label indicates that there is an option of customizing the Address Bar position. */
 "Settings.AddressBar.SettingsTitle.v138" = "Адрес жолағы";
@@ -1166,7 +1166,7 @@
 "Settings.Appearance.WebsiteDarkModeToggle.Title.v137" = "Веб-сайттың қараңғы режимі";
 
 /* Title of setting to block opening external apps when pressing links. */
-"Settings.BlockOpeningExternalApps.Title" = "Сыртқы қолданбаларды ашуды блоктау";
+"Settings.BlockOpeningExternalApps.Title" = "Сыртқы қолданбалардың ашылуын бұғаттау";
 
 /* Button in Data Management that clears all items. */
 "Settings.ClearAllWebsiteData.Clear.Button" = "Барлық веб-сайт деректерін өшіру";
@@ -1193,7 +1193,7 @@
 "Settings.DataManagement.Title" = "Деректерді басқару";
 
 /* Body of the alert when prompting the user asking to disconnect. */
-"Settings.Disconnect.Body" = "Firefox тіркелгіңізбен синхрондауды тоқтатады, бірақ, бұл құрылғыда барлық шолу деректері қалады.";
+"Settings.Disconnect.Body" = "Firefox тіркелгіңізбен синхрондауды тоқтатады. Шолу деректері осы құрылғыда қалады.";
 
 /* Button displayed at the bottom of settings page allowing users to Disconnect from FxA */
 "Settings.Disconnect.Button" = "Синхрондаудан ажырату";
@@ -1211,7 +1211,7 @@
 "Settings.DisplayTheme.BrightnessThreshold.SectionHeader" = "Шекті мән";
 
 /* Display (theme) settings label to show if manually switch theme is enabled. */
-"Settings.DisplayTheme.Manual.StatusLabel" = "Қолдан";
+"Settings.DisplayTheme.Manual.StatusLabel" = "Қолмен";
 
 /* Display (theme) settings switch subtitle, explaining the title 'Manually'. */
 "Settings.DisplayTheme.Manual.SwitchSubtitle" = "Қалаған теманы таңдаңыз";
@@ -1223,19 +1223,19 @@
 "Settings.DisplayTheme.OptionDark" = "Күңгірт";
 
 /* Option choice in display theme settings for light theme */
-"Settings.DisplayTheme.OptionLight" = "Ашық түсті";
+"Settings.DisplayTheme.OptionLight" = "Ашық";
 
 /* Display (theme) settings footer describing how the brightness slider works. */
-"Settings.DisplayTheme.SectionFooter" = "Тема экран жарықтылығына байланысты автоматты түрде ауыстырылатын болады. Тема ауысу деңгейін көрсете аласыз. Шеңбер экранның ағымдағы жарықтылығын көрсетеді.";
+"Settings.DisplayTheme.SectionFooter" = "Тема экран жарықтығына қарай автоматты түрде ауысады. Теманың ауысу шегін өзіңіз орната аласыз. Дөңгелек экранның ағымдағы жарықтығын көрсетеді.";
 
 /* Display (theme) settings label to show if automatically switch theme is enabled. */
-"Settings.DisplayTheme.StatusTitle" = "Автоматты түрде";
+"Settings.DisplayTheme.StatusTitle" = "Автоматты";
 
 /* Switch mode settings section title */
 "Settings.DisplayTheme.SwitchMode.SectionHeader" = "Режимді ауыстыру";
 
 /* Display (theme) settings switch subtitle, explaining the title 'Automatically'. */
-"Settings.DisplayTheme.SwitchSubtitle" = "Экран жарықтылығына байланысты автоауыстыру";
+"Settings.DisplayTheme.SwitchSubtitle" = "Экран жарықтығына қарай автоматты түрде ауыстыру";
 
 /* Display (theme) settings switch to choose whether to set the dark mode manually, or automatically based on the brightness slider. */
 "Settings.DisplayTheme.SwitchTitle" = "Автоматты түрде";
@@ -1244,16 +1244,16 @@
 "Settings.DisplayTheme.SystemTheme.SectionHeader" = "Жүйелік тема";
 
 /* System theme settings switch to choose whether to use the same theme as the system */
-"Settings.DisplayTheme.SystemTheme.SwitchTitle" = "Жүйелік ашық/қараңғы режимді пайдалану";
+"Settings.DisplayTheme.SystemTheme.SwitchTitle" = "Жүйенің ашық не күңгірт темасын пайдалану";
 
 /* Theme picker settings section title */
-"Settings.DisplayTheme.ThemePicker.SectionHeader" = "Темалар таңдаушысы";
+"Settings.DisplayTheme.ThemePicker.SectionHeader" = "Тема таңдау";
 
 /* Title in main app settings for Theme settings */
 "Settings.DisplayTheme.Title.v2" = "Тема";
 
 /* Label used for the device name settings section. */
-"Settings.FxA.DeviceName" = "Құрылғы аты";
+"Settings.FxA.DeviceName" = "Құрылғы атауы";
 
 /* Label used as a section title in the Firefox Accounts Settings screen. */
 "Settings.FxA.Sync.SectionName" = "Синхрондау баптаулары";
@@ -1271,7 +1271,7 @@
 "Settings.Home.Option.Description.v101" = "Firefox басты бетінде көретін мазмұнды таңдаңыз.";
 
 /* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to toggle the Jump Back In section on homepage on or off */
-"Settings.Home.Option.JumpBackIn" = "Кері оралу";
+"Settings.Home.Option.JumpBackIn" = "Шолуды жалғастыру";
 
 /* In the settings menu, in the Firefox homepage customization section, this is the title for the option that allows users to turn the Pocket Recommendations section on the Firefox homepage on or off */
 "Settings.Home.Option.Pocket" = "Pocket ұсынған";
@@ -1286,10 +1286,10 @@
 "Settings.Home.Option.Shortcuts" = "Жарлықтар";
 
 /* In the settings menu, on the Start at Home homepage customization option, this allows users to set this setting to return to the Homepage after four hours of inactivity. */
-"Settings.Home.Option.StartAtHome.AfterFourHours" = "Төрт сағат әрекетсіздіктен кейін үй парағы";
+"Settings.Home.Option.StartAtHome.AfterFourHours" = "Төрт сағат пайдаланбағаннан кейін басты бетті ашу";
 
 /* In the settings menu, on the Start at Home homepage customization option, this allows users to set this setting to return to the Homepage every time they open up Firefox */
-"Settings.Home.Option.StartAtHome.Always" = "Үй парағы";
+"Settings.Home.Option.StartAtHome.Always" = "Басты бет";
 
 /* In the settings menu, in the Start at Home customization options, this is text that appears below the section, describing what the section settings do. */
 "Settings.Home.Option.StartAtHome.Description" = "Firefox-қа оралғанда не көретініңізді таңдаңыз.";
@@ -1298,13 +1298,13 @@
 "Settings.Home.Option.StartAtHome.Never" = "Соңғы бет";
 
 /* Title for the section in the settings menu where users can configure the behaviour of the Start at Home feature on the Firefox Homepage. */
-"Settings.Home.Option.StartAtHome.Title" = "Бастапқы экраны";
+"Settings.Home.Option.StartAtHome.Title" = "Бастапқы экран";
 
 /* In the settings menu, this is the title of the Firefox Homepage customization settings section */
 "Settings.Home.Option.Title.v101" = "Басты бетке қосу";
 
 /* In the settings menu, on the Firefox homepage customization section, this is the title for the option that allows users to access the wallpaper settings for the application. */
-"Settings.Home.Option.Wallpaper" = "Түсқағаз";
+"Settings.Home.Option.Wallpaper" = "Тұсқағаз";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the accessibility string for the amethyst firefox wallpaper. */
 "Settings.Home.Option.Wallpaper.Accessibility.AmethystWallpaper.v99" = "Firefox тұсқағазы, аметист үлгісі.";
@@ -1316,13 +1316,13 @@
 "Settings.Home.Option.Wallpaper.Accessibility.CeruleanWallpaper.v99" = "Firefox тұсқағазы, көгілдір үлгісі.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the accessibility string for the default wallpaper. */
-"Settings.Home.Option.Wallpaper.Accessibility.DefaultWallpaper.v99" = "Бастапқы, ашық тұсқағаз.";
+"Settings.Home.Option.Wallpaper.Accessibility.DefaultWallpaper.v99" = "Әдепкі, тұсқағазсыз.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the sunrise firefox wallpaper. */
-"Settings.Home.Option.Wallpaper.Accessibility.SunriseWallpaper.v99" = "Firefox тұсқағазы, күншығыс үлгісі.";
+"Settings.Home.Option.Wallpaper.Accessibility.SunriseWallpaper.v99" = "Firefox тұсқағазы, күннің шығуы.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the accessibility string of the toggle for turning wallpaper cycling shortcut on or off on the homepage. */
-"Settings.Home.Option.Wallpaper.Accessibility.ToggleButton" = "Үй беттің тұсқағаз циклін ауыстырғышы";
+"Settings.Home.Option.Wallpaper.Accessibility.ToggleButton" = "Басты бет тұсқағазын ауыстырып тұру";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title accessibility string for the twilight hills firefox wallpaper. */
 "Settings.Home.Option.Wallpaper.Accessibility.TwilightHillsWallpaper.v100" = "Firefox тұсқағазы, ымырт белестерінің үлгісі.";
@@ -1331,34 +1331,34 @@
 "Settings.Home.Option.Wallpaper.Classic.Title.v106" = "Классикалық %@";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the section that allows users to change the wallpaper settings for the application. */
-"Settings.Home.Option.Wallpaper.CollectionTitle" = "АШЫЛУ ЭКРАНЫ";
+"Settings.Home.Option.Wallpaper.CollectionTitle" = "Бастапқы экран";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the button title of the group of wallpapers that are seasonally available to the user. */
 "Settings.Home.Option.Wallpaper.LearnMore.v106" = "Көбірек білу";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the default description of the group of wallpapers that are seasonally available to the user. */
-"Settings.Home.Option.Wallpaper.LimitedEdition.Default.Description.v106" = "Жаңа топтаманы қолданып көру.";
+"Settings.Home.Option.Wallpaper.LimitedEdition.Default.Description.v106" = "Жаңа топтаманы қолданып көріңіз.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the description of the group of wallpapers that are seasonally available to the user. */
-"Settings.Home.Option.Wallpaper.LimitedEdition.IndependentVoices.Description.v106" = "Жаңа \"Тәуелсіз дауыстар\" топтамасы.";
+"Settings.Home.Option.Wallpaper.LimitedEdition.IndependentVoices.Description.v106" = "Жаңа «Тәуелсіз дауыстар» топтамасы.";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the group of wallpapers that are seasonally available to the user. */
-"Settings.Home.Option.Wallpaper.LimitedEdition.Title.v106" = "Шектеулі таралым";
+"Settings.Home.Option.Wallpaper.LimitedEdition.Title.v106" = "Шектеулі топтама";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the string titling the switch button's function, which allows a user to toggle wallpaper switching from the homepage logo on or off. */
-"Settings.Home.Option.Wallpaper.SwitchTitle.v99" = "Firefox басты бетінің логотипін түрту арқылы тұсқағазды өзгертіңіз";
+"Settings.Home.Option.Wallpaper.SwitchTitle.v99" = "Басты беттегі Firefox логотипін түртіп, тұсқағазды өзгерту";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title of that screen, which allows users to change the wallpaper settings for the application. */
-"Settings.Home.Option.Wallpaper.Title" = "Түсқағаз";
+"Settings.Home.Option.Wallpaper.Title" = "Тұсқағаз";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title of toast that comes up when the user changes wallpaper, which lets them know that the wallpaper has been updated. */
-"Settings.Home.Option.Wallpaper.UpdatedToast" = "Түсқағаз жаңартылды!";
+"Settings.Home.Option.Wallpaper.UpdatedToast" = "Тұсқағаз жаңартылды!";
 
 /* In the settings menu, on the Firefox wallpaper customization screen, this is the title of the button found on the toast that comes up once the user changes wallpaper, and allows users to dismiss the settings page. In this case, consider View as a verb - the action of dismissing settings and seeing the wallpaper. */
-"Settings.Home.Option.Wallpaper.UpdatedToastButton" = "Қарап шығу";
+"Settings.Home.Option.Wallpaper.UpdatedToastButton" = "Қарау";
 
 /* Label used as an item in Settings. When touched it will open a dialog to configure the home page and its uses. */
-"Settings.HomePage.SectionName" = "Үй парағы";
+"Settings.HomePage.SectionName" = "Басты бет";
 
 /* This string is the title of the setting button which can be clicked to open a page to customize the number of rows in the shortcuts section */
 "Settings.Homepage.Shortcuts.Rows.v100" = "Жолдар";
@@ -1373,7 +1373,7 @@
 "Settings.Homepage.Shortcuts.ShortcutsToggle.v100" = "Жарлықтар";
 
 /* This string is the title of the toggle to disable the sponsored shortcuts functionnality which can be enabled in the shortcut sections. This toggle is in the settings page. */
-"Settings.Homepage.Shortcuts.SponsoredShortcutsToggle.v100" = "Демеушілік жарлықтары";
+"Settings.Homepage.Shortcuts.SponsoredShortcutsToggle.v100" = "Демеушілердің жарлықтары";
 
 /* Toggled OFF to hide the shortcuts section */
 "Settings.Homepage.Shortcuts.ToggleOff.v100" = "Сөндірулі";
@@ -1382,28 +1382,28 @@
 "Settings.Homepage.Shortcuts.ToggleOn.v100" = "Іске қосулы";
 
 /* Title of the setting section containing the URL of the current home page. */
-"Settings.HomePage.URL.Title" = "Ағымдағы үй парағы";
+"Settings.HomePage.URL.Title" = "Ағымдағы басты бет";
 
 /* Button in settings to use the current page as home page. */
-"Settings.HomePage.UseCurrent.Button" = "Ағымдағы бетті қолдану";
+"Settings.HomePage.UseCurrent.Button" = "Ағымдағы бетті пайдалану";
 
 /* Title for the logins and passwords screen. Translation could just use 'Logins' if the title is too long */
 "Settings.LoginsAndPasswordsTitle" = "Логиндер және парольдер";
 
 /* Label used to set a custom url as the new tab option (homepage). */
-"Settings.NewTab.CustomURL" = "Таңдауыңызша URL";
+"Settings.NewTab.CustomURL" = "Таңдауыңызша URL адресі";
 
 /* Option in settings to show a blank page when you open a new tab */
-"Settings.NewTab.Option.BlankPage" = "Бос парақ";
+"Settings.NewTab.Option.BlankPage" = "Бос бет";
 
 /* Option in settings to show your homepage when you open a new tab */
 "Settings.NewTab.Option.Custom" = "Таңдауыңызша";
 
 /* Option in settings to show Firefox Home when you open a new tab */
-"Settings.NewTab.Option.FirefoxHome" = "Firefox үй парағы";
+"Settings.NewTab.Option.FirefoxHome" = "Firefox басты беті";
 
 /* Option in settings to show your homepage when you open a new tab */
-"Settings.NewTab.Option.HomePage" = "Үй парағы";
+"Settings.NewTab.Option.HomePage" = "Басты бет";
 
 /* Label used as an item in Settings. When touched it will open a dialog to configure the new tab behavior. */
 "Settings.NewTab.SectionName" = "Жаңа бет";
@@ -1415,31 +1415,31 @@
 "Settings.NewTab.TopSectionName" = "Көрсету";
 
 /* Footer at the bottom of the New Tab screen after entering New Tab in settings */
-"Settings.NewTab.TopSectionNameFooter" = "Жаңа бетті ашқан кезде нені көретініңізді таңдаңыз";
+"Settings.NewTab.TopSectionNameFooter" = "Жаңа бет ашқанда не жүктелетінін таңдаңыз";
 
 /* Label for the block images toggle displayed in the settings menu. Enabling this toggle will hide images on any webpage the user visits. */
-"Settings.NoImageModeBlockImages.Label.v99" = "Суреттерді блоктау";
+"Settings.NoImageModeBlockImages.Label.v99" = "Суреттерді бұғаттау";
 
 /* Description displayed under the ”Offer to Open Copied Link” option. See https://bug1223660.bmoattachments.org/attachment.cgi?id=8898349 */
-"Settings.OfferClipboardBar.Status" = "Firefox-ты ашу кезінде";
+"Settings.OfferClipboardBar.Status" = "Firefox ашылғанда";
 
 /* Description displayed under the ”Offer to Open Copied Link” option. See https://bug1223660.bmoattachments.org/attachment.cgi?id=8898349. %@ is for the app name. */
-"Settings.OfferClipboardBar.Status.v128" = "%@ ашқанда";
+"Settings.OfferClipboardBar.Status.v128" = "%@ қолданбасы ашылғанда";
 
 /* Title of setting to enable the Go to Copied URL feature. See https://bug1223660.bmoattachments.org/attachment.cgi?id=8898349 */
-"Settings.OfferClipboardBar.Title" = "Көшіріп алынған сілтемелерді ашуды ұсыну";
+"Settings.OfferClipboardBar.Title" = "Көшірілген сілтемелерді ашуды ұсыну";
 
 /* Title for Open With Settings */
-"Settings.OpenWith.PageTitle" = "Пошта сілтемелерін көмегімен ашу";
+"Settings.OpenWith.PageTitle" = "Пошта сілтемелерін ашатын қолданба";
 
 /* Label used as an item in Settings. When touched it will open a dialog to configure the open with (mail links) behavior. */
 "Settings.OpenWith.SectionName" = "Mail қолданбасы";
 
 /* Touch ID prompt subtitle when accessing logins and passwords */
-"Settings.Passwords.FingerPrintReason.v103" = "Парольдерге қатынау үшін саусақ баспасын қолданыңыз.";
+"Settings.Passwords.FingerPrintReason.v103" = "Парольдерге қол жеткізу үшін саусақ ізін пайдаланыңыз.";
 
 /* Message shown when you enter Passwords screen for the first time. It explains how password are protected in the Firefox for iOS application. */
-"Settings.Passwords.OnboardingMessage.v103" = "Парольдеріңіз енді Face ID, Touch ID немесе құрылғы рұқсат коды арқылы қорғалған.";
+"Settings.Passwords.OnboardingMessage.v103" = "Парольдеріңіз енді Face ID, Touch ID немесе құрылғы коды арқылы қорғалады.";
 
 /* Setting that appears in the Passwords screen to enable the built-in password manager so users can save their passwords. */
 "Settings.Passwords.SavePasswords.v103" = "Парольдерді сақтау";
@@ -1460,10 +1460,10 @@
 "Settings.SendUsage.Link" = "Көбірек білу.";
 
 /* A short description that explains why mozilla collects usage data. */
-"Settings.SendUsage.Message" = "Mozilla тек Firefox қолданбасын әркім үшін ұсыну және жақсарту мақсатында керек деректерді жинауға тырысады.";
+"Settings.SendUsage.Message" = "Mozilla Firefox браузерін баршаға ұсыну және жақсарту үшін қажет деректерді ғана жинауға тырысады.";
 
 /* The title for the setting to send usage data. */
-"Settings.SendUsage.Title" = "Қолдану деректерін жіберу";
+"Settings.SendUsage.Title" = "Пайдалану деректерін жіберу";
 
 /* Description displayed under the ”Show Link Previews” option */
 "Settings.ShowLinkPreviews.Status" = "Сілтемелерді ұзақ басқанда";
@@ -1472,16 +1472,16 @@
 "Settings.ShowLinkPreviews.StatusV2" = "Сілтемелерді ұзақ басқанда";
 
 /* Title of setting to enable link previews when long-pressing links. */
-"Settings.ShowLinkPreviews.Title" = "Сілтемелердің алдын-ала қараулы көрсету";
+"Settings.ShowLinkPreviews.Title" = "Сілтемелерді алдын ала қарауды көрсету";
 
 /* Setting to show Logins & Passwords quick access in the application menu */
 "Settings.ShowLoginsInAppMenu.Title" = "Қолданба мәзірінде көрсету";
 
 /* The description of the open new tab siri shortcut */
-"Settings.Siri.OpenTabShortcut" = "Жаңа бетті ашу";
+"Settings.Siri.OpenTabShortcut" = "Жаңа бет ашу";
 
 /* The description that describes what siri shortcuts are */
-"Settings.Siri.SectionDescription" = "Siri арқылы Firefox-ты жылдам ашу үшін Siri жарлықтарын қолдану";
+"Settings.Siri.SectionDescription" = "Firefox-ты жылдам ашу үшін Siri жарлықтарын пайдаланыңыз";
 
 /* The option that takes you to the siri shortcuts settings page */
 "Settings.Siri.SectionName" = "Siri жарлықтары";
@@ -1490,19 +1490,19 @@
 "Settings.Studies.Toggle.Link" = "Көбірек білу.";
 
 /* A short description that explains that Mozilla is running studies */
-"Settings.Studies.Toggle.Message" = "Firefox кейде зерттеулерді орнатып, орындай алады.";
+"Settings.Studies.Toggle.Message" = "Firefox ара-тұра зерттеулерді орнатып, іске қоса алады.";
 
 /* Label used as a toggle item in Settings. When this is off, the user is opting out of all studies. */
 "Settings.Studies.Toggle.Title" = "Зерттеулер";
 
 /* Ddescription that appears in the settings screen to explain what Firefox Sync is useful for. */
-"Settings.Sync.ButtonDescription.v103" = "Беттер, бетбелгілер, парольдерді синхрондау және т.б. үшін кіріңіз.";
+"Settings.Sync.ButtonDescription.v103" = "Беттерді, бетбелгілерді, парольдерді және басқа деректерді синхрондау үшін тіркелгіге кіріңіз.";
 
 /* Button label that appears in the settings to prompt the user to sign in to Firefox for iOS sync service to sync and save data. */
 "Settings.Sync.ButtonTitle.v103" = "Деректерді синхрондау және сақтау";
 
 /* In the settings account row, shown transiently while the user is being signed out of their account. */
-"Settings.Sync.SigningOut.Title.v154" = "Шығу…";
+"Settings.Sync.SigningOut.Title.v154" = "Тіркелгіден шығуда…";
 
 /* Title for the page where the user sign in to their Firefox Sync account. */
 "Settings.Sync.SignInView.Title.v103" = "Деректерді синхрондау және сақтау";
@@ -1511,70 +1511,70 @@
 "Settings.Tabs.CustomizeTabsSection.InactiveTabs" = "Белсенді емес беттер";
 
 /* This is the description for the setting that toggles the Inactive Tabs feature in the settings menu under the Tabs customization section. Inactive tabs are a separate section of tabs that appears in the Tab Tray, which can be enabled or not */
-"Settings.Tabs.CustomizeTabsSection.InactiveTabsDescription.v101" = "Сіз екі апта бойы қарамаған беттер белсенді емес топқа жылжытылады.";
+"Settings.Tabs.CustomizeTabsSection.InactiveTabsDescription.v101" = "Екі апта бойы қаралмаған беттер белсенді емес беттер бөліміне жылжытылады.";
 
 /* In the settings menu, in the Tabs customization section, this is the title for the setting that toggles the Tab Groups feature - where tabs from related searches are grouped - on or off */
 "Settings.Tabs.CustomizeTabsSection.TabGroups" = "Беттер топтары";
 
 /* In the settings menu, in the Tabs customization section, this is the title for the Tabs Tray customization section. The tabs tray is accessed from firefox hompage */
-"Settings.Tabs.CustomizeTabsSection.Title" = "Беттер сөресін баптау";
+"Settings.Tabs.CustomizeTabsSection.Title" = "Беттер панелін баптау";
 
 /* In the settings menu, this is the title for the Tabs customization section option */
 "Settings.Tabs.Title" = "Беттер";
 
 /* In the settings menu, in the Toolbar customization section, this label indicates that selecting this will make the toolbar appear at the bottom of the screen. */
-"Settings.Toolbar.Bottom" = "Төмен";
+"Settings.Toolbar.Bottom" = "Төменде";
 
 /* In the settings menu, this label indicates that there is an option of customizing the Toolbar appearance. */
 "Settings.Toolbar.SettingsTitle" = "Құралдар панелі";
 
 /* In the settings menu, in the Toolbar customization section, this label indicates that selecting this will make the toolbar appear at the top of the screen. */
-"Settings.Toolbar.Top" = "Жоғары";
+"Settings.Toolbar.Top" = "Жоғарыда";
 
 /* Dismiss button for the tracker protection alert. */
 "Settings.TrackingProtection.Alert.Button" = "Жақсы, түсіндім";
 
 /* Decription for the tracker protection alert. */
-"Settings.TrackingProtection.Alert.Description" = "Егер сайт күткендей жұмыс істемесе, адрес жолағындағы құлыпты шертіп, сол бет үшін бақылаудан кеңейтілген қорғанысты сөндіріңіз.";
+"Settings.TrackingProtection.Alert.Description" = "Сайт дұрыс жұмыс істемесе, адрес жолағындағы құлыпты түртіп, сол беттегі Бақылаудан кеңейтілген қорғанысты сөндіріңіз.";
 
 /* Title for the tracker protection alert. */
 "Settings.TrackingProtection.Alert.Title" = "Ескерту!";
 
 /* The Title on info view which shows a list of all blocked websites */
-"Settings.TrackingProtection.Info.BlocksTitle" = "БҰҒАТТАЙДЫ";
+"Settings.TrackingProtection.Info.BlocksTitle" = "Бұғаттайды";
 
 /* 'Learn more' info link on the Tracking Protection settings screen. */
 "Settings.TrackingProtection.LearnMore" = "Көбірек білу";
 
 /* Additional information about your Enhanced Tracking Protection */
-"Settings.TrackingProtection.ProtectionCellFooter" = "Мақсатты жарнамаларды азайтады және жарнама берушілердің шолуды бақылау әрекетін тоқтатуға көмектеседі.";
+"Settings.TrackingProtection.ProtectionCellFooter" = "Нысаналы жарнаманы азайтады және жарнама берушілердің вебтегі әрекеттеріңізді бақылауына тосқауыл қоюға көмектеседі.";
 
 /* Footer information for tracker protection level. */
-"Settings.TrackingProtection.ProtectionLevel.Footer" = "Егер сайт күткендей жұмыс істемесе, адрес жолағындағы құлыпты шертіп, сол бет үшін бақылаудан кеңейтілген қорғанысты сөндіріңіз.";
+"Settings.TrackingProtection.ProtectionLevel.Footer" = "Сайт дұрыс жұмыс істемесе, адрес жолағындағы құлыпты түртіп, сол беттегі Бақылаудан кеңейтілген қорғанысты сөндіріңіз.";
 
 /* Footer information for tracker protection level. */
-"Settings.TrackingProtection.ProtectionLevel.Footer.Lock" = "Егер сайт күткендей жұмыс істемесе, адрес жолағындағы құлыпты шертіп, сол бет үшін бақылаудан кеңейтілген қорғанысты сөндіріңіз.";
+"Settings.TrackingProtection.ProtectionLevel.Footer.Lock" = "Сайт дұрыс жұмыс істемесе, адрес жолағындағы құлыпты түртіп, сол беттегі Бақылаудан кеңейтілген қорғанысты сөндіріңіз.";
 
 /* Footer information for tracker protection level. */
-"Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161" = "Егер сайт жұмыс істемесе, мәзірді ашып, Бақылаудан жақсартылған қорғанысты өшіріп көріңіз.";
+"Settings.TrackingProtection.ProtectionLevel.Footer.Strict.v161" = "Сайт жұмыс істемесе, мәзірді ашып, Бақылаудан кеңейтілген қорғанысты сөндіріп көріңіз.";
 
 /* Description for standard level tracker protection */
-"Settings.TrackingProtection.ProtectionLevelStandard.Description" = "Веб сайттар дұрыс жұмыс істейтіндей кейбір жарнамалық трекерлерді рұқсат етеді.";
+"Settings.TrackingProtection.ProtectionLevelStandard.Description" = "Веб-сайттар дұрыс жұмыс істеуі үшін кейбір жарнамалық бақылауға рұқсат береді.";
 
 /* Description for strict level tracker protection */
-"Settings.TrackingProtection.ProtectionLevelStrict.Description" = "Көбірек трекерлер, жарнама және қалқымалы терезелерді бұғаттайды. Беттер жылдамырақ жүктеледі, бірақ, кейбір мүмкіндіктер жұмыс істемеуі мүмкін.";
+"Settings.TrackingProtection.ProtectionLevelStrict.Description" = "Көбірек трекерді, жарнаманы және қалқымалы терезені бұғаттайды. Беттер жылдамырақ жүктеледі, бірақ кей мүмкіндіктер жұмыс істемеуі мүмкін.";
 
 /* Title for tracking protection options section where level can be selected. */
-"Settings.TrackingProtection.ProtectionLevelTitle" = "Қорғаңыс деңгейі";
+"Settings.TrackingProtection.ProtectionLevelTitle" = "Қорғаныс деңгейі";
 
 /* Row in top-level of settings that gets tapped to show the tracking protection settings detail view. */
 "Settings.TrackingProtection.SectionName" = "Бақылаудан қорғаныс";
 
 /* Tracking protection settings option for using the basic blocklist. */
-"Settings.TrackingProtectionOption.BasicBlockList" = "Стандартты (бастапқы)";
+"Settings.TrackingProtectionOption.BasicBlockList" = "Стандартты (әдепкі)";
 
 /* Tracking protection settings status showing the current option selected. */
-"Settings.TrackingProtectionOption.BasicBlockList.Status" = "Қалыпты";
+"Settings.TrackingProtectionOption.BasicBlockList.Status" = "Стандартты";
 
 /* Tracking protection settings option for using the strict blocklist. */
 "Settings.TrackingProtectionOption.BlockListStrict" = "Қатаң";
@@ -1589,40 +1589,40 @@
 "Settings.WebsiteData.ButtonShowMore" = "Көбірек көрсету";
 
 /* Description of the confirmation dialog shown when a user tries to clear their private data. */
-"Settings.WebsiteData.ConfirmPrompt" = "Бұл әрекет сіздің барлық веб-сайт деректерін өшіреді. Оны болдырмау мүмкін емес.";
+"Settings.WebsiteData.ConfirmPrompt" = "Барлық веб-сайт деректері өшіріледі. Бұл әрекетті болдырмау мүмкін емес.";
 
 /* Description of the confirmation dialog shown when a user tries to clear some of their private data. */
 "Settings.WebsiteData.SelectedConfirmPrompt" = "Бұл әрекет таңдалған элементтерді өшіреді. Оны болдырмау мүмкін емес.";
 
 /* Title displayed in header of the Data Management panel. */
-"Settings.WebsiteData.Title" = "Сайт деректері";
+"Settings.WebsiteData.Title" = "Веб-сайт деректері";
 
 /* Action label on share extension to add page to the Firefox reading list. */
 "ShareExtension.AddToReadingListAction.Title" = "Оқу тізіміне қосу";
 
 /* Share extension label shown after user has performed 'Add to Reading List' action. */
-"ShareExtension.AddToReadingListActionDone.Title" = "Оқу тізіміне қосылған";
+"ShareExtension.AddToReadingListActionDone.Title" = "Оқу тізіміне қосылды";
 
 /* Action label on share extension to bookmark the page in Firefox. */
 "ShareExtension.BookmarkThisPageAction.Title" = "Бұл бетті бетбелгілерге қосу";
 
 /* Share extension label shown after user has performed 'Bookmark this Page' action. */
-"ShareExtension.BookmarkThisPageActionDone.Title" = "Бетбелгілерге қосылған";
+"ShareExtension.BookmarkThisPageActionDone.Title" = "Бетбелгілерге қосылды";
 
 /* Action label on share extension to load the page in Firefox when user switches apps to bring it to foreground. */
 "ShareExtension.LoadInBackgroundAction.Title" = "Фонда жүктеу";
 
 /* Share extension label shown after user has performed 'Load in Background' action. */
-"ShareExtension.LoadInBackgroundActionDone.Title" = "Firefox-та жүктеу";
+"ShareExtension.LoadInBackgroundActionDone.Title" = "Firefox-та жүктелуде";
 
 /* Action label on share extension to immediately open page in Firefox. */
-"ShareExtension.OpenInFirefoxAction.Title" = "Firefox көмегімен ашу";
+"ShareExtension.OpenInFirefoxAction.Title" = "Firefox-та ашу";
 
 /* Action label on share extension to search for the selected text in Firefox. */
-"ShareExtension.SeachInFirefoxAction.Title" = "Firefox ішінен іздеу";
+"ShareExtension.SeachInFirefoxAction.Title" = "Firefox-та іздеу";
 
 /* Button in share sheet to copy the url of the current tab. */
-"ShareSheet.Copy.Title.v108" = "Көшіріп алу";
+"ShareSheet.Copy.Title.v108" = "Көшіру";
 
 /* Button in the share sheet to send the current link to another device. */
 "ShareSheet.SendToDevice.Title.v108" = "Сілтемені құрылғыға жіберу";
@@ -1634,7 +1634,7 @@
 "Show Tabs" = "Беттерді көрсету";
 
 /* Show the on-boarding screen again from the settings */
-"Show Tour" = "Турды көрсету";
+"Show Tour" = "Таныстыруды көрсету";
 
 /* Accessibility Label for the tab toolbar Stop button */
 "Stop" = "Тоқтату";
@@ -1643,25 +1643,25 @@
 "Support" = "Қолдау";
 
 /* Accessibility hint for tab tray's displayed tab. */
-"Swipe right or left with three fingers to close the tab." = "Бетті жабу үшін, сол не оң жаққа үш саусақпен өткізіңіз.";
+"Swipe right or left with three fingers to close the tab." = "Бетті жабу үшін үш саусақпен оңға не солға сырғытыңыз.";
 
 /* Message displayed when the user's account is syncing with ellipsis at the end */
-"Sync.SyncingEllipsis.Label" = "Синхрондау…";
+"Sync.SyncingEllipsis.Label" = "Синхрондалуда…";
 
 /* Title for Sync status message when Sync failed due to being offline */
-"SyncState.Offline.Title" = "Синхрондау желіден тыс";
+"SyncState.Offline.Title" = "Синхрондау үшін қосылым жоқ";
 
 /* Message spoken by VoiceOver saying the position of the single currently visible tab in Tabs Tray (%1$@), along with the total number of tabs (%2$@). E.g. “Tab 2 of 5” says that tab 2 is visible (and is the only visible tab), out of 5 tabs total. */
-"Tab %@ of %@" = "Бет: %1$@: %2$@";
+"Tab %@ of %@" = "%2$@ бет ішінен %1$@-бет";
 
 /* A label indicating the keyboard shortcut of showing the tab tray. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Tab.ShowTabTray.KeyCodeTitle" = "Барлық беттерді көрсету";
 
 /* Message spoken by VoiceOver saying the range of tabs that are currently visible in Tabs Tray (%1$@ to %2$@), along with the total number of tabs (%3$@). E.g. “Tabs 8 to 10 of 15” says tabs 8, 9 and 10 are visible, out of 15 tabs total. */
-"Tabs %@ to %@ of %@" = "Беттер: %1$@ - %2$@: %3$@";
+"Tabs %@ to %@ of %@" = "%3$@ бет ішінен %1$@–%2$@ аралығы";
 
 /* Accessibility label for the Tabs Tray view. */
-"Tabs Tray" = "Беттер трейі";
+"Tabs Tray" = "Беттер панелі";
 
 /* The button to undo the delete all tabs */
 "Tabs.DeleteAllUndo.Button" = "Болдырмау";
@@ -1676,25 +1676,25 @@
 "TabToolbar.Accessibility.Search.v106" = "Іздеу";
 
 /* Accessibility label for the Add Tab button in the Tab Tray. */
-"TabTray.AddTab.Button" = "Жаңа бетті қосу";
+"TabTray.AddTab.Button" = "Жаңа бет ашу";
 
 /* A label indicating the keyboard shortcut of closing all tabs from the tab tray. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "TabTray.CloseAllTabs.KeyCodeTitle" = "Барлық беттерді жабу";
 
 /* Accessibility label for the currently selected tab. */
-"TabTray.CurrentSelectedTab.A11Y" = "Ағымдағы таңдалған бет.";
+"TabTray.CurrentSelectedTab.A11Y" = "Таңдалып тұрған бет.";
 
 /* In the tab tray, when tab groups appear and there exist tabs that don't belong to any group, those tabs are listed under this header as “Others”. */
-"TabTray.Header.FilteredTabs.SectionHeader" = "Басқалар";
+"TabTray.Header.FilteredTabs.SectionHeader" = "Басқалары";
 
 /* Title for the inactive tabs section. This section groups all tabs that haven't been used in a while. */
 "TabTray.InactiveTabs.SectionTitle" = "Белсенді емес беттер";
 
 /* A label indicating the keyboard shortcut of opening a new tab in the tab tray. This label is displayed inside the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"TabTray.OpenNewTab.KeyCodeTitle" = "Жаңа бетті ашу";
+"TabTray.OpenNewTab.KeyCodeTitle" = "Жаңа бет ашу";
 
 /* The title on the button to look at private tabs. */
-"TabTray.SegmentedControlTitles.PrivateTabs" = "Жеке";
+"TabTray.SegmentedControlTitles.PrivateTabs" = "Жекелік шолу";
 
 /* The title on the button to look at synced tabs. */
 "TabTray.SegmentedControlTitles.SyncedTabs" = "Синхрондалған";
@@ -1709,13 +1709,13 @@
 "TabTrayButtons.Accessibility.ShowTabs.v106" = "Беттерді көрсету";
 
 /* Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Firefox reader mode from another app. */
-"The page could not be displayed in Reader View." = "Парақты оқу режимінде көрсету мүмкін емес.";
+"The page could not be displayed in Reader View." = "Бет оқу көрінісінде көрсетілмеді.";
 
 /* Error message in the remote tabs panel */
-"There was a problem accessing tabs from your other devices. Try again in a few moments." = "Басқа құрылғыларыңыздан беттерге қатынау кезінде қате орын алды. Біраздан кейін қайталап көріңіз.";
+"There was a problem accessing tabs from your other devices. Try again in a few moments." = "Басқа құрылғыларыңыздағы беттерге қол жеткізу кезінде қате шықты. Сәлден кейін қайталап көріңіз.";
 
 /* Error displayed when reader mode cannot be enabled */
-"There was an error converting the page" = "Парақты түрлендіру кезінде қате орын алды";
+"There was an error converting the page" = "Бетті түрлендіру кезінде қате шықты";
 
 /* Relative date for date in past week. */
 "this week" = "осы аптада";
@@ -1727,7 +1727,7 @@
 "Toasts.NotNow" = "Қазір емес";
 
 /* Open App Store button */
-"Toasts.OpenAppStore" = "App Store ашу";
+"Toasts.OpenAppStore" = "App Store дүкенін ашу";
 
 /* Label for button to undo the action just performed */
 "Toasts.Undo" = "Болдырмау";
@@ -1736,7 +1736,7 @@
 "Today" = "Бүгін";
 
 /* Relative date for date older than a minute. %@ is the time. */
-"today at %@" = "бүгін, уақыты %@";
+"today at %@" = "бүгін, сағат %@";
 
 /* Accessibility label for the Menu button. */
 "Toolbar.Menu.AccessibilityLabel" = "Мәзір";
@@ -1745,7 +1745,7 @@
 "Toolbar.Menu.CloseAllTabs" = "Барлық беттерді жабу";
 
 /* Button shown in editing mode to remove this site from the top sites panel. %@ is the title of the site. */
-"TopSites.RemovePage.Button" = "Бетті өшіру - %@";
+"TopSites.RemovePage.Button" = "Бетті өшіру — %@";
 
 /* Button to disallow the page to be translated to the user locale language */
 "TranslationToastHandler.PromptTranslate.Cancel" = "Жоқ";
@@ -1754,7 +1754,7 @@
 "TranslationToastHandler.PromptTranslate.OK" = "Иә";
 
 /* Prompt for translation. %1$@ is the language the page is in. %2$@ is the name of our local language. %3$@ is the name of the service. */
-"TranslationToastHandler.PromptTranslate.Title" = "Бұл бет %1$@ тілінде сияқты. %3$@ көмегімен оны %2$@ тіліне аудару керек пе?";
+"TranslationToastHandler.PromptTranslate.Title" = "Бұл бет %1$@ тілінде сияқты. Оны %3$@ арқылы %2$@ тіліне аудару керек пе?";
 
 /* Tile title for Twitter */
 "Twitter" = "Twitter";
@@ -1763,43 +1763,43 @@
 "UIMenuItem.PasteGo" = "Кірістіру және өту";
 
 /* Search in New Tab Text selection menu item */
-"UIMenuItem.SearchWithFirefox" = "Firefox көмегімен іздеу";
+"UIMenuItem.SearchWithFirefox" = "Firefox-та іздеу";
 
 /* Accessibility label for unread article in reading list. It's a past participle - functions as an adjective. */
 "unread" = "оқылмаған";
 
 /* Debug option */
-"Use stage servers" = "Сынама серверлерін қолдану";
+"Use stage servers" = "Сынақ серверлерін пайдалану";
 
 /* Username textbox in Authentication prompt */
 "Username" = "Пайдаланушы аты";
 
 /* The message of the error displayed to a user when they trying to change a wallpaper failed. */
-"Wallpaper.Change.Error.Body.v106" = "Бұл тұсқағазда бірнәрсе қате кетті.";
+"Wallpaper.Change.Error.Body.v106" = "Бұл тұсқағазды қолдану кезінде қате шықты.";
 
 /* The title of the error displayed when changing wallpaper fails. */
-"Wallpaper.Change.Error.Title.v106" = "Тұсқағазды өзгерту мүмкін болмады";
+"Wallpaper.Change.Error.Title.v106" = "Тұсқағаз өзгертілмеді";
 
 /* The message of the error displayed to a user when they try change a wallpaper that failed downloading. */
-"Wallpaper.Download.Error.Body.v106" = "Жүктеп алуда бірнәрсе қате кетті.";
+"Wallpaper.Download.Error.Body.v106" = "Жүктеп алу кезінде қате шықты.";
 
 /* The title of the error displayed if download fails when changing a wallpaper. */
-"Wallpaper.Download.Error.Title.v106" = "Тұсқағазды жүктеп алу мүмкін болмады";
+"Wallpaper.Download.Error.Title.v106" = "Тұсқағаз жүктелмеді";
 
 /* An action for the error displayed to a user when they trying to change a wallpaper failed. */
 "Wallpaper.Error.Dismiss.v106" = "Бас тарту";
 
 /* Action displayed when changing wallpaper fails. */
-"Wallpaper.Error.TryAgain.v106" = "Қайтадан көру";
+"Wallpaper.Error.TryAgain.v106" = "Қайталап көру";
 
 /* Accessibility label for the main web content view */
-"Web content" = "Веб құрамасы";
+"Web content" = "Веб мазмұны";
 
 /* See http://mzl.la/1LXbDOL */
 "Welcome to your Reading List" = "Оқу тізіміңізге қош келдіңіз";
 
 /* Restore Tabs Prompt Title */
-"Well, this is embarrassing." = "Қап, өкінішті-ақ.";
+"Well, this is embarrassing." = "Қап, бірдеңе дұрыс болмады.";
 
 /* Tile title for Wikipedia */
 "Wikipedia" = "Википедия";
@@ -1811,7 +1811,7 @@
 "Yesterday" = "Кеше";
 
 /* Error message in the remote tabs panel */
-"You don’t have any tabs open in Firefox on your other devices." = "Басқа құрылғыларыңыздағы Firefox-та ашық беттер сізде жоқ.";
+"You don’t have any tabs open in Firefox on your other devices." = "Басқа құрылғыларыңызда Firefox-та ашық беттер жоқ.";
 
 /* Your Rights settings section title */
 "Your Rights" = "Құқықтарыңыз";

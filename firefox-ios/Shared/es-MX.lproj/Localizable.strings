@@ -302,7 +302,7 @@
 "ErrorPages.Advanced.Button" = "Avanzado";
 
 /* Warning text when clicking the Advanced button on error pages */
-"ErrorPages.AdvancedWarning1.Text" = "Advertencia: no podemos confirmar que su conexión a este sitio sea seguro.";
+"ErrorPages.AdvancedWarning1.Text" = "Advertencia: no podemos confirmar que tu conexión a este sitio web sea segura.";
 
 /* Additional warning text when clicking the Advanced button on error pages */
 "ErrorPages.AdvancedWarning2.Text" = "Puede ser una mala configuración o una falsificación de un atacante. Sigue adelante si aceptas el riesgo potencial.";
@@ -905,7 +905,7 @@
 "Password" = "Contraseña";
 
 /* See http://mzl.la/1G7uHo7 */
-"PhotoLibrary.FirefoxWouldLikeAccessMessage" = "Esto te permite guardar la imagen en su rollo de cámara.";
+"PhotoLibrary.FirefoxWouldLikeAccessMessage" = "Esto te permite guardar la imagen en tu biblioteca de fotos.";
 
 /* See http://mzl.la/1G7uHo7 */
 "PhotoLibrary.FirefoxWouldLikeAccessTitle" = "A Firefox le gustaría acceder a tus fotos";
@@ -1010,7 +1010,7 @@
 "Search.Awesomebar.SwitchToTab" = "Cambiar a pestaña";
 
 /* When making a new search from the awesome bar, suggestions appear to the user as they write new letters in their search. Different types of suggestions can appear. This string will be used as a header to separate Firefox suggestions from normal suggestions. */
-"Search.SuggestSectionTitle.v102" = "Sugerencia de Firefox";
+"Search.SuggestSectionTitle.v102" = "Firefox Suggest";
 
 /* The message that asks the user to Add the search provider explaining where the search engine will appear */
 "Search.ThirdPartyEngines.AddMessage" = "El nuevo motor de búsqueda aparecerá en la barra de búsqueda rápida.";
@@ -1046,7 +1046,7 @@
 "Search.ThirdPartyEngines.OK" = "Aceptar";
 
 /* Message displayed in the crash dialog above the buttons used to select when sending reports */
-"Send a crash report so Mozilla can fix the problem?" = "¿Enviar un reporte de fallo para que Mozilla pueda arreglar el problema?";
+"Send a crash report so Mozilla can fix the problem?" = "¿Enviar un informe de fallo para que Mozilla pueda arreglar el problema?";
 
 /* Menu item in settings used to open input.mozilla.org where people can submit feedback */
 "Send Feedback" = "Enviar comentarios";

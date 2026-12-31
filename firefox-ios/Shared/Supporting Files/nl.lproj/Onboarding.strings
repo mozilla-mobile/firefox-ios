@@ -359,7 +359,7 @@
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.BodyText.v159" = "Blijf op de hoogte van laatste nieuws over %@.";
 
 /* Button on the home screen popup requesting notification permissions. Tapping this button accepts the permission request. */
-"Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableButtonText.v158" = "Meldingen inschakelen";
+"Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableButtonText.v158" = "Notificaties inschakelen";
 
 /* Voiceover text for the close button on the home screen popup requesting notification permissions. Tapping this button dismisses the popup. */
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.EnableCloseButtonText.v159" = "Sluiten";
@@ -368,7 +368,7 @@
 "Onboarding.MultiDay.HomeScreenNotificationsPopup.Title.v159" = "Ontvang nieuwe privacyfuncties";
 
 /* Primary button on the onboarding card requesting permission to send notifications. Tapping this button accepts the permission request. */
-"Onboarding.MultiDay.NotificationCard.AcceptButtonText.v159" = "Meldingen inschakelen";
+"Onboarding.MultiDay.NotificationCard.AcceptButtonText.v159" = "Notificaties inschakelen";
 
 /* Body of the onboarding card requesting permissions to send notifications, with examples of notifications the user will receive. %@ is the name of the app (e.g., Firefox). */
 "Onboarding.MultiDay.NotificationCard.BodyText.v159" = "Ontvang beschermingsupdates, tips en uw privacyrapport voor %@.";

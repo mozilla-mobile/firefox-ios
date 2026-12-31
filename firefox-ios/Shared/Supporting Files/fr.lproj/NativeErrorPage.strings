@@ -103,6 +103,12 @@
 /* On error page, title shown when a site sends back an empty page. */
 "NativeErrorPage.NoResponse.TitleLabel.v162" = "Il semble y avoir un problème sur ce site";
 
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is collapsed. */
+"NativeErrorPage.Security.Advanced.CollapsedValue.v163" = "Repliée";
+
+/* On error page, VoiceOver accessibility value read for the 'Advanced' section header when the section is expanded. */
+"NativeErrorPage.Security.Advanced.ExpandedValue.v163" = "Développée";
+
 /* On error page, in the expanded 'Advanced' section, a link to a support article about the error. */
 "NativeErrorPage.Security.Advanced.LearnMoreLink.v162" = "En savoir plus…";
 
@@ -152,10 +158,10 @@
 "NativeErrorPage.Security.BadECHConfig.Description.v162" = "Ce site est mal configuré. Quelqu’un pourrait voir que vous consultez %@.";
 
 /* On error page, the description shown when there is a mismatch between the cross-origin security policy (either COOP or COEP) of the previous page and the requested page. %@ is the app name (e.g. Firefox). These policies are set up to protect the site and its users and therefore the error in connection is intended. */
-"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "%@ n’a pas chargé cette page, car il semble que la configuration de sécurité ne correspond pas à la page précédente.  Il arrive que les sites web se protègent et protègent les personnes comme vous contre les interactions indésirables avec d’autres sites.";
+"NativeErrorPage.Security.CrossOriginPolicy.Description.v162" = "%@ n’a pas chargé cette page, car sa configuration de sécurité semble incompatible avec celle de la page précédente.\n\nCertains sites web mettent en place des protections pour se prémunir, ainsi que leurs utilisateurs·trices, contre les interactions indésirables avec d’autres sites.";
 
 /* On error page, a link to a support article about Cross Origin Opener Policies (COOP). */
-"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "En savoir plus sur les politiques d’ouverture de code multi-origines (COOP)…";
+"NativeErrorPage.Security.CrossOriginPolicy.LearnMoreLink.v162" = "En savoir plus sur les politiques d’ouverture multi-origines, Cross Origin Opener Policies (COOP)…";
 
 /* On error page, additional message displayed after the main description of the issue when loading the website. Only displayed when the site requires a secure connection (HSTS) and the requirement can't be bypassed. */
 "NativeErrorPage.Security.HSTSNotice.v162" = "Ce site exige une connexion sécurisée et il n’est pas possible d’ajouter une exception pour y accéder.";
@@ -164,16 +170,16 @@
 "NativeErrorPage.Security.HTTPAuthDisabled.Description.v162" = "Quelqu’un se faisant passer pour le site pourrait tenter de dérober des éléments tels que vos nom d’utilisateur, mot de passe ou adresse e-mail.";
 
 /* On error page, shown under the 'Advanced' title when a site asks for a username and password over a connection that isn't secure. Suggestion to change the protocol in the URL from http:// to https:// and try again. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
-"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@ ne fait pas confiance à %2$@, car la connexion n’est pas sécurisée. Essayez de changer l’URL en HTTPS.";
+"NativeErrorPage.Security.HTTPAuthDisabled.Summary.v162" = "%1$@ ne fait pas confiance à %2$@, car la connexion n’est pas sécurisée. Essayez de remplacer HTTP par HTTPS dans l’adresse web.";
 
 /* On error page, the description shown when the app and the server don't share a supported way to encrypt the connection. %1$@ is the app name (e.g. Firefox). %2$@ is the site address (e.g. example.com). */
-"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ ne peut pas créer de connexion sécurisée avec le serveur de %2$@.";
+"NativeErrorPage.Security.NoCypherOverlap.Description.v162" = "%1$@ ne parvient pas à établir une connexion sécurisée avec le serveur à l’adresse %2$@.";
 
 /* On error page, when the browser and site can't agree on an encryption method, additional message displayed if the site requires a secure connection (HSTS), which the browser can't create. */
-"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Ce site nécessite une connexion sécurisée et n’autorise pas d’exception.";
+"NativeErrorPage.Security.NoCypherOverlap.HSTSNotice.v162" = "Ce site exige une connexion sécurisée et n’accepte aucune exception.";
 
 /* On error page, the title shown when Firefox blocks a website from loading because there may be a security issue with the site, such as a certificate error. */
-"NativeErrorPage.Security.TitleLabel.v162" = "Soyez prudent. Quelque chose ne semble pas normal.";
+"NativeErrorPage.Security.TitleLabel.v162" = "Faites preuve de prudence.\nIl semble y avoir un problème.";
 
 /* On error page, button to try loading the page again. */
 "NativeErrorPage.TryAgainButton.v162" = "Réessayer";

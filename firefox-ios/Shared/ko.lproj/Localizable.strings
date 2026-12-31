@@ -722,7 +722,7 @@
 "Menu.AddToShortcuts.v99" = "바로가기 추가";
 
 /* Label for the button, displayed in the menu, takes you to bookmarks screen when pressed. */
-"Menu.Bookmarks.Label" = "즐겨찾기";
+"Menu.Bookmarks.Label" = "북마크";
 
 /* The title for the button that lets you copy the url from the location bar. */
 "Menu.Copy.Title" = "주소 복사";

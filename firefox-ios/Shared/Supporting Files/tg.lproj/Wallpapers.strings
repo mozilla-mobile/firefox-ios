@@ -1,0 +1,3 @@
+/* Wallpaper settings: Title of the context menu action shown when long pressing the custom photo wallpaper. Deletes the photo and resets the wallpaper to none. */
+"Wallpapers.DeleteCustomWallpaper.v162" = "Нест кардан";
+

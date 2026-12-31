@@ -1208,7 +1208,7 @@
 "Settings.Disconnect.Title" = "Desconectar sincronização?";
 
 /* Section header for brightness slider. */
-"Settings.DisplayTheme.BrightnessThreshold.SectionHeader" = "Tolerância";
+"Settings.DisplayTheme.BrightnessThreshold.SectionHeader" = "Limitação";
 
 /* Display (theme) settings label to show if manually switch theme is enabled. */
 "Settings.DisplayTheme.Manual.StatusLabel" = "Manual";

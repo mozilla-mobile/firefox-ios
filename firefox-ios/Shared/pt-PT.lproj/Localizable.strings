@@ -260,7 +260,7 @@
 "Downloads.CancelDialog.Cancel" = "Cancelar";
 
 /* Alert dialog body when the user taps the cancel download icon. */
-"Downloads.CancelDialog.Message" = "Tem a certeza que pretende cancelar esta transferência?";
+"Downloads.CancelDialog.Message" = "Tem a certeza que quer cancelar esta transferência?";
 
 /* Button declining the cancellation of the download. */
 "Downloads.CancelDialog.Resume" = "Retomar";
@@ -665,7 +665,7 @@
 "Logins.WelcomeView.Title2" = "Autopreenchimento de palavras-passe do Firefox";
 
 /* Title of the big blue button to enable AutoFill */
-"Logins.WelcomeView.TurnOnAutoFill" = "Ativar o Preenchimento automático";
+"Logins.WelcomeView.TurnOnAutoFill" = "Ativar o preenchimento automático";
 
 /* Button to not save the user's password */
 "LoginsHelper.DontSave.Button" = "Não guardar";
@@ -1301,7 +1301,7 @@
 "Settings.Home.Option.StartAtHome.Title" = "Ecrã de abertura";
 
 /* In the settings menu, this is the title of the Firefox Homepage customization settings section */
-"Settings.Home.Option.Title.v101" = "Incluir na página principal";
+"Settings.Home.Option.Title.v101" = "Incluir na página inicial";
 
 /* In the settings menu, on the Firefox homepage customization section, this is the title for the option that allows users to access the wallpaper settings for the application. */
 "Settings.Home.Option.Wallpaper" = "Fundo";
@@ -1574,7 +1574,7 @@
 "Settings.TrackingProtectionOption.BasicBlockList" = "Padrão (predefinição)";
 
 /* Tracking protection settings status showing the current option selected. */
-"Settings.TrackingProtectionOption.BasicBlockList.Status" = "Normal";
+"Settings.TrackingProtectionOption.BasicBlockList.Status" = "Padrão";
 
 /* Tracking protection settings option for using the strict blocklist. */
 "Settings.TrackingProtectionOption.BlockListStrict" = "Estrita";

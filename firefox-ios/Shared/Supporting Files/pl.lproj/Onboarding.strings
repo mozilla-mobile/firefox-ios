@@ -513,7 +513,7 @@ Secondary button on the onboarding card that prompts users to enable syncing for
 "VPN.Onboarding.LimitSubheading.v160" = "%1$@ GB bezpłatnie co miesiąc";
 
 /* Body text below the “Browse From Multiple Locations” (VPN.Onboarding.LocationsSubheading.v160) subheading on the VPN onboarding card. Explains that choosing a VPN location makes it harder to tell where the user really is. “yours” refers to the user’s location. */
-"VPN.Onboarding.LocationsBody.v160" = "Wybierz położenie VPN, aby utrudnić innym znalezienie Twojego.";
+"VPN.Onboarding.LocationsBody.v160" = "Wybierz położenie VPN, by utrudnić innym znalezienie Twojego.";
 
 /* Subheading on the VPN onboarding card. Explains that the user can choose which country their browsing appears to come from. */
 "VPN.Onboarding.LocationsSubheading.v160" = "Przeglądaj Internet z różnych krajów";

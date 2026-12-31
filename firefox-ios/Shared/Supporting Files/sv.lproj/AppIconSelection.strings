@@ -107,7 +107,7 @@
 "Settings.AppIconSelection.Errors.SelectErrorMessage.v136" = "Det uppstod ett fel vid inställning av din appikon.";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the title displayed at the top of the screen. */
-"Settings.AppIconSelection.ScreenTitle.v136" = "App-ikon";
+"Settings.AppIconSelection.ScreenTitle.v136" = "Appikon";
 
 /* On the app icon customization screen where you can select an alternate icon for the app, this is the section heading shown for the basic variants of the app icon like the default, white, black, and legacy options. */
 "Settings.AppIconSelection.SectionNames.Basics.Title.v139" = "Grundläggande";

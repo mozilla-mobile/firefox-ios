@@ -1,11 +1,11 @@
 /* Accessibility hint for the reload button */
-"Address.Bar.Reload.A11y.Hint.v124" = "Қосымша опциялар үшін қос шертіп, басып ұстаңыз";
+"Address.Bar.Reload.A11y.Hint.v124" = "Қосымша опциялар үшін екі рет түртіп, ұстап тұрыңыз";
 
 /* Accessibility label for the security icon in url bar */
-"TabLocation.ETP.Off.NotSecure.A11y.Label.v119" = "Байланыс қауіпсіз емес. Бақылаудан кеңейтілген қорғаныс сөндірулі тұр.";
+"TabLocation.ETP.Off.NotSecure.A11y.Label.v119" = "Байланыс қауіпсіз емес. Бақылаудан кеңейтілген қорғаныс сөндірулі.";
 
 /* Accessibility label for the security icon in url bar */
-"TabLocation.ETP.Off.Secure.A11y.Label.v119" = "Байланыс қауіпсіз. Бақылаудан кеңейтілген қорғаныс сөндірулі тұр.";
+"TabLocation.ETP.Off.Secure.A11y.Label.v119" = "Байланыс қауіпсіз. Бақылаудан кеңейтілген қорғаныс сөндірулі.";
 
 /* Accessibility label for the security icon in url bar */
 "TabLocation.ETP.On.NotSecure.A11y.Label.v119" = "Байланыс қауіпсіз емес";
@@ -29,5 +29,5 @@
 "TabsButton.Accessibility.LargeContentTitle.v122" = "Беттерді көрсету: %@";
 
 /* Large content title for the button shown in editing mode to remove this site from the top sites panel. */
-"TopSites.RemoveButton.LargeContentTitle.v122" = "Парақты өшіру";
+"TopSites.RemoveButton.LargeContentTitle.v122" = "Бетті өшіру";
 

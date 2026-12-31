@@ -542,7 +542,7 @@
 "Keyboard.Shortcuts.AddBookmark" = "Добавить закладку";
 
 /* A label indicating the keyboard shortcut of clearing recent history. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
-"Keyboard.Shortcuts.ClearRecentHistory" = "Удаление недавней истории";
+"Keyboard.Shortcuts.ClearRecentHistory" = "Удалить недавнюю историю";
 
 /* A label indicating the keyboard shortcut of finding text a user desires within a page again. This label is displayed in the Discoverability overlay when a user presses the Command key. The Discoverability overlay and shortcut become available only when a user has connected a hardware keyboard to an iPad. See https://drive.google.com/file/d/1gH3tbvDceg7yG5N67NIHS-AXgDgCzBHN/view?usp=sharing for more details. */
 "Keyboard.Shortcuts.FindAgain" = "Найти следующее";
@@ -1052,7 +1052,7 @@
 "Send Feedback" = "Отправить отзыв";
 
 /* Used as a button label for crash dialog prompt */
-"Send Report" = "Отправить сообщение";
+"Send Report" = "Отправить отчёт";
 
 /* Button title for cancelling share screen */
 "SendTo.Cancel.Button" = "Отмена";
@@ -1706,7 +1706,7 @@
 "TabTray.Title" = "Открытые вкладки";
 
 /* Accessibility Label for the tabs button in the tab toolbar */
-"TabTrayButtons.Accessibility.ShowTabs.v106" = "Отображать вкладки";
+"TabTrayButtons.Accessibility.ShowTabs.v106" = "Показать вкладки";
 
 /* Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Firefox reader mode from another app. */
 "The page could not be displayed in Reader View." = "Не удалось отобразить эту страницу в виде для чтения.";

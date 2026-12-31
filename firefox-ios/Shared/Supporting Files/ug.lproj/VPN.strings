@@ -1,0 +1,3 @@
+/* Button on the short notification (toast) displayed when the VPN is on and Firefox blocks a website feature that would bypass the VPN and could reveal the user’s real location. Tapping it opens a support article explaining why the feature was blocked. */
+"VPN.ProxyLeakGuard.LearnMoreButton.v163" = "تەپسىلاتى";
+

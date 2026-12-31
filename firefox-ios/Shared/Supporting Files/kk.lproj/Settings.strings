@@ -5,19 +5,19 @@
 "Addresses.Settings.ListItemA11y.v130" = "%@ үшін адрес";
 
 /* On the autofill settings screen, a label for the section that displays the list of saved addresses. This label adds additional context for users regarding the toggle switch that allows saving and autofilling of addresses for webpages. */
-"Addresses.Settings.SavedAddressesSectionTitle.v124" = "САҚТАЛҒАН АДРЕСТЕР";
+"Addresses.Settings.SavedAddressesSectionTitle.v124" = "Сақталған адрестер";
 
 /* Title text for the content unavailable view informing users they can create or add new addresses. %@ is the name of the app. */
-"Addresses.Settings.SaveToFirefox.Title.v130" = "Адрестерді %@ ішіне сақтау";
+"Addresses.Settings.SaveToFirefox.Title.v130" = "Адрестерді %@ қолданбасында сақтау";
 
 /* Description text for the content unavailable view informing users they can create or add new addresses. */
-"Addresses.Settings.SecureSaveInfo.Description.v130" = "Кейінірек жылдам қол жеткізу үшін ақпаратыңызды қауіпсіз сақтаңыз.";
+"Addresses.Settings.SecureSaveInfo.Description.v130" = "Кейін тез қол жеткізу үшін ақпаратыңызды қауіпсіз сақтаңыз.";
 
 /* On the autofill settings screen, a label under the title label to add additional context for user in regards to what the toggle switch that allow saving and autofilling of addresses for webpages does, letting users know that this action includes phone numbers and email addresses. */
 "Addresses.Settings.Switch.Description.v124" = "Телефон нөмірлері мен электрондық пошта адрестерін қамтиды";
 
 /* Title label for user to use the toggle settings to allow saving and autofilling of addresses for webpages. */
-"Addresses.Settings.Switch.Title.v124" = "Адрестерді сақтау және толтыру";
+"Addresses.Settings.Switch.Title.v124" = "Адрестерді сақтау және автотолтыру";
 
 /* Displayed inside the keyboard hint when a user is entering their address and has at least one saved address. Indicates that there are stored addresses available for use in filling out a form. */
 "Addresses.Settings.UseSavedAddressFromKeyboard.v124" = "Сақталған адресті пайдалану";
@@ -29,10 +29,10 @@
 "CreditCard.Settings.EmptyListDescription.v112" = "Келесі жолы жылдамырақ төлеу үшін карта ақпаратын қауіпсіз сақтаңыз.";
 
 /* Title label for when there are no credit cards shown in credit card list in autofill settings screen. %@ is the product name and should not be altered. */
-"CreditCard.Settings.EmptyListTitle.v122" = "Карталарды %@ ішіне сақтау";
+"CreditCard.Settings.EmptyListTitle.v122" = "Карталарды %@ қолданбасында сақтау";
 
 /* Accessibility label for a credit card list item in autofill settings screen. %1$@ is the credit card issuer (e.g. Visa), %2$@ is the name of the credit card holder, %3$@ is the last 4 digits of the credit card, %4$@ is the card's expiration date. */
-"CreditCard.Settings.ListItemA11y.v118" = "%1$@, %2$@ үшін берілді, аяқталуы %3$@, мерзімі %4$@ аяқталады";
+"CreditCard.Settings.ListItemA11y.v118" = "%1$@ картасы, иесі: %2$@, соңғы цифрлары: %3$@, жарамдылық мерзімі: %4$@";
 
 /* When a user is in the process or has finished making a purchase with a card not saved in Firefox's list of stored cards, we ask the user if they would like to save this card for future purchases. This string indicates to users that they can deny Firefox from remembering the card that is being used. */
 "CreditCard.Settings.NotNow.v122" = "Қазір емес";
@@ -65,7 +65,7 @@
 "QuickAnswers.Settings.EnableQuickAnswers.v158" = "Жылдам жауаптарды іске қосу";
 
 /* Footer text on the Quick Answers settings screen explaining the feature and its privacy policy. */
-"QuickAnswers.Settings.Footer.v158" = "Сұрақтарды дауыстап қойыңыз және қысқа жауаптар алыңыз. Біз сіздің дауысыңызды, сұрақтарыңызды немесе жауаптарыңызды сақтамаймыз.";
+"QuickAnswers.Settings.Footer.v158" = "Сұрақты дауыстап қойып, қысқа жауап алыңыз. Дауысыңызды, сұрақтарыңызды және жауаптарды сақтамаймыз.";
 
 /* Link button on the Quick Answers settings screen that opens more information about the feature. */
 "QuickAnswers.Settings.LearnMore.v158" = "Көбірек білу";
@@ -86,22 +86,22 @@
 "Settings.AIControls.AIPoweredFeaturesSection.AvailableStatus.v151" = "Қолжетімді";
 
 /* In the AI Controls settings, in the AI powered features section, this is the text that what the available status means. The content between the ** ** is bolded. Please do not remove these in translation. */
-"Settings.AIControls.AIPoweredFeaturesSection.AvailableStatusDescription.v151" = "**Қолжетімді**: Сіз мүмкіндікті көресіз және оны пайдалана аласыз.";
+"Settings.AIControls.AIPoweredFeaturesSection.AvailableStatusDescription.v151" = "**Қолжетімді**: мүмкіндік көрсетіледі және оны пайдалануға болады.";
 
 /* In the AI Controls settings, in the AI powered features section, this is the text that indicates the feature is turned off. */
 "Settings.AIControls.AIPoweredFeaturesSection.BlockedStatus.v151" = "Бұғатталған";
 
 /* In the AI Controls settings, in the AI powered features section, this is the text that what the blocked status means. The content between the ** ** is bolded. Please do not remove these in translation. */
-"Settings.AIControls.AIPoweredFeaturesSection.BlockedStatusDescriptionV2.v151" = "**Бұғатталған**: сіз бұл мүмкіндікті көре алмайсыз және пайдалана алмайсыз. Құрылғыдағы ЖИ үшін жүктелген кез келген модельдер өшіріледі.";
+"Settings.AIControls.AIPoweredFeaturesSection.BlockedStatusDescriptionV2.v151" = "**Бұғатталған**: мүмкіндік көрсетілмейді және оны пайдалану мүмкін емес. ЖИ құрылғыда жұмыс істесе, жүктеп алынған модельдер өшіріледі.";
 
 /* In the AI Controls settings, in the AI powered features section, this is the message that describes the pages summaries feature */
 "Settings.AIControls.AIPoweredFeaturesSection.PageSummariesSection.Message.v151" = "Беттер мен қорытындылар ешқашан сақталмайды.";
 
 /* In the AI Controls settings, in the AI powered features section, this is the title that describes the page summaries feature */
-"Settings.AIControls.AIPoweredFeaturesSection.PageSummariesSection.Title.v151" = "Беттер қорытындылары";
+"Settings.AIControls.AIPoweredFeaturesSection.PageSummariesSection.Title.v151" = "Бет қорытындылары";
 
 /* In the AI Controls settings, in the AI powered features section, this is the message that describes the Quick Answers feature */
-"Settings.AIControls.AIPoweredFeaturesSection.QuickAnswersSection.Message.v154" = "Сіздің дауысыңыз, сұрақтарыңыз бен жауаптарыңыз ешқашан сақталмайды.";
+"Settings.AIControls.AIPoweredFeaturesSection.QuickAnswersSection.Message.v154" = "Дауысыңыз, сұрақтарыңыз және жауаптар ешқашан сақталмайды.";
 
 /* In the AI Controls settings, in the AI powered features section, this is the title that describes the Quick Answers feature */
 "Settings.AIControls.AIPoweredFeaturesSection.QuickAnswersSection.Title.v154" = "Жылдам жауаптар";
@@ -110,43 +110,43 @@
 "Settings.AIControls.AIPoweredFeaturesSection.Title.v151" = "ЖИ НЕГІЗІНДЕГІ МҮМКІНДІКТЕР";
 
 /* In the AI Controls settings, in the AI powered features section, this is the message that describes the translation feature */
-"Settings.AIControls.AIPoweredFeaturesSection.TranslationSection.Message.v151" = "Аудармалар құрылғыңызда жеке болып сақталады.";
+"Settings.AIControls.AIPoweredFeaturesSection.TranslationSection.Message.v151" = "Аудармалар құрылғыдан сыртқа жіберілмейді.";
 
 /* In the AI Controls settings, in the AI powered features section, this is the title that describes the translation feature */
 "Settings.AIControls.AIPoweredFeaturesSection.TranslationSection.Title.v151" = "Аударма";
 
 /* This is the description for the setting that toggles whether to block AI enhancements under the AI Controls settings section. %@ is the app name (e.g. Firefox). */
-"Settings.AIControls.BlockAIEnhancementsDescription.v151" = "Бұғаттау дегеніміз, %@ ішінде жаңа немесе ағымдағы ЖИ жақсартуларын немесе олар туралы қалқымалы терезелерді көрмейтініңізді білдіреді.";
+"Settings.AIControls.BlockAIEnhancementsDescription.v151" = "Бұғаттасаңыз, %@ қолданбасында жаңа да, бұрыннан бар да ЖИ мүмкіндіктері және солар туралы қалқымалы терезелер көрсетілмейді.";
 
 /* In the AI Controls settings, this is the text for the link that takes the user more information on AI features. */
-"Settings.AIControls.BlockAIEnhancementsLink.v151" = "Не кіретінін және не кірмейтінін қарау";
+"Settings.AIControls.BlockAIEnhancementsLink.v151" = "Қай мүмкіндіктер қамтылып, қайсысы қамтылмайтынын қарау";
 
 /* This is the title for the setting that toggles whether to block AI enhancements under the AI Controls settings section. */
-"Settings.AIControls.BlockAIEnhancementsTitle.v151" = "ЖИ жақсартуларын бұғаттау";
+"Settings.AIControls.BlockAIEnhancementsTitle.v151" = "ЖИ арқылы жетілдірілген мүмкіндіктерді бұғаттау";
 
 /* In the AI Controls settings, this is the text that appears when you have turned on the Block AI Enhancements toggle */
-"Settings.AIControls.BlockedInformation.v151" = "Жаңа және ағымдағы ЖИ жақсартулары үнсіз келісім бойынша бұғатталады. Белгілі бір мүмкіндікті төменде бұғаттан шығаруға болады.";
+"Settings.AIControls.BlockedInformation.v151" = "Жаңа және бұрыннан бар ЖИ мүмкіндіктері әдепкі бойынша бұғатталады. Қажетті мүмкіндікті төменде бұғаттан шығаруға болады.";
 
 /* This is the text for the link in the Header Card under the AI Controls settings section that links to more information. */
 "Settings.AIControls.HeaderCard.Link.v151" = "Көбірек білу";
 
 /* This is the message for the Header Card under the AI Controls settings section. */
-"Settings.AIControls.HeaderCard.Message.v151" = "Бұған ЖИ жақсартылған мүмкіндіктерді пайдалану керек пе, жоқ па деген сұрақ кіреді.";
+"Settings.AIControls.HeaderCard.Message.v151" = "ЖИ негізіндегі мүмкіндіктерді пайдалану-пайдаланбауды да өзіңіз шешесіз.";
 
 /* This is the title for the Header Card under the AI Controls settings section. %@ is the app name (e.g. Firefox). */
-"Settings.AIControls.HeaderCard.Title.v151" = "%@ ішінде сізде әрқашан таңдау мүмкіндігіңіз бар";
+"Settings.AIControls.HeaderCard.Title.v151" = "%@ қолданбасында таңдауды әрқашан өзіңіз жасайсыз";
 
 /* In the settings menu, in the General section, this is the title for the AI Controls settings section */
 "Settings.AIControls.Title.v150" = "ЖИ басқару элементтері";
 
 /* Section description in Appearance settings for middle button configuration of the bottom toolbar. */
-"Settings.Appearance.NavigationToolbar.Description.v145" = "Сайманар панелі ортасындағы батырманы өзгертеді.";
+"Settings.Appearance.NavigationToolbar.Description.v145" = "Құралдар панелінің ортасындағы батырманы өзгертеді.";
 
 /* Section header title in Appearance settings that configures the middle button of the bottom toolbar. */
-"Settings.Appearance.NavigationToolbar.SectionHeader.v145" = "Саймандар панелінің батырмасы";
+"Settings.Appearance.NavigationToolbar.SectionHeader.v145" = "Құралдар панелінің батырмасы";
 
 /* Default section header title under page zoom settings. Indicates the default value for all websites */
-"Settings.Appearance.Zoom.Default.Title.v140" = "Бастапқы";
+"Settings.Appearance.Zoom.Default.Title.v140" = "Әдепкі";
 
 /* Button to reset specific zoom site levels back to default */
 "Settings.Appearance.Zoom.Reset.Button.v140" = "Сайт баптауларын қалпына келтіру";
@@ -155,10 +155,10 @@
 "Settings.Appearance.Zoom.SectionHeader.v140" = "Масштаб баптаулары";
 
 /* Specific site settings section footer title under page zoom settings. Explain how to add elements to the list */
-"Settings.Appearance.Zoom.SpecificSiteZoom.Footer.v140" = "Бұл тізімге қосу үшін сайтқа кіріп, мәзірден бет масштабын реттеңіз";
+"Settings.Appearance.Zoom.SpecificSiteZoom.Footer.v140" = "Осы тізімге сайт қосу үшін оны ашып, мәзірден бет масштабын реттеңіз";
 
 /* Specific site settings section header title under page zoom settings. List all websites with custom zoom level */
-"Settings.Appearance.Zoom.SpecificSiteZoom.Title.v140" = "Арнайы сайт баптаулары";
+"Settings.Appearance.Zoom.SpecificSiteZoom.Title.v140" = "Жеке сайттардың баптаулары";
 
 /* Page zoom settings title in Appearance settings */
 "Settings.Appearance.Zoom.Title.v140" = "Бет масштабы";
@@ -173,16 +173,16 @@
 "Settings.AutofillCreditCard.Title.v122" = "Төлем әдістері";
 
 /* In the settings menu, in the Autoplay customization section, this label indicates that selecting this will allow audio and video content to autoplay. */
-"Settings.Autoplay.AllowAudioAndVideo.v137" = "Аудио мен видеоны рұқсат ету";
+"Settings.Autoplay.AllowAudioAndVideo.v137" = "Аудио мен видеоға рұқсат беру";
 
 /* In the settings menu, in the Autoplay customization section, this label indicates that selecting this will block audio from autoplaying. */
-"Settings.Autoplay.BlockAudio.v137" = "Аудионы блоктау";
+"Settings.Autoplay.BlockAudio.v137" = "Аудионы бұғаттау";
 
 /* In the settings menu, in the Autoplay customization section, this label indicates that selecting this will block audio and video content from autoplaying. */
-"Settings.Autoplay.BlockAudioAndVideo.v137" = "Аудио мен видеоны блоктау";
+"Settings.Autoplay.BlockAudioAndVideo.v137" = "Аудио мен видеоны бұғаттау";
 
 /* In the settings menu, in the Autoplay customization section, this label indicates that selecting this will block audio and video content from autoplaying. */
-"Settings.Autoplay.Footer.v137" = "Автоойнату параметрлері тек жаңадан ашылған бесстерге іске асырылады. Қолданба қайта іске қосылғанға дейін өзгертулерді ашық беттер үшін іске асыру мүмкін емес.";
+"Settings.Autoplay.Footer.v137" = "Автоойнату баптаулары жаңадан ашылған беттерге ғана қолданылады. Ашық беттерге қолдану үшін қолданбаны қайта іске қосу керек.";
 
 /* In the settings menu, this label indicates that there is an option of customizing the Autoplay behaviour. */
 "Settings.Autoplay.SettingsTitle.v137" = "Автоойнату";
@@ -191,7 +191,7 @@
 "Settings.BoolSetting.LearnMoreAction.v157" = "Көбірек білу";
 
 /* Description text for the Ad Blocker toggle in the Browsing settings page, explaining its purpose and a tip for troubleshooting broken sites. */
-"Settings.Browsing.AdBlocker.Description.v155" = "Жарнамалар мен жарнамаға қатысты трекерлерді азайтады. Егер сайт бұзылған болып көрінсе, мұны сөндіріп көріңіз.";
+"Settings.Browsing.AdBlocker.Description.v155" = "Жарнамалар мен жарнамаға қатысты трекерлерді азайтады. Сайт дұрыс жұмыс істемесе, бұл мүмкіндікті сөндіріп көріңіз.";
 
 /* Link text below the Ad Blocker toggle description that opens a support page with more information. */
 "Settings.Browsing.AdBlocker.LearnMore.v155" = "Көбірек білу";
@@ -209,7 +209,7 @@
 "Settings.Browsing.Content.v153" = "Мазмұны";
 
 /* This is the title for Links customization under the Browsing settings section. */
-"Settings.Browsing.Links.v137" = "Сiлтемелер";
+"Settings.Browsing.Links.v137" = "Сілтемелер";
 
 /* This is the title for Media customization under the Browsing settings section. */
 "Settings.Browsing.Media.v137" = "Мультимедиа";
@@ -227,25 +227,25 @@
 "Settings.CrashReports.Message.v136" = "Бұл браузердегі ақауларды анықтауға және түзетуге көмектеседі.";
 
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending crash reports. */
-"Settings.CrashReports.Title.v135" = "Құлау хабарламаларын автоматты түрде жіберу";
+"Settings.CrashReports.Title.v135" = "Браузердің істен шығуы туралы есептерді автоматты түрде жіберу";
 
 /* Title for a link that explains how Mozilla send daily usage ping. */
 "Settings.DailyUsagePing.Link.v136" = "Көбірек білу";
 
 /* On the Settings screen, this is the subtitle text for a toggle which controls sending daily usage ping. %@ is the company name (e.g. Mozilla). */
-"Settings.DailyUsagePing.Message.v135" = "Бұл %@ белсенді пайдаланушылар санын бағалауға көмектеседі.";
+"Settings.DailyUsagePing.Message.v135" = "Бұл %@ ұйымына белсенді пайдаланушылар санын бағалауға көмектеседі.";
 
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
-"Settings.DailyUsagePing.Title.v135" = "Күнделікті пайдалану пингі";
+"Settings.DailyUsagePing.Title.v135" = "Күнделікті пайдалану деректерін жіберу";
 
 /* Body of the disconnect confirmation dialog. Explains that syncing stops but local browsing data is preserved on the device. %@ is the app name (e.g. Firefox). */
-"Settings.Disconnect.Alert.Body.v162" = "%@ бұл құрылғыны тіркелгіңізбен синхрондауды тоқтатады. Шолу деректеріңіз осы құрылғыда қалады.";
+"Settings.Disconnect.Alert.Body.v162" = "%@ қолданбасы осы құрылғы мен тіркелгіңіз арасындағы синхрондауды тоқтатады. Шолу деректеріңіз осы құрылғыда сақталады.";
 
 /* Title of the confirmation dialog to disconnect the device from the user's account. */
 "Settings.Disconnect.Alert.Title.v162" = "Байланысты үзу керек пе?";
 
 /* Button in account settings that opens a confirmation dialog to disconnect the device and no longer sync it with the user's account. */
-"Settings.Disconnect.Button.Title.v162" = "Байланысты үзу керек пе?";
+"Settings.Disconnect.Button.Title.v162" = "Байланысты үзу…";
 
 /* Title displayed in header of the FxA settings panel. */
 "Settings.FxA.Title.v119" = "Тіркелгі";
@@ -254,28 +254,28 @@
 "Settings.Home.Option.Wallpaper.WrexhamBrandTitle.v155" = "Wrexham A.F.C.";
 
 /* This is the description for the setting that toggles Sync related notifications in the settings menu under the Notifications section. */
-"Settings.Notifications.SyncNotificationsStatus.v112" = "Бұл беттерді қабылдау және басқа құрылғыда жүйеге кірген кезде хабарландыру алу үшін іске қосулы болуы керек.";
+"Settings.Notifications.SyncNotificationsStatus.v112" = "Беттерді қабылдау және басқа құрылғыдан тіркелгіге кіргенде хабарландыру алу үшін бұл баптауды қосу керек.";
 
 /* This is the title for the setting that toggles Sync related notifications in the settings menu under the Notifications section. */
 "Settings.Notifications.SyncNotificationsTitle.v112" = "Синхрондау";
 
 /* This is the footer title informing the user needs to turn on notifications in iOS Settings. Both %1$@ and %2$@ are the app name (e.g. Firefox). */
-"Settings.Notifications.SystemNotificationsDisabledMessage.v112" = "Сіз барлық %1$@ хабарландыруларын сөндірдіңіз. Құрылғы Баптаулары > Хабарландырулар > %2$@ тармағына өту арқылы оларды іске қосыңыз.";
+"Settings.Notifications.SystemNotificationsDisabledMessage.v112" = "%1$@ қолданбасының барлық хабарландыруын сөндірдіңіз. Оларды қайта қосу үшін құрылғыдағы «Баптаулар > Хабарландырулар > %2$@» тармағына өтіңіз";
 
 /* This is the description for the setting that toggles Tips and Features feature in the settings menu under the Notifications section. %@ is the app name (e.g. Firefox). */
-"Settings.Notifications.TipsAndFeaturesNotificationsStatus.v112" = "Пайдалы мүмкіндіктері және %@ мүмкіндігін барынша пайдалану туралы біліңіз.";
+"Settings.Notifications.TipsAndFeaturesNotificationsStatus.v112" = "Пайдалы мүмкіндіктермен танысып, %@ қолданбасын тиімді пайдалануды үйреніңіз.";
 
 /* This is the title for the setting that toggles Tips and Features feature in the settings menu under the Notifications section. */
 "Settings.Notifications.TipsAndFeaturesNotificationsTitle.v112" = "Кеңестер мен мүмкіндіктер";
 
 /* In the settings menu, in the Privacy section, this is the title for Notifications customization section. */
-"Settings.Notifications.Title.v112" = "Хабарламалар";
+"Settings.Notifications.Title.v112" = "Хабарландырулар";
 
 /* This is the title informing the user that they need to turn on notifications in iOS Settings. %@ is the app name (e.g. Firefox). */
-"Settings.Notifications.TurnOnNotificationsMessage.v112" = "%@ хабарландыруларын қосу үшін құрылғы Баптауларына өтіңіз";
+"Settings.Notifications.TurnOnNotificationsMessage.v112" = "%@ қолданбасына хабарландыруларды қосу үшін құрылғы баптауларына өтіңіз";
 
 /* This is the title informing the user that they need to turn on notifications in iOS Settings. */
-"Settings.Notifications.TurnOnNotificationsTitle.v112" = "Хабарламаларды іске қосу";
+"Settings.Notifications.TurnOnNotificationsTitle.v112" = "Хабарландыруларды қосу";
 
 /* Show Firefox Browser Privacy Notice page from the Privacy section in the settings. See https://www.mozilla.org/privacy/firefox/ */
 "Settings.PrivacyNotice.Title.v137" = "Жекелік ескертуі";
@@ -284,13 +284,13 @@
 "Settings.Rollouts.Link.v148" = "Көбірек білу";
 
 /* A short description that explains that Mozilla may change features remotely. %@ is the app name (e.g. Firefox). */
-"Settings.Rollouts.Message.v148" = "%@ жаңартулар арасында мүмкіндіктерді, өнімділікті және тұрақтылықты жақсартады. Өзгерістер қашықтан іске асырылады.";
+"Settings.Rollouts.Message.v148" = "%@ қолданбасы жаңартулар арасында мүмкіндіктерді, өнімділік пен тұрақтылықты жақсартады. Өзгерістер қашықтан қолданылады.";
 
 /* Label used as a toggle item in Settings. When this is off, the user is opting out of all rollouts. */
-"Settings.Rollouts.Title.v148" = "Қашықтан жақсартуларға рұқсат беру";
+"Settings.Rollouts.Title.v148" = "Қашықтан жақсартуға рұқсат беру";
 
 /* In the settings menu, in the General section, this is the title for the option that allows user to disable the autohide feature of the tab and address bar. */
-"Settings.ScrollToHideTabAndAddressBar.Title.v138" = "Бетті және адрестік жолақты жасыру үшін айналдырыңыз";
+"Settings.ScrollToHideTabAndAddressBar.Title.v138" = "Айналдырғанда бет пен адрес жолағын жасыру";
 
 /* Accessibility label for default search engine setting. */
 "Settings.Search.Accessibility.DefaultSearchEngine.v121" = "Негізгі іздеу жүйесі";
@@ -305,13 +305,13 @@
 "Settings.Search.DefaultSearchEngine.Title.v121" = "Негізгі іздеу жүйесі";
 
 /* Title for the `Suggestions from Search Engines` settings section in the Search page in the Settings menu. */
-"Settings.Search.EnginesSuggestions.Title.v124" = "Іздеу жүйелерінен ұсыныстар";
+"Settings.Search.EnginesSuggestions.Title.v124" = "Іздеу жүйелерінің ұсыныстары";
 
 /* In the Search settings, this is the description that describes the Google Lens feature */
 "Settings.Search.GoogleLens.Description.v153" = "Іздеу үшін суреттерді Google-ға жіберу.";
 
 /* In the Search settings, this is the disclaimer underneath the Google Lens settings toggle that explains the conditions required for Google Lens to be available. */
-"Settings.Search.GoogleLens.Footnote.v153" = "Тек Google жоғарыда іске қосылған кезде және шолу кезінде белсенді іздеу жүйесі болған кезде ғана қолжетімді.";
+"Settings.Search.GoogleLens.Footnote.v153" = "Google жоғарыдағы тізімде қосулы болса және шолу кезінде сол іздеу жүйесін пайдаланып отырсаңыз ғана қолжетімді.";
 
 /* In the Search settings, this is the title that describes the Google Lens feature */
 "Settings.Search.GoogleLens.Title.v153" = "Google Lens";
@@ -320,40 +320,40 @@
 "Settings.Search.PageTitle.v121" = "Іздеу";
 
 /* Description for `Show in Private Sessions` toggle, located in `Suggestions from Search Engines` section in the Search page in the Settings menu. */
-"Settings.Search.PrivateSession.Description.v125" = "Жекелік сеанстарда іздеу жүйелерінің ұсыныстарын көрсету";
+"Settings.Search.PrivateSession.Description.v125" = "Жекелік шолу сеанстарында іздеу жүйелерінің ұсыныстарын көрсету";
 
 /* Label for toggle. Explains that in private browsing mode, the search suggestions which appears at the top of the search bar, can be toggled on or off. Located in `Suggestions from Search Engines` and `Address Bar - Firefox Suggest` sections in the Search page in the Settings menu. */
-"Settings.Search.PrivateSession.Setting.v124" = "Жекелік сессияларда көрсету";
+"Settings.Search.PrivateSession.Setting.v124" = "Жекелік шолу сеанстарында көрсету";
 
 /* Label for the `show search suggestions` setting, in the Search Settings page. */
 "Settings.Search.ShowSuggestions.v121" = "Іздеу ұсыныстарын көрсету";
 
 /* In the Search page of the Settings menu, the title for the Firefox Suggest settings section. */
-"Settings.Search.Suggest.AddressBarSetting.Title.v124" = "Адрес жолағы - Firefox Suggest";
+"Settings.Search.Suggest.AddressBarSetting.Title.v124" = "Адрес жолағы — Firefox Suggest";
 
 /* In the search page of the Settings menu, the title for the link to the SUMO Page about Firefox Suggest. */
 "Settings.Search.Suggest.LearnAboutSuggestions.v124" = "Firefox Suggest туралы көбірек білу";
 
 /* Description for `Show in Private Sessions` toggle, located in `Address Bar - Firefox Suggest` section in the Search page in the Settings menu. */
-"Settings.Search.Suggest.PrivateSession.Description.v125" = "Жекелік сеанстарда Firefox Suggest ұсыныстарын көрсету";
+"Settings.Search.Suggest.PrivateSession.Description.v125" = "Жекелік шолу сеанстарында Firefox Suggest ұсыныстарын көрсету";
 
 /* In the Search page of the Settings menu, the title for the setting to enable search browsing history. */
 "Settings.Search.Suggest.SearchBrowsingHistory.Title.v124" = "Шолу тарихынан іздеу";
 
 /* In the Search page of the Settings menu, the title for the setting to enable search bookmarks. */
-"Settings.Search.Suggest.SearchSearchBookmarks.Title.v124" = "Бетбелгілер ішінен іздеу";
+"Settings.Search.Suggest.SearchSearchBookmarks.Title.v124" = "Бетбелгілерден іздеу";
 
 /* In the Search page of the Settings menu, the title for the setting to enable synced tabs. */
 "Settings.Search.Suggest.SearchSyncedTabs.Title.v124" = "Синхрондалған беттерден іздеу";
 
 /* In the Search page of the Settings menu, the description for the setting to enable Suggestions from Firefox. %@ is the app name (e.g. Firefox). - Firefox. */
-"Settings.Search.Suggest.ShowNonSponsoredSuggestions.Description.v124.v2" = "Сіздің іздеуіңізге қатысты %@ ұсыныстарын алыңыз";
+"Settings.Search.Suggest.ShowNonSponsoredSuggestions.Description.v124.v2" = "Іздеу сұрауыңызға қатысты ұсыныстарды %@ қолданбасынан алыңыз";
 
 /* In the Search page of the Settings menu, the title for setting to enable Suggestions from the web in Firefox. */
-"Settings.Search.Suggest.ShowNonSponsoredSuggestions.Title.v124.v2" = "Интернеттен ұсыныстар";
+"Settings.Search.Suggest.ShowNonSponsoredSuggestions.Title.v124.v2" = "Вебтен алынған ұсыныстар";
 
 /* In the Search page of the Settings menu, the description for the setting to enable Suggestions from sponsors. %@ is the app name (e.g. Firefox). - Firefox. */
-"Settings.Search.Suggest.ShowSponsoredSuggestions.Description.v124" = "Кездейсоқ демеушілік ұсыныстармен %@ өніміне қолдау көрсету";
+"Settings.Search.Suggest.ShowSponsoredSuggestions.Description.v124" = "Ара-тұра демеушілік ұсыныстарды көрсету арқылы %@ қолданбасын қолдаңыз";
 
 /* In the Search page of the Settings menu, the title for the setting to enable Suggestions from sponsors. */
 "Settings.Search.Suggest.ShowSponsoredSuggestions.Title.v124" = "Демеушілердің ұсыныстары";
@@ -365,28 +365,28 @@
 "Settings.Studies.Link.v148" = "Көбірек білу";
 
 /* A short description that explains that Mozilla is running studies */
-"Settings.Studies.Message.v136" = "Мүмкіндіктер мен идеяларды барлығына шығарар алдында қолданып көріңіз.";
+"Settings.Studies.Message.v136" = "Мүмкіндіктер мен идеяларды баршаға ашылмай тұрып сынап көріңіз.";
 
 /* A short description that explains that Mozilla is running studies. %@ is the app name (e.g. Firefox). */
-"Settings.Studies.Message.v148" = "%@ мүмкіндіктерді сынау үшін пайдаланушыларды кездейсоқ таңдайды, бұл барлығы үшін сапаны жақсартуға көмектеседі.";
+"Settings.Studies.Message.v148" = "%@ браузері мүмкіндіктерді сынау үшін пайдаланушыларды кездейсоқ таңдайды. Бұл браузердің сапасын баршаға жақсартуға көмектеседі.";
 
 /* Label used as a toggle item in Settings. When this is off, the user is opting out of all studies. */
-"Settings.Studies.Title.v136" = "Зерттеулерді орнату және жөнелту";
+"Settings.Studies.Title.v136" = "Зерттеулерді орнату және іске қосу";
 
 /* Label used as a toggle item in Settings. When this is off, the user is opting out of all studies. */
-"Settings.Studies.Title.v148" = "Мүмкіндіктерді зерттеулерге рұқсат беру";
+"Settings.Studies.Title.v148" = "Мүмкіндіктерді зерттеуге рұқсат беру";
 
 /* This is the footer text for the setting that toggles the Summarize feature under the Summarize settings section. */
-"Settings.Summarize.FooterTitle.v142" = "Беттерді қорытындылауға қол жеткізуді қамтамасыз етеді.";
+"Settings.Summarize.FooterTitle.v142" = "Беттерді қорытындылауға мүмкіндік береді.";
 
 /* This is the footer text for the gestures features under the Summarize settings section. */
 "Settings.Summarize.GesturesSection.FooterTitle.v142" = "Бетті қорытындылау үшін құрылғыңызды жан-жаққа сілкіңіз.";
 
 /* This is the title for the setting that toggles the Shake Gesture feature under the Summarize settings section. */
-"Settings.Summarize.GesturesSection.ShakeGestureTitle.v142" = "Қорытындылау үшін сілкіңіз";
+"Settings.Summarize.GesturesSection.ShakeGestureTitle.v142" = "Сілку арқылы қорытындылау";
 
 /* This is the section title for the gestures features under the Summarize settings section. */
-"Settings.Summarize.GesturesSection.Title.v142" = "Ым қимылдар";
+"Settings.Summarize.GesturesSection.Title.v142" = "Ым-қимылдар";
 
 /* The title for the language choose section for the summarizer inside the Summarize settings. */
 "Settings.Summarize.LanguageSection.Title.v149" = "Тіл";
@@ -398,37 +398,37 @@
 "Settings.Summarize.SummarizePagesTitle.v142" = "Беттерді қорытындылау";
 
 /* In the settings menu, in the General section, this is the title for the Summarize settings section. */
-"Settings.Summarize.Title.v142" = "Беттер қорытындылары";
+"Settings.Summarize.Title.v142" = "Бет қорытындылары";
 
 /* Body of the sync update banner in account settings. Explains that the user's sync preferences affect only the current device. */
-"Settings.Sync.UpdateBanner.Body.v162" = "Синхрондау таңдауларыңыз енді тек осы құрылғыға қолданылады.";
+"Settings.Sync.UpdateBanner.Body.v162" = "Синхрондау баптаулары енді тек осы құрылғыға қолданылады.";
 
 /* Link in the sync update banner in account settings that opens more information about sync choices applying only to the current device. */
 "Settings.Sync.UpdateBanner.LearnMore.v162" = "Көбірек білу…";
 
 /* Title of the dismissible banner above Manage Account & Devices in account settings, announcing that sync choices now apply only to this device. */
-"Settings.Sync.UpdateBanner.Title.v162" = "Синхрондауды жаңарту";
+"Settings.Sync.UpdateBanner.Title.v162" = "Синхрондаудағы өзгеріс";
 
 /* Title for a link that explains how Mozilla send technical and interaction data. */
 "Settings.TechnicalData.Link.v136" = "Көбірек білу";
 
 /* On the Settings screen, this is the subtitle text for a toggle which controls sending technical and interaction data. %@ is the app name (e.g. Firefox). */
-"Settings.TechnicalData.Message.v136" = "Құрылғыңыз, жабдық конфигурациясы және пайдалану туралы деректер %@ мүмкіндіктерін, өнімділігін мен тұрақтылығын жақсартуға көмектеседі.";
+"Settings.TechnicalData.Message.v136" = "Құрылғыңыз, жабдық баптаулары және пайдалану туралы деректер %@ қолданбасының мүмкіндіктерін, өнімділігі мен тұрақтылығын жақсартуға көмектеседі.";
 
 /* On the Settings screen, this is the title text for a toggle which controls sending technical and interaction data. */
 "Settings.TechnicalData.Title.v136" = "Техникалық және өзара әрекеттесу деректерін жіберу";
 
 /* Terms of Use settings section title */
-"Settings.TermsOfUse.Title.v137" = "Қолдану шарттары";
+"Settings.TermsOfUse.Title.v137" = "Пайдалану шарттары";
 
 /* In the Appearance settings menu, in the Toolbar Button section, this label indicates that selecting this will make the home button appear in the middle of the navigation toolbar. */
-"Settings.Toolbar.Navigation.MiddleButton.Home.v145" = "Үй беті";
+"Settings.Toolbar.Navigation.MiddleButton.Home.v145" = "Басты бет";
 
 /* In the Appearance settings menu, in the Toolbar Button section, this label indicates that selecting this will make the New Tab button appear in the middle of the navigation toolbar. */
 "Settings.Toolbar.Navigation.MiddleButton.NewTab.v145" = "Жаңа бет";
 
 /* Footer text below the auto-translate toggle in the Translation settings screen. */
-"Settings.Translation.AutoTranslate.Footer.v151" = "Беттерді сіз қалаған тілге автоматты түрде аударады.";
+"Settings.Translation.AutoTranslate.Footer.v151" = "Беттерді тізімде бірінші тұрған тілге автоматты түрде аударады.";
 
 /* Title for the auto-translate toggle in the Translation settings screen. */
 "Settings.Translation.AutoTranslate.Title.v151" = "Автоматты түрде аудару";
@@ -446,13 +446,13 @@
 "Settings.Translation.PreferredLanguages.DeviceLanguage.v151" = "Құрылғы тілі";
 
 /* Footer text below the preferred languages list in the Translation settings screen. */
-"Settings.Translation.PreferredLanguages.Footer.v151" = "Аударма жасаған кезде осы тілдерден таңдау.";
+"Settings.Translation.PreferredLanguages.Footer.v151" = "Аудару кезінде осы тілдердің бірін таңдауға болады.";
 
 /* VoiceOver custom action label on a preferred language row in the Translation settings screen, used to remove that language from the list. */
 "Settings.Translation.PreferredLanguages.RemoveLanguageA11yAction.v151" = "Өшіру";
 
 /* Section header for the preferred languages list in the Translation settings screen. */
-"Settings.Translation.PreferredLanguages.SectionTitle.v151" = "Таңдамалы тілдер";
+"Settings.Translation.PreferredLanguages.SectionTitle.v151" = "Таңдалған тілдер";
 
 /* This is the section title text for the the Translation feature under the Translation settings section. */
 "Settings.Translation.SectionTitle.v145" = "Аударма баптаулары";
@@ -467,25 +467,25 @@
 "Settings.Translation.Title.v145" = "Аударма";
 
 /* Footer text below the enable toggle in the Translation settings screen. */
-"Settings.Translation.ToggleFooter.v151" = "Аударманы саймандар панелі мен мәзірден өшіру үшін осыны сөндіріңіз.";
+"Settings.Translation.ToggleFooter.v151" = "Аударманы құралдар панелі мен мәзірден өшіру үшін бұл мүмкіндікті сөндіріңіз.";
 
 /* This is the title for the setting that toggles the Translation feature that allows users to translate web pages under the Translation settings section. */
-"Settings.Translation.ToggleTitle.v145" = "Аудармаларды іске қосу";
+"Settings.Translation.ToggleTitle.v145" = "Аударманы қосу";
 
 /* Text displayed on the locations screen when the app loads a list of locations for the user to pick from. “Locations” here means the locations of VPN servers the user can connect to. */
-"VPN.LocationPicker.FindingLocationsText.v160" = "Орналасулар ізделуде…";
+"VPN.LocationPicker.FindingLocationsText.v160" = "Сервер орындарының тізімі жүктелуде…";
 
 /* Subtitle text shown on the VPN location picker screen when the app fails to load a list of locations. Suggests the user try loading the list of locations again soon. “Locations” here means the locations of VPN servers the user can connect to. */
 "VPN.LocationPicker.NoLocationsSubtitle.v162" = "Бірнеше минуттан кейін қайталап көріңіз.";
 
 /* Title shown on the VPN location picker screen when the app fails to load a list of locations. “Locations” here means the locations of VPN servers the user can connect to. */
-"VPN.LocationPicker.NoLocationsTitle.v162" = "Орындарды жүктеу мүмкін болмады";
+"VPN.LocationPicker.NoLocationsTitle.v162" = "VPN серверлерінің орындары жүктелмеді";
 
 /* Option in the VPN server location list. Choosing it lets the app pick the server with the fastest connection. */
 "VPN.LocationPicker.RecommendedMainText.v160" = "Ұсынылатын";
 
 /* Description below the Recommended option in the VPN server location list. %1$@ is the app name (for example, Firefox). */
-"VPN.LocationPicker.RecommendedSubText.v160" = "%1$@ ең жылдам орналасқан жерді табады.";
+"VPN.LocationPicker.RecommendedSubText.v160" = "%1$@ ең жылдам қосылым беретін сервер орнын табады.";
 
 /* Announced by VoiceOver on the VPN settings screen when the VPN finishes connecting after the user turns on the VPN switch. */
 "VPN.Settings.Connected.v161" = "VPN қосылды";
@@ -494,22 +494,22 @@
 "VPN.Settings.Connecting.v160" = "Қосылуда…";
 
 /* Read aloud by VoiceOver for the Data Limit section on the VPN settings screen. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit, both in gigabytes (for example, “1.0 of 5.0 gigabytes used”). The second sentence explains that the user’s free monthly VPN data resets on the first day of each month. */
-"VPN.Settings.DataLimit.AccessibilityValue.v161" = "%1$@/%2$@ гигабайт пайдаланылды. Әр айдың бірінші күнінде қалпына келтіріледі.";
+"VPN.Settings.DataLimit.AccessibilityValue.v161" = "%2$@ гигабайттың %1$@ гигабайты пайдаланылды. Лимит ай сайын бірінші күні жаңартылады.";
 
 /* Footer below the Data Limit section on the VPN settings screen. Explains when the user's free VPN data resets. %1$@ is the monthly limit in gigabytes (for example, 5.0). “GB” stands for gigabytes. */
-"VPN.Settings.DataLimitResetFooter.v160" = "Әр айдың бірінші күнінде %1$@ ГБ шамасына қалпына келтіріледі";
+"VPN.Settings.DataLimitResetFooter.v160" = "Әр айдың бірінші күні деректер көлемі %1$@ ГБ-қа дейін жаңартылады";
 
 /* Title of the section on the VPN settings screen that shows how much of the user's free monthly VPN data they have used. */
-"VPN.Settings.DataLimitTitle.v160" = "Деректер шегі";
+"VPN.Settings.DataLimitTitle.v160" = "Деректер лимиті";
 
 /* Read aloud by VoiceOver for the data usage on the VPN settings screen. Same as the visible text, but with “gigabytes” written out instead of “GB”. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit (for example, “1.0 of 5.0 gigabytes used”). */
-"VPN.Settings.DataUsage.AccessibilityLabel.v160" = "%1$@/%2$@ гигабайт пайдаланылды";
+"VPN.Settings.DataUsage.AccessibilityLabel.v160" = "%2$@ гигабайттың %1$@ гигабайты пайдаланылды";
 
 /* Shown next to the Data Limit title on the VPN settings screen. %1$@ is the amount of VPN data used this month and %2$@ is the monthly limit, both in gigabytes (for example, “1.0 of 5.0 GB used”). “GB” stands for gigabytes. */
 "VPN.Settings.DataUsage.v160" = "%1$@/%2$@ ГБ пайдаланылды";
 
 /* Short description below the title at the top of the VPN settings screen. Explains what the VPN does. */
-"VPN.Settings.Description.v160" = "Қоғамдық Wi-Fi желісінде болсаңыз да, орналасқан жеріңізді жасыру арқылы қосымша қорғаныспен шолыңыз.";
+"VPN.Settings.Description.v160" = "Жалпыға ортақ Wi-Fi желісінде де орналасқан жеріңізді жасырып, шолу кезінде қосымша қорғана аласыз.";
 
 /* Link below the description at the top of the VPN settings screen. Tapping it opens a support article about the VPN. */
 "VPN.Settings.LearnMore.v160" = "Көбірек білу…";
@@ -518,7 +518,7 @@
 "VPN.Settings.LocationRecommended.v160" = "Ұсынылатын";
 
 /* Used in two places: as the name of a row on the VPN settings screen, and as the title of the screen that row opens. On that screen, the user picks which VPN server location (country or region) to connect through. “Location” means the VPN server’s location, not the user’s own location. */
-"VPN.Settings.LocationTitle.v160" = "Орналасу";
+"VPN.Settings.LocationTitle.v160" = "Сервер орны";
 
 /* VPN status shown when the VPN is not connected. Used in two places: on the right side of the VPN row in the Privacy section of Settings, and on the small capsule-shaped VPN status indicator. */
 "VPN.Settings.StatusOff.v160" = "Сөндірулі";
@@ -527,10 +527,10 @@
 "VPN.Settings.StatusOn.v160" = "Іске қосулы";
 
 /* VPN status shown when the VPN is temporarily paused. Used in two places: on the right side of the VPN row in the Privacy section of Settings, and on the small capsule-shaped VPN status indicator. */
-"VPN.Settings.StatusPaused.v160" = "Аялдатылған";
+"VPN.Settings.StatusPaused.v160" = "Кідіртілген";
 
 /* Name of the VPN row in the Privacy section of Settings. Also used as the title of the VPN settings screen. */
-"VPN.Settings.Title.v160" = "Кіріктірілген VPN";
+"VPN.Settings.Title.v160" = "Кірістірілген VPN";
 
 /* Used in two places: as the label for the toggle switch on the VPN settings screen that turns the VPN on or off, and as the label on the small capsule-shaped VPN status indicator, where it appears together with the current status (On, Off or Paused). */
 "VPN.Settings.ToggleTitle.v160" = "VPN";

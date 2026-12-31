@@ -1,0 +1,6 @@
+/* On the Privacy Dashboard popup, the title text for the bar & label showing how many fingerprinter's we've blocked. */
+"PrivacyDashboard.Fingerprinters.v155" = "Dinoerien roudoù niverel";
+
+/* On the Privacy Dashboard popup, the text for the footer of the page. The first placeholder (%1$@) is the total number of trackers we've blocked, in a localized format (provided by Swift's built in number localization). The second placeholder (%2$@) will be a date in DD/MM/YY format, and will denote the date we've started blocking trackers for the user. */
+"PrivacyDashboard.TotalTrackersBlockedSince.v155" = "%1$@ abaoe %2$@ 🎉";
+

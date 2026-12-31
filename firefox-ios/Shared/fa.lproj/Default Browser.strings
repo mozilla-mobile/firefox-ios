@@ -29,7 +29,7 @@
 "DefaultBrowserOnboarding.Button" = "برو به تنظیمات";
 
 /* Description for default browser onboarding card. */
-"DefaultBrowserOnboarding.Description1" = "۱. برو به تنظیمات";
+"DefaultBrowserOnboarding.Description1" = "۱. به تنظیمات بروید";
 
 /* Description for default browser onboarding card. */
 "DefaultBrowserOnboarding.Description2" = "۲. برنامه مرورگر پیش‌فرض را لمس کنید";

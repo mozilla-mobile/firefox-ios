@@ -125,7 +125,7 @@
 "Settings.AIControls.BlockAIEnhancementsTitle.v151" = "Chặn cải tiến AI";
 
 /* In the AI Controls settings, this is the text that appears when you have turned on the Block AI Enhancements toggle */
-"Settings.AIControls.BlockedInformation.v151" = "Các tính năng nâng cao AI mới và hiện tại đều bị chặn theo mặc định. Mở khoá các tính năng cụ thể bên dưới.";
+"Settings.AIControls.BlockedInformation.v151" = "Các cải tiến AI mới và hiện tại đều bị chặn theo mặc định. Mở khoá các tính năng cụ thể bên dưới.";
 
 /* This is the text for the link in the Header Card under the AI Controls settings section that links to more information. */
 "Settings.AIControls.HeaderCard.Link.v151" = "Tìm hiểu thêm";

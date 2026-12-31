@@ -1,8 +1,8 @@
 /* Displayed in a CFR help message to inform users about the availability of Relay email masking features now being available on mobile. %@ is the name of the app (e.g. 'Firefox') */
-"RelayMask.RelayEmailMaskAvailableCFR.v146" = "Жаңа! %@ Relay эл. пошта маскалары енді ұялы телефонда қолжетімді.";
+"RelayMask.RelayEmailMaskAvailableCFR.v146" = "Жаңа! %@ Relay эл. пошта маскалары енді мобильді құрылғыларда қолжетімді.";
 
 /* Message displayed to users when they attempt to generate a new Relay email mask but they have reached their free tier 5 mask limit, and so an existing mask is chosen for them randomly. */
-"RelayMask.RelayEmailMaskFreeTierLimitReached.v147" = "Сіз 5 тегін эл. пошта маскасын пайдаландыңыз, сондықтан қайта пайдалануыңыз үшін біреуін таңдадық.";
+"RelayMask.RelayEmailMaskFreeTierLimitReached.v147" = "Бес тегін эл. пошта маскасының бәрін пайдаландыңыз. Қайта қолдануыңыз үшін солардың бірін таңдадық.";
 
 /* Generic error message displayed to users when an unexpected error occurs while attempting to generate a Relay email mask. */
 "RelayMask.RelayEmailMaskGenericErrorMessage.v146" = "Эл. пошта маскалары қазір қолжетімді емес. Бірнеше минуттан кейін әрекетті қайталаңыз.";
@@ -11,7 +11,7 @@
 "RelayMask.RelayEmailMaskInsertedA11yAnnouncement.v147" = "Эл. пошта маскасы кірістірілді";
 
 /* Detailed informational label to explain the Relay anonymous email masking feature to users, and warn that some websites may not support that functionality. */
-"RelayMask.RelayEmailMaskSettingsDetailInfo.v147" = "Кіріс жәшігін спамнан қорғау үшін нақты эл. поштаңызды жасырыңыз. Кейбір сайттар эл. пошта маскаларына қолдау көрсетпейді.";
+"RelayMask.RelayEmailMaskSettingsDetailInfo.v147" = "Кіріс жәшігін спамнан қорғау үшін нақты эл. пошта адресіңізді жасырыңыз. Кейбір сайттар эл. пошта маскаларын қолдамайды.";
 
 /* Website link title that takes users to a website to learn additional information about the Relay email mask feature. */
 "RelayMask.RelayEmailMaskSettingsLearnMore.v146" = "Көбірек білу";

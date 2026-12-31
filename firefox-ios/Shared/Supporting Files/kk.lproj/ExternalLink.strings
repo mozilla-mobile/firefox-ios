@@ -2,7 +2,7 @@
 "ExternalLink.ExternalInvalidLinkMessage.v136" = "Бұл сілтемені ашу үшін қажетті қолданба табылмады.";
 
 /* Question shown to user when tapping a mail link that opens the external app for those. */
-"ExternalLink.ExternalMailLinkConfirmation.v136" = "Элю поштаны әдепкі пошта қолданбасында ашу керек пе?";
+"ExternalLink.ExternalMailLinkConfirmation.v136" = "Электрондық хатты әдепкі пошта қолданбасында ашу керек пе?";
 
 /* The call to action button for a user to open an external link. */
 "ExternalLink.ExternalOpenMessage.v136" = "Ашу";

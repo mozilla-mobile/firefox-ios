@@ -2,22 +2,22 @@
 "Menu.CloseAllTabsAction.Title" = "Барлық беттерді жабу";
 
 /* Label for the button, displayed in the menu, used to copy the current page link to the clipboard. */
-"Menu.CopyLink.Title" = "Сілтемені көшіріп алу";
+"Menu.CopyLink.Title" = "Сілтемені көшіру";
 
 /* Toast displayed to user after downlaod pdf was pressed. */
 "Menu.DownloadPDF.Confirm.v129" = "PDF сәтті жүктеліп алынды";
 
 /* Label for the button, displayed in the menu, downloads a pdf when pressed. */
-"Menu.DownloadPDF.Label.v129" = "PDF жүктеп алу";
+"Menu.DownloadPDF.Label.v129" = "PDF файлын жүктеп алу";
 
 /* Label for the button, displayed in the menu, used to open the toolbar to search for text within the current page. */
 "Menu.FindInPageAction.Title" = "Беттен табу";
 
 /* Label for the button, displayed in the menu, used to open a new private tab. */
-"Menu.NewPrivateTabAction.Title" = "Жаңа жекелік беті";
+"Menu.NewPrivateTabAction.Title" = "Жаңа жекелік шолу бетін ашу";
 
 /* Label for the button, displayed in the menu, used to open a new tab */
-"Menu.NewTabAction.Title" = "Жаңа бет";
+"Menu.NewTabAction.Title" = "Жаңа бет ашу";
 
 /* Accessibility label for the button, displayed in the menu, used to open the Bookmarks home panel. */
 "Menu.OpenBookmarksAction.AccessibilityLabel.v2" = "Бетбелгілер";
@@ -26,7 +26,7 @@
 "Menu.OpenDownloadsAction.AccessibilityLabel.v2" = "Жүктемелер";
 
 /* Accessibility label for the button, displayed in the menu, used to open the History home panel. */
-"Menu.OpenHistoryAction.AccessibilityLabel.v2" = "Тарихы";
+"Menu.OpenHistoryAction.AccessibilityLabel.v2" = "Тарих";
 
 /* Accessibility label for the button, displayed in the menu, used to open the Reading list home panel. */
 "Menu.OpenReadingListAction.AccessibilityLabel.v2" = "Оқу тізімі";
@@ -38,20 +38,20 @@
 "Menu.OpenSyncedTabsAction.AccessibilityLabel.v2" = "Синхрондалған беттер";
 
 /* Label for the button, displayed in the menu, used to report a compatibility issue with the current page. */
-"Menu.ReportSiteIssueAction.Title" = "Сайт мәселесі жөнінде хабарлау";
+"Menu.ReportSiteIssueAction.Title" = "Сайттағы мәселе туралы хабарлау";
 
 /* Label for the button, displayed in Firefox Home, used to see all Library panels. */
 "Menu.SeeAllAction.Title" = "Барлығын қарау";
 
 /* Label for the button, displayed in the menu, used to open the share dialog. */
-"Menu.SharePageAction.Title" = "Бетті көмегімен бөлісу…";
+"Menu.SharePageAction.Title" = "Бетпен бөлісу…";
 
 /* Label for the button, displayed in the menu, used to request the desktop version of the current website. */
-"Menu.ViewDekstopSiteAction.Title" = "Сайттың толық нұсқасы";
+"Menu.ViewDekstopSiteAction.Title" = "Сайттың компьютерлік нұсқасын ашу";
 
 /* Label for the button, displayed in the menu, used to request the mobile version of the current website. */
-"Menu.ViewMobileSiteAction.Title" = "Сайттың мобильді нұсқасы";
+"Menu.ViewMobileSiteAction.Title" = "Сайттың мобильді нұсқасын ашу";
 
 /* Label for the button, displayed in the menu, used to navigate to the home page. */
-"SettingsMenu.OpenHomePageAction.Title" = "Үй парағы";
+"SettingsMenu.OpenHomePageAction.Title" = "Басты бет";
 

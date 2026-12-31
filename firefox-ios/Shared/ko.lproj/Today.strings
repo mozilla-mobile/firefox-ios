@@ -35,7 +35,7 @@
 "TodayWidget.QuickActionsGalleryTitle" = "빠른 작업";
 
 /* Firefox shortcuts title when widget enters edit mode. Do not translate the word Firefox. */
-"TodayWidget.QuickActionsGalleryTitleV2" = "Firefox 단축키";
+"TodayWidget.QuickActionsGalleryTitleV2" = "Firefox 바로 가기";
 
 /* Description for Quick View widget in Gallery View where user can add it to home screen */
 "TodayWidget.QuickViewGalleryDescriptionV2" = "열려있는 탭에 바로 가기를 추가합니다.";

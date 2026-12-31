@@ -1,5 +1,5 @@
 /* This value is used as the header for the remember card page. %@ is the app name (e.g. Firefox). */
-"CreditCard.RememberCard.Header.v122" = "%@ картаңыздың нөмірін шифрлейді. Қауіпсіздік кодыңыз сақталмайтын болады.";
+"CreditCard.RememberCard.Header.v122" = "%@ карта нөмірін шифрлейді. Қауіпсіздік коды сақталмайды.";
 
 /* This value is used as the title for the Yes button in the remember credit card page */
 "CreditCard.RememberCard.MainButtonTitle.v122" = "Сақтау";
