@@ -2,94 +2,94 @@
 "About.learnMoreButton" = "Көбірек білу";
 
 /* Label on About screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"About.missionLabel" = "%@ жасаған Mozilla. Мақсатымыз - интернет денсаулығын және ашықтығын сақтау.";
+"About.missionLabel" = "%@ браузерін Mozilla әзірледі. Мақсатымыз — Интернеттің ашық әрі салауатты орта болуына ықпал ету.";
 
 /* Label on About screen */
-"About.privateBullet1" = "Қолданба ішінен тікелей іздеу және шолу";
+"About.privateBullet1" = "Қолданбаның өзінде іздеңіз және вебті шолыңыз";
 
 /* Label on About screen */
-"About.privateBullet2" = "Трекерлерді блоктаңыз (немесе, оларды рұқсат ету үшін, баптауларды жаңартыңыз)";
+"About.privateBullet2" = "Трекерлерді бұғаттаңыз (немесе баптаулардан оларға рұқсат беріңіз)";
 
 /* Label on About screen */
-"About.privateBullet3" = "Cookies және іздеу мен шолу тарихын кетіру үшін өшіріңіз";
+"About.privateBullet3" = "«Өшіру» батырмасымен cookie файлдары мен іздеу және шолу тарихын өшіріңіз";
 
 /* Label on About screen */
-"About.privateBulletHeader" = "Оны жекелік браузері ретінде қолданыңыз:";
+"About.privateBulletHeader" = "Оны жекелік шолуға арналған браузер ретінде пайдаланыңыз:";
 
 /* Label for row in About screen */
 "About.rowHelp" = "Көмек";
 
 /* Link to Privacy Notice in the About screen */
-"About.rowPrivacy" = "Жекелік ескертуі";
+"About.rowPrivacy" = "Жекелік туралы ескерту";
 
 /* Label for row in About screen */
 "About.rowRights" = "Құқықтарыңыз";
 
 /* Label for row in About screen */
-"About.rowTerms" = "Қолдану шарттары";
+"About.rowTerms" = "Пайдалану шарттары";
 
 /* Label on About screen */
-"About.safariBullet1" = "Жекелікті арттыру үшін трекерлерді блоктаңыз";
+"About.safariBullet1" = "Жекелігіңізді жақсырақ қорғау үшін трекерлерді бұғаттаңыз";
 
 /* Label on About screen */
-"About.safariBullet2" = "Парақтар өлшемдерін азайту үшін веб қаріптерін блоктаңыз";
+"About.safariBullet2" = "Беттің көлемін азайту үшін веб-қаріптерді бұғаттаңыз";
 
 /* Label on About screen */
-"About.safariBulletHeader" = "Оны Safari кеңейтуі ретінде қолданыңыз:";
+"About.safariBulletHeader" = "Оны Safari кеңейтімі ретінде пайдаланыңыз:";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Title displayed in the settings screen that, when tapped, takes the user to a page with information about the product. Also displayed as a header for the About page. */
 "About.title" = "%@ туралы";
 
 /* Label on About screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"About.topLabel" = "%@ басқаруды қолыңызға береді.";
+"About.topLabel" = "%@ браузерінде шолуды өзіңіз басқарасыз.";
 
 /* Title for action sheet item to open the current page in another application. %@ is the name of the application to open the current page. */
-"actionSheet.openIn" = "%@ көмегімен ашу";
+"actionSheet.openIn" = "%@ қолданбасында ашу";
 
 /* Button to dismiss the 'Add Pass Failed' alert. */
-"AddPass.Error.Dismiss" = "OК";
+"AddPass.Error.Dismiss" = "ОК";
 
 /* Message of the 'Add Pass Failed' alert. */
-"AddPass.Error.Message" = "Парольді Wallet-ке қосу кезінде қате орын алды. Кейінірек қайталап көріңіз.";
+"AddPass.Error.Message" = "Рұқсатнаманы Wallet қолданбасына қосу кезінде қате орын алды. Кейінірек қайталап көріңіз.";
 
 /* Title of the 'Add Pass Failed' alert. */
-"AddPass.Error.Title" = "Парольді қосу сәтсіз аяқталды";
+"AddPass.Error.Title" = "Рұқсатнаманы қосу сәтсіз аяқталды";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Prompt shown to ask the user to use Touch ID, Face ID, or passcode to continue browsing after returning to the app. */
-"Authentication.reason" = "%@ ішіне оралу үшін аутентификация";
+"Authentication.reason" = "%@ қолданбасына оралу үшін жеке басыңызды растаңыз";
 
 /* Label for button to add a custom URL */
-"Autocomplete.addCustomUrl" = "Таңдауыңызша URL қосу";
+"Autocomplete.addCustomUrl" = "Арнайы URL адресін қосу";
 
 /* Label for error state when entering an invalid URL */
-"Autocomplete.addCustomUrlError" = "Енгізілген URL тексеріңіз.";
+"Autocomplete.addCustomUrlError" = "Енгізген URL адресін қайта тексеріңіз.";
 
 /* A label displaying an example URL */
 "Autocomplete.addCustomUrlExample" = "Мысалы: example.com";
 
 /* Label for the input to add a custom URL */
-"Autocomplete.addCustomUrlLabel" = "Қосылатын URL";
+"Autocomplete.addCustomUrlLabel" = "Қосылатын URL адресі";
 
 /* Placeholder for the input field to add a custom URL */
-"Autocomplete.addCustomUrlPlaceholder" = "URL кірістіріңіз немесе енгізіңіз";
+"Autocomplete.addCustomUrlPlaceholder" = "URL адресін кірістіріңіз немесе енгізіңіз";
 
 /* Label for button to add a custom URL with the + prefix */
-"Autocomplete.addCustomUrlWithPlus" = "+ Таңдауыңызша URL қосу";
+"Autocomplete.addCustomUrlWithPlus" = "+ Арнайы URL адресін қосу";
 
 /* Label for toast alerting a custom URL has been added */
-"Autocomplete.customUrlAdded" = "Жаңа таңдауыңызша URL қосылды.";
+"Autocomplete.customUrlAdded" = "Жаңа URL адресі қосылды.";
 
 /* Description for enabling or disabling the default list. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Autocomplete.defaultDescriptoin" = "%@ адрестік жолақта 450-ден астам әйгілі URL-ді автотолықтыру үшін іске қосыңыз.";
+"Autocomplete.defaultDescriptoin" = "%@ қолданбасы адрес жолағында 450-ден астам танымал URL адресін автотолтырсын десеңіз, осы баптауды қосыңыз.";
 
 /* label describing URL Autocomplete as disabled */
 "Autocomplete.disabled" = "Сөндірілген";
 
 /* Label for toast alerting that the custom URL being added is a duplicate */
-"Autocomplete.duplicateUrl" = "URL бар болып тұр";
+"Autocomplete.duplicateUrl" = "Бұл URL адресі бұрыннан бар";
 
 /* Label for button to add a custom URL */
-"Autocomplete.emptyState" = "Көрсету үшін таңдауыңызша URL-дер жоқ";
+"Autocomplete.emptyState" = "Көрсетілетін арнайы URL адрестері жоқ";
 
 /* label describing URL Autocomplete as enabled */
 "Autocomplete.enabled" = "Іске қосылған";
@@ -101,25 +101,25 @@
 "Autocomplete.mySites" = "Менің сайттарым";
 
 /* Description for adding and managing custom autocomplete URLs. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Autocomplete.mySitesDesc" = "%@ сіздің таңдамалы URL автотолықтыруды іске қосу.";
+"Autocomplete.mySitesDesc" = "%@ қолданбасы таңдаулы URL адрестеріңізді автотолтырсын десеңіз, осы баптауды қосыңыз.";
 
 /* Label for enabling or disabling top sites */
-"Autocomplete.topSites" = "Үздік сайттар";
+"Autocomplete.topSites" = "Танымал сайттар";
 
 /* Title for the action button shown on the Splash Screen which gives the user the ability to log in with biometrics. */
-"BiometricAuthentication.UnlockButton.Title" = "Босату";
+"BiometricAuthentication.UnlockButton.Title" = "Құлыпты ашу";
 
 /* Create a new session after failing a biometric check */
-"BiometricPrompt.newSession" = "Жаңа сессия";
+"BiometricPrompt.newSession" = "Жаңа сеанс";
 
 /* Accessibility label for the back button */
 "Browser.backLabel" = "Артқа";
 
 /* Toast displayed after a URL has been copied to the clipboard */
-"browser.copyAddressToast" = "URL алмасу буферіне көшірілді";
+"browser.copyAddressToast" = "URL адресі алмасу буферіне көшірілді";
 
 /* Copy URL button in URL long press menu */
-"Browser.copyMenuLabel" = "Көшіріп алу";
+"Browser.copyMenuLabel" = "Көшіру";
 
 /* Accessibility label for the forward button */
 "Browser.forwardLabel" = "Алға";
@@ -134,7 +134,7 @@
 "Browser.stopLabel" = "Тоқтату";
 
 /* Label to display in the Discoverability overlay for keyboard shortcuts */
-"browserShortcutDescription.selectLocationBar" = "Орналасу жолағын таңдау";
+"browserShortcutDescription.selectLocationBar" = "Адрес жолағын таңдау";
 
 /* Label on button to complete edits */
 "Done" = "Дайын";
@@ -143,55 +143,55 @@
 "Edit" = "Түзету";
 
 /* Button label to reload the error page */
-"Error.tryAgainButton" = "Қайтадан көріңіз";
+"Error.tryAgainButton" = "Қайталап көру";
 
 /* Button label used for cancelling to open another app from Focus */
 "ExternalAppLink.cancelTitle" = "Бас тарту";
 
 /* Dialog title used for opening an external app from Focus. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"ExternalAppLink.messageTitle" = "%@ басқа қолданбаны ашқысы келеді";
+"ExternalAppLink.messageTitle" = "%@ қолданбасы басқа қолданбаны ашқысы келеді";
 
 /* Button label for opening another app from Focus */
 "ExternalAppLink.openTitle" = "Ашу";
 
 /* Dialog title used for opening an external app from Focus. %1$@ is the app name (for example “Firefox Focus” or ”Firefox Klar”), %2$@ is the app it wants to open. */
-"externalAppLinkWithAppName.messageTitle" = "%1$@ %2$@ ашқысы келеді";
+"externalAppLinkWithAppName.messageTitle" = "%1$@ қолданбасы %2$@ қолданбасын ашқысы келеді";
 
 /* Button label in external link dialog to cancel the dialog. Test page: https://people-mozilla.org/~bnicholson/test/schemes.html */
 "ExternalLink.cancelButton" = "Бас тарту";
 
 /* Button label in mailto: dialog to send an email. Test page: https://people-mozilla.org/~bnicholson/test/schemes.html */
-"ExternalLink.emailButton" = "Эл. пошта";
+"ExternalLink.emailButton" = "Эл. хат жіберу";
 
 /* Accessibility label for done button in Find in Page Toolbar. */
-"FindInPage.Done" = "Беттен табу аяқталды";
+"FindInPage.Done" = "Беттен іздеуді аяқтау";
 
 /* Accessibility label for next result button in Find in Page Toolbar. */
-"FindInPage.NextResult" = "Беттен келесіні табу";
+"FindInPage.NextResult" = "Беттен келесі сәйкестікті табу";
 
 /* Accessibility label for previous result button in Find in Page Toolbar. */
-"FindInPage.PreviousResult" = "Беттен алдыңғыны табу";
+"FindInPage.PreviousResult" = "Беттен алдыңғы сәйкестікті табу";
 
 /* Label on button to dismiss first run UI */
 "FirstRun.lastSlide.buttonLabel" = "Жақсы, түсіндім!";
 
 /* Message label on the first run screen */
-"FirstRun.messageLabelTagline" = "Бақылаудан қорықпай-ақ интернетті шолыңыз.";
+"FirstRun.messageLabelTagline" = "Интернетті ешкім бақылап отырмағандай шолыңыз.";
 
 /* Button label used to close a menu that displays as a popup. */
 "Menu.Close" = "Жабу";
 
 /* Error message shown when no internet connection is available */
-"Network.Offline.ErrorMessage" = "Интернет байланысы желіден тыс сияқты.";
+"Network.Offline.ErrorMessage" = "Интернет байланысы үзілген сияқты.";
 
 /* Button text for retrying network connection */
-"Network.Offline.RetryButton" = "Қайтадан көру";
+"Network.Offline.RetryButton" = "Қайталап көру";
 
 /* Text for a label that indicates the title of button from onboarding screen version 2. */
 "NewOnboarding.Button.Title.V2" = "Бастау";
 
 /* Text for a label that indicates the subtitle for the onboarding screen version 2. */
-"NewOnboarding.Subtitle.V2" = "Жылдам. Жеке. Ешқандай алаңдаушылығы жоқ.";
+"NewOnboarding.Subtitle.V2" = "Жылдам. Жекелігіңіз қорғалған. Алаңдататын ештеңе жоқ.";
 
 /* Text for a label that indicates the title of button from onboarding screen */
 "Onboarding.Button.Title" = "Шолуды бастау";
@@ -200,43 +200,43 @@
 "Onboarding.DefaultBrowser.BottomButtonTitle.V2" = "Аттап кету";
 
 /* Text for a label that indicates the first subtitle for the default browser onboarding screen version 2. */
-"Onboarding.DefaultBrowser.FirstSubtitle.V2" = "Қосымша жекелік үшін сіз қолданбаны жапқан кезде тарихыңызды тазартамыз.";
+"Onboarding.DefaultBrowser.FirstSubtitle.V2" = "Жекелігіңізді жақсырақ қорғау үшін қолданба жабылғанда шолу тарихын тазартамыз.";
 
 /* Text for a label that indicates the second subtitle for the default browser onboarding screen version 2. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Onboarding.DefaultBrowser.SecondSubtitle.V2" = "Әрбір ашылған сілтеме кезінде деректеріңізді қорғау үшін %@ өнімін негізгі етіп орнатыңыз.";
+"Onboarding.DefaultBrowser.SecondSubtitle.V2" = "Ашқан әр сілтемеде деректеріңізді қорғау үшін %@ қолданбасын негізгі браузер ретінде орнатыңыз.";
 
 /* Text for a label that indicates the title for the default browser onboarding screen version 2. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
 "Onboarding.DefaultBrowser.Title.V2" = "%@ басқа браузерлер сияқты емес";
 
 /* Text for a label that indicates the title of the top button from the default browser onboarding screen version 2. */
-"Onboarding.DefaultBrowser.TopButtonTitle.V2" = "Негізгі браузер қылу";
+"Onboarding.DefaultBrowser.TopButtonTitle.V2" = "Негізгі браузер ретінде орнату";
 
 /* Text for a label that indicates the description of history section from onboarding screen. */
-"Onboarding.History.Description" = "Қарапайым шерту арқылы шолу тарихын, парольдер, cookie файлдарын өшіріңіз және қажетсіз жарнамалардың сіздің соңыңыздан еруін болдырмаңыз!";
+"Onboarding.History.Description" = "Бір түртумен шолу тарихын, парольдер мен cookie файлдарын өшіріп, қажетсіз жарнамалардың сізді бақылауына жол бермеңіз!";
 
 /* Text for a label that indicates the title of history section from onboarding screen. */
-"Onboarding.History.Title" = "Сіздің тарихыңыз сіздің соңыңыздан ермейді";
+"Onboarding.History.Title" = "Шолу тарихыңыз артыңыздан ермейді";
 
 /* Text for a label that indicates the description of incognito section from onboarding screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Onboarding.Incognito.Description" = "%@ – бақылаудан қорғанысы және құраманы бұғаттау мүмкіндігі бар арнайы жекелік браузері.";
+"Onboarding.Incognito.Description" = "%@ — жекелік шолуға арналған, бақылаудан қорғайтын және мазмұнды бұғаттайтын браузер.";
 
 /* Text for a label that indicates the title of incognito section from onboarding screen. */
-"Onboarding.Incognito.Title" = "Жай ғана инкогнито режимінен артық";
+"Onboarding.Incognito.Title" = "Инкогнито режимінен де көп мүмкіндік";
 
 /* Used as a text for the link in Onboarding.PrivacyNotice.Text. */
-"Onboarding.PrivacyNotice.LinkText" = "Жекелік ескертуі";
+"Onboarding.PrivacyNotice.LinkText" = "Жекелік туралы ескерту";
 
 /* Text that describes Firefox's commitment to privacy. %@ is a link using Onboarding.PrivacyNotice.LinkText as text. */
-"Onboarding.PrivacyNotice.Text" = "Firefox сіздің жекелігіңізге мән береді. Толығырақ біздің %@ бөлімінен оқыңыз.";
+"Onboarding.PrivacyNotice.Text" = "Firefox жекелігіңізді қорғауға мән береді. Толығырақ «%@» құжатынан біліңіз.";
 
 /* Text for a label that indicates the description of protection section from onboarding screen. */
-"Onboarding.Protection.Description" = "Қаншалықты көп немесе аз бөлісетініңізді баптаулардан басқарыңыз.";
+"Onboarding.Protection.Description" = "Қандай деректермен бөлісетініңізді баптаулардан өзіңіз таңдаңыз.";
 
 /* Text for a label that indicates the title of protection section from onboarding screen. */
-"Onboarding.Protection.Title" = "Өз қалауыңыз бойынша қорғаныс";
+"Onboarding.Protection.Title" = "Қорғанысты өзіңіз реттеңіз";
 
 /* Text for a label that indicates the subtitle for onboarding screen. */
-"Onboarding.Subtitle" = "Жекелік шолуды келесі деңгейге көтеріңіз.";
+"Onboarding.Subtitle" = "Жекелік шолуды жақсартыңыз.";
 
 /* Label for the agreement button in the Terms of Use screen. */
 "Onboarding.TermsOfUse.ButtonText" = "Келісу және жалғастыру";
@@ -251,28 +251,28 @@
 "Onboarding.TermsOfUse.LinkText" = "Firefox пайдалану шарттары";
 
 /* Subtitle for the Terms of Use screen during onboarding. */
-"Onboarding.TermsOfUse.Subtitle" = "Жылдам. Жеке. Ешқандай алаңдаушылық жоқ.";
+"Onboarding.TermsOfUse.Subtitle" = "Жылдам. Жекелігіңіз қорғалған. Алаңдататын ештеңе жоқ.";
 
 /* Text that describes the agreement to the Firefox Terms of Use. %@ is a link using Onboarding.TermsOfUse.LinkText as text. */
-"Onboarding.TermsOfUse.Text" = "Жалғастыру арқылы сіз %@ шарттарымен келісесіз.";
+"Onboarding.TermsOfUse.Text" = "Жалғастырсаңыз, «%@» құжатымен келісесіз.";
 
 /* Title for the Terms of Use screen during onboarding. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Onboarding.TermsOfUse.Title" = "%@ өніміне қош келдіңіз";
+"Onboarding.TermsOfUse.Title" = "%@ қолданбасына қош келдіңіз";
 
 /* Text for a label that indicates the title for onboarding screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Onboarding.Title" = "Firefox %@ ішіне қош келдіңіз!";
+"Onboarding.Title" = "Firefox %@ браузеріне қош келдіңіз!";
 
 /* Label for instructions to enable Safari, shown when enabling Safari Integration in Settings */
-"Safari.instructionsContentBlockers" = "Safari басып, Құраманы блоктау ережелерін таңдаңыз";
+"Safari.instructionsContentBlockers" = "Safari бөлімін түртіп, «Мазмұнды бұғаттаушылар» тармағын таңдаңыз";
 
 /* Label for instructions to enable Safari, shown when enabling Safari Integration in Settings. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Safari.instructionsEnable" = "%@ рұқсат етіңіз";
+"Safari.instructionsEnable" = "%@ кеңейтімін іске қосыңыз";
 
 /* Label for instructions to enable extensions in Safari, shown when enabling Safari Integration in Settings */
-"Safari.instructionsExtentions" = "Safari таңдаңыз, содан кейін Кеңейтулерді таңдаңыз";
+"Safari.instructionsExtentions" = "Safari бөлімін, содан кейін «Кеңейтімдер» тармағын таңдаңыз";
 
 /* Error label when the blocker is not enabled, shown in the intro and main app when disabled. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Safari.instructionsNotEnabled" = "%@ іске қосылмаған.";
+"Safari.instructionsNotEnabled" = "%@ кеңейтімі іске қосылмаған.";
 
 /* Label for instructions to enable Safari, shown when enabling Safari Integration in Settings */
 "Safari.instructionsOpen" = "Баптауларды ашыңыз";
@@ -284,7 +284,7 @@
 "Save" = "Сақтау";
 
 /* Label for error state when entering an invalid search engine URL. %s is a search term in a URL. */
-"SearchEngine.addEngineError" = "Бұл жасамады. Іздеу ұғымын келесімен алмастырып көріңіз: %s.";
+"SearchEngine.addEngineError" = "Іздеу жүйесі қосылмады. Іздеу сөзінің орнына %s қойып көріңіз.";
 
 /* Label for disable option on search suggestions prompt */
 "SearchSuggestions.promptDisable" = "Жоқ";
@@ -293,46 +293,46 @@
 "SearchSuggestions.promptEnable" = "Иә";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Label for search suggestions prompt message */
-"SearchSuggestions.promptMessage" = "Іздеу ұсыныстарын алу үшін, %@ сіз адрестік жолақта терген нәрсені іздеу жүйесіне жіберуі тиіс.";
+"SearchSuggestions.promptMessage" = "Іздеу ұсыныстарын алу үшін %@ қолданбасы адрес жолағына енгізген мәтінді іздеу жүйесіне жіберуі керек.";
 
 /* Title for search suggestions prompt */
 "SearchSuggestions.promptTitle" = "Іздеу ұсыныстарын көрсету керек пе?";
 
 /* Title for the URL Autocomplete row */
-"Settings.autocompleteSection" = "URL автотолықтыру";
+"Settings.autocompleteSection" = "URL адрестерін автотолтыру";
 
 /* Alert message shown when toggling the Content blocker */
-"Settings.blockOtherMessage" = "Басқа трекерлерді блоктау кейбір видео және веб парақтарының жұмысына кері әсерін тигізуі мүмкін.";
+"Settings.blockOtherMessage" = "Басқа мазмұн трекерлерін бұғаттасаңыз, кейбір видеолар ойнатылмауы немесе веб-беттер дұрыс жұмыс істемеуі мүмкін.";
 
 /* Button label for declining Content blocker alert */
 "Settings.blockOtherNo2" = "Бас тарту";
 
 /* Button label for accepting Content blocker alert */
-"Settings.blockOtherYes2" = "Мазмұндық трекерлерді блоктау";
+"Settings.blockOtherYes2" = "Мазмұн трекерлерін бұғаттау";
 
 /* On the Settings screen, this is the subtitle text for a toggle which controls sending daily usage ping. */
-"Settings.DailyUsagePing.Message" = "Бұл Mozilla-ға белсенді пайдаланушылар санын бағалауға көмектеседі.";
+"Settings.DailyUsagePing.Message" = "Бұл Mozilla-ға белсенді пайдаланушылардың шамамен қанша екенін анықтауға көмектеседі.";
 
 /* On the Settings screen, this is the title text for a toggle which controls automatically sending daily usage ping. */
 "Settings.DailyUsagePing.Title" = "Күнделікті пайдалану пингі";
 
 /* Dark theme option in settings menu */
-"Settings.darkTheme" = "Күңгірт";
+"Settings.darkTheme" = "Күңгірт түсті";
 
 /* Description associated with the Crash Reports toggle on settings screen */
-"Settings.detailTextCrashReports.V2" = "Бұл браузердегі ақауларды анықтауға және түзетуге көмектеседі.";
+"Settings.detailTextCrashReports.V2" = "Бұл браузердегі ақауларды анықтап, түзетуге көмектеседі.";
 
 /* Description associated to the Rollouts toggle on the settings screen. %@ is the app name (for example "Firefox Focus" or "Firefox Klar"). */
-"Settings.detailTextRollouts" = "%@ жаңартулар арасында мүмкіндіктерді, өнімділікті және тұрақтылықты жақсартады. Өзгерістер қашықтан іске асырылады.";
+"Settings.detailTextRollouts" = "%@ қолданбасының мүмкіндіктері, өнімділігі мен тұрақтылығы жаңартулар арасында да жақсарады. Өзгерістер қашықтан енгізіледі.";
 
 /* Description associated to the Search Suggestions toggle on main screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Settings.detailTextSearchSuggestion" = "%@ сіз адрестік жолақта терген нәрсені сіздің іздеу жүйеңізге жіберетін болады.";
+"Settings.detailTextSearchSuggestion" = "Адрес жолағына енгізген мәтінді %@ қолданбасы іздеу жүйеңізге жібереді.";
 
 /* Description associated to the Send Usage Data toggle on main screen. %@ is the app name (for example "Firefox Focus" or "Firefox Klar"). */
-"Settings.detailTextSendUsageData" = "Mozilla тек %@ әркім үшін ұсыну және жақсарту мақсатында керек деректерді жинауға тырысады.";
+"Settings.detailTextSendUsageData" = "Mozilla %@ қолданбасын баршаға ұсынуға және оны жақсартуға қажет деректерді ғана жинауға тырысады.";
 
 /* Description associated to the Send Usage Data toggle on main screen. %@ is the app name (for example "Firefox Focus" or "Firefox Klar"). */
-"Settings.detailTextSendUsageData.v2" = "Mozilla тек %@ әркім үшін ұсыну және жақсарту мақсатында керек деректерді жинауға тырысады.";
+"Settings.detailTextSendUsageData.v2" = "Mozilla %@ қолданбасын баршаға ұсынуға және оны жақсартуға қажет деректерді ғана жинауға тырысады.";
 
 /* Title for section in settings menu */
 "Settings.general" = "Жалпы";
@@ -347,10 +347,10 @@
 "Settings.lightTheme" = "Ашық түсті";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Title displayed in the settings screen that, when tapped, allows the user to leave a review for the app on the app store. */
-"Settings.rate" = "%@ бағалау";
+"Settings.rate" = "%@ қолданбасын бағалау";
 
 /* Label for Safari integration section */
-"Settings.safariTitle" = "SAFARI-МЕН ИНТЕГРАЦИЯ";
+"Settings.safariTitle" = "Safari-мен интеграция";
 
 /* Title for settings screen */
 "Settings.screenTitle" = "Баптаулар";
@@ -362,10 +362,10 @@
 "Settings.Search.AddSearchEngineTitle" = "Іздеу жүйесін қосу";
 
 /* Header for rows of installed search engines */
-"Settings.Search.InstalledSearchEngines" = "ОРНАТЫЛҒАН ІЗДЕУ ЖҮЙЕЛЕРІ";
+"Settings.Search.InstalledSearchEngines" = "Орнатылған іздеу жүйелері";
 
 /* Label for input field for the name of the search engine to be added */
-"Settings.Search.NameToDisplay" = "Көрсетілетін аты";
+"Settings.Search.NameToDisplay" = "Көрсетілетін атау";
 
 /* Toast displayed after adding a search engine */
 "Settings.Search.NewSearchEngineAdded" = "Жаңа іздеу жүйесі қосылды.";
@@ -374,7 +374,7 @@
 "Settings.Search.RestoreEngine" = "Бастапқы іздеу жүйелерін қалпына келтіру";
 
 /* Placeholder text for input of new search engine name */
-"Settings.Search.SearchEngineName" = "Іздеу жүйесінің аты";
+"Settings.Search.SearchEngineName" = "Іздеу жүйесінің атауы";
 
 /* Label for input of search engine template */
 "Settings.Search.SearchTemplate" = "Қолданылатын іздеу жолы";
@@ -383,7 +383,7 @@
 "settings.Search.SearchTemplateExample" = "Мысалы: searchengine.example.com/search/?q=%s";
 
 /* Placeholder text for input of new search engine template */
-"Settings.Search.SearchTemplatePlaceholder" = "Іздеу жолын кірістіріңіз немесе енгізіңіз. Керек болса, іздеу ұғымын келесімен алмастырыңыз: %s.";
+"Settings.Search.SearchTemplatePlaceholder" = "Іздеу жолын кірістіріңіз немесе енгізіңіз. Қажет болса, іздеу сөзінің орнына %s қойыңыз.";
 
 /* Label for the search engine in the search screen */
 "Settings.searchLabel" = "Іздеу жүйесі";
@@ -392,19 +392,19 @@
 "Settings.searchSuggestions" = "Іздеу ұсыныстарын алу";
 
 /* Title for the search selection screen */
-"Settings.searchTitle2" = "ІЗДЕУ";
+"Settings.searchTitle2" = "Іздеу";
 
 /* Section label for Mozilla toggles */
 "Settings.sectionMozilla" = "MOZILLA";
 
 /* Section label for privacy toggles */
-"Settings.sectionPrivacy" = "ЖЕКЕЛІК";
+"Settings.sectionPrivacy" = "Жекелік";
 
 /* Label title for set as default browser row */
-"Settings.setAsDefaultBrowser" = "Негізгі браузер қылу";
+"Settings.setAsDefaultBrowser" = "Негізгі браузер ретінде орнату";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Description for set as default browser option. */
-"Settings.setAsDefaultBrowserDescription" = "Веб-сайттар, эл. пошта хаттары және хабарламалардан сілтемелерді %@ ішінде автоматты түрде ашылатындай етіп баптау.";
+"Settings.setAsDefaultBrowserDescription" = "Веб-сайттардағы, эл. хаттардағы және хабарламалардағы сілтемелер автоматты түрде %@ браузерінде ашылатын етіп баптаңыз.";
 
 /* System value for theme section in settings menu */
 "Settings.systemTheme" = "Жүйелік тема";
@@ -413,7 +413,7 @@
 "Settings.theme" = "Тема";
 
 /* Header for manual theme section in settings menu */
-"Settings.themePicker" = "Темалар таңдаушысы";
+"Settings.themePicker" = "Тема таңдау";
 
 /* Label for the checkbox to toggle Advertising trackers */
 "Settings.toggleBlockAds2" = "Жарнама";
@@ -422,40 +422,40 @@
 "Settings.toggleBlockAnalytics2" = "Аналитика";
 
 /* Label for toggle on main screen */
-"Settings.toggleBlockFonts" = "Веб қаріптерін блоктау";
+"Settings.toggleBlockFonts" = "Веб-қаріптерді бұғаттау";
 
 /* Label for the checkbox to toggle Other trackers */
 "Settings.toggleBlockOther2" = "Мазмұн";
 
 /* Label for the checkbox to toggle Social trackers */
-"Settings.toggleBlockSocial2" = "Әлеуметтік";
+"Settings.toggleBlockSocial2" = "Әлеуметтік желілер";
 
 /* Label for Crash Reports toggle on settings screen */
-"Settings.toggleCrashReports" = "Құлау хабарламаларын автоматты түрде жіберу";
+"Settings.toggleCrashReports" = "Браузердің істен шығуы туралы есептерді автоматты түрде жіберу";
 
 /* Label for toggle on settings screen */
-"Settings.toggleFaceID" = "Қолданбаны босату үшін Face ID қолданыңыз";
+"Settings.toggleFaceID" = "Қолданба құлпын Face ID арқылы ашу";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Description for 'Enable Face ID' displayed under its respective toggle in the settings menu. */
-"Settings.toggleFaceIDDescription" = "Face ID %@ бұғаттауын URL қолданбана ашық тұрған кезде босата алады";
+"Settings.toggleFaceIDDescription" = "Қолданбада веб-бет ашық тұрса, %@ қолданбасының құлпын Face ID арқылы ашуға болады";
 
 /* Show home screen tips toggle label on settings screen */
-"Settings.toggleHomeScreenTips" = "Үй парағында кеңестерді көрсету";
+"Settings.toggleHomeScreenTips" = "Негізгі экранда кеңестерді көрсету";
 
 /* Label for Rollouts toggle on the settings screen */
-"Settings.toggleRollouts" = "Қашықтан жақсартуларға рұқсат беру";
+"Settings.toggleRollouts" = "Қашықтан жақсартуға рұқсат беру";
 
 /* Safari toggle label on settings screen */
 "Settings.toggleSafari" = "Safari";
 
 /* Label for Send Usage Data toggle on main screen */
-"Settings.toggleSendUsageData" = "Қолдану деректерін жіберу";
+"Settings.toggleSendUsageData" = "Пайдалану деректерін жіберу";
 
 /* Label for toggle on settings screen */
-"Settings.toggleTouchID" = "Қолданбаны босату үшін Touch ID қолданыңыз";
+"Settings.toggleTouchID" = "Қолданба құлпын Touch ID арқылы ашу";
 
 /* %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). Description for 'Enable Touch ID' displayed under its respective toggle in the settings menu. */
-"Settings.toggleTouchIDDescription" = "Touch ID %@ бұғаттауын URL қолданбана ашық тұрған кезде босата алады";
+"Settings.toggleTouchIDDescription" = "Қолданбада веб-бет ашық тұрса, %@ қолданбасының құлпын Touch ID арқылы ашуға болады";
 
 /* Status off for tracking protection in settings screen */
 "Settings.trackingProtectionOff" = "Сөндірулі";
@@ -464,10 +464,10 @@
 "Settings.trackingProtectionOn" = "Іске қосулы";
 
 /* Value for theme toggle in settings menu */
-"Settings.useSystemTheme" = "Жүйелік ашық/қараңғы режимді пайдалану";
+"Settings.useSystemTheme" = "Жүйенің ашық немесе күңгірт режимін пайдалану";
 
 /* Title for settings section to enable different Siri Shortcuts. */
-"Settinsg.siriShortcutsTitle" = "SIRI ЖАРЛЫҚТАРЫ";
+"Settinsg.siriShortcutsTitle" = "Siri жарлықтары";
 
 /* Text for a share button */
 "share" = "Бөлісу";
@@ -479,10 +479,10 @@
 "ShareMenu.AddToShortcuts.Confirm" = "Жарлықтарға қосылды";
 
 /* Text for the share menu when a user wants to copy a URL. */
-"shareMenu.copyAddress" = "Адресін көшіріп алу";
+"shareMenu.copyAddress" = "Адресті көшіру";
 
 /* Text for the share menu option when a user wants to open the find in page menu */
-"ShareMenu.FindInPage" = "Беттен табу";
+"ShareMenu.FindInPage" = "Беттен іздеу";
 
 /* Text for the share menu option when a user wants to remove the site from Shortcuts */
 "ShareMenu.RemoveFromShortcuts" = "Жарлықтардан өшіру";
@@ -491,31 +491,31 @@
 "ShareMenu.RemoveShortcut.Confirm" = "Жарлық өшірілді";
 
 /* Text for the share menu option when a user wants to reload the site as a desktop */
-"ShareMenu.RequestDesktop" = "Сайттың толық нұсқасы";
+"ShareMenu.RequestDesktop" = "Сайттың компьютерлік нұсқасын ашу";
 
 /* Text for the share menu option when a user wants to reload the site as a mobile device */
-"ShareMenu.RequestMobile" = "Сайттың мобильді нұсқасы";
+"ShareMenu.RequestMobile" = "Сайттың мобильді нұсқасын ашу";
 
 /* Text for the share menu option when a user wants to open the current website in the Chrome app. */
-"ShareMenu.ShareOpenChrome" = "Chrome көмегімен ашу";
+"ShareMenu.ShareOpenChrome" = "Chrome браузерінде ашу";
 
 /* Text for the share menu option when a user wants to open the current website in the default browser. */
 "ShareMenu.ShareOpenDefaultBrowser" = "Негізгі браузерде ашу";
 
 /* Text for the share menu option when a user wants to open the current website in the Firefox app. */
-"ShareMenu.ShareOpenFirefox" = "Firefox көмегімен ашу";
+"ShareMenu.ShareOpenFirefox" = "Firefox браузерінде ашу";
 
 /* Text for the share menu option when a user wants to open the current website inside the app. */
 "ShareMenu.ShareOpenLink" = "Сілтемені ашу";
 
 /* Text for the share menu option when a user wants to share the current website they are on through another app. */
-"ShareMenu.SharePage" = "Бетті көмегімен бөлісу…";
+"ShareMenu.SharePage" = "Бетпен бөлісу…";
 
 /* Text for the long press on a shortcut option in context menu. */
 "ShortcutView.RemoveFromShortcuts" = "Жарлықтардан өшіру";
 
 /* Text for the long press on a shortcut rename option in context menu. */
-"ShortcutView.Rename" = "Жарлық атын өзгерту";
+"ShortcutView.Rename" = "Жарлықтың атауын өзгерту";
 
 /* Text for the placeholder textfield on rename shortcut alert. */
 "ShortcutView.RenameShortcutAlertPlaceholder" = "Жарлық атауы";
@@ -530,13 +530,13 @@
 "ShowMeHowOnboarding.ButtonText.V2" = "Дайын";
 
 /* This is the subtitle text for step one that is displayed in the Show Me How Onboarding Screen */
-"ShowMeHowOnboarding.SubtitleStepOne.V2" = "Басты экранда таңбашалар дірілдей бастағанша ұзақ басып тұрыңыз.";
+"ShowMeHowOnboarding.SubtitleStepOne.V2" = "Негізгі экранды таңбашалар дірілдей бастағанша басып тұрыңыз.";
 
 /* This is the subtitle text for step three that is displayed in the Show Me How onboarding screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"ShowMeHowOnboarding.SubtitleStepThree.V2" = "%@ іздеңіз. Содан кейін виджетті таңдаңыз.";
+"ShowMeHowOnboarding.SubtitleStepThree.V2" = "%@ қолданбасын іздеп, виджетті таңдаңыз.";
 
 /* This is the subtitle text for step two that is displayed in the Show Me How Onboarding Screen */
-"ShowMeHowOnboarding.SubtitleStepTwo.V2" = "Плюс таңбашасына шертіңіз.";
+"ShowMeHowOnboarding.SubtitleStepTwo.V2" = "Қосу таңбашасын түртіңіз.";
 
 /* This is the title text that is displayed in the Show Me How Onboarding Screen. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
 "ShowMeHowOnboarding.Title.V2" = "%@ виджетін қосу";
@@ -557,82 +557,82 @@
 "Siri.eraseAndOpen" = "Өшіру және ашу";
 
 /* Title for screen to add a favorite URL to Siri. */
-"Siri.favoriteUrl" = "Таңдамалы сайтты ашу";
+"Siri.favoriteUrl" = "Таңдаулы сайтты ашу";
 
 /* Title of option in settings to set up Siri to open a specified URL in Focus/Klar. */
-"Siri.openURL" = "Таңдамалы сайтты ашу";
+"Siri.openURL" = "Таңдаулы сайтты ашу";
 
 /* Label for input to set a favorite URL to be opened by Siri. */
-"Siri.urlToOpen" = "Ашу үшін URL";
+"Siri.urlToOpen" = "Ашылатын URL адресі";
 
 /* Text for a label that indicates the title for biometric tip. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Tip.Biometric.Title" = "Сайт ашық кезде %@ бұғаттау:";
+"Tip.Biometric.Title" = "Сайт ашық тұрғанда %@ қолданбасын құлыптау:";
 
 /* Text for a label that indicates the description for biometric Face ID tip. */
-"Tip.BiometricFaceId.Description" = "Face ID іске қосу";
+"Tip.BiometricFaceId.Description" = "Face ID мүмкіндігін іске қосу";
 
 /* Text for a label that indicates the description for biometric Touch ID tip. */
-"Tip.BiometricTouchId.Description" = "Touch ID іске қосу";
+"Tip.BiometricTouchId.Description" = "Touch ID мүмкіндігін іске қосу";
 
 /* Text for a label that indicates the description for request desktop tip. */
-"Tip.RequestDesktop.Description" = "Бет әрекеттері > Сайттың толық нұсқасы";
+"Tip.RequestDesktop.Description" = "Бет әрекеттері > Сайттың компьютерлік нұсқасын ашу";
 
 /* Text for a label that indicates the title for request desktop tip. */
-"Tip.RequestDesktop.Title" = "Сайттың жұмыс үстел нұсқасын көргіңіз келе ме?";
+"Tip.RequestDesktop.Title" = "Сайттың компьютерге арналған толық нұсқасын көргіңіз келе ме?";
 
 /* Text for a label that indicates the description for share trackers tip. %@ is the number of trackers blocked. Only shown when there are more than 10 trackers blocked. For locales where we would need plural support, please feel free to translate this string as `Trackers blocked so far: %@` instead. */
-"Tip.ShareTrackers.Description" = "Осы уақытқа %@ трекер бұғатталған";
+"Tip.ShareTrackers.Description" = "Осы уақытқа дейін %@ трекер бұғатталды";
 
 /* Text for a label that indicates the title for share trackers tip. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Tip.ShareTrackers.Title" = "Сіз шоласыз. %@ бұғаттайды.";
+"Tip.ShareTrackers.Title" = "Сіз шоласыз. %@ трекерлерді бұғаттайды.";
 
 /* Text for a label that indicates the description for shortcuts tip. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Tip.Shortcuts.Description" = "%@ мәзірінен Жарлықтарға қосу опциясын таңдаңыз";
+"Tip.Shortcuts.Description" = "%@ қолданбасының мәзірінен «Жарлықтарға қосу» тармағын таңдаңыз";
 
 /* Text for a label that indicates the title for shortcuts tip. */
-"Tip.Shortcuts.Title" = "Ең көп шолатын сайттарға жарлықтарды жасаңыз:";
+"Tip.Shortcuts.Title" = "Ең жиі кіретін сайттарға жарлық жасаңыз:";
 
 /* Text for a label that indicates the description for siri erase tip. The shortcut in this context is the iOS Siri Shortcut, not a Focus website shortcut. */
 "Tip.SiriErase.Description" = "Siri жарлығын қосу";
 
 /* Text for a label that indicates the title for siri erase tip. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"Tip.SiriErase.Title" = "\"Siri, менің %@ сессиямды өшір.\"";
+"Tip.SiriErase.Title" = "«Siri, %@ қолданбасындағы шолу сеансын өшіріңіз.»";
 
 /* Text for a label that indicates the description for siri favorite tip. The shortcut in this context is the iOS Siri Shortcut, not a Focus website shortcut. */
 "Tip.SiriFavorite.Description" = "Siri жарлығын қосу";
 
 /* Text for a label that indicates the title for siri favorite tip. */
-"Tip.SiriFavorite.Title" = "\"Siri, менің сүйікті сайтымды аш.\"";
+"Tip.SiriFavorite.Title" = "«Siri, таңдаулы сайтымды ашыңыз.»";
 
 /* Text for a label that indicates the description for sites not working tip. */
 "Tip.SitesNotWorking.Description" = "Бақылаудан қорғанысты сөндіріп көріңіз";
 
 /* Text for a label that indicates the title for sites not working tip. */
-"Tip.SitesNotWorking.Title" = "Сайттың мазмұны жоқ, немесе мінез-құлығы біртүрлі ме?";
+"Tip.SitesNotWorking.Title" = "Сайттың кейбір мазмұны көрінбей тұр ма немесе сайт дұрыс жұмыс істемей ме?";
 
 /* Text shown on quick action widget inviting the user to browse in the app. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"TodayWidget.SearchInApp.Instruction" = "%@ көмегімен іздеу";
+"TodayWidget.SearchInApp.Instruction" = "%@ қолданбасында іздеу";
 
 /* This is the body text that is displayed for the Context Menu icon tooltip */
-"TooltipBodyText.ContextMenu" = "Арнайы жекелік пен қауіпсіздік опцияларын басқару үшін \"Баптаулар\" бөліміне өтіңіз.";
+"TooltipBodyText.ContextMenu" = "Жекелік пен қауіпсіздік параметрлерін реттеу үшін «Баптаулар» бөліміне өтіңіз.";
 
 /* This is the body text that is displayed for the Privacy tooltip */
-"TooltipBodyText.Privacy" = "Бұл бастапқы баптаулар қатаң қорғаныс ұсынады. Бірақ нақты қажеттіліктеріңізді қанағаттандыру үшін баптауларды өзгерту оңай.";
+"TooltipBodyText.Privacy" = "Бастапқы баптаулар сенімді қорғаныс береді. Оларды өз қажетіңізге қарай оңай өзгерте аласыз.";
 
 /* This is the body text that is displayed for the Search Bar tooltip */
-"TooltipBodyText.SearchBar" = "Жекелік шолу сеансын бастаңыз, сонда біз трекерлерді және басқа да жаман нәрселерді бұғаттаймыз.";
+"TooltipBodyText.SearchBar" = "Жекелік шолуды бастаңыз. Шолу кезінде трекерлерді және басқа да зиянды элементтерді бұғаттаймыз.";
 
 /* This is the body text that is displayed for the Shield icon tooltip. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"TooltipBodyText.ShieldIcon" = "%@ бұл сайттың сізге тыңшылық жасауын тоқтатты. Біз блоктаған нәрселер туралы ақпарат алу үшін қалқанды шертіңіз.";
+"TooltipBodyText.ShieldIcon" = "%@ қолданбасы бұл сайттың сізді бақылауына жол бермеді. Не бұғатталғанын көру үшін қалқанды түртіңіз.";
 
 /* This is the body text that is displayed for the Shield icon tooltip when we block trackers for the first time on a website */
-"TooltipBodyText.ShieldIconTrackerBlocked.V2" = "Ұстадық! Біз бұл сайттың сізге тыңшылық жасауын тоқтаттық. Біз блоктаған нәрселер туралы ақпарат алу үшін қалқанды шертіңіз.";
+"TooltipBodyText.ShieldIconTrackerBlocked.V2" = "Трекерлерді ұстадық! Бұл сайттың сізді бақылауына жол бермедік. Не бұғатталып жатқанын көру үшін қалқанды кез келген уақытта түртіңіз.";
 
 /* This is the body text that is displayed for the Trash icon tooltip */
-"TooltipBodyText.TrashIcon" = "Ағымдағы сессияның барлық іздерін кетіру үшін кез келген уақытта себетті шертіңіз.";
+"TooltipBodyText.TrashIcon" = "Ағымдағы сеанстың барлық ізін өшіру үшін себетті кез келген уақытта түртіңіз.";
 
 /* This is the body text that is displayed for the Trash icon tooltip */
-"TooltipBodyText.TrashIcon.V2" = "Барлығын қоқысқа тастау үшін осында шертіңіз — тарих, cookie файлдары, барлығы — және жаңа беттен жаңадан бастаңыз.";
+"TooltipBodyText.TrashIcon.V2" = "Шолу тарихын, cookie файлдарын және қалған деректерді өшіріп, жаңа беттен бастау үшін осы жерді түртіңіз.";
 
 /* This is the title text that is displayed for the Privacy tooltip */
 "TooltipTitleText.Privacy" = "Сіз қорғалғансыз!";
@@ -647,52 +647,52 @@
 "trackingProtection.label" = "Бақылаудан қорғаныс";
 
 /* Text for the status off from Tracking Protection. */
-"trackingProtection.statusOff" = "Бұл сессия үшін қорғаныс СӨНДІРІЛГЕН";
+"trackingProtection.statusOff" = "Бұл сеанста қорғаныс сөндірулі";
 
 /* Text for the status on from Tracking Protection. */
-"trackingProtection.statusOn" = "Бұл сессия үшін қорғаныс ІСКЕ ҚОСЫЛҒАН";
+"trackingProtection.statusOn" = "Бұл сеанста қорғаныс іске қосулы";
 
 /* Text for the toggle that enables/disables tracking protection. */
 "trackingProtection.toggleLabel2" = "Бақылаудан кеңейтілген қорғаныс";
 
 /* Text for tracking protection screen showing the number of trackers blocked since the app install. %@ is replaced with the install date of the application. */
-"trackingProtection.trackersBlockedLabel" = "%@ бастап, бұғатталған трекер саны";
+"trackingProtection.trackersBlockedLabel" = "%@ күнінен бері бұғатталған трекерлер саны";
 
 /* Text for the header of trackers section from Tracking Protection. */
-"trackingProtection.trackersHeader" = "Бұғаттау үшін трекерлер және скрипттер";
+"trackingProtection.trackersHeader" = "Бұғатталатын трекерлер мен скрипттер";
 
 /* Label displayed for button used as a shortcut to add a link to the list of URLs to autocomplete. */
-"URL.addToAutocompleteLabel" = "Автотолықтыру үшін сілтемені қосу";
+"URL.addToAutocompleteLabel" = "Сілтемені автотолтыру тізіміне қосу";
 
 /* Text for the URL context menu when a user long presses on the URL bar with clipboard contents. */
 "URL.contextMenu" = "Кірістіру және өту";
 
 /* Erase button in the URL bar */
-"URL.eraseButtonLabel" = "ӨШІРУ";
+"URL.eraseButtonLabel" = "Өшіру";
 
 /* Message shown after pressing the Erase button */
 "URL.eraseMessageLabel2" = "Шолу тарихы тазартылды";
 
 /* Label displayed for find in page button when typing in the URL Bar. %@ is any text the user has typed into the URL bar that they want to find on the current page. */
-"URL.findOnPageLabel" = "Беттен табу: %@";
+"URL.findOnPageLabel" = "Беттен іздеу: %@";
 
 /* Text for a menu displayed from the bottom of the screen when a user long presses on the URL bar with clipboard contents. */
 "URL.paste" = "Кірістіру";
 
 /* Placeholder text shown in the URL bar before the user navigates to a page */
-"URL.placeholderText" = "Іздеу немесе адрес";
+"URL.placeholderText" = "Іздеу немесе адрес енгізу";
 
 /* Label displayed for search button when typing in the URL bar. %@ is the text type by the user. */
-"URL.searchLabel" = "%@ дегенді іздеу";
+"URL.searchLabel" = "«%@» деп іздеу";
 
 /* Text for the URL bar showing the number of trackers blocked on a webpage. */
-"URL.trackersBlockedLabel" = "Блокталған трекерлер";
+"URL.trackersBlockedLabel" = "Бұғатталған трекерлер";
 
 /* Title for the action button shown on card view that will take the user to a tutorial explaining the user how to add an widget */
-"WidgetOnboardingCard.ActionButton" = "Қалай жасау керектігін көрсету";
+"WidgetOnboardingCard.ActionButton" = "Қалай қосу керегін көрсету";
 
 /* Subtitle shown on card view explaining the app has a widget option. %@ is the app name (for example “Firefox Focus” or ”Firefox Klar”). */
-"WidgetOnboardingCard.Subtitle" = "Біз сізді жеке шолуға қалдырамыз, бірақ келесі жолы негізгі экрандағы %@ виджетімен жылдамырақ бастауға болады.";
+"WidgetOnboardingCard.Subtitle" = "Жекелік шолуды жалғастырыңыз. Келесіде негізгі экрандағы %@ виджеті арқылы шолуды тезірек бастай аласыз.";
 
 /* Title shown on card view explaining the app has a widget option */
 "WidgetOnboardingCard.Title" = "Шолу тарихы тазартылды! 🎉";
