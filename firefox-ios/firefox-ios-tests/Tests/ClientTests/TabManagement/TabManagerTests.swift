@@ -685,11 +685,13 @@ final class TabManagerTests: TabManagerTestsBase {
         let tab2 = subject.addTab(URLRequest(url: URL(string: "https://example.com")!), afterTab: nil, isPrivate: false)
         subject.selectTab(tab2)
         subject.selectTab(tab1)
+        tab1.pageZoom = 1.5
         await subject.tearDownWebViewsForProxyChange()
+        XCTAssertNil(tab1.webView)
 
         subject.restoreSelectedTabForProxyChange()
 
-        XCTAssertNotNil(tab1.webView)
+        XCTAssertEqual(tab1.webView?.value(forKey: "viewScale") as? CGFloat, 1.5)
         XCTAssertNil(tab2.webView, "Background tabs should stay offloaded until selected")
     }
 
