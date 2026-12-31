@@ -187,6 +187,7 @@ enum FeatureFlagID: String, CaseIterable {
                 .vpnFeature,
                 .vpnLeakGuardToast,
                 .vpnOnboardingSheet,
+                .vpnPromo,
                 .vpnReconnectAtLaunch,
                 .vpnReloadAfterExpiredPass,
                 .vpnStatusPill,
