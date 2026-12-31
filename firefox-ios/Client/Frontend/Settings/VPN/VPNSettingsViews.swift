@@ -6,7 +6,8 @@ import SwiftUI
 import Common
 import Shared
 
-struct VPNSettingsViewContainer: ThemeableView {
+struct VPNSettingsViewContainer: ThemeableView,
+                                 FeatureFlaggable {
     private enum UX {
         static let topPadding: CGFloat = 24
         static let bottomPadding: CGFloat = 32
@@ -62,26 +63,36 @@ struct VPNSettingsViewContainer: ThemeableView {
         }
     }
 
+    @ViewBuilder
     private var dataUsageSection: some View {
-        VStack(alignment: .leading, spacing: UX.footerTopSpacing) {
-            VPNHelpers.card(theme: theme) {
-                VPNUsageBar(viewModel: viewModel, theme: theme)
+        if featureFlagsProvider.isEnabled(.vpnPromo) {
+            footer(text: "Resets to 5.0 GB on January 1, 2028")
+                .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.dataUsage)
+        } else {
+            VStack(alignment: .leading, spacing: UX.footerTopSpacing) {
+                VPNHelpers.card(theme: theme) {
+                    VPNUsageBar(viewModel: viewModel, theme: theme)
+                }
+                footer(text: String(
+                    format: .VPN.Settings.DataLimitResetFooter,
+                    VPNHelpers.formatted(gigabytes: viewModel.dataLimitInGB)
+                ))
             }
-            Text(String(
-                format: .VPN.Settings.DataLimitResetFooter,
-                VPNHelpers.formatted(gigabytes: viewModel.dataLimitInGB)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isStaticText)
+            .accessibilityLabel(Text(String.VPN.Settings.DataLimitTitle))
+            .accessibilityValue(VPNHelpers.usageAccessibilityText(
+                usedDataInGB: viewModel.usedDataInGB,
+                dataLimitInGB: viewModel.dataLimitInGB
             ))
-                .font(FXFontStyles.Regular.caption1.scaledSwiftUIFont())
-                .foregroundStyle(theme.colors.textSecondary.color)
-                .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
+            .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.dataUsage)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isStaticText)
-        .accessibilityLabel(Text(String.VPN.Settings.DataLimitTitle))
-        .accessibilityValue(VPNHelpers.usageAccessibilityText(
-            usedDataInGB: viewModel.usedDataInGB,
-            dataLimitInGB: viewModel.dataLimitInGB
-        ))
-        .accessibilityIdentifier(AccessibilityIdentifiers.Settings.VPN.dataUsage)
+    }
+
+    private func footer(text: String) -> some View {
+        Text(text)
+            .font(FXFontStyles.Regular.caption1.scaledSwiftUIFont())
+            .foregroundStyle(theme.colors.textSecondary.color)
+            .padding(.horizontal, VPNHelpers.UX.horizontalPadding)
     }
 }
