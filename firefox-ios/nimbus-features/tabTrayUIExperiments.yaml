@@ -5,11 +5,6 @@ features:
     description: >
       The tab tray will undergo some UI experimentation to test potential improvements.
     variables:
-      enabled:
-        description: >
-          If true, enables the tab tray UI experiments.
-        type: Boolean
-        default: true
       translucency:
         description: >
           If true, enables translucency for tab tray actions at the bottom.
@@ -23,12 +18,10 @@ features:
     defaults:
       - channel: beta
         value:
-          enabled: true
           translucency: false
           iPad_update_enabled: false
       - channel: developer
         value:
-          enabled: true
           translucency: true
           iPad_update_enabled: false
 

@@ -83,7 +83,6 @@ final class TabManagerTests: TabManagerTestsBase {
 
     @MainActor
     func testRecentlyAccessedNormalTabs() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
         var tabs = generateTabs(count: 5)
         tabs.append(contentsOf: generateTabs(ofType: .normalOlderLastMonth, count: 2))
         tabs.append(contentsOf: generateTabs(ofType: .privateAny, count: 2))
@@ -94,7 +93,6 @@ final class TabManagerTests: TabManagerTestsBase {
 
     @MainActor
     func testGetTabsAndChangeLastExecutedTime() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
         let totalTabCount = 3
         let subject = createSubject(tabs: generateTabs(count: totalTabCount))
 
@@ -470,7 +468,6 @@ final class TabManagerTests: TabManagerTestsBase {
 
     @MainActor
     func testFindRightOrLeftTab_forDeletedIndexAtStart() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
         // Set up a tab array as follows:
         // [N1, P1, P2, P3, N2, N3, N4, N5, P4]
         //   0   1   2   3   4   5   6   7   8
@@ -495,7 +492,6 @@ final class TabManagerTests: TabManagerTestsBase {
 
     @MainActor
     func testFindRightOrLeftTab_forDeletedIndexAtEnd() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
         // Set up a tab array as follows:
         // [N1, P1, P2, P3, N2, N3, N4, N5, P4]
         //   0   1   2   3   4   5   6   7   8
@@ -521,7 +517,6 @@ final class TabManagerTests: TabManagerTestsBase {
 
     @MainActor
     func testFindRightOrLeftTab_prefersRightTabOverLeftTab() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
         // Set up a tab array as follows:
         // [N1, P1, P2, P3, N2, N3, N4, N5, P4]
         //   0   1   2   3   4   5   6   7   8

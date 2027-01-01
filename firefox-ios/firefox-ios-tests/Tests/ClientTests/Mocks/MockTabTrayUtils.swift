@@ -9,7 +9,6 @@ import Foundation
 /// Lets tests pick a tab tray UI without going through Nimbus or the device idiom.
 @MainActor
 struct MockTabTrayUtils: TabTrayUtils {
-    var isTabTrayUIExperimentsEnabled = true
     var isTabTrayIpadUIExperimentsEnabled = true
     var isTabTrayTranslucencyEnabled = false
     var isReduceTransparencyEnabled = false

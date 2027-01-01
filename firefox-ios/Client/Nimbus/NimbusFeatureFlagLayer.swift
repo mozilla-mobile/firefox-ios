@@ -239,9 +239,6 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
         case .tabTrayTranslucency:
             return checkTabTrayTranslucencyFeature()
 
-        case .tabTrayUIExperiments:
-            return checkTabTrayUIExperiments()
-
         case .tosFeature:
             return checkTosFeature()
 
@@ -355,11 +352,6 @@ final class NimbusFeatureFlagLayer: NimbusFeatureFlagLayerProviding, Sendable {
     private func checkTabTrayTranslucencyFeature() -> Bool {
         let config = nimbus.features.tabTrayUiExperiments.value()
         return config.translucency
-    }
-
-    private func checkTabTrayUIExperiments() -> Bool {
-        let config = nimbus.features.tabTrayUiExperiments.value()
-        return config.enabled
     }
 
     private func checkUnifiedSearchFeature() -> Bool {

@@ -917,19 +917,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     func testShowTabTray() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let subject = createSubject()
-        subject.showTabTray(selectedPanel: .tabs)
-
-        XCTAssertEqual(subject.childCoordinators.count, 1)
-        XCTAssertNotNil(subject.childCoordinators[0] as? TabTrayCoordinator)
-        let presentedVC = try XCTUnwrap(mockRouter.presentedViewController as? DismissableNavigationViewController)
-        XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(presentedVC.topViewController is TabTrayViewController)
-    }
-
-    func testShowTabTray_withExperiment() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
         let subject = createSubject()
         subject.browserViewController = browserViewController
         let exp = expectation(description: "present called")
@@ -945,8 +932,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertTrue(presentedVC.topViewController is TabTrayViewController)
     }
 
-    func testShowTabTray_withExperiment_presentsOnNextRunLoopTurn() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
+    func testShowTabTray_presentsOnNextRunLoopTurn() throws {
         let subject = createSubject()
         subject.browserViewController = browserViewController
         let exp = expectation(description: "present called")
@@ -965,8 +951,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertEqual(mockRouter.presentCalledWithAnimation, 1)
     }
 
-    func testShowTabTray_withExperiment_whenSomethingElseGotPresented_removesTabTrayCoordinator() {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
+    func testShowTabTray_whenSomethingElseGotPresented_removesTabTrayCoordinator() {
         let subject = createSubject()
         subject.browserViewController = browserViewController
 
@@ -983,20 +968,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertTrue(subject.childCoordinators.isEmpty)
     }
 
-    func testShowTabTray_withPrivateTabs_withoutExperiment_showDefaultPresentation() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let subject = createSubject()
-        subject.showTabTray(selectedPanel: .privateTabs)
-
-        XCTAssertEqual(subject.childCoordinators.count, 1)
-        XCTAssertNotNil(subject.childCoordinators[0] as? TabTrayCoordinator)
-        let presentedVC = try XCTUnwrap(mockRouter.presentedViewController as? DismissableNavigationViewController)
-        XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(presentedVC.topViewController is TabTrayViewController)
-    }
-
-    func testShowTabTray_withPrivateTabs_withExperiment_showAnimatedPresentation() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
+    func testShowTabTray_withPrivateTabs_showAnimatedPresentation() throws {
         let subject = createSubject()
         subject.browserViewController = browserViewController
         let exp = expectation(description: "present called")
@@ -1012,21 +984,7 @@ final class BrowserCoordinatorTests: XCTestCase,
         XCTAssertTrue(presentedVC.topViewController is TabTrayViewController)
     }
 
-    func testShowTabTray_withSyncedTabs_withoutExperiment_showDefaultPresentation() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
-        let subject = createSubject()
-        subject.browserViewController = browserViewController
-        subject.showTabTray(selectedPanel: .syncedTabs)
-
-        XCTAssertEqual(subject.childCoordinators.count, 1)
-        XCTAssertNotNil(subject.childCoordinators[0] as? TabTrayCoordinator)
-        let presentedVC = try XCTUnwrap(mockRouter.presentedViewController as? DismissableNavigationViewController)
-        XCTAssertEqual(mockRouter.presentCalled, 1)
-        XCTAssertTrue(presentedVC.topViewController is TabTrayViewController)
-    }
-
-    func testShowTabTray_withSyncedTabs_withExperiment_showDefaultPresentation() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: true)
+    func testShowTabTray_withSyncedTabs_showDefaultPresentation() throws {
         let subject = createSubject()
         subject.browserViewController = browserViewController
         subject.showTabTray(selectedPanel: .syncedTabs)
@@ -2364,7 +2322,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     // MARK: - Child coordinator lifetime
 
     func testShowTabTray_tabTrayCoordinatorIsReleasedWithParent() throws {
-        setupNimbusTabTrayUIExperimentTesting(isEnabled: false)
         let subject = createSubject()
 
         subject.showTabTray(selectedPanel: .tabs)
@@ -2582,19 +2539,6 @@ final class BrowserCoordinatorTests: XCTestCase,
     private func setIsAppAttestEnabled(_ isEnabled: Bool) {
         FxNimbus.shared.features.summarizerAppAttestAuthFeature.with { _ in
             return SummarizerAppAttestAuthFeature(enabled: true)
-        }
-    }
-
-    private func setupNimbusTabTrayUIExperimentTesting(isEnabled: Bool) {
-        if isEnabled {
-            featureFlags.enabledFlags.insert(.tabTrayUIExperiments)
-        } else {
-            featureFlags.enabledFlags.remove(.tabTrayUIExperiments)
-        }
-        FxNimbus.shared.features.tabTrayUiExperiments.with { _ in
-            return TabTrayUiExperiments(
-                enabled: isEnabled
-            )
         }
     }
 

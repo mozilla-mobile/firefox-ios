@@ -50,7 +50,7 @@ final class TabDisplayPanelViewController: UIViewController,
         return layout == .compact
     }
 
-    var isTabTrayUIExperimentsEnabled: Bool {
+    var isTabTrayExperimentUIEnabled: Bool {
         return tabTrayUtils.shouldDisplayExperimentUI()
     }
 
@@ -64,7 +64,7 @@ final class TabDisplayPanelViewController: UIViewController,
     }()
     private var backgroundPrivacyOverlay: UIView = .build()
     private lazy var emptyPrivateTabsView: EmptyPrivateTabView = {
-        if isTabTrayUIExperimentsEnabled {
+        if isTabTrayExperimentUIEnabled {
             let view = ExperimentEmptyPrivateTabsView()
             view.translatesAutoresizingMaskIntoConstraints = false
             return view
@@ -245,7 +245,7 @@ final class TabDisplayPanelViewController: UIViewController,
     // MARK: - Fade view & status bar view
 
     private func setupFadeView() {
-        guard isTabTrayUIExperimentsEnabled else { return }
+        guard isTabTrayExperimentUIEnabled else { return }
         fadeView.layer.addSublayer(gradientLayer)
         view.addSubview(fadeView)
 
@@ -259,7 +259,7 @@ final class TabDisplayPanelViewController: UIViewController,
     }
 
     private func shouldShowFadeView() {
-        guard isTabTrayUIExperimentsEnabled, traitCollection.horizontalSizeClass == .compact else {
+        guard isTabTrayExperimentUIEnabled, traitCollection.horizontalSizeClass == .compact else {
             fadeView.isHidden = true
             return
         }
@@ -271,7 +271,7 @@ final class TabDisplayPanelViewController: UIViewController,
     // MARK: Themeable
 
     private func adjustFadeView(theme: Theme) {
-        guard isTabTrayUIExperimentsEnabled else { return }
+        guard isTabTrayExperimentUIEnabled else { return }
 
         if UIAccessibility.isReduceTransparencyEnabled {
             gradientLayer.isHidden = true
@@ -293,7 +293,7 @@ final class TabDisplayPanelViewController: UIViewController,
     }
 
     private func adjustStatusBarFrameIfNeeded() {
-        guard isTabTrayUIExperimentsEnabled, UIAccessibility.isReduceTransparencyEnabled else { return }
+        guard isTabTrayExperimentUIEnabled, UIAccessibility.isReduceTransparencyEnabled else { return }
 
         // Compact height means landscape on iPhone, where the system hides the status bar.
         // iPad and unfolded foldables keep a regular height and the status bar in landscape.
