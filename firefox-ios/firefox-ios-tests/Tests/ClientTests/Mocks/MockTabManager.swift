@@ -126,6 +126,7 @@ class MockTabManager: TabManager {
     var addTabWasCalled = false
     var notifyCurrentTabDidFinishLoadingCalled = 0
     var commitChangesCalled = 0
+    var reorderTabsCalledWith: [MoveTabData] = []
     var selectTabExpectation: XCTestExpectation?
 
     nonisolated init(
@@ -196,7 +197,11 @@ class MockTabManager: TabManager {
 
     func willSwitchTabMode(leavingPBM: Bool) {}
 
-    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {}
+    func reorderTabs(isPrivate privateMode: Bool, fromIndex visibleFromIndex: Int, toIndex visibleToIndex: Int) {
+        reorderTabsCalledWith.append(MoveTabData(originIndex: visibleFromIndex,
+                                                 destinationIndex: visibleToIndex,
+                                                 isPrivate: privateMode))
+    }
 
     func preserveTabs(immediate: Bool) {}
 

@@ -70,21 +70,31 @@ final class TabGroupsSelectionTests: XCTestCase, StoreTestUtility {
         XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
     }
 
-    func testGroupFilter_keepsDraggingDisabledAfterSelectionModeEnds() {
+    func testGroupFilter_restoresDraggingAfterSelectionModeEnds() {
         let subject = createSubject()
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
         let groupState = showGroup(TabGroup(title: "Work"), tabIDs: ["tab-1"], in: makeState())
         subject.newState(state: groupState)
-        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
         subject.newState(state: groupState.copy(isSelectingTabs: true))
+        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
 
         subject.newState(state: groupState)
 
         XCTAssertEqual(subject.tabsState.tabs.map(\.tabUUID), ["tab-1"])
-        XCTAssertFalse(subject.collectionView.dragInteractionEnabled)
+        XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
 
         subject.newState(state: makeState())
 
         XCTAssertTrue(subject.collectionView.dragInteractionEnabled)
+    }
+
+    func testSelectedTabsReview_disablesDragging() {
+        let review = makeReview(from: makeState(isSelectingTabs: true, selectedTabIDs: ["tab-0"]))
+
+        review.updateDisplayedTabs(from: makeState(selectedTabIDs: ["tab-0"]))
+
+        XCTAssertFalse(review.collectionView.dragInteractionEnabled)
     }
 
     func testSelectionIndicator_showsEmptyCheckedAndHiddenStates() throws {
@@ -134,6 +144,22 @@ final class TabGroupsSelectionTests: XCTestCase, StoreTestUtility {
 
         XCTAssertEqual(try selectionSubview("tabGroupsSelection.indicator", in: cell).backgroundColor, color)
         XCTAssertEqual(try selectionRing(of: cell).borderColor, color.cgColor)
+    }
+
+    func testSelectedGroupColorChange_updatesVisibleCards() throws {
+        let subject = createSubject()
+        var group = TabGroup(title: "Work")
+        let groupState = showGroup(group, tabIDs: ["tab-0"], in: makeState())
+            .copy(isSelectingTabs: true)
+            .copy(selectedTabIDs: ["tab-0"])
+        subject.newState(state: groupState)
+        subject.applyTheme(theme: NovaLightTheme())
+        let cell = try realizedCell(in: subject)
+        group.color = CodableColor(red: 0.9, green: 0.2, blue: 0.2)
+
+        subject.newState(state: groupState.copy(tabGroups: [group]))
+
+        XCTAssertEqual(try selectionRing(of: cell).borderColor, group.color.uiColor.cgColor)
     }
 
     func testSelectionIndicator_defaultGroupUsesCurrentThemeSolidColor() throws {
@@ -245,6 +271,37 @@ final class TabGroupsSelectionTests: XCTestCase, StoreTestUtility {
         XCTAssertTrue(cell.isSelected)
         XCTAssertEqual(cell.accessibilityTraits, originalTraits)
         XCTAssertNil(cell.subviews.first { $0.accessibilityIdentifier == "tabGroupsSelection.indicator" })
+    }
+
+    func testCells_selectionModeHidesAndRestoresCloseAccessibility() throws {
+        let classicCell = TabCell(frame: .zero)
+        let experimentCell = ExperimentTabCell(frame: .zero)
+
+        try assertSelectionModeHidesCloseAccessibility(of: classicCell) {
+            classicCell.setTabSelectionMode($0, theme: nil)
+        }
+        try assertSelectionModeHidesCloseAccessibility(of: experimentCell) {
+            experimentCell.setTabSelectionMode($0, theme: nil)
+        }
+    }
+
+    private func assertSelectionModeHidesCloseAccessibility(of cell: UICollectionViewCell,
+                                                            setSelectionMode: (Bool) -> Void) throws {
+        trackForMemoryLeaks(cell)
+        setSelectionMode(false)
+        let action = try XCTUnwrap(cell.accessibilityCustomActions?.first)
+        XCTAssertEqual(action.name, String.TabsTray.TabTrayCloseAccessibilityCustomAction)
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+
+        setSelectionMode(true)
+
+        XCTAssertNil(cell.accessibilityHint)
+        XCTAssertNil(cell.accessibilityCustomActions)
+
+        setSelectionMode(false)
+
+        XCTAssertEqual(cell.accessibilityHint, String.TabsTray.TabTraySwipeToCloseAccessibilityHint)
+        XCTAssertTrue(cell.accessibilityCustomActions?.first === action)
     }
 
     func testClassicCell_drawsTheSelectionRingWithItsBorder() throws {
