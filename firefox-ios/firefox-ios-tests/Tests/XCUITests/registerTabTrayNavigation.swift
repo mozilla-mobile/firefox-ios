@@ -80,12 +80,24 @@ func registerTabTrayNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAppl
         screenState.tap(syncModeSelector, forAction: Action.ToggleSyncMode) { userState in
         }
 
+        func verifySelection(_ selector: XCUIElement) -> Bool {
+            let selected = NSPredicate(format: "exists == true AND selected == true")
+            let expectation = XCTNSPredicateExpectation(predicate: selected, object: selector)
+            guard XCTWaiter.wait(for: [expectation], timeout: 5) == .completed else {
+                XCTFail("Tab tray did not select \(selector)")
+                return false
+            }
+            return true
+        }
+
         // Tab tray selector for the tab tray UI experiment
         screenState.tap(regularModeExperimentSelector, forAction: Action.ToggleExperimentRegularMode) { userState in
-            userState.isPrivate = !userState.isPrivate
+            guard verifySelection(regularModeExperimentSelector) else { return }
+            userState.isPrivate = false
         }
         screenState.tap(privateModeExperimentSelector, forAction: Action.ToggleExperimentPrivateMode) { userState in
-            userState.isPrivate = !userState.isPrivate
+            guard verifySelection(privateModeExperimentSelector) else { return }
+            userState.isPrivate = true
         }
         screenState.tap(syncModeExperimentSelector, forAction: Action.ToggleExperimentSyncMode) { userState in
         }

@@ -197,7 +197,7 @@ class PrivateBrowsingTest: BaseTestCase {
     func testPrivateBrowserPanelView() {
         navigator.nowAt(NewTabScreen)
         // If no private tabs are open, there should be a initial screen with label Private Browsing
-        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+        navigator.performAction(Action.ToggleExperimentPrivateMode)
 
         let numPrivTabsFirstTime = app.otherElements[tabsTray].cells.count
         XCTAssertEqual(
@@ -216,10 +216,11 @@ class PrivateBrowsingTest: BaseTestCase {
         // Wait until the page loads and go to regular browser
         waitUntilPageLoad()
         waitForTabsButton()
-        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+        navigator.performAction(Action.ToggleExperimentRegularMode)
+        XCTAssertFalse(userState.isPrivate)
 
         // Go back to private browsing
-        navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+        navigator.performAction(Action.ToggleExperimentPrivateMode)
 
         navigator.nowAt(TabTray)
         let numPrivTabsOpen = app.otherElements[tabsTray].cells.count
@@ -464,7 +465,7 @@ fileprivate extension BaseTestCase {
 
     /// Switches to regular browsing and back, returning to the private tab that was left open.
     func leaveAndReenterPrivateBrowsingMode() {
-        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
+        navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentRegularMode)
         navigator.toggleOn(userState.isPrivate, withAction: Action.ToggleExperimentPrivateMode)
         navigator.nowAt(TabTray)
         TabTrayScreen(app: app).tapDoneButton()
