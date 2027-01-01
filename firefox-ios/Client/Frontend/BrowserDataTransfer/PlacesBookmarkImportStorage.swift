@@ -23,7 +23,7 @@ struct PlacesBookmarkImportStorage: BrowserDataBookmarkImportStorage {
     }
 
     func createFolder(title: String, parentID: String) async throws -> String {
-        _ = places.reopenIfClosed()
+        places.reopenIfClosed()
         return try await withCheckedThrowingContinuation { continuation in
             places.withWriter({ connection in
                 try connection.createFolder(parentGUID: parentID, title: title, position: nil)
@@ -34,7 +34,7 @@ struct PlacesBookmarkImportStorage: BrowserDataBookmarkImportStorage {
     }
 
     func createBookmark(url: URL, title: String, parentID: String) async throws {
-        _ = places.reopenIfClosed()
+        places.reopenIfClosed()
         _ = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<GUID, Error>) in
             places.withWriter({ connection in
                 try connection.createBookmark(parentGUID: parentID, url: url.absoluteString, title: title, position: nil)

@@ -525,16 +525,16 @@ public class RustPlaces: @unchecked Sendable, BookmarksHandler, HistoryHandler {
             }, completion: completion)
     }
 
-    public func reopenIfClosed() -> NSError? {
-        var error: NSError?
+    /// Opens the database on the writer queue without blocking the caller.
+    public func reopenIfClosed(completion: (@Sendable (NSError?) -> Void)? = nil) {
+        readerQueue.suspend()
 
-        writerQueue.sync {
-            guard !isOpen else { return }
-
-            error = open()
+        writerQueue.async {
+            let error = self.isOpen ? nil : self.open()
+            // Resume before calling back, so a completion that waits on a read can't deadlock.
+            self.readerQueue.resume()
+            completion?(error)
         }
-
-        return error
     }
 
     public func forceClose() -> NSError? {
@@ -640,7 +640,7 @@ public class RustPlaces: @unchecked Sendable, BookmarksHandler, HistoryHandler {
         completion: @escaping @Sendable (HistoryMigrationResult) -> Void,
         errCallback: @escaping @Sendable (Error?) -> Void
     ) {
-        _ = reopenIfClosed()
+        reopenIfClosed()
         let deferredResponse = self.migrateHistory(dbPath: dbPath, lastSyncTimestamp: lastSyncTimestamp)
         deferredResponse.upon { result in
             guard result.isSuccess, let result = result.successValue else {

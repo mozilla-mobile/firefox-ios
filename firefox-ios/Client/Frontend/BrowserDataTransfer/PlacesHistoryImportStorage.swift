@@ -21,7 +21,7 @@ struct PlacesHistoryImportStorage: BrowserDataHistoryImportStorage {
             visitType: .link,
             at: visit.millisecondsSince1970
         )
-        _ = places.reopenIfClosed()
+        places.reopenIfClosed()
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             places.withWriter({ connection in
                 try connection.applyObservation(visitObservation: observation)

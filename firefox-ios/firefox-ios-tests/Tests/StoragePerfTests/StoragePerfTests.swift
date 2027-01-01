@@ -7,11 +7,11 @@ import Shared
 @testable import Storage
 import XCTest
 
-class HistoryFrecencyPerfTests: XCTestCase {
+final class HistoryFrecencyPerfTests: XCTestCase {
     func testFrecencyPerf() throws {
         let files = makeTemporaryFiles()
         let places = RustPlaces(databasePath: files.pathEnsuringRoot(for: "places.db"))
-        _ = places.reopenIfClosed()
+        places.reopenIfClosed()
         let count = 100
 
         _ = places.deleteEverythingHistory().value

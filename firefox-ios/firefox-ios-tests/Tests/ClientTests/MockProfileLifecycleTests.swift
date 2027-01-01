@@ -65,7 +65,7 @@ struct MockProfileLifecycleTests {
     @Test("using Places creates its database")
     func usingPlacesCreatesDatabase() async throws {
         try await withMockProfile { profile in
-            _ = profile.places
+            await openPlaces(of: profile)
             try #expect(databaseArtifacts(under: profile.files.rootPath).contains("places.db"))
         }
     }
@@ -73,7 +73,7 @@ struct MockProfileLifecycleTests {
     @Test("a scoped profile's directory is removed when the scope ends")
     func scopedProfileRemovesDirectory() async throws {
         let root = try await withMockProfile { profile -> String in
-            _ = profile.places
+            await openPlaces(of: profile)
             #expect(FileManager.default.fileExists(atPath: profile.files.rootPath))
             return profile.files.rootPath
         }
@@ -82,12 +82,19 @@ struct MockProfileLifecycleTests {
 
     @Test("a released profile removes its directory")
     func releasedProfileRemovesDirectory() async {
-        let root = autoreleasepool {
-            let profile = MockProfile.unmanaged()
-            _ = profile.places
-            return profile.files.rootPath
-        }
+        var profile: MockProfile? = MockProfile.unmanaged()
+        let root = profile?.files.rootPath ?? ""
+        if let profile { await openPlaces(of: profile) }
+        autoreleasepool { profile = nil }
         #expect(await isEventuallyRemoved(root))
+    }
+
+    /// Places opens asynchronously, so touching `profile.places` only schedules the open.
+    /// The completion runs after it, because the open is queued on the serial writer queue.
+    private func openPlaces(of profile: MockProfile) async {
+        await withCheckedContinuation { continuation in
+            profile.places.reopenIfClosed { _ in continuation.resume() }
+        }
     }
 
     private func isEventuallyRemoved(_ path: String) async -> Bool {

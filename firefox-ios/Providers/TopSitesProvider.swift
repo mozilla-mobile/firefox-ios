@@ -102,7 +102,7 @@ final class TopSitesProviderImplementation: TopSitesProvider, FeatureFlaggable {
             // very first use of places, lets make sure that
             // our connection is open
             if !placesFetcher.isOpen {
-                _ = placesFetcher.reopenIfClosed()
+                placesFetcher.reopenIfClosed()
             }
 
             placesFetcher.getTopFrecentSiteInfos(limit: numberOfMaxItems,
