@@ -10,7 +10,8 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
     private enum UX {
         static let illustrationContentOverlap: CGFloat = 5
         static let contentHorizontalPadding: CGFloat = 40
-        static let contentBottomPadding: CGFloat = 15
+        static let contentBottomPadding: CGFloat = 40
+        static let contentMinBottomPadding: CGFloat = 15
         static let contentMaxWidth: CGFloat = 500
         static let contentStackSpacing: CGFloat = 32
         static let textStackSpacing: CGFloat = 6
@@ -105,10 +106,14 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         return constraint
     }()
 
-    private lazy var iPhoneVerticalPosition = contentStackView.bottomAnchor.constraint(
-        equalTo: scrollView.contentLayoutGuide.bottomAnchor,
-        constant: -UX.contentBottomPadding
-    )
+    private lazy var iPhoneVerticalPosition: NSLayoutConstraint = {
+        let constraint = contentStackView.bottomAnchor.constraint(
+            equalTo: scrollView.contentLayoutGuide.bottomAnchor,
+            constant: -UX.contentBottomPadding
+        )
+        constraint.priority = .defaultLow - 1
+        return constraint
+    }()
 
     // MARK: - Init
 
@@ -226,7 +231,7 @@ final class NativeErrorPageViewController: UIViewController, ContentContainable,
         let stackMaxWidth = contentStackView.widthAnchor.constraint(lessThanOrEqualToConstant: UX.contentMaxWidth)
         let stackCenteredHorizontally = contentStackView.centerXAnchor.constraint(equalTo: content.centerXAnchor)
         let stackStaysAboveBottom = contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor,
-                                                                             constant: -UX.contentBottomPadding)
+                                                                             constant: -UX.contentMinBottomPadding)
 
         // Illustration
         let illustrationAtLeadingEdge = illustrationView.leadingAnchor.constraint(equalTo: content.leadingAnchor)
