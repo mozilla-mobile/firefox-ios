@@ -36,10 +36,6 @@ tasks:
       worker:
         action: release
         git-tag: "{head_tag}"
-        github-project:
-          by-level:
-            '3': firefox-ios
-            default: staging-firefox-ios
         is-prerelease:
           by-release-type:
             release: false
@@ -90,10 +86,6 @@ tasks:
         action: release
         git-tag: "{head_tag}"
         is-prerelease: false
-        github-project:
-          by-level:
-            '3': firefox-ios
-            default: staging-firefox-ios
         release-name:
           by-level:
             '3': "Focus/Klar v{version}"
