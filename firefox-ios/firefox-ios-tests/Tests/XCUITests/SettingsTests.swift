@@ -20,6 +20,7 @@ class SettingsTests: FeatureFlaggedTestBase {
         try await super.tearDown()
     }
 
+    // https://mozilla.testrail.io/index.php?/cases/view/4720565
     // Regression
     func testDebugMenuNavigationAndSearch() {
         let debugMenu = DebugMenuScreen(app: app)
