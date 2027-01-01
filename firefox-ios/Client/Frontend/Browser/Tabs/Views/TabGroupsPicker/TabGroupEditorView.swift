@@ -446,6 +446,15 @@ extension CodableColor {
     var swiftUIColor: Color { Color(uiColor: uiColor) }
 }
 
+extension TabGroupEditorView {
+    func sheet() -> UIHostingController<TabGroupEditorView> {
+        let host = UIHostingController(rootView: self)
+        host.modalPresentationStyle = .pageSheet
+        host.sheetPresentationController?.detents = [.large()]
+        return host
+    }
+}
+
 #if DEBUG
 @MainActor
 private func previewThemeManager(isDark: Bool = false) -> ThemeManager {

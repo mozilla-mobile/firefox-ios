@@ -107,7 +107,7 @@ private struct TabGroupsTrayBarPreviewHost: View {
             selectedTabCount = nil
         case .toggleSelectAll:
             selectedTabCount = (selectedTabCount ?? 0) > 0 ? 0 : tabCount
-        case .done, .showSelections, .createGroupFromSelection:
+        case .done, .showSelections, .createGroupFromSelection, .syncTabs:
             break
         }
     }

@@ -6,6 +6,7 @@ import Common
 import Foundation
 import Redux
 import Shared
+import SwiftUI
 
 import enum MozillaAppServices.VisitType
 
@@ -73,6 +74,12 @@ final class TabTrayViewController: UIViewController,
     private var pageViewController: UIPageViewController?
     private weak var pageScrollView: UIScrollView?
     private var swipeFromIndex: Int?
+    var usesTabGroups = false
+    var tabGroupsTopHost: UIHostingController<AnyView>?
+    var tabGroupsTopHostTopConstraint: NSLayoutConstraint?
+    var tabGroupsNativeToolbar: TabGroupsTrayNativeToolbar?
+    weak var tabGroupsSelectionHost: UIHostingController<AnyView>?
+    weak var tabGroupsSelectionDisplayView: TabDisplayView?
     private lazy var themeAnimator = TabTrayThemeAnimator()
 
     private let blurView: UIVisualEffectView = .build { view in
@@ -271,11 +278,12 @@ final class TabTrayViewController: UIViewController,
         return button
     }()
 
+    var syncTabsTitle: String {
+        usesUpdatedSyncStrings ? .TabsTray.Sync.Refresh : .TabsTray.Sync.SyncTabs
+    }
+
     private lazy var syncTabButton: UIBarButtonItem = {
-        let title: String = usesUpdatedSyncStrings
-            ? .TabsTray.Sync.Refresh
-            : .TabsTray.Sync.SyncTabs
-        let button = UIBarButtonItem(title: title,
+        let button = UIBarButtonItem(title: syncTabsTitle,
                                      style: .plain,
                                      target: self,
                                      action: #selector(syncTabsTapped))
@@ -374,6 +382,7 @@ final class TabTrayViewController: UIViewController,
             self.handleTraitChange(previousTraitCollection: previousTraitCollection)
         }
         setupView()
+        setupTabGroupsUI()
         subscribeToRedux()
         updateToolbarItems()
 
@@ -396,6 +405,7 @@ final class TabTrayViewController: UIViewController,
         super.viewWillAppear(animated)
 
         updateLayout()
+        refreshTabGroupsUI()
     }
 
     private func handleTraitChange(previousTraitCollection: UITraitCollection) {
@@ -408,6 +418,7 @@ final class TabTrayViewController: UIViewController,
         if previousTraitCollection.horizontalSizeClass != traitCollection.horizontalSizeClass
             || previousTraitCollection.verticalSizeClass != traitCollection.verticalSizeClass {
             updateLayout()
+            tabGroupsTopHostTopConstraint?.constant = TabGroupsTrayBarMetrics.topPadding(for: traitCollection)
         }
 
         if previousTraitCollection.hasVerticalSystemBar != traitCollection.hasVerticalSystemBar {
@@ -423,6 +434,13 @@ final class TabTrayViewController: UIViewController,
     }
 
     private func updateLayout() {
+        if usesTabGroups {
+            navigationController?.setNavigationBarHidden(true, animated: false)
+            navigationController?.setToolbarHidden(false, animated: false)
+            navigationToolbar.isHidden = true
+            experimentSegmentControl.isHidden = true
+            return
+        }
         navigationController?.isToolbarHidden = isRegularLayout
         titleWidthConstraint?.isActive = isRegularLayout
 
@@ -498,6 +516,8 @@ final class TabTrayViewController: UIViewController,
             deleteButton.isEnabled = enableDeleteTabsButton
         }
 
+        refreshTabGroupsUI()
+
         // Only apply normal theme when there's no on going animations
         if !themeAnimator.isAnimating && swipeFromIndex == nil {
             applyTheme()
@@ -559,6 +579,7 @@ final class TabTrayViewController: UIViewController,
 
         setupToolBarAppearance(theme: theme)
         setupNavigationBarAppearance(theme: theme)
+        refreshTabGroupsUI()
     }
 
     private func updateInterfaceStyle(isPrivateMode: Bool) {
@@ -826,7 +847,19 @@ final class TabTrayViewController: UIViewController,
         ])
     }
 
-    private func updateToolbarItems() {
+    func updateToolbarItems() {
+        if usesTabGroups {
+            let availableWidth = view.bounds.inset(by: view.safeAreaInsets).width
+            let widthChanged = tabGroupsNativeToolbar?.updateLayout(
+                availableWidth: traitCollection.hasVerticalSystemBar ? nil : availableWidth
+            ) ?? false
+            if var items = tabGroupsNativeToolbar?.items {
+                if traitCollection.hasVerticalSystemBar { items.append(verticalBarBottomSpace) }
+                if widthChanged { setToolbarItems(nil, animated: false) }
+                setToolbarItemsIfChanged(items)
+            }
+            return
+        }
         // iPad configuration
         guard !isRegularLayout else {
             setupToolbarForIpad()
@@ -910,6 +943,7 @@ final class TabTrayViewController: UIViewController,
         segmentedControl.selectedSegmentIndex = panelType.rawValue
         updateTitle()
         updateLayout()
+        refreshTabGroupsUI()
 
         if !tabTrayUtils.shouldDisplayExperimentUI() {
             hideCurrentPanel()
@@ -981,7 +1015,7 @@ final class TabTrayViewController: UIViewController,
     }
 
     private func hideCurrentPanel() {
-        if let panel = children.first {
+        if let panel = children.first(where: { $0 !== tabGroupsTopHost }) {
             panel.willMove(toParent: nil)
             panel.beginAppearanceTransition(false, animated: true)
             panel.view.removeFromSuperview()
@@ -1004,7 +1038,7 @@ final class TabTrayViewController: UIViewController,
     }
 
     @objc
-    private func deleteTabsButtonTapped() {
+    func deleteTabsButtonTapped() {
         let action = TabPanelViewAction(panelType: tabTrayState.selectedPanel,
                                         windowUUID: windowUUID,
                                         actionType: TabPanelViewActionType.closeAllTabs)
@@ -1043,7 +1077,12 @@ final class TabTrayViewController: UIViewController,
             ),
             accessibilityIdentifier: AccessibilityIdentifiers.TabTray.deleteCancelButton
         )
-        alert.popoverPresentationController?.barButtonItem = deleteButton
+        if tabTrayState.selectedPanel == .privateTabs, let headerView = tabGroupsTopHost?.view, !headerView.isHidden {
+            alert.popoverPresentationController?.sourceView = headerView
+            alert.popoverPresentationController?.sourceRect = headerView.bounds
+        } else {
+            alert.popoverPresentationController?.barButtonItem = deleteButton
+        }
         alert.applyNovaActionTint(retrieveTheme())
         present(alert, animated: true, completion: nil)
     }
@@ -1118,7 +1157,7 @@ final class TabTrayViewController: UIViewController,
     }
 
     @objc
-    private func newTabButtonTapped() {
+    func newTabButtonTapped() {
         guard let type = TabsDisplayViewPanelType(fromTabTrayPanelType: tabTrayState.selectedPanel) else { return }
         store.dispatch(
             TabPanelViewModernAction.addNewTab(ofType: type),
@@ -1127,7 +1166,7 @@ final class TabTrayViewController: UIViewController,
     }
 
     @objc
-    private func doneButtonTapped() {
+    func doneButtonTapped() {
         notificationCenter.post(name: .TabsTrayDidClose, withUserInfo: windowUUID.userInfo)
         store.dispatch(
             TabTrayAction(
@@ -1140,7 +1179,7 @@ final class TabTrayViewController: UIViewController,
     }
 
     @objc
-    private func syncTabsTapped() {
+    func syncTabsTapped() {
         let action = RemoteTabsPanelAction(windowUUID: windowUUID,
                                            actionType: RemoteTabsPanelActionType.refreshTabs)
         store.dispatch(action)
