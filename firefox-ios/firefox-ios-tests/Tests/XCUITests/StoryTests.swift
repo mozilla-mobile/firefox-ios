@@ -6,83 +6,60 @@ import XCTest
 import Common
 
 class StoryTests: FeatureFlaggedTestBase {
+    private var browserScreen: BrowserScreen!
     private var newsScreen: NewsScreen!
+    private var settingScreen: SettingScreen!
+    private var settingsHomepageScreen: SettingsHomepageScreen!
+    private var toolbarScreen: ToolbarScreen!
 
     override func setUp() async throws {
         try await super.setUp()
+        browserScreen = BrowserScreen(app: app)
         newsScreen = NewsScreen(app: app)
+        settingScreen = SettingScreen(app: app)
+        settingsHomepageScreen = SettingsHomepageScreen(app: app)
+        toolbarScreen = ToolbarScreen(app: app)
     }
 
-    enum SwipeDirection {
-        case up, down, left, right
-    }
-
-    func validateNewsStoriesCount() {
-        let numNewsStories = app.collectionViews
-            .cells.matching(identifier: AccessibilityIdentifiers.FirefoxHomepage.Pocket.itemCell)
-            .staticTexts.count
-        XCTAssertTrue(numNewsStories > 1, "Expected at least 2 stories.")
-    }
-
-    func toggleStories(shouldEnable: Bool) {
-        navigator.performAction(shouldEnable ? Action.ToggleStoriesInNewTab : Action.ToggleStoriesInNewTab)
-        navigator.goto(NewTabScreen)
-    }
-
-    func scrollToElement(_ element: XCUIElement, direction: SwipeDirection, maxSwipes: Int = 5) {
-        var swipeCount = 0
-        while !element.exists && swipeCount < maxSwipes {
-            switch direction {
-            case .up:
-                app.swipeUp()
-            case .down:
-                app.swipeDown()
-            case .left:
-                app.swipeLeft()
-            case .right:
-                app.swipeRight()
-            }
-            swipeCount += 1
-        }
-        XCTAssertTrue(element.exists, "Element \(element) not found after \(maxSwipes) swipes.")
+    private func setStories(isOn: Bool) {
+        toolbarScreen.openSettingsFromMenu()
+        settingScreen.openHomepageSettings()
+        settingsHomepageScreen.setStoriesSwitch(isOn: isOn)
+        settingScreen.tapBackToSettings()
+        settingScreen.closeSettingsWithDoneButton()
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2306924
     func testNewsStoriesEnabledByDefault() throws {
         app.launch()
 
-        navigator.goto(NewTabScreen)
-        app.partialSwipeUp(distance: 0.2)
-        mozWaitForElementToExist(app.otherElements["News"])
-
-        validateNewsStoriesCount()
+        newsScreen.scrollToNewsSection()
+        newsScreen.assertNewsSectionExists()
+        newsScreen.assertStoryCount(minimum: 2)
 
         // Disable Stories
-        toggleStories(shouldEnable: false)
-        mozWaitForElementToNotExist(app.staticTexts[AccessibilityIdentifiers.FirefoxHomepage.SectionTitles.merino])
+        setStories(isOn: false)
+        newsScreen.scrollToNewsSection()
+        newsScreen.assertNewsSectionDoesNotExist()
 
         // Enable it again
-        toggleStories(shouldEnable: true)
-        app.partialSwipeUp(distance: 0.2)
-        mozWaitForElementToExist(app.otherElements["News"])
+        setStories(isOn: true)
+        newsScreen.scrollToNewsSection()
+        newsScreen.assertNewsSectionExists()
 
         // Tap on the first News element
-        app.collectionViews
-            .cells.matching(identifier: AccessibilityIdentifiers.FirefoxHomepage.Pocket.itemCell)
-            .staticTexts.firstMatch.tap()
+        newsScreen.tapFirstStoryCell()
         waitUntilPageLoad()
-        // The url textField is not empty
-        let url = app.textFields[AccessibilityIdentifiers.Browser.AddressToolbar.searchTextField]
-        XCTAssertNotEqual(url.value as? String, "", "The url textField is empty")
+        // A loaded host always contains a dot, the address bar placeholder does not
+        browserScreen.assertAddressBarContains(value: ".")
     }
 
     // https://mozilla.testrail.io/index.php?/cases/view/2855360
     func testValidateNewsContextMenu() throws {
         app.launch()
 
-        navigator.goto(NewTabScreen)
-        app.partialSwipeUp(distance: 0.2)
-        mozWaitForElementToExist(app.otherElements["News"])
+        newsScreen.scrollToNewsSection()
+        newsScreen.assertNewsSectionExists()
         // Long tap on one of the stories
         newsScreen.longPressFirstStoryCell()
         // Validate Context menu

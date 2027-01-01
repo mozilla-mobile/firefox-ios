@@ -70,6 +70,16 @@ final class SettingsHomepageScreen {
         )
     }
 
+    func setStoriesSwitch(isOn: Bool) {
+        let storiesSwitch = sel.STORIES_SWITCH.element(in: app)
+        let expected = isOn ? "1" : "0"
+        BaseTestCase().mozWaitForElementToExist(storiesSwitch)
+        if storiesSwitch.value as? String != expected {
+            storiesSwitch.waitAndTap()
+        }
+        BaseTestCase().mozWaitForValueContains(storiesSwitch, value: expected)
+    }
+
     func assertStoriesSwitch(isOn expected: Bool) {
         let sw = sel.STORIES_SWITCH.element(in: app)
         BaseTestCase().mozWaitForElementToExist(sw)

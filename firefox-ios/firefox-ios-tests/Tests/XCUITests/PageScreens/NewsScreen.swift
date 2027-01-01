@@ -22,6 +22,10 @@ final class NewsScreen {
         BaseTestCase().mozWaitForElementToExist(sel.NEWS_SECTION.element(in: app), timeout: timeout)
     }
 
+    func assertNewsSectionDoesNotExist(timeout: TimeInterval = TIMEOUT) {
+        BaseTestCase().mozWaitForElementToNotExist(sel.NEWS_SECTION.element(in: app), timeout: timeout)
+    }
+
     func assertAllCategoryButtonExists(timeout: TimeInterval = TIMEOUT) {
         BaseTestCase().mozWaitForElementToExist(sel.ALL_CATEGORY_BUTTON.element(in: app), timeout: timeout)
     }
@@ -45,6 +49,20 @@ final class NewsScreen {
 
     func assertFirstStoryCellExists(timeout: TimeInterval = TIMEOUT) {
         BaseTestCase().mozWaitForElementToExist(sel.FIRST_STORY_CELL.element(in: app).firstMatch, timeout: timeout)
+    }
+
+    /// Only cards near the visible area are in the accessibility tree, so it scrolls until enough are found.
+    func assertStoryCount(minimum: Int, maxSwipes: Int = 3) {
+        let stories = sel.FIRST_STORY_CELL.query(in: app)
+        BaseTestCase().mozWaitForElementToExist(stories.firstMatch)
+        for _ in 0..<maxSwipes where stories.count < minimum {
+            app.partialSwipeUp(distance: 0.2)
+        }
+        XCTAssertGreaterThanOrEqual(stories.count, minimum, "Expected at least \(minimum) stories.")
+    }
+
+    func tapFirstStoryCell() {
+        sel.FIRST_STORY_CELL.element(in: app).staticTexts.firstMatch.waitAndTap()
     }
 
     func longPressFirstStoryCell(duration: TimeInterval = 1.5) {
