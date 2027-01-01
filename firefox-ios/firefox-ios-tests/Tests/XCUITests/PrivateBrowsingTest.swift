@@ -434,6 +434,8 @@ class PrivateBrowsingTest: BaseTestCase {
         tabTray.assertTabCount(2)
         navigator.toggleOff(userState.isPrivate, withAction: Action.ToggleExperimentRegularMode)
         navigator.goto(NewTabScreen)
+        // The new tab raises the keyboard, which would hide the tabs button after the restart
+        browserScreen.leaveAddressBarEditingIfActive()
         // Force close and reopen Firefox
         restartInBackground()
         navigator.nowAt(NewTabScreen)

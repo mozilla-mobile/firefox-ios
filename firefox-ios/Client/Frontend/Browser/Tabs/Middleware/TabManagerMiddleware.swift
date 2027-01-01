@@ -406,16 +406,10 @@ final class TabManagerMiddleware: FeatureFlaggable, CanRemoveQuickActionBookmark
         let tab = tabManager.addTab(urlRequest, isPrivate: isPrivate, groupID: groupID)
         tabManager.selectTab(tab)
 
-        let dismissAction = TabTrayAction(windowUUID: uuid,
+        let dismissAction = TabTrayAction(showOverlayOnDismiss: showOverlay,
+                                          windowUUID: uuid,
                                           actionType: TabTrayActionType.dismissTabTray)
         store.dispatch(dismissAction)
-
-        if !isTabTrayUIExperimentsEnabled {
-            let overlayAction = GeneralBrowserAction(showOverlay: showOverlay,
-                                                     windowUUID: uuid,
-                                                     actionType: GeneralBrowserActionType.showOverlay)
-            store.dispatch(overlayAction)
-        }
     }
 
     /// Move tab on `TabManager` array to support drag and drop

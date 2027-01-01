@@ -32,6 +32,7 @@ func registerHomePanelNavigation(in map: MMScreenGraph<FxUserState>, app: XCUIAp
             screenState.tap(app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton], to: TabTray)
         } else {
             screenState.gesture(to: TabTray) {
+                leaveAddressBarEditingIfNeeded(app: app)
                 app.buttons[AccessibilityIdentifiers.Toolbar.tabsButton].waitAndTap()
             }
         }
