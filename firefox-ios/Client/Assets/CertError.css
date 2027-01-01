@@ -7,6 +7,8 @@ body {
     margin: 0;
     padding: 0;
     height: 100%;
+    /* Disables double-tap to zoom */
+    touch-action: manipulation;
 }
 
 body {

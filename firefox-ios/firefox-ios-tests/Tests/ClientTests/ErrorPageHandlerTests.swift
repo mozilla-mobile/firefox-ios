@@ -227,6 +227,30 @@ final class ErrorPageHandlerTests: XCTestCase {
         XCTAssertTrue(html.contains("<title>%actions%</title>"))
     }
 
+    @MainActor
+    func testResponseForErrorWebPage_withCertificateError_usesDeviceWidthViewport() throws {
+        let html = try errorPageHTML(query: [
+            "code": "\(NSURLErrorServerCertificateUntrusted)",
+            "domain": NSURLErrorDomain,
+            "description": "SSL error"
+        ])
+
+        XCTAssertTrue(html.contains("id=\"advancedButton\""))
+        XCTAssertTrue(html.contains(deviceWidthViewport))
+    }
+
+    @MainActor
+    func testResponseForErrorWebPage_withNetworkError_usesDeviceWidthViewport() throws {
+        let html = try errorPageHTML(query: [
+            "code": "\(NSURLErrorTimedOut)",
+            "domain": NSURLErrorDomain,
+            "description": "Timed out"
+        ])
+
+        XCTAssertFalse(html.contains("id=\"advancedButton\""))
+        XCTAssertTrue(html.contains(deviceWidthViewport))
+    }
+
     // MARK: - Stale message check
 
     func testIsSameDocument_ignoresFragment() throws {
@@ -257,6 +281,7 @@ private extension ErrorPageHandlerTests {
     }
 
     var certErrorQueryParam: String { "certerror" }
+    var deviceWidthViewport: String { "content=\"width=device-width, initial-scale=1" }
     var certErrorExpired: String { "SEC_ERROR_EXPIRED_CERTIFICATE" }
     var certErrorUnknownIssuer: String { "SEC_ERROR_UNKNOWN_ISSUER" }
 
