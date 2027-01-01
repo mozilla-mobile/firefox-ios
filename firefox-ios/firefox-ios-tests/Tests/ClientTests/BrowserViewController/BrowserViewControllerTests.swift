@@ -942,12 +942,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
     func testAddressBarHidden_whenIsShowingCenterSearchBarTrue_forIPhonePortrait() {
         let isShowingCenterSearchBar = true
-        let homepageSearchBarState = SearchBarState(
-            windowUUID: .XCTestDefaultUUID,
-            isCenterSearchEnabled: isShowingCenterSearchBar,
-            startAnimatingEmbeddedSearchBarToTop: false,
-            startAnimatingEmbeddedToRealAddressBarSwap: false
-        )
+        let homepageSearchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isShowingCenterSearchBar)
 
         let lens = BrowserViewControllerLens(
             browserViewControllerState: BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
@@ -978,12 +973,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
     func testAddressBarVisible_whenIsShowingCenterSearchBarFalse_forIPhonePortrait() {
         let isShowingCenterSearchBar = false
-        let homepageSearchBarState = SearchBarState(
-            windowUUID: .XCTestDefaultUUID,
-            isCenterSearchEnabled: isShowingCenterSearchBar,
-            startAnimatingEmbeddedSearchBarToTop: false,
-            startAnimatingEmbeddedToRealAddressBarSwap: false
-        )
+        let homepageSearchBarState = LensTestUtility.searchBarStateFactory(isCenterSearchEnabled: isShowingCenterSearchBar)
 
         let lens = BrowserViewControllerLens(
             browserViewControllerState: BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
@@ -1000,15 +990,16 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     func testCenterSearchAnimation_partTwoCrossfadeAnimation_finishesAndFiresAction() {
-        let expectedAction = HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap
+        let expectedAction = HomepageModernAction.didFinishAnimatingCenterSearchBarSwap(direction: .startEditing)
 
         let subject = createSubject()
 
         let initialSearchBarState = SearchBarState(
             windowUUID: .XCTestDefaultUUID,
             isCenterSearchEnabled: true,
-            startAnimatingEmbeddedSearchBarToTop: false,
-            startAnimatingEmbeddedToRealAddressBarSwap: true // Fires part two of 2-part animation (crossfade animation)
+            startTranslationAnimation: nil,
+            startSwapAnimation: .startEditing, // Fires part two of 2-part animation (crossfade animation)
+            animationStep: .crossfadeToRealBar
         )
         let initialBVCState = BrowserViewControllerState(windowUUID: .DefaultUITestingUUID)
 
@@ -1021,7 +1012,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
 
         let expectation = XCTestExpectation(description: "Fired action after second part of animation completed")
         mockStore.dispatchCalledWith = { withModernAction in
-            guard case HomepageModernAction.didFinishAnimatingEmbeddedToRealAddressBarSwap = withModernAction else {
+            guard case HomepageModernAction.didFinishAnimatingCenterSearchBarSwap = withModernAction else {
                 return
             }
             expectation.fulfill()
@@ -1034,7 +1025,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         let filteredActions = mockStore.dispatchedModernActions
             .compactMap { $0 as? HomepageModernAction }
             .filter {
-                if case .didFinishAnimatingEmbeddedToRealAddressBarSwap = $0 { return true }
+                if case .didFinishAnimatingCenterSearchBarSwap = $0 { return true }
                 return false
             }
 

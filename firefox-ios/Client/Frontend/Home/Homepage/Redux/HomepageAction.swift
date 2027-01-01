@@ -82,13 +82,11 @@ enum HomepageModernAction: ModernAction, Equatable {
     /// Fired when the user taps the proxy center search bar embedded within the normal homepage.
     case didTapEmbeddedCenterSearchBar
 
-    // TODO: FXIOS-16914 Add Bool param to know if firing animation in forward or reverse (starting vs. ending editing)
-    /// Fired when part one of the animation to swap the proxy and real address bars is complete (translation).
-    case didFinishTranslatingEmbeddedCenterSearchBarToTop
+    /// Fired when the translation part of the Center Search bar animation is complete.
+    case didFinishAnimatingCenterSearchBarTranslation(direction: SearchBarState.AnimationDirection)
 
-    // TODO: FXIOS-16914 Add Bool param to know if firing animation in forward or reverse (starting vs. ending editing)
-    /// Fired when part two of the animation to swap the proxy and real address bars is complete (cross fade).
-    case didFinishAnimatingEmbeddedToRealAddressBarSwap
+    /// Fired when the cross fade part of the Center Search bar animation is complete.
+    case didFinishAnimatingCenterSearchBarSwap(direction: SearchBarState.AnimationDirection)
 }
 
 enum HomepageMiddlewareModernAction: ModernAction, Equatable {

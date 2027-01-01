@@ -19,8 +19,9 @@ enum LensTestUtility {
         return SearchBarState(
             windowUUID: .XCTestDefaultUUID,
             isCenterSearchEnabled: isCenterSearchEnabled,
-            startAnimatingEmbeddedSearchBarToTop: false,
-            startAnimatingEmbeddedToRealAddressBarSwap: false
+            startTranslationAnimation: nil,
+            startSwapAnimation: nil,
+            animationStep: nil
         )
     }
 

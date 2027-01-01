@@ -781,22 +781,23 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
 
     // MARK: - Embedded address bar animations
     func testCenterSearchAnimation_partOneTranslationAnimation_finishesAndFiresAction() {
-        let expectedAction = HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop
+        let expectedAction = HomepageModernAction.didFinishAnimatingCenterSearchBarTranslation(direction: .startEditing)
 
         let subject = createSubject()
 
         let initialSearchBarState = SearchBarState(
             windowUUID: .XCTestDefaultUUID,
             isCenterSearchEnabled: true,
-            startAnimatingEmbeddedSearchBarToTop: true, // Fires part one of 2-part animation (translate animation)
-            startAnimatingEmbeddedToRealAddressBarSwap: false
+            startTranslationAnimation: .startEditing,
+            startSwapAnimation: nil, // Fires part one of 2-part animation (translate animation)
+            animationStep: .translateUp
         )
         let initialHomepageState = LensTestUtility.populatedHomepageStateFactory(withSearchBarState: initialSearchBarState)
         let lens = HomepageLens(homepageState: initialHomepageState, shouldEmbedCenterSearch: true)
 
         let expectation = XCTestExpectation(description: "Fired action after first part of animation completed")
         mockStore.dispatchCalledWith = { withModernAction in
-            guard case HomepageModernAction.didFinishTranslatingEmbeddedCenterSearchBarToTop = withModernAction else {
+            guard case HomepageModernAction.didFinishAnimatingCenterSearchBarTranslation = withModernAction else {
                 return
             }
             expectation.fulfill()
@@ -809,7 +810,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
         let filteredActions = mockStore.dispatchedModernActions
             .compactMap { $0 as? HomepageModernAction }
             .filter {
-                if case .didFinishTranslatingEmbeddedCenterSearchBarToTop = $0 { return true }
+                if case .didFinishAnimatingCenterSearchBarTranslation = $0 { return true }
                 return false
             }
 
