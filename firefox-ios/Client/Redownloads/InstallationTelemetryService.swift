@@ -18,7 +18,9 @@ final class InstallationTelemetryService {
     private let featureFlagsProvider: FeatureFlagProviding
     private let dateProvider: DateProvider
     private let installationPrefs: Prefs
+    private let receiptReader: AppStoreReceiptReading
     private let logger: Logger
+    private var isUpdating = false
     private var hasProcessedInstallation: Bool {
         installationPrefs.boolForKey(PrefsKeys.installationProcessedKey) == true
     }
@@ -38,6 +40,7 @@ final class InstallationTelemetryService {
         telemetry: InstallationTelemetry = InstallationTelemetry(),
         featureFlagsProvider: FeatureFlagProviding = AppContainer.shared.resolve(),
         dateProvider: DateProvider = SystemDateProvider(),
+        receiptReader: AppStoreReceiptReading = AppStoreReceiptReader(),
         logger: Logger = DefaultLogger.shared
     ) {
         self.installationPrefs = installationPrefs
@@ -46,6 +49,7 @@ final class InstallationTelemetryService {
         self.profilePrefs = profilePrefs
         self.featureFlagsProvider = featureFlagsProvider
         self.dateProvider = dateProvider
+        self.receiptReader = receiptReader
         self.logger = logger
         initializeProcessingState()
     }
@@ -62,22 +66,26 @@ final class InstallationTelemetryService {
 
     func update() {
         guard !AppConstants.isRunningUnitTest else { return }
-        do {
-            try updateInstallationHistory()
-        } catch {
-            logger.log("Could not update installation history",
-                       level: hasProcessedInstallation ? .warning : .fatal,
-                       category: .telemetry,
-                       description: error.localizedDescription)
+        Task {
+            do {
+                try await updateInstallationHistory()
+            } catch {
+                logger.log("Could not update installation history",
+                           level: hasProcessedInstallation ? .warning : .fatal,
+                           category: .telemetry,
+                           description: error.localizedDescription)
+            }
         }
     }
 
-    func updateInstallationHistory() throws {
-        guard canCollectTelemetry else { return }
-
-        recordAppStoreReceiptExists()
+    func updateInstallationHistory() async throws {
+        guard canCollectTelemetry, !isUpdating else { return }
+        isUpdating = true
+        defer { isUpdating = false }
 
         initializeProcessingState()
+
+        await recordAppStoreReceiptTelemetry()
 
         let currentHistory = try history.load()
         let updatedHistory: InstallationHistory
@@ -90,11 +98,19 @@ final class InstallationTelemetryService {
         try saveInstallationHistory(updatedHistory)
     }
 
-    private func recordAppStoreReceiptExists() {
-        var receiptExists = false
-        if let receiptURL = Bundle.main.appStoreReceiptURL {
-            receiptExists = FileManager.default.fileExists(atPath: receiptURL.path)
+    private func recordAppStoreReceiptTelemetry() async {
+        let receiptExists = receiptReader.receiptExists
+
+        do {
+            if receiptExists,
+               !hasProcessedInstallation,
+               let originalAppVersion = try await receiptReader.originalAppVersion() {
+                telemetry.recordOriginalAppVersion(originalAppVersion)
+            }
+        } catch {
+            logger.log("Could not read original app version", level: .warning, category: .telemetry)
         }
+
         telemetry.recordAppStoreReceiptExists(receiptExists)
     }
 

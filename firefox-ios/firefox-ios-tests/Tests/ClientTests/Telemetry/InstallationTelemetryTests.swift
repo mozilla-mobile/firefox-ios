@@ -21,6 +21,15 @@ final class InstallationTelemetryTests: XCTestCase {
         try await super.tearDown()
     }
 
+    func testRecordOriginalAppVersion_recordsBuildNumber() throws {
+        let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
+        subject.recordOriginalAppVersion("12345")
+
+        let metric = try XCTUnwrap(mockGleanWrapper.savedEvents.first as? StringMetricType)
+        XCTAssert(metric === GleanMetrics.Installation.originalAppVersion)
+        XCTAssertEqual(mockGleanWrapper.savedValues.first as? String, "12345")
+    }
+
     func testRecordAppStoreReceiptExists_whenTrue_recordsTrue() throws {
         let subject = InstallationTelemetry(gleanWrapper: mockGleanWrapper)
 
