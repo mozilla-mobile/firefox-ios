@@ -14,24 +14,49 @@ final class WebsiteDataScreen {
         self.sel = selectors
     }
 
+    /// Clears all website data, checks the list is empty and returns to the browser.
     func clearAllWebsiteData() {
+        tapClearAllAndConfirm()
+        assertAllWebsiteDataCleared()
+        navigateBackToBrowser()
+    }
+
+    func tapClearAllAndConfirm() {
         BaseTestCase().mozWaitForElementToExist(sel.TABLE_WEBSITE_DATA.element(in: app))
-        BaseTestCase().mozWaitForElementToNotExist(app.activityIndicators.firstMatch)
+        waitForLoadingToFinish()
+        sel.clearAllLabel(in: app).waitAndTap()
+        confirmClearAlert()
+    }
 
-        let clearAll = sel.clearAllLabel(in: app)
-        BaseTestCase().mozWaitForElementToExist(clearAll)
-        clearAll.waitAndTap()
+    /// Selects the row of `host` and clears only that entry.
+    func clearWebsiteData(host: String) {
+        sel.websiteDataRow(host: host).element(in: app).waitAndTap()
+        sel.CLEAR_ONE_ITEM_LABEL.element(in: app).waitAndTap()
+        confirmClearAlert()
+    }
 
+    private func confirmClearAlert() {
         let okButton = sel.ALERT_OK_BUTTON.element(in: app)
         okButton.waitAndTap()
         BaseTestCase().mozWaitForElementToNotExist(okButton)
+    }
 
-        // The table clears asynchronously; wait for the rows to be removed before asserting the count.
-        let rowImages = sel.websiteDataRowImages(app)
-        BaseTestCase().mozWaitForElementToNotExist(rowImages.firstMatch)
-        XCTAssertEqual(rowImages.count, 0, "The Website data has not cleared correctly")
+    func filterSites(by text: String) {
+        // On iOS 26 and later the search field can be scrolled out of view
+        sel.TABLE_WEBSITE_DATA.element(in: app).swipeDown()
+        let didType = sel.FILTER_SITES_FIELD.element(in: app).tapAndTypeTextWhenFocused(text)
+        XCTAssertTrue(didType, "The Filter Sites field never got keyboard focus")
+    }
 
-        navigateBackToBrowser()
+    func cancelFilter() {
+        sel.cancelFilterButton(isIPad: BaseTestCase().iPad()).element(in: app).waitAndTap()
+        BaseTestCase().mozWaitForElementToNotExist(sel.FILTER_RESULTS_TABLE.element(in: app))
+    }
+
+    func assertOnlyFilterResult(host: String) {
+        BaseTestCase().mozWaitForElementToExist(sel.filterResultRow(host: host).element(in: app))
+        let secondResult = sel.FILTER_RESULT_SITE_CELLS.query(in: app).element(boundBy: 1)
+        BaseTestCase().mozWaitForElementToNotExist(secondResult)
     }
 
     func assertAllWebsiteDataCleared() {
@@ -58,8 +83,14 @@ final class WebsiteDataScreen {
         sel.BUTTON_DONE.element(in: app).waitAndTap()
     }
 
+    /// The first load after a fresh install can take over 10 seconds on iOS 27.
+    private func waitForLoadingToFinish() {
+        BaseTestCase().mozWaitForElementToNotExist(app.activityIndicators.firstMatch, timeout: TIMEOUT_LONG)
+    }
+
     func waitUntilListIsReady(timeout: TimeInterval = TIMEOUT) {
         BaseTestCase().mozWaitForElementToExist(sel.TABLE_WEBSITE_DATA.element(in: app), timeout: timeout)
+        waitForLoadingToFinish()
 
         let circleInCells = sel.circleImageInsideCells(app)
         BaseTestCase().mozWaitForElementToExist(circleInCells, timeout: timeout)
@@ -78,13 +109,7 @@ final class WebsiteDataScreen {
         BaseTestCase().mozWaitForElementToExist(sel.websiteDataRow(host: host).element(in: app), timeout: timeout)
     }
 
-    func waitForExampleDomain(timeout: TimeInterval = TIMEOUT) {
-        BaseTestCase().mozWaitForElementToExist(sel.EXAMPLE_EQUAL.element(in: app), timeout: timeout)
-    }
-
-    func assertWebsiteDataVisible(timeout: TimeInterval = TIMEOUT) {
-        let circle = sel.circleImageInsideCells(app)
-        BaseTestCase().mozWaitForElementToExist(circle, timeout: timeout)
-        XCTAssertTrue(circle.exists, "Expected circle image inside cells")
+    func assertWebsiteDataRowDoesNotExist(host: String) {
+        BaseTestCase().mozWaitForElementToNotExist(sel.websiteDataRow(host: host).element(in: app))
     }
 }

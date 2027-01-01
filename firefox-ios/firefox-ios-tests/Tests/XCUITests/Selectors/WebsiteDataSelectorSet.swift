@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Shared
 import XCTest
 
 protocol WebsiteDataSelectorsSet {
@@ -14,7 +15,10 @@ protocol WebsiteDataSelectorsSet {
     var NAVBAR_DATA_MANAGEMENT: Selector { get }
     var BUTTON_DONE: Selector { get }
     var CELL_SHOW_MORE: Selector { get }
-    var EXAMPLE_EQUAL: Selector { get }
+    var CLEAR_ONE_ITEM_LABEL: Selector { get }
+    var FILTER_SITES_FIELD: Selector { get }
+    var FILTER_RESULTS_TABLE: Selector { get }
+    var FILTER_RESULT_SITE_CELLS: Selector { get }
     var EXAMPLE_CONTAINS: Selector { get }
     var CIRCLE_IMAGE_ANYWHERE: Selector { get }
 
@@ -26,6 +30,8 @@ protocol WebsiteDataSelectorsSet {
     func websiteDataRowImages(_ app: XCUIApplication) -> XCUIElementQuery
 
     func websiteDataRow(host: String) -> Selector
+    func filterResultRow(host: String) -> Selector
+    func cancelFilterButton(isIPad: Bool) -> Selector
 
     var all: [Selector] { get }
 }
@@ -35,6 +41,7 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
         static let websiteDataOther = "Website Data"
         static let clearAllCell     = "ClearAllWebsiteData"
         static let clearAllLabel    = "Clear All Website Data"
+        static let searchResults    = "Search results"
         static let showMoreCell     = "ShowMoreWebsiteData"
         static let exampleLabel     = "example.com"
         static let circleImageId    = "circle"
@@ -99,11 +106,34 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
         groups: ["settings", "websitedata"]
     )
 
-    let EXAMPLE_EQUAL = Selector.staticTextByExactLabel(
-        IDs.exampleLabel,
-        description: "example.com exact label",
+    let CLEAR_ONE_ITEM_LABEL = Selector.staticTextInTablesByLabel(
+        String(format: .SettingsClearSelectedWebsiteDataButton, "1"),
+        description: "Clear button label when one site is selected",
         groups: ["settings", "websitedata"]
     )
+
+    let FILTER_SITES_FIELD = Selector.searchFieldByIdOrLabel(
+        .SettingsFilterSitesSearchLabel,
+        description: "Search field that filters the Website Data list",
+        groups: ["settings", "websitedata"]
+    )
+
+    let FILTER_RESULTS_TABLE = Selector.tableIdOrLabel(
+        IDs.searchResults,
+        description: "Table with the filtered sites",
+        groups: ["settings", "websitedata"]
+    )
+
+    var FILTER_RESULT_SITE_CELLS: Selector {
+        Selector.element(
+            .cell,
+            in: FILTER_RESULTS_TABLE,
+            matching: NSPredicate(format: "identifier != %@", IDs.clearAllCell),
+            value: IDs.searchResults,
+            description: "Site rows in the filtered list, without the clear button row",
+            groups: ["settings", "websitedata"]
+        )
+    }
 
     let EXAMPLE_CONTAINS = Selector.staticTextLabelContains(
         IDs.exampleLabel,
@@ -142,11 +172,35 @@ struct WebsiteDataSelectors: WebsiteDataSelectorsSet {
         )
     }
 
+    func filterResultRow(host: String) -> Selector {
+        Selector.cellContainingStaticText(
+            host,
+            in: FILTER_RESULTS_TABLE,
+            description: "Filtered row for \(host)",
+            groups: ["settings", "websitedata"]
+        )
+    }
+
+    func cancelFilterButton(isIPad: Bool) -> Selector {
+        let label: String
+        if #available(iOS 26, *) {
+            label = isIPad ? "Clear text" : "close"
+        } else {
+            label = "Cancel"
+        }
+        return Selector.buttonByLabel(
+            label,
+            description: "Button that removes the Website Data filter",
+            groups: ["settings", "websitedata"]
+        )
+    }
+
     var all: [Selector] {
         [
             TABLE_WEBSITE_DATA, CELL_CLEAR_ALL, ALERT_OK_BUTTON,
             BUTTON_DATA_MANAGEMENT, BUTTON_SETTINGS, BUTTON_BACK, NAVBAR_DATA_MANAGEMENT, BUTTON_DONE,
-            CELL_SHOW_MORE, EXAMPLE_EQUAL, EXAMPLE_CONTAINS,
+            CELL_SHOW_MORE, CLEAR_ONE_ITEM_LABEL, FILTER_SITES_FIELD, FILTER_RESULTS_TABLE,
+            FILTER_RESULT_SITE_CELLS, EXAMPLE_CONTAINS,
             CIRCLE_IMAGE_ANYWHERE
         ]
     }
