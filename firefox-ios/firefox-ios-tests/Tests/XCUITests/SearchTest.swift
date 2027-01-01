@@ -495,7 +495,7 @@ class SearchTests: FeatureFlaggedTestBase {
 
         // The search suggestion fills the URL bar but does not conduct the search
         mozWaitForValueContains(urlBarAddress, value: "g")
-        XCTAssertEqual(app.tables.cells.count, 4, "There should be 4 search suggestions")
+        searchScreen.assertTypedTextAndSearchSuggestions(count: 3)
 
         // Delete the text and type "g"
         app.buttons[AccessibilityIdentifiers.Browser.UrlBar.cancelButton].waitAndTap()
