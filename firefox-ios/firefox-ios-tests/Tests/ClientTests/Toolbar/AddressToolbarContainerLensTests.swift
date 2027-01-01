@@ -265,6 +265,20 @@ final class AddressToolbarContainerLensTests: XCTestCase {
         XCTAssertFalse(subject.displayNavBorder)
     }
 
+    func testInit_bottomPosition_microsurveyShown_whileEditing_keepsBorders() {
+        let subject = createSubject(toolbarPosition: .bottom, isEditing: true, isMicrosurveyShown: true)
+
+        XCTAssertEqual(subject.addressBorderPosition, .top)
+        XCTAssertFalse(subject.displayNavBorder)
+    }
+
+    func testInit_topPosition_microsurveyShown_scrolled_whileEditing_keepsBorders() {
+        let subject = createSubject(toolbarPosition: .top, isEditing: true, isScrolled: true, isMicrosurveyShown: true)
+
+        XCTAssertEqual(subject.addressBorderPosition, .bottom)
+        XCTAssertTrue(subject.displayNavBorder)
+    }
+
     func testInit_usesTheInjectedManager() {
         let manager = StubToolbarManager(addressBorderPosition: .bottom, displayNavBorder: true)
         let toolbarState = ToolbarState(windowUUID: windowUUID).copy(toolbarPosition: .bottom)

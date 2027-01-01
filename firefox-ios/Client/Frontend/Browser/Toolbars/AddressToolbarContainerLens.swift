@@ -124,12 +124,15 @@ struct AddressToolbarContainerLens: StateLens {
         let isMicrosurveyShown = appState.componentState(BrowserViewControllerState.self,
                                                          for: .browserViewController,
                                                          window: uuid)?.microsurveyState.showPrompt ?? false
+        // FXIOS-17223: A border change reconfigures the address toolbar and clobbers
+        // in-progress user input, so the survey must not alter borders while editing.
+        let shouldAdjustForMicrosurvey = isMicrosurveyShown && !toolbarState.addressToolbar.isEditing
         let addressBorderPosition = manager.getAddressBorderPosition(for: toolbarState.toolbarPosition,
                                                                      isPrivate: toolbarState.isPrivateMode,
                                                                      isScrolled: toolbarState.isScrolled,
-                                                                     isMicrosurveyShown: isMicrosurveyShown)
+                                                                     isMicrosurveyShown: shouldAdjustForMicrosurvey)
         let displayNavBorder = manager.shouldDisplayNavigationBorder(toolbarPosition: toolbarState.toolbarPosition,
-                                                                     isMicrosurveyShown: isMicrosurveyShown)
+                                                                     isMicrosurveyShown: shouldAdjustForMicrosurvey)
 
         self.init(toolbarState: toolbarState,
                   leadingPageActions: leadingPageActions,
