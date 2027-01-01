@@ -102,7 +102,8 @@ final class LocationTextField: UITextField, UITextFieldDelegate, ThemeApplicable
         }
 
         notifyTextChanged = debounce(0.1,
-                                     action: {
+                                     action: { [weak self] in
+            guard let self else { return }
             if self.isEditing {
                 self.autocompleteDelegate?.locationTextFieldDidEnterText(
                     self.normalizeString(self.textWithoutSuggestion() ?? "")
