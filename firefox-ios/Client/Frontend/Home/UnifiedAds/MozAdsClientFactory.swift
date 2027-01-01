@@ -12,9 +12,20 @@ protocol MozAdsClientFactory {
 
 final class DefaultMozAdsClientFactory: MozAdsClientFactory {
     func createClient() -> MozAdsClient {
+        RustAdsClient.nimbusConfig = MozAdsNimbusConfig(FxNimbus.shared.features.adsClientStartup.value())
         if CoreBuildFlags.isUsingStagingUnifiedAdsAPI {
             return RustAdsClient.staging
         }
         return RustAdsClient.production
+    }
+}
+
+extension MozAdsNimbusConfig {
+    init(_ feature: AdsClientStartup) {
+        self.init(
+            booleanFlags: feature.booleanFlags,
+            integerFlags: feature.integerFlags.mapValues { Int64($0) },
+            stringFlags: feature.stringFlags
+        )
     }
 }
