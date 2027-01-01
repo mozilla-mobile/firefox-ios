@@ -1004,7 +1004,7 @@ final class BrowserCoordinator: BaseCoordinator,
     }
 
     // MARK: - BrowserNavigationHandler
-    func showNewTabGroupEditor(movingTabID: TabUUID? = nil) {
+    func showNewTabGroupEditor(url: URL? = nil, movingTabID: TabUUID? = nil) {
         guard TabGroupsFeatureFlag.isEnabled,
               tabManager.selectedTab?.isPrivate != true,
               tabManager.tabGroupManager != nil,
@@ -1024,7 +1024,8 @@ final class BrowserCoordinator: BaseCoordinator,
             store.dispatch(TabGroupsAction.createTabGroup(name: name,
                                                           icon: icon,
                                                           color: color,
-                                                          tabIDs: movingTabID.map { [$0] } ?? []),
+                                                          tabIDs: movingTabID.map { [$0] } ?? [],
+                                                          url: url),
                            forWindowUUID: self.windowUUID)
             self.router.dismiss(animated: true)
         }

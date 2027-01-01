@@ -15,7 +15,7 @@ class WebContextMenuActionsProvider {
         case image
     }
 
-    private var actions = [UIAction]()
+    private var actions = [UIMenuElement]()
     private let menuType: MenuType
 
     private var telemetryOrigin: ContextMenuTelemetry.OriginExtra {
@@ -26,16 +26,26 @@ class WebContextMenuActionsProvider {
         self.menuType = menuType
     }
 
-    func build() -> [UIAction] {
+    func build() -> [UIMenuElement] {
         return actions
     }
 
+    /// Groups the actions added so far into an inline section, so a divider separates them from later actions.
+    func endSection() {
+        guard TabGroupsFeatureFlag.isEnabled, !actions.isEmpty else { return }
+        actions = [UIMenu(options: .displayInline, children: actions)]
+    }
+
     @MainActor
-    func addOpenInNewTab(url: URL, currentTab: Tab, addTab: @escaping @MainActor (URL, Bool, Tab) -> Void) {
+    func addOpenInNewTab(url: URL,
+                         currentTab: Tab,
+                         groupTitle: String? = nil,
+                         addTab: @escaping @MainActor (URL, Bool, Tab) -> Void) {
         let origin = telemetryOrigin
         actions.append(
             UIAction(
                 title: .ContextMenuOpenInNewTab,
+                subtitle: TabGroupsFeatureFlag.isEnabled && !currentTab.isPrivate ? groupTitle : nil,
                 image: UIImage.templateImageNamed(StandardImageIdentifiers.Large.plus),
                 identifier: UIAction.Identifier(rawValue: "linkContextMenu.openInNewTab")
             ) { [weak currentTab] _ in
@@ -43,6 +53,43 @@ class WebContextMenuActionsProvider {
                 addTab(url, false, currentTab)
                 Self.recordOptionSelectedTelemetry(option: .openInNewTab, originExtra: origin)
             })
+    }
+
+    func addOpenInTabGroup(url: URL,
+                           currentTab: Tab,
+                           groups: [TabGroup],
+                           ungroupedTabCount: Int,
+                           openInGroup: @escaping @MainActor (URL, TabGroupID?) -> Void,
+                           openInNewGroup: @escaping @MainActor (URL) -> Void) {
+        guard TabGroupsFeatureFlag.isEnabled, !currentTab.isPrivate,
+              url.scheme?.caseInsensitiveCompare("javascript") != .orderedSame else { return }
+        let newGroup = UIAction(
+            title: groups.isEmpty ? .TabGroups.OpenInNewTabGroup : .TabGroups.NewTabGroupMenu,
+            image: groups.isEmpty
+                ? UIImage(systemName: "arrow.up.forward.square")
+                : UIImage.templateImageNamed(StandardImageIdentifiers.Large.newTabGroup),
+            identifier: UIAction.Identifier("linkContextMenu.openInNewTabGroup")
+        ) { [weak currentTab] _ in
+            guard TabGroupsFeatureFlag.isEnabled, let currentTab, !currentTab.isPrivate else { return }
+            openInNewGroup(url)
+        }
+        guard !groups.isEmpty else {
+            actions.append(newGroup)
+            return
+        }
+        let destinations = TabGroupsMenuFactory.destinations(
+            groups: groups,
+            ungroupedCount: ungroupedTabCount,
+            newGroup: newGroup,
+            identifier: { $0.map { "linkContextMenu.openInTabGroup.\($0)" } ?? "linkContextMenu.openInUngroupedTabs" },
+            onSelect: { [weak currentTab] groupID in
+                guard TabGroupsFeatureFlag.isEnabled, let currentTab, !currentTab.isPrivate else { return }
+                openInGroup(url, groupID)
+            })
+        actions.append(UIMenu(title: .TabGroups.OpenInTabGroup,
+                              image: UIImage(systemName: "arrow.up.forward.square"),
+                              identifier: UIMenu.Identifier("linkContextMenu.openInTabGroup"),
+                              children: destinations))
     }
 
     @MainActor

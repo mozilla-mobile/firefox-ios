@@ -123,6 +123,7 @@ class MockTabManager: TabManager {
     var removeAllTabsCalledWith: [Bool] = []
 
     var addedTabs: [Tab] = []
+    var addedTabRequests: [URLRequest?] = []
     var addTabWasCalled = false
     var notifyCurrentTabDidFinishLoadingCalled = 0
     var commitChangesCalled = 0
@@ -238,6 +239,7 @@ class MockTabManager: TabManager {
                 groupID: TabGroupID?
     ) -> Tab {
         addTabWasCalled = true
+        addedTabRequests.append(request)
         let isHomePage = request?.url?.absoluteString == "internal://local/about/home"
         let tab = MockTab(
             profile: MockProfile.unmanaged(),
