@@ -9,14 +9,16 @@ public class RustSyncTelemetryPing {
     public let uid: String
     public let events: [EventInfo]
     public let syncs: [SyncInfo]
+    public let deviceId: String?
 
     private static let EMPTY_UID = String(repeating: "0", count: 32)
 
-    init(version: Int, uid: String, events: [EventInfo], syncs: [SyncInfo]) {
+    init(version: Int, uid: String, events: [EventInfo], syncs: [SyncInfo], deviceId: String? = nil) {
         self.version = version
         self.uid = uid
         self.events = events
         self.syncs = syncs
+        self.deviceId = deviceId
     }
 
     static func empty() -> RustSyncTelemetryPing {
@@ -45,7 +47,9 @@ public class RustSyncTelemetryPing {
         return try RustSyncTelemetryPing(version: version,
                                          uid: stringOrNull(jsonObject: jsonObject,
                                                            key: "uid") ?? EMPTY_UID,
-                                         events: events, syncs: syncs)
+                                         events: events, syncs: syncs,
+                                         deviceId: stringOrNull(jsonObject: jsonObject,
+                                                                key: "deviceID"))
     }
 
     public static func fromJSONString(jsonObjectText: String) throws -> RustSyncTelemetryPing {

@@ -51,28 +51,22 @@ func processSyncTelemetry(syncTelemetry: RustSyncTelemetryPing,
         for engineInfo in syncInfo.engines {
             switch engineInfo.name {
             case SupportedEngines.Bookmarks.rawValue:
-                try individualBookmarksSync(hashedFxaUid: syncTelemetry.uid,
-                                            engineInfo: engineInfo)
+                try individualBookmarksSync(ping: syncTelemetry, engineInfo: engineInfo)
                 submitBookmarksPing(nil)
             case SupportedEngines.History.rawValue:
-                try individualHistorySync(hashedFxaUid: syncTelemetry.uid,
-                                          engineInfo: engineInfo)
+                try individualHistorySync(ping: syncTelemetry, engineInfo: engineInfo)
                 submitHistoryPing(nil)
             case SupportedEngines.Logins.rawValue:
-                try individualLoginsSync(hashedFxaUid: syncTelemetry.uid,
-                                         engineInfo: engineInfo)
+                try individualLoginsSync(ping: syncTelemetry, engineInfo: engineInfo)
                 submitLoginsPing(nil)
             case SupportedEngines.CreditCards.rawValue:
-                try individualCreditCardsSync(hashedFxaUid: syncTelemetry.uid,
-                                              engineInfo: engineInfo)
+                try individualCreditCardsSync(ping: syncTelemetry, engineInfo: engineInfo)
                 submitCreditCardsPing(nil)
             case SupportedEngines.Addresses.rawValue:
-                try individualAddressesSync(hashedFxaUid: syncTelemetry.uid,
-                                              engineInfo: engineInfo)
+                try individualAddressesSync(ping: syncTelemetry, engineInfo: engineInfo)
                 submitAddressesPing(nil)
             case SupportedEngines.Tabs.rawValue:
-                try individualTabsSync(hashedFxaUid: syncTelemetry.uid,
-                                       engineInfo: engineInfo)
+                try individualTabsSync(ping: syncTelemetry, engineInfo: engineInfo)
                 submitTabsPing(nil)
             default:
                 // Previously when we encountered an unsupported engine we threw an error.
@@ -88,14 +82,17 @@ func processSyncTelemetry(syncTelemetry: RustSyncTelemetryPing,
     }
 }
 
-private func individualLoginsSync(hashedFxaUid: String, engineInfo: EngineInfo) throws {
+private func individualLoginsSync(ping: RustSyncTelemetryPing, engineInfo: EngineInfo) throws {
     guard engineInfo.name == SupportedEngines.Logins.rawValue else {
         let message = "Expected 'passwords', got \(engineInfo.name)"
         throw TelemetryReportingError.InvalidEngine(message: message)
     }
 
-    let base = BaseGleanSyncPing.fromEngineInfo(uid: hashedFxaUid, info: engineInfo)
+    let base = BaseGleanSyncPing.fromEngineInfo(uid: ping.uid, info: engineInfo)
     LoginsMetrics.uid.set(base.uid)
+    if let deviceId = ping.deviceId {
+        LoginsMetrics.hashedDeviceId.set(deviceId)
+    }
     LoginsMetrics.startedAt.set(base.startedAt)
     LoginsMetrics.finishedAt.set(base.finishedAt)
 
@@ -129,14 +126,17 @@ private func individualLoginsSync(hashedFxaUid: String, engineInfo: EngineInfo) 
     }
 }
 
-private func individualBookmarksSync(hashedFxaUid: String, engineInfo: EngineInfo) throws {
+private func individualBookmarksSync(ping: RustSyncTelemetryPing, engineInfo: EngineInfo) throws {
     guard engineInfo.name == SupportedEngines.Bookmarks.rawValue else {
         let message = "Expected 'bookmarks', got \(engineInfo.name)"
         throw TelemetryReportingError.InvalidEngine(message: message)
     }
 
-    let base = BaseGleanSyncPing.fromEngineInfo(uid: hashedFxaUid, info: engineInfo)
+    let base = BaseGleanSyncPing.fromEngineInfo(uid: ping.uid, info: engineInfo)
     BookmarksMetrics.uid.set(base.uid)
+    if let deviceId = ping.deviceId {
+        BookmarksMetrics.hashedDeviceId.set(deviceId)
+    }
     BookmarksMetrics.startedAt.set(base.startedAt)
     BookmarksMetrics.finishedAt.set(base.finishedAt)
 
@@ -176,14 +176,17 @@ private func individualBookmarksSync(hashedFxaUid: String, engineInfo: EngineInf
     }
 }
 
-private func individualHistorySync(hashedFxaUid: String, engineInfo: EngineInfo) throws {
+private func individualHistorySync(ping: RustSyncTelemetryPing, engineInfo: EngineInfo) throws {
     guard engineInfo.name == SupportedEngines.History.rawValue else {
         let message = "Expected 'history', got \(engineInfo.name)"
         throw TelemetryReportingError.InvalidEngine(message: message)
     }
 
-    let base = BaseGleanSyncPing.fromEngineInfo(uid: hashedFxaUid, info: engineInfo)
+    let base = BaseGleanSyncPing.fromEngineInfo(uid: ping.uid, info: engineInfo)
     HistoryMetrics.uid.set(base.uid)
+    if let deviceId = ping.deviceId {
+        HistoryMetrics.hashedDeviceId.set(deviceId)
+    }
     HistoryMetrics.startedAt.set(base.startedAt)
     HistoryMetrics.finishedAt.set(base.finishedAt)
 
@@ -217,14 +220,17 @@ private func individualHistorySync(hashedFxaUid: String, engineInfo: EngineInfo)
     }
 }
 
-private func individualCreditCardsSync(hashedFxaUid: String, engineInfo: EngineInfo) throws {
+private func individualCreditCardsSync(ping: RustSyncTelemetryPing, engineInfo: EngineInfo) throws {
     guard engineInfo.name == SupportedEngines.CreditCards.rawValue else {
         let message = "Expected 'creditcards', got \(engineInfo.name)"
         throw TelemetryReportingError.InvalidEngine(message: message)
     }
 
-    let base = BaseGleanSyncPing.fromEngineInfo(uid: hashedFxaUid, info: engineInfo)
+    let base = BaseGleanSyncPing.fromEngineInfo(uid: ping.uid, info: engineInfo)
     CreditcardsMetrics.uid.set(base.uid)
+    if let deviceId = ping.deviceId {
+        CreditcardsMetrics.hashedDeviceId.set(deviceId)
+    }
     CreditcardsMetrics.startedAt.set(base.startedAt)
     CreditcardsMetrics.finishedAt.set(base.finishedAt)
 
@@ -258,14 +264,17 @@ private func individualCreditCardsSync(hashedFxaUid: String, engineInfo: EngineI
     }
 }
 
-private func individualAddressesSync(hashedFxaUid: String, engineInfo: EngineInfo) throws {
+private func individualAddressesSync(ping: RustSyncTelemetryPing, engineInfo: EngineInfo) throws {
     guard engineInfo.name == SupportedEngines.Addresses.rawValue else {
         let message = "Expected 'addresses', got \(engineInfo.name)"
         throw TelemetryReportingError.InvalidEngine(message: message)
     }
 
-    let base = BaseGleanSyncPing.fromEngineInfo(uid: hashedFxaUid, info: engineInfo)
+    let base = BaseGleanSyncPing.fromEngineInfo(uid: ping.uid, info: engineInfo)
     AddressesMetrics.uid.set(base.uid)
+    if let deviceId = ping.deviceId {
+        AddressesMetrics.hashedDeviceId.set(deviceId)
+    }
     AddressesMetrics.startedAt.set(base.startedAt)
     AddressesMetrics.finishedAt.set(base.finishedAt)
 
@@ -299,14 +308,17 @@ private func individualAddressesSync(hashedFxaUid: String, engineInfo: EngineInf
     }
 }
 
-private func individualTabsSync(hashedFxaUid: String, engineInfo: EngineInfo) throws {
+private func individualTabsSync(ping: RustSyncTelemetryPing, engineInfo: EngineInfo) throws {
     guard engineInfo.name == SupportedEngines.Tabs.rawValue else {
         let message = "Expected 'tabs', got \(engineInfo.name)"
         throw TelemetryReportingError.InvalidEngine(message: message)
     }
 
-    let base = BaseGleanSyncPing.fromEngineInfo(uid: hashedFxaUid, info: engineInfo)
+    let base = BaseGleanSyncPing.fromEngineInfo(uid: ping.uid, info: engineInfo)
     TabsMetrics.uid.set(base.uid)
+    if let deviceId = ping.deviceId {
+        TabsMetrics.hashedDeviceId.set(deviceId)
+    }
     TabsMetrics.startedAt.set(base.startedAt)
     TabsMetrics.finishedAt.set(base.finishedAt)
 
