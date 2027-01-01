@@ -307,8 +307,34 @@ class AppSettingsTableViewControllerTests: XCTestCase {
     }
     #endif
 
+    func testGenerateSettings_whenNotDefaultBrowser_showsDefaultBrowserSection() {
+        let subject = createSubject()
+
+        let sections = subject.generateSettings()
+        let hasDefaultBrowserSetting = sections.contains { section in
+            section.children.contains { $0 is DefaultBrowserSetting }
+        }
+
+        XCTAssertTrue(hasDefaultBrowserSetting)
+    }
+
+    func testGenerateSettings_whenDefaultBrowser_hidesDefaultBrowserSection() {
+        let defaultBrowserUtility = DefaultBrowserUtility(userDefault: MockUserDefaults())
+        defaultBrowserUtility.isDefaultBrowser = true
+        let subject = createSubject(defaultBrowserUtility: defaultBrowserUtility)
+
+        let sections = subject.generateSettings()
+        let hasDefaultBrowserSetting = sections.contains { section in
+            section.children.contains { $0 is DefaultBrowserSetting }
+        }
+
+        XCTAssertFalse(hasDefaultBrowserSetting)
+    }
+
     // MARK: - Helper
-    private func createSubject() -> AppSettingsTableViewController {
+    private func createSubject(
+        defaultBrowserUtility: DefaultBrowserUtility = DefaultBrowserUtility(userDefault: MockUserDefaults())
+    ) -> AppSettingsTableViewController {
         let subject = AppSettingsTableViewController(
             with: profile,
             and: tabManager,
@@ -316,7 +342,8 @@ class AppSettingsTableViewControllerTests: XCTestCase {
             parentCoordinator: mockParentCoordinator,
             gleanUsageReportingMetricsService: mockGleanUsageReportingMetricsService,
             appAuthenticator: appAuthenticator,
-            applicationHelper: applicationHelper
+            applicationHelper: applicationHelper,
+            defaultBrowserUtility: defaultBrowserUtility
         )
         trackForMemoryLeaks(subject)
         return subject
