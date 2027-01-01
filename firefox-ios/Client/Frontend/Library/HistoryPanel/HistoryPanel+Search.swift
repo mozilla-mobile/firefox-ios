@@ -30,9 +30,7 @@ extension HistoryPanel: UISearchBarDelegate {
     func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
         logger.log("User cancelled history search", level: .info, category: .library)
 
-        bottomStackView.isHidden = true
-        searchBar.resignFirstResponder()
-		updateBottomSearchBarLayout(isHidden: true)
+        exitSearchState()
     }
 
     func startSearchState() {
