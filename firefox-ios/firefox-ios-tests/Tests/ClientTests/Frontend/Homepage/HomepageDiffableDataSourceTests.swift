@@ -48,13 +48,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     func test_updateSnapshot_hasCorrectData() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
 
-        let lens = HomepageLens(
-            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID),
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory()
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -69,21 +66,18 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     @MainActor
     func test_updateSnapshot_beforeTopSitesAreRetrieved_showsPlaceholderTiles() throws {
         let dataSource = try XCTUnwrap(diffableDataSource)
-        let state = HomepageState(windowUUID: .XCTestDefaultUUID)
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory()
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
         let snapshot = dataSource.snapshot()
         let items = snapshot.itemIdentifiers(inSection: placeholderTopSitesSection)
-        let expectedCount = state.topSitesState.numberOfRows * state.topSitesState.numberOfTilesPerRow
+        let expectedCount = lens.homepageState.topSitesState.numberOfRows
+                            * lens.homepageState.topSitesState.numberOfTilesPerRow
         XCTAssertEqual(items.count, expectedCount)
         XCTAssertTrue(items.allSatisfy { item in
             if case .topSiteEmpty = item { return true }
@@ -103,13 +97,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -144,13 +135,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: updatedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: updatedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -192,13 +180,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: updatedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: updatedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -239,13 +224,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: updatedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: updatedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -285,13 +267,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: updatedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: updatedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -329,13 +308,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: updatedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: updatedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -371,13 +347,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -402,13 +375,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -437,13 +407,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -467,13 +434,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: categorizedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: categorizedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             selectedNewsfeedCategoryID: "technology",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -498,13 +462,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: categorizedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: categorizedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             selectedNewsfeedCategoryID: "missing-category",
             jumpBackInDisplayConfig: mockSectionConfig
         )
@@ -527,13 +488,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -562,13 +520,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: populatedState,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: populatedState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -593,13 +548,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -646,13 +598,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                             actionType: BookmarksActionType.toggleShowSectionSetting)
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -689,13 +638,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                              actionType: JumpBackInActionType.toggleShowSectionSetting)
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -725,13 +671,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -785,13 +728,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                 actionType: JumpBackInActionType.toggleShowSectionSetting
             )
         )
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -811,13 +751,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
         setFeatureFlag(.homepageWebWidget, isEnabled: false)
         let dataSource = try XCTUnwrap(diffableDataSource)
 
-        let lens = HomepageLens(
-            homepageState: HomepageState(windowUUID: .XCTestDefaultUUID),
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory()
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -838,13 +775,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
                 actionType: TrackerBlockerModuleActionType.toggleShowSectionSetting
             )
         )
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -873,13 +807,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             )
         )
 
-        let lens = HomepageLens(
-            homepageState: state,
-            shouldEmbedCenterSearch: false
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: state)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
         let snapshot = dataSource.snapshot()
@@ -907,13 +838,14 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
         )
 
-        let lens = HomepageLens(
-            homepageState: visibleState,
-            shouldEmbedCenterSearch: shouldEmbedCenterSearch
+        let lens = LensTestUtility.homepageViewControllerLensFactory(
+            withHomepageState: visibleState,
+            isAddressBarTop: true,
+            isEditingAddressBar: false
         )
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: shouldEmbedCenterSearch,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 
@@ -943,13 +875,10 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
             HomepageAction(windowUUID: .XCTestDefaultUUID, actionType: HomepageActionType.viewWillAppear)
         )
 
-        let lens = HomepageLens(
-            homepageState: visibleState,
-            shouldEmbedCenterSearch: shouldEmbedCenterSearch
-        )
+        let lens = LensTestUtility.homepageViewControllerLensFactory(withHomepageState: visibleState)
         dataSource.updateSnapshot(
             lens: lens,
-            isOrientationCompatibleWithCenterSearch: true,
+            shouldShowProxyBar: false,
             jumpBackInDisplayConfig: mockSectionConfig
         )
 

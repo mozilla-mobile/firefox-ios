@@ -488,12 +488,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
             navigationAction
         )
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory(withBrowserViewControllerState: newState)
         subject.newState(state: lens)
 
         let actionCalled = try XCTUnwrap(
@@ -515,12 +510,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: ToolbarMiddlewareActionType.didTapButton
             )
         )
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory(withBrowserViewControllerState: newState)
         subject.newState(state: lens)
 
         let didEnteredZeroSearchScreenDispatched = mockStore.dispatchedActions.contains { action in
@@ -546,12 +536,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: ToolbarMiddlewareActionType.didTapButton
             )
         )
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory(withBrowserViewControllerState: newState)
         subject.newState(state: lens)
 
         let didEnteredZeroSearchScreenDispatched = mockStore.dispatchedActions.contains { action in
@@ -576,12 +561,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: ToolbarMiddlewareActionType.didTapButton
             )
         )
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory(withBrowserViewControllerState: newState)
         subject.newState(state: lens)
 
         let didEnteredZeroSearchScreenDispatched = mockStore.dispatchedActions.contains { action in
@@ -607,12 +587,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                 actionType: GeneralBrowserActionType.showSummarizer
             )
         )
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory(withBrowserViewControllerState: newState)
         subject.newState(state: lens)
 
         XCTAssertEqual(browserCoordinator.showSummarizePanelCalled, 1)
@@ -709,12 +684,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
                                           actionType: GeneralBrowserActionType.addNewTab)
         let newState = BrowserViewControllerState.reducer.legacyReducer(
             BrowserViewControllerState(windowUUID: .XCTestDefaultUUID), action)
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: newState,
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory(withBrowserViewControllerState: newState)
         subject.newState(state: lens)
 
         XCTAssertEqual(recordVisitManager.resetVisitCalled, 1)
@@ -738,12 +708,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
         setupSelectedTabWithReaderMode(url: URL(string: "https://example.com/article"), readerModeState: .active)
         subject.readerModeBar = ReaderModeBarView(frame: .zero)
 
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory()
         subject.newState(state: lens)
 
         XCTAssertNil(subject.readerModeBar)
@@ -755,12 +720,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             .encodeReaderModeURL(ReaderModeSchemeHandler.baseURL)
         setupSelectedTabWithReaderMode(url: readerModeURL, readerModeState: .available)
 
-        let lens = BrowserViewControllerLens(
-            browserViewControllerState: BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
-            homepageSearchBarState: SearchBarState(windowUUID: .XCTestDefaultUUID),
-            isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
-        )
+        let lens = LensTestUtility.browserViewControllerLensFactory()
         subject.newState(state: lens)
 
         XCTAssertNotNil(subject.readerModeBar)
@@ -948,7 +908,8 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             browserViewControllerState: BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
             homepageSearchBarState: homepageSearchBarState,
             isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: isShowingCenterSearchBar
+            isAddressBarTop: true,
+            isEditingAddressBar: false
         )
 
         let subject = createSubject()
@@ -979,7 +940,8 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             browserViewControllerState: BrowserViewControllerState(windowUUID: .XCTestDefaultUUID),
             homepageSearchBarState: homepageSearchBarState,
             isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: false
+            isAddressBarTop: true,
+            isEditingAddressBar: false
         )
 
         let subject = createSubject()
@@ -1001,13 +963,13 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
             startSwapAnimation: .startEditing, // Fires part two of 2-part animation (crossfade animation)
             animationStep: .crossfadeToRealBar
         )
-        let initialBVCState = BrowserViewControllerState(windowUUID: .DefaultUITestingUUID)
 
         let lens = BrowserViewControllerLens(
-            browserViewControllerState: initialBVCState,
+            browserViewControllerState: BrowserViewControllerState(windowUUID: .DefaultUITestingUUID),
             homepageSearchBarState: initialSearchBarState,
             isAddressBarMinimized: false,
-            isCenterSearchEmbeddedInHomepage: true
+            isAddressBarTop: true,
+            isEditingAddressBar: false
         )
 
         let expectation = XCTestExpectation(description: "Fired action after second part of animation completed")

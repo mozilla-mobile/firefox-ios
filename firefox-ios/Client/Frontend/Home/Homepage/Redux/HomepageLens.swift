@@ -9,9 +9,11 @@ struct HomepageLens: StateLens {
     /// Main screen state
     let homepageState: HomepageState
 
-    /// Whether the search bar should be embedded within the normal homepage. Use in concert with
-    /// `CenterSearchEmbedBuilder.isOrientationCompatibleWithCenterSearch`.
-    let shouldEmbedCenterSearch: Bool
+    /// Whether the real address bar is set to the top position
+    let isAddressBarTop: Bool
+
+    /// Whether the user is actively typing in the real address bar
+    let isEditingAddressBar: Bool
 
     // MARK: - Lens initialization
     init(appState: AppState, uuid: WindowUUID) {
@@ -27,30 +29,31 @@ struct HomepageLens: StateLens {
             window: uuid
         )
 
-        let shouldEmbedCenterSearch = CenterSearchEmbedBuilder.getShouldEmbedCenterSearch(
-            isCenterSearchEnabled: homepageState.searchBarState.isCenterSearchEnabled,
-            addressBarIsEditing: toolbarState?.addressToolbar.isEditing ?? false,
-            toolbarPosition: toolbarState?.toolbarPosition ?? .bottom
-        )
+        let isAddressBarTop = toolbarState?.toolbarPosition == .top
+        let isEditingAddressBar = toolbarState?.addressToolbar.isEditing ?? false
 
         self.init(
             homepageState: homepageState,
-            shouldEmbedCenterSearch: shouldEmbedCenterSearch
+            isAddressBarTop: isAddressBarTop,
+            isEditingAddressBar: isEditingAddressBar
         )
     }
 
     init(windowUUID: WindowUUID) {
         self.init(
             homepageState: HomepageState(windowUUID: windowUUID),
-            shouldEmbedCenterSearch: false
+            isAddressBarTop: false,
+            isEditingAddressBar: false
         )
     }
 
     init(
         homepageState: HomepageState,
-        shouldEmbedCenterSearch: Bool
+        isAddressBarTop: Bool,
+        isEditingAddressBar: Bool
     ) {
         self.homepageState = homepageState
-        self.shouldEmbedCenterSearch = shouldEmbedCenterSearch
+        self.isAddressBarTop = isAddressBarTop
+        self.isEditingAddressBar = isEditingAddressBar
     }
 }
